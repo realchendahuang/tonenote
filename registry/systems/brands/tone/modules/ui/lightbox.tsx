@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  ImageOff,
   MoveHorizontal,
   RotateCw,
   X,
@@ -14,7 +15,7 @@ import {
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { sanitizeToneSafeHref, type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, sanitizeToneSafeHref, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -33,9 +34,10 @@ import {
   useToneLocale,
   useToneMotionMode,
 } from "../runtime";
+import { ToneSpinner } from "./spinner";
 
 /* ==========================================================================
- * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Overlay Glass Capsule
+ * 1. ToneLightbox — Fullscreen Portal Image Lightbox with Floating Capsule
  * ========================================================================== */
 
 export interface ToneLightboxItem {
@@ -61,7 +63,7 @@ export interface ToneLightboxProps {
   loop?: boolean;
   /** Show bottom thumbnail strip when `items.length > 1` (default `true`). */
   showThumbnails?: boolean;
-  /** Show download button in the floating overlay glass capsule (default `true`). */
+  /** Show download button in the floating control capsule (default `true`). */
   allowDownload?: boolean;
   onDownload?: (item: ToneLightboxItem, index: number) => void;
   closeOnBackdropClick?: boolean;
@@ -73,10 +75,22 @@ const LIGHTBOX_MIN_ZOOM = 0.5;
 const LIGHTBOX_MAX_ZOOM = 4;
 const LIGHTBOX_ZOOM_STEP = 0.25;
 
+function clampPan(x: number, y: number, zoom: number): { x: number; y: number } {
+  if (zoom <= 1) return { x: 0, y: 0 };
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1024;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 768;
+  const maxX = Math.max(80, (zoom - 1) * vw * 0.45);
+  const maxY = Math.max(80, (zoom - 1) * vh * 0.36);
+  return {
+    x: Math.max(-maxX, Math.min(maxX, x)),
+    y: Math.max(-maxY, Math.min(maxY, y)),
+  };
+}
+
 /**
  * Fullscreen image viewer rendered through `TonePortal` with a non-blurred deep dark semantic scrim,
- * keyboard navigation (`←`/`→`/`Esc`/`+`/`-`/`0`/`R`), drag-to-pan zoom, and a single-pass
- * `.tone-glass-floating` control capsule + thumbnail rail.
+ * RTL-aware prev/next positioning, bounded pan/zoom, throttled non-passive wheel zoom, loading/error
+ * fallbacks, keyboard-synced thumbnail rail, and spacious mobile-safe floating controls.
  */
 export function ToneLightbox({
   open,
@@ -93,11 +107,14 @@ export function ToneLightbox({
   locale: localeProp,
   className = "",
 }: ToneLightboxProps) {
-  const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(useToneLocale(localeProp));
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const lastWheelAtRef = React.useRef(0);
+
   const { zIndex, isTop } = useDialogA11y(open, panelRef, onClose, {
     closeOnEscape: true,
     lockScroll: true,
@@ -116,6 +133,7 @@ export function ToneLightbox({
   const [panning, setPanning] = React.useState(false);
   const [pinching, setPinching] = React.useState(false);
   const [slideDir, setSlideDir] = React.useState<1 | -1 | 0>(0);
+  const [mediaStatus, setMediaStatus] = React.useState<"loading" | "loaded" | "error">("loading");
 
   const swipeAxisRef = React.useRef<"x" | "y" | null>(null);
   const dismissY = useMotionValue(0);
@@ -138,14 +156,15 @@ export function ToneLightbox({
 
   React.useEffect(() => {
     resetTransform();
-  }, [safeIdx, open, resetTransform]);
+    setMediaStatus("loading");
+  }, [safeIdx, open, currentItem?.src, resetTransform]);
 
   React.useEffect(() => {
     if (!open) setSlideDir(0);
   }, [open]);
 
   const goTo = React.useCallback(
-    (next: number, explicitDir?: 1 | -1) => {
+    (next: number, explicitDir?: 1 | -1, focusThumb = false) => {
       if (items.length === 0) return;
       let target = next;
       if (loop) {
@@ -160,9 +179,22 @@ export function ToneLightbox({
       triggerToneSound("tick");
       if (!isControlled) setUncontrolledIdx(target);
       onIndexChange?.(target);
+      if (focusThumb && typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          const el = thumbRefs.current[target];
+          el?.focus();
+          el?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+        });
+      }
     },
     [items.length, loop, safeIdx, isControlled, onIndexChange]
   );
+
+  // Sync active thumbnail into view when navigating via keyboard or gestures
+  React.useEffect(() => {
+    if (!open || !showThumbnails || !hasMultiple) return;
+    thumbRefs.current[safeIdx]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [open, showThumbnails, hasMultiple, safeIdx]);
 
   const springFluidTx = resolveToneTransition(TONE_SPRING_FLUID, motionMode);
   const backdropEnterTx = resolveToneTransition(
@@ -172,6 +204,35 @@ export function ToneLightbox({
   const backdropExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const slideEnterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
   const slideExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+
+  const stepZoom = React.useCallback((delta: number) => {
+    setZoom((prev) => {
+      const next =
+        Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, prev + delta)) * 100) /
+        100;
+      setPan((p) => clampPan(p.x, p.y, next));
+      return next;
+    });
+  }, []);
+
+  // Non-passive wheel listener so zoom blocks scroll chaining and throttles trackpad inertia bursts
+  React.useEffect(() => {
+    const el = stageRef.current;
+    if (!el || !open) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 4) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - lastWheelAtRef.current < 45) return;
+      lastWheelAtRef.current = now;
+      const step = e.ctrlKey
+        ? LIGHTBOX_ZOOM_STEP
+        : Math.min(LIGHTBOX_ZOOM_STEP, Math.abs(e.deltaY) / 240);
+      stepZoom(e.deltaY < 0 ? step : -step);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [open, stepZoom]);
 
   const bindGestures = useGesture(
     {
@@ -186,7 +247,7 @@ export function ToneLightbox({
         event.stopPropagation();
         if (zoom > 1) {
           setPanning(active);
-          setPan({ x: ox, y: oy });
+          setPan(clampPan(ox, oy, zoom));
           return;
         }
         if (reduced) return;
@@ -236,7 +297,7 @@ export function ToneLightbox({
         const clamped =
           Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, scale)) * 100) / 100;
         setZoom(clamped);
-        if (clamped <= 1) setPan({ x: 0, y: 0 });
+        setPan((p) => clampPan(p.x, p.y, clamped));
       },
     },
     {
@@ -250,16 +311,6 @@ export function ToneLightbox({
       },
     }
   );
-
-  const stepZoom = React.useCallback((delta: number) => {
-    setZoom((prev) => {
-      const next =
-        Math.round(Math.min(LIGHTBOX_MAX_ZOOM, Math.max(LIGHTBOX_MIN_ZOOM, prev + delta)) * 100) /
-        100;
-      if (next <= 1) setPan({ x: 0, y: 0 });
-      return next;
-    });
-  }, []);
 
   const rotateRight = React.useCallback(() => {
     triggerToneHaptic("selection");
@@ -291,15 +342,21 @@ export function ToneLightbox({
   React.useEffect(() => {
     if (!open || !isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      // Never hijack browser shortcuts, IME composition, or editable targets.
       if (e.defaultPrevented || isImeComposing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isToneEditableTarget(e.target)) return;
+      const inThumbRail = Boolean((e.target as HTMLElement | null)?.closest?.('[role="tablist"]'));
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        goTo(safeIdx - 1);
+        goTo(safeIdx - 1, -1, inThumbRail);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        goTo(safeIdx + 1);
+        goTo(safeIdx + 1, 1, inThumbRail);
+      } else if (e.key === "Home" && hasMultiple) {
+        e.preventDefault();
+        goTo(0, -1, inThumbRail);
+      } else if (e.key === "End" && hasMultiple) {
+        e.preventDefault();
+        goTo(items.length - 1, 1, inThumbRail);
       } else if (e.key === "+" || e.key === "=") {
         e.preventDefault();
         stepZoom(LIGHTBOX_ZOOM_STEP);
@@ -316,7 +373,17 @@ export function ToneLightbox({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, isTop, goTo, safeIdx, stepZoom, resetTransform, rotateRight]);
+  }, [
+    open,
+    isTop,
+    hasMultiple,
+    items.length,
+    goTo,
+    safeIdx,
+    stepZoom,
+    resetTransform,
+    rotateRight,
+  ]);
 
   return (
     <TonePortal viewport>
@@ -325,6 +392,7 @@ export function ToneLightbox({
           <motion.div
             key="tone-lightbox-backdrop"
             ref={panelRef}
+            data-slot="lightbox"
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
@@ -403,23 +471,20 @@ export function ToneLightbox({
 
             {/* Center media canvas */}
             <div
+              ref={stageRef}
               onClick={(e) => {
                 if (e.target === e.currentTarget && closeOnBackdropClick) onClose();
-              }}
-              onWheel={(e) => {
-                if (Math.abs(e.deltaY) < 4) return;
-                stepZoom(e.deltaY < 0 ? LIGHTBOX_ZOOM_STEP : -LIGHTBOX_ZOOM_STEP);
               }}
               className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-2 sm:px-14"
             >
               {canPrev && (
-                <div className="absolute left-3 z-20 sm:left-5">
+                <div className="absolute start-3 z-20 sm:start-5">
                   <button
                     type="button"
                     data-slot="lightbox-prev"
                     onClick={(e) => {
                       e.stopPropagation();
-                      goTo(safeIdx - 1);
+                      goTo(safeIdx - 1, -1);
                     }}
                     aria-label={isZh ? "上一张" : "Previous image"}
                     data-tone-glass-host=""
@@ -451,7 +516,7 @@ export function ToneLightbox({
                           scale: dismissScale,
                         }
                   }
-                  className="flex max-h-full max-w-full items-center justify-center"
+                  className="relative flex max-h-full max-w-full items-center justify-center"
                 >
                   <AnimatePresence mode="popLayout" initial={false} custom={slideDir}>
                     <motion.div
@@ -476,46 +541,71 @@ export function ToneLightbox({
                       animate="center"
                       exit="exit"
                       transition={slideEnterTx}
-                      className="flex items-center justify-center"
+                      className="relative flex min-h-[160px] min-w-[200px] items-center justify-center"
                     >
-                      <motion.img
-                        src={currentItem.src}
-                        alt={currentItem.alt ?? currentItem.title ?? ""}
-                        draggable={false}
-                        animate={{
-                          scale: zoom,
-                          rotate: rotation,
-                          x: pan.x,
-                          y: pan.y,
-                        }}
-                        transition={panning || pinching ? { duration: 0 } : springFluidTx}
-                        onDoubleClick={(e) => {
-                          e.stopPropagation();
-                          if (zoom > 1) {
-                            resetTransform();
-                          } else {
-                            setZoom(2);
-                          }
-                        }}
-                        onDragStart={(e) => e.preventDefault()}
-                        className={toneCn(
-                          "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] select-none",
-                          zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
-                        )}
-                      />
+                      {mediaStatus === "loading" && (
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          <ToneSpinner size="lg" />
+                        </div>
+                      )}
+                      {mediaStatus === "error" ? (
+                        <div
+                          role="alert"
+                          className="flex flex-col items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-8 py-10 text-center text-[var(--tone-ink-muted)]"
+                        >
+                          <ImageOff
+                            size={24}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                          <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                            {isZh ? "图片加载失败" : "Failed to load image"}
+                          </span>
+                        </div>
+                      ) : (
+                        <motion.img
+                          src={currentItem.src}
+                          alt={currentItem.alt ?? currentItem.title ?? ""}
+                          draggable={false}
+                          onLoad={() => setMediaStatus("loaded")}
+                          onError={() => setMediaStatus("error")}
+                          animate={{
+                            scale: zoom,
+                            rotate: rotation,
+                            x: pan.x,
+                            y: pan.y,
+                          }}
+                          transition={panning || pinching ? { duration: 0 } : springFluidTx}
+                          onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            if (zoom > 1) {
+                              resetTransform();
+                            } else {
+                              setZoom(2);
+                            }
+                          }}
+                          onDragStart={(e) => e.preventDefault()}
+                          className={toneCn(
+                            "max-h-[72vh] max-w-[90vw] touch-none rounded-[var(--tone-radius-lg)] object-contain shadow-[var(--tone-shadow-lg)] transition-opacity duration-[var(--tone-dur-control)] select-none",
+                            mediaStatus === "loading" ? "opacity-0" : "opacity-100",
+                            zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
+                          )}
+                        />
+                      )}
                     </motion.div>
                   </AnimatePresence>
                 </motion.div>
               </div>
 
               {canNext && (
-                <div className="absolute right-3 z-20 sm:right-5">
+                <div className="absolute end-3 z-20 sm:end-5">
                   <button
                     type="button"
                     data-slot="lightbox-next"
                     onClick={(e) => {
                       e.stopPropagation();
-                      goTo(safeIdx + 1);
+                      goTo(safeIdx + 1, 1);
                     }}
                     aria-label={isZh ? "下一张" : "Next image"}
                     data-tone-glass-host=""
@@ -533,7 +623,7 @@ export function ToneLightbox({
               )}
             </div>
 
-            {/* Bottom floating overlay glass control capsule + thumbnail strip */}
+            {/* Bottom floating control capsule + keyboard-synced thumbnail rail */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="flex shrink-0 flex-col items-center gap-2.5 px-4 pt-2 pb-[max(16px,var(--tone-safe-bottom))]"
@@ -545,7 +635,7 @@ export function ToneLightbox({
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
                   data-tone-glass-radius="pill"
-                  className="tone-glass-floating relative inline-flex items-center gap-0.5 overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5 text-[var(--tone-ink)]"
+                  className="tone-glass-floating relative inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-[var(--tone-radius-pill)] border p-1.5 text-[var(--tone-ink)] max-md:gap-2.5"
                 >
                   {hasMultiple && (
                     <>
@@ -553,9 +643,9 @@ export function ToneLightbox({
                         type="button"
                         data-slot="lightbox-action"
                         disabled={!canPrev}
-                        onClick={() => goTo(safeIdx - 1)}
+                        onClick={() => goTo(safeIdx - 1, -1)}
                         aria-label={isZh ? "上一张" : "Previous"}
-                        className="tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ChevronLeft
                           size={15}
@@ -568,9 +658,9 @@ export function ToneLightbox({
                         type="button"
                         data-slot="lightbox-action"
                         disabled={!canNext}
-                        onClick={() => goTo(safeIdx + 1)}
+                        onClick={() => goTo(safeIdx + 1, 1)}
                         aria-label={isZh ? "下一张" : "Next"}
-                        className="tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ChevronRight
                           size={15}
@@ -579,7 +669,10 @@ export function ToneLightbox({
                           className="tone-rtl-flip"
                         />
                       </button>
-                      <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--tone-border)]" />
+                      <span
+                        aria-hidden="true"
+                        className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
+                      />
                     </>
                   )}
 
@@ -589,7 +682,7 @@ export function ToneLightbox({
                     disabled={zoom <= LIGHTBOX_MIN_ZOOM}
                     onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "缩小" : "Zoom out"}
-                    className="tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ZoomOut size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -599,7 +692,7 @@ export function ToneLightbox({
                     data-slot="lightbox-action"
                     onClick={resetTransform}
                     aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
-                    className="tone-focus tone-touch-target tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus tone-tabular inline-flex h-9 min-w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
                   </button>
@@ -610,19 +703,22 @@ export function ToneLightbox({
                     disabled={zoom >= LIGHTBOX_MAX_ZOOM}
                     onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "放大" : "Zoom in"}
-                    className="tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ZoomIn size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
 
-                  <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--tone-border)]" />
+                  <span
+                    aria-hidden="true"
+                    className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
+                  />
 
                   <button
                     type="button"
                     data-slot="lightbox-action"
                     onClick={rotateRight}
                     aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
-                    className="tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <RotateCw size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -633,7 +729,7 @@ export function ToneLightbox({
                       data-slot="lightbox-action"
                       onClick={handleDownload}
                       aria-label={isZh ? "下载原图" : "Download image"}
-                      className="tone-focus tone-touch-target inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                      className="tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                     >
                       <Download size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -643,7 +739,7 @@ export function ToneLightbox({
 
               {showThumbnails && hasMultiple && (
                 <div
-                  role="group"
+                  role="tablist"
                   aria-label={isZh ? "缩略图列表" : "Thumbnails"}
                   className="tone-no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-0.5"
                 >
@@ -652,14 +748,18 @@ export function ToneLightbox({
                     return (
                       <button
                         key={`${idx}-${item.src}`}
+                        ref={(el) => {
+                          thumbRefs.current[idx] = el;
+                        }}
                         type="button"
+                        role="tab"
                         data-slot="lightbox-thumb"
                         tabIndex={active ? 0 : -1}
-                        aria-current={active ? "true" : undefined}
+                        aria-selected={active}
                         aria-label={
                           item.title ?? (isZh ? `第 ${idx + 1} 张图片` : `Image ${idx + 1}`)
                         }
-                        onClick={() => goTo(idx)}
+                        onClick={() => goTo(idx, idx > safeIdx ? 1 : -1)}
                         className={toneCn(
                           "tone-focus h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-[opacity,border-color,transform] duration-[var(--tone-dur-micro)]",
                           active
@@ -719,7 +819,7 @@ function clampImageComparePct(val: number): number {
 
 /**
  * Precision Before/After image comparison slider with a 1px optical divider, tactile opaque handle,
- * pointer capture dragging, and full keyboard slider accessibility (`ArrowLeft`/`ArrowRight`/`Home`/`End`).
+ * error fallback, pointer capture dragging, and full keyboard slider accessibility.
  */
 export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompareProps>(
   function ToneImageCompare(
@@ -743,10 +843,20 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
     },
     ref
   ) {
-    const isZh = useToneLocale(localeProp) === "zh";
+    const isZh = isToneZhLocale(useToneLocale(localeProp));
     const containerRef = React.useRef<HTMLDivElement | null>(null);
     const draggingRef = React.useRef(false);
     const [dragging, setDragging] = React.useState(false);
+    const [beforeError, setBeforeError] = React.useState(false);
+    const [afterError, setAfterError] = React.useState(false);
+
+    React.useEffect(() => {
+      setBeforeError(false);
+    }, [beforeSrc]);
+
+    React.useEffect(() => {
+      setAfterError(false);
+    }, [afterSrc]);
 
     const isControlled = controlledValue !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = React.useState(() =>
@@ -816,6 +926,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
     return (
       <div
         ref={setContainerRef}
+        data-slot="image-compare"
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           e.preventDefault();
@@ -870,23 +981,50 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {...rest}
       >
         {/* After layer (full canvas underneath) */}
-        <img
-          src={afterSrc}
-          alt={afterAlt ?? afterLabel ?? (isZh ? "对比后图片" : "After image")}
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
+        {afterError ? (
+          <div className="absolute inset-0 flex items-center justify-center text-[var(--tone-ink-muted)]">
+            <ImageOff
+              size={22}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+          </div>
+        ) : (
+          <img
+            src={afterSrc}
+            alt={afterAlt ?? afterLabel ?? (isZh ? "对比后图片" : "After image")}
+            draggable={false}
+            onError={() => setAfterError(true)}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+        )}
 
-        {/* Before layer (clipped along active split axis) */}
-        <img
-          src={beforeSrc}
-          alt={beforeAlt ?? beforeLabel ?? (isZh ? "对比前图片" : "Before image")}
-          draggable={false}
-          style={{ clipPath }}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
+        {/* Before layer (clipped along active physical split axis) */}
+        {beforeError ? (
+          <div
+            style={{ clipPath }}
+            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
+          >
+            <ImageOff
+              size={22}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+          </div>
+        ) : (
+          <img
+            src={beforeSrc}
+            alt={beforeAlt ?? beforeLabel ?? (isZh ? "对比前图片" : "Before image")}
+            draggable={false}
+            onError={() => setBeforeError(true)}
+            style={{ clipPath }}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+        )}
 
-        {/* Corner comparison labels (opaque paper chips — never layout glass) */}
+        {/* Corner labels intentionally stay on physical left/right to match spatial photo clip axis */}
         {beforeLabel && (
           <span
             aria-hidden="true"

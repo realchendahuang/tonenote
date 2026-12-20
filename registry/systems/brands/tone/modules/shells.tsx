@@ -1,6 +1,7 @@
 "use client";
 import { GitCompareArrows, Keyboard, Menu, PanelRight, X } from "lucide-react";
 import * as React from "react";
+import { toneCn } from "./cn";
 import type { ToneLocale } from "./format";
 import { ToneScrollHeader } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
@@ -131,7 +132,7 @@ export function ToneAppShell({
   const autoMainId = React.useId();
   const resolvedMainId = mainIdProp ?? `tone-main-${autoMainId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const isMobileViewport = useToneIsMobile(TONE_BREAKPOINTS.md);
   const isCompactInspectorViewport = useToneIsMobile(TONE_BREAKPOINTS.lg);
   const isMobile = forceMobile ?? isMobileViewport;
@@ -188,13 +189,22 @@ export function ToneAppShell({
   ) : null;
 
   const sheetInspectorTrigger =
-    hasInspector && controlledInspectorOpen === undefined && useSheetInspector ? (
+    hasInspector && useSheetInspector ? (
       <button
         type="button"
         aria-label={inspectorTitle ?? (isZh ? "打开检查器面板" : "Open inspector panel")}
         aria-expanded={mobileInspectorOpen}
-        onClick={() => setInternalMobileInspectorOpen(true)}
-        className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        onClick={() => {
+          if (controlledInspectorOpen === undefined) {
+            setInternalMobileInspectorOpen(true);
+          } else if (onInspectorClose && mobileInspectorOpen) {
+            onInspectorClose();
+          }
+        }}
+        className={toneCn(
+          "tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+          controlledInspectorOpen !== undefined && !onInspectorClose && "hidden"
+        )}
       >
         <PanelRight size={17} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
       </button>
@@ -278,11 +288,11 @@ export function ToneAppShell({
         color: "var(--tone-ink)",
         fontFamily: "var(--tone-font-sans)",
       }}
-      className={[
+      className={toneCn(
         "flex w-full min-w-0 overflow-x-clip",
         contained ? "relative h-full overflow-hidden" : "min-h-dvh",
-        className,
-      ].join(" ")}
+        className
+      )}
     >
       {/* Accessible Skip-to-Content Landmark Link */}
       <a
@@ -298,14 +308,12 @@ export function ToneAppShell({
             width: resolvedSidebarW,
             backgroundColor: "var(--tone-bg-surface)",
           }}
-          className={[
+          className={toneCn(
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
             enableViewTransition ? "tone-vt-persist-sidebar" : "",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)]"
+          )}
         >
           {sidebarHeader && (
             <div className="flex min-h-12 shrink-0 items-center border-b border-[var(--tone-border-subtle)] px-4 py-1.5">
@@ -331,10 +339,10 @@ export function ToneAppShell({
 
       <div
         ref={scrollRef}
-        className={[
+        className={toneCn(
           "tone-scrollbar relative flex min-w-0 flex-1 flex-col",
-          contained ? "min-h-0 overflow-y-auto" : "min-h-dvh",
-        ].join(" ")}
+          contained ? "min-h-0 overflow-y-auto" : "min-h-dvh"
+        )}
       >
         {activeHeaderNode}
 
@@ -355,7 +363,7 @@ export function ToneAppShell({
               : undefined,
             paddingTop: padded ? "var(--tone-space-6)" : undefined,
           }}
-          className={[
+          className={toneCn(
             "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
             enableViewTransition ? "tone-vt-main" : "",
             padded
@@ -369,10 +377,8 @@ export function ToneAppShell({
                   ? "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+0.75rem)]"
                   : "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+0.75rem)] md:pb-0"
                 : "",
-            mainClassName,
-          ]
-            .filter(Boolean)
-            .join(" ")}
+            mainClassName
+          )}
         >
           {children}
         </MainTag>
@@ -401,14 +407,14 @@ export function ToneAppShell({
             width: desktopInspectorExpanded ? inspectorWidth : 0,
             backgroundColor: "var(--tone-bg-surface)",
           }}
-          className={[
+          className={toneCn(
             forceMobile === false ? "flex" : "hidden lg:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-opacity duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             desktopInspectorExpanded
               ? "border-s border-[var(--tone-rail)] opacity-100"
-              : "pointer-events-none border-s-0 opacity-0",
-          ].join(" ")}
+              : "pointer-events-none border-s-0 opacity-0"
+          )}
         >
           <div style={{ width: inspectorWidth }} className="flex h-full min-h-0 flex-col">
             {(inspectorTitle || onInspectorClose) && (
@@ -518,11 +524,11 @@ export function TonePageHeader({
         gap: "var(--tone-space-2)",
         paddingBottom: bordered ? "var(--tone-space-5)" : undefined,
       }}
-      className={[
+      className={toneCn(
         "flex flex-col",
-        bordered ? "border-b border-[var(--tone-border)]" : "",
-        className,
-      ].join(" ")}
+        bordered && "border-b border-[var(--tone-border)]",
+        className
+      )}
     >
       {breadcrumb && <div className="min-w-0">{breadcrumb}</div>}
 
@@ -599,11 +605,11 @@ export function ToneSettingsSection({
       style={{
         paddingTop: bordered ? "var(--tone-gap-section)" : undefined,
       }}
-      className={[
+      className={toneCn(
         "grid grid-cols-1 gap-[var(--tone-space-4)] md:grid-cols-12 md:gap-[var(--tone-gap-section)]",
-        bordered ? "border-t border-[var(--tone-border)]" : "",
-        className,
-      ].join(" ")}
+        bordered && "border-t border-[var(--tone-border)]",
+        className
+      )}
     >
       <div className="min-w-0 space-y-[var(--tone-space-1-5)] md:col-span-4">
         <div style={{ gap: "var(--tone-gap-inline)" }} className="flex flex-wrap items-center">

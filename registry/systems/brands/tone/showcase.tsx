@@ -7902,8 +7902,8 @@ export default function ToneShowcase({
     const clearTint = `color-mix(in srgb, var(--tone-bg-popover) ${Math.max(14, Math.round(rootOptics.tintPercent * 0.62))}%, transparent)`;
     const elevatedTint = `color-mix(in srgb, var(--tone-bg-popover) ${Math.min(95, rootOptics.tintPercent + 16)}%, transparent)`;
     const barTint = `color-mix(in srgb, var(--tone-bg-surface) ${rootOptics.barTintPercent}%, transparent)`;
-    const sheenTop = `color-mix(in srgb, var(--tone-glass-sheen, rgba(255, 255, 255, 0.18)) ${rootOptics.sheenPercent}%, transparent)`;
-    const sheenMid = `color-mix(in srgb, var(--tone-glass-sheen, rgba(255, 255, 255, 0.18)) ${Math.round(rootOptics.sheenPercent * 0.24)}%, transparent)`;
+    const sheenTop = `color-mix(in srgb, rgba(255, 255, 255, 0.18) ${rootOptics.sheenPercent}%, transparent)`;
+    const sheenMid = `color-mix(in srgb, rgba(255, 255, 255, 0.18) ${Math.round(rootOptics.sheenPercent * 0.24)}%, transparent)`;
     const sheenGrad = `linear-gradient(180deg, ${sheenTop} 0%, ${sheenMid} 44%, transparent 100%)`;
     return {
       "--tone-glass-bg": regularTint,

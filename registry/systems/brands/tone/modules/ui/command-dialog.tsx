@@ -16,6 +16,7 @@ import {
   useToneMotionMode,
 } from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
+import { ToneButton } from "./button";
 import { ToneKbd } from "./kbd";
 
 export interface ToneCommandItem {
@@ -36,9 +37,36 @@ const commandFuzzy = new uFuzzy({
   unicode: true,
 });
 
-function renderCommandLabelMatch(label: string, query: string): React.ReactNode {
+function renderCommandLabelMatch(
+  label: string,
+  query: string,
+  ranges?: ReadonlyArray<number>
+): React.ReactNode {
   const q = query.trim();
   if (!q) return label;
+  if (ranges && ranges.length >= 2) {
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    for (let i = 0; i < ranges.length - 1; i += 2) {
+      const start = ranges[i]!;
+      const end = ranges[i + 1]!;
+      if (start < cursor || start >= label.length || end <= start) continue;
+      if (start > cursor) parts.push(label.slice(cursor, start));
+      parts.push(
+        <mark
+          key={`${start}-${end}`}
+          className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-0.5 text-[var(--tone-accent-ink)]"
+        >
+          {label.slice(start, Math.min(end, label.length))}
+        </mark>
+      );
+      cursor = Math.min(end, label.length);
+    }
+    if (parts.length > 0) {
+      if (cursor < label.length) parts.push(label.slice(cursor));
+      return parts;
+    }
+  }
   const idx = label.toLowerCase().indexOf(q.toLowerCase());
   if (idx < 0) return label;
   return (
@@ -82,7 +110,7 @@ export function ToneCommandDialog({
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isInstant = triggerSource === "keyboard" || reduced;
@@ -92,6 +120,7 @@ export function ToneCommandDialog({
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const composingRef = React.useRef(false);
   const prevFocusRef = React.useRef<HTMLElement | null>(null);
+  const closedBySelectRef = React.useRef(false);
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const portal = useToneBasePortal();
   const handleClose = React.useCallback(() => {
@@ -103,6 +132,7 @@ export function ToneCommandDialog({
   const grouped = React.useMemo(() => {
     const rawQuery = query.trim();
     let matched: ToneCommandItem[];
+    const rangesById = new Map<string, number[]>();
     if (!rawQuery) {
       matched = items;
     } else {
@@ -114,7 +144,24 @@ export function ToneCommandDialog({
       const [idxs, info, order] = commandFuzzy.search(haystacks, rawQuery, 0, 1e3);
       if (idxs && idxs.length > 0) {
         if (info && order) {
-          matched = order.map((oIdx) => items[info.idx[oIdx]!]!).filter(Boolean);
+          matched = order
+            .map((oIdx) => {
+              const itemIdx = info.idx[oIdx]!;
+              const item = items[itemIdx];
+              const rawRanges = info.ranges[oIdx];
+              if (item && rawRanges && rawRanges.length >= 2) {
+                const labelLen = item.label.length;
+                const clipped: number[] = [];
+                for (let r = 0; r < rawRanges.length - 1; r += 2) {
+                  const s = rawRanges[r]!;
+                  const e = rawRanges[r + 1]!;
+                  if (s < labelLen) clipped.push(s, Math.min(e, labelLen));
+                }
+                if (clipped.length >= 2) rangesById.set(item.id, clipped);
+              }
+              return item!;
+            })
+            .filter(Boolean);
         } else {
           matched = idxs.map((idx) => items[idx]!).filter(Boolean);
         }
@@ -135,8 +182,13 @@ export function ToneCommandDialog({
       items: groupItems,
     }));
     const flat = entries.flatMap((entry) => entry.items);
-    return { entries, flat };
+    return { entries, flat, rangesById };
   }, [items, query]);
+
+  const groupedSignature = React.useMemo(
+    () => grouped.flat.map((i) => `${i.id}:${i.disabled ? 1 : 0}`).join("\u0001"),
+    [grouped.flat]
+  );
 
   const safeIndex =
     grouped.flat.length > 0 && grouped.flat[activeIndex] && !grouped.flat[activeIndex]!.disabled
@@ -145,6 +197,7 @@ export function ToneCommandDialog({
 
   useIsomorphicLayoutEffect(() => {
     if (!open || typeof document === "undefined") return;
+    closedBySelectRef.current = false;
     const active = document.activeElement;
     if (active instanceof HTMLElement && !panelRef.current?.contains(active)) {
       prevFocusRef.current = active;
@@ -154,15 +207,18 @@ export function ToneCommandDialog({
     });
     return () => {
       window.cancelAnimationFrame(rafId);
-      const prev = prevFocusRef.current;
-      prevFocusRef.current = null;
-      if (prev && prev.isConnected && typeof prev.focus === "function") {
-        window.requestAnimationFrame(() => {
-          prev.focus({ preventScroll: true });
-        });
+      // Only manually restore focus in SSR/inline fallback mode; BaseDialog.Popup handles
+      // finalFocus natively so selecting a command that opens another modal never steals focus back.
+      if (portal.isInline && !closedBySelectRef.current) {
+        const prev = prevFocusRef.current;
+        if (prev && prev.isConnected && typeof prev.focus === "function") {
+          window.requestAnimationFrame(() => {
+            prev.focus({ preventScroll: true });
+          });
+        }
       }
     };
-  }, [open]);
+  }, [open, portal.isInline]);
 
   React.useEffect(() => {
     if (!open) {
@@ -174,7 +230,9 @@ export function ToneCommandDialog({
   React.useEffect(() => {
     const firstEnabled = grouped.flat.findIndex((item) => !item.disabled);
     setActiveIndex(firstEnabled >= 0 ? firstEnabled : 0);
-  }, [query, grouped.flat]);
+    // Reset only when query or the matched item signature actually changes (not inline array identity).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, groupedSignature]);
 
   React.useEffect(() => {
     if (!open || safeIndex < 0) return;
@@ -255,6 +313,7 @@ export function ToneCommandDialog({
         const targetIdx = Number.isFinite(focusedOptIdx) ? focusedOptIdx : safeIndex;
         const chosen = grouped.flat[targetIdx];
         if (chosen && !chosen.disabled) {
+          closedBySelectRef.current = true;
           chosen.onSelect?.();
           handleClose();
         }
@@ -316,14 +375,15 @@ export function ToneCommandDialog({
               <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
           )}
-          <button
-            type="button"
+          <ToneButton
+            variant="ghost"
+            size="sm"
             onClick={handleClose}
             aria-label={isZh ? "关闭指令面板" : "Close command palette"}
-            className="tone-focus tone-touch-target inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity hover:opacity-80"
+            className="tone-overlay-close tone-touch-target h-7 shrink-0 px-1.5"
           >
             <ToneKbd>ESC</ToneKbd>
-          </button>
+          </ToneButton>
         </div>
 
         <div
@@ -372,6 +432,7 @@ export function ToneCommandDialog({
                       }}
                       onClick={() => {
                         if (item.disabled) return;
+                        closedBySelectRef.current = true;
                         item.onSelect?.();
                         handleClose();
                       }}
@@ -390,7 +451,11 @@ export function ToneCommandDialog({
                           </span>
                         )}
                         <span className="truncate font-medium">
-                          {renderCommandLabelMatch(item.label, query)}
+                          {renderCommandLabelMatch(
+                            item.label,
+                            query,
+                            grouped.rangesById.get(item.id)
+                          )}
                         </span>
                       </span>
                       <span className="relative z-10 flex min-w-0 shrink items-center gap-2">
@@ -520,7 +585,7 @@ export function ToneCommandDialog({
               <BaseDialog.Popup
                 ref={panelRef}
                 initialFocus={inputRef}
-                finalFocus={prevFocusRef}
+                finalFocus={() => (closedBySelectRef.current ? false : prevFocusRef.current)}
                 aria-modal="true"
                 aria-label={isZh ? "指令面板" : "Command palette"}
                 data-tone-glass-host=""

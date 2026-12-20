@@ -6,23 +6,46 @@ import { toneCn } from "../cn";
 export interface ToneAspectRatioProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Width divided by height (e.g. `16 / 9`, `4 / 3`, `1`). */
   ratio?: number;
+  rounded?: "none" | "sm" | "md" | "lg" | "xl";
+  /** Optional helper applying `object-cover` or `object-contain` to direct `<img>`/`<video>` children. */
+  fit?: "cover" | "contain";
 }
+
+const ASPECT_ROUNDED_CLASS = {
+  none: "",
+  sm: "rounded-[var(--tone-radius-sm)]",
+  md: "rounded-[var(--tone-radius-md)]",
+  lg: "rounded-[var(--tone-radius-lg)]",
+  xl: "rounded-[var(--tone-radius-xl)]",
+} as const;
 
 /**
  * Responsive fixed-ratio media/surface frame using native CSS `aspect-ratio`.
  */
 export const ToneAspectRatio = React.forwardRef<HTMLDivElement, ToneAspectRatioProps>(
-  function ToneAspectRatio({ ratio = 16 / 9, className = "", style, children, ...rest }, ref) {
+  function ToneAspectRatio(
+    { ratio = 16 / 9, rounded = "none", fit, className = "", style, children, ...rest },
+    ref
+  ) {
     const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9;
 
     return (
       <div
         ref={ref}
+        data-slot="aspect-ratio"
         style={{
           aspectRatio: String(safeRatio),
           ...style,
         }}
-        className={toneCn("relative w-full min-w-0 overflow-hidden", className)}
+        className={toneCn(
+          "relative w-full min-w-0 overflow-hidden",
+          ASPECT_ROUNDED_CLASS[rounded],
+          fit === "cover" &&
+            "[&>img]:h-full [&>img]:w-full [&>img]:object-cover [&>video]:h-full [&>video]:w-full [&>video]:object-cover",
+          fit === "contain" &&
+            "[&>img]:h-full [&>img]:w-full [&>img]:object-contain [&>video]:h-full [&>video]:w-full [&>video]:object-contain",
+          className
+        )}
         {...rest}
       >
         {children}

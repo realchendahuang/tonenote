@@ -60,6 +60,8 @@ export function TonePromptComposer({
   onRemoveMention,
   attachments = [],
   onAddAttachment,
+  onFilesAdded,
+  accept,
   onRemoveAttachment,
   slashCommands = [],
   mentionCandidates = [],
@@ -70,7 +72,7 @@ export function TonePromptComposer({
   onModelChange,
   modelParams,
   onModelParamsChange,
-  contextPercent = 34,
+  contextPercent,
   stickyKeyboard = true,
   locale: localeProp,
   className = "",
@@ -85,6 +87,10 @@ export function TonePromptComposer({
   onRemoveMention?: (id: string) => void;
   attachments?: ReadonlyArray<TonePromptAttachment>;
   onAddAttachment?: () => void;
+  /** Optional handler invoked for dropped, pasted, or file-picker selected files. */
+  onFilesAdded?: (files: File[]) => void;
+  /** Optional `accept` attribute for the built-in hidden `<input type="file">`. */
+  accept?: string;
   onRemoveAttachment?: (id: string) => void;
   slashCommands?: ReadonlyArray<ToneSlashCommand>;
   mentionCandidates?: ReadonlyArray<ToneMentionChip>;
@@ -95,25 +101,29 @@ export function TonePromptComposer({
   onModelChange?: (m: string) => void;
   modelParams?: ToneModelParams;
   onModelParamsChange?: (next: ToneModelParams) => void;
+  /** Optional context window usage percentage (0–100). Hidden when omitted. */
   contextPercent?: number;
   stickyKeyboard?: boolean;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const { keyboardInset } = useToneVisualViewport({ enabled: stickyKeyboard });
   const composerId = React.useId();
   const listboxId = `${composerId}-menu`;
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [caretPos, setCaretPos] = React.useState(value.length);
   const [menuDismissedAt, setMenuDismissedAt] = React.useState<string | null>(null);
   const [activeMenuIdx, setActiveMenuIdx] = React.useState(0);
-  const clampedCtx = Number.isFinite(contextPercent)
-    ? Math.min(100, Math.max(0, contextPercent))
-    : 0;
+  const [isDragOver, setIsDragOver] = React.useState(false);
+  const clampedCtx =
+    contextPercent !== undefined && Number.isFinite(contextPercent)
+      ? Math.min(100, Math.max(0, contextPercent))
+      : null;
   const resolvedPlaceholder =
     placeholder ??
     (isZh ? "输入任务、/ 命令或 @ 引用文件..." : "Ask, type / command, or @mention...");
@@ -208,10 +218,46 @@ export function TonePromptComposer({
 
   const activeOptionId = activeTrigger ? `${listboxId}-opt-${activeMenuIdx}` : undefined;
   const canSend = streaming ? Boolean(onStop) : value.trim().length > 0 || attachments.length > 0;
+  const canAttach = Boolean(onAddAttachment || onFilesAdded);
+
+  const emitFiles = React.useCallback(
+    (list: FileList | null | undefined) => {
+      if (!onFilesAdded || !list || list.length === 0) return;
+      onFilesAdded(Array.from(list));
+    },
+    [onFilesAdded]
+  );
 
   return (
     <div
       data-slot="card"
+      data-drag-over={isDragOver ? "true" : undefined}
+      onDragOver={
+        onFilesAdded
+          ? (e) => {
+              e.preventDefault();
+              if (!isDragOver) setIsDragOver(true);
+            }
+          : undefined
+      }
+      onDragLeave={
+        onFilesAdded
+          ? (e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsDragOver(false);
+              }
+            }
+          : undefined
+      }
+      onDrop={
+        onFilesAdded
+          ? (e) => {
+              e.preventDefault();
+              setIsDragOver(false);
+              emitFiles(e.dataTransfer?.files);
+            }
+          : undefined
+      }
       style={
         keyboardInset > 0
           ? { transform: "translate3d(0, calc(var(--tone-keyboard-inset, 0px) * -1), 0)" }
@@ -219,9 +265,25 @@ export function TonePromptComposer({
       }
       className={toneCn(
         "tone-card relative overflow-visible p-3.5 transition-[border-color,box-shadow,transform] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
+        isDragOver && "border-[var(--tone-accent)] ring-1 ring-[var(--tone-ring)]",
         className
       )}
     >
+      {onFilesAdded && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept={accept}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="hidden"
+          onChange={(e) => {
+            emitFiles(e.currentTarget.files);
+            e.currentTarget.value = "";
+          }}
+        />
+      )}
       {/* Floating / Slash Command & @ Mention Completion Menu */}
       <AnimatePresence>
         {activeTrigger && (
@@ -245,7 +307,10 @@ export function TonePromptComposer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
             transition={resolveToneTransition(
-              { ...TONE_SPRING_SNAPPY, opacity: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } },
+              {
+                ...TONE_SPRING_SNAPPY,
+                opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+              },
               motionMode
             )}
             className="tone-glass-floating absolute inset-x-0 bottom-full z-[var(--tone-z-popover)] mb-2 overflow-hidden rounded-[var(--tone-radius-lg)] border"
@@ -462,6 +527,16 @@ export function TonePromptComposer({
         onSelect={(e) => {
           setCaretPos(e.currentTarget.selectionStart ?? e.currentTarget.value.length);
         }}
+        onPaste={
+          onFilesAdded
+            ? (e) => {
+                const files = e.clipboardData?.files;
+                if (files && files.length > 0) {
+                  emitFiles(files);
+                }
+              }
+            : undefined
+        }
         onKeyDown={(e) => {
           if (isImeComposing(e)) return;
           if (activeTrigger) {
@@ -488,6 +563,11 @@ export function TonePromptComposer({
               return;
             }
           }
+          if (e.key === "Escape" && streaming && onStop) {
+            e.preventDefault();
+            onStop();
+            return;
+          }
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             if (!streaming && (value.trim() || attachments.length > 0)) onSubmit();
@@ -500,12 +580,18 @@ export function TonePromptComposer({
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-2">
-          {onAddAttachment && (
+          {canAttach && (
             <ToneButton
               variant="ghost"
               size="icon-sm"
               className="tone-touch-target"
-              onClick={onAddAttachment}
+              onClick={() => {
+                if (onAddAttachment) {
+                  onAddAttachment();
+                } else if (fileInputRef.current) {
+                  fileInputRef.current.click();
+                }
+              }}
               aria-label={isZh ? "添加附件" : "Add attachment"}
               title={isZh ? "添加附件" : "Add attachment"}
             >
@@ -525,19 +611,21 @@ export function TonePromptComposer({
               ariaLabel={isZh ? "选择模型" : "Select model"}
             />
           )}
-          <span
-            title={isZh ? `上下文 ${clampedCtx}%` : `Context ${clampedCtx}%`}
-            className="tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
-          >
-            <ToneProgressRing
-              value={clampedCtx}
-              size="xs"
-              tone={clampedCtx > 80 ? "warning" : "accent"}
-              label={isZh ? `上下文 ${clampedCtx}%` : `Context ${clampedCtx}%`}
-              locale={locale}
-            />
-            <span>{clampedCtx}%</span>
-          </span>
+          {clampedCtx !== null && (
+            <span
+              title={isZh ? `上下文 ${clampedCtx}%` : `Context ${clampedCtx}%`}
+              className="tone-tabular inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
+            >
+              <ToneProgressRing
+                value={clampedCtx}
+                size="xs"
+                tone={clampedCtx > 80 ? "warning" : "accent"}
+                label={isZh ? `上下文 ${clampedCtx}%` : `Context ${clampedCtx}%`}
+                locale={locale}
+              />
+              <span>{clampedCtx}%</span>
+            </span>
+          )}
         </div>
 
         <ToneButton

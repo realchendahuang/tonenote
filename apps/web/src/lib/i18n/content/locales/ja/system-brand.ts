@@ -1,6 +1,9 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "Design System": "デザインシステム",
+  Copied: "コピーしました",
+  Copy: "コピー",
   "Light mark": "ライトマーク",
   "Dark mark": "ダークマーク",
   Monochrome: "モノクローム",
@@ -18,7 +21,6 @@ const dict: ContentDictionary = {
   Clearspace: "クリアスペース",
   "Mark & clearspace": "マークとクリアスペース",
   "Tone UI emblem": "Tone UI エンブレム",
-  Components: "コンポーネント",
   System: "システム",
   "Download {labelEn} ({format})": "{labelEn}（{format}）をダウンロード",
   Minimum: "最小アイコン",
@@ -392,6 +394,28 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "即応フィードバックと静かなモーション",
   "Forgiveness & Safe Recovery": "誤操作への寛容さと安全な回復",
   "Accessible by Default": "既定のアクセシビリティ",
+  "Design language, foundations, guidelines & delivery architecture":
+    "デザイン言語・ビジュアル基盤・インタラクション規範・配信設計",
+  "Components\u0000组件库": "コンポーネント集",
+  "Components\u0000组件": "コンポーネント",
+  "On-demand atomic primitives & interactive controls":
+    "必要な分だけ導入できる原子プリミティブと操作部品",
+  Patterns: "構成パターン",
+  "Copyable pages, workflows, editorial blocks & AI orchestrations":
+    "そのまま使える画面全体・業務フロー・記事ブロック・AI 連携",
+  "AI & Skill": "AI と Skill",
+  "L0–L3 progressive endpoints, offline audit CLI & prompts":
+    "L0–L3 段階的エンドポイント、オフライン監査 CLI、プロンプト集",
+  "Install tokens & Tailwind v4 bridge": "トークンと Tailwind v4 基盤を導入",
+  "Add an atomic component": "原子コンポーネントを追加",
+  "Install offline Skill CLI": "オフライン Skill CLI を導入",
+  "Compact L0 router for agents & developers": "エージェント・開発者向けの最小 L0 ルーター",
+  "Neutral scale, G² radii & Tailwind v4 vars": "ニュートラル階調・G² 角丸・Tailwind v4 変数",
+  "Indexes all 31 system specs & components": "全 31 のシステム仕様とコンポーネントを索引化",
+  "Site architecture": "サイト 4 領域の構成",
+  "Quick start": "クイック導入",
+  "Specification groups": "仕様グループ案内",
+  "Reference Endpoints": "参照エンドポイント",
 };
 
 export default dict;

@@ -124,34 +124,51 @@ html::-webkit-scrollbar-thumb:hover {
   .tone-touch-target::after {
     content: "";
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
     width: max(100%, 44px);
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
   }
+
+  [dir="rtl"] .tone-touch-target::after {
+    transform: translate(50%, -50%);
+  }
 }
 
-/* Mobile Safe-Area, Container Query & Touch Utilities */
+/* Mobile Safe-Area, Container Query & Touch Utilities (Logical Properties + RTL Hardware Notch Swap) */
 .tone-pt-safe {
-  padding-top: var(--tone-safe-top);
+  padding-block-start: var(--tone-safe-top);
 }
 
 .tone-pb-safe {
-  padding-bottom: var(--tone-safe-bottom);
+  padding-block-end: var(--tone-safe-bottom);
 }
 
+.tone-ps-safe,
 .tone-pl-safe {
-  padding-left: var(--tone-safe-left);
+  padding-inline-start: var(--tone-safe-left);
 }
 
+.tone-pe-safe,
 .tone-pr-safe {
-  padding-right: var(--tone-safe-right);
+  padding-inline-end: var(--tone-safe-right);
+}
+
+[dir="rtl"] .tone-pl-safe {
+  padding-inline-start: var(--tone-safe-right);
+}
+
+[dir="rtl"] .tone-pr-safe {
+  padding-inline-end: var(--tone-safe-left);
 }
 
 .tone-px-safe {
-  padding-left: var(--tone-safe-left);
-  padding-right: var(--tone-safe-right);
+  padding-inline: var(--tone-safe-left) var(--tone-safe-right);
+}
+
+[dir="rtl"] .tone-px-safe {
+  padding-inline: var(--tone-safe-right) var(--tone-safe-left);
 }
 
 .tone-container {

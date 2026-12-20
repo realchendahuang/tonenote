@@ -12,6 +12,8 @@ export interface ToneDrawerProps {
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  size?: "sm" | "md" | "lg" | "full";
+  showCloseButton?: boolean;
   snapPoints?: ReadonlyArray<number>;
   defaultSnapPoint?: number;
   activeSnapPoint?: number;
@@ -21,6 +23,11 @@ export interface ToneDrawerProps {
   role?: "dialog" | "alertdialog";
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
+  closeDisabled?: boolean;
+  ariaLabel?: string;
+  "aria-label"?: string;
+  ariaDescribedby?: string;
+  "aria-describedby"?: string;
   locale?: ToneLocale;
   className?: string;
 }
@@ -37,6 +44,8 @@ export function ToneDrawer({
   description,
   children,
   footer,
+  size,
+  showCloseButton,
   snapPoints,
   defaultSnapPoint,
   activeSnapPoint,
@@ -46,6 +55,11 @@ export function ToneDrawer({
   role = "dialog",
   closeOnBackdropClick = true,
   closeOnEscape = true,
+  closeDisabled = false,
+  ariaLabel,
+  "aria-label": ariaLabelKebab,
+  ariaDescribedby,
+  "aria-describedby": ariaDescribedbyKebab,
   locale,
   className = "",
 }: ToneDrawerProps) {
@@ -58,6 +72,8 @@ export function ToneDrawer({
       title={title}
       subtitle={description}
       footer={footer}
+      size={size}
+      showCloseButton={showCloseButton}
       snapPoints={snapPoints}
       defaultSnapPoint={defaultSnapPoint}
       activeSnapPoint={activeSnapPoint}
@@ -67,6 +83,9 @@ export function ToneDrawer({
       role={role}
       closeOnBackdropClick={closeOnBackdropClick}
       closeOnEscape={closeOnEscape}
+      closeDisabled={closeDisabled}
+      ariaLabel={ariaLabelKebab ?? ariaLabel}
+      ariaDescribedby={ariaDescribedbyKebab ?? ariaDescribedby}
       locale={locale}
       className={className}
     >

@@ -394,8 +394,15 @@ const dict: ContentDictionary = {
   "Spinner size.": "載入指示器尺寸。",
   "Accessible status label.": "供螢幕報讀器朗讀的無障礙狀態標籤。",
   Skeleton: "骨架畫面",
+  "Placeholder shape variant (text renders staggered multi-line bars).":
+    "預留位置形態變體（text 繪製錯落波峰的多行骨架）。",
   "Border radius scale.": "圓角規格。",
+  "Number of lines when variant is text (1–8).": "text 變體下的預留位置行數（1–8）。",
   "Width and height utility classes.": "控制預留位置區塊寬高尺寸的樣式類別。",
+  "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).":
+    "ToneSkeletonRegion / useToneDelayedLoading 延遲顯示閾值（毫秒）。",
+  "Minimum visible duration once shown to prevent flicker (ms).":
+    "骨架顯示後的最短停留時長，避免快速切換閃爍（毫秒）。",
   "Empty State": "空狀態",
   "Empty state heading.": "空狀態主標題。",
   "Built-in monochrome illustration.": "內建純墨單色向量插畫。",

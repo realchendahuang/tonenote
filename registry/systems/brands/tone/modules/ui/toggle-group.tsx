@@ -5,7 +5,7 @@ import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import {
   resolveToneTransition,
   TONE_DURATIONS,
@@ -21,11 +21,15 @@ export interface ToneToggleGroupOption<T extends string = string> {
   value: T;
   label?: React.ReactNode;
   icon?: React.ReactNode;
+  title?: string;
   ariaLabel?: string;
   disabled?: boolean;
 }
 
-export interface ToneToggleGroupProps<T extends string = string> {
+export interface ToneToggleGroupProps<T extends string = string> extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange" | "children" | "className"
+> {
   ref?: React.Ref<HTMLDivElement>;
   items?: ReadonlyArray<ToneToggleGroupOption<T>>;
   value?: ReadonlyArray<T>;
@@ -33,7 +37,8 @@ export interface ToneToggleGroupProps<T extends string = string> {
   onValueChange?: (value: T[]) => void;
   multiple?: boolean;
   orientation?: "horizontal" | "vertical";
-  size?: "sm" | "md";
+  variant?: "default" | "outline";
+  size?: "sm" | "md" | "lg";
   sound?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
@@ -56,6 +61,7 @@ export function ToneToggleGroup<T extends string = string>({
   onValueChange,
   multiple = false,
   orientation = "horizontal",
+  variant = "default",
   size = "sm",
   sound = true,
   disabled = false,
@@ -63,10 +69,12 @@ export function ToneToggleGroup<T extends string = string>({
   "aria-label": ariaLabelAttr,
   locale: localeProp,
   className = "",
+  style,
   children,
+  ...rest
 }: ToneToggleGroupProps<T>) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "切换按钮组" : "Toggle group");
   const groupId = React.useId();
   const motionMode = useToneMotionMode();
@@ -93,10 +101,19 @@ export function ToneToggleGroup<T extends string = string>({
     };
   }, [pressedVal]);
 
+  React.useEffect(() => {
+    if (disabled) {
+      setHoveredVal(null);
+      setPressedVal(null);
+    }
+  }, [disabled]);
+
   const itemSizeClass =
     size === "sm"
       ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
-      : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]";
+      : size === "lg"
+        ? "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]";
 
   const hoverSpring = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const activeSpring = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
@@ -109,6 +126,7 @@ export function ToneToggleGroup<T extends string = string>({
   return (
     <LayoutGroup id={groupId}>
       <BaseToggleGroup
+        {...rest}
         ref={ref}
         value={controlledValue}
         defaultValue={defaultValue}
@@ -116,7 +134,10 @@ export function ToneToggleGroup<T extends string = string>({
         orientation={orientation}
         disabled={disabled}
         aria-label={resolvedAriaLabel}
-        onMouseLeave={() => setHoveredVal(null)}
+        onMouseLeave={(e) => {
+          setHoveredVal(null);
+          rest.onMouseLeave?.(e);
+        }}
         onValueChange={(next) => {
           const typedNext = next as T[];
           setInteracted(true);
@@ -125,11 +146,14 @@ export function ToneToggleGroup<T extends string = string>({
           if (sound) triggerToneSound("tick");
           onValueChange?.(typedNext);
         }}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "relative isolate inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] bg-transparent py-0.5",
+          "relative isolate inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] py-0.5",
+          variant === "outline"
+            ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1 shadow-[var(--tone-shadow-xs)]"
+            : "bg-transparent",
           orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
-          disabled && "opacity-50",
+          disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
       >
@@ -145,6 +169,7 @@ export function ToneToggleGroup<T extends string = string>({
                   key={item.value}
                   value={item.value}
                   disabled={isItemDisabled}
+                  title={item.title}
                   aria-label={item.ariaLabel}
                   onMouseEnter={() => {
                     if (!isItemDisabled) setHoveredVal(item.value);
@@ -160,7 +185,11 @@ export function ToneToggleGroup<T extends string = string>({
                     isDown
                       ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                       : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
-                    isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+                    isItemDisabled
+                      ? disabled
+                        ? "cursor-not-allowed"
+                        : "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                      : "cursor-pointer",
                     itemSizeClass
                   )}
                 >

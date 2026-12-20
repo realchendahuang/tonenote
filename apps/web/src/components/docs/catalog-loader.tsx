@@ -1,12 +1,7 @@
-import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
-import {
-  useToneMotionMode,
-  useToneMotionTransition,
-} from "@registry/systems/brands/tone/modules/portal";
-import { motion } from "motion/react";
-import * as React from "react";
 import type { CatalogChunkId } from "@/components/docs/catalog-index";
 import type { ComponentDocEntry } from "@/components/docs/catalog/types";
+
+export { LiveTileStage } from "@/components/docs/live-tile-stage";
 
 export const CATALOG_META_PILL_CLS =
   "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
@@ -66,97 +61,4 @@ export function loadCatalogChunk(chunk: CatalogChunkId): Promise<readonly Compon
     catalogChunkCache.set(chunk, promise);
   }
   return promise;
-}
-
-const sharedTileCallbacks = new Map<Element, () => void>();
-let sharedTileObserver: IntersectionObserver | null = null;
-
-function observeLiveTile(el: Element, onVisible: () => void): () => void {
-  if (typeof IntersectionObserver === "undefined") {
-    onVisible();
-    return () => {};
-  }
-  if (!sharedTileObserver) {
-    sharedTileObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const cb = sharedTileCallbacks.get(entry.target);
-          sharedTileCallbacks.delete(entry.target);
-          sharedTileObserver?.unobserve(entry.target);
-          cb?.();
-        }
-        if (sharedTileCallbacks.size === 0 && sharedTileObserver) {
-          sharedTileObserver.disconnect();
-          sharedTileObserver = null;
-        }
-      },
-      { rootMargin: "200px" }
-    );
-  }
-  sharedTileCallbacks.set(el, onVisible);
-  sharedTileObserver.observe(el);
-  return () => {
-    sharedTileCallbacks.delete(el);
-    sharedTileObserver?.unobserve(el);
-    if (sharedTileCallbacks.size === 0 && sharedTileObserver) {
-      sharedTileObserver.disconnect();
-      sharedTileObserver = null;
-    }
-  };
-}
-
-/**
- * Mounts a tile's live preview when it approaches the viewport via one shared
- * IntersectionObserver, keeping scroll performance smooth and initial bundles lean.
- */
-export function LiveTileStage({
-  ready = true,
-  onReveal,
-  children,
-  className,
-}: {
-  ready?: boolean;
-  onReveal?: () => void;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const [shown, setShown] = React.useState(false);
-  const ref = React.useRef<HTMLDivElement | null>(null);
-  const onRevealRef = React.useRef(onReveal);
-  onRevealRef.current = onReveal;
-  const motionMode = useToneMotionMode();
-  const fadeTransition = useToneMotionTransition({
-    duration: TONE_DURATIONS.control,
-    ease: TONE_EASE_OUT,
-  });
-
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observeLiveTile(el, () => {
-      setShown(true);
-      onRevealRef.current?.();
-    });
-  }, []);
-
-  return (
-    <div ref={ref} className={className}>
-      {shown ? (
-        ready ? (
-          <motion.div
-            key="live-tile-ready"
-            initial={motionMode === "instant" ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={fadeTransition}
-            className="flex h-full w-full max-w-full items-center justify-center"
-          >
-            {children}
-          </motion.div>
-        ) : (
-          children
-        )
-      ) : null}
-    </div>
-  );
 }

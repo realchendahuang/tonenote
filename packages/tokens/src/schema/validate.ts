@@ -12,8 +12,12 @@ import { TONE_GLASS_SCHEMA } from "./glass.ts";
 import { evaluateCubicBezier, TONE_MOTION_RESOLVED, TONE_MOTION_SCHEMA } from "./motion.ts";
 import {
   TONE_CANVAS_PRESETS_SCHEMA,
+  TONE_CHART_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
+  TONE_DEFAULT_CANVAS_SCHEMA,
+  TONE_SKELETON_SCHEMA,
   TONE_STATUS_SCHEMA,
+  TONE_SWITCH_SCHEMA,
 } from "./palettes.ts";
 
 function parseColorRgba(raw: string): { r: number; g: number; b: number; a: number } {
@@ -202,13 +206,34 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
         );
       }
 
-      // WCAG 2.1 SC 1.4.11 Non-text Contrast: interactive control borders >= 3.0:1 on all 6 grounds
+      // WCAG 2.1 SC 1.4.11 Non-text Contrast: interactive control borders, border-control-soft (= borderControl),
+      // and switch unchecked track must all clear >= 3.0:1 on all 6 grounds across all 4 canvases.
+      const swTrack = TONE_SWITCH_SCHEMA[polarity].track;
+      const swThumb = TONE_SWITCH_SCHEMA[polarity].thumb;
+      const swThumbRatio = contrastRatio(swTrack, swThumb);
+      if (swThumbRatio < 3.0) {
+        errors.push(
+          `Switch (${polarity}) track (${swTrack}) WCAG 1.4.11 contrast vs thumb (${swThumb}) < 3.0:1 (${swThumbRatio.toFixed(2)}:1)`
+        );
+      }
       for (const groundKey of ["bg", "surface", "subtle", "input", "popover", "stage"] as const) {
         const ground = p[groundKey];
         const ctrlRatio = contrastRatio(p.borderControl, ground);
         if (ctrlRatio < 3.0) {
           errors.push(
             `Canvas "${canvas.id}" (${polarity}) borderControl (${p.borderControl}) WCAG 1.4.11 contrast on ${groundKey} (${ground}) < 3.0:1 (${ctrlRatio.toFixed(2)}:1)`
+          );
+        }
+        const softBorderRatio = contrastRatio(p.borderControl, ground);
+        if (softBorderRatio < 3.0) {
+          errors.push(
+            `Canvas "${canvas.id}" (${polarity}) borderControlSoft (${p.borderControl}) WCAG 1.4.11 contrast on ${groundKey} (${ground}) < 3.0:1 (${softBorderRatio.toFixed(2)}:1)`
+          );
+        }
+        const swTrackRatio = contrastRatio(swTrack, ground);
+        if (swTrackRatio < 3.0) {
+          errors.push(
+            `Canvas "${canvas.id}" (${polarity}) switchTrack (${swTrack}) WCAG 1.4.11 contrast on ${groundKey} (${ground}) < 3.0:1 (${swTrackRatio.toFixed(2)}:1)`
           );
         }
         const hoverRatio = contrastRatio(p.borderHover, ground);
@@ -284,6 +309,30 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
+  // 2c. Neutral chart-3 non-text contrast (>= 3.0:1 on default bg/stage) + light warning-solid guardrail
+  for (const polarity of ["light", "dark"] as const) {
+    const defCanvas = TONE_DEFAULT_CANVAS_SCHEMA[polarity];
+    const chart3 = TONE_CHART_SCHEMA[polarity].chart3;
+    for (const [groundName, groundHex] of [
+      ["bg", defCanvas.bg],
+      ["stage", defCanvas.stage],
+    ] as const) {
+      const ratio = contrastRatio(chart3, groundHex);
+      if (ratio < 3.0) {
+        errors.push(
+          `Chart (${polarity}) chart3 (${chart3}) WCAG 1.4.11 contrast on default ${groundName} (${groundHex}) < 3.0:1 (${ratio.toFixed(2)}:1)`
+        );
+      }
+    }
+  }
+  const lightWarning = TONE_STATUS_SCHEMA.light.warning;
+  const warningOnSolidRatio = contrastRatio(lightWarning.onSolid, lightWarning.solid);
+  if (warningOnSolidRatio < 7.0) {
+    errors.push(
+      `Light warning.solid (${lightWarning.solid}) is below 3.0:1 on white ground and MUST maintain >= 7.0:1 onSolid contrast (got ${warningOnSolidRatio.toFixed(2)}:1) plus border stroke pairing.`
+    );
+  }
+
   // 3. Matte button discipline: zero glossy top sheen & zero shiny white inset top bevel (Light & Dark, 3- or 4-length syntax)
   for (const polarity of ["light", "dark"] as const) {
     const el = TONE_ELEVATION_SCHEMA[polarity];
@@ -357,7 +406,7 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 5b. Optional media-only glass translucency & monotonic clarity ladder (zero opaque white/gray plastic stickers)
+  // 5b. Media-only glass translucency, blur >= 10px & monotonic clarity ladder across ALL presets
   for (const [polarity, minAlpha, maxAlpha] of [
     ["light", 0.35, 0.72],
     ["dark", 0.35, 0.68],
@@ -374,6 +423,20 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
       errors.push(
         `Media glass (${polarity}) blur (${gl.media.blur}) must be >= 10px for genuine frost diffusion`
       );
+    }
+    for (const [presetName, preset] of Object.entries(gl.clarity)) {
+      const presetAlpha = parseColorRgba(preset.mediaBg).a;
+      if (presetAlpha < minAlpha || presetAlpha > maxAlpha) {
+        errors.push(
+          `Media glass clarity.${presetName} (${polarity}) alpha (${presetAlpha}) outside [${minAlpha}, ${maxAlpha}]`
+        );
+      }
+      const presetBlurPx = Number.parseFloat(preset.mediaBlur);
+      if (Number.isNaN(presetBlurPx) || presetBlurPx < 10) {
+        errors.push(
+          `Media glass clarity.${presetName} (${polarity}) mediaBlur (${preset.mediaBlur}) must be >= 10px`
+        );
+      }
     }
     const clearAlpha = parseColorRgba(gl.clarity.clear.mediaBg).a;
     const frostedAlpha = parseColorRgba(gl.clarity.frosted.mediaBg).a;
@@ -394,7 +457,20 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
   }
 
   // 7. Single-source motion physics invariants (restraint overshoot ceiling, exit acceleration & speed hierarchy)
+  const lightSkel = parseColorRgba(TONE_SKELETON_SCHEMA.light.shimmer);
+  const darkSkel = parseColorRgba(TONE_SKELETON_SCHEMA.dark.shimmer);
+  if (!(lightSkel.a > 0 && lightSkel.a <= 0.75)) {
+    errors.push(`Light skeleton shimmer alpha (${lightSkel.a}) must stay in (0, 0.75]`);
+  }
+  if (!(darkSkel.a > 0 && darkSkel.a <= 0.08)) {
+    errors.push(
+      `Dark skeleton shimmer alpha (${darkSkel.a}) must stay in (0, 0.08] to prevent dark-mode glare`
+    );
+  }
   const durs = TONE_MOTION_SCHEMA.durationsMs;
+  if (!(durs.skeleton >= 800 && durs.skeleton <= 3000)) {
+    errors.push(`Motion skeleton duration (${durs.skeleton}ms) outside [800, 3000]ms budget`);
+  }
   if (!(durs.micro < durs.control && durs.pageExit < durs.pageEnter && durs.surface < durs.sheet)) {
     errors.push(
       `Motion exit durations must be strictly shorter than paired entrances (micro=${durs.micro} < control=${durs.control}, pageExit=${durs.pageExit} < pageEnter=${durs.pageEnter}, surface=${durs.surface} < sheet=${durs.sheet})`

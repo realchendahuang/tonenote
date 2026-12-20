@@ -32,8 +32,8 @@ import { ToneRollingNumber } from "./ui/rolling-number";
 import { ToneSegmentedControl } from "./ui/segmented-control";
 
 /* ==========================================================================
- * 3. Pure-Neutral Data Visualization Suite (SVG + motion/react)
- *    100% --tone-chart-1..8 driven · Zero External Chart Deps · All .tone-tabular
+ * 3. Pure-Neutral Data Visualization Suite (SVG + d3 micro-modules + motion/react)
+ *    100% --tone-chart-1..8 driven · Geometry via d3-array/d3-delaunay/d3-scale/d3-shape · All .tone-tabular
  * ========================================================================== */
 
 const CHART_COLOR_VARS = [
@@ -98,7 +98,7 @@ const getChartColorVar = (i: number, override?: string) =>
 const useChartLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
-const defaultChartValueFormatter = (v: number) => formatToneNumber(v, { locale: "en" });
+const defaultChartValueFormatter = (v: number) => formatToneNumber(v);
 
 /* --- 3.0 Shared Chart Types & Multi-Chart Sync Context --- */
 
@@ -994,7 +994,8 @@ export function ToneLineAreaChart({
   className = "",
 }: ToneLineAreaChartProps) {
   const uid = React.useId().replace(/:/g, "");
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const resolvedCurve: ToneChartCurve = curve ?? (smooth ? "smooth" : "linear");
@@ -1758,7 +1759,8 @@ export function ToneDonutChart({
   locale: localeProp,
   className = "",
 }: ToneDonutChartProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
@@ -1971,7 +1973,8 @@ export function ToneHeatmapGrid({
   locale: localeProp,
   className = "",
 }: ToneHeatmapGridProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
@@ -2219,7 +2222,8 @@ export function ToneBarChart({
   locale: localeProp,
   className = "",
 }: ToneBarChartProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isHoriz = orientation === "horizontal";
@@ -2650,7 +2654,7 @@ export function ToneBreakdownBar({
   className = "",
 }: ToneBreakdownBarProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -2977,7 +2981,8 @@ export function ToneComboChart({
   locale: localeProp,
   className = "",
 }: ToneComboChartProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const { wrapRef, width } = useContainerWidth(480);
@@ -3760,7 +3765,7 @@ export function ToneMatrixHeatmap({
   className = "",
 }: ToneMatrixHeatmapProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [hovered, setHovered] = React.useState<{ x: number; y: number } | null>(null);
 
   const fmt = React.useCallback(
@@ -4057,7 +4062,7 @@ export function ToneFunnelChart({
   className = "",
 }: ToneFunnelChartProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
@@ -4570,7 +4575,8 @@ export function ToneChartCard({
   className = "",
   children,
 }: ToneChartCardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const [view, setView] = React.useState<"chart" | "table">(defaultView);
   const canToggleTable = Boolean(tableData && tableData.headers.length > 0);
   const activeView = canToggleTable ? view : "chart";

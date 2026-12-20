@@ -3,13 +3,13 @@
 import { RotateCw } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneSpinner } from "./spinner";
 
-export interface ToneInfiniteScrollProps {
+export interface ToneInfiniteScrollProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Whether additional pages can still be fetched. */
   hasMore: boolean;
   /** Async or sync loader invoked when the sentinel enters the trigger threshold. */
@@ -34,7 +34,8 @@ export interface ToneInfiniteScrollProps {
 
 /**
  * Viewport & container-aware infinite scroll sentinel (`ToneInfiniteScroll`) powered by
- * `IntersectionObserver` with in-flight deduplication, inline error retry, and quiet end-of-feed rail.
+ * `IntersectionObserver` with in-flight deduplication, caught-error retry latching (preventing
+ * unhandled rejections & observer retry loops), and quiet end-of-feed rail.
  */
 export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteScrollProps>(
   function ToneInfiniteScroll(
@@ -52,30 +53,63 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
       disabled = false,
       locale: localeProp,
       className = "",
+      style,
+      ...rest
     },
     ref
   ) {
-    const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(useToneLocale(localeProp));
     const sentinelRef = React.useRef<HTMLDivElement | null>(null);
     const inFlightRef = React.useRef(false);
+    const mountedRef = React.useRef(true);
     const [internalLoading, setInternalLoading] = React.useState(false);
+    const [internalError, setInternalError] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+      mountedRef.current = true;
+      return () => {
+        mountedRef.current = false;
+      };
+    }, []);
+
+    React.useEffect(() => {
+      if (!hasMore) setInternalError(null);
+    }, [hasMore]);
+
+    React.useEffect(() => {
+      if (error === false || error === null) setInternalError(null);
+    }, [error]);
 
     const isLoading = controlledLoading ?? internalLoading;
-    const hasError = Boolean(error);
-    const errorMessage = typeof error === "string" && error.trim().length > 0 ? error : null;
+    const effectiveError =
+      error !== undefined && error !== null && error !== false ? error : internalError;
+    const hasError = Boolean(effectiveError);
+    const errorMessage =
+      typeof effectiveError === "string" && effectiveError.trim().length > 0
+        ? effectiveError
+        : null;
 
-    const triggerLoad = React.useCallback(async () => {
-      if (disabled || !hasMore || isLoading || inFlightRef.current) return;
-      inFlightRef.current = true;
-      if (controlledLoading === undefined) setInternalLoading(true);
-      try {
-        await onLoadMore();
-      } finally {
-        inFlightRef.current = false;
-        if (controlledLoading === undefined) setInternalLoading(false);
-      }
-    }, [disabled, hasMore, isLoading, controlledLoading, onLoadMore]);
+    const triggerLoad = React.useCallback(
+      async (isManualRetry = false) => {
+        if (disabled || !hasMore || isLoading || inFlightRef.current) return;
+        if (hasError && !isManualRetry) return;
+        inFlightRef.current = true;
+        if (isManualRetry) setInternalError(null);
+        if (controlledLoading === undefined) setInternalLoading(true);
+        try {
+          await onLoadMore();
+        } catch (err) {
+          if (mountedRef.current) {
+            const msg = err instanceof Error && err.message.trim().length > 0 ? err.message : "";
+            setInternalError(msg || "__failed__");
+          }
+        } finally {
+          inFlightRef.current = false;
+          if (mountedRef.current && controlledLoading === undefined) setInternalLoading(false);
+        }
+      },
+      [disabled, hasMore, isLoading, hasError, controlledLoading, onLoadMore]
+    );
 
     React.useEffect(() => {
       if (disabled || !hasMore || isLoading || hasError) return;
@@ -85,7 +119,7 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
       const observer = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
-            void triggerLoad();
+            void triggerLoad(false);
           }
         },
         {
@@ -107,40 +141,55 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
       [ref]
     );
 
+    const displayError =
+      errorMessage && errorMessage !== "__failed__"
+        ? errorMessage
+        : (retryLabel ?? (isZh ? "加载失败，点击重试" : "Failed · Tap to retry"));
+
     return (
       <div
         ref={setRefs}
+        data-slot="infinite-scroll"
         data-tone-infinite-scroll="true"
-        role="status"
-        aria-live="polite"
-        style={{ fontFamily: "var(--tone-font-sans)" }}
+        data-state={isLoading ? "loading" : hasError ? "error" : hasMore ? "idle" : "end"}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
           "flex min-h-[48px] w-full items-center justify-center px-4 py-4 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
           className
         )}
+        {...rest}
       >
         {isLoading ? (
-          <span className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]">
+          <span
+            role="status"
+            aria-live="polite"
+            className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]"
+          >
             <ToneSpinner size="sm" />
             <span>{loadingLabel ?? (isZh ? "加载中…" : "Loading…")}</span>
           </span>
         ) : hasError ? (
-          <ToneButton variant="secondary" size="sm" onClick={() => void triggerLoad()}>
-            <RotateCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>
-              {errorMessage ??
-                retryLabel ??
-                (isZh ? "加载失败，点击重试" : "Failed · Tap to retry")}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span role="alert" className="sr-only">
+              {displayError}
             </span>
-          </ToneButton>
+            <ToneButton variant="secondary" size="sm" onClick={() => void triggerLoad(true)}>
+              <RotateCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{displayError}</span>
+            </ToneButton>
+          </div>
         ) : !hasMore ? (
-          <div className="flex w-full max-w-[260px] items-center gap-3">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex w-full max-w-[260px] items-center gap-3"
+          >
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
             <span className="shrink-0">{endLabel ?? (isZh ? "已经到底了" : "No more items")}</span>
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
           </div>
         ) : (
-          <ToneButton variant="ghost" size="sm" onClick={() => void triggerLoad()}>
+          <ToneButton variant="ghost" size="sm" onClick={() => void triggerLoad(true)}>
             {loadMoreLabel ?? (isZh ? "加载更多" : "Load more")}
           </ToneButton>
         )}

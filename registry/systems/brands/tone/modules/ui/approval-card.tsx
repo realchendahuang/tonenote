@@ -62,12 +62,46 @@ export function ToneApprovalCard({
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [alwaysSession, setAlwaysSession] = React.useState(false);
   const [rejecting, setRejecting] = React.useState(false);
   const [rejectReason, setRejectReason] = React.useState("");
+  const [rejectValidationError, setRejectValidationError] = React.useState(false);
+  const rejectInputRef = React.useRef<HTMLInputElement | null>(null);
+  const prevStatusRef = React.useRef(status);
+
+  React.useEffect(() => {
+    const prev = prevStatusRef.current;
+    prevStatusRef.current = status;
+    if (status === "pending" && prev !== "pending") {
+      setAlwaysSession(false);
+      setRejecting(false);
+      setRejectReason("");
+      setRejectValidationError(false);
+    }
+  }, [status]);
+
+  React.useEffect(() => {
+    if (status === "pending" && rejecting && requireRejectReason) {
+      const id = window.requestAnimationFrame(() => rejectInputRef.current?.focus());
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, [status, rejecting, requireRejectReason]);
+
+  const submitRejectReason = () => {
+    const trimmed = rejectReason.trim();
+    if (requireRejectReason && !trimmed) {
+      setRejectValidationError(true);
+      rejectInputRef.current?.focus();
+      return;
+    }
+    onReject?.(trimmed || undefined);
+    setRejecting(false);
+    setRejectReason("");
+    setRejectValidationError(false);
+  };
 
   const riskConfig = riskLevel
     ? {
@@ -95,7 +129,8 @@ export function ToneApprovalCard({
         critical: {
           label: isZh ? "高危操作" : "Critical",
           badgeTone: "destructive" as const,
-          borderClass: "border-[var(--tone-danger-border)]",
+          borderClass:
+            "border-[var(--tone-danger)] ring-1 ring-[var(--tone-danger-border)] bg-[color-mix(in_srgb,var(--tone-danger-soft)_45%,var(--tone-bg-card))]",
           iconColor: "text-[var(--tone-danger)]",
           isAlert: true,
         },
@@ -273,24 +308,31 @@ export function ToneApprovalCard({
         <div className="pt-3">
           <div className="flex flex-col gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2.5 sm:flex-row sm:items-center">
             <ToneInput
+              ref={rejectInputRef}
               size="sm"
               type="text"
+              aria-label={isZh ? "暂缓或拒绝原因" : "Reason for declining"}
+              aria-invalid={rejectValidationError || undefined}
               value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
+              onChange={(e) => {
+                setRejectReason(e.target.value);
+                if (rejectValidationError && e.target.value.trim()) {
+                  setRejectValidationError(false);
+                }
+              }}
               onKeyDown={(e) => {
                 if (isImeComposing(e)) return;
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  onReject?.(rejectReason.trim() || undefined);
-                  setRejecting(false);
-                  setRejectReason("");
+                  submitRejectReason();
                 } else if (e.key === "Escape") {
                   setRejecting(false);
+                  setRejectValidationError(false);
                 }
               }}
               placeholder={
                 rejectReasonPlaceholder ??
-                (isZh ? "说明暂缓或修改建议（可选）..." : "Reason or guidance (optional)...")
+                (isZh ? "请说明暂缓或修改建议（必填）..." : "Reason or guidance (required)...")
               }
               wrapperClassName="min-w-0 flex-1"
             />
@@ -301,6 +343,7 @@ export function ToneApprovalCard({
                 onClick={() => {
                   setRejecting(false);
                   setRejectReason("");
+                  setRejectValidationError(false);
                 }}
               >
                 {isZh ? "取消" : "Cancel"}
@@ -308,16 +351,21 @@ export function ToneApprovalCard({
               <ToneButton
                 variant="destructive"
                 size="sm"
-                onClick={() => {
-                  onReject?.(rejectReason.trim() || undefined);
-                  setRejecting(false);
-                  setRejectReason("");
-                }}
+                disabled={!rejectReason.trim()}
+                onClick={submitRejectReason}
               >
                 {isZh ? "确认暂缓" : "Confirm"}
               </ToneButton>
             </div>
           </div>
+          {rejectValidationError && (
+            <p
+              role="alert"
+              className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
+            >
+              {isZh ? "请填写暂缓原因后再提交" : "Please enter a reason before declining."}
+            </p>
+          )}
         </div>
       </ToneCollapse>
 

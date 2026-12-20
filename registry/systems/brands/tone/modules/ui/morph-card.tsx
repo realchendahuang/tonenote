@@ -69,7 +69,7 @@ export function ToneMorphCard({
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolledOpen;
@@ -153,16 +153,12 @@ export function ToneMorphCard({
                 layout="position"
                 layoutId={`${scope}-${id}-meta`}
                 transition={cardTransition}
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
+                className="tone-tabular mt-0.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
               >
                 {meta}
               </motion.div>
             ) : (
-              <div
-                style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
-              >
+              <div className="tone-tabular mt-0.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {meta}
               </div>
             ))}
@@ -252,7 +248,7 @@ export function ToneMorphCard({
                       ? {
                           opacity: 0,
                           scale: 0.96,
-                          clipPath: "inset(6% 4% 6% 4% round 22px)",
+                          clipPath: "inset(6% 4% 6% 4% round var(--tone-radius-xl))",
                         }
                       : !allowSharedLayout && mode === "reduced"
                         ? { opacity: 0 }
@@ -263,7 +259,7 @@ export function ToneMorphCard({
                       ? {
                           opacity: 1,
                           scale: 1,
-                          clipPath: "inset(0% 0% 0% 0% round 22px)",
+                          clipPath: "inset(0% 0% 0% 0% round var(--tone-radius-xl))",
                         }
                       : !allowSharedLayout && mode === "reduced"
                         ? { opacity: 1 }
@@ -274,7 +270,7 @@ export function ToneMorphCard({
                       ? {
                           opacity: 0,
                           scale: 0.97,
-                          clipPath: "inset(4% 3% 4% 3% round 22px)",
+                          clipPath: "inset(4% 3% 4% 3% round var(--tone-radius-xl))",
                           transition: detailExitTransition,
                         }
                       : !allowSharedLayout && mode === "reduced"
@@ -294,9 +290,9 @@ export function ToneMorphCard({
                     {
                       borderRadius: "var(--tone-radius-xl)",
                       "--tone-parent-radius": "var(--tone-radius-xl)",
-                      "--tone-parent-pad": "12px",
+                      "--tone-parent-pad": "var(--tone-space-3)",
                       "--tone-radius-concentric":
-                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - var(--tone-space-3)), var(--tone-radius-sm)))",
                     } as React.CSSProperties
                   }
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]`}
@@ -318,8 +314,7 @@ export function ToneMorphCard({
                               layout={allowSharedLayout ? "position" : undefined}
                               layoutId={allowSharedLayout ? `${scope}-${id}-meta` : undefined}
                               transition={cardTransition}
-                              style={{ fontFamily: "var(--tone-font-mono)" }}
-                              className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
+                              className="tone-tabular mt-0.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
                             >
                               {meta}
                             </motion.div>

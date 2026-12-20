@@ -279,6 +279,7 @@ export const TONE_MOTION_SCHEMA = {
     roll: 440,
     pageExit: 120,
     pageEnter: 180,
+    skeleton: 1600,
   },
   marqueeDurationSec: 34,
   pageTravelPx: 14,
@@ -302,6 +303,8 @@ export const TONE_MOTION_SCHEMA = {
     springSnappyFallback: [0.22, 1.03, 0.36, 1] as ToneCubicBezier,
     springTactileFallback: [0.22, 1.08, 0.36, 1] as ToneCubicBezier,
     springSoftFallback: [0.19, 1, 0.22, 1] as ToneCubicBezier,
+    /** Smooth ambient shimmer sweep curve for loading skeletons. */
+    skeleton: [0.4, 0, 0.2, 1] as ToneCubicBezier,
   },
   springs: SPRINGS_SCHEMA,
 } as const;

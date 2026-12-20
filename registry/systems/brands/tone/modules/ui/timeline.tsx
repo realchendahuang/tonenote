@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, Circle, Info, XCircle } from "lucide-react";
+import { AlertTriangle, Check, Circle, Cpu, Info, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -13,7 +13,6 @@ import {
   toneStaggerDelay,
 } from "../motion-tokens";
 import { useToneMotionMode } from "../runtime";
-import { ToneAnimatedItem, ToneAnimatedList } from "./animated-list";
 
 export interface ToneTimelineItem {
   id: string;
@@ -23,10 +22,11 @@ export interface ToneTimelineItem {
   icon?: React.ReactNode;
   badge?: React.ReactNode;
   meta?: React.ReactNode;
-  tone?: "neutral" | "success" | "info" | "warning" | "danger";
+  /** Semantic event tone (`"destructive"` canonical; `"danger"` kept as backward-compatible alias). */
+  tone?: "neutral" | "success" | "info" | "warning" | "destructive" | "danger" | "ai";
 }
 
-export interface ToneTimelineProps {
+export interface ToneTimelineProps extends React.HTMLAttributes<HTMLOListElement> {
   items: ReadonlyArray<ToneTimelineItem>;
   /** Opt-in bounded stagger entrance on initial mount (<= 150ms cap; default `false` for calm first paint). */
   animateOnMount?: boolean;
@@ -34,9 +34,9 @@ export interface ToneTimelineProps {
 }
 
 /**
- * Chronological vertical event stream with calm architectural neutral paper nodes & 1.5px optical linear icons
- * (zero pastel wash circles, zero meaningless dots), optional badges, spring list updates, and
- * optional bounded mount stagger (`animateOnMount`).
+ * Chronological semantic `<ol>/<li>` vertical event stream with calm architectural neutral paper
+ * nodes, uniform 1.5px optical icons, per-item centered connectors (never trailing past the last
+ * node), spring list updates, and bounded mount stagger (`animateOnMount`).
  */
 function resolveToneTimelineNode(tone: ToneTimelineItem["tone"]) {
   switch (tone) {
@@ -58,11 +58,18 @@ function resolveToneTimelineNode(tone: ToneTimelineItem["tone"]) {
         ink: "var(--tone-warning)",
         Icon: AlertTriangle,
       };
+    case "destructive":
     case "danger":
       return {
         border: "var(--tone-danger-border)",
         ink: "var(--tone-danger)",
         Icon: XCircle,
+      };
+    case "ai":
+      return {
+        border: "var(--tone-border)",
+        ink: "var(--tone-ink-secondary)",
+        Icon: Cpu,
       };
     default:
       return {
@@ -73,11 +80,18 @@ function resolveToneTimelineNode(tone: ToneTimelineItem["tone"]) {
   }
 }
 
-function renderTimelineItemContent(item: ToneTimelineItem) {
+function renderTimelineItemContent(item: ToneTimelineItem, isLast: boolean) {
   const node = resolveToneTimelineNode(item.tone);
   const DefaultIcon = node.Icon;
+  const isDefaultNeutral = !item.tone || item.tone === "neutral";
   return (
     <>
+      {!isLast && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute start-3 top-6 -bottom-3.5 w-px -translate-x-1/2 bg-[var(--tone-border)] rtl:translate-x-1/2"
+        />
+      )}
       <span
         aria-hidden="true"
         style={{
@@ -85,13 +99,13 @@ function renderTimelineItemContent(item: ToneTimelineItem) {
           borderColor: node.border,
           color: node.ink,
         }}
-        className="absolute -start-8 top-0 flex h-6 w-6 items-center justify-center rounded-full border"
+        className="absolute start-0 top-0 z-10 flex h-6 w-6 items-center justify-center rounded-full border"
       >
         {item.icon ? (
           item.icon
         ) : (
           <DefaultIcon
-            size={item.tone ? 12 : 8}
+            size={isDefaultNeutral ? 8 : 12}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
           />
@@ -123,60 +137,68 @@ function renderTimelineItemContent(item: ToneTimelineItem) {
   );
 }
 
-export function ToneTimeline({ items, animateOnMount = false, className = "" }: ToneTimelineProps) {
-  const motionMode = useToneMotionMode();
-  const reduced = motionMode !== "normal";
-  const exitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
-  const renderItemContent = renderTimelineItemContent;
+export const ToneTimeline = React.forwardRef<HTMLOListElement, ToneTimelineProps>(
+  function ToneTimeline({ items, animateOnMount = false, className = "", ...rest }, ref) {
+    const motionMode = useToneMotionMode();
+    const reduced = motionMode !== "normal";
+    const exitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
 
-  return (
-    <div className={toneCn("relative ps-8", className)}>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute start-[11px] top-2.5 bottom-2.5 w-px bg-[var(--tone-border)]"
-      />
-      {animateOnMount ? (
-        <div className="space-y-3.5">
-          <AnimatePresence mode="popLayout" initial>
-            {items.map((item, idx) => (
-              <motion.div
-                key={item.id}
-                layout={!reduced}
-                initial={
-                  motionMode === "instant" ? false : reduced ? { opacity: 0 } : { opacity: 0, y: 6 }
-                }
-                animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                exit={
-                  reduced
-                    ? { opacity: 0, transition: exitTransition }
-                    : { opacity: 0, y: -4, transition: exitTransition }
-                }
-                transition={resolveToneTransition(
-                  {
-                    ...TONE_SPRING_GENTLE,
-                    delay: toneStaggerDelay(idx, TONE_STAGGER.base, 0.15),
-                  },
-                  motionMode
-                )}
-                className="relative"
-              >
-                {renderItemContent(item)}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-      ) : (
-        <ToneAnimatedList className="space-y-3.5">
-          {items.map((item) => (
-            <ToneAnimatedItem key={item.id} className="relative">
-              {renderItemContent(item)}
-            </ToneAnimatedItem>
+    return (
+      <ol
+        ref={ref}
+        data-slot="timeline"
+        className={toneCn("m-0 list-none space-y-3.5 p-0", className)}
+        {...rest}
+      >
+        <AnimatePresence mode="popLayout" initial={animateOnMount}>
+          {items.map((item, idx) => (
+            <motion.li
+              key={item.id}
+              layout={reduced ? false : animateOnMount ? true : "position"}
+              initial={
+                motionMode === "instant"
+                  ? false
+                  : reduced
+                    ? { opacity: 0 }
+                    : animateOnMount
+                      ? { opacity: 0, y: 6 }
+                      : { opacity: 0, scale: 0.98, y: 6 }
+              }
+              animate={
+                reduced
+                  ? { opacity: 1 }
+                  : animateOnMount
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 1, scale: 1, y: 0 }
+              }
+              exit={
+                reduced
+                  ? { opacity: 0, transition: exitTransition }
+                  : animateOnMount
+                    ? { opacity: 0, y: -4, transition: exitTransition }
+                    : { opacity: 0, scale: 0.98, y: -4, transition: exitTransition }
+              }
+              transition={resolveToneTransition(
+                animateOnMount
+                  ? {
+                      ...TONE_SPRING_GENTLE,
+                      delay: toneStaggerDelay(idx, TONE_STAGGER.base, 0.15),
+                    }
+                  : TONE_SPRING_GENTLE,
+                motionMode
+              )}
+              className="relative ps-8"
+            >
+              {renderTimelineItemContent(item, idx === items.length - 1)}
+            </motion.li>
           ))}
-        </ToneAnimatedList>
-      )}
-    </div>
-  );
-}
+        </AnimatePresence>
+      </ol>
+    );
+  }
+);
+
+ToneTimeline.displayName = "ToneTimeline";
 
 export const Timeline = ToneTimeline;
 export type TimelineItem = ToneTimelineItem;

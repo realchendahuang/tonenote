@@ -4,11 +4,11 @@ import { AlertCircle, Calendar as CalendarIcon, ChevronDown, X } from "lucide-re
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EXIT_TRANSITION } from "../motion-tokens";
 import { useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
-import { ToneCalendar } from "./calendar";
+import { ToneCalendar, type ToneCalendarRange } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { TonePopover } from "./popover";
 import { ToneCollapse } from "./presence";
@@ -18,9 +18,14 @@ import { ToneSheet } from "./sheet";
  * Accessible date picker composing `ToneCalendar` inside `TonePopover` (desktop) or `ToneSheet` (mobile).
  */
 export interface ToneDatePickerProps {
+  mode?: "single" | "range";
   value?: string; // YYYY-MM-DD
   defaultValue?: string;
   onChange?: (isoDate: string) => void;
+  rangeValue?: ToneCalendarRange;
+  defaultRangeValue?: ToneCalendarRange;
+  onRangeChange?: (range: ToneCalendarRange) => void;
+  formatDisplay?: (isoDate: string) => string;
   placeholder?: string;
   size?: "sm" | "md" | "lg";
   clearable?: boolean;
@@ -37,6 +42,7 @@ export interface ToneDatePickerProps {
   disabled?: boolean;
   required?: boolean;
   error?: string | boolean | null;
+  "aria-label"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -48,9 +54,14 @@ export interface ToneDatePickerProps {
 export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePickerProps>(
   function ToneDatePicker(
     {
+      mode = "single",
       value: controlledValue,
       defaultValue = "",
       onChange,
+      rangeValue: controlledRange,
+      defaultRangeValue,
+      onRangeChange,
+      formatDisplay,
       placeholder,
       size = "md",
       clearable = false,
@@ -67,6 +78,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       disabled: disabledProp,
       required: requiredProp,
       error,
+      "aria-label": ariaLabelProp,
       "aria-invalid": ariaInvalidProp,
       "aria-describedby": ariaDescribedbyProp,
       "aria-labelledby": ariaLabelledbyProp,
@@ -77,7 +89,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const fieldCtx = useToneFieldContext();
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
@@ -118,6 +130,11 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const isControlled = controlledValue !== undefined;
     const activeValue = isControlled ? controlledValue : uncontrolledValue;
+    const [uncontrolledRange, setUncontrolledRange] = React.useState<ToneCalendarRange>(
+      () => defaultRangeValue ?? {}
+    );
+    const isRangeControlled = controlledRange !== undefined;
+    const activeRange = isRangeControlled ? controlledRange : uncontrolledRange;
 
     const [open, setOpen] = React.useState(false);
     const closeTimerRef = React.useRef<number | null>(null);
@@ -128,9 +145,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       };
     }, []);
 
-    const handleSelect = (iso: string) => {
-      if (!isControlled) setUncontrolledValue(iso);
-      onChange?.(iso);
+    const scheduleClose = () => {
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
       }
@@ -144,16 +159,59 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       }
     };
 
+    const handleSelect = (iso: string) => {
+      if (!isControlled) setUncontrolledValue(iso);
+      onChange?.(iso);
+      scheduleClose();
+    };
+
+    const handleRangeSelect = (next: ToneCalendarRange) => {
+      if (!isRangeControlled) setUncontrolledRange(next);
+      onRangeChange?.(next);
+      if (next.from && next.to) {
+        scheduleClose();
+      }
+    };
+
     const handleClear = (e: React.MouseEvent) => {
       e.stopPropagation();
       if (effectiveDisabled) return;
+      if (mode === "range") {
+        if (!isRangeControlled) setUncontrolledRange({});
+        onRangeChange?.({});
+        return;
+      }
       if (!isControlled) setUncontrolledValue("");
       onChange?.("");
     };
 
-    const displayLabel = activeValue || placeholder || (isZh ? "选择日期" : "Select date");
-    const showClear = Boolean(clearable && activeValue && !effectiveDisabled);
-    const resolvedLabelledBy = ariaLabelledbyProp ?? fieldCtx?.labelId;
+    const fmtIso = (iso: string) => (formatDisplay ? formatDisplay(iso) : iso);
+    const hasValue =
+      mode === "range" ? Boolean(activeRange.from || activeRange.to) : Boolean(activeValue);
+    const displayLabel =
+      mode === "range"
+        ? activeRange.from
+          ? activeRange.to
+            ? `${fmtIso(activeRange.from)} → ${fmtIso(activeRange.to)}`
+            : `${fmtIso(activeRange.from)} → …`
+          : placeholder || (isZh ? "选择起止日期" : "Select date range")
+        : activeValue
+          ? fmtIso(activeValue)
+          : placeholder || (isZh ? "选择日期" : "Select date");
+    const showClear = clearable && hasValue && !effectiveDisabled;
+    const resolvedLabelledBy =
+      ariaLabelledbyProp ?? (!ariaLabelProp ? fieldCtx?.labelId : undefined);
+    const resolvedAriaLabel =
+      ariaLabelProp ??
+      (resolvedLabelledBy || fieldCtx?.hasLabel
+        ? undefined
+        : mode === "range"
+          ? isZh
+            ? `日期范围：${displayLabel}`
+            : `Date range: ${displayLabel}`
+          : isZh
+            ? `选择日期：${displayLabel}`
+            : `Select date: ${displayLabel}`);
 
     const triggerButton = (
       <button
@@ -161,6 +219,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
         id={effectiveId}
         type="button"
         disabled={effectiveDisabled}
+        aria-label={resolvedAriaLabel}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-invalid={hasError ? true : ariaInvalidProp}
@@ -180,7 +239,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pe-8")}>
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -195,7 +254,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
                 : size === "lg"
                   ? "text-[length:var(--tone-text-base)]"
                   : "text-[length:var(--tone-text-caption)]",
-              activeValue ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
+              hasValue ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
             )}
           >
             {displayLabel}
@@ -205,7 +264,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           size={13}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className={`shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${open ? "rotate-180" : ""}`}
+          className={`tone-field-trigger-trailing shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${open ? "rotate-180" : ""}`}
         />
       </button>
     );
@@ -225,13 +284,13 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing ps-0.5 pe-2"
+            className="absolute end-8 z-10 inline-flex items-center"
           >
             <button
               type="button"
               aria-label={isZh ? "清除日期" : "Clear date"}
               onClick={handleClear}
-              className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
             >
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -244,8 +303,11 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       <ToneCalendar
         embedded
         touch={useSheet}
+        mode={mode}
         value={activeValue}
         onChange={handleSelect}
+        rangeValue={activeRange}
+        onRangeChange={handleRangeSelect}
         minDate={minDate}
         maxDate={maxDate}
         isDateDisabled={isDateDisabled}
@@ -255,13 +317,20 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       />
     );
 
+    const serializedHiddenValue =
+      mode === "range"
+        ? activeRange.from
+          ? `${activeRange.from}/${activeRange.to ?? ""}`
+          : ""
+        : activeValue;
+
     return (
       <div className="w-full min-w-0">
         {resolvedName && (
           <input
             type="hidden"
             name={resolvedName}
-            value={activeValue}
+            value={serializedHiddenValue}
             disabled={effectiveDisabled}
             required={effectiveRequired}
           />
@@ -271,7 +340,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           data-disabled={effectiveDisabled ? "true" : undefined}
           data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger tone-field-surface rounded-[var(--tone-radius-md)]",
+            "tone-field-trigger tone-field-surface relative rounded-[var(--tone-radius-md)]",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
               : size === "lg"

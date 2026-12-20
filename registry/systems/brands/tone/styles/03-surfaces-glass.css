@@ -1,15 +1,18 @@
 /* ==========================================================================
- * Module 03: Solid-First Overlay Surfaces & Optional Media-Only Glass (Light + Dark Paired)
- * Default Primitives (Crisp Opaque Paper — zero fake frost on neutral grounds):
- *   1. .tone-glass-bar          — Sticky headers, chrome bars & scroll-aware bars
- *   2. .tone-glass-floating     — Dialogs, popovers, menus, docks, floating bars & toasts
- *   3. .tone-glass-pill-active  — Horizontal switcher solid paper active capsule
+ * Module 03: Solid-First Surfaces & Media-Only Frosted Glass (Light + Dark Paired)
+ * Unified P0-04 Contract:
+ *   Default Primitives (Crisp Opaque Paper — zero fake frost on neutral grounds):
+ *     1. .tone-glass-bar          — Sticky headers, chrome bars & scroll-aware bars
+ *     2. .tone-glass-floating     — Dialogs, popovers, menus, docks, floating bars & toasts
+ *     3. .tone-glass-pill-active  — Horizontal switcher solid paper active capsule
  *
- * Optional Media-Only Frosted Glass:
- *   4. .tone-glass-media        — Low-opacity frosted surface strictly for small controls/badges
- *                                 directly over photos, maps, videos, or rich imagery
+ *   Media-Only Frosted Glass:
+ *     4. .tone-glass-media        — Frosted surface strictly for small controls/badges directly
+ *                                   over photos, maps, videos, or rich imagery (66% Light / 64% Dark
+ *                                   for WCAG AA primary-ink readability even over pure black/white photos)
  *
- * Note: Tier 2 layout glass (Vessel) and legacy alias classes are permanently retired.
+ * Note: .tone-edge-blur-* is strictly an opt-in scroll-edge feathering helper (not default UI glass).
+ *       Tier 2 layout glass (Vessel) and legacy alias classes are permanently retired.
  *       Opaque cards (.tone-card, .tone-code-surface, .tone-dropzone) are never touched here.
  *       Clarity presets ([data-tone-glass-clarity]) live in 01-tokens.generated.css.
  * ========================================================================== */
@@ -89,19 +92,15 @@
     display: none;
   }
 
-  /* Achromatic Crystal Droplet Magnifying Lens on Active Switch & Slider Drag */
+  /* Tactile Press Magnifying Lens on Active Switch & Slider Drag (Semantic Tokens Only) */
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
   .tone-slider-thumb[data-dragging=""] {
-    background-color: rgba(255, 255, 255, 0.24);
-    border-color: rgba(255, 255, 255, 0.88);
-    box-shadow:
-      0 6px 16px -3px rgba(0, 0, 0, 0.18),
-      0 0 0 0.5px rgba(0, 0, 0, 0.08),
-      inset 0 1.25px 1.5px rgba(255, 255, 255, 0.96),
-      inset 0 -1px 1.25px rgba(0, 0, 0, 0.06);
-    -webkit-backdrop-filter: blur(2px) saturate(160%) brightness(1.04);
-    backdrop-filter: blur(2px) saturate(160%) brightness(1.04);
+    background-color: color-mix(in srgb, var(--tone-bg-surface) 78%, transparent);
+    border-color: var(--tone-border-control);
+    box-shadow: var(--tone-shadow-sm);
+    -webkit-backdrop-filter: blur(2px) saturate(140%);
+    backdrop-filter: blur(2px) saturate(140%);
   }
 
   :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -110,11 +109,9 @@
       .tone-slider-thumb[data-dragging="true"],
       .tone-slider-thumb[data-dragging=""]
     ) {
-    background-color: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.28);
-    box-shadow:
-      0 6px 16px -3px rgba(0, 0, 0, 0.56),
-      inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    background-color: color-mix(in srgb, var(--tone-bg-elevated) 78%, transparent);
+    border-color: var(--tone-border-hover);
+    box-shadow: var(--tone-shadow-sm);
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
   }
@@ -439,4 +436,14 @@
   ):active:not(:disabled)
   .tone-switch-thumb {
   background-color: var(--tone-neutral-0);
+}
+
+.tone-progressive-blur-subtle {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.tone-progressive-blur-strong {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }

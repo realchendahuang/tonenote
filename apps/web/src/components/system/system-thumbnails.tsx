@@ -1429,7 +1429,109 @@ function ComponentArchitectureThumb({ locale }: { locale: Locale }) {
   );
 }
 
-/* ── Registry Switch (27/27) ── */
+/* ── New / Standalone Thumbnails (getting-started, sound-haptics, i18n-rtl, privacy) ── */
+
+function GettingStartedThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-meta", locale);
+  const rows = [
+    { path: "/system", label: t("规范", "System") },
+    { path: "/components", label: t("组件", "UI") },
+    { path: "/patterns", label: t("场景", "Patterns") },
+    { path: "/ai", label: "AI" },
+  ] as const;
+  return (
+    <div className={STAGE_WRAP}>
+      <div className={CARD_FRAME}>
+        <div className="divide-y divide-[var(--tone-border-subtle)]">
+          {rows.map((row) => (
+            <div key={row.path} className="flex items-center justify-between px-3 py-1.5">
+              <span className={`${T12} font-mono text-[var(--tone-ink)]`}>{row.path}</span>
+              <span className={`${T12} text-[var(--tone-ink-muted)]`}>{row.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SoundHapticsThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-meta", locale);
+  return (
+    <div className={STAGE_WRAP}>
+      <div className={`${CARD_FRAME} space-y-2.5 p-3`}>
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[var(--tone-ink)]">
+            <Volume2
+              aria-hidden="true"
+              className="size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
+            <span className={`${T12} font-medium`}>{t("微声反馈", "Acoustics")}</span>
+          </span>
+          <span className={`${T12} tone-tabular text-[var(--tone-ink-muted)]`}>25ms</span>
+        </div>
+        <div className="flex h-8 items-end justify-between gap-1.5 px-1">
+          {[35, 65, 90, 50, 75, 40, 80].map((h, idx) => (
+            <span
+              key={idx}
+              style={{ height: `${h}%` }}
+              className="flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]/80"
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function I18nRtlThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-meta", locale);
+  return (
+    <div className={STAGE_WRAP}>
+      <div className={`${CARD_FRAME} space-y-2 p-3`}>
+        <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+          <span className={`${T12} font-medium text-[var(--tone-ink)]`}>LTR</span>
+          <span className={`${T12} text-[var(--tone-ink-muted)]`}>EN · 中文</span>
+        </div>
+        <div
+          dir="rtl"
+          className="flex items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5"
+        >
+          <span className={`${T12} font-medium text-[var(--tone-ink)]`}>RTL</span>
+          <span className={`${T12} text-[var(--tone-ink-muted)]`}>{t("镜像", "Mirrored")}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrivacyThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-meta", locale);
+  return (
+    <div className={STAGE_WRAP}>
+      <div className={`${CARD_FRAME} space-y-2.5 p-3`}>
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[var(--tone-ink)]">
+            <Lock aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            <span className={`${T12} font-medium`}>{t("密钥脱敏", "Secret mask")}</span>
+          </span>
+          <EyeOff
+            aria-hidden="true"
+            className="size-3.5 text-[var(--tone-ink-muted)]"
+            strokeWidth={1.5}
+          />
+        </div>
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 font-mono text-[12px] tracking-wider text-[var(--tone-ink-secondary)]">
+          sk-tone-••••••••
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Registry Switch (31/31) ── */
 
 export function SystemThumbnail({
   slug,
@@ -1439,15 +1541,15 @@ export function SystemThumbnail({
   locale: Locale;
 }): React.ReactElement {
   switch (slug) {
-    // brand (2)
+    // brand (3)
+    case "getting-started":
+      return <GettingStartedThumb locale={locale} />;
     case "principles":
       return <PrinciplesThumb locale={locale} />;
     case "identity":
       return <IdentityThumb locale={locale} />;
 
-    // foundations (8)
-    case "tokens":
-      return <TokensThumb locale={locale} />;
+    // foundations (6)
     case "color":
       return <ColorThumb locale={locale} />;
     case "typography":
@@ -1460,10 +1562,8 @@ export function SystemThumbnail({
       return <MaterialsThumb locale={locale} />;
     case "icons":
       return <IconsThumb locale={locale} />;
-    case "writing":
-      return <WritingThumb locale={locale} />;
 
-    // inputs (4)
+    // interaction (5)
     case "states":
       return <StatesThumb locale={locale} />;
     case "keyboards":
@@ -1472,12 +1572,16 @@ export function SystemThumbnail({
       return <TouchGesturesThumb locale={locale} />;
     case "motion":
       return <MotionThumb locale={locale} />;
+    case "sound-haptics":
+      return <SoundHapticsThumb locale={locale} />;
 
-    // patterns (9)
-    case "charting":
-      return <ChartingThumb locale={locale} />;
+    // guidelines (9)
+    case "writing":
+      return <WritingThumb locale={locale} />;
     case "entering-data":
       return <EnteringDataThumb locale={locale} />;
+    case "charting":
+      return <ChartingThumb locale={locale} />;
     case "feedback":
       return <FeedbackThumb locale={locale} />;
     case "modality":
@@ -1490,18 +1594,26 @@ export function SystemThumbnail({
       return <OnboardingThumb locale={locale} />;
     case "collaboration":
       return <CollaborationThumb locale={locale} />;
-    case "generative-ai":
-      return <GenerativeAiThumb locale={locale} />;
 
     // resilience (4)
     case "accessibility":
       return <AccessibilityThumb locale={locale} />;
+    case "i18n-rtl":
+      return <I18nRtlThumb locale={locale} />;
+    case "privacy":
+      return <PrivacyThumb locale={locale} />;
     case "printing":
       return <PrintingThumb locale={locale} />;
-    case "platforms":
-      return <PlatformsThumb locale={locale} />;
+
+    // architecture (4)
+    case "tokens":
+      return <TokensThumb locale={locale} />;
     case "component-architecture":
       return <ComponentArchitectureThumb locale={locale} />;
+    case "platforms":
+      return <PlatformsThumb locale={locale} />;
+    case "generative-ai":
+      return <GenerativeAiThumb locale={locale} />;
 
     default:
       return <PrinciplesThumb locale={locale} />;

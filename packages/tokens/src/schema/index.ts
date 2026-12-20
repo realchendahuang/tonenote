@@ -17,11 +17,14 @@ export {
 } from "./motion.ts";
 export {
   TONE_CANVAS_PRESETS_SCHEMA,
+  TONE_CHART_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
   TONE_DEFAULT_CANVAS_SCHEMA,
   TONE_NEUTRAL_LADDER,
   TONE_SAND_CANVAS_SCHEMA,
+  TONE_SKELETON_SCHEMA,
   TONE_STATUS_SCHEMA,
+  TONE_SWITCH_SCHEMA,
   type ToneSchemaCanvasId,
   type ToneSchemaCanvasPolarity,
   type ToneSchemaCanvasPreset,

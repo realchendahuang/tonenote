@@ -3,7 +3,7 @@ import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { resolveToneTransition, TONE_ERROR_SHAKE, TONE_EXIT_TRANSITION } from "../motion-tokens";
 import {
   isImeComposing,
@@ -63,7 +63,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
   ref
 ) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const microTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
@@ -228,18 +228,18 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 : "h-[var(--tone-control-h-md)] sm:text-[length:var(--tone-text-caption)]",
             surface === "ghost"
               ? hasError
-                ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-50"
-                : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-50"
+                ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
+                : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
               : "tone-field-surface",
             resolvedLeading ? "ps-9" : size === "sm" ? "px-3" : "px-3.5",
             trailingSlotCount > 0 ? fallbackPaddingEndClass : "",
             className
           )}
         />
-        {(trailingSlotCount > 0 || clearable) && (
+        {trailingSlotCount > 0 && (
           <span
             ref={trailingRef}
-            className="absolute end-2.5 z-10 inline-flex shrink-0 items-center gap-1.5 [@media(hover:none),(pointer:coarse)]:gap-2"
+            className="absolute end-2.5 z-20 inline-flex shrink-0 items-center gap-1.5"
           >
             <AnimatePresence initial={false}>
               {canClear && (
@@ -255,7 +255,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                   className={toneCn(
                     "tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     togglePassword
-                      ? "[@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                      ? "[@media(hover:none),(pointer:coarse)]:h-8 [@media(hover:none),(pointer:coarse)]:w-8"
                       : "tone-touch-target"
                   )}
                 >
@@ -266,6 +266,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             {togglePassword && (
               <button
                 type="button"
+                aria-pressed={showPwd}
                 onClick={() => setShowPwd((v) => !v)}
                 aria-label={
                   showPwd
@@ -279,7 +280,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 className={toneCn(
                   "tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                   canClear
-                    ? "[@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                    ? "[@media(hover:none),(pointer:coarse)]:h-8 [@media(hover:none),(pointer:coarse)]:w-8"
                     : "tone-touch-target"
                 )}
               >

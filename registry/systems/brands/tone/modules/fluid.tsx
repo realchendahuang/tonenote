@@ -13,7 +13,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
-import { triggerToneSound, type ToneLocale } from "./format";
+import { resolveToneLocaleDirection, triggerToneSound, type ToneLocale } from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import {
@@ -27,7 +27,13 @@ import {
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
-import { TonePortal, useDialogA11y, useModalStack } from "./portal";
+import {
+  TonePortal,
+  useDialogA11y,
+  useModalStack,
+  useToneVirtualFloating,
+  type ToneVirtualElement,
+} from "./portal";
 import {
   isImeComposing,
   ToneGlassSurfaceProvider,
@@ -114,7 +120,9 @@ export function ToneFluidTray({
   children,
 }: ToneFluidTrayProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+  const dirSign = isRtl ? -1 : 1;
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const glassCtx = useToneGlassContext();
@@ -128,14 +136,6 @@ export function ToneFluidTray({
   const canSwipeDismiss = showDragHandle && !reduced;
 
   const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const measureRef = React.useRef<HTMLDivElement | null>(null);
-  const [measureEl, setMeasureEl] = React.useState<HTMLDivElement | null>(null);
-  const setMeasureNode = React.useCallback((node: HTMLDivElement | null) => {
-    measureRef.current = node;
-    setMeasureEl((prev) => (prev === node ? prev : node));
-  }, []);
-  const [measuredHeight, setMeasuredHeight] = React.useState<number | null>(null);
-  const hasMeasuredRef = React.useRef(false);
   const [portalActive, setPortalActive] = React.useState(open);
 
   if (open && !portalActive) {
@@ -169,30 +169,6 @@ export function ToneFluidTray({
     }
   }, [viewKey, open]);
 
-  useFluidLayoutEffect(() => {
-    if (!open) {
-      hasMeasuredRef.current = false;
-      setMeasuredHeight(null);
-      return;
-    }
-    const el = measureEl ?? measureRef.current;
-    if (!el) return;
-
-    const syncHeight = () => {
-      const next = Math.ceil(el.getBoundingClientRect().height);
-      if (next > 0) {
-        setMeasuredHeight(next);
-        hasMeasuredRef.current = true;
-      }
-    };
-
-    syncHeight();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => syncHeight());
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [open, viewKey, measureEl]);
-
   const handleBack = React.useCallback(() => {
     backSeqRef.current += 1;
     triggerToneHaptic("selection");
@@ -223,36 +199,24 @@ export function ToneFluidTray({
 
   const viewVariants = React.useMemo(
     () => ({
-      enter: (dir: 1 | -1) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 14 }),
+      enter: (dir: 1 | -1) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 14 * dirSign }),
       center: { opacity: 1, x: 0 },
       exit: (dir: 1 | -1) =>
         reduced
           ? { opacity: 0, transition: viewExitTransition }
           : {
               opacity: 0,
-              x: dir * -12,
+              x: dir * -12 * dirSign,
               transition: viewExitTransition,
             },
     }),
-    [reduced, viewExitTransition]
+    [dirSign, reduced, viewExitTransition]
   );
 
   const innerBody = (
     <ToneGlassSurfaceProvider tier={nextGlassTier}>
-      <motion.div
-        animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
-        initial={false}
-        transition={
-          !hasMeasuredRef.current
-            ? resolveToneTransition({ duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT }, mode)
-            : trayFluidTransition
-        }
-        className="overflow-hidden"
-      >
-        <div
-          ref={setMeasureNode}
-          className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}
-        >
+      <motion.div layout={reduced ? false : "position"} className="overflow-hidden">
+        <div className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}>
           {showDragHandle && (
             <div
               aria-hidden="true"
@@ -595,7 +559,8 @@ export function ToneDynamicPill({
   className = "",
 }: ToneDynamicPillProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const pillSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
@@ -774,7 +739,6 @@ export function ToneDynamicPill({
             opacity: 1,
             scale: 1,
             y: 0,
-            width: isExpanded ? 360 : "auto",
           }}
           exit={
             reduced
@@ -791,7 +755,9 @@ export function ToneDynamicPill({
           onMouseLeave={() => setIsHovered(false)}
           className={toneCn(
             "inline-block max-w-full transition-[border-radius] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-            isExpanded ? "rounded-[var(--tone-radius-xl)]" : "rounded-[var(--tone-radius-pill)]",
+            isExpanded
+              ? "w-[360px] rounded-[var(--tone-radius-xl)]"
+              : "rounded-[var(--tone-radius-pill)]",
             className
           )}
         >
@@ -835,13 +801,9 @@ export function ToneDynamicPill({
                     {effectiveDetail && !isExpanded && (
                       <motion.span
                         key="collapsed-detail"
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto" }}
-                        exit={
-                          reduced
-                            ? { opacity: 0, transition: pillExitTransition }
-                            : { opacity: 0, width: 0, transition: pillExitTransition }
-                        }
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: pillExitTransition }}
                         transition={pillSnappyTransition}
                         style={{ fontSize: "var(--tone-text-sm)" }}
                         className="tone-tabular hidden overflow-hidden whitespace-nowrap text-[var(--tone-ink-muted)] sm:inline-block"
@@ -852,13 +814,9 @@ export function ToneDynamicPill({
                     {clampedProgress !== null && !isExpanded && (
                       <motion.span
                         key="collapsed-progress"
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto" }}
-                        exit={
-                          reduced
-                            ? { opacity: 0, transition: pillExitTransition }
-                            : { opacity: 0, width: 0, transition: pillExitTransition }
-                        }
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: pillExitTransition }}
                         transition={pillSnappyTransition}
                         style={{
                           fontFamily: "var(--tone-font-mono)",
@@ -928,17 +886,21 @@ export function ToneDynamicPill({
                   <motion.div
                     key="collapsed-hairline-progress"
                     aria-hidden="true"
-                    initial={mode === "instant" ? false : { opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 2 }}
-                    exit={{ opacity: 0, height: 0, transition: pillExitTransition }}
+                    initial={mode === "instant" ? false : { opacity: 0, scaleY: 0 }}
+                    animate={{ opacity: 1, scaleY: 1 }}
+                    exit={{ opacity: 0, scaleY: 0, transition: pillExitTransition }}
                     transition={pillSnappyTransition}
-                    className="w-full overflow-hidden bg-[var(--tone-border-subtle)]"
+                    style={{ transformOrigin: "bottom center" }}
+                    className="h-[2px] w-full overflow-hidden bg-[var(--tone-border-subtle)]"
                   >
                     <motion.div
                       initial={false}
                       animate={{ scaleX: clampedProgress / 100 }}
                       transition={pillProgressTransition}
-                      style={{ backgroundColor: progressColor, transformOrigin: "left center" }}
+                      style={{
+                        backgroundColor: progressColor,
+                        transformOrigin: isRtl ? "right center" : "left center",
+                      }}
                       className="h-full w-full"
                     />
                   </motion.div>
@@ -984,7 +946,7 @@ export function ToneDynamicPill({
                             transition={pillProgressTransition}
                             style={{
                               backgroundColor: progressColor,
-                              transformOrigin: "left center",
+                              transformOrigin: isRtl ? "right center" : "left center",
                             }}
                             className="h-full w-full rounded-[var(--tone-radius-pill)]"
                           />
@@ -1135,10 +1097,8 @@ export interface ToneSelectionToolbarProps {
   children?: React.ReactNode;
 }
 
-interface SelectionCoords {
-  left: number;
-  top: number;
-  placement: "top" | "bottom";
+interface SelectionAnchorState {
+  virtualElement: ToneVirtualElement;
   text: string;
 }
 
@@ -1155,7 +1115,7 @@ export function ToneSelectionToolbar({
   children,
 }: ToneSelectionToolbarProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const toolbarSnappyTransition = resolveToneTransition(
@@ -1175,83 +1135,91 @@ export function ToneSelectionToolbar({
   const toolbarRef = React.useRef<HTMLDivElement | null>(null);
   const inlineInputRef = React.useRef<HTMLInputElement | null>(null);
   const composingRef = React.useRef(false);
-  const [coords, setCoords] = React.useState<SelectionCoords | null>(null);
+  const [selectionAnchor, setSelectionAnchor] = React.useState<SelectionAnchorState | null>(null);
   const [portalActive, setPortalActive] = React.useState(false);
   const [activeInputAction, setActiveInputAction] = React.useState<ToneSelectionAction | null>(
     null
   );
   const [inputValue, setInputValue] = React.useState("");
 
-  if (coords && !portalActive) {
+  if (selectionAnchor && !portalActive) {
     setPortalActive(true);
   }
 
   const activeInputActionRef = React.useRef<ToneSelectionAction | null>(null);
   activeInputActionRef.current = activeInputAction;
 
+  const isToolbarOpen = selectionAnchor !== null;
+  const virtualFloating = useToneVirtualFloating(
+    selectionAnchor?.virtualElement ?? null,
+    isToolbarOpen && !disabled,
+    {
+      placement: "top",
+      align: "center",
+      offset,
+      padding: 12,
+    }
+  );
+  const resolvedPlacement: "top" | "bottom" =
+    virtualFloating.actualPlacement === "bottom" ? "bottom" : "top";
+
   const computeSelection = React.useCallback(() => {
     // Keep floating capsule anchored while user is typing in the expanded inline input
     if (activeInputActionRef.current) return;
 
     if (disabled || typeof window === "undefined") {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
     const host = containerRef?.current ?? internalRef.current;
     if (!host) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
     const anchor = sel.anchorNode;
     const focus = sel.focusNode;
     if (!anchor || !focus || !host.contains(anchor) || !host.contains(focus)) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
     const text = sel.toString().trim();
     if (text.length < minLength) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
     const range = sel.getRangeAt(0);
     const rect = range.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const barW =
-      toolbarRef.current?.offsetWidth ?? Math.min(vw - 24, Math.max(180, actions.length * 78));
-    const barH = toolbarRef.current?.offsetHeight ?? 40;
-    const pad = 12;
+    const snapshotRect = DOMRect.fromRect({
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height,
+    });
+    const virtualElement: ToneVirtualElement = {
+      getBoundingClientRect: () => snapshotRect,
+      contextElement: host,
+    };
 
-    const idealLeft = rect.left + rect.width / 2 - barW / 2;
-    const clampedLeft = Math.max(pad, Math.min(vw - barW - pad, idealLeft));
-
-    const fitsAbove = rect.top - barH - offset >= pad;
-    const placement: "top" | "bottom" = fitsAbove ? "top" : "bottom";
-    const rawTop = fitsAbove ? rect.top - barH - offset : rect.bottom + offset;
-    const clampedTop = Math.max(pad, Math.min(vh - barH - pad, rawTop));
-
-    setCoords({ left: Math.round(clampedLeft), top: Math.round(clampedTop), placement, text });
-  }, [disabled, containerRef, minLength, offset, actions.length]);
-
-  const isToolbarOpen = coords !== null;
+    setSelectionAnchor({ virtualElement, text });
+  }, [disabled, containerRef, minLength]);
 
   // Selection discovery listeners (only lightweight selection/pointer/key triggers while idle)
   React.useEffect(() => {
     if (disabled || typeof document === "undefined") {
-      setCoords(null);
+      setSelectionAnchor(null);
       setActiveInputAction(null);
       setInputValue("");
       return;
@@ -1282,22 +1250,15 @@ export function ToneSelectionToolbar({
       setActiveInputAction(null);
       setInputValue("");
     } else {
-      setCoords(null);
+      setSelectionAnchor(null);
     }
   }, []);
 
   useModalStack(isToolbarOpen && !disabled, handleToolbarEscape, "floating");
 
-  // Active viewport reposition & dismiss listeners (attached ONLY while toolbar is visible)
+  // Active viewport dismiss listener (reposition is handled by useToneVirtualFloating autoUpdate)
   React.useEffect(() => {
     if (disabled || !isToolbarOpen || typeof document === "undefined") return;
-
-    let rafId = 0;
-    const schedule = () => {
-      if (activeInputActionRef.current) return;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(computeSelection);
-    };
 
     const onPointerDownOutside = (e: Event) => {
       if (!activeInputActionRef.current) return;
@@ -1305,20 +1266,14 @@ export function ToneSelectionToolbar({
       if (toolbarRef.current && target && toolbarRef.current.contains(target)) return;
       setActiveInputAction(null);
       setInputValue("");
-      setCoords(null);
+      setSelectionAnchor(null);
     };
 
     document.addEventListener("pointerdown", onPointerDownOutside);
-    window.addEventListener("resize", schedule, { passive: true });
-    window.addEventListener("scroll", schedule, { capture: true, passive: true });
-
     return () => {
-      cancelAnimationFrame(rafId);
       document.removeEventListener("pointerdown", onPointerDownOutside);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("scroll", schedule, true);
     };
-  }, [disabled, isToolbarOpen, computeSelection]);
+  }, [disabled, isToolbarOpen]);
 
   // Focus inline input once morphed open
   React.useEffect(() => {
@@ -1329,56 +1284,48 @@ export function ToneSelectionToolbar({
     return () => cancelAnimationFrame(rafId);
   }, [activeInputAction]);
 
-  // Re-clamp once the actual toolbar element measures its exact pixel width (including inline input expansion)
+  // Re-position once inline input changes toolbar width
   useFluidLayoutEffect(() => {
-    if (!coords || !toolbarRef.current || typeof window === "undefined") return;
-    const barW = toolbarRef.current.offsetWidth;
-    if (barW <= 0) return;
-    const vw = window.innerWidth;
-    const pad = 12;
-    const maxLeft = Math.max(pad, vw - barW - pad);
-    if (coords.left > maxLeft) {
-      setCoords((prev) => (prev ? { ...prev, left: Math.round(maxLeft) } : prev));
-    }
-  }, [coords?.text, coords?.left, activeInputAction?.id]);
+    if (!selectionAnchor) return;
+    virtualFloating.update();
+  }, [selectionAnchor, activeInputAction?.id]);
 
   const handleSubmitInlineInput = React.useCallback(() => {
-    if (!activeInputAction?.inlineInput || !coords) return;
+    if (!activeInputAction?.inlineInput || !selectionAnchor) return;
     const trimmed = inputValue.trim();
     if (!trimmed) return;
     triggerToneHaptic("success");
     triggerToneSound("confirm");
-    activeInputAction.inlineInput.onSubmit(trimmed, coords.text);
-    activeInputAction.onSelect?.(coords.text);
-    onAction?.(activeInputAction.id, coords.text);
+    activeInputAction.inlineInput.onSubmit(trimmed, selectionAnchor.text);
+    activeInputAction.onSelect?.(selectionAnchor.text);
+    onAction?.(activeInputAction.id, selectionAnchor.text);
     setActiveInputAction(null);
     setInputValue("");
-    setCoords(null);
+    setSelectionAnchor(null);
     if (clearOnAction && typeof window !== "undefined") {
       window.getSelection()?.removeAllRanges();
     }
-  }, [activeInputAction, coords, inputValue, onAction, clearOnAction]);
+  }, [activeInputAction, selectionAnchor, inputValue, onAction, clearOnAction]);
 
   const floatingBar =
-    coords || portalActive ? (
+    selectionAnchor || portalActive ? (
       <TonePortal viewport>
         <AnimatePresence onExitComplete={() => setPortalActive(false)}>
-          {coords && (
+          {selectionAnchor && (
             <motion.div
-              ref={toolbarRef}
+              ref={(node) => {
+                toolbarRef.current = node;
+                virtualFloating.floatingRef(node);
+              }}
               role="toolbar"
               aria-label={isZh ? "文本选区快捷操作" : "Text selection actions"}
-              style={{
-                position: "fixed",
-                left: coords.left,
-                top: coords.top,
-              }}
+              style={virtualFloating.style}
               initial={
                 mode === "instant"
                   ? false
                   : reduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: coords.placement === "top" ? 5 : -5, scale: 0.96 }
+                    : { opacity: 0, y: resolvedPlacement === "top" ? 5 : -5, scale: 0.96 }
               }
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
@@ -1386,7 +1333,7 @@ export function ToneSelectionToolbar({
                   ? { opacity: 0, transition: toolbarExitTransition }
                   : {
                       opacity: 0,
-                      y: coords.placement === "top" ? 4 : -4,
+                      y: resolvedPlacement === "top" ? 4 : -4,
                       scale: 0.96,
                       transition: toolbarExitTransition,
                     }
@@ -1542,11 +1489,11 @@ export function ToneSelectionToolbar({
                                 setActiveInputAction(action);
                                 return;
                               }
-                              action.onSelect?.(coords.text);
-                              onAction?.(action.id, coords.text);
+                              action.onSelect?.(selectionAnchor.text);
+                              onAction?.(action.id, selectionAnchor.text);
                               if (clearOnAction && typeof window !== "undefined") {
                                 window.getSelection()?.removeAllRanges();
-                                setCoords(null);
+                                setSelectionAnchor(null);
                               }
                             }}
                             style={{ fontSize: "var(--tone-text-sm)" }}

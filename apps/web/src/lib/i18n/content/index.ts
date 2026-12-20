@@ -13,9 +13,10 @@ export const CONTENT_SECTIONS = [
   "system-meta",
   "system-brand",
   "system-foundations",
-  "system-inputs",
-  "system-patterns",
+  "system-interaction",
+  "system-guidelines",
   "system-resilience",
+  "system-architecture",
   "components-meta",
   "components-core",
   "components-form",
@@ -79,31 +80,36 @@ export const CONTENT_SECTION_MANIFEST: Readonly<Record<ContentSectionId, Content
   "system-brand": {
     id: "system-brand",
     routeBucket: "system",
-    description: "Group 1: Principles, Brand & App Icons, Graphics, Craft Standards",
+    description: "Group 1: Getting Started, Principles & Craft Standards, Brand & Graphics",
   },
   "system-foundations": {
     id: "system-foundations",
     routeBucket: "system",
     description:
-      "Group 2: Tokens, Color, Dark Mode, Typography, Layout, Density, Shape, Materials, Elevation, Layering, Icons, Writing",
+      "Group 2: Color & Dark Mode, Typography, Layout & Density, Shape/Elevation/Layering, Materials, Icons",
   },
-  "system-inputs": {
-    id: "system-inputs",
+  "system-interaction": {
+    id: "system-interaction",
     routeBucket: "system",
     description:
-      "Group 3: States, Focus & Pointer, Keyboards, Touch & Gestures, Motion, Transitions, Sound & Haptics",
+      "Group 3: States & Loading, Keyboard & Focus, Touch & Gestures, Motion & Transitions, Sound & Haptics",
   },
-  "system-patterns": {
-    id: "system-patterns",
+  "system-guidelines": {
+    id: "system-guidelines",
     routeBucket: "system",
     description:
-      "Group 4: Charting, Forms, Feedback, Loading, Modality, Searching, Settings, Undo, Onboarding, Collaboration, Generative AI",
+      "Group 4: Writing, Entering Data, Charting, Feedback, Modality & Recovery, Searching, Settings, Onboarding, Collaboration",
   },
   "system-resilience": {
     id: "system-resilience",
     routeBucket: "system",
+    description: "Group 5: Accessibility, I18n & RTL, Privacy & Trust, Printing & Offline",
+  },
+  "system-architecture": {
+    id: "system-architecture",
+    routeBucket: "system",
     description:
-      "Group 5: Accessibility, RTL & I18n, Printing & Offline, Privacy, Platforms, Component Architecture",
+      "Group 6: Tokens & Theming, Component Architecture, Platforms & Delivery, Generative AI",
   },
   "components-meta": {
     id: "components-meta",
@@ -143,13 +149,14 @@ export const CONTENT_SECTION_MANIFEST: Readonly<Record<ContentSectionId, Content
   },
 };
 
-/** Maps `SystemGroupId` (`brand` | `foundations` | `inputs` | `patterns` | `resilience`) to its lazy content section. */
+/** Maps `SystemGroupId` (`brand` | `foundations` | `interaction` | `guidelines` | `resilience` | `architecture`) to its lazy content section. */
 export const SYSTEM_GROUP_TO_CONTENT_SECTION: Readonly<Record<string, ContentSectionId>> = {
   brand: "system-brand",
   foundations: "system-foundations",
-  inputs: "system-inputs",
-  patterns: "system-patterns",
+  interaction: "system-interaction",
+  guidelines: "system-guidelines",
   resilience: "system-resilience",
+  architecture: "system-architecture",
 };
 
 /** Maps `CatalogChunkId` from `catalog-index.ts` to its lazy content section. */

@@ -24,7 +24,6 @@ import {
   type ToneStreamSnapshot,
   type ToneValidationViolation,
 } from "@tone-ui/json-render/core";
-import { TONE_UI_VERSION } from "@tonenote/core";
 import {
   computed,
   onScopeDispose,
@@ -36,8 +35,10 @@ import {
   type ShallowRef,
 } from "vue";
 
+const TONE_VUE_CATALOG_VERSION = "1.3.0";
+
 export const TONE_VUE_BUILTIN_COMPONENTS: readonly string[] = [
-  // Blueprint 58 standard components
+  // Blueprint 59 standard components
   "Card",
   "Stack",
   "Text",
@@ -148,7 +149,7 @@ export function createToneVueCatalog(options?: {
 
   const catalog: ToneCatalogLike = {
     name: "Tone Vue 3 GenUI Catalog",
-    version: TONE_UI_VERSION,
+    version: TONE_VUE_CATALOG_VERSION,
     actions,
     hasComponent: (name) => allowed.has(name),
     hasAction: (name) => Object.hasOwn(actions, name),

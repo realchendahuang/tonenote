@@ -17,10 +17,23 @@ import { ToneButtonGroup } from "@registry/systems/brands/tone/modules/ui/button
 import { ToneCard } from "@registry/systems/brands/tone/modules/ui/card";
 import { ToneCarousel, ToneCarouselSlide } from "@registry/systems/brands/tone/modules/ui/carousel";
 import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
+import {
+  ToneDensityToggle,
+  type ToneDensity,
+} from "@registry/systems/brands/tone/modules/ui/density-toggle";
+import {
+  ToneFontSizeControl,
+  type ToneFontSizeStep,
+} from "@registry/systems/brands/tone/modules/ui/font-size-control";
+import { ToneHoverHighlight } from "@registry/systems/brands/tone/modules/ui/hover-highlight";
 import { ToneInlineEdit } from "@registry/systems/brands/tone/modules/ui/inline-edit";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneLabel } from "@registry/systems/brands/tone/modules/ui/label";
+import { ToneMark, ToneSealDot } from "@registry/systems/brands/tone/modules/ui/mark";
+import { ToneMorphCard } from "@registry/systems/brands/tone/modules/ui/morph-card";
+import { ToneMotionRoot } from "@registry/systems/brands/tone/modules/ui/motion-root";
+import { ToneCollapse, TonePresence } from "@registry/systems/brands/tone/modules/ui/presence";
 import {
   ToneRating,
   type ToneRatingShape,
@@ -29,6 +42,7 @@ import {
 import { ToneScrollArea } from "@registry/systems/brands/tone/modules/ui/scroll-area";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSeparator } from "@registry/systems/brands/tone/modules/ui/separator";
+import { ToneSoundProvider, useToneSound } from "@registry/systems/brands/tone/modules/ui/sound";
 import {
   ToneSplitButton,
   type ToneSplitButtonVariant,
@@ -59,6 +73,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CloudSun,
+  Columns2,
   Crosshair,
   FileEdit,
   Heart,
@@ -68,12 +83,15 @@ import {
   Navigation,
   Pin,
   Redo2,
+  Rows2,
   Send,
   Wrench,
   Shield,
   Trash2,
   Underline,
   Undo2,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -274,7 +292,7 @@ function CardDemo({ locale }: { locale: Locale }) {
           <div>
             <div className="flex items-center justify-between gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
               <span className="inline-flex items-center gap-1">
-                <span>{t("格尔木 B3", "Golmud B3")}</span>
+                <span>{t("核心手册", "Core handbook")}</span>
                 <Navigation className="h-3 w-3 fill-current opacity-80" />
               </span>
             </div>
@@ -313,10 +331,10 @@ function CardDemo({ locale }: { locale: Locale }) {
               />
               <div className="min-w-0">
                 <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-                  {t("调频策略评审", "Frequency policy review")}
+                  {t("同步策略评审", "Sync policy review")}
                 </div>
                 <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("09:40 · 青海调度室", "09:40 · Qinghai Ops")}
+                  {t("09:40 · 同步值班", "09:40 · Sync ops")}
                 </div>
               </div>
             </div>
@@ -1240,9 +1258,21 @@ function SeparatorThumb({ locale }: { locale: Locale }) {
         <button
           type="button"
           onClick={() => setOrientation((o) => (o === "vertical" ? "horizontal" : "vertical"))}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          aria-label={
+            orientation === "vertical"
+              ? t("切换为水平分割", "Switch to horizontal separator")
+              : t("切换为垂直分割", "Switch to vertical separator")
+          }
+          title={
+            orientation === "vertical" ? t("垂直分割", "Vertical") : t("水平分割", "Horizontal")
+          }
+          className="tone-focus inline-flex size-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
         >
-          {orientation === "vertical" ? t("竖", "V") : t("横", "H")}
+          {orientation === "vertical" ? (
+            <Columns2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          ) : (
+            <Rows2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          )}
         </button>
       </div>
       <ToneSeparator className="my-2" />
@@ -1730,11 +1760,11 @@ export function Example() {
         type: '"primary" | "secondary" | "ghost" | "destructive" | "link" | "accent"',
         defaultValue: '"primary"',
         descriptionZh: "6 种核心语义按钮风格。",
-        descriptionEn: "Six canonical semantic button variants.",
+        descriptionEn: "Seven canonical semantic button variants.",
       },
       {
         name: "size",
-        type: '"xs" | "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg"',
+        type: '"xs" | "sm" | "md" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"',
         defaultValue: '"md"',
         descriptionZh: "按钮尺寸。",
         descriptionEn: "Button size scale.",
@@ -1745,6 +1775,18 @@ export function Example() {
         defaultValue: "false",
         descriptionZh: "显示加载动画并禁用交互。",
         descriptionEn: "Show spinner and disable interaction.",
+      },
+      {
+        name: "backdropRef",
+        type: "RefObject<HTMLElement | null>",
+        descriptionZh: "已弃用，仅为兼容保留的空操作属性。",
+        descriptionEn: "Deprecated compatibility prop kept as a no-op.",
+      },
+      {
+        name: "cohesion",
+        type: "boolean",
+        descriptionZh: "已弃用，仅为兼容保留的空操作属性。",
+        descriptionEn: "Deprecated compatibility prop kept as a no-op.",
       },
     ],
     renderDemo: (locale) => <ButtonDemo locale={locale} />,
@@ -2938,4 +2980,583 @@ export function Example() {
       </div>
     ),
   },
+  {
+    slug: "mark",
+    name: "Brand Mark",
+    nameZh: "品牌标识",
+    exportName: "ToneMark",
+    category: "core",
+    registryItem: "mark",
+    keywords: ["brand", "logo", "mark", "seal", "dot", "status", "品牌标识", "徽标", "状态点"],
+    code: `import { ToneMark, ToneSealDot } from "@/components/ui/mark";
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-4">
+      <ToneMark variant="surface" className="h-8 w-8" />
+      <ToneMark variant="mono" className="h-8 w-8" />
+      <ToneSealDot tone="success" />
+    </div>
+  );
+}`,
+    props: [
+      {
+        name: "variant",
+        type: '"surface" | "mono"',
+        defaultValue: '"surface"',
+        descriptionZh: "标识渲染模式（无边框纸面或单色反相 squircle 容器）。",
+        descriptionEn: "Surface mark or inverted monochrome squircle container.",
+      },
+      {
+        name: "tone",
+        type: '"neutral" | "accent" | "info" | "success" | "warning" | "destructive" | "ai"',
+        defaultValue: '"accent"',
+        descriptionZh: "`ToneSealDot` 的 7 种语义状态色调。",
+        descriptionEn: "Semantic status tone for `ToneSealDot`.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        <div className="flex flex-col items-center gap-2">
+          <ToneMark variant="surface" className="h-10 w-10" />
+          <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            surface
+          </span>
+        </div>
+        <div className="flex flex-col items-center gap-2">
+          <ToneMark variant="mono" className="h-10 w-10" />
+          <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            mono
+          </span>
+        </div>
+        <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
+          {(["neutral", "accent", "info", "success", "warning", "destructive", "ai"] as const).map(
+            (tone) => (
+              <ToneSealDot key={tone} tone={tone} />
+            )
+          )}
+          <span className="ms-1 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {resolveLocaleCopy(locale, "components-core", "状态点", "SealDot")}
+          </span>
+        </div>
+      </div>
+    ),
+    renderThumbnail: () => (
+      <div className="flex items-center gap-3.5">
+        <ToneMark variant="surface" className="h-8 w-8" />
+        <ToneMark variant="mono" className="h-8 w-8" />
+        <div className="flex items-center gap-1.5">
+          <ToneSealDot tone="success" />
+          <ToneSealDot tone="warning" />
+          <ToneSealDot tone="destructive" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    slug: "hover-highlight",
+    name: "Hover Highlight",
+    nameZh: "滑移高亮列表",
+    exportName: "ToneHoverHighlight",
+    category: "core",
+    registryItem: "hover-highlight",
+    keywords: ["hover", "glide", "layoutId", "list", "highlight", "滑移高亮", "悬停背景"],
+    code: `import { ToneHoverHighlight } from "@/components/ui/hover-highlight";
+
+export function Example() {
+  return (
+    <ToneHoverHighlight
+      activeId="overview"
+      items={[
+        { id: "overview", label: "Overview", meta: "⌘1" },
+        { id: "tokens", label: "Tokens", meta: "⌘2" },
+        { id: "components", label: "Components", meta: "⌘3" },
+      ]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "items",
+        type: "ReadonlyArray<{ id: string; label: ReactNode; meta?: ReactNode; icon?: ReactNode }>",
+        descriptionZh: "列表或导航项配置集合。",
+        descriptionEn: "Interactive list or navigation items.",
+      },
+      {
+        name: "activeId",
+        type: "string",
+        descriptionZh: "当前激活项 ID。",
+        descriptionEn: "Currently active item ID.",
+      },
+      {
+        name: "orientation",
+        type: '"vertical" | "horizontal"',
+        defaultValue: '"vertical"',
+        descriptionZh: "排列方向。",
+        descriptionEn: "Layout orientation.",
+      },
+    ],
+    renderDemo: (locale) => <HoverHighlightDemo locale={locale} />,
+    renderThumbnail: (locale) => <HoverHighlightThumb locale={locale} />,
+  },
+  {
+    slug: "morph-card",
+    name: "Morph Card",
+    nameZh: "形变卡片",
+    exportName: "ToneMorphCard",
+    category: "core",
+    registryItem: "morph-card",
+    keywords: ["morph", "shared-element", "card", "dialog", "motion", "形变卡片", "共享元素"],
+    code: `import { ToneMorphCard } from "@/components/ui/morph-card";
+
+export function Example() {
+  return (
+    <ToneMorphCard
+      id="release-v1"
+      title="v1.3 Release Notes"
+      meta="12 updates"
+      summary={<p>Unified optical tokens and keyboard polish.</p>}
+      detail={<p>Full changelog and migration guide inside.</p>}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "id",
+        type: "string",
+        descriptionZh: "共享元素转场的唯一标识。",
+        descriptionEn: "Unique identifier for shared-element morphing.",
+      },
+      {
+        name: "maxWidth",
+        type: '"sm" | "md" | "lg" | "xl"',
+        defaultValue: '"md"',
+        descriptionZh: "展开后弹窗的最大宽度预设。",
+        descriptionEn: "Maximum width of the expanded dialog.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="w-full max-w-sm">
+        <ToneMorphCard
+          id="morph-demo-card"
+          locale={locale}
+          title={resolveLocaleCopy(locale, "components-core", "设计令牌审计", "Token Audit")}
+          meta={resolveLocaleCopy(locale, "components-core", "今日更新", "Updated today")}
+          badge={
+            <ToneBadge tone="success">
+              {resolveLocaleCopy(locale, "components-core", "通过", "Pass")}
+            </ToneBadge>
+          }
+          summary={
+            <p className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              {resolveLocaleCopy(
+                locale,
+                "components-core",
+                "点击卡片平滑展开详情，比例差异大时自动切换为无拉伸裁切过渡。",
+                "Click to expand cleanly; automatically switches to clip morph when aspect ratio diverges."
+              )}
+            </p>
+          }
+          detail={
+            <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
+              {resolveLocaleCopy(
+                locale,
+                "components-core",
+                "所有语义颜色、圆角、阴影与微动效参数统一由单一 schema 派生，确保明暗双模一致性。",
+                "All semantic colors, radii, elevation, and motion tokens derive from a single schema for strict light/dark parity."
+              )}
+            </p>
+          }
+        />
+      </div>
+    ),
+    renderThumbnail: (locale) => (
+      <div className="w-48 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            {resolveLocaleCopy(locale, "components-core", "令牌审计", "Token Audit")}
+          </span>
+          <ToneSealDot tone="success" />
+        </div>
+        <p className="mt-1 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {resolveLocaleCopy(locale, "components-core", "点击展开详情", "Click to expand")}
+        </p>
+      </div>
+    ),
+  },
+  {
+    slug: "motion-root",
+    name: "Motion Root",
+    nameZh: "动效根容器",
+    exportName: "ToneMotionRoot",
+    category: "core",
+    registryItem: "motion-root",
+    keywords: ["motion", "reduced-motion", "config", "a11y", "动效根容器", "动效配置"],
+    code: `import { ToneMotionRoot } from "@/components/ui/motion-root";
+
+export function App() {
+  return (
+    <ToneMotionRoot>
+      <main>...</main>
+    </ToneMotionRoot>
+  );
+}`,
+    props: [
+      {
+        name: "children",
+        type: "ReactNode",
+        descriptionZh: "受三态动效降级策略（normal / reduced / instant）保护的子树。",
+        descriptionEn: "Subtree governed by Tone three-state motion degradation.",
+      },
+    ],
+    renderDemo: (locale) => <MotionRootDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+        <ToneSealDot tone="accent" />
+        <span>{resolveLocaleCopy(locale, "components-core", "三态动效", "MotionRoot")}</span>
+      </div>
+    ),
+  },
+  {
+    slug: "presence",
+    name: "Presence & Collapse",
+    nameZh: "进退场容器",
+    exportName: "TonePresence",
+    category: "core",
+    registryItem: "presence",
+    keywords: ["presence", "collapse", "animate", "enter", "exit", "reveal", "进退场", "折叠动画"],
+    code: `import { ToneCollapse, TonePresence } from "@/components/ui/presence";
+
+export function Example({ open }: { open: boolean }) {
+  return (
+    <ToneCollapse open={open}>
+      <div className="p-3">Zero-reflow grid collapse</div>
+    </ToneCollapse>
+  );
+}`,
+    props: [
+      {
+        name: "show",
+        type: "boolean",
+        descriptionZh: "控制 `TonePresence` 显示或退场。",
+        descriptionEn: "Controls visibility for `TonePresence`.",
+      },
+      {
+        name: "variant",
+        type: '"fade-scale" | "slide-up" | "slide-down" | "collapse" | "pop"',
+        defaultValue: '"fade-scale"',
+        descriptionZh: "进退场过渡预设。",
+        descriptionEn: "Enter/exit transition preset.",
+      },
+      {
+        name: "open",
+        type: "boolean",
+        descriptionZh: "控制 `ToneCollapse` 零重排展开/收起。",
+        descriptionEn: "Controls `ToneCollapse` expansion state.",
+      },
+    ],
+    renderDemo: (locale) => <PresenceDemo locale={locale} />,
+    renderThumbnail: (locale) => <PresenceThumb locale={locale} />,
+  },
+  {
+    slug: "sound",
+    name: "Sound Provider",
+    nameZh: "微声效反馈",
+    exportName: "ToneSoundProvider",
+    category: "core",
+    registryItem: "sound",
+    keywords: ["sound", "audio", "acoustic", "tick", "feedback", "微声效", "音效", "触感声音"],
+    code: `import { ToneSoundProvider, useToneSound } from "@/components/ui/sound";
+
+function Trigger() {
+  const { play } = useToneSound();
+  return <button onClick={() => play("tick")}>Play cue</button>;
+}
+
+export function Example() {
+  return (
+    <ToneSoundProvider defaultEnabled={false}>
+      <Trigger />
+    </ToneSoundProvider>
+  );
+}`,
+    props: [
+      {
+        name: "defaultEnabled",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "默认关闭（严格 opt-in 微声效策略）。",
+        descriptionEn: "Opt-in default state (`false`).",
+      },
+      {
+        name: "enabled",
+        type: "boolean",
+        descriptionZh: "受控开关状态。",
+        descriptionEn: "Controlled enabled state.",
+      },
+      {
+        name: "onEnabledChange",
+        type: "(enabled: boolean) => void",
+        descriptionZh: "声效开关变更回调。",
+        descriptionEn: "Callback fired when enabled state changes.",
+      },
+    ],
+    renderDemo: (locale) => <SoundDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+        <Volume2 className="size-4 text-[var(--tone-ink-secondary)]" strokeWidth={1.5} />
+        <span>
+          {resolveLocaleCopy(locale, "components-core", "微声效 · Opt-in", "Sound · Opt-in")}
+        </span>
+      </div>
+    ),
+  },
+  {
+    slug: "density-toggle",
+    name: "Density Toggle",
+    nameZh: "密度切换",
+    exportName: "ToneDensityToggle",
+    category: "core",
+    registryItem: "density-toggle",
+    keywords: ["density", "compact", "spacious", "toggle", "密度切换", "紧凑", "舒展"],
+    code: `import * as React from "react";
+import { ToneDensityToggle, type ToneDensity } from "@/components/ui/density-toggle";
+
+export function Example() {
+  const [density, setDensity] = React.useState<ToneDensity>("default");
+  return <ToneDensityToggle density={density} onChange={setDensity} />;
+}`,
+    props: [
+      {
+        name: "density",
+        type: '"compact" | "default" | "spacious"',
+        descriptionZh: "当前界面密度档位。",
+        descriptionEn: "Current interface density step.",
+      },
+      {
+        name: "onChange",
+        type: "(d: ToneDensity) => void",
+        descriptionZh: "切换密度档位回调。",
+        descriptionEn: "Callback when density changes.",
+      },
+      {
+        name: "showSpacious",
+        type: "boolean",
+        descriptionZh: "是否展示「舒展」档位。",
+        descriptionEn: "Whether to include the spacious option.",
+      },
+    ],
+    renderDemo: (locale) => <DensityToggleDemo locale={locale} />,
+    renderThumbnail: (locale) => <DensityToggleDemo locale={locale} />,
+  },
+  {
+    slug: "font-size-control",
+    name: "Font Size Control",
+    nameZh: "字号调节",
+    exportName: "ToneFontSizeControl",
+    category: "core",
+    registryItem: "font-size-control",
+    keywords: ["font", "size", "typography", "scale", "字号调节", "字体大小"],
+    code: `import * as React from "react";
+import { ToneFontSizeControl, type ToneFontSizeStep } from "@/components/ui/font-size-control";
+
+export function Example() {
+  const [size, setSize] = React.useState<ToneFontSizeStep>(14);
+  return <ToneFontSizeControl size={size} onChange={setSize} />;
+}`,
+    props: [
+      {
+        name: "size",
+        type: "13 | 14 | 15 | 16",
+        descriptionZh: "当前基准字号档位（像素）。",
+        descriptionEn: "Active base font size step in px.",
+      },
+      {
+        name: "onChange",
+        type: "(size: 13 | 14 | 15 | 16) => void",
+        descriptionZh: "字号档位变更回调。",
+        descriptionEn: "Callback when font size step changes.",
+      },
+    ],
+    renderDemo: (locale) => <FontSizeControlDemo locale={locale} />,
+    renderThumbnail: (locale) => <FontSizeControlDemo locale={locale} compact />,
+  },
 ];
+
+function HoverHighlightDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [activeId, setActiveId] = React.useState("overview");
+  return (
+    <div className="w-full max-w-xs rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
+      <ToneHoverHighlight
+        activeId={activeId}
+        onSelect={setActiveId}
+        items={[
+          { id: "overview", label: t("总览", "Overview"), meta: "⌘1" },
+          { id: "tokens", label: t("设计令牌", "Tokens"), meta: "⌘2" },
+          { id: "components", label: t("组件库", "Components"), meta: "⌘3" },
+          { id: "audit", label: t("规范校验", "Audit"), meta: "⌘4" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function HoverHighlightThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [activeId, setActiveId] = React.useState("tokens");
+  return (
+    <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
+      <ToneHoverHighlight
+        activeId={activeId}
+        onSelect={setActiveId}
+        items={[
+          { id: "overview", label: t("总览", "Overview") },
+          { id: "tokens", label: t("令牌", "Tokens") },
+          { id: "audit", label: t("校验", "Audit") },
+        ]}
+      />
+    </div>
+  );
+}
+
+function MotionRootDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [mode, setMode] = React.useState<"normal" | "reduced" | "instant">("normal");
+  return (
+    <ToneMotionRoot>
+      <div className="flex w-full max-w-sm flex-col items-center gap-3">
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={t("动效档位", "Motion tier")}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "normal", label: t("标准", "Normal") },
+            { value: "reduced", label: t("减弱", "Reduced") },
+            { value: "instant", label: t("瞬时", "Instant") },
+          ]}
+        />
+        <p className="text-center font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          data-tone-motion=&quot;{mode}&quot;
+        </p>
+      </div>
+    </ToneMotionRoot>
+  );
+}
+
+function PresenceDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [open, setOpen] = React.useState(true);
+  const [variant, setVariant] = React.useState<"fade-scale" | "slide-up" | "collapse" | "pop">(
+    "fade-scale"
+  );
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={t("进退场预设", "Presence variant")}
+          value={variant}
+          onChange={setVariant}
+          options={[
+            { value: "fade-scale", label: "fade-scale" },
+            { value: "slide-up", label: "slide-up" },
+            { value: "collapse", label: "collapse" },
+            { value: "pop", label: "pop" },
+          ]}
+        />
+        <ToneButton size="sm" variant="secondary" onClick={() => setOpen((v) => !v)}>
+          {open ? t("收起", "Hide") : t("展开", "Show")}
+        </ToneButton>
+      </div>
+      <div className="min-h-[64px] w-full">
+        <TonePresence show={open} variant={variant}>
+          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 text-center text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+            {t("零重排进退场容器内容", "Zero-reflow animated presence surface")}
+          </div>
+        </TonePresence>
+      </div>
+    </div>
+  );
+}
+
+function PresenceThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [open, setOpen] = React.useState(true);
+  return (
+    <div className="flex w-44 flex-col gap-2">
+      <ToneButton size="sm" variant="secondary" onClick={() => setOpen((v) => !v)}>
+        {open ? t("收起", "Hide") : t("展开", "Show")}
+      </ToneButton>
+      <ToneCollapse open={open}>
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-center text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          ToneCollapse
+        </div>
+      </ToneCollapse>
+    </div>
+  );
+}
+
+function SoundInner({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const { enabled, toggle, play } = useToneSound();
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <ToneButton size="sm" variant={enabled ? "primary" : "secondary"} onClick={toggle}>
+        {enabled ? (
+          <Volume2 className="size-3.5" strokeWidth={1.5} />
+        ) : (
+          <VolumeX className="size-3.5" strokeWidth={1.5} />
+        )}
+        <span>{enabled ? t("微声效已开启", "Sound on") : t("开启微声效", "Enable sound")}</span>
+      </ToneButton>
+      <ToneButton
+        size="sm"
+        variant="secondary"
+        onClick={() => {
+          play("tick", { force: true });
+        }}
+      >
+        {t("试听 tick", "Play tick")}
+      </ToneButton>
+    </div>
+  );
+}
+
+function SoundDemo({ locale }: { locale: Locale }) {
+  return (
+    <ToneSoundProvider defaultEnabled={false}>
+      <SoundInner locale={locale} />
+    </ToneSoundProvider>
+  );
+}
+
+function DensityToggleDemo({ locale }: { locale: Locale }) {
+  const [density, setDensity] = React.useState<ToneDensity>("default");
+  return <ToneDensityToggle density={density} onChange={setDensity} locale={locale} />;
+}
+
+function FontSizeControlDemo({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
+  const [size, setSize] = React.useState<ToneFontSizeStep>(14);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <ToneFontSizeControl size={size} onChange={setSize} locale={locale} />
+      {compact ? null : (
+        <p
+          style={{ fontSize: `${size}px` }}
+          className="text-[var(--tone-ink-secondary)] transition-[font-size] duration-[var(--tone-dur-micro)]"
+        >
+          {resolveLocaleCopy(
+            locale,
+            "components-core",
+            "清风明月 · 正文字号预览",
+            "Typography scale preview"
+          )}
+        </p>
+      )}
+    </div>
+  );
+}

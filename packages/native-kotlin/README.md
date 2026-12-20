@@ -13,12 +13,12 @@ Independent Kotlin JVM / Jetpack Compose & Compose Multiplatform implementation 
   - Reactive `ToneRendererRuntime` (`StateFlow`), fail-closed `destructive` human approval gate, watch cascade protection, observability events, and all **59 standard Tone GenUI component** catalog definitions with immutable `ToneCatalog.extend(...)`.
 
 - **`:tone-genui-compose`** (Jetpack Compose / Compose Multiplatform — 100% standard `androidx.compose.*` APIs):
-  - `ToneThemeTokens.kt`: Radix Sand Light/Dark tokens aligned 1:1 with `packages/core/src/export-native/compose.ts` (monotonic dark elevation, Pure Ink primary, WCAG AA semantic palettes, overlay-only glass).
+  - `ToneThemeTokens.kt`: Pure Architectural Neutral Light/Dark tokens (`#ffffff` / `#0a0a0b`) aligned 1:1 with `packages/core/src/export-native/compose.ts` (monotonic dark elevation, Pure Ink primary, WCAG AA semantic palettes, overlay-only glass).
   - `ToneSpecView.kt`: Recursive renderer with streaming missing-child tolerance, cycle/depth/budget protection, per-node error fallback, `$repeat` closure rendering, `Tabs` `slot` panel routing, live form validation errors, and custom `@Composable` overrides.
   - **All 59 standard `@Composable` components** split across 8 files:
     - `ComponentsLayout.kt` (6): `Card`, `Stack`, `Text`, `Label`, `Separator`, `Collapsible`
     - `ComponentsFeedback.kt` (10): `Alert`, `Callout`, `Banner`, `Badge`, `Progress`, `Meter`, `Skeleton`, `Kbd`, `Avatar`, `StatusView`
-    - `ComponentsInput.kt` (9): `Form`, `Button`, `Input`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `Select`, `SegmentedControl`
+    - `ComponentsInput.kt` (10): `Form`, `Button`, `Input`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `ColorPicker`, `Select`, `SegmentedControl`
     - `ComponentsNavigation.kt` (3): `Tabs`, `Accordion`, `Breadcrumb`
     - `ComponentsData.kt` (6): `KpiCard`, `DataTable`, `VirtualDataGrid` (`LazyColumn`), `CodeBlock`, `Markdown`, `Timeline`
     - `ComponentsCharts.kt` (11, all drawn natively with Compose `Canvas`): `ChartCard`, `BarChart`, `LineAreaChart`, `DonutChart`, `Sparkline`, `BreakdownBar`, `ComboChart`, `HeatmapGrid`, `MatrixHeatmap`, `FunnelChart`, `RadialGauge`
@@ -48,6 +48,8 @@ fun AgentCard(runtime: ToneRendererRuntime) {
 ```
 
 ## Build & Test
+
+> Not yet published to Maven Central or JitPack — include as a local Gradle composite/subproject from source. Token-only apps can download `https://tonenote.chendahuang.com/r/tone/native/ToneTheme.kt` directly.
 
 Requires JDK 21 and Gradle (no Android SDK required for local JVM/Compose compilation and testing):
 

@@ -14,18 +14,23 @@ import {
 } from "../motion-tokens";
 import { TonePortal, useModalStack } from "../portal";
 import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionMode } from "../runtime";
+import { useToneVisualViewport } from "../visual-viewport";
+import { ToneButton } from "./button";
 import { ToneRollingNumber } from "./rolling-number";
 
 /**
- * Floating bottom selection/action dock (pure CSS refined overlay glass).
+ * Floating bottom selection/action dock (crisp solid paper overlay surface).
  */
 export function ToneFloatingBar({
   open,
   count,
   label,
   onClear,
+  dismissOnEscape = false,
+  ariaLabel,
   children,
   position = "inline",
+  bottomOffsetClassName,
   locale: localeProp,
   className = "",
 }: {
@@ -33,26 +38,33 @@ export function ToneFloatingBar({
   count?: number;
   label?: string;
   onClear?: () => void;
+  /** Opt-in Escape dismissal for floating selection bars (default `false` so non-modal bars don't hijack Escape). */
+  dismissOnEscape?: boolean;
+  ariaLabel?: string;
   children?: React.ReactNode;
   position?: "fixed" | "inline";
+  bottomOffsetClassName?: string;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
+  useToneVisualViewport({ enabled: open && position === "fixed" });
   const enterTx = resolveToneTransition(
     { ...TONE_SPRING_SNAPPY, opacity: TONE_ENTER_TRANSITION },
     motionMode
   );
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
-  useModalStack(open && Boolean(onClear), onClear, "floating");
+  useModalStack(open && dismissOnEscape && Boolean(onClear), onClear, "floating");
   const barNode = (
     <AnimatePresence>
       {open && (
         <motion.div
           key="floating-bar"
+          role="region"
+          aria-label={ariaLabel ?? (isZh ? "浮动操作栏" : "Floating action bar")}
           data-tone-glass-host=""
           data-tone-glass-surface="true"
           data-tone-glass-radius="pill"
@@ -70,9 +82,13 @@ export function ToneFloatingBar({
           }
           transition={enterTx}
           className={toneCn(
-            "tone-glass-floating inline-flex flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-pill)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]",
+            "tone-glass-floating inline-flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-pill)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]",
             position === "fixed"
-              ? "fixed bottom-[calc(5rem+var(--tone-safe-bottom))] left-1/2 z-[var(--tone-z-dock)] -translate-x-1/2"
+              ? toneCn(
+                  "fixed left-1/2 z-[var(--tone-z-dock)] -translate-x-1/2",
+                  bottomOffsetClassName ??
+                    "bottom-[max(calc(1.25rem+var(--tone-safe-bottom)),calc(1rem+var(--tone-keyboard-inset)))]"
+                )
               : "relative",
             className
           )}
@@ -88,14 +104,15 @@ export function ToneFloatingBar({
             )}
             {children}
             {onClear && (
-              <button
-                type="button"
+              <ToneButton
+                variant="ghost"
+                size="icon-sm"
                 aria-label={isZh ? "清除选择" : "Clear selection"}
                 onClick={onClear}
-                className="tone-pressable tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-overlay-close tone-touch-target h-6 w-6 rounded-[var(--tone-radius-pill)]"
               >
                 <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
+              </ToneButton>
             )}
           </ToneGlassSurfaceProvider>
         </motion.div>
@@ -104,7 +121,9 @@ export function ToneFloatingBar({
   );
 
   if (position === "fixed") {
-    return <TonePortal>{barNode}</TonePortal>;
+    return <TonePortal viewport>{barNode}</TonePortal>;
   }
   return barNode;
 }
+
+export const FloatingBar = ToneFloatingBar;

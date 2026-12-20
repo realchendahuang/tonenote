@@ -4,7 +4,7 @@ import { ChevronDown, Delete } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -12,6 +12,7 @@ import {
   TONE_EASE_DRAWER,
   TONE_SPRING_FLUID,
 } from "../motion-tokens";
+import { TonePortal, useModalStack } from "../portal";
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCollapse } from "./presence";
 
@@ -39,6 +40,7 @@ export interface ToneNumberKeyboardProps {
   confirmDisabled?: boolean;
   /** Render inline inside a card/container instead of fixed to the bottom viewport edge. */
   inline?: boolean;
+  disabled?: boolean;
   haptic?: boolean;
   sound?: boolean;
   locale?: ToneLocale;
@@ -78,6 +80,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       confirmLabel,
       confirmDisabled = false,
       inline = false,
+      disabled = false,
       haptic = true,
       sound = false,
       locale: localeProp,
@@ -86,9 +89,10 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const motionMode = useToneMotionMode();
     const reduced = motionMode !== "normal";
+    const { zIndex } = useModalStack(!inline && open, onClose, "floating");
     const drawerEnterTx = resolveToneTransition(
       { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
       motionMode
@@ -138,6 +142,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
     fireFeedbackRef.current = fireFeedback;
 
     const handleKeyPress = (key: string) => {
+      if (disabled) return;
       fireFeedback("selection");
       onInput(key);
     };
@@ -194,8 +199,10 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       <div
         ref={ref}
         role="group"
+        aria-disabled={disabled || undefined}
         aria-label={title ?? (isZh ? "数字键盘" : "Number keyboard")}
         data-tone-number-keyboard="true"
+        data-disabled={disabled ? "true" : undefined}
         style={
           {
             fontFamily: "var(--tone-font-sans)",
@@ -212,6 +219,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
           inline
             ? "rounded-[var(--tone-radius-xl)] border px-2 pb-2"
             : "pl-[max(8px,var(--tone-safe-left))] pr-[max(8px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
+          disabled && "pointer-events-none opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
       >
@@ -314,7 +322,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                   className={toneCn(
                     "tone-focus tone-tap-highlight-none tone-pressable tone-bevel-cta flex flex-1 cursor-pointer items-center justify-center border border-transparent bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
                     keyRadiusCls,
-                    confirmDisabled && "cursor-not-allowed opacity-45"
+                    confirmDisabled &&
+                      "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                   )}
                 >
                   {resolvedConfirm}
@@ -407,24 +416,27 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
     }
 
     return (
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="tone-num-kbd"
-            initial={reduced ? { opacity: 0 } : { y: "100%" }}
-            animate={reduced ? { opacity: 1 } : { y: 0 }}
-            exit={
-              reduced
-                ? { opacity: 0, transition: drawerExitTx }
-                : { y: "100%", transition: drawerExitTx }
-            }
-            transition={drawerEnterTx}
-            className="fixed inset-x-0 bottom-0 z-[var(--tone-z-dock)] shadow-[var(--tone-shadow-popover)]"
-          >
-            {keypadBody}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <TonePortal>
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              key="tone-num-kbd"
+              initial={reduced ? { opacity: 0 } : { y: "100%" }}
+              animate={reduced ? { opacity: 1 } : { y: 0 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: drawerExitTx }
+                  : { y: "100%", transition: drawerExitTx }
+              }
+              transition={drawerEnterTx}
+              style={{ zIndex: Math.max(zIndex, 60) }}
+              className="fixed inset-x-0 bottom-0 shadow-[var(--tone-shadow-popover)]"
+            >
+              {keypadBody}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </TonePortal>
     );
   }
 );

@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
@@ -42,13 +42,35 @@ export function ToneSidebarNav({
   locale?: ToneLocale;
   className?: string;
 }) {
-  const isZh = useToneLocale(localeProp) === "zh";
-  const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
+  const locale = useToneLocale(localeProp);
+  const isZh = locale === "zh" || locale === "zh-tw";
+  const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+  const [expanded, setExpanded] = React.useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    for (const grp of groups) {
+      for (const item of grp.items) {
+        if (item.children?.some((child) => child.id === activeId)) {
+          initial[item.id] = true;
+        }
+      }
+    }
+    return initial;
+  });
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [flyoutId, setFlyoutId] = React.useState<string | null>(null);
   const motionMode = useToneMotionMode();
   const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const navId = React.useId();
+
+  React.useEffect(() => {
+    for (const grp of groups) {
+      for (const item of grp.items) {
+        if (item.children?.some((child) => child.id === activeId)) {
+          setExpanded((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }));
+        }
+      }
+    }
+  }, [activeId, groups]);
 
   const navBody = (
     <LayoutGroup id={navId}>
@@ -73,10 +95,14 @@ export function ToneSidebarNav({
                   Boolean(item.children?.some((child) => child.id === activeId));
                 const isHovered = hoveredId === item.id;
 
+                const subGroupId = `${navId}-sub-${item.id}`;
                 const buttonEl = (
                   <button
                     type="button"
                     aria-label={collapsed ? item.label : undefined}
+                    aria-current={item.id === activeId && !hasChildren ? "page" : undefined}
+                    aria-expanded={hasChildren && !collapsed ? isOpen : undefined}
+                    aria-controls={hasChildren && !collapsed ? subGroupId : undefined}
                     onMouseEnter={() => setHoveredId(item.id)}
                     onClick={() => {
                       if (hasChildren && !collapsed) {
@@ -128,7 +154,7 @@ export function ToneSidebarNav({
                         )}
                         {hasChildren && (
                           <motion.span
-                            animate={{ rotate: isOpen ? 90 : 0 }}
+                            animate={{ rotate: isOpen ? (isRtl ? -90 : 90) : 0 }}
                             transition={springTx}
                             className="inline-flex text-[var(--tone-ink-faint)]"
                           >
@@ -169,6 +195,7 @@ export function ToneSidebarNav({
                                   key={sub.id}
                                   type="button"
                                   data-slot="sidebar-nav-item"
+                                  aria-current={subActive ? "page" : undefined}
                                   onClick={() => {
                                     onSelect(sub.id);
                                     setFlyoutId(null);
@@ -201,7 +228,7 @@ export function ToneSidebarNav({
                     )}
 
                     {hasChildren && !collapsed && (
-                      <ToneCollapse open={isOpen} unmountOnExit>
+                      <ToneCollapse open={isOpen} unmountOnExit id={subGroupId}>
                         <div className="ms-4 mt-0.5 space-y-0.5 border-s border-[var(--tone-border)] ps-2.5">
                           {item.children!.map((sub) => {
                             const subActive = sub.id === activeId;
@@ -210,6 +237,7 @@ export function ToneSidebarNav({
                                 key={sub.id}
                                 type="button"
                                 data-slot="sidebar-nav-item"
+                                aria-current={subActive ? "page" : undefined}
                                 onClick={() => onSelect(sub.id)}
                                 className={toneCn(
                                   "tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
@@ -242,3 +270,5 @@ export function ToneSidebarNav({
 
   return collapsed ? <ToneTooltipProvider>{navBody}</ToneTooltipProvider> : navBody;
 }
+
+export const SidebarNav = ToneSidebarNav;

@@ -215,6 +215,18 @@ const dict: ContentDictionary = {
   "Publish revision": "リビジョンを公開",
   "Releases\u0000文档发布记录": "ドキュメント公開履歴",
   Publish: "公開",
+  "Floating Bar": "フローティングバー",
+  "Controls visibility of the floating action bar.":
+    "フローティングアクションバーの可視性を制御します。",
+  "Selected item count with rolling digit transition.":
+    "ローリング数字トランジション付きの選択項目数。",
+  "Supporting label next to the selection count.": "選択数の横に表示する補足ラベル。",
+  "Inline container or fixed viewport dock.": "インラインコンテナまたはビューポート固定ドック。",
+  "selected\u0000已选": "選択済み\u0000選択済み",
+  Archive: "アーカイブ",
+  "Add item": "項目を追加",
+  "Restore bar": "バーを復元",
+  "selected\u0000项已选": "選択済み\u0000項目選択済み",
 };
 
 export default dict;

@@ -18,9 +18,11 @@ const props = withDefaults(
   defineProps<{
     items: readonly ToneDropdownMenuItem[];
     triggerLabel?: string;
+    ariaLabel?: string;
   }>(),
   {
     triggerLabel: "Menu",
+    ariaLabel: undefined,
   }
 );
 
@@ -196,6 +198,7 @@ onUnmounted(() => {
       v-if="open"
       :id="menuId"
       role="menu"
+      :aria-label="props.ariaLabel"
       class="tone-menu-content tone-popup-motion"
       data-state="open"
       data-tone-glass="floating"

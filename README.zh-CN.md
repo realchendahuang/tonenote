@@ -182,7 +182,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## 结合你的技术栈使用
 
-在顶部装好 Skill 之后（支持 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode、DeepSeek Harness），像平时一样提需求就行：
+在顶部装好 Skill 之后（支持 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode；DeepSeek Harness 目前仅做运行时环境检测，暂未提供自动安装目录），像平时一样提需求就行：
 
 ```text
 请用 Tone UI 帮我做一个支持明暗双模式的账单与成员设置页。
@@ -239,17 +239,18 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
+
+> `@tonenote/cli` 与 `@tone-ui/*` 目前为工作区源码包，尚未发布至 npm。Web 端请直接通过下方 `shadcn` / `shadcn-vue` Registry URL 或静态 CDN 产物接入。
 
 ### 支持的技术栈
 
-| 技术栈                                | 内容                                                                                                                          |
-| :------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------- |
-| **React 19 + Tailwind CSS v4**        | 完整 Registry（原子 UI、模块切片与 Blocks）、`@tone-ui/sdk`、`@tone-ui/json-render`（基于 `@base-ui/react` + `motion/react`） |
-| **Vue 3 / Nuxt**                      | **38** 个官方 SFC（`/r/tone-vue/registry.json` 共 **43** 项）、Tailwind v4 桥接、OKLCH Composables、GenUI、Takumi OG          |
-| **Vanilla / HTMX / 文档站 / SolidJS** | `tone.min.css`、`tone-vanilla.js`、`tone-sdk.js`、`tone-inspector.js`、VitePress / Starlight / Fumadocs 主题桥接              |
-| **原生端与小程序**                    | SwiftUI、Jetpack Compose、Flutter、React Native、鸿蒙 ArkUI、微信小程序 WXSS（`/r/tone/native/*`）                            |
+| 技术栈                                | 内容                                                                                                                                                                                                             |
+| :------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **React 18/19 + Tailwind CSS v4**     | 完整 Registry（原子 UI、模块切片与 Blocks）、工作区 `@tone-ui/sdk` / `@tone-ui/json-render`（基于 `@base-ui/react` + `motion/react`；需 Tailwind v4，非 v4 或零构建项目请使用纯 CSS `/packs/tone/tone.min.css`） |
+| **Vue 3 / Nuxt**                      | **38** 个官方 SFC（`/r/tone-vue/registry.json` 共 **43** 项）、Tailwind v4 桥接、OKLCH Composables、GenUI、Takumi OG                                                                                             |
+| **Vanilla / HTMX / 文档站 / SolidJS** | 静态产物 `/packs/tone/tone.min.css`、`/packs/tone/tone-vanilla.js`、`/packs/tone/tone-sdk.js`、`/packs/tone/tone-inspector.js`、VitePress / Starlight / Fumadocs 主题桥接                                        |
+| **原生端与小程序**                    | `/r/tone/native/*` 导出 SwiftUI、Jetpack Compose、Flutter、React Native、鸿蒙 ArkUI、微信小程序 WXSS Token；完整 GenUI 渲染包目前为源码/本地路径引入（`packages/native-*`）                                      |
 
 ```bash
 # Vue 3

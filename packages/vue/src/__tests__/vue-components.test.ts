@@ -32,6 +32,7 @@ import {
   ToneSegmentedControl,
   ToneSelect,
   ToneSheet,
+  ToneSkeleton,
   ToneSlider,
   ToneSwitch,
   ToneTabs,
@@ -777,5 +778,55 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     await toaster.find('button[data-variant="ghost"]').trigger("click");
     expect(toaster.emitted("action")?.[0]).toEqual(["undo-1"]);
     toaster.unmount();
+  });
+
+  it("supports ToneSkeleton variant, rounded, and staggered text lines parity", () => {
+    const def = mount(ToneSkeleton);
+    expect(def.classes()).toContain("tone-skeleton");
+    expect(def.attributes("data-slot")).toBe("skeleton");
+    expect(def.attributes("data-variant")).toBe("default");
+    expect(def.attributes("aria-hidden")).toBe("true");
+    expect(def.attributes("style")).toContain("width: 100%");
+    expect(def.attributes("style")).toContain("height: 1rem");
+    def.unmount();
+
+    const fullDefault = mount(ToneSkeleton, { props: { rounded: "full" } });
+    expect(fullDefault.attributes("data-variant")).toBe("pill");
+    expect(fullDefault.attributes("style")).toContain("border-radius: var(--tone-radius-pill)");
+    fullDefault.unmount();
+
+    const pill = mount(ToneSkeleton, {
+      props: { variant: "pill", width: "5rem", height: "1.5rem" },
+    });
+    expect(pill.attributes("data-variant")).toBe("pill");
+    expect(pill.attributes("style")).toContain("width: 5rem");
+    expect(pill.attributes("style")).toContain("height: 1.5rem");
+    pill.unmount();
+
+    const circle = mount(ToneSkeleton, {
+      props: { variant: "circle", width: "2.5rem", height: "2.5rem" },
+    });
+    expect(circle.attributes("data-variant")).toBe("circle");
+    expect(circle.attributes("style")).not.toContain("border-radius");
+    circle.unmount();
+
+    const text = mount(ToneSkeleton, { props: { variant: "text", lines: 12 } });
+    expect(text.attributes("data-slot")).toBe("skeleton");
+    expect(text.attributes("data-variant")).toBe("text");
+    expect(text.attributes("aria-hidden")).toBe("true");
+    const bars = text.findAll(".tone-skeleton");
+    expect(bars).toHaveLength(8);
+    expect(bars[0]!.attributes("style")).toContain("--tone-skel-delay: 0ms");
+    expect(bars[1]!.attributes("style")).toContain("--tone-skel-delay: 90ms");
+    expect(bars[5]!.attributes("style")).toContain("--tone-skel-delay: 450ms");
+    expect(bars[7]!.attributes("style")).toContain("--tone-skel-delay: 450ms");
+    expect(bars[7]!.attributes("style")).toContain("width: 75%");
+    text.unmount();
+
+    const oneLine = mount(ToneSkeleton, { props: { variant: "text", lines: 0 } });
+    const singleBars = oneLine.findAll(".tone-skeleton");
+    expect(singleBars).toHaveLength(1);
+    expect(singleBars[0]!.attributes("style")).toContain("width: 100%");
+    oneLine.unmount();
   });
 });

@@ -3,6 +3,7 @@ import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import * as React from "react";
 import { toneCn } from "./cn";
 import type { ToneLocale } from "./format";
+import { useToneLocale } from "./runtime";
 
 interface ToneAvatarOrbPalette {
   hue: string;
@@ -105,7 +106,6 @@ function hashToneAvatarSeed(input: string): number {
 
 function resolveToneAvatarPalette(seed: string): {
   palette: ToneAvatarOrbPalette;
-  angle: number;
   cx1: number;
   cy1: number;
   cx2: number;
@@ -115,7 +115,6 @@ function resolveToneAvatarPalette(seed: string): {
   const mix = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
   return {
     palette: TONE_AVATAR_ORBS[h % TONE_AVATAR_ORBS.length]!,
-    angle: 135 + (h % 45),
     cx1: 22 + (mix % 18),
     cy1: 20 + ((mix >>> 5) % 18),
     cx2: 68 + ((mix >>> 10) % 16),
@@ -203,7 +202,7 @@ export function ToneAvatar({
   shape = "circle",
   status,
   statusLabel,
-  locale,
+  locale: localeProp,
   showInitials = true,
   compactInitials,
   className = "",
@@ -223,6 +222,7 @@ export function ToneAvatar({
   compactInitials?: boolean;
   className?: string;
 }) {
+  const resolvedLocale = useToneLocale(localeProp);
   const sizeConfig = {
     xs: {
       box: "h-6 w-6",
@@ -327,7 +327,13 @@ export function ToneAvatar({
           />
           <span className="sr-only">
             {statusLabel ??
-              (TONE_AVATAR_STATUS_LABELS[locale ?? "en"] ?? TONE_AVATAR_STATUS_LABELS.en!)[status]}
+              (
+                TONE_AVATAR_STATUS_LABELS[resolvedLocale.trim().toLowerCase()] ??
+                TONE_AVATAR_STATUS_LABELS[
+                  resolvedLocale.trim().toLowerCase().split(/[-_]/)[0] ?? ""
+                ] ??
+                TONE_AVATAR_STATUS_LABELS.en!
+              )[status]}
           </span>
         </>
       )}
@@ -371,7 +377,11 @@ export function ToneAvatarGroup({
       : "rounded-full";
 
   return (
-    <div ref={ref} className={toneCn("inline-flex items-center -space-x-1.5", className)} {...rest}>
+    <div
+      ref={ref}
+      className={toneCn("inline-flex items-center [&>*+*]:-ms-1.5", className)}
+      {...rest}
+    >
       {shown.map((item, idx) => (
         <ToneAvatar
           key={`${item.name}-${idx}`}

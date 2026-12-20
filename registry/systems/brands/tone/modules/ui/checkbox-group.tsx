@@ -4,7 +4,7 @@ import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-grou
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneCheckbox } from "./checkbox";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -28,6 +28,7 @@ export interface ToneCheckboxGroupProps {
   orientation?: "vertical" | "horizontal";
   variant?: "list" | "cards";
   disabled?: boolean;
+  required?: boolean;
   sound?: boolean;
   id?: string;
   name?: string;
@@ -55,6 +56,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
       orientation = "vertical",
       variant = "list",
       disabled: disabledProp,
+      required: requiredProp,
       sound = true,
       id: idProp,
       name,
@@ -69,7 +71,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
     },
     ref
   ) {
-    const isZh = useToneLocale(localeProp) === "zh";
+    const isZh = isToneZhLocale(useToneLocale(localeProp));
     const fieldCtx = useToneFieldContext();
     const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
     const resolvedName = name ?? fieldCtx?.name;
@@ -77,6 +79,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
     const groupId = React.useId();
     const effectiveId = idProp ?? fieldCtx?.controlId;
     const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
+    const effectiveRequired = Boolean(requiredProp ?? fieldCtx?.required);
     const inheritedError = fieldCtx ? null : formError;
     const labelId = label ? `${groupId}-label` : undefined;
     const errorId = `${groupId}-error`;
@@ -134,6 +137,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
           aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}
           aria-invalid={hasError ? true : ariaInvalidProp}
+          aria-required={effectiveRequired || undefined}
           onValueChange={(next) => {
             triggerToneHaptic("selection");
             if (sound) triggerToneSound("tick");
@@ -143,17 +147,19 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
           className={toneCn(
             variant === "cards"
               ? orientation === "horizontal"
-                ? "grid grid-cols-1 gap-2 sm:grid-cols-2"
+                ? "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
                 : "space-y-2"
               : orientation === "horizontal"
                 ? "flex flex-wrap items-center gap-x-5 gap-y-2"
                 : "space-y-2"
           )}
         >
-          {options.map((opt) => {
+          {options.map((opt, idx) => {
             const checked = activeValues.includes(opt.value);
             const itemDisabled = Boolean(effectiveDisabled || opt.disabled);
-            const itemId = `${groupId}-${opt.value}`;
+            const safeVal = opt.value.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const itemId = `${groupId}-${safeVal}-${idx}`;
+            const itemLabelId = `${itemId}-lbl`;
 
             const checkboxBox = (
               <ToneCheckbox
@@ -162,7 +168,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 value={opt.value}
                 checked={checked}
                 disabled={itemDisabled}
-                aria-label={opt.label}
+                aria-labelledby={itemLabelId}
                 aria-invalid={hasError || undefined}
                 haptic={false}
                 sound={false}
@@ -182,14 +188,17 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                       : checked
                         ? "border-[var(--tone-accent-border)] bg-[var(--tone-bg-selected)]"
                         : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
-                    itemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                    itemDisabled
+                      ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                      : "cursor-pointer"
                   )}
                 >
                   <span
+                    id={itemLabelId}
                     data-multiline={opt.description ? "true" : undefined}
                     style={
                       {
-                        "--tone-control-size": "16px",
+                        "--tone-control-size": "var(--tone-checkbox-size, 16px)",
                       } as React.CSSProperties
                     }
                     className="tone-control-row min-w-0 gap-2"
@@ -200,7 +209,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                       </span>
                     )}
                     <span className="tone-control-row-body min-w-0 space-y-0.5">
-                      <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                      <span className="block text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                         {opt.label}
                       </span>
                       {opt.description && (
@@ -210,12 +219,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                       )}
                     </span>
                   </span>
-                  <span
-                    className={toneCn(
-                      "flex shrink-0 items-center gap-2",
-                      opt.description && "mt-0.5"
-                    )}
-                  >
+                  <span className="flex shrink-0 items-center gap-2 self-center">
                     {opt.meta && (
                       <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                         {opt.meta}
@@ -233,13 +237,14 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                 data-multiline={opt.description ? "true" : undefined}
                 style={
                   {
-                    "--tone-control-size": "16px",
+                    "--tone-control-size": "var(--tone-checkbox-size, 16px)",
                   } as React.CSSProperties
                 }
                 className="tone-control-row min-w-0"
               >
                 <span className="tone-control-row-leading inline-flex shrink-0">{checkboxBox}</span>
                 <label
+                  id={itemLabelId}
                   htmlFor={itemId}
                   className={toneCn(
                     "tone-control-row-body min-w-0 select-none",

@@ -1,6 +1,4 @@
 import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
-import { ToneEmptyState } from "@registry/systems/brands/tone/modules/empty-state";
-import { formatToneNumber } from "@registry/systems/brands/tone/modules/format";
 import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import {
   TONE_ICON_SIZES,
@@ -10,7 +8,6 @@ import {
   type ToneIconSize,
   type ToneIconWeight,
 } from "@registry/systems/brands/tone/modules/icons";
-import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCard } from "@registry/systems/brands/tone/modules/ui/card";
@@ -49,7 +46,6 @@ import {
   Settings,
   ShieldCheck,
   Terminal,
-  Trash2,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -57,8 +53,8 @@ import {
   SystemControlBar,
   SystemSpecFooter,
   SystemStageFrame,
-  useCopyToken,
   type SystemTokenItem,
+  useCopyToken,
 } from "@/components/system/system-stage-primitives";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { useStageAutoplay } from "@/lib/use-stage-autoplay";
@@ -803,7 +799,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-input-trough",
       value: "inset 0 1px 2px",
-      note: t("13 个输入与选择器触发器共享内凹实底槽", "Recessed opaque trough for all 13 fields"),
+      note: t("16 个输入与选择器触发器共享内凹实底槽", "Recessed opaque trough for all 16 fields"),
     },
   ];
 
@@ -825,8 +821,8 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
     {
       name: t("表单与选择器触发器", "Form & Picker Fields"),
       rule: t(
-        "13 个输入与选择器统一 .tone-field-surface 实底内凹槽与 10px 圆角",
-        "All 13 inputs & pickers share opaque .tone-field-surface + 10px radius"
+        "16 个输入与选择器统一 .tone-field-surface 实底内凹槽与 10px 圆角",
+        "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius"
       ),
     },
     {
@@ -1455,7 +1451,7 @@ function ElevationTopic({
         <section
           id="shadow-steps"
           data-system-toc={t("阴影与海拔", "Elevation & Shadows")}
-          className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+          className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
         >
           <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
             {t("阴影与海拔", "Elevation & Shadows")}
@@ -1919,7 +1915,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
       <section
         id="stacking-order"
         data-system-toc={t("层级与堆叠", "Layering & Z-Index")}
-        className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+        className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
       >
         <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           {t("层级与堆叠", "Layering & Z-Index")}
@@ -2308,373 +2304,6 @@ function IconsTopic({ locale }: { locale: Locale }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 16. Writing & Format ("writing")                                           */
-/* -------------------------------------------------------------------------- */
-
-const NUMBER_PRESETS = [
-  {
-    id: "neg",
-    raw: "-1284.5",
-    labelZh: "负数 −1,284.5",
-    labelEn: "Negative −1,284.5",
-  },
-  {
-    id: "wan",
-    raw: "128400",
-    labelZh: "紧凑 12.8万",
-    labelEn: "Compact 128.4K",
-  },
-  {
-    id: "yi",
-    raw: "428000000",
-    labelZh: "超大数 4.3亿",
-    labelEn: "Large 428M",
-  },
-  {
-    id: "empty",
-    raw: "",
-    labelZh: "空值 → —",
-    labelEn: "Empty / NaN → —",
-  },
-] as const;
-
-function WritingTopic({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-foundations", locale);
-  const [rawNum, setRawNum] = React.useState("-1284.5");
-  const [fmtLocale, setFmtLocale] = React.useState<Locale>(locale);
-  const [compact, setCompact] = React.useState(false);
-  const [currencyMode, setCurrencyMode] = React.useState<"none" | "CNY" | "USD">("none");
-  const [calibrated, setCalibrated] = React.useState(false);
-  const [verbFeedback, setVerbFeedback] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    setFmtLocale(locale);
-  }, [locale]);
-
-  const parsedNum = React.useMemo(() => {
-    const trimmed = rawNum.trim();
-    if (!trimmed) return null;
-    const n = Number(trimmed);
-    return Number.isFinite(n) ? n : Number.NaN;
-  }, [rawNum]);
-
-  const formattedOutput = formatToneNumber(parsedNum, {
-    locale: fmtLocale,
-    compact,
-    currency: currencyMode === "none" ? undefined : currencyMode,
-  });
-
-  const counterpartCurrency = formatToneNumber(parsedNum, {
-    locale: fmtLocale,
-    compact,
-    currency: fmtLocale === "zh" ? "CNY" : "USD",
-  });
-
-  const hasTrueMinus = formattedOutput.includes("\u2212");
-  const isFallbackDash = formattedOutput === "—";
-
-  const tokens: SystemTokenItem[] = [
-    {
-      token: "formatToneNumber()",
-      value: "locale · compact · currency",
-      note: t(
-        "内置标准减号、空值占位与中英文缩写",
-        "True minus, em-dash fallback & compact scales"
-      ),
-    },
-    {
-      token: "U+2212 (−)",
-      value: "True Minus",
-      note: t("负数采用标准排印减号 U+2212", "Typographic true minus for negatives"),
-    },
-    {
-      token: "U+2014 (—)",
-      value: "Em-Dash Fallback",
-      note: t("null / undefined / NaN 统一显示 —", "Unified fallback for missing values"),
-    },
-    {
-      token: "zh: 万 / 亿 · en: K / M",
-      value: "Localized Compact",
-      note: t("按语言切换万/亿与 K/M", "Locale-aware compact magnitude tiers"),
-    },
-  ];
-
-  return (
-    <div className="min-w-0 space-y-5">
-      {/* Empty state & error alert (Single Primary CTA in this section) */}
-      <SystemStageFrame id="interface-copy" label={t("界面文案", "Interface copy")}>
-        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Left: Real ToneEmptyState */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-5">
-            <ToneEmptyState
-              compact
-              illustration="empty"
-              title={t("还没有访问密钥", "No API keys yet")}
-              description={t(
-                "创建一把密钥，就能把这台机器接到当前工作区。",
-                "Create a key to connect this machine to the workspace."
-              )}
-              action={
-                <ToneButton
-                  size="sm"
-                  variant="primary"
-                  onClick={() =>
-                    setVerbFeedback(t("正在创建新的 API 密钥…", "Creating a new API key…"))
-                  }
-                >
-                  <Plus size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{t("创建 API 密钥", "Create API key")}</span>
-                </ToneButton>
-              }
-              className="h-full"
-            />
-          </div>
-
-          {/* Right: Actionable error alert with reversible fix */}
-          <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
-            <ToneAlert
-              locale={locale}
-              tone={calibrated ? "success" : "destructive"}
-              title={
-                calibrated
-                  ? t("对比度已调到 4.7:1，可以发布", "Contrast is now 4.7:1—ready to publish")
-                  : t("这个主题还不能发布", "This theme can’t be published yet")
-              }
-              action={
-                <ToneButton
-                  size="xs"
-                  variant={calibrated ? "secondary" : "destructive"}
-                  onClick={() => setCalibrated((v) => !v)}
-                >
-                  {calibrated
-                    ? t("改回原来的颜色", "Restore old color")
-                    : t("自动加深主色", "Darken accent")}
-                </ToneButton>
-              }
-            >
-              {calibrated ? (
-                <span>
-                  {t(
-                    "主色已调到 #A84710，正文和按钮文字都达到 WCAG AA。",
-                    "Accent set to #A84710; body and button text now pass WCAG AA."
-                  )}
-                </span>
-              ) : (
-                <span>
-                  {t(
-                    "主色 #C25A1E 在浅色背景上的对比度只有 2.8:1，低于 4.5:1 的下限，正文会看不清。",
-                    "Accent #C25A1E has only 2.8:1 contrast on light canvas, below the 4.5:1 minimum."
-                  )}
-                </span>
-              )}
-            </ToneAlert>
-          </div>
-        </div>
-      </SystemStageFrame>
-
-      {/* Button wording pairs — Dedicated Stage (Secondary Left, Primary/Destructive Right, Zero Nested Sub-Cards) */}
-      <SystemStageFrame
-        id="button-wording"
-        label={t("按钮措辞", "Button wording")}
-        actions={
-          verbFeedback ? (
-            <span
-              aria-live="polite"
-              className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]"
-            >
-              {verbFeedback}
-            </span>
-          ) : undefined
-        }
-      >
-        <div className="grid grid-cols-1 divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {t("删除与移除", "Delete vs Remove")}
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <ToneButton
-                size="xs"
-                variant="secondary"
-                onClick={() =>
-                  setVerbFeedback(t("已从列表移除，项目还在", "Removed from list, project kept"))
-                }
-              >
-                {t("移除成员", "Remove")}
-              </ToneButton>
-              <ToneButton
-                size="xs"
-                variant="destructive"
-                onClick={() =>
-                  setVerbFeedback(t("项目已删除，无法恢复", "Project deleted—cannot be undone"))
-                }
-              >
-                <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{t("删除项目", "Delete")}</span>
-              </ToneButton>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {t("保存与应用", "Save vs Apply")}
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <ToneButton
-                size="xs"
-                variant="secondary"
-                onClick={() =>
-                  setVerbFeedback(t("筛选已应用，未保存", "Filter applied, not saved"))
-                }
-              >
-                {t("应用筛选", "Apply")}
-              </ToneButton>
-              <ToneButton
-                size="xs"
-                variant="primary"
-                onClick={() => setVerbFeedback(t("已保存，对所有人生效", "Saved for everyone"))}
-              >
-                {t("保存变更", "Save")}
-              </ToneButton>
-            </div>
-          </div>
-        </div>
-      </SystemStageFrame>
-
-      {/* Number formatting playground */}
-      <SystemStageFrame
-        id="number-format"
-        label={t("数字格式", "Number format")}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <ToneSegmentedControl
-              size="sm"
-              value={fmtLocale}
-              onChange={setFmtLocale}
-              ariaLabel={t("数字格式化语言", "Number format locale")}
-              options={[
-                { value: "zh", label: "中文 (万/亿)" },
-                { value: "en", label: "EN (K/M)" },
-              ]}
-            />
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="min-w-[180px] flex-1">
-              <ToneInput
-                locale={locale}
-                size="sm"
-                value={rawNum}
-                onChange={(e) => setRawNum(e.target.value)}
-                placeholder={t("输入任意数字", "Enter a number")}
-                aria-label={t("待格式化数值", "Number to format")}
-                clearable
-                onClear={() => setRawNum("")}
-              />
-            </div>
-            <ToneSwitch
-              checked={compact}
-              onCheckedChange={setCompact}
-              label={t("紧凑单位", "Compact")}
-            />
-            <ToneSegmentedControl
-              size="sm"
-              value={currencyMode}
-              onChange={setCurrencyMode}
-              ariaLabel={t("货币格式", "Currency format")}
-              options={[
-                { value: "none", label: t("纯数字", "Plain") },
-                { value: "CNY", label: "¥ CNY" },
-                { value: "USD", label: "$ USD" },
-              ]}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {NUMBER_PRESETS.map((p) => {
-              const active = rawNum.trim() === p.raw;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setRawNum(p.raw);
-                    if (p.id === "wan" || p.id === "yi") setCompact(true);
-                    if (p.id === "neg") setCompact(false);
-                  }}
-                  className={[
-                    "tone-focus tone-tabular tone-touch-target cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
-                    active
-                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)] ring-1 ring-[var(--tone-accent)]"
-                      : "bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {t(p.labelZh, p.labelEn)}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-              <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                <span>{t("标准输出", "Formatted output")}</span>
-                <span className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {hasTrueMinus
-                    ? "U+2212 True Minus"
-                    : isFallbackDash
-                      ? "U+2014 Em-Dash"
-                      : compact
-                        ? fmtLocale === "zh"
-                          ? "万 / 亿"
-                          : "K / M / B"
-                        : "tabular-nums"}
-                </span>
-              </div>
-              <div className="tone-tabular mt-2 text-2xl font-semibold tracking-tight break-words text-[var(--tone-ink)]">
-                {formattedOutput}
-              </div>
-            </div>
-
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-              <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                <span>{t("双语与紧凑换算", "Bilingual & compact")}</span>
-                <span className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]">
-                  {fmtLocale === "zh" ? "en-US" : "zh-CN"}
-                </span>
-              </div>
-              <div className="mt-2.5 space-y-1.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
-                <div className="flex items-center justify-between gap-2 text-[var(--tone-ink-secondary)]">
-                  <span>{t("对应语言", "Counterpart locale")}</span>
-                  <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-                    {formatToneNumber(parsedNum, {
-                      locale: fmtLocale === "zh" ? "en" : "zh",
-                      compact,
-                      currency: currencyMode === "none" ? undefined : currencyMode,
-                    })}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-[var(--tone-ink-secondary)]">
-                  <span>{t("货币格式", "Currency format")}</span>
-                  <span className="tone-tabular font-medium text-[var(--tone-ink)]">
-                    {counterpartCurrency}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </SystemStageFrame>
-
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Group Router Export                                                        */
 /* -------------------------------------------------------------------------- */
 
@@ -2700,8 +2329,6 @@ export function FoundationsCraftGroupTopic({
       return <MaterialsTopic locale={locale} />;
     case "icons":
       return <IconsTopic locale={locale} />;
-    case "writing":
-      return <WritingTopic locale={locale} />;
     default:
       return null;
   }

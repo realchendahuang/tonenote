@@ -72,7 +72,8 @@
   .tone-select-chevron,
   .tone-switch-thumb,
   .tone-progress-bar,
-  .tone-meter-bar {
+  .tone-meter-bar,
+  .tone-skeleton-fade-in {
     transition: none !important;
   }
 
@@ -165,6 +166,7 @@
 
   .tone-shimmer-text,
   .tone-skeleton::after,
+  .tone-skeleton-fade-in,
   .tone-stream-caret,
   .tone-spinner,
   .tone-spinner-ring,
@@ -338,6 +340,7 @@
 
 [data-tone-motion="instant"] .tone-shimmer-text,
 [data-tone-motion="instant"] .tone-skeleton::after,
+[data-tone-motion="instant"] .tone-skeleton-fade-in,
 [data-tone-motion="instant"] .tone-stream-caret,
 [data-tone-motion="instant"] .tone-spinner,
 [data-tone-motion="instant"] .tone-spinner-ring,
@@ -374,6 +377,10 @@
 
 [data-tone-motion="instant"] .tone-tab-panel-motion:not([hidden]) {
   animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-skeleton-fade-in {
+  transition: none !important;
 }
 
 [data-tone-motion="instant"] .tone-glass-interactive:not(.tone-touch-target)::after,
@@ -457,59 +464,6 @@
   )::before {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-:is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-media,
-    .tone-glass-bar,
-    :where(.tone-scroll-header[data-scrolled="true"]),
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  )
-  :is(
-    .tone-glass-floating,
-    .tone-glass-media,
-    .tone-glass-bar,
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  ):where(:not([data-tone-glass-overlay="true"])) {
-  background-color: var(--tone-glass-nested-bg);
-  background-image: var(--tone-glass-nested-fill);
-  border-color: var(--tone-glass-nested-border);
-  box-shadow: var(--tone-glass-nested-shadow);
-}
-
-:is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-media,
-    .tone-glass-bar,
-    :where(.tone-scroll-header[data-scrolled="true"]),
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  )
-  .tone-glass-floating:where(:not([data-tone-glass-overlay="true"]))::before {
-  opacity: 0.72;
 }
 
 /* Explicit Opaque Opt-Out ([data-tone-surface="solid"]) — Strictly Overlay Glass Only.
@@ -810,7 +764,6 @@
   .tone-drawer-handle,
   .tone-skeleton[data-variant="pill"],
   .tone-btn[data-radius="pill"]:not([data-size^="icon"]),
-  .tone-badge[data-radius="pill"],
   [class*="tone-radius-pill"],
   [class*="tone-radius-pill"]::before,
   [class*="tone-radius-pill"]::after {
@@ -978,6 +931,16 @@
     background: none !important;
     animation: none !important;
   }
+
+  .tone-skeleton {
+    background-color: Canvas !important;
+    border: 1px solid GrayText !important;
+  }
+
+  .tone-skeleton::after {
+    display: none !important;
+    animation: none !important;
+  }
 }
 
 /* Clean White-Paper Print Stylesheet (Single-Source Architectural Neutral Ladder · Zero Drift) */
@@ -1132,5 +1095,16 @@
 
   [data-tone-marquee-clone="true"] {
     display: none !important;
+  }
+
+  .tone-skeleton {
+    animation: none !important;
+    border: 1px solid var(--tone-border) !important;
+    background-color: var(--tone-bg-subtle) !important;
+  }
+
+  .tone-skeleton::after {
+    display: none !important;
+    animation: none !important;
   }
 }

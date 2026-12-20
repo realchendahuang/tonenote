@@ -12,6 +12,7 @@ import {
   PROGRESSIVE_GUIDE_SLUGS,
   PROGRESSIVE_RECIPE_SLUGS,
 } from "../build-progressive-docs.ts";
+import { encodeDeflateB64Payload } from "../build-static-site-assets.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const CANONICAL_ORIGIN = "https://tonenote.chendahuang.com";
@@ -104,6 +105,14 @@ describe("100% Offline-Capable tone.mjs (embedded SSOT L0/L1 snapshot + auto-fal
         __TONE_DECLARED_VARS__: JSON.stringify(["--tone-bg", "--tone-ink", "--tone-radius-pill"]),
         __TONE_INSPECTOR_CORE__: JSON.stringify(""),
         __TONE_COMPARE_TEMPLATE__: JSON.stringify(""),
+        __TONE_TOKEN_SLICES__: JSON.stringify(
+          encodeDeflateB64Payload(JSON.stringify({ tokensCss: "", slices: {} }))
+        ),
+        __TONE_EMBEDDED_DOCS__: JSON.stringify(
+          encodeDeflateB64Payload(
+            JSON.stringify(buildEmbeddedOfflineDocsSnapshot(CANONICAL_ORIGIN, TONE_UI_VERSION))
+          )
+        ),
       },
     });
     const code = built.outputFiles[0]?.text ?? "";

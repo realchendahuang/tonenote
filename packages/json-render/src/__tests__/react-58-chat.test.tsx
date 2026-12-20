@@ -712,7 +712,7 @@ describe("@tone-ui/json-render Wave 2: 58 React Components, Core Runtime Rendere
         "No anomalies detected"
       );
       expect(container.querySelector('[data-spec-key="s-form"]')?.tagName).toBe("FORM");
-      expect(container.querySelector('[data-spec-key="s-kpi"]')?.textContent).toContain("4280");
+      expect(container.querySelector('[data-spec-key="s-kpi"]')?.textContent).toContain("4,280");
       expect(container.querySelector('[data-spec-key="s-datatable"]')?.textContent).toContain(
         "edge-gateway"
       );

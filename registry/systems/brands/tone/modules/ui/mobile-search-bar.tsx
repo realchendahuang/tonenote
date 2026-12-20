@@ -4,7 +4,7 @@ import { Clock, Search, Trash2, TrendingUp, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -66,20 +66,28 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = locale === "zh" || locale === "zh-tw";
+    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
     const motionMode = useToneMotionMode();
     const reduced = motionMode !== "normal";
     const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
     const enterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
     const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+    const searchId = React.useId();
+    const listboxId = `${searchId}-listbox`;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const composingRef = React.useRef(false);
 
     const isControlled = controlledValue !== undefined;
     const [internalVal, setInternalVal] = React.useState(defaultValue);
     const [focused, setFocused] = React.useState(false);
+    const [activeSugIdx, setActiveSugIdx] = React.useState(-1);
 
     const query = isControlled ? controlledValue : internalVal;
+
+    React.useEffect(() => {
+      setActiveSugIdx(-1);
+    }, [query, suggestions]);
 
     const setInputRefs = React.useCallback(
       (node: HTMLInputElement | null) => {
@@ -174,9 +182,21 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               ref={setInputRefs}
               type="search"
               enterKeyHint="search"
+              role={hasSuggestionPanel ? "combobox" : undefined}
+              aria-expanded={hasSuggestionPanel ? showPanel : undefined}
+              aria-controls={hasSuggestionPanel ? listboxId : undefined}
+              aria-activedescendant={
+                showPanel && hasSuggestionPanel && activeSugIdx >= 0
+                  ? `${searchId}-opt-${activeSugIdx}`
+                  : undefined
+              }
               disabled={disabled}
               value={query}
               onFocus={handleFocus}
+              onBlur={() => {
+                setFocused(false);
+                onFocusChange?.(false);
+              }}
               onCompositionStart={() => {
                 composingRef.current = true;
               }}
@@ -189,6 +209,23 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                   if (e.key === "Enter") e.preventDefault();
                   return;
                 }
+                if (showPanel && hasSuggestionPanel && suggestions && suggestions.length > 0) {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActiveSugIdx((prev) => (prev + 1) % suggestions.length);
+                    return;
+                  }
+                  if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActiveSugIdx((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+                    return;
+                  }
+                  if (e.key === "Enter" && activeSugIdx >= 0 && suggestions[activeSugIdx]) {
+                    e.preventDefault();
+                    handlePickTerm(suggestions[activeSugIdx]!);
+                    return;
+                  }
+                }
                 if (e.key === "Escape") {
                   e.preventDefault();
                   handleCancel();
@@ -196,7 +233,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               }}
               placeholder={resolvedPlaceholder}
               aria-label={resolvedPlaceholder}
-              className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+              className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             />
             <AnimatePresence initial={false}>
               {query.length > 0 && !disabled && (
@@ -231,12 +268,12 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               <motion.button
                 key="cancel"
                 type="button"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0, marginLeft: -8 }}
-                animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto", marginLeft: 0 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, x: isRtl ? -8 : 8 }}
+                animate={{ opacity: 1, x: 0 }}
                 exit={
                   reduced
                     ? { opacity: 0, transition: exitTx }
-                    : { opacity: 0, width: 0, marginLeft: -8, transition: exitTx }
+                    : { opacity: 0, x: isRtl ? -8 : 8, transition: exitTx }
                 }
                 transition={springTx}
                 onMouseDown={(e) => e.preventDefault()}
@@ -262,27 +299,46 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               }
               transition={springTx}
               onMouseDown={(e) => e.preventDefault()}
-              className="mt-2.5 space-y-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)]"
+              className="tone-scrollbar mt-2.5 max-h-60 space-y-3.5 overflow-y-auto overscroll-contain rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)]"
             >
               {hasSuggestionPanel && suggestions ? (
-                <ul className="divide-y divide-[var(--tone-border-subtle)]">
-                  {suggestions.map((item) => (
-                    <li key={item}>
-                      <button
-                        type="button"
-                        onClick={() => handlePickTerm(item)}
-                        className="tone-focus tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-1 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:text-[var(--tone-accent-ink)]"
+                <ul
+                  id={listboxId}
+                  role="listbox"
+                  aria-label={isZh ? "搜索建议" : "Search suggestions"}
+                  className="divide-y divide-[var(--tone-border-subtle)]"
+                >
+                  {suggestions.map((item, idx) => {
+                    const isActive = idx === activeSugIdx;
+                    return (
+                      <li
+                        key={item}
+                        id={`${searchId}-opt-${idx}`}
+                        role="option"
+                        aria-selected={isActive}
                       >
-                        <Search
-                          size={13}
-                          strokeWidth={TONE_ICON_STROKE}
-                          absoluteStrokeWidth
-                          className="shrink-0 text-[var(--tone-ink-faint)]"
-                        />
-                        <span className="truncate">{item}</span>
-                      </button>
-                    </li>
-                  ))}
+                        <button
+                          type="button"
+                          onMouseEnter={() => setActiveSugIdx(idx)}
+                          onClick={() => handlePickTerm(item)}
+                          className={toneCn(
+                            "tone-focus tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1 text-start text-[length:var(--tone-text-caption)]",
+                            isActive
+                              ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                              : "text-[var(--tone-ink)] hover:text-[var(--tone-accent-ink)]"
+                          )}
+                        >
+                          <Search
+                            size={13}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            className="shrink-0 text-[var(--tone-ink-faint)]"
+                          />
+                          <span className="truncate">{item}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <>

@@ -21,6 +21,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SYSTEM_TOPICS } from "../apps/web/src/components/system/system-topics.ts";
 import { TONE_PRINCIPLES } from "../packages/core/src/principles.ts";
 import {
   TONE_DEFAULT_ACCENT_SCHEMA,
@@ -216,6 +217,12 @@ export interface ProgressiveRetrievalMap {
   principlesUrl: string;
   planCommand: string;
   scaffoldCommand: string;
+  systemSpecs: ReadonlyArray<{
+    slug: string;
+    group: string;
+    path: string;
+    titleEn: string;
+  }>;
   slices: {
     tokensIndex: string;
     tokenSlices: ReadonlyArray<{
@@ -2955,6 +2962,12 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
     planCommand: 'tone.mjs plan "<goal>" [--stack react|vue|html] [--offline] [--json]',
     scaffoldCommand:
       'tone.mjs scaffold <archetype> [--stack react|vue|html] [--title "..."] [--out <file>] [--write] [--force] [--json]',
+    systemSpecs: SYSTEM_TOPICS.map((topic) => ({
+      slug: topic.slug,
+      group: topic.group,
+      path: `/en/system/${topic.slug}`,
+      titleEn: topic.titleEn,
+    })),
     slices: {
       tokensIndex: "/packs/tone/tokens/index.json",
       tokenSlices: PACK_TOKEN_SLICE_IDS.map((id) => ({

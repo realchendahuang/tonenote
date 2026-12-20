@@ -6,7 +6,7 @@ import { AlertCircle, Check, ChevronDown, Plus, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useModalStack, useToneBasePortal } from "../portal";
@@ -42,6 +42,7 @@ export interface ToneComboboxProps {
   defaultValue?: string | string[];
   onChange?: (value: string | string[]) => void;
   multiple?: boolean;
+  clearable?: boolean;
   placeholder?: string;
   searchPlaceholder?: string;
   emptyLabel?: string;
@@ -124,7 +125,9 @@ function VirtualizedComboboxItems({
                 className={toneCn(
                   "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   active && !multiple && "font-medium",
-                  opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                  opt.disabled
+                    ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                    : "cursor-pointer"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -171,6 +174,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       defaultValue,
       onChange,
       multiple = false,
+      clearable = false,
       placeholder,
       searchPlaceholder,
       emptyLabel,
@@ -201,7 +205,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const fieldCtx = useToneFieldContext();
     const triggerAnchorRef = React.useRef<HTMLDivElement | null>(null);
     const portal = useToneBasePortal(triggerAnchorRef);
@@ -313,9 +317,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
     React.useEffect(() => {
       if (!open || !useSheet) return;
+      const selectedIdx = flatSheetOptions.findIndex(
+        (o) => selectedValues.includes(o.value) && !o.disabled
+      );
       const firstEnabled = flatSheetOptions.findIndex((o) => !o.disabled);
-      setSheetActiveIdx(Math.max(0, firstEnabled));
-    }, [open, useSheet, flatSheetOptions]);
+      setSheetActiveIdx(selectedIdx >= 0 ? selectedIdx : Math.max(0, firstEnabled));
+    }, [open, useSheet, flatSheetOptions, selectedValues]);
 
     const hasGroups = groupedFiltered.some(([g]) => g.length > 0);
     const shouldVirtualize = !hasGroups && filtered.length > 60;
@@ -452,10 +459,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         ref: mergeRefs(triggerBtnRef, forwardedRef),
         id: effectiveId,
         type: "button" as const,
-        role: "combobox" as const,
+        ...(isBaseTrigger
+          ? { role: "combobox" as const, "aria-haspopup": "listbox" as const }
+          : { "aria-haspopup": "dialog" as const }),
         disabled: effectiveDisabled,
         "aria-expanded": open,
-        "aria-haspopup": "listbox" as const,
+        "aria-controls": open ? listboxId : undefined,
         "aria-invalid": hasError ? true : ariaInvalidProp,
         "aria-describedby": describedBy,
         "aria-labelledby": resolvedLabelledBy,
@@ -463,7 +472,14 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       };
 
       const inputTriggerAriaLabel =
-        label ?? (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : resolvedPlaceholder);
+        label ??
+        (selectedOptions.length > 0
+          ? undefined
+          : resolvedLabelledBy || fieldCtx?.hasLabel
+            ? undefined
+            : resolvedPlaceholder);
+      const showSingleClear =
+        clearable && !multiple && selectedValues.length > 0 && !effectiveDisabled;
       const inputBtnClass = toneCn(
         "tone-input-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-start outline-none",
         effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
@@ -530,15 +546,15 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           : { opacity: 0, transition: { duration: 0 } }
                     }
                     transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                    className="inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+                    className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                   >
-                    <span>{opt.label}</span>
+                    <span className="truncate">{opt.label}</span>
                     <button
                       type="button"
                       disabled={effectiveDisabled}
                       aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
                       onClick={() => toggleVal(opt.value)}
-                      className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
+                      className="tone-focus inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                     >
                       <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -575,6 +591,19 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               </button>
             )}
           </div>
+          {showSingleClear && (
+            <button
+              type="button"
+              aria-label={isZh ? "清除选择" : "Clear selection"}
+              onClick={(e) => {
+                e.stopPropagation();
+                commitValue("");
+              }}
+              className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
+            >
+              <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </button>
+          )}
         </div>
       );
     };
@@ -582,15 +611,25 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     const hiddenInputs = resolvedName && (
       <>
         {multiple ? (
-          selectedValues.map((v) => (
+          selectedValues.length > 0 ? (
+            selectedValues.map((v) => (
+              <input
+                key={v}
+                type="hidden"
+                name={resolvedName}
+                value={v}
+                disabled={effectiveDisabled}
+              />
+            ))
+          ) : (
             <input
-              key={v}
               type="hidden"
               name={resolvedName}
-              value={v}
+              value=""
               disabled={effectiveDisabled}
+              required={effectiveRequired}
             />
-          ))
+          )
         ) : (
           <input
             type="hidden"
@@ -791,7 +830,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                   : highlighted
                                     ? "bg-[var(--tone-bg-hover)]"
                                     : "active:bg-[var(--tone-bg-hover)]",
-                                opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                                opt.disabled
+                                  ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                                  : "cursor-pointer"
                               )}
                             >
                               <span className="flex min-w-0 items-center gap-2.5">
@@ -982,7 +1023,9 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                         id={listboxId}
                         aria-multiselectable={multiple || undefined}
                         className={
-                          shouldVirtualize ? "" : "tone-scrollbar max-h-56 overflow-y-auto p-1"
+                          shouldVirtualize
+                            ? ""
+                            : "tone-scrollbar max-h-[min(14rem,var(--available-height,14rem))] overflow-y-auto p-1"
                         }
                       >
                         {loading && filtered.length === 0 ? (
@@ -1017,7 +1060,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                         "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         active && !multiple && "font-medium",
                                         opt.disabled
-                                          ? "cursor-not-allowed opacity-45"
+                                          ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                                           : "cursor-pointer"
                                       )}
                                     >
@@ -1065,7 +1108,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                         "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         active && !multiple && "font-medium",
                                         opt.disabled
-                                          ? "cursor-not-allowed opacity-45"
+                                          ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                                           : "cursor-pointer"
                                       )}
                                     >

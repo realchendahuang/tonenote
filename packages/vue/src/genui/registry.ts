@@ -702,11 +702,19 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
     Skeleton: ({ node }) =>
       h(ToneSkeleton, {
         variant:
-          node.props.variant === "circle"
-            ? "circle"
-            : node.props.variant === "pill"
-              ? "pill"
-              : "default",
+          node.props.variant === "text" ||
+          node.props.variant === "circle" ||
+          node.props.variant === "pill"
+            ? node.props.variant
+            : "default",
+        rounded:
+          node.props.rounded === "sm" ||
+          node.props.rounded === "md" ||
+          node.props.rounded === "lg" ||
+          node.props.rounded === "full"
+            ? node.props.rounded
+            : undefined,
+        lines: typeof node.props.lines === "number" ? node.props.lines : undefined,
         width: typeof node.props.width === "string" ? node.props.width : undefined,
         height: typeof node.props.height === "string" ? node.props.height : undefined,
         "data-spec-key": node.elementKey,

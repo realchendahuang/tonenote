@@ -3,8 +3,10 @@
 import { Check, Eraser, Undo2 } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../runtime";
+import { ToneFieldInlineError, useToneFieldContext, useToneFormError } from "./field";
 
 interface StrokePoint {
   x: number;
@@ -35,7 +37,12 @@ export interface ToneSignaturePadProps extends Omit<
   showBaseline?: boolean;
   /** Disable drawing & controls. */
   disabled?: boolean;
-  locale?: string;
+  required?: boolean;
+  name?: string;
+  error?: string | boolean | null;
+  /** Optional explicit ink color used for exported PNG (defaults to `--tone-neutral-950` for print/PDF visibility). */
+  exportInkColor?: string;
+  locale?: ToneLocale;
   /** Called with a PNG data URL (or `null` when cleared) after each stroke commit. */
   onChange?: (dataUrl: string | null) => void;
 }
@@ -47,28 +54,87 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
       strokeWidth = 2.2,
       placeholder,
       showBaseline = true,
-      disabled = false,
+      disabled: disabledProp = false,
+      required: requiredProp,
+      name: nameProp,
+      error: errorProp,
+      exportInkColor,
       locale: localeProp,
       onChange,
       className = "",
       style,
+      id: idProp,
       ...rest
     },
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh" || locale === "zh-tw";
+    const isZh = isToneZhLocale(locale);
+    const fieldCtx = useToneFieldContext();
+    const resolvedName = nameProp ?? fieldCtx?.name;
+    const formError = useToneFormError(resolvedName);
+    const disabled = disabledProp || Boolean(fieldCtx?.disabled);
+    const required = Boolean(requiredProp ?? fieldCtx?.required);
+    const autoId = React.useId();
+    const controlId = idProp ?? fieldCtx?.controlId ?? autoId;
+    const errorId = `${controlId}-err`;
+    const inheritedError = fieldCtx ? undefined : (formError ?? undefined);
+    const errorMessage =
+      typeof errorProp === "string" && errorProp.length > 0
+        ? errorProp
+        : errorProp === false
+          ? undefined
+          : inheritedError;
+    const showInlineError = Boolean(errorMessage && !fieldCtx?.errorMessage);
+    const hasError = Boolean(errorProp) || Boolean(formError) || Boolean(fieldCtx?.invalid);
     const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
     const strokesRef = React.useRef<StrokePoint[][]>([]);
     const activeStrokeRef = React.useRef<StrokePoint[] | null>(null);
     const [strokeCount, setStrokeCount] = React.useState(0);
     const [signed, setSigned] = React.useState(false);
+    const [dataUrlValue, setDataUrlValue] = React.useState("");
 
     const resolveInkColor = React.useCallback(() => {
       const canvas = canvasRef.current;
       if (!canvas || typeof window === "undefined") return "currentColor";
       return window.getComputedStyle(canvas).color || "currentColor";
     }, []);
+
+    const drawStrokes = React.useCallback(
+      (ctx: CanvasRenderingContext2D, width: number, drawHeight: number, color: string) => {
+        ctx.clearRect(0, 0, width, drawHeight);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+
+        for (const stroke of strokesRef.current) {
+          if (stroke.length === 0) continue;
+          if (stroke.length === 1) {
+            const p = stroke[0]!;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, strokeWidth * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
+          for (let i = 1; i < stroke.length; i++) {
+            const prev = stroke[i - 1]!;
+            const curr = stroke[i]!;
+            const prevMidX = i === 1 ? prev.x : (stroke[i - 2]!.x + prev.x) / 2;
+            const prevMidY = i === 1 ? prev.y : (stroke[i - 2]!.y + prev.y) / 2;
+            const midX = i === stroke.length - 1 ? curr.x : (prev.x + curr.x) / 2;
+            const midY = i === stroke.length - 1 ? curr.y : (prev.y + curr.y) / 2;
+            const weight = Math.max(0.65, Math.min(1.45, 0.75 + curr.pressure * 0.65));
+            ctx.lineWidth = strokeWidth * weight;
+            ctx.beginPath();
+            ctx.moveTo(prevMidX, prevMidY);
+            ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+            ctx.stroke();
+          }
+        }
+      },
+      [strokeWidth]
+    );
 
     const redraw = React.useCallback(() => {
       const canvas = canvasRef.current;
@@ -84,37 +150,8 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
         canvas.height = targetH;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, rect.width, rect.height);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = resolveInkColor();
-
-      for (const stroke of strokesRef.current) {
-        if (stroke.length === 0) continue;
-        if (stroke.length === 1) {
-          const p = stroke[0]!;
-          ctx.beginPath();
-          ctx.fillStyle = ctx.strokeStyle;
-          ctx.arc(p.x, p.y, strokeWidth * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-          continue;
-        }
-        ctx.beginPath();
-        ctx.moveTo(stroke[0]!.x, stroke[0]!.y);
-        for (let i = 1; i < stroke.length; i++) {
-          const prev = stroke[i - 1]!;
-          const curr = stroke[i]!;
-          const midX = (prev.x + curr.x) / 2;
-          const midY = (prev.y + curr.y) / 2;
-          const weight = Math.max(0.65, Math.min(1.45, 0.75 + curr.pressure * 0.65));
-          ctx.lineWidth = strokeWidth * weight;
-          ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
-        }
-        const last = stroke[stroke.length - 1]!;
-        ctx.lineTo(last.x, last.y);
-        ctx.stroke();
-      }
-    }, [resolveInkColor, strokeWidth]);
+      drawStrokes(ctx, rect.width, rect.height, resolveInkColor());
+    }, [drawStrokes, resolveInkColor]);
 
     // Observe resize & theme polarity changes so ink stays crisp in Light & Dark modes
     React.useEffect(() => {
@@ -139,22 +176,54 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
       const hasStrokes = strokesRef.current.length > 0;
       setStrokeCount(strokesRef.current.length);
       setSigned(hasStrokes);
-      if (!onChange) return;
       if (!hasStrokes) {
-        onChange(null);
+        setDataUrlValue("");
+        onChange?.(null);
         return;
       }
       const canvas = canvasRef.current;
-      try {
-        onChange(canvas ? canvas.toDataURL("image/png") : null);
-      } catch {
-        onChange(null);
+      if (!canvas) {
+        onChange?.(null);
+        return;
       }
-    }, [onChange]);
+      try {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 3) : 1;
+        const off = document.createElement("canvas");
+        off.width = Math.max(1, Math.round(rect.width * dpr));
+        off.height = Math.max(1, Math.round(rect.height * dpr));
+        const offCtx = off.getContext("2d");
+        const resolvedExportColor =
+          exportInkColor ??
+          (typeof window !== "undefined"
+            ? window
+                .getComputedStyle(document.documentElement)
+                .getPropertyValue("--tone-neutral-950")
+                .trim() || resolveInkColor()
+            : resolveInkColor());
+        let url: string | null;
+        if (offCtx && rect.width > 0 && rect.height > 0) {
+          offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawStrokes(offCtx, rect.width, rect.height, resolvedExportColor);
+          url = off.toDataURL("image/png");
+        } else {
+          url = canvas.toDataURL("image/png");
+        }
+        setDataUrlValue(url ?? "");
+        onChange?.(url);
+      } catch {
+        setDataUrlValue("");
+        onChange?.(null);
+      }
+    }, [drawStrokes, exportInkColor, onChange, resolveInkColor]);
 
     const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
       if (disabled) return;
-      e.currentTarget.setPointerCapture(e.pointerId);
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore synthetic pointer events
+      }
       const pt = getCanvasPointerPoint(e);
       const stroke = [pt];
       activeStrokeRef.current = stroke;
@@ -194,90 +263,105 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
     const guideText = placeholder ?? (isZh ? "在此手写签名" : "Sign here");
 
     return (
-      <div
-        ref={ref}
-        data-slot="signature-pad"
-        data-signed={signed ? "true" : "false"}
-        data-disabled={disabled ? "true" : undefined}
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "tone-field-surface relative flex w-full flex-col overflow-hidden rounded-[var(--tone-radius-lg)]",
-          disabled && "pointer-events-none opacity-50",
-          className
-        )}
-        {...rest}
-      >
-        <div className="relative w-full" style={{ height }}>
-          {showBaseline ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-5 bottom-8 border-b border-dashed border-[var(--tone-border)]"
-            />
-          ) : null}
-
-          {!signed ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] select-none"
-            >
-              {guideText}
-            </div>
-          ) : null}
-
-          <canvas
-            ref={canvasRef}
-            role="img"
-            aria-label={isZh ? "手写签名画布" : "Handwritten signature canvas"}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishStroke}
-            onPointerCancel={finishStroke}
-            className="block h-full w-full cursor-crosshair touch-none text-[var(--tone-ink)]"
+      <div className="w-full min-w-0">
+        {resolvedName && (
+          <input
+            type="hidden"
+            name={resolvedName}
+            value={dataUrlValue}
+            disabled={disabled}
+            required={required}
           />
-        </div>
+        )}
+        <div
+          ref={ref}
+          id={controlId}
+          data-slot="signature-pad"
+          data-signed={signed ? "true" : "false"}
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={disabled ? "true" : undefined}
+          aria-invalid={hasError || undefined}
+          style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+          className={toneCn(
+            "tone-field-surface relative flex w-full flex-col overflow-hidden rounded-[var(--tone-radius-lg)]",
+            disabled && "pointer-events-none opacity-[var(--tone-opacity-disabled,0.45)]",
+            className
+          )}
+          {...rest}
+        >
+          <div className="relative w-full" style={{ height }}>
+            {showBaseline ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-5 bottom-8 border-b border-dashed border-[var(--tone-border)]"
+              />
+            ) : null}
 
-        <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-            {signed ? (
-              <>
-                <Check
-                  size={13}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  className="text-[var(--tone-ink-secondary)]"
-                />
-                <span>
-                  {isZh ? `已签名 · ${strokeCount} 笔` : `Signed · ${strokeCount} strokes`}
-                </span>
-              </>
-            ) : (
-              <span>{isZh ? "支持鼠标、触控与压感笔" : "Mouse, touch & stylus"}</span>
-            )}
-          </span>
+            {!signed ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] select-none"
+              >
+                {guideText}
+              </div>
+            ) : null}
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={disabled || !signed}
-              onClick={handleUndo}
-              aria-label={isZh ? "撤销上一笔" : "Undo last stroke"}
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Undo2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "撤销" : "Undo"}</span>
-            </button>
-            <button
-              type="button"
-              disabled={disabled || !signed}
-              onClick={handleClear}
-              aria-label={isZh ? "清空签名" : "Clear signature"}
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Eraser size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "清空" : "Clear"}</span>
-            </button>
+            <canvas
+              ref={canvasRef}
+              role="img"
+              aria-label={isZh ? "手写签名画布" : "Handwritten signature canvas"}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishStroke}
+              onPointerCancel={finishStroke}
+              className="block h-full w-full cursor-crosshair touch-none text-[var(--tone-ink)]"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+              {signed ? (
+                <>
+                  <Check
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="text-[var(--tone-ink-secondary)]"
+                  />
+                  <span>
+                    {isZh ? `已签名 · ${strokeCount} 笔` : `Signed · ${strokeCount} strokes`}
+                  </span>
+                </>
+              ) : (
+                <span>{isZh ? "支持鼠标、触控与压感笔" : "Mouse, touch & stylus"}</span>
+              )}
+            </span>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={disabled || !signed}
+                onClick={handleUndo}
+                aria-label={isZh ? "撤销上一笔" : "Undo last stroke"}
+                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
+              >
+                <Undo2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "撤销" : "Undo"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={disabled || !signed}
+                onClick={handleClear}
+                aria-label={isZh ? "清空签名" : "Clear signature"}
+                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
+              >
+                <Eraser size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "清空" : "Clear"}</span>
+              </button>
+            </div>
           </div>
         </div>
+        <ToneFieldInlineError id={errorId} open={showInlineError} message={errorMessage} />
       </div>
     );
   }

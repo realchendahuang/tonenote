@@ -965,6 +965,19 @@ const dict: ContentDictionary = {
   "Version history": "バージョン履歴",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### ToneNote ドキュメント同期検証サマリー\n\nドキュメント同期サービスは 15 秒間隔の増分スナップショットに移行し、書き込み競合がゼロになりました：\n\n- `46` 件のワークスペース（`1,482` 件のアクティブドキュメント）を検証済み\n- `sync-policy.ts` の競合マージルールとオフライン自動保存のしきい値を確認済み\n- 5 リージョンの同期 P95 レイテンシを `112 ms` から `37 ms` に短縮\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "本日のレビューでの主な決定事項：",
+  "Simplify onboarding copy for clarity": "オンボーディングの文言を簡潔にして明瞭に",
+  "Align dark-mode surface hierarchy on mobile": "モバイルのダークモードサーフェス階層を統一",
+  "Complete QA checks before Friday's release": "金曜日のリリース前に QA チェックを完了",
+  "Thinking…\u0000思考中…": "思考中…\u0000思考中…",
+  "Thinking Shimmer": "思考シマー",
+  "Shimmering status text displayed during reasoning or generation.":
+    "推論や生成中に表示されるシマー付きステータステキスト。",
+  "Optional extra class names.": "追加のクラス名（任意）。",
+  "Checking component contracts and contrast ratios…":
+    "コンポーネントの契約とコントラスト比を確認中…",
+  "Thinking…\u0000正在思考与校验…": "思考中…\u0000思考と検証中…",
 };
 
 export default dict;

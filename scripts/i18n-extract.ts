@@ -42,9 +42,10 @@ export const CONTENT_SECTIONS = [
   "system-meta",
   "system-brand",
   "system-foundations",
-  "system-inputs",
-  "system-patterns",
+  "system-interaction",
+  "system-guidelines",
   "system-resilience",
+  "system-architecture",
   "components-meta",
   "components-core",
   "components-form",
@@ -128,19 +129,22 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
     return "system-foundations";
   }
   if (
-    normalized === "apps/web/src/components/system/group-inputs.tsx" ||
+    normalized === "apps/web/src/components/system/group-interaction.tsx" ||
     normalized === "apps/web/src/components/system/motion-lab-panels.tsx"
   ) {
-    return "system-inputs";
+    return "system-interaction";
   }
   if (
-    normalized === "apps/web/src/components/system/group-patterns-core.tsx" ||
-    normalized === "apps/web/src/components/system/group-patterns-flow.tsx"
+    normalized === "apps/web/src/components/system/group-guidelines-core.tsx" ||
+    normalized === "apps/web/src/components/system/group-guidelines-flow.tsx"
   ) {
-    return "system-patterns";
+    return "system-guidelines";
   }
   if (normalized === "apps/web/src/components/system/group-resilience.tsx") {
     return "system-resilience";
+  }
+  if (normalized === "apps/web/src/components/system/group-architecture.tsx") {
+    return "system-architecture";
   }
 
   if (

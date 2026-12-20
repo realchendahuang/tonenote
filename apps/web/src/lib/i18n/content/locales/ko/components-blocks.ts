@@ -959,6 +959,18 @@ const dict: ContentDictionary = {
   "Version history": "버전 히스토리",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### ToneNote 문서 동기화 점검 브리핑\n\n문서 동기화 서비스가 15초 증분 스냅샷 프로토콜로 전환되어 리전 간 병합 지연이 크게 줄었습니다:\n\n- 워크스페이스 `46`개 검증 완료 (`1,482`개 활성 문서)\n- `sync-policy.ts` 충돌 병합 정책 및 약한 네트워크 오프라인 자동 저장 임계값 확인 완료\n- 5개 리전 동기화 P95 지연이 `112 ms`에서 `37 ms`로 감소\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "오늘 리뷰의 주요 결정 사항:",
+  "Simplify onboarding copy for clarity": "명확성을 위해 온보딩 문구 간소화",
+  "Align dark-mode surface hierarchy on mobile": "모바일에서 다크 모드 표면 계층 맞추기",
+  "Complete QA checks before Friday's release": "금요일 릴리스 전 QA 점검 완료",
+  "Thinking…\u0000思考中…": "생각 중…\u0000생각 중…",
+  "Thinking Shimmer": "생각 중 쉬머",
+  "Shimmering status text displayed during reasoning or generation.":
+    "추론 또는 생성 중에 표시되는 반짝이는 상태 텍스트.",
+  "Optional extra class names.": "선택적 추가 클래스 이름.",
+  "Checking component contracts and contrast ratios…": "컴포넌트 계약과 대비율 확인 중…",
+  "Thinking…\u0000正在思考与校验…": "생각 중…\u0000생각 및 검증 중…",
 };
 
 export default dict;

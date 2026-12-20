@@ -18,18 +18,246 @@ import {
   TONE_PALETTE_FAMILIES,
   type Locale,
 } from "@tonenote/core";
-import { Check, Download, Play } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, Play } from "lucide-react";
 import * as React from "react";
+import { COMPONENT_ONLY_INDEX, PATTERN_CATALOG_INDEX } from "@/components/docs/catalog-index";
+import { PlainLink } from "@/components/site/plain-link";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
 import {
   SystemControlBar,
   SystemSpecFooter,
   SystemStageFrame,
+  useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { SYSTEM_GROUPS, SYSTEM_TOPICS } from "@/components/system/system-topics";
 import { isChineseLocale } from "@/lib/i18n";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
+import {
+  getLocalizedAiRoute,
+  getLocalizedComponentsRoute,
+  getLocalizedPatternsRoute,
+  getLocalizedSystemRoute,
+  getLocalizedSystemTopicRoute,
+} from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
+
+/* ==========================================================================
+ * 01 · Getting Started (快速开始与导览)
+ * ========================================================================== */
+
+function GettingStartedTopic({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-brand", locale);
+  const tMeta = useLocaleCopy("system-meta", locale);
+  const { copiedKey, copy } = useCopyToken();
+
+  const pillars = [
+    {
+      id: "system",
+      route: getLocalizedSystemRoute(locale),
+      path: "/system",
+      title: t("设计系统", "Design System"),
+      count: SYSTEM_TOPICS.length,
+      scope: t(
+        "设计语言、视觉基础、交互规范与多端交付架构",
+        "Design language, foundations, guidelines & delivery architecture"
+      ),
+    },
+    {
+      id: "components",
+      route: getLocalizedComponentsRoute(locale),
+      path: "/components",
+      title: t("组件库", "Components"),
+      count: COMPONENT_ONLY_INDEX.length,
+      scope: t(
+        "可按需复制的原子组件与基础交互原语",
+        "On-demand atomic primitives & interactive controls"
+      ),
+    },
+    {
+      id: "patterns",
+      route: getLocalizedPatternsRoute(locale),
+      path: "/patterns",
+      title: t("组合场景", "Patterns"),
+      count: PATTERN_CATALOG_INDEX.length,
+      scope: t(
+        "可复制的整页布局、业务流程、内容区块与 AI 编排",
+        "Copyable pages, workflows, editorial blocks & AI orchestrations"
+      ),
+    },
+    {
+      id: "ai",
+      route: getLocalizedAiRoute(locale),
+      path: "/ai",
+      title: t("AI 与 Skill", "AI & Skill"),
+      count: null,
+      scope: t(
+        "L0–L3 渐进披露端点、离线审计 CLI 与提示词入口",
+        "L0–L3 progressive endpoints, offline audit CLI & prompts"
+      ),
+    },
+  ] as const;
+
+  const installCommands = [
+    {
+      key: "base",
+      label: t("安装令牌与样式基础", "Install tokens & Tailwind v4 bridge"),
+      cmd: "pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json",
+    },
+    {
+      key: "button",
+      label: t("按需添加原子组件", "Add an atomic component"),
+      cmd: "pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json",
+    },
+    {
+      key: "skill",
+      label: t("安装离线 Skill CLI", "Install offline Skill CLI"),
+      cmd: "curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh",
+    },
+  ] as const;
+
+  const groupEntries = SYSTEM_GROUPS.map((group) => {
+    const groupTopics = SYSTEM_TOPICS.filter((item) => item.group === group.id);
+    const first = groupTopics[0];
+    return { group, first, count: groupTopics.length };
+  });
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "/r/tone/start.md",
+      value: "L0 · <= 2 KB",
+      note: t("AI 与开发者最小入口路由图", "Compact L0 router for agents & developers"),
+    },
+    {
+      token: "/r/tone/base.json",
+      value: "shadcn/ui v3",
+      note: t(
+        "中性色阶、圆角与 Tailwind v4 语义变量",
+        "Neutral scale, G² radii & Tailwind v4 vars"
+      ),
+    },
+    {
+      token: "/r/tone/retrieval-map.json",
+      value: "JSON Index",
+      note: t("包含 31 个规范页与全部组件索引", "Indexes all 31 system specs & components"),
+    },
+  ];
+
+  const topicRoute = getLocalizedSystemTopicRoute(locale);
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <SystemStageFrame id="site-architecture" label={t("全站四栏分工", "Site architecture")}>
+        <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+          {pillars.map((pillar) => (
+            <PlainLink
+              key={pillar.id}
+              to={pillar.route}
+              className="tone-focus group flex min-h-[56px] min-w-0 items-center justify-between gap-4 px-4 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+            >
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    {pillar.title}
+                  </span>
+                  <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {pillar.path}
+                  </span>
+                </div>
+                <p className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {pillar.scope}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5 text-[var(--tone-ink-muted)]">
+                {pillar.count !== null ? (
+                  <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">
+                    {pillar.count}
+                  </span>
+                ) : null}
+                <ArrowRight
+                  aria-hidden="true"
+                  className="tone-rtl-flip size-4 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                />
+              </div>
+            </PlainLink>
+          ))}
+        </div>
+      </SystemStageFrame>
+
+      <SystemStageFrame id="quick-install" label={t("快速接入", "Quick start")}>
+        <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+          {installCommands.map((item) => {
+            const copied = copiedKey === item.key;
+            return (
+              <div
+                key={item.key}
+                className="flex min-w-0 flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+                    {item.label}
+                  </div>
+                  <code className="tone-scrollbar block overflow-x-auto text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    {item.cmd}
+                  </code>
+                </div>
+                <ToneButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => copy(item.key, item.cmd)}
+                  className="tone-touch-target shrink-0 self-start sm:self-center"
+                >
+                  {copied ? (
+                    <>
+                      <Check
+                        size={14}
+                        strokeWidth={2}
+                        absoluteStrokeWidth
+                        className="text-[var(--tone-accent)]"
+                      />
+                      <span>{t("已复制", "Copied")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <span>{t("复制", "Copy")}</span>
+                    </>
+                  )}
+                </ToneButton>
+              </div>
+            );
+          })}
+        </div>
+      </SystemStageFrame>
+
+      <SystemStageFrame id="spec-groups" label={t("规范分组导览", "Specification groups")}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {groupEntries.map(({ group, first, count }) =>
+            first ? (
+              <PlainLink
+                key={group.id}
+                to={topicRoute}
+                params={{ topic: first.slug }}
+                className="tone-focus group flex min-h-[56px] min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              >
+                <span className="min-w-0 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {tMeta(group.titleZh, group.titleEn)}
+                </span>
+                <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {count}
+                </span>
+              </PlainLink>
+            ) : null
+          )}
+        </div>
+      </SystemStageFrame>
+
+      <SystemSpecFooter tokensTitle={t("参考端点", "Reference Endpoints")} tokens={tokens} />
+    </div>
+  );
+}
 
 /* ==========================================================================
  * 02 · Identity (品牌与标志)
@@ -650,7 +878,7 @@ function GraphicsTopic({
       <section
         id="graphics-framing"
         data-system-toc={t("图形与空态", "Graphics & Empty States")}
-        className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+        className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
       >
         <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           {t("图形与空态", "Graphics & Empty States")}
@@ -1175,9 +1403,9 @@ export function RedlinesSection({
       <section
         id="craft-benchmarks"
         data-system-toc={t("品质基准", "Craft Standards")}
-        className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+        className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
       >
-        <h2 className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-[1.24] text-[var(--tone-ink)] sm:text-[length:calc(25px*var(--tone-font-scale,1))]">
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           {t("品质基准", "Craft Standards")}
         </h2>
         {controlBar}
@@ -1287,6 +1515,8 @@ export function BrandGroupTopic({
   embedded?: boolean;
 }): React.ReactElement | null {
   switch (slug) {
+    case "getting-started":
+      return <GettingStartedTopic locale={locale} />;
     case "principles":
       return (
         <PrinciplesTopic locale={locale}>

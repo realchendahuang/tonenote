@@ -27,11 +27,14 @@ export function ToneSoundProvider({
   defaultEnabled = false,
   enabled: controlledEnabled,
   onEnabledChange,
+  syncGlobal = false,
   children,
 }: {
   defaultEnabled?: boolean;
   enabled?: boolean;
   onEnabledChange?: (enabled: boolean) => void;
+  /** Opt in to mirroring this provider's state to the global module singleton (disabled by default to isolate nested/sibling providers). */
+  syncGlobal?: boolean;
   children: React.ReactNode;
 }) {
   const [uncontrolled, setUncontrolled] = React.useState<boolean>(() =>
@@ -40,16 +43,18 @@ export function ToneSoundProvider({
   const enabled = controlledEnabled !== undefined ? controlledEnabled : uncontrolled;
 
   React.useEffect(() => {
-    setToneSoundEnabled(enabled);
-  }, [enabled]);
+    if (syncGlobal) {
+      setToneSoundEnabled(enabled);
+    }
+  }, [enabled, syncGlobal]);
 
   const setEnabled = React.useCallback(
     (next: boolean) => {
-      setToneSoundEnabled(next);
+      if (syncGlobal) setToneSoundEnabled(next);
       if (controlledEnabled === undefined) setUncontrolled(next);
       onEnabledChange?.(next);
     },
-    [controlledEnabled, onEnabledChange]
+    [controlledEnabled, onEnabledChange, syncGlobal]
   );
 
   const toggle = React.useCallback(() => {

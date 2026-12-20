@@ -181,7 +181,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## お使いの環境ではじめる
 
-上で Skill を入れておけば（Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode、DeepSeek Harness）、あとはいつもの言葉で伝えるだけです。
+上で Skill を入れておけば（Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode。DeepSeek Harness は実行時検出のみ対応）、あとはいつもの言葉で伝えるだけです。
 
 ```text
 Tone UI を使って、ライトとダークの両モードに対応した請求・チーム設定ページをつくってください。
@@ -234,7 +234,6 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
 
 ### 対応スタックと提供形態

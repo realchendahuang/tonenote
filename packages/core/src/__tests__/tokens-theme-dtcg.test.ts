@@ -305,9 +305,10 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     expect(model.colors.glassSubstrateBg).toBeUndefined();
     expect(model.colors.glassCaustic).toBeUndefined();
 
-    // borderControlSoft must resolve from color-mix() accurately (not fallback to black)
+    // borderControlSoft must resolve cleanly (no color-mix fallback) and satisfy WCAG 1.4.11 (>= 3.0:1)
     expect(model.colors.borderControlSoft.lightRaw).not.toContain("color-mix(");
-    expect(model.colors.borderControlSoft.light.r).toBeGreaterThan(150);
+    expect(model.colors.borderControlSoft.light.r).toBeGreaterThanOrEqual(120);
+    expect(model.colors.borderControlSoft.light.r).toBeLessThanOrEqual(150);
 
     const swift = exportSwiftUI(freshTokensCss, { name: "Tone UI" });
     expect(swift).toContain("public static let dialogCornerRadius: CGFloat = 22");

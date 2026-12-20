@@ -415,3 +415,45 @@ export const TONE_STATUS_SCHEMA: {
     },
   },
 } as const;
+
+/**
+ * Semantic skeleton shimmer highlight tokens (non-text overlay luminance sweep).
+ * Preserves calibrated contrast over `--tone-bg-muted` in both light & dark polarities.
+ */
+export const TONE_SKELETON_SCHEMA = {
+  light: {
+    shimmer: "rgba(255, 255, 255, 0.55)",
+  },
+  dark: {
+    shimmer: "rgba(255, 255, 255, 0.06)",
+  },
+} as const;
+
+/**
+ * Single-Source Switch Unchecked Track Tokens (WCAG 1.4.11 >= 3.0:1 across all 4 canvases × 6 grounds
+ * and >= 3.0:1 against the resting thumb in both Light & Dark polarities).
+ */
+export const TONE_SWITCH_SCHEMA = {
+  light: {
+    track: "#89898e",
+    thumb: "#ffffff",
+  },
+  dark: {
+    track: "#707076",
+    thumb: "#fafafa",
+  },
+} as const;
+
+/**
+ * Single-Source Neutral Chart Series Token (Light `chart3` clears WCAG 1.4.11 >= 3.0:1 on white/stage).
+ * Note: `--tone-warning-solid` / `--tone-chart-6` (`#ffc53d`, 1.58:1 on Light ground) MUST pair with
+ * `--tone-warning-border` or `--tone-border-control` when drawn as a bar/chip over light surfaces.
+ */
+export const TONE_CHART_SCHEMA = {
+  light: {
+    chart3: "#8c8c91",
+  },
+  dark: {
+    chart3: "#71717a",
+  },
+} as const;

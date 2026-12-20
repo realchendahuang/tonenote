@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import type { ToneMotionMode } from "../motion-tokens";
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneSheet } from "./sheet";
@@ -31,6 +31,10 @@ export interface ToneWheelPickerProps {
   itemHeight?: number;
   /** Odd number of visible rows (default `5`). */
   visibleCount?: 3 | 5 | 7;
+  /** Disable interaction across all wheel columns. */
+  disabled?: boolean;
+  /** Surface style: `"card"` uses opaque surface background, `"transparent"` integrates directly inside sheets. */
+  surface?: "card" | "transparent";
   /** Fire tactile selection feedback when crossing wheel detents (default `true`). */
   haptic?: boolean;
   /** Fire optional Web Audio micro-tick when crossing detents (default `false`). */
@@ -117,6 +121,7 @@ function WheelColumn({
   itemHeight,
   visibleCount,
   motionMode,
+  disabled = false,
   onSelect,
 }: {
   column: ToneWheelPickerColumn;
@@ -125,6 +130,7 @@ function WheelColumn({
   itemHeight: number;
   visibleCount: number;
   motionMode: ToneMotionMode;
+  disabled?: boolean;
   onSelect: (value: string, colIndex: number) => void;
 }) {
   const isReducedOrInstant = motionMode !== "normal";
@@ -299,6 +305,7 @@ function WheelColumn({
     if (!el) return;
 
     const onWheel = (e: WheelEvent) => {
+      if (disabled) return;
       const {
         options,
         activeIndex: curIdx,
@@ -409,7 +416,7 @@ function WheelColumn({
     return () => {
       el.removeEventListener("wheel", onWheel);
     };
-  }, [animateToIndex, cancelAnimation]);
+  }, [animateToIndex, cancelAnimation, disabled]);
 
   React.useEffect(
     () => () => {
@@ -423,6 +430,7 @@ function WheelColumn({
 
   // Desktop mouse & pen click-and-drag with live detent feedback and short inertial glide
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
     if (e.pointerType === "touch") return;
     if (e.button !== 0) return;
     const el = listRef.current;
@@ -610,7 +618,7 @@ function WheelColumn({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (column.options.length === 0) return;
+    if (disabled || column.options.length === 0) return;
     let nextIdx: number | null = null;
     if (e.key === "ArrowDown") nextIdx = findNextEnabledIndex(column.options, activeIndex, 1);
     else if (e.key === "ArrowUp") nextIdx = findNextEnabledIndex(column.options, activeIndex, -1);
@@ -667,7 +675,7 @@ function WheelColumn({
       {column.options.map((opt, idx) => {
         const isSelected = opt.value === selectedValue;
         const dist = Math.abs(idx - activeIndex);
-        const opacity = opt.disabled ? 0.3 : dist === 0 ? 1 : dist === 1 ? 0.58 : 0.32;
+        const opacity = opt.disabled ? 0.45 : dist === 0 ? 1 : dist === 1 ? 0.58 : 0.34;
         const scale = dist === 0 ? 1 : dist === 1 ? 0.94 : 0.88;
         return (
           <button
@@ -677,7 +685,7 @@ function WheelColumn({
             role="option"
             tabIndex={-1}
             aria-selected={isSelected}
-            disabled={opt.disabled}
+            disabled={disabled || opt.disabled}
             onClick={() => {
               if (opt.disabled || performance.now() < suppressClickUntilRef.current) return;
               clearTimers();
@@ -721,6 +729,8 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
       onChange,
       itemHeight = 44,
       visibleCount = 5,
+      disabled = false,
+      surface = "card",
       haptic = true,
       sound = false,
       locale: localeProp,
@@ -729,7 +739,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const motionMode = useToneMotionMode();
     const isControlled = controlledValue !== undefined;
     const [internalValues, setInternalValues] = React.useState<string[]>(() =>
@@ -761,7 +771,9 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
       <div
         ref={ref}
         data-tone-wheel-picker="true"
+        data-disabled={disabled ? "true" : undefined}
         role="group"
+        aria-disabled={disabled || undefined}
         aria-label={isZh ? "滚轮选择器" : "Wheel picker"}
         style={
           {
@@ -771,7 +783,9 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
           } as React.CSSProperties
         }
         className={toneCn(
-          "relative w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)]",
+          "relative w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)]",
+          surface === "card" ? "bg-[var(--tone-bg-surface)]" : "bg-transparent",
+          disabled && "pointer-events-none opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
       >
@@ -796,30 +810,18 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
           <div
             aria-hidden="true"
             style={{ height: itemHeight }}
-            className="pointer-events-none absolute inset-x-2 top-1/2 z-0 -translate-y-1/2 rounded-[var(--tone-radius-concentric)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]"
+            className="pointer-events-none absolute inset-x-2 top-1/2 z-0 -translate-y-1/2 rounded-[var(--tone-radius-concentric)] border border-[var(--tone-border)] bg-[var(--tone-bg-selected)]"
           />
 
-          {/* Top & bottom optical edge fades */}
           <div
-            aria-hidden="true"
             style={{
-              height: Math.floor(visibleCount / 2) * itemHeight,
-              background:
-                "linear-gradient(to bottom, var(--tone-bg-surface) 8%, color-mix(in srgb, var(--tone-bg-surface) 0%, transparent) 100%)",
+              maskImage:
+                "linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%)",
             }}
-            className="pointer-events-none absolute inset-x-0 top-0 z-20"
-          />
-          <div
-            aria-hidden="true"
-            style={{
-              height: Math.floor(visibleCount / 2) * itemHeight,
-              background:
-                "linear-gradient(to top, var(--tone-bg-surface) 8%, color-mix(in srgb, var(--tone-bg-surface) 0%, transparent) 100%)",
-            }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-20"
-          />
-
-          <div className="relative z-10 flex h-full w-full items-stretch gap-1">
+            className="relative z-10 flex h-full w-full items-stretch gap-1"
+          >
             {columns.map((col, idx) => (
               <WheelColumn
                 key={col.id}
@@ -829,6 +831,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
                 itemHeight={itemHeight}
                 visibleCount={visibleCount}
                 motionMode={motionMode}
+                disabled={disabled}
                 onSelect={handleSelect}
               />
             ))}
@@ -875,7 +878,7 @@ export function ToneWheelPickerSheet({
   className = "",
 }: ToneWheelPickerSheetProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const [draft, setDraft] = React.useState<string[]>(() =>
     resolveWheelValues(columns, value ?? defaultValue)
   );
@@ -937,6 +940,7 @@ export function ToneWheelPickerSheet({
           onChange={handleWheelChange}
           itemHeight={itemHeight}
           visibleCount={visibleCount}
+          surface="transparent"
           haptic={haptic}
           sound={sound}
           locale={locale}

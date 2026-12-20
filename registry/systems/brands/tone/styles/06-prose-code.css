@@ -233,3 +233,26 @@
   border-color: var(--tone-control-accent);
   background-color: var(--tone-accent-soft);
 }
+
+[data-tone-stream-markdown="true"] [data-streamdown="code-block-body"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tone-border-strong) transparent;
+}
+
+[data-tone-stream-markdown="true"] [data-streamdown="code-block-body"]::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+[data-tone-stream-markdown="true"] [data-streamdown="code-block-body"]::-webkit-scrollbar-thumb {
+  background-color: var(--tone-border-strong);
+  border-radius: 9999px;
+}
+
+[data-tone-stream-markdown="true"] > * > *:first-child {
+  margin-top: 0;
+}
+
+[data-tone-stream-markdown="true"] > * > *:last-child {
+  margin-bottom: 0;
+}

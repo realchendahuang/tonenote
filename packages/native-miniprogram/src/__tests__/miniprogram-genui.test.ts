@@ -1570,4 +1570,44 @@ describe("Security baseline alignment & Zero-Drift tokens", () => {
     expect(validateFieldValue("mailto:", { safeUrl: true }).valid).toBe(false);
     expect(validateFieldValue("mailto:hi@tone.dev", { safeUrl: true }).valid).toBe(true);
   });
+
+  it("supports Skeleton shimmer sweep, pill variant, rounded full, RTL, reduced-motion, and staggered text delay", () => {
+    const spec = {
+      root: "root",
+      elements: {
+        root: { type: "Stack", props: {}, children: ["s-pill", "s-full", "s-text"] },
+        "s-pill": { type: "Skeleton", props: { variant: "pill" } },
+        "s-full": { type: "Skeleton", props: { variant: "default", rounded: "full" } },
+        "s-text": { type: "Skeleton", props: { variant: "text", lines: 8 } },
+      },
+    };
+    const compiled = compileRenderTree(spec, { catalog: toneMiniProgramCatalog });
+    expect(compiled.ok).toBe(true);
+
+    const [pillNode, fullNode, textNode] = compiled.tree.children;
+    expect(pillNode.props.variant).toBe("pill");
+    expect(fullNode.props.rounded).toBe("full");
+    expect(textNode.props.lineItems.map((item: { delayMs: number }) => item.delayMs)).toEqual([
+      0, 90, 180, 270, 360, 450, 450, 450,
+    ]);
+
+    const wxss = fs.readFileSync(path.join(pkgRoot, "styles/tone-genui.wxss"), "utf8");
+    expect(wxss).toContain("@keyframes tone-genui-skeleton-sweep");
+    expect(wxss).toContain("@keyframes tone-genui-skeleton-sweep-rtl");
+    expect(wxss).toContain("translate3d(-100%, 0, 0)");
+    expect(wxss).toContain("translate3d(100%, 0, 0)");
+    expect(wxss).toContain("var(--tone-skel-delay, 0ms)");
+    expect(wxss).toContain("var(--tone-skeleton-shimmer");
+    expect(wxss).toContain("var(--tone-dur-skeleton");
+    expect(wxss).toContain("var(--tone-ease-skeleton");
+    expect(wxss).toContain(".tone-genui-skeleton-pill");
+    expect(wxss).toContain(".tone-genui-skeleton-box--full");
+    expect(wxss).toContain('[dir="rtl"]');
+    expect(wxss).toContain("@media (prefers-reduced-motion: reduce)");
+
+    const wxml = fs.readFileSync(path.join(pkgRoot, "components/tone-node/index.wxml"), "utf8");
+    expect(wxml).toContain("node.props.variant === 'pill'");
+    expect(wxml).toContain("tone-genui-skeleton-box--full");
+    expect(wxml).toContain("--tone-skel-delay: {{item.delayMs}}ms;");
+  });
 });

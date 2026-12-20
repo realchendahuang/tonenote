@@ -694,7 +694,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         container.querySelector('[data-spec-key="tip-callout"]')?.getAttribute("data-tone")
       ).toBe("info");
       expect(container.querySelector('[data-spec-key="status-alert"]')?.getAttribute("role")).toBe(
-        "status"
+        "note"
       );
       expect(
         container.querySelector('[data-spec-key="deploy-progress"]')?.getAttribute("role")

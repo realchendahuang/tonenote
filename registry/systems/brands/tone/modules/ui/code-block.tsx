@@ -14,13 +14,12 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCopyButton } from "./copy-button";
-import { ToneCollapse } from "./presence";
 import { ToneTransitionPanel } from "./transition-panel";
 
 export type ToneCodeLanguage =
@@ -60,14 +59,14 @@ export interface ToneCodeTab {
   removedLines?: ReadonlyArray<number>;
 }
 
-export interface ToneCodeBlockProps {
+export interface ToneCodeBlockProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Multi-tab mode: array of code tabs. */
   tabs?: ReadonlyArray<ToneCodeTab>;
   /** Single-snippet shorthand when `tabs` is omitted. */
   code?: string;
   /** Optional header label for single-snippet mode. */
   title?: string;
-  /** Syntax language for single-snippet mode (inferred from tab label if omitted). */
+  /** Syntax language for single-snippet mode (inferred from tab label if omitted; falls back to `"text"`). */
   language?: ToneCodeLanguage;
   /** 1-based line numbers to highlight with a soft accent gutter bar. */
   highlightLines?: ReadonlyArray<number>;
@@ -76,14 +75,19 @@ export interface ToneCodeBlockProps {
   /** 1-based line numbers highlighted as inline diff removals (`−`). */
   removedLines?: ReadonlyArray<number>;
   showLineNumbers?: boolean;
+  startingLineNumber?: number;
   /** Enable/disable soft line wrapping toggle (default `false`). */
   defaultWrap?: boolean;
   /** Show wrap toggle control in header (default `true`). */
   showWrapToggle?: boolean;
+  /** Show copy button in header (default `true`). */
+  copyable?: boolean;
   /** Collapse long blocks behind an expand/collapse bar (defaults to `16` visible lines when `true`). */
   collapsible?: boolean;
   /** Maximum lines visible before collapsing (automatically enables collapse bar when exceeded). */
   maxVisibleLines?: number;
+  /** Optional max height for scrolling long snippets. */
+  maxHeight?: number | string;
   /** Enable Shiki TextMate syntax highlighting (default `true`). */
   highlight?: boolean;
   locale?: ToneLocale;
@@ -235,14 +239,11 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
   ) {
     return "bash";
   }
-  if (
-    label.endsWith(".ts") ||
-    label.endsWith(".tsx") ||
-    label.endsWith(".jsx") ||
-    label.endsWith(".js")
-  ) {
-    return "tsx";
-  }
+  if (label.endsWith(".tsx")) return "tsx";
+  if (label.endsWith(".ts")) return "ts";
+  if (label.endsWith(".jsx")) return "jsx";
+  if (label.endsWith(".js") || label.endsWith(".mjs") || label.endsWith(".cjs")) return "js";
+
   const sample = (tab?.code ?? "").trimStart();
   if (sample.startsWith("diff --git") || /^@@\s+-\d+/.test(sample)) return "diff";
   if (sample.startsWith("{") || sample.startsWith("[")) return "json";
@@ -256,7 +257,10 @@ function inferCodeLanguage(tab?: ToneCodeTab, fallback?: ToneCodeLanguage): Tone
   if (/^import\s+SwiftUI\b/.test(sample)) return "swift";
   if (/^(?:@Composable|fun\s+\w+)/.test(sample)) return "kotlin";
   if (/^(?:npx|pnpm|npm|yarn|bun|curl|git)\b/.test(sample)) return "bash";
-  return "tsx";
+  if (/^(?:import\s|export\s|const\s|let\s|function\s|interface\s|type\s|<[A-Z])/.test(sample)) {
+    return "tsx";
+  }
+  return "text";
 }
 
 function highlightWithShiki(code: string, lang: ToneCodeLanguage): ThemedToken[][] | null {
@@ -288,8 +292,9 @@ function getTokenStyle(token: ThemedToken): React.CSSProperties | undefined {
 
 /**
  * Multi-tab or single-file precision code viewer powered by synchronous zero-WASM Shiki
- * (`shiki/core` + JS regex engine + `--tone-*` CSS variables theme), with inline diff lines,
- * long-code collapsing, line highlighting, tabular line numbers, wrap toggle, and animated copy.
+ * (`shiki/core` + JS regex engine + `--tone-*` CSS variables theme), with a single semantic
+ * `<pre><code>` element (preserving selection/copy across collapse), dynamic `ch` line-number
+ * gutter, matching `--tone-bg-subtle` collapse scrim, inline diff lines, and `"text"` fallback.
  */
 export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps>(
   function ToneCodeBlock(
@@ -302,26 +307,31 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
       addedLines: rootAddedLines,
       removedLines: rootRemovedLines,
       showLineNumbers = true,
+      startingLineNumber = 1,
       defaultWrap = false,
       showWrapToggle = true,
+      copyable = true,
       collapsible = false,
       maxVisibleLines,
+      maxHeight,
       highlight = true,
       locale: localeProp,
       className = "",
+      ...rest
     },
     ref
   ) {
     const locale = useToneLocale(localeProp);
     const motionMode = useToneMotionMode();
-    const isZh = locale === "zh";
+    const reduced = motionMode !== "normal";
+    const isZh = isToneZhLocale(locale);
     const resolvedTabs = React.useMemo<ReadonlyArray<ToneCodeTab>>(() => {
       if (tabsProp && tabsProp.length > 0) return tabsProp;
       if (code !== undefined) {
         return [
           {
             id: "snippet",
-            label: title ?? (language ? language.toUpperCase() : "TSX"),
+            label: title ?? (language ? language.toUpperCase() : "CODE"),
             code,
             language,
             highlightLines: rootHighlightLines,
@@ -378,10 +388,16 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     }, [highlight, currentLang, resolvedShikiLang]);
 
     const lines = React.useMemo(() => currentCode.split("\n"), [currentCode]);
+    const safeStartLine = Number.isFinite(startingLineNumber)
+      ? Math.max(0, Math.round(startingLineNumber))
+      : 1;
+    const lineNoWidthCh = Math.max(2, String(safeStartLine + lines.length - 1).length);
+
     const shikiLines = React.useMemo(() => {
       void shikiLangTick;
       return highlight ? highlightWithShiki(currentCode, currentLang) : null;
     }, [highlight, currentCode, currentLang, shikiLangTick]);
+
     const highlightedSet = React.useMemo(() => {
       const src = current?.highlightLines ?? rootHighlightLines ?? [];
       return new Set(src);
@@ -403,14 +419,14 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     const hasDiffGutter = addedSet.size > 0 || removedSet.size > 0 || currentLang === "diff";
 
     const renderCodeLine = (line: string, lineIdx: number) => {
-      const lineNo = lineIdx + 1;
+      const lineNo = safeStartLine + lineIdx;
       const isAdded =
-        addedSet.has(lineNo) ||
+        addedSet.has(lineIdx + 1) ||
         (currentLang === "diff" && line.startsWith("+") && !line.startsWith("+++"));
       const isRemoved =
-        removedSet.has(lineNo) ||
+        removedSet.has(lineIdx + 1) ||
         (currentLang === "diff" && line.startsWith("-") && !line.startsWith("---"));
-      const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
+      const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineIdx + 1);
       const lineTokens = shikiLines?.[lineIdx];
       return (
         <span
@@ -425,8 +441,9 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
         >
           {showLineNumbers && (
             <span
+              style={{ minWidth: `${lineNoWidthCh}ch` }}
               className={toneCn(
-                "tone-tabular mr-3 inline-block w-5 shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
+                "tone-tabular mr-3 inline-block shrink-0 select-none text-right text-[length:var(--tone-text-xs)]",
                 isAdded
                   ? "text-[var(--tone-success-ink)]"
                   : isRemoved
@@ -474,12 +491,20 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
 
     const panelId = `${tabId}-panel`;
     const activeTabDomId = current ? `${tabId}-tab-${current.id}` : undefined;
+    const resolvedMaxHeight =
+      maxHeight !== undefined
+        ? typeof maxHeight === "number"
+          ? `${maxHeight}px`
+          : maxHeight
+        : undefined;
 
     return (
       <div
         ref={ref}
-        data-slot="card"
-        className={toneCn("tone-code-surface tone-card overflow-hidden", className)}
+        data-slot="code-block"
+        data-language={currentLang}
+        className={toneCn("tone-code-surface overflow-hidden", className)}
+        {...rest}
       >
         <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
           {hasMultipleTabs ? (
@@ -547,7 +572,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               {current?.label}
             </span>
           )}
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             {showWrapToggle && (
               <ToneButton
                 variant="ghost"
@@ -566,7 +591,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                 <WrapText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </ToneButton>
             )}
-            {current && (
+            {copyable && current && (
               <ToneCopyButton
                 value={current.code}
                 label={isZh ? "复制" : "Copy"}
@@ -586,30 +611,44 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
             className="relative"
           >
             <div
-              style={{ fontFamily: "var(--tone-font-mono)", ...TONE_SHIKI_CSS_VARS }}
+              style={{
+                fontFamily: "var(--tone-font-mono)",
+                ...TONE_SHIKI_CSS_VARS,
+                ...(resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : {}),
+              }}
               className={toneCn(
                 "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
-                wrapped ? "overflow-x-hidden" : "overflow-x-auto"
+                wrapped ? "overflow-x-hidden" : "overflow-x-auto",
+                resolvedMaxHeight && "overflow-y-auto"
               )}
             >
+              {/* Single semantic <pre><code> container preserves continuous selection & copy across collapse */}
               <pre dir="ltr" className="m-0">
-                <code className="block">{headLines.map((line, i) => renderCodeLine(line, i))}</code>
+                <code className="block">
+                  {headLines.map((line, i) => renderCodeLine(line, i))}
+                  {canCollapse && overflowLines.length > 0 && (
+                    <span
+                      aria-hidden={!expanded || undefined}
+                      className={toneCn(
+                        "grid",
+                        !reduced &&
+                          "transition-[grid-template-rows,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+                        expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      )}
+                    >
+                      <span className="block min-h-0 overflow-hidden">
+                        {overflowLines.map((line, i) => renderCodeLine(line, collapseLimit + i))}
+                      </span>
+                    </span>
+                  )}
+                </code>
               </pre>
-              {canCollapse && overflowLines.length > 0 && (
-                <ToneCollapse open={expanded}>
-                  <pre dir="ltr" className="m-0">
-                    <code className="block">
-                      {overflowLines.map((line, i) => renderCodeLine(line, collapseLimit + i))}
-                    </code>
-                  </pre>
-                </ToneCollapse>
-              )}
             </div>
             {canCollapse && (
               <div
                 aria-hidden="true"
                 className={toneCn(
-                  "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-card)] to-transparent transition-opacity duration-[var(--tone-dur-control)]",
+                  "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-subtle)] to-transparent transition-opacity duration-[var(--tone-dur-control)]",
                   expanded ? "opacity-0" : "opacity-100"
                 )}
               />

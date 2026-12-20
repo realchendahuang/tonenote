@@ -225,8 +225,8 @@ function ActionTileThumb({ locale }: { locale: Locale }) {
               <div
                 className={
                   isActive
-                    ? "truncate font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-on-primary)]"
-                    : "truncate font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
+                    ? "truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-on-primary)]"
+                    : "truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
                 }
               >
                 {item.meta}
@@ -268,7 +268,7 @@ function MarqueeThumb({ locale }: { locale: Locale }) {
           <Pause className="size-3.5" strokeWidth={1.6} />
         )}
       </button>
-      <div className="min-w-0 flex-1 overflow-hidden">
+      <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,#000_18px,#000_calc(100%-18px),transparent_100%)]">
         <ToneMarquee
           durationSec={18}
           staticFallback={false}
@@ -409,7 +409,7 @@ function ShowcaseCardThumb({ locale }: { locale: Locale }) {
         <span className="truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
           {t("设计规范手册", "Design Handbook")}
         </span>
-        <span className="tone-tabular shrink-0 font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {live ? t("实时", "Live") : t("已保存", "Saved")}
         </span>
       </div>
@@ -539,7 +539,7 @@ function SlashMenuThumb({ locale }: { locale: Locale }) {
           className="tone-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:calc(12px*var(--tone-font-scale,1))]"
         />
         {picked ? (
-          <span className="shrink-0 truncate font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]">
+          <span className="shrink-0 truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]">
             {picked}
           </span>
         ) : null}
@@ -567,7 +567,7 @@ function SlashMenuThumb({ locale }: { locale: Locale }) {
               }
             >
               <span>{item.label}</span>
-              <span className="font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
+              <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
                 {item.shortcut}
               </span>
             </button>
@@ -856,7 +856,7 @@ function BookmarkCardThumb({ locale }: { locale: Locale }) {
                 {t("游标分页与离线重连合并规范", "Keyset cursors & offline merge")}
               </div>
             ) : null}
-            <div className="mt-1 truncate font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
+            <div className="mt-1 truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
               tonenote.app/docs/sync-protocol
             </div>
           </div>
@@ -1047,7 +1047,7 @@ function EditorialSectionThumb({ locale }: { locale: Locale }) {
         }
       >
         <div className="min-w-0">
-          <div className="font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]">
+          <div className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]">
             01
           </div>
           <div className="truncate text-[length:calc(12px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -1058,7 +1058,7 @@ function EditorialSectionThumb({ locale }: { locale: Locale }) {
           <div className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
             {t("游标分页规范", "Keyset pagination")}
           </div>
-          <div className="line-clamp-1 text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          <div className="line-clamp-1 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {t("单页上限 100 条记录", "Capped at 100 rows")}
           </div>
         </div>

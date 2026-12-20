@@ -1,8 +1,8 @@
 "use client";
-import { Crosshair } from "lucide-react";
+import { Check, ChevronRight, Crosshair } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "./cn";
-import type { ToneLocale } from "./format";
+import { resolveToneLocaleDirection, type ToneLocale } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   isImeComposing,
@@ -211,7 +211,9 @@ export interface ToneGlassOptics {
   barBlurPx: number;
   barTintPercent: number;
   sheenPercent: number;
+  /** @deprecated Legacy field retained at `0` for backward compatibility after moving to pure CSS glass. */
   refractionScale: number;
+  /** @deprecated Legacy field retained at `0` for backward compatibility after moving to pure CSS glass. */
   dispersionPx: number;
 }
 
@@ -455,8 +457,8 @@ const PROGRESSIVE_DIR: Record<ToneProgressiveBlurEdge, string> = {
 const PROGRESSIVE_POS: Record<ToneProgressiveBlurEdge, string> = {
   top: "inset-x-0 top-0 bottom-auto",
   bottom: "inset-x-0 bottom-0 top-auto",
-  left: "inset-y-0 left-0 right-auto",
-  right: "inset-y-0 right-0 left-auto",
+  left: "inset-y-0 start-0 end-auto",
+  right: "inset-y-0 end-0 start-auto",
 };
 
 export function ToneProgressiveBlur({
@@ -502,10 +504,17 @@ export function ToneProgressiveBlur({
     <div
       aria-hidden="true"
       data-tone-progressive-blur={edge}
-      className={toneCn("pointer-events-none absolute z-10", PROGRESSIVE_POS[edge], className)}
+      className={toneCn(
+        "pointer-events-none absolute z-[var(--tone-z-sticky)]",
+        intensity === "subtle" ? "tone-progressive-blur-subtle" : "tone-progressive-blur-strong",
+        PROGRESSIVE_POS[edge],
+        className
+      )}
       style={{
         width: height,
         backgroundImage: edgeTint,
+        maskImage: `linear-gradient(${PROGRESSIVE_DIR[edge]}, black 0%, transparent 100%)`,
+        WebkitMaskImage: `linear-gradient(${PROGRESSIVE_DIR[edge]}, black 0%, transparent 100%)`,
         opacity: intensityOpacity,
         ...style,
       }}
@@ -601,7 +610,9 @@ export type ToneSpatialAmbient = "none" | "warm" | "cool" | "neutral" | "prism";
 
 export interface ToneSpatialStageProps extends React.HTMLAttributes<HTMLDivElement> {
   ambient?: ToneSpatialAmbient;
+  /** @deprecated No longer affects pure-neutral stage surfaces; retained for API compatibility. */
   ambientIntensity?: "subtle" | "regular" | "strong" | number;
+  /** @deprecated No longer affects pure-neutral stage surfaces; retained for API compatibility. */
   ambientPosition?: string;
   showFrame?: boolean;
   frameMarks?: boolean;
@@ -732,7 +743,10 @@ export function ToneSlideToConfirm({
   disabled = false,
   className = "",
 }: ToneSlideToConfirmProps) {
-  const isZh = useToneLocale(locale) === "zh";
+  const activeLocale = useToneLocale(locale);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+  const dirSign = isRtl ? -1 : 1;
   const resolvedPendingLabel = pendingLabel ?? (isZh ? "确认中…" : "Confirming…");
   const resolvedSuccessLabel = successLabel ?? (isZh ? "已确认" : "Confirmed");
   const resolvedAriaLabel =
@@ -793,18 +807,21 @@ export function ToneSlideToConfirm({
 
       if (thumbRef.current) {
         const scale = isDragging ? 1.04 : 1;
-        thumbRef.current.style.transform = `translate3d(${xPx.toFixed(2)}px, 0, 0) scale(${scale})`;
+        thumbRef.current.style.transform = `translate3d(${(xPx * dirSign).toFixed(2)}px, 0, 0) scale(${scale})`;
       }
 
       if (fillRef.current) {
         const clampedX = Math.max(0, Math.min(maxTravel, xPx));
-        fillRef.current.style.transform = `translate3d(calc(${clampedX.toFixed(2)}px + ${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`;
+        const fillOffset = isRtl
+          ? `calc(100% - ${dims.thumb + dims.pad * 2}px - ${clampedX.toFixed(2)}px)`
+          : `calc(${clampedX.toFixed(2)}px + ${dims.thumb + dims.pad * 2}px - 100%)`;
+        fillRef.current.style.transform = `translate3d(${fillOffset}, 0, 0)`;
       }
 
       if (labelRef.current) {
         if (statusRef.current === "idle") {
           labelRef.current.style.opacity = String(Math.max(0.18, 1 - progress * 1.05));
-          labelRef.current.style.transform = `translate3d(${(progress * 6).toFixed(2)}px, 0, 0)`;
+          labelRef.current.style.transform = `translate3d(${(progress * 6 * dirSign).toFixed(2)}px, 0, 0)`;
         } else {
           labelRef.current.style.opacity = "1";
           labelRef.current.style.transform = "translate3d(0px, 0, 0)";
@@ -822,7 +839,7 @@ export function ToneSlideToConfirm({
         setAriaValueNow(Math.round(progress * 100));
       }
     },
-    [dims.pad, dims.thumb, measureMaxTravel]
+    [dirSign, dims.pad, dims.thumb, isRtl, measureMaxTravel]
   );
 
   const stopSpring = React.useCallback(() => {
@@ -1017,7 +1034,7 @@ export function ToneSlideToConfirm({
     if (!drag || drag.pointerId !== e.pointerId) return;
 
     const maxTravel = maxTravelRef.current || measureMaxTravel();
-    const rawX = drag.startX + (e.clientX - drag.startClientX);
+    const rawX = drag.startX + (e.clientX - drag.startClientX) * dirSign;
 
     // Subtle physical rubber-band resistance at both ends
     let nextX = rawX;
@@ -1030,7 +1047,7 @@ export function ToneSlideToConfirm({
     const now = performance.now();
     const dt = (now - drag.lastTime) / 1000;
     if (dt > 0.001) {
-      const instantVel = (e.clientX - drag.lastClientX) / dt;
+      const instantVel = ((e.clientX - drag.lastClientX) * dirSign) / dt;
       velocityRef.current = velocityRef.current * 0.6 + instantVel * 0.4;
       drag.lastClientX = e.clientX;
       drag.lastTime = now;
@@ -1069,10 +1086,12 @@ export function ToneSlideToConfirm({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (disabled || statusRef.current !== "idle" || isImeComposing(e)) return;
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
     if (e.key === "Enter" || e.key === " " || e.key === "End") {
       e.preventDefault();
       void triggerConfirm();
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === forwardKey) {
       e.preventDefault();
       const maxTravel = maxTravelRef.current || measureMaxTravel();
       const nextX = Math.min(maxTravel, xRef.current + Math.max(12, maxTravel * 0.25));
@@ -1083,7 +1102,7 @@ export function ToneSlideToConfirm({
         applyFrame(nextX, true);
         setAriaValueNow(Math.round((nextX / Math.max(1, maxTravel)) * 100));
       }
-    } else if (e.key === "ArrowLeft" || e.key === "Home") {
+    } else if (e.key === backwardKey || e.key === "Home") {
       e.preventDefault();
       xRef.current = 0;
       armedRef.current = false;
@@ -1119,16 +1138,18 @@ export function ToneSlideToConfirm({
           ref={fillRef}
           aria-hidden="true"
           style={{
-            transform: `translate3d(calc(${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`,
+            transform: isRtl
+              ? `translate3d(calc(100% - ${dims.thumb + dims.pad * 2}px), 0, 0)`
+              : `translate3d(calc(${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`,
           }}
-          className="pointer-events-none absolute inset-y-0 left-0 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-soft)] will-change-transform"
+          className="pointer-events-none absolute inset-y-0 start-0 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-soft)]"
         />
       )}
 
       <span
         ref={labelRef}
         className={toneCn(
-          "pointer-events-none relative z-10 w-full text-center font-medium text-[var(--tone-ink-muted)] will-change-[transform,opacity]",
+          "pointer-events-none relative z-10 w-full text-center font-medium text-[var(--tone-ink-muted)]",
           dims.text
         )}
       >
@@ -1150,50 +1171,32 @@ export function ToneSlideToConfirm({
         style={{
           width: dims.thumb,
           height: dims.thumb,
-          left: dims.pad,
+          insetInlineStart: dims.pad,
           transform: "translate3d(0px, 0, 0) scale(1)",
         }}
         className={toneCn(
-          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] will-change-transform",
+          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)]",
           dragging && "shadow-[var(--tone-shadow-md)]",
           armed && "border-[var(--tone-accent)] text-[var(--tone-accent)]",
           disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"
         )}
       >
         {status === "success" ? (
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
+          <Check
+            size={18}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
             aria-hidden="true"
-            className="pointer-events-none"
-          >
-            <path
-              d="M4.5 9.5L7.5 12.5L13.5 6"
-              stroke="var(--tone-accent)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+            className="pointer-events-none text-[var(--tone-accent)]"
+          />
         ) : (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
+          <ChevronRight
+            size={16}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
             aria-hidden="true"
             className="tone-rtl-flip pointer-events-none"
-          >
-            <path
-              d="M6 3.5L10.5 8L6 12.5"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          />
         )}
       </div>
     </div>

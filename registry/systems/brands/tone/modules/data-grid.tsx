@@ -273,7 +273,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   className = "",
 }: ToneVirtualDataGridProps<TData>) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const detectedMobile = useToneIsMobile(TONE_BREAKPOINTS.md);
@@ -1090,8 +1090,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         width: col.getSize(),
                         flex: `0 0 ${col.getSize()}px`,
                         position: pinned ? "sticky" : "relative",
-                        left: pinned === "start" ? col.getStart("start") : undefined,
-                        right: pinned === "end" ? col.getAfter("end") : undefined,
+                        insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
+                        insetInlineEnd: pinned === "end" ? col.getAfter("end") : undefined,
                         zIndex: pinned ? 3 : 1,
                         fontSize: "var(--tone-text-sm)",
                       }}
@@ -1100,8 +1100,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         isUtilityColId(col.id) && "justify-center px-0",
                         meta?.align === "right" && "justify-end",
                         meta?.align === "center" && "justify-center",
-                        isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
-                        isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                        isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]",
+                        isFirstRightPin && "border-s border-s-[var(--tone-border-strong)]"
                       )}
                     >
                       <span className="truncate">
@@ -1142,8 +1142,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           width: col.getSize(),
                           flex: `0 0 ${col.getSize()}px`,
                           position: pinned ? "sticky" : "relative",
-                          left: pinned === "start" ? col.getStart("start") : undefined,
-                          right: pinned === "end" ? col.getAfter("end") : undefined,
+                          insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
+                          insetInlineEnd: pinned === "end" ? col.getAfter("end") : undefined,
                           zIndex: pinned ? 2 : 0,
                         }}
                         className={toneCn(
@@ -1152,8 +1152,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           isUtilityColId(col.id) && "justify-center px-0",
                           meta?.align === "right" && "justify-end",
                           meta?.align === "center" && "justify-center",
-                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
-                          isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]",
+                          isFirstRightPin && "border-s border-s-[var(--tone-border-strong)]"
                         )}
                       >
                         {isUtilityColId(col.id) ? (
@@ -1252,7 +1252,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   style={{
                     position: "absolute",
                     top: 0,
-                    left: 0,
+                    insetInlineStart: 0,
                     width: "100%",
                     transform: `translate3d(0, ${vRow.start}px, 0)`,
                   }}
@@ -1439,12 +1439,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             width: header.getSize(),
                             flex: `0 0 ${header.getSize()}px`,
                             position: pinned ? "sticky" : "relative",
-                            left: pinned === "start" ? col.getStart("start") : undefined,
+                            insetInlineStart:
+                              pinned === "start" ? col.getStart("start") : undefined,
                             zIndex: pinned ? 3 : 1,
                           }}
                           className={toneCn(
                             "flex h-9 items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
-                            isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
+                            isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]"
                           )}
                         >
                           <ToneCheckbox
@@ -1472,12 +1473,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             width: header.getSize(),
                             flex: `0 0 ${header.getSize()}px`,
                             position: pinned ? "sticky" : "relative",
-                            left: pinned === "start" ? col.getStart("start") : undefined,
+                            insetInlineStart:
+                              pinned === "start" ? col.getStart("start") : undefined,
                             zIndex: pinned ? 3 : 1,
                           }}
                           className={toneCn(
                             "flex h-9 items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
-                            isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
+                            isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]"
                           )}
                         />
                       );
@@ -1509,14 +1511,14 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           width: header.getSize(),
                           flex: `0 0 ${header.getSize()}px`,
                           position: pinned ? "sticky" : "relative",
-                          left: pinned === "start" ? col.getStart("start") : undefined,
-                          right: pinned === "end" ? col.getAfter("end") : undefined,
+                          insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
+                          insetInlineEnd: pinned === "end" ? col.getAfter("end") : undefined,
                           zIndex: pinned ? 3 : 1,
                         }}
                         className={toneCn(
                           "group/hdr flex h-9 items-center gap-1 bg-[var(--tone-bg-subtle)] px-3 select-none",
-                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
-                          isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]",
+                          isFirstRightPin && "border-s border-s-[var(--tone-border-strong)]"
                         )}
                       >
                         <button
@@ -1729,8 +1731,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               }
                             }}
                             className={toneCn(
-                              "tone-focus absolute top-0 right-0 h-full w-2 cursor-col-resize touch-none select-none",
-                              "after:absolute after:inset-y-1.5 after:right-0 after:w-[2px] after:rounded-[var(--tone-radius-pill)] after:transition-colors after:duration-[var(--tone-dur-micro)]",
+                              "tone-focus absolute top-0 end-0 h-full w-2 cursor-col-resize touch-none select-none",
+                              "after:absolute after:inset-y-1.5 after:end-0 after:w-[2px] after:rounded-[var(--tone-radius-pill)] after:transition-colors after:duration-[var(--tone-dur-micro)]",
                               col.getIsResizing()
                                 ? "after:bg-[var(--tone-accent)]"
                                 : "after:bg-transparent hover:after:bg-[var(--tone-border-strong)]"
@@ -1782,13 +1784,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           width: col.getSize(),
                           flex: `0 0 ${col.getSize()}px`,
                           position: pinned ? "sticky" : "relative",
-                          left: pinned === "start" ? col.getStart("start") : undefined,
+                          insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
                           zIndex: pinned ? 2 : 0,
                         }}
                         className={toneCn(
                           "flex items-center justify-center",
                           pinnedBgClass,
-                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]"
                         )}
                       >
                         <ToneCheckbox
@@ -1812,13 +1814,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           width: col.getSize(),
                           flex: `0 0 ${col.getSize()}px`,
                           position: pinned ? "sticky" : "relative",
-                          left: pinned === "start" ? col.getStart("start") : undefined,
+                          insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
                           zIndex: pinned ? 2 : 0,
                         }}
                         className={toneCn(
                           "flex items-center justify-center",
                           pinnedBgClass,
-                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]"
                         )}
                       >
                         <button
@@ -1850,8 +1852,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         width: col.getSize(),
                         flex: `0 0 ${col.getSize()}px`,
                         position: pinned ? "sticky" : "relative",
-                        left: pinned === "start" ? col.getStart("start") : undefined,
-                        right: pinned === "end" ? col.getAfter("end") : undefined,
+                        insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
+                        insetInlineEnd: pinned === "end" ? col.getAfter("end") : undefined,
                         zIndex: pinned ? 2 : 0,
                         fontSize: "var(--tone-text-caption)",
                       }}
@@ -1861,8 +1863,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         meta?.numeric && "tone-tabular font-sans",
                         meta?.align === "right" && "justify-end text-end",
                         meta?.align === "center" && "justify-center text-center",
-                        isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
-                        isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                        isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]",
+                        isFirstRightPin && "border-s border-s-[var(--tone-border-strong)]"
                       )}
                     >
                       <span className="truncate">
@@ -1882,7 +1884,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       style={{
                         position: "absolute",
                         top: 0,
-                        left: 0,
+                        insetInlineStart: 0,
                         width: "100%",
                         transform: `translate3d(0, ${vRow.start}px, 0)`,
                       }}
@@ -1952,7 +1954,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     style={{
                       position: "absolute",
                       top: 0,
-                      left: 0,
+                      insetInlineStart: 0,
                       width: "100%",
                       height: vRow.size,
                       transform: `translate3d(0, ${vRow.start}px, 0)`,
@@ -2003,8 +2005,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           width: col.getSize(),
                           flex: `0 0 ${col.getSize()}px`,
                           position: pinned ? "sticky" : "relative",
-                          left: pinned === "start" ? col.getStart("start") : undefined,
-                          right: pinned === "end" ? col.getAfter("end") : undefined,
+                          insetInlineStart: pinned === "start" ? col.getStart("start") : undefined,
+                          insetInlineEnd: pinned === "end" ? col.getAfter("end") : undefined,
                           zIndex: pinned ? 3 : 1,
                           fontSize: "var(--tone-text-sm)",
                         }}
@@ -2014,8 +2016,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           meta?.numeric && "tone-tabular font-sans",
                           meta?.align === "right" && "justify-end text-end",
                           meta?.align === "center" && "justify-center text-center",
-                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
-                          isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]",
+                          isFirstRightPin && "border-s border-s-[var(--tone-border-strong)]"
                         )}
                       >
                         <span className="truncate">{footerContent}</span>

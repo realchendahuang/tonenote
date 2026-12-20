@@ -35,6 +35,7 @@ import {
   TONE_SAND_CANVAS_SCHEMA,
   validateToneTokenSchema,
 } from "../packages/tokens/src/index.ts";
+import { TONE_CHART_SCHEMA, TONE_SWITCH_SCHEMA } from "../packages/tokens/src/schema/palettes.ts";
 import { TONE_INSPECTOR_RULE_IDS } from "../packages/vanilla/src/inspector.ts";
 import * as toneMotionTokens from "../registry/systems/brands/tone/modules/motion-tokens.ts";
 import {
@@ -1210,6 +1211,154 @@ function validateCrossLayerParityGate(): void {
         `[Lock B · Cross-Layer Parity] "packages/vue/src/components/TonePagination.vue": ${hits.join(", ")}`
       );
     }
+  }
+}
+
+function hexToKtLiteral(hex: string): string {
+  return `0xFF${hex.slice(1).toUpperCase()}`;
+}
+
+/**
+ * Lock D — Full-Audit Regression Gates (bidirectional catalog parity, Vue registry
+ * import integrity, UI module hygiene, Native GenUI Pure Neutral parity, docs font floor).
+ */
+function validateAuditRegressionGates(): void {
+  const toneModulesDir = join(SYSTEMS_ROOT, "brands/tone/modules");
+  const toneUiDir = join(toneModulesDir, "ui");
+
+  // 1. Bidirectional ui/*.tsx -> COMPONENT_CATALOG_INDEX parity (zero silent 404s)
+  if (existsSync(toneUiDir)) {
+    const catalogSlugs = new Set(COMPONENT_CATALOG_INDEX.map((e) => e.slug));
+    const missingFromCatalog = readdirSync(toneUiDir)
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => f.slice(0, -4))
+      .filter((slug) => !catalogSlugs.has(slug))
+      .sort();
+    if (missingFromCatalog.length > 0) {
+      fail(
+        `Catalog parity: ${missingFromCatalog.length} ui/*.tsx component(s) missing from COMPONENT_CATALOG_INDEX (${missingFromCatalog.join(", ")})`
+      );
+    }
+  }
+
+  // 2. r/tone-vue/*.json must never ship unrewritten internal workspace imports
+  const vueRegDir = join(ROOT, "apps/web/public/r/tone-vue");
+  if (existsSync(vueRegDir)) {
+    const workspaceImportRe =
+      /\b(?:import|export)\s+(?:type\s+)?[\s\S]*?\sfrom\s+["']@(?:tone-ui|tonenote)\/[^"']+["']/;
+    for (const fileName of readdirSync(vueRegDir).filter((f) => f.endsWith(".json"))) {
+      try {
+        const parsed = JSON.parse(readFileSync(join(vueRegDir, fileName), "utf-8")) as {
+          files?: Array<{ path?: string; content?: string }>;
+        };
+        for (const f of parsed.files ?? []) {
+          if (typeof f.content === "string" && workspaceImportRe.test(f.content)) {
+            fail(
+              `Registry "r/tone-vue/${fileName}": file "${f.path ?? "unknown"}" contains unrewritten internal @tone-ui/* or @tonenote/* import`
+            );
+          }
+        }
+      } catch (err) {
+        fail(`Registry "r/tone-vue/${fileName}": invalid JSON (${String(err)})`);
+      }
+    }
+  }
+
+  // 3. UI & module regression checks (binary zh check, __toneSlow, Math.random fake keys, overflow-hidden+auto collision)
+  if (existsSync(toneUiDir)) {
+    const overflowConflictRe =
+      /["'`][^"'`]*\boverflow-hidden\b[^"'`]*\boverflow-(?:x|y)-auto\b[^"'`]*["'`]|["'`][^"'`]*\boverflow-(?:x|y)-auto\b[^"'`]*\boverflow-hidden\b[^"'`]*["'`]/;
+    const bareZhEqRe = /\blocale\s*===\s*["']zh["'](?!\s*\|\|\s*(?:locale\s*===\s*["']zh-tw["']))/;
+    for (const fileName of readdirSync(toneUiDir).filter((f) => f.endsWith(".tsx"))) {
+      const fullPath = join(toneUiDir, fileName);
+      const src = readFileSync(fullPath, "utf-8");
+      if (src.includes("__toneSlow")) {
+        fail(`Module "modules/ui/${fileName}": leaks window.__toneSlow test hook`);
+      }
+      if (bareZhEqRe.test(src)) {
+        fail(
+          `Module "modules/ui/${fileName}": bare locale === "zh" check omits zh-tw compatibility`
+        );
+      }
+      if (overflowConflictRe.test(src)) {
+        fail(
+          `Module "modules/ui/${fileName}": combines overflow-hidden and overflow-(x|y)-auto in the same class string`
+        );
+      }
+    }
+  }
+
+  const blocksPath = join(toneModulesDir, "blocks.tsx");
+  if (existsSync(blocksPath) && readFileSync(blocksPath, "utf-8").includes("Math.random(")) {
+    fail('Module "modules/blocks.tsx": must not fabricate API keys or tokens with Math.random()');
+  }
+
+  const aiStreamPath = join(toneModulesDir, "ai-stream.tsx");
+  if (
+    existsSync(aiStreamPath) &&
+    /from\s+["']\.\/ai["']/.test(readFileSync(aiStreamPath, "utf-8"))
+  ) {
+    fail(
+      'Module "modules/ai-stream.tsx": must not import heavy monolith "./ai" (use "./citation-chip")'
+    );
+  }
+
+  // 4. Native GenUI Pure Neutral token parity (no stale Radix Sand drift)
+  const kotlinTokensPath = join(
+    ROOT,
+    "packages/native-kotlin/tone-genui-compose/src/main/kotlin/com/tone/ui/genui/compose/ToneThemeTokens.kt"
+  );
+  if (existsSync(kotlinTokensPath)) {
+    const kt = readFileSync(kotlinTokensPath, "utf-8");
+    for (const staleLine of [
+      "0xFFFAFAF9",
+      "0xFF1A1A17",
+      "switchTrack: Color = Color(0xFFD4D4D8)",
+      "borderControlSoft: Color = Color(0xFFB1B1B6)",
+      "chart3: Color = Color(0xFFA1A1AA)",
+    ]) {
+      if (kt.includes(staleLine)) {
+        fail(`Native Kotlin ToneThemeTokens.kt: contains stale token value ${staleLine}`);
+      }
+    }
+    for (const expected of [
+      hexToKtLiteral(TONE_SWITCH_SCHEMA.light.track),
+      hexToKtLiteral(TONE_SWITCH_SCHEMA.dark.track),
+      hexToKtLiteral(TONE_CHART_SCHEMA.light.chart3),
+    ]) {
+      if (!kt.includes(expected)) {
+        fail(`Native Kotlin ToneThemeTokens.kt: missing synced schema token ${expected}`);
+      }
+    }
+  }
+
+  const swiftTokensPath = join(
+    ROOT,
+    "packages/native-swift/Sources/ToneGenUI/ToneDesignTokens.swift"
+  );
+  if (existsSync(swiftTokensPath)) {
+    const sw = readFileSync(swiftTokensPath, "utf-8");
+    if (sw.includes("Radix Sand") || sw.includes("0.9804, 0.9804, 0.9765")) {
+      fail("Native Swift ToneDesignTokens.swift: contains stale Radix Sand palette values");
+    }
+  }
+
+  // 5. Docs catalog 12px floor (zero calc(11px*...) micro-text)
+  const docsCatalogDir = join(ROOT, "apps/web/src/components/docs");
+  if (existsSync(docsCatalogDir)) {
+    const walkDocs = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walkDocs(full);
+        } else if (entry.name.endsWith(".tsx") || entry.name.endsWith(".ts")) {
+          if (/calc\(11px\s*\*/.test(readFileSync(full, "utf-8"))) {
+            fail(`Docs "${full.slice(ROOT.length + 1)}": contains sub-12px calc(11px * ...) text`);
+          }
+        }
+      }
+    };
+    walkDocs(docsCatalogDir);
   }
 }
 
@@ -4013,6 +4162,7 @@ function main() {
     }
     validateCrossLayerParityGate();
     validateOfficialWebsiteDogfoodGate(officialToneDeclaredVars);
+    validateAuditRegressionGates();
 
     if (warnings.length > 0) {
       console.warn(

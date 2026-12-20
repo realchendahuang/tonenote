@@ -215,6 +215,16 @@ const dict: ContentDictionary = {
   "Publish revision": "리비전 게시",
   "Releases\u0000文档发布记录": "릴리스",
   Publish: "게시",
+  "Floating Bar": "플로팅 바",
+  "Controls visibility of the floating action bar.": "플로팅 액션 바의 가시성을 제어합니다.",
+  "Selected item count with rolling digit transition.": "롤링 숫자 전환이 적용된 선택 항목 수.",
+  "Supporting label next to the selection count.": "선택 수 옆에 표시되는 보조 레이블.",
+  "Inline container or fixed viewport dock.": "인라인 컨테이너 또는 고정 뷰포트 도크.",
+  "selected\u0000已选": "선택됨\u0000선택됨",
+  Archive: "보관",
+  "Add item": "항목 추가",
+  "Restore bar": "바 복원",
+  "selected\u0000项已选": "선택됨\u0000개 선택됨",
 };
 
 export default dict;

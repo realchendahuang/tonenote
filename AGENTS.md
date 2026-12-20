@@ -24,11 +24,12 @@ This repository hosts **Tone UI (`TN-BRAND-111`, v1.3)** and its 100% pure-stati
 5. Only update `registry/systems/brands/tone/SKILL.md` or `DESIGN.md` if core architectural rules or design redlines change (never hand-list components in `SKILL.md`).
 
 ### When adding or changing a `/system/$topic` specification
-Update all four places together — missing `scripts/site-meta.ts` prevents SSG prerendering and causes **404** in production:
-1. `apps/web/src/components/system/system-topics.ts` (topic metadata & ordering) and `system-shell.tsx` (icon map if needed).
-2. `apps/web/src/components/system/group-*.tsx` (interactive spec stage).
-3. `scripts/site-meta.ts` (`SYSTEM_TOPIC_SEO` whitelist & `/system` description count) and `scripts/__tests__/static-site.test.ts`.
-4. `registry/systems/brands/tone/SKILL.md` and `DESIGN.md` so downstream AI agents immediately inherit the new specification.
+Update all of these together — missing `scripts/site-meta.ts` prevents SSG prerendering and causes **404** in production:
+1. `apps/web/src/components/system/system-topics.ts` (topic metadata, ordering, unique `iconName`, `related` cross-links; zero cross-group `extraSections`), `system-shell.tsx` (icon map if needed), and `system-thumbnails.tsx` (1:1 thumbnail).
+2. The owning same-group `apps/web/src/components/system/group-*.tsx` chunk (`group-brand`, `group-foundations-{core,craft}`, `group-interaction`, `group-guidelines-{core,flow}`, `group-resilience`, `group-architecture`).
+3. `scripts/site-meta.ts` (`SYSTEM_TOPIC_SEO` whitelist & `/system` description count), `scripts/site-meta-i18n.ts`, `apps/web/src/lib/taxonomy.ts`, and `scripts/__tests__/static-site.test.ts` + `apps/web/src/__tests__/system-catalog-reorg.test.tsx`.
+4. `apps/web/src/lib/i18n/content/locales/*/*.ts` (run `pnpm exec tsx scripts/i18n-extract.ts --out .tone/i18n-catalog` and `pnpm exec tsx scripts/i18n-verify.ts --section system-meta,system-brand,system-foundations,system-interaction,system-guidelines,system-resilience,system-architecture --all`).
+5. Only update `registry/systems/brands/tone/SKILL.md` or `DESIGN.md` if core architectural rules or design redlines change (never hand-list components or counts).
 
 ## 3. Non-Negotiable UI, Motion & Page Transition Rules
 
@@ -46,9 +47,11 @@ Update all four places together — missing `scripts/site-meta.ts` prevents SSG 
 
 - Format, typecheck, and lint: `pnpm fmt && pnpm typecheck && pnpm lint`
 - Unit & compliance tests: `pnpm test`
-- **Real-browser physical rendering & motion gates (52-rule three-layer system · Light + Dark × Desktop + Mobile)**:
-  - Combined parallel gate: `pnpm run build && pnpm run verify:gate` (runs both `verify:visual` 16 `TONE-VIS-*` and `verify:motion` 12 `TONE-MOT-*` suites in parallel on one shared preview server).
-  - Individual suites: `pnpm run verify:visual` / `pnpm run verify:motion`.
+- **Real-browser verification — use built-in runners only (NEVER write throwaway Playwright scripts)**:
+  - Quick smoke check (desktop 1440×900 + mobile 390×844, zero console/page errors, zero overflow): `node scripts/smoke-preview.mjs` (instead of hand-rolling a scratch `.mjs` script).
+  - Combined parallel gate (52-rule three-layer system · Light + Dark × Desktop + Mobile): `pnpm run build && pnpm run verify:gate` (runs both `verify:visual` 16 `TONE-VIS-*` and `verify:motion` 12 `TONE-MOT-*` suites in parallel on one shared preview server).
+  - Individual suites: `pnpm run verify:visual` / `pnpm run verify:motion` / `pnpm run test:e2e`.
+  - **Anti-hang rule**: Never write ad-hoc scripts that `spawn("pnpm", ...)` a preview server and call bare `server.kill("SIGTERM")` — killing the `pnpm` wrapper leaves the child `vite preview` holding stdout/stderr open and hangs the agent indefinitely. Always reuse Playwright's managed `webServer` (`playwright*.config.ts`) or `scripts/smoke-preview.mjs`; if a command must wait in background, always set `NotificationTimeoutSeconds`.
 - Golden visual screenshot regression: `pnpm run verify:snapshots` (refresh intentional UI diffs with `pnpm run verify:snapshots:update`)
 - **Agile tiered Cloudflare deployment (anti-slowdown rules — mandatory)**:
   1. **Default ship path: `git push origin main` (Cloudflare Workers Builds is LIVE)**: `realchendahuang/tonenote` (`main`, root `/`) is connected to Cloudflare Workers Builds (Paid plan, `4 vCPU / 8 GB`, build cache ON, token `tonenote-workers-build`, build `pnpm run build`, deploy `pnpm --filter @tonenote/web exec wrangler deploy` — never bare `pnpm --filter ... deploy`, which breaks on `pnpm@9`). Runs independently and in parallel with GitHub Actions `ci.yml` (non-blocking), builds full 10-locale 2,302-page SSR with locale-sharded `worker_threads` in `scripts/prerender-static.ts` (override via `TONE_PRERENDER_WORKERS`), and uploads assets over Cloudflare's internal backbone in `~9.95s` (`~2s` local wait). Build watch paths exclude `README*.md`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE`, `docs/assets/**`, `apps/web/e2e/**`, `scripts/__tests__/**`, `apps/web/src/__tests__/**`, `packages/*/__tests__/**`, and `.github/**` — **never exclude `docs/comparisons/**`**, which is read at build time. Prefer committing & pushing verified changes to `main` instead of running slow local full `wrangler deploy`.

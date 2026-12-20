@@ -181,7 +181,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## 쓰는 스택에 맞춰 시작하기
 
-위에서 Skill을 설치했다면(Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, DeepSeek Harness) 바로 요청하시면 됩니다.
+위에서 Skill을 설치했다면(Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode; DeepSeek Harness는 런타임 감지만 지원) 바로 요청하시면 됩니다.
 
 ```text
 Tone UI로 라이트 모드와 다크 모드를 모두 지원하는 결제 및 팀 설정 페이지를 만들어 주세요.
@@ -234,7 +234,6 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
 
 ### 기술 스택 및 제공 범위

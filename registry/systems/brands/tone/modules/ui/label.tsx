@@ -6,6 +6,7 @@ import { toneCn } from "../cn";
 export interface ToneLabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   required?: boolean;
   optionalLabel?: string;
+  size?: "sm" | "md";
   disabled?: boolean;
 }
 
@@ -13,9 +14,19 @@ export interface ToneLabelProps extends React.LabelHTMLAttributes<HTMLLabelEleme
  * Accessible form label primitive with optional required marker, muted optional tag, and disabled styling.
  */
 export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(function ToneLabel(
-  { required = false, optionalLabel, disabled = false, className = "", style, children, ...rest },
+  {
+    required = false,
+    optionalLabel,
+    size = "md",
+    disabled = false,
+    className = "",
+    style,
+    children,
+    ...rest
+  },
   ref
 ) {
+  const isInteractive = Boolean(rest.htmlFor);
   return (
     <label
       ref={ref}
@@ -23,8 +34,15 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
       data-disabled={disabled ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-1 text-[length:var(--tone-text-caption)] leading-snug font-medium text-[var(--tone-ink-secondary)] select-none",
-        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+        "inline-flex items-center gap-1 leading-snug font-medium text-[var(--tone-ink-secondary)] select-none",
+        size === "sm"
+          ? "text-[length:var(--tone-text-sm)]"
+          : "text-[length:var(--tone-text-caption)]",
+        disabled
+          ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+          : isInteractive
+            ? "cursor-pointer"
+            : "cursor-default",
         className
       )}
       {...rest}

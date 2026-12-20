@@ -1,6 +1,9 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "Design System": "디자인 시스템",
+  Copied: "복사됨",
+  Copy: "복사",
   "Light mark": "라이트 마크",
   "Dark mark": "다크 마크",
   Monochrome: "모노크롬",
@@ -18,7 +21,6 @@ const dict: ContentDictionary = {
   Clearspace: "여백 가이드",
   "Mark & clearspace": "마크 및 여백",
   "Tone UI emblem": "Tone UI 엠블럼",
-  Components: "컴포넌트",
   System: "시스템",
   "Download {labelEn} ({format})": "{labelEn} ({format}) 다운로드",
   Minimum: "최소 크기",
@@ -390,6 +392,28 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "즉각적 피드백과 절제된 모션",
   "Forgiveness & Safe Recovery": "실수 관용과 안전한 복구",
   "Accessible by Default": "기본값으로서의 접근성",
+  "Design language, foundations, guidelines & delivery architecture":
+    "디자인 언어, 시각 기반, 인터랙션 규격 및 멀티 플랫폼 배포 구조",
+  "Components\u0000组件库": "컴포넌트 라이브러리",
+  "Components\u0000组件": "컴포넌트",
+  "On-demand atomic primitives & interactive controls":
+    "필요할 때 바로 복사해 쓰는 원자 컴포넌트와 인터랙션 요소",
+  Patterns: "조합 패턴",
+  "Copyable pages, workflows, editorial blocks & AI orchestrations":
+    "바로 복사하는 전체 화면, 업무 흐름, 콘텐츠 블록 및 AI 오케스트레이션",
+  "AI & Skill": "AI 및 Skill",
+  "L0–L3 progressive endpoints, offline audit CLI & prompts":
+    "L0–L3 점진적 엔드포인트, 오프라인 검사 CLI 및 프롬프트",
+  "Install tokens & Tailwind v4 bridge": "토큰 및 Tailwind v4 기반 설치",
+  "Add an atomic component": "원자 컴포넌트 추가",
+  "Install offline Skill CLI": "오프라인 Skill CLI 설치",
+  "Compact L0 router for agents & developers": "에이전트 및 개발자를 위한 최소 L0 라우터",
+  "Neutral scale, G² radii & Tailwind v4 vars": "뉴트럴 스케일, G² 반경 및 Tailwind v4 변수",
+  "Indexes all 31 system specs & components": "31개 시스템 규격과 전체 컴포넌트 색인 포함",
+  "Site architecture": "사이트 4영역 구조",
+  "Quick start": "빠른 시작",
+  "Specification groups": "규격 그룹 안내",
+  "Reference Endpoints": "참조 엔드포인트",
 };
 
 export default dict;

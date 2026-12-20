@@ -1,11 +1,11 @@
 "use client";
 
 import { getLocalTimeZone, parseTime, Time, today } from "@internationalized/date";
-import { Calendar as CalendarIcon, ChevronDown, Clock, X } from "lucide-react";
+import { AlertCircle, Calendar as CalendarIcon, ChevronDown, Clock, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
@@ -69,6 +69,8 @@ export interface ToneDateTimePickerProps {
   minuteStep?: number;
   secondStep?: number;
   use12Hour?: boolean;
+  minTime?: string;
+  maxTime?: string;
   presets?: ReadonlyArray<ToneTimePreset | string>;
   showNowButton?: boolean;
   clearable?: boolean;
@@ -319,7 +321,9 @@ function TimePickerWheelColumn({
                   active
                     ? "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                     : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                  opt.disabled ? "cursor-not-allowed opacity-35" : "cursor-pointer"
+                  opt.disabled
+                    ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                    : "cursor-pointer"
                 )}
               >
                 {opt.label}
@@ -493,12 +497,14 @@ function TimePickerPanelBody({
                   onUpdate(parsed);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus tone-touch-target rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
-                  touch && "min-h-[36px] px-3",
+                  "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                  touch && "min-h-[40px] px-3",
                   active
                     ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                     : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-                  disabledPreset ? "cursor-not-allowed opacity-40" : "cursor-pointer"
+                  disabledPreset
+                    ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                    : "cursor-pointer"
                 )}
               >
                 {preset.label}
@@ -508,7 +514,7 @@ function TimePickerPanelBody({
         </div>
       )}
 
-      <div className="flex divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="flex divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] rtl:divide-x-reverse">
         <TimePickerWheelColumn
           label={isZh ? "时" : "Hr"}
           options={hourOptions}
@@ -555,21 +561,26 @@ function TimePickerPanelBody({
             {formatTimePickerDisplay(parts, showSeconds, use12Hour, isZh)}
           </span>
           <div className="flex items-center gap-1.5">
-            {showNowButton && (
-              <button
-                type="button"
-                onClick={() => {
-                  const nowParts = getNowTimePickerParts(minuteStep, secondStep);
-                  if (isOutOfRange(nowParts)) return;
-                  triggerToneHaptic("selection");
-                  triggerToneSound("tick");
-                  onUpdate(nowParts);
-                }}
-                className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)]"
-              >
-                {isZh ? "此刻" : "Now"}
-              </button>
-            )}
+            {showNowButton &&
+              (() => {
+                const nowDisabled = isOutOfRange(getNowTimePickerParts(minuteStep, secondStep));
+                return (
+                  <button
+                    type="button"
+                    disabled={nowDisabled}
+                    onClick={() => {
+                      const nowParts = getNowTimePickerParts(minuteStep, secondStep);
+                      if (isOutOfRange(nowParts)) return;
+                      triggerToneHaptic("selection");
+                      triggerToneSound("tick");
+                      onUpdate(nowParts);
+                    }}
+                    className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
+                  >
+                    {isZh ? "此刻" : "Now"}
+                  </button>
+                );
+              })()}
             {onConfirm && (
               <ToneButton size="sm" variant="primary" onClick={onConfirm}>
                 {isZh ? "确定" : "Done"}
@@ -622,7 +633,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
   ) {
     const locale = useToneLocale(localeProp);
     const motionMode = useToneMotionMode();
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
@@ -636,8 +647,13 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
     const inlineErrorId = `${id ?? autoId}-err`;
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const inheritedError = field ? undefined : (formError ?? undefined);
     const errorMessage =
-      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+      typeof errorProp === "string" && errorProp.length > 0
+        ? errorProp
+        : errorProp === false
+          ? undefined
+          : inheritedError;
     const showInlineError = Boolean(errorMessage && !field?.errorMessage);
     const lastErrorRef = React.useRef<string | undefined>(errorMessage);
     if (showInlineError && errorMessage) {
@@ -705,7 +721,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pe-8")}>
           <Clock
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -731,7 +747,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
           className={toneCn(
-            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "tone-field-trigger-trailing shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             open && "rotate-180"
           )}
         />
@@ -753,13 +769,13 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing ps-0.5 pe-2"
+            className="absolute end-8 z-10 inline-flex items-center"
           >
             <button
               type="button"
               aria-label={isZh ? "清除时间" : "Clear time"}
               onClick={handleClear}
-              className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -802,7 +818,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           data-disabled={disabled ? "true" : undefined}
           data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger tone-field-surface rounded-[var(--tone-radius-md)]",
+            "tone-field-trigger tone-field-surface relative rounded-[var(--tone-radius-md)]",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
               : size === "lg"
@@ -850,9 +866,10 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             <p
               id={inlineErrorId}
               role="alert"
-              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+              className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
             >
-              {renderedError}
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{renderedError}</span>
             </p>
           )}
         </ToneCollapse>
@@ -881,6 +898,8 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
       minuteStep = 1,
       secondStep = 1,
       use12Hour = false,
+      minTime,
+      maxTime,
       presets,
       showNowButton = true,
       clearable = false,
@@ -905,7 +924,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
   ) {
     const locale = useToneLocale(localeProp);
     const motionMode = useToneMotionMode();
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
@@ -919,8 +938,13 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     const inlineErrorId = `${id ?? autoId}-err`;
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const inheritedError = field ? undefined : (formError ?? undefined);
     const errorMessage =
-      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+      typeof errorProp === "string" && errorProp.length > 0
+        ? errorProp
+        : errorProp === false
+          ? undefined
+          : inheritedError;
     const showInlineError = Boolean(errorMessage && !field?.errorMessage);
     const lastErrorRef = React.useRef<string | undefined>(errorMessage);
     if (showInlineError && errorMessage) {
@@ -1000,7 +1024,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
+        <span className={toneCn("inline-flex min-w-0 items-center gap-2", showClear && "pe-8")}>
           <CalendarIcon
             size={14}
             strokeWidth={TONE_ICON_STROKE}
@@ -1026,7 +1050,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
           className={toneCn(
-            "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "tone-field-trigger-trailing shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             open && "rotate-180"
           )}
         />
@@ -1048,13 +1072,13 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing ps-0.5 pe-2"
+            className="absolute end-8 z-10 inline-flex items-center"
           >
             <button
               type="button"
               aria-label={isZh ? "清除日期时间" : "Clear date and time"}
               onClick={handleClear}
-              className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -1091,6 +1115,8 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             minuteStep={minuteStep}
             secondStep={secondStep}
             use12Hour={use12Hour}
+            minTime={minTime}
+            maxTime={maxTime}
             presets={presets}
             showNowButton={showNowButton}
             touch={false}
@@ -1152,7 +1178,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             >
               {mobileTab === "date" && (
                 <motion.span
-                  layoutId="tone-dt-mobile-tab-pill"
+                  layoutId={`${mobileTabPillId}-pill`}
                   aria-hidden="true"
                   transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                   className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
@@ -1187,7 +1213,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             >
               {mobileTab === "time" && (
                 <motion.span
-                  layoutId="tone-dt-mobile-tab-pill"
+                  layoutId={`${mobileTabPillId}-pill`}
                   aria-hidden="true"
                   transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                   className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
@@ -1201,7 +1227,18 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           </div>
         </LayoutGroup>
 
-        <ToneTransitionPanel activeKey={mobileTab} direction={mobileTab === "time" ? 1 : -1}>
+        <ToneTransitionPanel
+          activeKey={mobileTab}
+          direction={
+            typeof window !== "undefined" && document.documentElement.dir === "rtl"
+              ? mobileTab === "time"
+                ? -1
+                : 1
+              : mobileTab === "time"
+                ? 1
+                : -1
+          }
+        >
           {mobileTab === "date" ? (
             <div id={datePanelId} role="tabpanel" aria-labelledby={dateTabId}>
               <ToneCalendar
@@ -1257,7 +1294,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           data-disabled={disabled ? "true" : undefined}
           data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger tone-field-surface rounded-[var(--tone-radius-md)]",
+            "tone-field-trigger tone-field-surface relative rounded-[var(--tone-radius-md)]",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
               : size === "lg"
@@ -1278,22 +1315,32 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                 footer={
                   <div className="flex w-full items-center justify-between gap-2">
                     {showNowButton ? (
-                      <ToneButton
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          const nowDate = getTodayDateIso();
-                          const nowTime = getNowTimePickerParts(minuteStep, secondStep);
-                          triggerToneHaptic("selection");
-                          emitValue(nowDate, nowTime);
-                        }}
-                      >
-                        {isZh ? "设为此刻" : "Set to now"}
-                      </ToneButton>
+                      (() => {
+                        const todayIso = getTodayDateIso();
+                        const isTodayDisallowed =
+                          Boolean(minDate && todayIso < minDate) ||
+                          Boolean(maxDate && todayIso > maxDate) ||
+                          Boolean(isDateDisabled?.(todayIso));
+                        return (
+                          <ToneButton
+                            variant="ghost"
+                            size="md"
+                            disabled={isTodayDisallowed}
+                            onClick={() => {
+                              if (isTodayDisallowed) return;
+                              const nowTime = getNowTimePickerParts(minuteStep, secondStep);
+                              triggerToneHaptic("selection");
+                              emitValue(todayIso, nowTime);
+                            }}
+                          >
+                            {isZh ? "设为此刻" : "Set to now"}
+                          </ToneButton>
+                        );
+                      })()
                     ) : (
                       <span />
                     )}
-                    <ToneButton variant="primary" size="sm" onClick={() => setOpen(false)}>
+                    <ToneButton variant="primary" size="md" onClick={() => setOpen(false)}>
                       {isZh ? "完成" : "Done"}
                     </ToneButton>
                   </div>
@@ -1323,9 +1370,10 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             <p
               id={inlineErrorId}
               role="alert"
-              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+              className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
             >
-              {renderedError}
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{renderedError}</span>
             </p>
           )}
         </ToneCollapse>

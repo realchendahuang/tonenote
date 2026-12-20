@@ -14,7 +14,7 @@ Tone UI (`TN-BRAND-111`, v1.3.0) 微信小程序原生 Generative UI 组件库�
 - **全量 59 个标准 Tone GenUI 组件**（8 大分组）：
   - `layout` (6): `Card`, `Stack`, `Text`, `Label`, `Separator`, `Collapsible`
   - `feedback` (10): `Alert`, `Callout`, `Banner`, `Badge`, `Progress`, `Meter`, `Skeleton`, `Kbd`, `Avatar`, `StatusView`
-  - `input` (9): `Form`, `Button`, `Input`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `Select`, `SegmentedControl`
+  - `input` (10): `Form`, `Button`, `Input`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `ColorPicker`, `Select`, `SegmentedControl`
   - `navigation` (3): `Tabs`, `Accordion`, `Breadcrumb`
   - `data` (6): `KpiCard`, `DataTable`, `VirtualDataGrid`, `CodeBlock`, `Markdown`, `Timeline`
   - `charts` (11): `ChartCard`, `BarChart`, `LineAreaChart`, `DonutChart`, `Sparkline`, `BreakdownBar`, `ComboChart`, `HeatmapGrid`, `MatrixHeatmap`, `FunnelChart`, `RadialGauge`
@@ -25,13 +25,15 @@ Tone UI (`TN-BRAND-111`, v1.3.0) 微信小程序原生 Generative UI 组件库�
 
 ## 微信小程序接入指南
 
+> **分发说明**：`@tone-ui/miniprogram-genui` 当前为工作区源码包（尚未发布到 npm），请直接将本目录下的 `src/`、`components/`、`styles/` 复制到你的小程序项目（如 `./libs/tone-genui/`）或本地路径引用。纯样式 Token 可直接下载：`curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o styles/tone.wxss`。
+
 ### 1. 引入设计令牌样式 (`app.wxss`)
 
-先通过 Tone UI CLI 或导出器生成 `tone.wxss`，然后在 `app.wxss` 中引入：
+先下载 `tone.wxss`（或从本地包导出），然后在 `app.wxss` 中引入：
 
 ```css
 @import "./styles/tone.wxss";
-@import "./miniprogram_npm/@tone-ui/miniprogram-genui/styles/tone-genui.wxss";
+@import "./libs/tone-genui/styles/tone-genui.wxss";
 ```
 
 ### 2. 注册渲染组件 (`page.json`)
@@ -39,7 +41,7 @@ Tone UI (`TN-BRAND-111`, v1.3.0) 微信小程序原生 Generative UI 组件库�
 ```json
 {
   "usingComponents": {
-    "tone-spec-renderer": "@tone-ui/miniprogram-genui/components/tone-spec-renderer/index"
+    "tone-spec-renderer": "/libs/tone-genui/components/tone-spec-renderer/index"
   }
 }
 ```

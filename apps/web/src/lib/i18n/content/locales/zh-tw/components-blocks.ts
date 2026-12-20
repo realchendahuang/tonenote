@@ -921,6 +921,18 @@ const dict: ContentDictionary = {
   "Version history": "歷史版本留存",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### ToneNote 文件同步巡檢簡報\n\n文件同步服務已切換至 15 秒增量快照協定，跨區域合併延遲顯著下降：\n\n- 已校驗 `46` 個工作區（`1,482` 份活躍文件）\n- 已核對 `sync-policy.ts` 衝突合併原則與弱網離線自動儲存閾值\n- 5 區域同步 P95 延遲由 `112 ms` 降至 `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "今日審查的關鍵決策：",
+  "Simplify onboarding copy for clarity": "簡化新手導引文案以提升清晰度",
+  "Align dark-mode surface hierarchy on mobile": "統一行動裝置深色模式的表面層級",
+  "Complete QA checks before Friday's release": "在週五發佈前完成品質保證檢查",
+  "Thinking…\u0000思考中…": "思考中…",
+  "Thinking Shimmer": "思考微光",
+  "Shimmering status text displayed during reasoning or generation.":
+    "在推理或生成期間顯示的微光狀態文字。",
+  "Optional extra class names.": "選填的額外類別名稱。",
+  "Checking component contracts and contrast ratios…": "正在檢查元件規範與對比度…",
+  "Thinking…\u0000正在思考与校验…": "正在思考與驗證…",
 };
 
 export default dict;

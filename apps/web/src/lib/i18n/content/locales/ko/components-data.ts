@@ -402,8 +402,15 @@ const dict: ContentDictionary = {
   "Spinner size.": "스피너 크기입니다.",
   "Accessible status label.": "스크린 리더용 접근성 상태 라벨입니다.",
   Skeleton: "스켈레톤",
+  "Placeholder shape variant (text renders staggered multi-line bars).":
+    "자리 표시자 형태 변형(text는 시차가 있는 여러 줄을 렌더링).",
   "Border radius scale.": "모서리 반경 단계입니다.",
+  "Number of lines when variant is text (1–8).": "variant가 text일 때의 줄 수(1–8).",
   "Width and height utility classes.": "자리 표시자 너비·높이 유틸리티 클래스입니다.",
+  "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).":
+    "ToneSkeletonRegion / useToneDelayedLoading에서 스켈레톤 표시 전 지연 시간(ms).",
+  "Minimum visible duration once shown to prevent flicker (ms).":
+    "깜박임을 방지하기 위한 표시 후 최소 유지 시간(ms).",
   "Empty State": "빈 상태",
   "Empty state heading.": "빈 상태 제목입니다.",
   "Built-in monochrome illustration.": "내장 모노크롬 벡터 일러스트레이션입니다.",

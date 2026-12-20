@@ -2,11 +2,12 @@
 
 import { useChat, type UseChatOptions } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
+import { diffWordsWithSpace } from "diff";
 import { Check, Cpu, ExternalLink, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
-import { ToneCitationChip } from "./ai";
+import { ToneCitationChip } from "./citation-chip";
 import { toneCn } from "./cn";
 import {
   formatToneNumber,
@@ -77,7 +78,7 @@ function injectStreamCitations(
   citationMap: ReadonlyMap<number, ToneStreamCitation>,
   onSelect?: (source: ToneStreamCitation) => void,
   keyPrefix = "c",
-  isZh = false
+  locale: ToneLocale = "en"
 ): React.ReactNode {
   if (typeof node === "string") {
     INLINE_CITATION_RE.lastIndex = 0;
@@ -106,7 +107,7 @@ function injectStreamCitations(
             triggerToneSound("tick");
             onSelect?.(src);
           }}
-          locale={isZh ? "zh" : "en"}
+          locale={locale}
         />
       );
       lastIdx = match.index + match[0].length;
@@ -120,7 +121,7 @@ function injectStreamCitations(
 
   if (Array.isArray(node)) {
     return node.map((child, idx) =>
-      injectStreamCitations(child, citationMap, onSelect, `${keyPrefix}-${idx}`, isZh)
+      injectStreamCitations(child, citationMap, onSelect, `${keyPrefix}-${idx}`, locale)
     );
   }
 
@@ -144,7 +145,7 @@ function injectStreamCitations(
       citationMap,
       onSelect,
       `${keyPrefix}-el`,
-      isZh
+      locale
     );
     if (nextChildren === elementProps.children) return node;
     return React.cloneElement(node, undefined, nextChildren);
@@ -157,7 +158,7 @@ interface StreamCitationContextValue {
   citationMap: ReadonlyMap<number, ToneStreamCitation>;
   onSelectRef: React.RefObject<((source: ToneStreamCitation) => void) | undefined>;
   customComponentsRef: React.RefObject<StreamdownProps["components"] | undefined>;
-  isZh: boolean;
+  locale: ToneLocale;
 }
 
 const StreamCitationContext = React.createContext<StreamCitationContextValue | null>(null);
@@ -208,7 +209,7 @@ function createStreamCitedComponent<K extends "p" | "li" | "td" | "blockquote">(
             ctx.citationMap,
             (src) => ctx.onSelectRef.current?.(src),
             keyPrefix,
-            ctx.isZh
+            ctx.locale
           )
         : children;
     const resolvedBase = ctx?.customComponentsRef.current?.[tag] ?? defaultBaseComp;
@@ -272,7 +273,7 @@ export function ToneStreamMarkdown({
   className = "",
   ...rest
 }: ToneStreamMarkdownProps) {
-  const isZh = useToneLocale(locale) === "zh";
+  const activeLocale = useToneLocale(locale);
   const markdown = children ?? content ?? "";
   const onSelectCitationRef = React.useRef(onSelectCitation);
   onSelectCitationRef.current = onSelectCitation;
@@ -296,9 +297,9 @@ export function ToneStreamMarkdown({
       citationMap,
       onSelectRef: onSelectCitationRef,
       customComponentsRef,
-      isZh,
+      locale: activeLocale,
     }),
-    [citationMap, isZh]
+    [citationMap, activeLocale]
   );
 
   const mergedComponents = React.useMemo<NonNullable<StreamdownProps["components"]>>(() => {
@@ -336,7 +337,7 @@ export function ToneStreamMarkdown({
         "[&_[data-streamdown=code-block]]:my-3 [&_[data-streamdown=code-block]]:gap-0 [&_[data-streamdown=code-block]]:overflow-hidden [&_[data-streamdown=code-block]]:rounded-[var(--tone-radius-xl)] [&_[data-streamdown=code-block]]:border [&_[data-streamdown=code-block]]:border-[var(--tone-border)] [&_[data-streamdown=code-block]]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=code-block]]:p-0",
         "[&_[data-streamdown=code-block-header]]:h-9 [&_[data-streamdown=code-block-header]]:border-b [&_[data-streamdown=code-block-header]]:border-[var(--tone-border-subtle)] [&_[data-streamdown=code-block-header]]:px-3.5 [&_[data-streamdown=code-block-header]]:text-[var(--tone-ink-muted)]",
         "[&_[data-streamdown=code-block-actions]]:border-0 [&_[data-streamdown=code-block-actions]]:bg-transparent [&_[data-streamdown=code-block-actions]]:px-1 [&_[data-streamdown=code-block-actions]]:py-0.5 [&_[data-streamdown=code-block-actions]]:backdrop-blur-none [&_[data-streamdown=code-block-actions]_button]:text-[var(--tone-ink-muted)] [&_[data-streamdown=code-block-actions]_button:hover]:text-[var(--tone-ink)] [&_[data-streamdown=code-block-actions]_button]:[@media(hover:none),(pointer:coarse)]:min-h-[44px] [&_[data-streamdown=code-block-actions]_button]:[@media(hover:none),(pointer:coarse)]:min-w-[44px]",
-        "[&_[data-streamdown=code-block-body]]:tone-scrollbar [&_[data-streamdown=code-block-body]]:rounded-none [&_[data-streamdown=code-block-body]]:border-0 [&_[data-streamdown=code-block-body]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=code-block-body]]:p-3.5 [&_[data-streamdown=code-block-body]]:text-[length:var(--tone-text-sm)]",
+        "[&_[data-streamdown=code-block-body]]:rounded-none [&_[data-streamdown=code-block-body]]:border-0 [&_[data-streamdown=code-block-body]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=code-block-body]]:p-3.5 [&_[data-streamdown=code-block-body]]:text-[length:var(--tone-text-sm)]",
         "[&_[data-streamdown=table-wrapper]]:my-3 [&_[data-streamdown=table-wrapper]]:gap-0 [&_[data-streamdown=table-wrapper]]:overflow-hidden [&_[data-streamdown=table-wrapper]]:rounded-[var(--tone-radius-lg)] [&_[data-streamdown=table-wrapper]]:border [&_[data-streamdown=table-wrapper]]:border-[var(--tone-border)] [&_[data-streamdown=table-wrapper]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=table-wrapper]]:p-0 [&_[data-streamdown=table-wrapper]>div:first-child]:border-b [&_[data-streamdown=table-wrapper]>div:first-child]:border-[var(--tone-border-subtle)] [&_[data-streamdown=table-wrapper]>div:first-child]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=table-wrapper]>div:first-child]:px-2 [&_[data-streamdown=table-wrapper]>div:first-child]:py-1 [&_[data-streamdown=table-wrapper]>div:last-child]:rounded-none [&_[data-streamdown=table-wrapper]>div:last-child]:border-0 [&_[data-streamdown=table-wrapper]>div:last-child]:bg-transparent [&_[data-streamdown=table-wrapper]_button]:text-[var(--tone-ink-muted)] [&_[data-streamdown=table-wrapper]_button:hover]:text-[var(--tone-ink)] [&_[data-streamdown=table-wrapper]_button]:[@media(hover:none),(pointer:coarse)]:min-h-[44px] [&_[data-streamdown=table-wrapper]_button]:[@media(hover:none),(pointer:coarse)]:min-w-[44px]",
         "[&_pre]:m-0 [&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre]:text-[length:var(--tone-text-sm)] [&_pre]:text-[var(--tone-ink)]",
         "[&_table]:m-0 [&_table]:w-full [&_table]:border-collapse [&_table]:divide-[var(--tone-border)] [&_tbody]:divide-[var(--tone-border-subtle)] [&_tr]:border-[var(--tone-border-subtle)] [&_th]:border-b [&_th]:border-[var(--tone-border)] [&_th]:bg-[var(--tone-bg-subtle)] [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:text-[length:var(--tone-text-sm)] [&_th]:font-semibold [&_th]:text-[var(--tone-ink-secondary)] [&_td]:border-b [&_td]:border-[var(--tone-border-subtle)] [&_td]:px-3 [&_td]:py-2 [&_td]:text-[length:var(--tone-text-caption)]",
@@ -399,48 +400,19 @@ export interface ToneInlineReviewProps {
   className?: string;
 }
 
-interface InlineDiffSegments {
-  prefix: string;
-  removed: string;
-  added: string;
-  suffix: string;
+interface InlineDiffPart {
+  kind: "equal" | "removed" | "added";
+  value: string;
 }
 
-function tokenizeInlineDiff(text: string): string[] {
-  return text.match(/\s+|[A-Za-z0-9_]+|./gu) ?? [];
-}
-
-function computeInlineDiff(original: string, proposed: string): InlineDiffSegments {
+function computeInlineDiffParts(original: string, proposed: string): InlineDiffPart[] {
   if (original === proposed) {
-    return { prefix: original, removed: "", added: "", suffix: "" };
+    return original ? [{ kind: "equal", value: original }] : [];
   }
-
-  const origTokens = tokenizeInlineDiff(original);
-  const propTokens = tokenizeInlineDiff(proposed);
-
-  let start = 0;
-  const minLen = Math.min(origTokens.length, propTokens.length);
-  while (start < minLen && origTokens[start] === propTokens[start]) {
-    start += 1;
-  }
-
-  let origEnd = origTokens.length;
-  let propEnd = propTokens.length;
-  while (
-    origEnd > start &&
-    propEnd > start &&
-    origTokens[origEnd - 1] === propTokens[propEnd - 1]
-  ) {
-    origEnd -= 1;
-    propEnd -= 1;
-  }
-
-  return {
-    prefix: origTokens.slice(0, start).join(""),
-    removed: origTokens.slice(start, origEnd).join(""),
-    added: propTokens.slice(start, propEnd).join(""),
-    suffix: origTokens.slice(origEnd).join(""),
-  };
+  return diffWordsWithSpace(original, proposed).map((part) => ({
+    kind: part.added ? "added" : part.removed ? "removed" : "equal",
+    value: part.value,
+  }));
 }
 
 export function ToneInlineReview({
@@ -459,7 +431,7 @@ export function ToneInlineReview({
   className = "",
 }: ToneInlineReviewProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -491,7 +463,10 @@ export function ToneInlineReview({
     onRevert?.(original);
   }, [updateStatus, onRevert, original]);
 
-  const diff = React.useMemo(() => computeInlineDiff(original, proposed), [original, proposed]);
+  const diffParts = React.useMemo(
+    () => computeInlineDiffParts(original, proposed),
+    [original, proposed]
+  );
 
   const normalizedConfidence = React.useMemo(() => {
     if (confidence === undefined || !Number.isFinite(confidence)) return null;
@@ -626,20 +601,25 @@ export function ToneInlineReview({
             className="leading-[1.68] text-[var(--tone-ink)]"
           >
             {currentStatus === "pending" ? (
-              <>
-                <span>{diff.prefix}</span>
-                {diff.removed && (
-                  <del className="mx-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1 py-0.5 text-[var(--tone-danger-ink)] line-through decoration-[var(--tone-danger)]/60">
-                    {diff.removed}
+              diffParts.map((part, idx) =>
+                part.kind === "removed" ? (
+                  <del
+                    key={idx}
+                    className="mx-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1 py-0.5 text-[var(--tone-danger-ink)] line-through decoration-[var(--tone-danger)]/60"
+                  >
+                    {part.value}
                   </del>
-                )}
-                {diff.added && (
-                  <ins className="mx-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1 py-0.5 text-[var(--tone-success-ink)] no-underline">
-                    {diff.added}
+                ) : part.kind === "added" ? (
+                  <ins
+                    key={idx}
+                    className="mx-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1 py-0.5 text-[var(--tone-success-ink)] no-underline"
+                  >
+                    {part.value}
                   </ins>
-                )}
-                <span>{diff.suffix}</span>
-              </>
+                ) : (
+                  <span key={idx}>{part.value}</span>
+                )
+              )
             ) : currentStatus === "accepted" ? (
               <span>{proposed}</span>
             ) : (
@@ -663,44 +643,120 @@ export function ToneInlineReview({
 
 /* --- 3. Vercel AI SDK Bridge (fromAiSdkMessages + useToneAiChat) --- */
 
+export interface ToneNormalizedAiToolPart {
+  type: string;
+  toolCallId?: string;
+  toolName?: string;
+  state?: string;
+  input?: unknown;
+  output?: unknown;
+  errorText?: string;
+}
+
+export interface ToneNormalizedAiFilePart {
+  url?: string;
+  mediaType?: string;
+  filename?: string;
+}
+
+export interface ToneNormalizedAiSourcePart {
+  kind: "url" | "document";
+  sourceId?: string;
+  title?: string;
+  url?: string;
+  mediaType?: string;
+  filename?: string;
+}
+
 export interface ToneNormalizedAiMessage {
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
   reasoning?: string;
+  toolParts?: ToneNormalizedAiToolPart[];
+  files?: ToneNormalizedAiFilePart[];
+  sources?: ToneNormalizedAiSourcePart[];
 }
 
 /**
- * Extracts concatenated text and optional reasoning content from a Vercel AI SDK `UIMessage`.
+ * Extracts concatenated text, reasoning, tool invocations, files, and source citations
+ * from a Vercel AI SDK `UIMessage`.
  */
 export function extractAiSdkMessageText(message: UIMessage): {
   content: string;
   reasoning?: string;
+  toolParts?: ToneNormalizedAiToolPart[];
+  files?: ToneNormalizedAiFilePart[];
+  sources?: ToneNormalizedAiSourcePart[];
 } {
   const textParts: string[] = [];
   const reasoningParts: string[] = [];
+  const toolParts: ToneNormalizedAiToolPart[] = [];
+  const files: ToneNormalizedAiFilePart[] = [];
+  const sources: ToneNormalizedAiSourcePart[] = [];
 
   for (const part of message.parts ?? []) {
-    if (part.type === "text" && typeof part.text === "string") {
-      textParts.push(part.text);
-    } else if (part.type === "reasoning" && typeof part.text === "string") {
-      reasoningParts.push(part.text);
+    const raw = part as Record<string, unknown>;
+    const type = typeof raw.type === "string" ? raw.type : "";
+    if (type === "text" && typeof raw.text === "string") {
+      textParts.push(raw.text);
+    } else if (type === "reasoning" && typeof raw.text === "string") {
+      reasoningParts.push(raw.text);
+    } else if (type === "file") {
+      files.push({
+        url: typeof raw.url === "string" ? raw.url : undefined,
+        mediaType: typeof raw.mediaType === "string" ? raw.mediaType : undefined,
+        filename: typeof raw.filename === "string" ? raw.filename : undefined,
+      });
+    } else if (type === "source-url") {
+      sources.push({
+        kind: "url",
+        sourceId: typeof raw.sourceId === "string" ? raw.sourceId : undefined,
+        title: typeof raw.title === "string" ? raw.title : undefined,
+        url: typeof raw.url === "string" ? raw.url : undefined,
+      });
+    } else if (type === "source-document") {
+      sources.push({
+        kind: "document",
+        sourceId: typeof raw.sourceId === "string" ? raw.sourceId : undefined,
+        title: typeof raw.title === "string" ? raw.title : undefined,
+        mediaType: typeof raw.mediaType === "string" ? raw.mediaType : undefined,
+        filename: typeof raw.filename === "string" ? raw.filename : undefined,
+      });
+    } else if (type.startsWith("tool-") || type === "dynamic-tool") {
+      toolParts.push({
+        type,
+        toolCallId: typeof raw.toolCallId === "string" ? raw.toolCallId : undefined,
+        toolName:
+          typeof raw.toolName === "string"
+            ? raw.toolName
+            : type.startsWith("tool-")
+              ? type.slice(5)
+              : undefined,
+        state: typeof raw.state === "string" ? raw.state : undefined,
+        input: raw.input,
+        output: raw.output,
+        errorText: typeof raw.errorText === "string" ? raw.errorText : undefined,
+      });
     }
   }
 
   return {
     content: textParts.join(""),
     reasoning: reasoningParts.length > 0 ? reasoningParts.join("\n") : undefined,
+    toolParts: toolParts.length > 0 ? toolParts : undefined,
+    files: files.length > 0 ? files : undefined,
+    sources: sources.length > 0 ? sources : undefined,
   };
 }
 
 /**
  * Converts an array of Vercel AI SDK `UIMessage` objects into Tone UI-ready message records
- * suitable for `ToneChatMessage` and `ToneStreamMarkdown`.
+ * suitable for `ToneChatMessage`, `ToneStreamMarkdown`, `ToneToolTrace`, and `ToneSourcesBar`.
  */
 export function fromAiSdkMessages(messages: ReadonlyArray<UIMessage>): ToneNormalizedAiMessage[] {
   return messages.map((msg) => {
-    const { content, reasoning } = extractAiSdkMessageText(msg);
+    const { content, reasoning, toolParts, files, sources } = extractAiSdkMessageText(msg);
     const role: ToneNormalizedAiMessage["role"] =
       msg.role === "user" || msg.role === "assistant" || msg.role === "system"
         ? msg.role
@@ -710,6 +766,9 @@ export function fromAiSdkMessages(messages: ReadonlyArray<UIMessage>): ToneNorma
       role,
       content,
       ...(reasoning ? { reasoning } : {}),
+      ...(toolParts ? { toolParts } : {}),
+      ...(files ? { files } : {}),
+      ...(sources ? { sources } : {}),
     };
   });
 }

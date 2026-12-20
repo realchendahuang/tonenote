@@ -158,7 +158,7 @@ describe("Content localization catalog coverage & quality gates", () => {
   const availablePairs = listAvailableContentPairs();
   const hasExtractedCatalogs = existsSync(DEFAULT_CATALOG_DIR);
 
-  it("discovers all 8x16 (128) lazy content dictionary chunks via Vite glob", () => {
+  it("discovers all 8x17 (136) lazy content dictionary chunks via Vite glob", () => {
     expect(availablePairs).toHaveLength(EXTRA_CONTENT_LOCALES.length * CONTENT_SECTIONS.length);
   });
 
@@ -190,7 +190,7 @@ describe("Content localization catalog coverage & quality gates", () => {
   );
 
   it.runIf(hasExtractedCatalogs)(
-    "enforces 100% 8x16 (128-chunk) localization matrix completeness, placeholder parity, zh-tw redlines, and lazy chunk loading",
+    "enforces 100% 8x17 (136-chunk) localization matrix completeness, placeholder parity, zh-tw redlines, and lazy chunk loading",
     async () => {
       const pairs = EXTRA_CONTENT_LOCALES.flatMap((locale) =>
         CONTENT_SECTIONS.map((section) => ({ locale, section }))

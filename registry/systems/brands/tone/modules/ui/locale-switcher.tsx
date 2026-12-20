@@ -269,8 +269,8 @@ function LocaleGlyphKeycap({
       className={toneCn(
         "inline-flex shrink-0 items-center justify-center font-semibold leading-none tracking-[-0.02em] transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-instant)]",
         compact
-          ? "size-6 rounded-[var(--tone-radius-sm)] text-[length:calc(12px*var(--tone-font-scale,1))]"
-          : "size-[30px] rounded-[var(--tone-radius-md)] text-[length:calc(12px*var(--tone-font-scale,1))]",
+          ? "size-6 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-xs)]"
+          : "size-[30px] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-xs)]",
         selected
           ? "border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]"
           : "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] group-hover:border-[var(--tone-border-strong)]"
@@ -430,7 +430,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
     ) => {
       const total = list.length;
       if (total <= 1) return;
-      const stepCols = resolvedColumnCount === 1 ? 1 : 2;
+      const stepCols = resolvedColumnCount;
       const isRtl = resolveToneLocaleDirection(uiLocale) === "rtl";
       const hDelta = isRtl ? -1 : 1;
       let nextIdx: number | null = null;
@@ -477,7 +477,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         {resolvedDisplay === "short" && activeOption ? (
           <span
             lang={activeOption.htmlLang ?? activeOption.value}
-            className="text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium tracking-[0.01em]"
+            className="text-[length:var(--tone-text-xs)] leading-none font-medium tracking-[0.01em]"
           >
             {resolveShortLabel(activeOption)}
           </span>
@@ -485,7 +485,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         {resolvedDisplay === "glyph" && activeOption ? (
           <span
             lang={activeOption.htmlLang ?? activeOption.value}
-            className="text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-semibold tracking-[-0.02em]"
+            className="text-[length:var(--tone-text-xs)] leading-none font-semibold tracking-[-0.02em]"
           >
             {resolveScriptGlyph(activeOption)}
           </span>
@@ -524,14 +524,14 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
             ? toneCn(
                 "tone-touch-target gap-1.5 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]",
                 size === "md"
-                  ? "h-[var(--tone-control-h-md)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
-                  : "h-[var(--tone-control-h-sm)] px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  ? "h-[var(--tone-control-h-md)] px-2.5 text-[length:var(--tone-text-sm)]"
+                  : "h-[var(--tone-control-h-sm)] px-2 text-[length:var(--tone-text-sm)]"
               )
             : toneCn(
                 "tone-touch-target gap-2 border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] data-[open=true]:bg-[var(--tone-bg-stage)]",
                 size === "md"
-                  ? "h-[var(--tone-control-h-md)] px-3 text-[length:calc(13px*var(--tone-font-scale,1))]"
-                  : "h-[var(--tone-control-h-sm)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  ? "h-[var(--tone-control-h-md)] px-3 text-[length:var(--tone-text-sm)]"
+                  : "h-[var(--tone-control-h-sm)] px-2.5 text-[length:var(--tone-text-sm)]"
               ),
       className
     );
@@ -560,6 +560,10 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                 key={opt.value}
                 ref={(el) => {
                   gridRefs.current[idx] = el;
+                  if (idx === 0 && variant === "inline") {
+                    if (typeof forwardedRef === "function") forwardedRef(el);
+                    else if (forwardedRef) forwardedRef.current = el;
+                  }
                 }}
                 type="button"
                 role="radio"
@@ -592,7 +596,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                 <span className="min-w-0 flex-1 text-start">
                   <span
                     className={toneCn(
-                      "block truncate text-[length:calc(13px*var(--tone-font-scale,1))] leading-tight",
+                      "block truncate text-[length:var(--tone-text-sm)] leading-tight",
                       selected ? "font-semibold text-[var(--tone-ink)]" : "font-medium"
                     )}
                   >
@@ -601,7 +605,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                     </bdi>
                   </span>
                   {subtitle ? (
-                    <span className="mt-0.5 block truncate text-[length:calc(12px*var(--tone-font-scale,1))] leading-tight font-normal text-[var(--tone-ink-muted)]">
+                    <span className="mt-0.5 block truncate text-[length:var(--tone-text-xs)] leading-tight font-normal text-[var(--tone-ink-muted)]">
                       {subtitle}
                     </span>
                   ) : null}
@@ -684,23 +688,42 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
             className
           )}
         >
-          {visibleList.map((opt) => {
+          {visibleList.map((opt, idx) => {
             const selected = opt.value === value;
             return (
               <button
                 key={opt.value}
+                ref={overflowList.length === 0 && idx === 0 ? forwardedRef : undefined}
                 type="button"
                 role="radio"
                 aria-checked={selected}
+                tabIndex={selected ? 0 : -1}
                 disabled={disabled || opt.disabled}
                 data-slot="locale-option"
                 data-lang-option={opt.value}
+                onKeyDown={(e) => {
+                  const total = visibleList.length;
+                  if (total <= 1) return;
+                  const isRtl = resolveToneLocaleDirection(uiLocale) === "rtl";
+                  const hDelta = isRtl ? -1 : 1;
+                  let nextIdx: number | null = null;
+                  if (e.key === "ArrowRight") nextIdx = (idx + hDelta + total) % total;
+                  else if (e.key === "ArrowLeft") nextIdx = (idx - hDelta + total) % total;
+                  else if (e.key === "Home") nextIdx = 0;
+                  else if (e.key === "End") nextIdx = total - 1;
+                  if (nextIdx === null) return;
+                  e.preventDefault();
+                  const nextOpt = visibleList[nextIdx];
+                  if (nextOpt && !disabled && !nextOpt.disabled) {
+                    handleSelect(nextOpt.value);
+                  }
+                }}
                 onClick={() => {
                   if (disabled || opt.disabled) return;
                   handleSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
+                  "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
                   size === "md" ? "h-8" : "h-7",
                   selected
                     ? "text-[var(--tone-ink)]"
@@ -791,7 +814,9 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                         }
                         className={toneCn(
                           "tone-no-print tone-glass-floating tone-popup-motion relative overflow-visible rounded-[var(--tone-radius-xl)] border p-2 text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
-                          overflowList.length > 4 ? "w-[316px]" : "w-[200px]",
+                          overflowList.length > 4
+                            ? "w-[min(calc(100vw-24px),316px)]"
+                            : "w-[min(calc(100vw-24px),200px)]",
                           contentClassName
                         )}
                       >
@@ -824,7 +849,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
           ? "w-[min(calc(100vw-24px),460px)]"
           : resolvedColumnCount === 2
             ? "w-[min(calc(100vw-24px),328px)]"
-            : "w-[208px]";
+            : "w-[min(calc(100vw-24px),208px)]";
 
       return (
         <>
@@ -948,12 +973,13 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                       } as React.CSSProperties
                     }
                     className={toneCn(
-                      "tone-no-print tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
+                      "tone-no-print tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                       contentClassName
                     )}
                   >
-                    <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] overflow-y-auto overscroll-contain">
+                    <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] space-y-1.5 overflow-y-auto overscroll-contain">
                       <ToneGlassSurfaceProvider tier="floating">
+                        {renderSearchBox()}
                         <Menu.RadioGroup
                           value={value}
                           onValueChange={(next) => {
@@ -961,56 +987,65 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                           }}
                           className="flex flex-col gap-0.5"
                         >
-                          {locales.map((opt) => {
-                            const selected = opt.value === value;
-                            return (
-                              <Menu.RadioItem
-                                key={opt.value}
-                                value={opt.value}
-                                disabled={Boolean(disabled || opt.disabled)}
-                                data-slot="locale-option"
-                                data-lang-option={opt.value}
-                                data-selected={selected ? "true" : undefined}
-                                className={toneCn(
-                                  "group tone-focus flex h-9 w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[highlighted]:text-[var(--tone-ink)]",
-                                  selected
-                                    ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                                    : "font-medium text-[var(--tone-ink-secondary)]",
-                                  disabled || opt.disabled
-                                    ? "cursor-not-allowed opacity-45"
-                                    : "cursor-pointer"
-                                )}
-                              >
-                                {showGlyph ? (
-                                  <LocaleGlyphKeycap
-                                    glyph={resolveScriptGlyph(opt)}
-                                    selected={selected}
-                                    compact
-                                  />
-                                ) : null}
-                                <span className="min-w-0 flex-1 truncate text-start">
-                                  <bdi lang={opt.htmlLang ?? opt.value} dir={resolveOptionDir(opt)}>
-                                    {opt.label}
-                                  </bdi>
-                                </span>
-                                <Menu.RadioItemIndicator className="inline-flex shrink-0 items-center justify-center text-[var(--tone-ink)]">
-                                  {showGlyph ? (
-                                    <span
-                                      aria-hidden="true"
-                                      className="size-1.5 rounded-full bg-[var(--tone-primary)]"
-                                    />
-                                  ) : (
-                                    <Check
-                                      aria-hidden="true"
-                                      size={14}
-                                      strokeWidth={1.75}
-                                      absoluteStrokeWidth
-                                    />
+                          {filteredLocales.length === 0 ? (
+                            <div className="px-2 py-4 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                              {resolvedEmptyMessage}
+                            </div>
+                          ) : (
+                            filteredLocales.map((opt) => {
+                              const selected = opt.value === value;
+                              return (
+                                <Menu.RadioItem
+                                  key={opt.value}
+                                  value={opt.value}
+                                  disabled={Boolean(disabled || opt.disabled)}
+                                  data-slot="locale-option"
+                                  data-lang-option={opt.value}
+                                  data-selected={selected ? "true" : undefined}
+                                  className={toneCn(
+                                    "group tone-focus flex h-9 w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:var(--tone-text-sm)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[highlighted]:text-[var(--tone-ink)]",
+                                    selected
+                                      ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                                      : "font-medium text-[var(--tone-ink-secondary)]",
+                                    disabled || opt.disabled
+                                      ? "cursor-not-allowed opacity-45"
+                                      : "cursor-pointer"
                                   )}
-                                </Menu.RadioItemIndicator>
-                              </Menu.RadioItem>
-                            );
-                          })}
+                                >
+                                  {showGlyph ? (
+                                    <LocaleGlyphKeycap
+                                      glyph={resolveScriptGlyph(opt)}
+                                      selected={selected}
+                                      compact
+                                    />
+                                  ) : null}
+                                  <span className="min-w-0 flex-1 truncate text-start">
+                                    <bdi
+                                      lang={opt.htmlLang ?? opt.value}
+                                      dir={resolveOptionDir(opt)}
+                                    >
+                                      {opt.label}
+                                    </bdi>
+                                  </span>
+                                  <Menu.RadioItemIndicator className="inline-flex shrink-0 items-center justify-center text-[var(--tone-ink)]">
+                                    {showGlyph ? (
+                                      <span
+                                        aria-hidden="true"
+                                        className="size-1.5 rounded-full bg-[var(--tone-primary)]"
+                                      />
+                                    ) : (
+                                      <Check
+                                        aria-hidden="true"
+                                        size={14}
+                                        strokeWidth={1.75}
+                                        absoluteStrokeWidth
+                                      />
+                                    )}
+                                  </Menu.RadioItemIndicator>
+                                </Menu.RadioItem>
+                              );
+                            })
+                          )}
                         </Menu.RadioGroup>
                       </ToneGlassSurfaceProvider>
                     </div>
@@ -1052,10 +1087,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
           maxWidth={resolvedColumnCount === 3 ? "lg" : "md"}
           mobileSheet={mobileSheet}
           locale={uiLocale}
-          className={toneCn(
-            resolvedColumnCount === 3 ? "max-w-[540px]" : "max-w-[440px]",
-            contentClassName
-          )}
+          className={contentClassName}
         >
           <div
             data-slot="locale-switcher-panel"

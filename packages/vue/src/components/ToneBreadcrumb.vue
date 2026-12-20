@@ -1,5 +1,22 @@
 <script setup lang="ts">
-import { normalizeSafeCatalogUrl } from "@tone-ui/json-render/core";
+const ALLOWED_URL_SCHEME_RE = /^(?:https?|mailto|tel):/i;
+const SAFE_RELATIVE_URL_RE = /^(?:\/(?![/\\])|#|\.\.?\/)/;
+
+function normalizeSafeCatalogUrl(raw: string): string | undefined {
+  let out = "";
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) {
+      out += raw[i];
+    }
+  }
+  const normalized = out.trim();
+  if (normalized.length === 0) return undefined;
+  if (SAFE_RELATIVE_URL_RE.test(normalized) || ALLOWED_URL_SCHEME_RE.test(normalized)) {
+    return normalized;
+  }
+  return undefined;
+}
 
 export interface ToneBreadcrumbItem {
   label: string;

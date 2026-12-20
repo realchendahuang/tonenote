@@ -327,6 +327,7 @@ const dict: ContentDictionary = {
   Plus: "旋轉加號",
   ArrowRight: "輕推前行",
   "Layers\u0000图层呼吸": "圖層呼吸",
+  "Sparkles (deprecated)": "Sparkles（已棄用）",
 };
 
 export default dict;

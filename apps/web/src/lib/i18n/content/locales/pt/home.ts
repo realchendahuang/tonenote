@@ -333,6 +333,7 @@ const dict: ContentDictionary = {
   Plus: "Adicionar",
   ArrowRight: "Avançar",
   "Layers\u0000图层呼吸": "Camadas",
+  "Sparkles (deprecated)": "Sparkles (obsoleto)",
 };
 
 export default dict;

@@ -61,7 +61,6 @@ interface FlagshipDemosModule {
     string,
     {
       source: string;
-      tempo?: boolean;
       Component: React.ComponentType<{ locale: Locale }>;
     }
   >;
@@ -901,7 +900,6 @@ export function CatalogDetailView({
             filename={`${indexEntry.slug}.tsx`}
             code={demoCode}
             locale={locale}
-            tempo={flagshipDemo?.tempo}
             wide={isWideStage}
           >
             {!isWaitingForFlagship && (FlagshipComponent || activeDocEntry) ? (
@@ -953,6 +951,9 @@ export function CatalogDetailView({
         {/* Compact Related Links (routes dynamically to /components/$name or /patterns/$name) */}
         {relatedItems.length > 0 ? (
           <div className="tone-no-print flex flex-wrap items-center gap-2">
+            <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {t("相关组件", "Related")}
+            </span>
             {relatedItems.map((target) => {
               const targetRoute =
                 getCatalogKind(target) === "pattern" ? patternDetailRoute : componentDetailRoute;
@@ -1056,7 +1057,18 @@ export function CatalogDetailView({
                             ) : null}
                           </td>
                           <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
-                            {prop.type}
+                            {prop.type.includes(" | ") && prop.type.length > 18 ? (
+                              <span className="inline-flex flex-wrap gap-x-1 gap-y-0.5">
+                                {prop.type.split(" | ").map((member, idx, arr) => (
+                                  <span key={`${member}-${idx}`} className="whitespace-nowrap">
+                                    {member}
+                                    {idx < arr.length - 1 ? " |" : ""}
+                                  </span>
+                                ))}
+                              </span>
+                            ) : (
+                              prop.type
+                            )}
                           </td>
                           <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
                             {prop.defaultValue ?? "—"}

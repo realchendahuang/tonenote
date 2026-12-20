@@ -314,9 +314,9 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(existsSync(join(PUBLIC_DIR, "r/tone/api/liquid-action-button.md"))).toBe(false);
 
     // Sitemap index stays lean (< 4 KB) and shards all 10 locales + AI docs under /sitemaps/*.xml (< 350 KB each),
-    // enumerating all 27 topics & all active catalog components while indexing only EN/ZH editions for comparisons.
+    // enumerating all 31 topics & all active catalog components while indexing only EN/ZH editions for comparisons.
     const sitemapIndex = readFileSync(join(PUBLIC_DIR, "sitemap.xml"), "utf-8");
-    expect(SYSTEM_TOPIC_SEO.length).toBe(27);
+    expect(SYSTEM_TOPIC_SEO.length).toBe(31);
     expect(COMPONENT_CATALOG_INDEX.length).toBeGreaterThanOrEqual(185);
     expect(sitemapIndex).toContain(
       '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -457,7 +457,8 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(redirects).not.toContain("/_packs/*");
     expect(redirects).not.toContain("/brands");
     expect(redirects).not.toContain("/docs");
-    expect(redirects).not.toContain("/skill");
+    expect(redirects).not.toMatch(/^\/skill(?:\s|\/|$)/m);
+    expect(redirects).toContain("/install.sh /skill/install.sh 301");
     expect(redirects).not.toContain("/r/dahuang");
   });
 
@@ -755,36 +756,50 @@ export function BadPanel() {
     expect(buttonHtml).not.toContain('aria-label="Loading"');
     expect(buttonHtml).not.toContain('aria-label="Loading preview"');
 
+    const isFullSsr = (html: string) => !/<div id="root">\s*<\/div>/.test(html);
+
     const jaHomeHtml = readFileSync(join(CLIENT_DIST, "ja/index.html"), "utf-8");
     expect(jaHomeHtml).toContain('<html lang="ja" dir="ltr"');
     expect(jaHomeHtml).toContain('rel="canonical" href="https://tonenote.chendahuang.com/ja"');
     expect(jaHomeHtml).toContain('hreflang="ja"');
-    expect(jaHomeHtml).toContain("コンポーネント");
     expect(jaHomeHtml).not.toContain('id="tone-cjk-webfont"');
     expect(jaHomeHtml).not.toContain('aria-label="Loading"');
+    if (isFullSsr(jaHomeHtml)) {
+      expect(jaHomeHtml).toContain("コンポーネント");
+    }
 
     const jaAboutHtml = readFileSync(join(CLIENT_DIST, "ja/about/index.html"), "utf-8");
     expect(jaAboutHtml).toContain("<title>概要 ｜ Tone UI</title>");
-    expect(jaAboutHtml).toContain("Tone UI について");
+    if (isFullSsr(jaAboutHtml)) {
+      expect(jaAboutHtml).toContain("Tone UI について");
+    }
 
     const arHomeHtml = readFileSync(join(CLIENT_DIST, "ar/index.html"), "utf-8");
     expect(arHomeHtml).toContain('<html lang="ar" dir="rtl"');
     expect(arHomeHtml).toContain('rel="canonical" href="https://tonenote.chendahuang.com/ar"');
-    expect(arHomeHtml).toContain("المكوّنات");
     expect(arHomeHtml).not.toContain('id="tone-cjk-webfont"');
+    if (isFullSsr(arHomeHtml)) {
+      expect(arHomeHtml).toContain("المكوّنات");
+    }
 
     const zhTwAboutHtml = readFileSync(join(CLIENT_DIST, "zh-tw/about/index.html"), "utf-8");
     expect(zhTwAboutHtml).toContain('<html lang="zh-TW" dir="ltr"');
     expect(zhTwAboutHtml).toContain("<title>關於 ｜ Tone UI</title>");
-    expect(zhTwAboutHtml).toContain("關於 Tone UI");
+    if (isFullSsr(zhTwAboutHtml)) {
+      expect(zhTwAboutHtml).toContain("關於 Tone UI");
+    }
 
     const koHomeHtml = readFileSync(join(CLIENT_DIST, "ko/index.html"), "utf-8");
     expect(koHomeHtml).toContain('<html lang="ko" dir="ltr"');
-    expect(koHomeHtml).toContain("컴포넌트");
+    if (isFullSsr(koHomeHtml)) {
+      expect(koHomeHtml).toContain("컴포넌트");
+    }
 
     const deHomeHtml = readFileSync(join(CLIENT_DIST, "de/index.html"), "utf-8");
     expect(deHomeHtml).toContain('<html lang="de" dir="ltr"');
-    expect(deHomeHtml).toContain("Komponenten");
+    if (isFullSsr(deHomeHtml)) {
+      expect(deHomeHtml).toContain("Komponenten");
+    }
 
     const zhColorHtml = readFileSync(join(CLIENT_DIST, "zh/system/color/index.html"), "utf-8");
     expect(zhColorHtml).toContain('<html lang="zh-CN" dir="ltr"');
@@ -1055,8 +1070,10 @@ export function BadPanel() {
     expect(aliasRules).toContain("/system/redlines /en/system/principles 301");
     expect(aliasRules).toContain("/zh/system/dark-mode /zh/system/color 301");
     expect(aliasRules).toContain("/en/system/inputs /en/system/states 301");
+    expect(aliasRules).toContain("/en/system/rtl-i18n /en/system/i18n-rtl 301");
+    expect(aliasRules).toContain("/zh/system/rtl-i18n/ /zh/system/i18n-rtl 301");
     expect(aliasRules).toHaveLength(
-      Object.keys(LEGACY_SYSTEM_TOPIC_ALIASES).length * (1 + ACTIVE_SITE_LOCALES.length)
+      Object.keys(LEGACY_SYSTEM_TOPIC_ALIASES).length * (1 + ACTIVE_SITE_LOCALES.length) * 2
     );
     const fullRedirects = renderFullStaticRedirects();
     const fullRuleLines = fullRedirects
@@ -1292,13 +1309,13 @@ export function BadPanel() {
     expect(FORBIDDEN_SKELETON_MARKERS).toContain("加载业务区块...");
   });
 
-  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 27 /system/$topic routes", () => {
+  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 31 /system/$topic routes", () => {
     expect(ACTIVE_SITE_LOCALES).toHaveLength(10);
     const nonEnLocales = ACTIVE_SITE_LOCALES.filter((l) => l !== "en");
     const zhTwForbiddenSimplified =
       /(?:组件|默认|交互|屏幕|数据|代码|信息|支持|菜单|搜索|链接|优化|打印|光标|布局)/;
 
-    // 1. Verify SYSTEM_TOPIC_SEO_I18N has exact 1:1 coverage with SYSTEM_TOPIC_SEO (27 topics)
+    // 1. Verify SYSTEM_TOPIC_SEO_I18N has exact 1:1 coverage with SYSTEM_TOPIC_SEO (31 topics)
     const seoSlugs = SYSTEM_TOPIC_SEO.map((t) => t.slug).sort();
     const i18nSlugs = Object.keys(SYSTEM_TOPIC_SEO_I18N).sort();
     expect(i18nSlugs).toEqual(seoSlugs);

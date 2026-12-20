@@ -50,15 +50,17 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
   className = "",
 }: ToneIndexBarProps<T>) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const bubbleTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
 
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
-  const railRef = React.useRef<HTMLDivElement | null>(null);
+  const railRef = React.useRef<HTMLElement | null>(null);
+  const railKeyRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const sectionRefs = React.useRef<Map<string, HTMLElement>>(new Map());
   const bubbleTimerRef = React.useRef<number | null>(null);
+  const scrollRafRef = React.useRef<number | null>(null);
   const scrubbingRef = React.useRef(false);
 
   const [activeIndex, setActiveIndex] = React.useState<string>(() => sections[0]?.index ?? "");
@@ -73,6 +75,9 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
   React.useEffect(
     () => () => {
       if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current);
+      if (scrollRafRef.current !== null && typeof window !== "undefined") {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
     },
     []
   );
@@ -114,26 +119,30 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
   );
 
   const handleScroll = () => {
-    if (scrubbingRef.current) return;
-    const container = scrollRef.current;
-    if (!container || sections.length === 0) return;
-    const scrollTop = container.scrollTop + 4;
-    let current = sections[0]!.index;
-    for (const sec of sections) {
-      const el = sectionRefs.current.get(sec.index);
-      if (el && el.offsetTop <= scrollTop) {
-        current = sec.index;
-      } else {
-        break;
+    if (scrubbingRef.current || typeof window === "undefined") return;
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = scrollRef.current;
+      if (!container || sections.length === 0) return;
+      const scrollTop = container.scrollTop + 4;
+      let current = sections[0]!.index;
+      for (const sec of sections) {
+        const el = sectionRefs.current.get(sec.index);
+        if (el && el.offsetTop <= scrollTop) {
+          current = sec.index;
+        } else {
+          break;
+        }
       }
-    }
-    if (current !== activeIndex) {
-      setActiveIndex(current);
-      onActiveChange?.(current);
-    }
+      if (current !== activeIndex) {
+        setActiveIndex(current);
+        onActiveChange?.(current);
+      }
+    });
   };
 
-  const handleRailPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleRailPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     scrubbingRef.current = true;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -144,13 +153,13 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
     if (letter) jumpToIndex(letter, true);
   };
 
-  const handleRailPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleRailPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (!scrubbingRef.current) return;
     const letter = resolveIndexFromClientY(e.clientY);
     if (letter) jumpToIndex(letter, true);
   };
 
-  const handleRailPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleRailPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
     if (!scrubbingRef.current) return;
     scrubbingRef.current = false;
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
@@ -223,28 +232,46 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
         ))}
       </div>
 
-      {/* Right floating scrubbable index rail */}
-      <div
+      {/* End-side floating scrubbable index rail (flex-distributed so 26 keys fit within default height) */}
+      <nav
         ref={railRef}
-        role="navigation"
         aria-label={isZh ? "字母索引栏" : "Index rail"}
         onPointerDown={handleRailPointerDown}
         onPointerMove={handleRailPointerMove}
         onPointerUp={handleRailPointerEnd}
         onPointerCancel={handleRailPointerEnd}
-        className="absolute end-1 top-1/2 z-20 flex -translate-y-1/2 touch-none flex-col items-center gap-0.5 rounded-[var(--tone-radius-pill)] py-1 select-none"
+        className="absolute inset-y-1.5 end-1 z-20 flex w-6 touch-none flex-col items-center justify-center rounded-[var(--tone-radius-pill)] py-0.5 select-none"
       >
-        {sections.map((sec) => {
+        {sections.map((sec, idx) => {
           const isCurrent = sec.index === activeIndex;
           return (
             <button
               key={sec.index}
+              ref={(el) => {
+                railKeyRefs.current[idx] = el;
+              }}
               type="button"
               data-slot="index-bar-key"
+              tabIndex={isCurrent ? 0 : -1}
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => jumpToIndex(sec.index, true)}
+              onKeyDown={(e) => {
+                if (sections.length === 0) return;
+                let nextIdx: number | null = null;
+                if (e.key === "ArrowDown") nextIdx = Math.min(sections.length - 1, idx + 1);
+                else if (e.key === "ArrowUp") nextIdx = Math.max(0, idx - 1);
+                else if (e.key === "Home") nextIdx = 0;
+                else if (e.key === "End") nextIdx = sections.length - 1;
+                if (nextIdx === null) return;
+                e.preventDefault();
+                const targetSec = sections[nextIdx];
+                if (targetSec) {
+                  jumpToIndex(targetSec.index, true);
+                  railKeyRefs.current[nextIdx]?.focus();
+                }
+              }}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-focus tone-tap-highlight-none inline-flex max-h-5 min-h-0 w-5 flex-1 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] leading-none font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 isCurrent
                   ? "bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -254,7 +281,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* Centered floating glass detent indicator while scrubbing */}
       <AnimatePresence>
@@ -267,7 +294,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
             transition={bubbleTx}
-            className="tone-glass-floating pointer-events-none absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--tone-radius-xl)] border text-[length:calc(22px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--tone-radius-xl)] border text-[length:calc(var(--tone-ui-font-size)*1.5)] font-semibold text-[var(--tone-ink)]"
           >
             <span className="relative z-10">{indicatorLetter}</span>
           </motion.div>

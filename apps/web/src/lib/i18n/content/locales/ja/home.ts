@@ -330,6 +330,7 @@ const dict: ContentDictionary = {
   Plus: "回転プラス",
   ArrowRight: "前方ガイド",
   "Layers\u0000图层呼吸": "レイヤー呼吸",
+  "Sparkles (deprecated)": "Sparkles（非推奨）",
 };
 
 export default dict;

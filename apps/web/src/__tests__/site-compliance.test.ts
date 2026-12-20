@@ -933,13 +933,19 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
   it("keeps /system specs free of leaked brand filenames, mono bloat on brand/chart specimens, and faint-ink readable copy", () => {
     const systemDir = resolve(repoRoot, "apps/web/src/components/system");
     const brandSrc = readFileSync(resolve(systemDir, "group-brand.tsx"), "utf-8");
-    const patternsCoreSrc = readFileSync(resolve(systemDir, "group-patterns-core.tsx"), "utf-8");
+    const guidelinesCoreSrc = readFileSync(
+      resolve(systemDir, "group-guidelines-core.tsx"),
+      "utf-8"
+    );
+    const chartingSrc = guidelinesCoreSrc.slice(
+      guidelinesCoreSrc.indexOf("function ChartingTopic(")
+    );
 
     // Brand & Charting specs keep ordinary UI dimensions, metrics, and brand kit labels in sans + tone-tabular.
     expect(brandSrc).not.toContain("font-mono");
     expect(brandSrc).not.toMatch(/(?<!(?:href|src)=)\{(?:v|asset)\.file\}/);
     expect(brandSrc).not.toContain("text-[var(--tone-ink-faint)]");
-    expect(patternsCoreSrc).not.toContain("font-mono");
+    expect(chartingSrc).not.toContain("font-mono");
 
     // Across all /system modules, readable text elements must never use --tone-ink-faint (icons & placeholders only).
     const faintTextViolations: string[] = [];

@@ -28,6 +28,7 @@ import {
 } from "@registry/systems/brands/tone/modules/ui/model-switcher";
 import { TonePromptComposer } from "@registry/systems/brands/tone/modules/ui/prompt-composer";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneThinkingShimmer } from "@registry/systems/brands/tone/modules/ui/thinking-shimmer";
 import type { ToneToolTraceStep } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import { ToneToolTrace } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import type { Locale } from "@tonenote/core";
@@ -159,9 +160,10 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           ]}
         />
       </div>
-      <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+      <div className="space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <ToneChatMessage
           role="user"
+          author={t("林知遥", "Zhiyao Lin")}
           timestamp="14:02"
           content={t(
             "帮我整理一下今天产品评审会的核心结论和下一步待办。",
@@ -170,19 +172,41 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
         />
         <ToneChatMessage
           role="assistant"
+          author="Tone Assistant"
           timestamp="14:02"
           streaming={streaming}
           copyText="1. Simplified onboarding copy. 2. Dark mode contrast verified. 3. Release scheduled for Friday."
           content={
-            streaming
-              ? t(
-                  "整理会议纪要：已确定精简首页说明文案、统一深色模式细节，接下来生成行动清单…",
-                  "Summarizing review notes: simplified homepage copy and dark mode polish, drafting action items…"
-                )
-              : t(
-                  "本次评审共确认 3 项结论：\n• 精简首页与引导文案，去掉生僻技术词\n• 统一深浅色卡片层级与移动端间距\n• 本周五前完成回归测试并发布上线",
-                  "Here are the 3 key decisions from today's review:\n• Simplify onboarding copy for clarity\n• Align dark-mode surface hierarchy on mobile\n• Complete QA checks before Friday's release"
-                )
+            streaming ? (
+              t(
+                "整理会议纪要：已确定精简首页说明文案、统一深色模式细节，接下来生成行动清单…",
+                "Summarizing review notes: simplified homepage copy and dark mode polish, drafting action items…"
+              )
+            ) : (
+              <div className="space-y-1.5">
+                <p>{t("本次评审共确认 3 项结论：", "Key decisions from today's review:")}</p>
+                <ul className="list-disc space-y-1 ps-4 text-[var(--tone-ink-secondary)]">
+                  <li>
+                    {t(
+                      "精简首页与引导文案，去掉生僻技术词",
+                      "Simplify onboarding copy for clarity"
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "统一深浅色卡片层级与移动端间距",
+                      "Align dark-mode surface hierarchy on mobile"
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "本周五前完成回归测试并发布上线",
+                      "Complete QA checks before Friday's release"
+                    )}
+                  </li>
+                </ul>
+              </div>
+            )
           }
         />
       </div>
@@ -1289,7 +1313,7 @@ function ToolTraceThumb({ locale }: { locale: Locale }) {
           type="button"
           aria-label={t("重放轨迹", "Replay trace")}
           onClick={handleReplay}
-          className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+          className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
           <Play className="size-2.5" strokeWidth={1.8} />
           {t("重放", "Run")}
@@ -1473,7 +1497,7 @@ function AgentTreeThumb({ locale }: { locale: Locale }) {
           ))}
         </div>
       ) : null}
-      <div className="tone-tabular border-t border-[var(--tone-border-subtle)] pt-1 text-end font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+      <div className="tone-tabular border-t border-[var(--tone-border-subtle)] pt-1 text-end font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
         {selected}: {meta[selected]}
       </div>
     </div>
@@ -1499,7 +1523,7 @@ function SourcesBarThumb({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-[256px] space-y-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
-      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[length:calc(11px*var(--tone-font-scale,1))]">
+      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
         {sources.map((src) => (
           <button
             key={src.id}
@@ -1648,9 +1672,27 @@ export function Example() {
     props: [
       {
         name: "role",
-        type: '"user" | "assistant"',
+        type: '"user" | "assistant" | "system"',
         descriptionZh: "消息发送角色。",
         descriptionEn: "Message sender role.",
+      },
+      {
+        name: "content",
+        type: "ReactNode",
+        descriptionZh: "消息正文（支持纯文本或结构化 JSX 列表）。",
+        descriptionEn: "Message body content (plain text or structured JSX).",
+      },
+      {
+        name: "timestamp",
+        type: "string",
+        descriptionZh: "可选时间戳文案。",
+        descriptionEn: "Optional timestamp string.",
+      },
+      {
+        name: "copyText",
+        type: "string",
+        descriptionZh: "启用一键复制按钮并指定要复制的纯文本。",
+        descriptionEn: "Plain text copied by the inline copy button.",
       },
       {
         name: "streaming",
@@ -2507,6 +2549,7 @@ export function Example() {
     exportName: "ToneContextTray",
     category: "blocks",
     registryItem: "ai",
+    wideStage: true,
     keywords: ["context", "budget", "tokens", "compact", "prune", "上下文管理", "窗口预算"],
     code: `import { ToneContextTray } from "@/components/tone/ai";
 import * as React from "react";
@@ -2624,5 +2667,50 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AgentGraphDemo locale={locale} />,
+  },
+  {
+    slug: "thinking-shimmer",
+    name: "Thinking Shimmer",
+    nameZh: "思考微光文案",
+    exportName: "ToneThinkingShimmer",
+    category: "blocks",
+    registryItem: "thinking-shimmer",
+    keywords: ["thinking", "shimmer", "loading", "reasoning", "ai", "思考微光", "加载文案"],
+    code: `import { ToneThinkingShimmer } from "@/components/ui/thinking-shimmer";
+
+export function Example() {
+  return <ToneThinkingShimmer text="Analyzing context and design tokens..." />;
+}`,
+    props: [
+      {
+        name: "text",
+        type: "string",
+        descriptionZh: "流式推理或加载期间显示的微光文案。",
+        descriptionEn: "Shimmering status text displayed during reasoning or generation.",
+      },
+      {
+        name: "className",
+        type: "string",
+        descriptionZh: "附加类名。",
+        descriptionEn: "Optional extra class names.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="flex flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-4">
+        <ToneThinkingShimmer
+          text={resolveLocaleCopy(
+            locale,
+            "components-blocks",
+            "正在检索组件契约与对比度指标…",
+            "Checking component contracts and contrast ratios…"
+          )}
+        />
+      </div>
+    ),
+    renderThumbnail: (locale) => (
+      <ToneThinkingShimmer
+        text={resolveLocaleCopy(locale, "components-blocks", "正在思考与校验…", "Thinking…")}
+      />
+    ),
   },
 ];

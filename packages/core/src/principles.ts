@@ -127,17 +127,17 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhName: "层次分明",
     enName: "Space Over Chrome & Honest Surfaces",
     zhRule:
-      "靠留白与对齐分层，不堆框线；材质忠于真实的上下层级。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏与表格保持实心不透明纸面，三原语 CSS 玻璃只留给临时浮层与激活切换胶囊，深色模式遵循单调递升、零泛灰眩光。",
+      "靠留白与对齐分层，不堆框线；界面以不透明实底为主，轻磨砂只留给压在照片上的小控件与标签。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏、表单、表格、导航栏、弹窗与激活切换胶囊均保持实心不透明纸面，轻磨砂（.tone-glass-media）仅用于直接盖在照片、地图或视频上的小控件与标签，深色模式遵循单调递升、零泛灰眩光。",
     enRule:
-      "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep cards, sidebars, forms, and tables opaque solid surfaces; reserve 3-primitive CSS glass strictly for temporary floating overlays and active switch pills, with monotonic dark elevation.",
+      "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep cards, sidebars, forms, tables, bars, dialogs, popovers, and active switch pills crisp opaque paper; reserve subtle frosted glass (.tone-glass-media) strictly for small controls or badges directly over photography, maps, or video, with monotonic dark elevation.",
     zhBad:
-      "在描边大卡里再套描边子卡，给普通阅读卡片与侧栏套 backdrop-blur 导致底层透花或深色发灰，圆角内外挤兑。",
+      "在描边大卡里再套描边子卡，给普通卡片、导航栏或弹窗套 backdrop-blur 导致底层透花或深色发灰，圆角内外挤兑。",
     enBad:
-      "Nesting bordered sub-cards inside outer cards, applying backdrop-blur to routine layout panels, or pairing mismatched corner radii.",
+      "Nesting bordered sub-cards inside outer cards, applying backdrop-blur to routine layout panels, bars, or dialogs, or pairing mismatched corner radii.",
     zhGood:
-      "内容平铺在单层实心纸面上，用留白、发丝线与同心曲率托出层次，玻璃只用在浮在半空的浮层与胶囊上。",
+      "界面与浮层老老实实铺单层实心纸面，用留白、发丝线与同心曲率托出层次，轻磨砂只用在直接压在照片/视频上的小标签上。",
     enGood:
-      "Lay content flat on crisp opaque surfaces structured by spacing, hairlines, and concentric radii, restricting .tone-glass-* strictly to floating layers.",
+      "Keep UI and overlays on crisp opaque paper structured by spacing, hairlines, and concentric radii, restricting .tone-glass-media strictly to small badges over media.",
     zhCheck:
       "杜绝多层套娃边框与布局层毛玻璃，核验深色明度递升、行内 blur 与同心几何；通过 TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION 校验。",
     enCheck:

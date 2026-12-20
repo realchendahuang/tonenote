@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { ToneIconCopy } from "../icons";
 import {
   resolveToneTransition,
@@ -17,10 +17,12 @@ export function ToneCopyButton({
   value,
   label,
   copiedLabel,
+  failedLabel,
   variant = "secondary",
   size = "sm",
   sound = true,
   onCopied,
+  onCopyError,
   onClick,
   onMouseEnter,
   onMouseLeave,
@@ -32,20 +34,23 @@ export function ToneCopyButton({
   value: string;
   label?: string;
   copiedLabel?: string;
+  failedLabel?: string;
   variant?: ToneButtonVariant;
   size?: ToneButtonSize;
   sound?: boolean;
   onCopied?: () => void;
+  onCopyError?: () => void;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const enterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const [copied, setCopied] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   const [hovered, setHovered] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
 
@@ -82,7 +87,16 @@ export function ToneCopyButton({
         ok = false;
       }
     }
-    if (!ok) return;
+    if (!ok) {
+      setCopied(false);
+      setFailed(true);
+      if (sound) triggerToneSound("error");
+      onCopyError?.();
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setFailed(false), 1600);
+      return;
+    }
+    setFailed(false);
     triggerToneHaptic("selection");
     if (sound) triggerToneSound("confirm");
     setCopied(true);
@@ -91,13 +105,20 @@ export function ToneCopyButton({
     timerRef.current = window.setTimeout(() => setCopied(false), 1600);
   };
 
-  const displayLabel = copied ? (copiedLabel ?? label ?? "") : (label ?? "");
+  const resolvedCopiedLabel = copiedLabel ?? (isZh ? "已复制" : "Copied");
+  const resolvedFailedLabel = failedLabel ?? (isZh ? "复制失败" : "Copy failed");
+  const displayLabel = failed ? resolvedFailedLabel : copied ? resolvedCopiedLabel : (label ?? "");
+  const iconSize =
+    size === "xs" || size === "icon-xs" ? 12 : size === "lg" || size === "icon-lg" ? 16 : 14;
+  const liveMessage = failed ? resolvedFailedLabel : copied ? resolvedCopiedLabel : "";
 
   return (
     <ToneButton
       ref={ref}
       variant={variant}
       size={size}
+      data-copied={copied ? "true" : undefined}
+      data-copy-error={failed ? "true" : undefined}
       onClick={handleCopy}
       onMouseEnter={(e) => {
         setHovered(true);
@@ -108,13 +129,20 @@ export function ToneCopyButton({
         onMouseLeave?.(e);
       }}
       aria-label={
-        copied ? (copiedLabel ?? (isZh ? "已复制" : "Copied")) : (label ?? (isZh ? "复制" : "Copy"))
+        failed
+          ? resolvedFailedLabel
+          : copied
+            ? resolvedCopiedLabel
+            : (label ?? (isZh ? "复制" : "Copy"))
       }
-      className={className}
+      className={failed ? `text-[var(--tone-danger-ink)] ${className}`.trim() : className}
       {...rest}
     >
-      <ToneIconCopy size={14} active={copied} hovered={hovered} />
-      {(label || copiedLabel) && (
+      <span className="sr-only" aria-live="polite">
+        {liveMessage}
+      </span>
+      <ToneIconCopy size={iconSize} active={copied} hovered={hovered} />
+      {(label || copiedLabel || failedLabel) && (
         <span className="relative inline-grid items-center justify-items-center overflow-hidden">
           {label && (
             <span
@@ -124,12 +152,18 @@ export function ToneCopyButton({
               {label}
             </span>
           )}
-          {copiedLabel && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
+          >
+            {resolvedCopiedLabel}
+          </span>
+          {failed && (
             <span
               aria-hidden="true"
               className="pointer-events-none invisible col-start-1 row-start-1 whitespace-nowrap select-none"
             >
-              {copiedLabel}
+              {resolvedFailedLabel}
             </span>
           )}
           <AnimatePresence mode="popLayout" initial={false}>

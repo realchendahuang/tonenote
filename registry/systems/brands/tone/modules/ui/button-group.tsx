@@ -3,11 +3,13 @@
 import { LayoutGroup } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneButtonGroupContext } from "./button";
+import { ToneButtonGroupContext, type ToneButtonSize } from "./button";
 
 export interface ToneButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: "horizontal" | "vertical";
   attached?: boolean;
+  size?: ToneButtonSize;
+  disabled?: boolean;
 }
 
 function isActiveGroupItem(node: React.ReactNode): boolean {
@@ -41,7 +43,15 @@ function isActiveGroupItem(node: React.ReactNode): boolean {
  */
 export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupProps>(
   function ToneButtonGroup(
-    { orientation = "horizontal", attached = true, className = "", children, ...rest },
+    {
+      orientation = "horizontal",
+      attached = true,
+      size,
+      disabled,
+      className = "",
+      children,
+      ...rest
+    },
     ref
   ) {
     const groupId = React.useId();
@@ -51,11 +61,13 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
       () => ({
         attached,
         orientation,
+        size,
+        disabled,
         groupId,
         hoveredId,
         setHoveredId,
       }),
-      [attached, orientation, groupId, hoveredId]
+      [attached, orientation, size, disabled, groupId, hoveredId]
     );
 
     if (!attached) {
@@ -110,8 +122,8 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
                     <span
                       aria-hidden="true"
                       className={toneCn(
-                        "pointer-events-none shrink-0 bg-current transition-opacity duration-[var(--tone-dur-micro)]",
-                        hideDivider ? "opacity-0" : "opacity-20",
+                        "pointer-events-none shrink-0 bg-[var(--tone-border-strong)] transition-opacity duration-[var(--tone-dur-micro)]",
+                        hideDivider ? "opacity-0" : "opacity-100",
                         isVertical ? "mx-2 my-0.5 h-px" : "mx-0.5 h-4 w-px"
                       )}
                     />

@@ -7,7 +7,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneBasePortal } from "../portal";
+import { toneMenuPopupConcentricStyle, useModalStack, useToneBasePortal } from "../portal";
 import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionTransition } from "../runtime";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
@@ -44,12 +44,21 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
   ref
 ) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "菜单栏" : "Menubar");
   const menubarId = React.useId();
   const springTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
   const portal = useToneBasePortal();
+  const { zIndex: popupZIndex } = useModalStack(openMenuId !== null, undefined, "floating");
+
+  React.useEffect(() => {
+    if (disabled) {
+      setHoveredId(null);
+      setOpenMenuId(null);
+    }
+  }, [disabled]);
 
   return (
     <LayoutGroup id={menubarId}>
@@ -67,14 +76,20 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
             const isItemDisabled = Boolean(disabled || menu.disabled);
             const isHovered = hoveredId === menu.id && !isItemDisabled;
             return (
-              <BaseMenu.Root key={menu.id} disabled={isItemDisabled}>
+              <BaseMenu.Root
+                key={menu.id}
+                disabled={isItemDisabled}
+                onOpenChange={(nextOpen) => {
+                  setOpenMenuId((prev) => (nextOpen ? menu.id : prev === menu.id ? null : prev));
+                }}
+              >
                 <BaseMenu.Trigger
                   disabled={isItemDisabled}
                   onMouseEnter={() => {
                     if (!isItemDisabled) setHoveredId(menu.id);
                   }}
                   className={toneCn(
-                    "tone-pressable tone-focus tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    "tone-pressable tone-focus tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >
@@ -104,26 +119,18 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                       align="start"
                       sideOffset={6}
                       collisionPadding={8}
-                      style={{ zIndex: "var(--tone-z-popover, 60)" }}
+                      style={{ zIndex: popupZIndex }}
                     >
                       <BaseMenu.Popup
                         data-tone-floating-popup="true"
                         data-tone-glass-host=""
                         data-tone-glass-surface="true"
-                        style={
-                          {
-                            fontFamily: "var(--tone-font-sans)",
-                            "--tone-parent-radius": "var(--tone-radius-lg)",
-                            "--tone-parent-pad": "6px",
-                            "--tone-radius-concentric":
-                              "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px), var(--tone-radius-sm)))",
-                          } as React.CSSProperties
-                        }
+                        style={toneMenuPopupConcentricStyle}
                         className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                       >
-                        <div className="relative z-10">
+                        <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] overflow-y-auto overscroll-contain">
                           <ToneGlassSurfaceProvider tier="floating">
-                            {renderToneBaseMenuItems(menu.items, portal)}
+                            {renderToneBaseMenuItems(menu.items, portal, popupZIndex)}
                           </ToneGlassSurfaceProvider>
                         </div>
                       </BaseMenu.Popup>

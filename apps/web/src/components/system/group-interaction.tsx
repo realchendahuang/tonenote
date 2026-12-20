@@ -1,8 +1,9 @@
+import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
 import {
   isToneSoundEnabled,
   setToneSoundEnabled,
-  triggerToneSound,
   type ToneSoundKind,
+  triggerToneSound,
 } from "@registry/systems/brands/tone/modules/format";
 import { ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
@@ -33,8 +34,11 @@ import {
   type TonePageTransitionKind,
 } from "@registry/systems/brands/tone/modules/ui/page-transition";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
+import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
+import { ToneProgressRing } from "@registry/systems/brands/tone/modules/ui/progress-ring";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
+import { ToneSkeleton } from "@registry/systems/brands/tone/modules/ui/skeleton";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSplitButton } from "@registry/systems/brands/tone/modules/ui/split-button";
 import {
@@ -63,6 +67,7 @@ import {
   GripVertical,
   Heart,
   MoreHorizontal,
+  RefreshCw,
   RotateCcw,
   Search,
   Settings,
@@ -71,7 +76,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { MotionConfig, motion } from "motion/react";
+import { motion, MotionConfig } from "motion/react";
 import * as React from "react";
 import { MotionFirstFrameLab, MotionGuardrailsLab } from "@/components/system/motion-lab-panels";
 import {
@@ -218,7 +223,7 @@ const DEFAULT_SIM_FLAGS: Record<Exclude<StateFlag, "rest">, boolean> = {
 };
 
 function StatesTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [lockedBusy, setLockedBusy] = React.useState(false);
   const timerRef = React.useRef<number | null>(null);
 
@@ -943,6 +948,367 @@ function StatesTopic({ locale, children }: { locale: Locale; children?: React.Re
   );
 }
 
+/* ==========================================================================
+ * 26 · Loading Strategies (加载策略)
+ * ========================================================================== */
+
+function LoadingTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
+  const t = useLocaleCopy("system-interaction", locale);
+
+  // 1. Optimistic UI (<150ms)
+  const [starred, setStarred] = React.useState(false);
+  const [starCount, setStarCount] = React.useState(128);
+  const [simulateRollback, setSimulateRollback] = React.useState(false);
+  const [rollbackMsg, setRollbackMsg] = React.useState<string | null>(null);
+  const optimisticTimer = React.useRef<number | null>(null);
+
+  // 2. Width-locked button (150ms-3s)
+  const [btnLoading, setBtnLoading] = React.useState(false);
+  const [btnSavedCount, setBtnSavedCount] = React.useState(0);
+  const [draftSaved, setDraftSaved] = React.useState(false);
+  const btnTimer = React.useRef<number | null>(null);
+
+  // 3. Isomorphic Skeleton (zero CLS)
+  const [skeletonMode, setSkeletonMode] = React.useState(false);
+  const skelTimer = React.useRef<number | null>(null);
+
+  // 4. Quantifiable progress (>3s)
+  const [progress, setProgress] = React.useState(64);
+  const [runningExport, setRunningExport] = React.useState(false);
+  const [exportCanceled, setExportCanceled] = React.useState(false);
+  const progressTimer = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (optimisticTimer.current) window.clearTimeout(optimisticTimer.current);
+      if (btnTimer.current) window.clearTimeout(btnTimer.current);
+      if (skelTimer.current) window.clearTimeout(skelTimer.current);
+      if (progressTimer.current) window.clearInterval(progressTimer.current);
+    };
+  }, []);
+
+  const handleToggleStar = () => {
+    if (optimisticTimer.current) window.clearTimeout(optimisticTimer.current);
+    setRollbackMsg(null);
+    const prevStarred = starred;
+    const prevCount = starCount;
+    const nextStarred = !prevStarred;
+    setStarred(nextStarred);
+    setStarCount(prevCount + (nextStarred ? 1 : -1));
+
+    if (simulateRollback) {
+      optimisticTimer.current = window.setTimeout(() => {
+        setStarred(prevStarred);
+        setStarCount(prevCount);
+        setRollbackMsg(t("请求超时，已自动退回原状态", "Request failed — rolled back cleanly"));
+      }, 650);
+    }
+  };
+
+  const handleWidthLockedSave = () => {
+    if (btnLoading) return;
+    setDraftSaved(false);
+    setBtnLoading(true);
+    btnTimer.current = window.setTimeout(() => {
+      setBtnLoading(false);
+      setBtnSavedCount((c) => c + 1);
+    }, 1400);
+  };
+
+  const handleRefetchSkeleton = () => {
+    if (skelTimer.current) window.clearTimeout(skelTimer.current);
+    setSkeletonMode(true);
+    skelTimer.current = window.setTimeout(() => {
+      setSkeletonMode(false);
+    }, 1250);
+  };
+
+  const handleStartProgress = () => {
+    if (progressTimer.current) window.clearInterval(progressTimer.current);
+    setExportCanceled(false);
+    setProgress(8);
+    setRunningExport(true);
+    progressTimer.current = window.setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          if (progressTimer.current) window.clearInterval(progressTimer.current);
+          setRunningExport(false);
+          return 100;
+        }
+        return Math.min(100, prev + 11);
+      });
+    }, 260);
+  };
+
+  const handleCancelProgress = () => {
+    if (progressTimer.current) window.clearInterval(progressTimer.current);
+    setRunningExport(false);
+    setExportCanceled(true);
+    setProgress(0);
+  };
+
+  const handleRunAll = () => {
+    handleToggleStar();
+    handleWidthLockedSave();
+    handleRefetchSkeleton();
+    handleStartProgress();
+  };
+
+  const progressStage = exportCanceled
+    ? t("已取消", "Canceled")
+    : progress >= 100
+      ? t("导出就绪", "Bundle ready")
+      : progress >= 70
+        ? t("正在校验文件完整性…", "Checking file integrity…")
+        : progress > 0
+          ? t("正在整理导出文件…", "Preparing your export…")
+          : t("等待启动", "Idle");
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "< 150ms",
+      value: "Optimistic UI",
+      note: t("收藏、开关、排序立即响应", "Instant response with failure rollback"),
+    },
+    {
+      token: "150ms – 3s",
+      value: "Width-Locked Loading",
+      note: t("加载中宽度锁定", "Width locked while loading"),
+    },
+    {
+      token: "Initial Fetch (~200ms)",
+      value: "Isomorphic Skeleton",
+      note: t("占位高度与真实内容一致", "Placeholders match the real layout"),
+    },
+    {
+      token: "> 3s Determinate",
+      value: "Progress / Ring",
+      note: t("百分比 + 当前步骤 + 取消", "Percent, current step and cancel"),
+    },
+  ];
+
+  return (
+    <section
+      id={embedded ? "loading-thresholds" : undefined}
+      data-system-toc={embedded ? t("加载阈值与骨架屏", "Loading tiers & skeletons") : undefined}
+      className={
+        embedded
+          ? "min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
+          : "min-w-0 space-y-5"
+      }
+    >
+      {embedded ? (
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("加载阈值与骨架屏", "Loading tiers & skeletons")}
+        </h2>
+      ) : null}
+      <SystemControlBar>
+        <ToneButton size="xs" variant="secondary" onClick={handleRunAll}>
+          <RefreshCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <span>{t("全部演示", "Run all")}</span>
+        </ToneButton>
+      </SystemControlBar>
+
+      <SystemStageFrame
+        id={embedded ? "loading-thresholds-stage" : "loading-thresholds"}
+        tocLabel={!embedded ? t("加载阈值与骨架屏", "Loading tiers & skeletons") : undefined}
+      >
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+          {/* Tier 1: <150ms Optimistic UI */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("即时响应 · < 150ms", "Optimistic · < 150ms")}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-y border-[var(--tone-border-subtle)] py-3">
+              <div className="min-w-0">
+                <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  tokens-v1-spec.md
+                </div>
+                <div
+                  aria-live="polite"
+                  className="min-h-[20px] text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
+                >
+                  {rollbackMsg ? (
+                    <span className="text-[var(--tone-danger-ink)]">{rollbackMsg}</span>
+                  ) : starred ? (
+                    t("已加入收藏", "Bookmarked")
+                  ) : (
+                    t("未收藏", "Not bookmarked")
+                  )}
+                </div>
+              </div>
+              <ToneButton
+                size="sm"
+                variant={starred ? "accent" : "secondary"}
+                onClick={handleToggleStar}
+                className="shrink-0"
+              >
+                <Bookmark
+                  size={14}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  fill={starred ? "currentColor" : "none"}
+                />
+                <span className="tone-tabular">{starCount}</span>
+              </ToneButton>
+            </div>
+
+            <ToneSwitch
+              checked={simulateRollback}
+              onCheckedChange={setSimulateRollback}
+              label={t("失败回滚", "Roll back")}
+            />
+          </div>
+
+          {/* Tier 2: 150ms-3s Fixed-width Button Loading */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("按钮加载 · 150ms–3s", "Button loading · 150ms–3s")}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 border-y border-[var(--tone-border-subtle)] py-3">
+              <ToneButton
+                variant="secondary"
+                size="sm"
+                disabled={btnLoading}
+                onClick={() => setDraftSaved(true)}
+              >
+                {t("存为草稿", "Save draft")}
+              </ToneButton>
+              <ToneButton
+                variant="primary"
+                size="sm"
+                loading={btnLoading}
+                onClick={handleWidthLockedSave}
+              >
+                {t("发布变更", "Publish update")}
+              </ToneButton>
+            </div>
+
+            <div className="flex items-center justify-between text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span>{t("加载时锁定宽度", "Width stays locked")}</span>
+              <span className="tone-tabular" aria-live="polite">
+                {draftSaved
+                  ? t("已存为草稿", "Saved as draft")
+                  : btnSavedCount > 0
+                    ? t("已发布 {btnSavedCount} 次", "Published ×{btnSavedCount}", {
+                        btnSavedCount,
+                      })
+                    : t("0px 偏移", "0px shift")}
+              </span>
+            </div>
+          </div>
+
+          {/* Tier 3: Isomorphic Skeleton <-> Real Card */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("骨架屏", "Skeleton")}
+            </div>
+
+            {/* Exact height-matched container */}
+            <div
+              aria-busy={skeletonMode || undefined}
+              className="flex h-[72px] items-center justify-between gap-3 border-y border-[var(--tone-border-subtle)]"
+            >
+              {skeletonMode ? (
+                <>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <ToneSkeleton variant="circle" className="h-9 w-9 shrink-0" />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <ToneSkeleton className="h-3.5 w-36" rounded="sm" />
+                      <ToneSkeleton className="h-3 w-24" rounded="sm" />
+                    </div>
+                  </div>
+                  <ToneSkeleton variant="pill" className="h-5 w-14 shrink-0" />
+                </>
+              ) : (
+                <>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <ToneAvatar name={t("沈砚", "Shen Yan")} size="md" status="online" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {t("沈砚 · 设计系统负责人", "Shen Yan · Design Lead")}
+                      </div>
+                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {t("更新了 14 阶暖灰色", "Updated the 14-step sand ramp")}
+                      </div>
+                    </div>
+                  </div>
+                  <ToneBadge tone="success" className="shrink-0">
+                    {t("已同步", "Synced")}
+                  </ToneBadge>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ToneSwitch
+                checked={skeletonMode}
+                onCheckedChange={setSkeletonMode}
+                label={t("锁定骨架", "Hold skeleton")}
+              />
+              <ToneButton size="xs" variant="secondary" onClick={handleRefetchSkeleton}>
+                {t("重新加载", "Reload")}
+              </ToneButton>
+            </div>
+          </div>
+
+          {/* Tier 4: Quantifiable Progress / ProgressRing */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("具体进度 · > 3s", "Determinate · > 3s")}
+            </div>
+
+            <div className="flex items-center gap-4 border-y border-[var(--tone-border-subtle)] py-3">
+              <ToneProgressRing
+                value={progress}
+                size="md"
+                tone={progress >= 100 ? "success" : "accent"}
+                showValue
+                locale={locale}
+              />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {progressStage}
+                </div>
+                <ToneProgress
+                  value={progress}
+                  tone={progress >= 100 ? "success" : "accent"}
+                  size="sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2">
+              <ToneButton
+                size="xs"
+                variant="ghost"
+                disabled={!runningExport}
+                onClick={handleCancelProgress}
+              >
+                {t("取消任务", "Cancel")}
+              </ToneButton>
+              <ToneButton
+                size="xs"
+                variant="secondary"
+                disabled={runningExport}
+                onClick={handleStartProgress}
+              >
+                {progress >= 100 ? t("重新导出", "Export again") : t("开始导出", "Start export")}
+              </ToneButton>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      {!embedded ? (
+        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      ) : null}
+    </section>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* 18. Focus & Pointer ("focus-pointer")                                      */
 /* -------------------------------------------------------------------------- */
@@ -975,7 +1341,7 @@ const SELECTABLE_DOCS = [
 ] as const;
 
 function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const focusSwitchId = React.useId();
   const rowRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const [lastModality, setLastModality] = React.useState<"keyboard" | "pointer" | "idle">("idle");
@@ -1071,14 +1437,20 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
   ];
 
   return (
-    <div
+    <section
       id={embedded ? "keyboard-focus" : undefined}
+      data-system-toc={embedded ? t("焦点环与指针", "Focus & pointer") : undefined}
       className={
         embedded
-          ? "min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+          ? "min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
           : "min-w-0 space-y-5"
       }
     >
+      {embedded ? (
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("焦点环与指针", "Focus & pointer")}
+        </h2>
+      ) : null}
       <SystemControlBar>
         <ToneSwitch
           checked={forceFocusRing}
@@ -1346,7 +1718,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
         }
         tokens={tokens}
       />
-    </div>
+    </section>
   );
 }
 
@@ -1368,7 +1740,7 @@ const COMMAND_ITEMS = [
 ] as const;
 
 function KeyboardsTopic({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
 
   // IME Composition Guard state
   const [searchText, setSearchText] = React.useState("");
@@ -1709,7 +2081,7 @@ const INITIAL_QUEUE = [
 ];
 
 function TouchGesturesTopic({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [revealHitAreas, setRevealHitAreas] = React.useState(true);
   const [lastTapped, setLastTapped] = React.useState<string | null>(null);
   const [slideKey, setSlideKey] = React.useState(0);
@@ -1968,7 +2340,7 @@ function MotionTopic({
   motionMode?: ToneMotionMode;
   onMotionModeChange?: (next: ToneMotionMode) => void;
 }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [localMotionMode, setLocalMotionMode] = React.useState<ToneMotionMode>("normal");
   const motionMode = controlledMotionMode ?? localMotionMode;
   const setMotionMode = onMotionModeChange ?? setLocalMotionMode;
@@ -2539,7 +2911,7 @@ const ACOUSTIC_PADS: ReadonlyArray<{
 ];
 
 function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(() => isToneSoundEnabled());
   const [activeCue, setActiveCue] = React.useState<ToneSoundKind | null>(null);
   const [lastCueNote, setLastCueNote] = React.useState<string | null>(null);
@@ -2621,7 +2993,7 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
       id={embedded ? "acoustic-cues" : undefined}
       className={
         embedded
-          ? "min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+          ? "min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
           : "min-w-0 space-y-5"
       }
     >
@@ -3004,7 +3376,7 @@ function TransitionsTopic({
   motionMode?: ToneMotionMode;
   onMotionModeChange?: (next: ToneMotionMode) => void;
 }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [localMotionMode, setLocalMotionMode] = React.useState<ToneMotionMode>("normal");
   const motionMode = controlledMotionMode ?? localMotionMode;
   const setMotionMode = onMotionModeChange ?? setLocalMotionMode;
@@ -3106,14 +3478,20 @@ function TransitionsTopic({
   ];
 
   return (
-    <div
+    <section
       id={embedded ? "page-transitions" : undefined}
+      data-system-toc={embedded ? t("页面转场与空间导航", "Page transitions") : undefined}
       className={
         embedded
-          ? "min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+          ? "min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
           : "min-w-0 space-y-5"
       }
     >
+      {embedded ? (
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("页面转场与空间导航", "Page transitions")}
+        </h2>
+      ) : null}
       {!embedded ? (
         <SystemControlBar>
           <ToneSegmentedControl<ToneMotionMode>
@@ -3444,7 +3822,7 @@ function TransitionsTopic({
         }
         tokens={tokens}
       />
-    </div>
+    </section>
   );
 }
 
@@ -3467,20 +3845,22 @@ function MotionCombinedTopic({ locale }: { locale: Locale }) {
   );
 }
 
-export function InputsGroupTopic({
+export function InteractionGroupTopic({
   slug,
   locale,
   embedded = false,
-  children,
 }: {
   slug: string;
   locale: Locale;
   embedded?: boolean;
-  children?: React.ReactNode;
 }): React.ReactElement | null {
   switch (slug) {
     case "states":
-      return <StatesTopic locale={locale}>{children}</StatesTopic>;
+      return (
+        <StatesTopic locale={locale}>
+          <LoadingTopic locale={locale} embedded />
+        </StatesTopic>
+      );
     case "keyboards":
       return (
         <div className="space-y-12">

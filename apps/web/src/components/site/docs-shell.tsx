@@ -8,7 +8,19 @@ import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence"
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { ArrowUp, ChevronRight, LayoutGrid, Moon, RotateCcw, Search, Sun } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowUp,
+  ChevronRight,
+  LayoutGrid,
+  Monitor,
+  Moon,
+  RotateCcw,
+  Search,
+  Smartphone,
+  Sun,
+  Zap,
+} from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import {
@@ -21,7 +33,7 @@ import {
   matchesComponentIndexQuery,
   type ComponentCatalogIndexEntry,
 } from "@/components/docs/catalog-index";
-import { SiteCodeBlock } from "@/components/site/code";
+import { SiteCodeBlock, SiteCopyButton } from "@/components/site/code";
 import {
   CONTENT_SIDEBAR_ASIDE,
   CONTENT_SIDEBAR_NAV,
@@ -452,9 +464,13 @@ function DocsSidebarContent({
       if (!target) return;
       const navRect = nav.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
-      const pad = 28;
-      if (targetRect.top < navRect.top + pad) {
-        nav.scrollTop -= navRect.top + pad - targetRect.top;
+      // Keep the top "Overview" link unclipped when the active item already sits comfortably inside view.
+      const pad = 16;
+      if (targetRect.top >= navRect.top + 4 && targetRect.bottom <= navRect.bottom - pad) {
+        return;
+      }
+      if (targetRect.top < navRect.top + 4) {
+        nav.scrollTop = Math.max(0, nav.scrollTop - (navRect.top + pad - targetRect.top));
       } else if (targetRect.bottom > navRect.bottom - pad) {
         nav.scrollTop += targetRect.bottom - (navRect.bottom - pad);
       }
@@ -843,12 +859,16 @@ export function DocPreviewFrame({
   filename: string;
   code: string;
   locale: Locale;
-  tempo?: boolean;
   wide?: boolean;
   children: React.ReactNode;
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
   const [stageOverride, setStageOverride] = React.useState<"auto" | "light" | "dark">("auto");
+  const [previewViewport, setPreviewViewport] = React.useState<"desktop" | "mobile">("desktop");
+  const [previewRtl, setPreviewRtl] = React.useState(false);
+  const [previewMotion, setPreviewMotion] = React.useState<"normal" | "reduced" | "instant">(
+    "normal"
+  );
   const [replayKey, setReplayKey] = React.useState(0);
   const frameRef = React.useRef<HTMLDivElement | null>(null);
   const [hostDark, setHostDark] = React.useState(false);
@@ -857,6 +877,53 @@ export function DocPreviewFrame({
     duration: TONE_DURATIONS.micro,
     ease: TONE_EASE_OUT,
   });
+
+  const cyclePreviewMotion = () => {
+    setPreviewMotion((prev) =>
+      prev === "normal" ? "reduced" : prev === "reduced" ? "instant" : "normal"
+    );
+    setReplayKey((k) => k + 1);
+  };
+
+  const motionLabel =
+    previewMotion === "normal"
+      ? pickLocalized(locale, {
+          en: "Motion: Normal",
+          zh: "动效：标准",
+          "zh-tw": "動效：標準",
+          ja: "モーション: 標準",
+          ko: "모션: 기본",
+          fr: "Mouvement : Normal",
+          de: "Bewegung: Normal",
+          es: "Movimiento: Normal",
+          pt: "Movimento: Normal",
+          ar: "الحركة: عادية",
+        })
+      : previewMotion === "reduced"
+        ? pickLocalized(locale, {
+            en: "Motion: Reduced",
+            zh: "动效：减弱",
+            "zh-tw": "動效：減弱",
+            ja: "モーション: 低減",
+            ko: "모션: 축소",
+            fr: "Mouvement : Réduit",
+            de: "Bewegung: Reduziert",
+            es: "Movimiento: Reducido",
+            pt: "Movimento: Reduzido",
+            ar: "الحركة: مخففة",
+          })
+        : pickLocalized(locale, {
+            en: "Motion: Instant",
+            zh: "动效：瞬时",
+            "zh-tw": "動效：瞬時",
+            ja: "モーション: 即時",
+            ko: "모션: 즉시",
+            fr: "Mouvement : Instantané",
+            de: "Bewegung: Sofort",
+            es: "Movimiento: Instantáneo",
+            pt: "Movimento: Instantâneo",
+            ar: "الحركة: فورية",
+          });
 
   React.useEffect(() => {
     if (typeof document === "undefined") return;
@@ -934,7 +1001,93 @@ export function DocPreviewFrame({
         />
 
         {tab === "preview" ? (
-          <div className="tone-no-print flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <div className="tone-no-print flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <button
+              type="button"
+              onClick={() => setPreviewViewport((v) => (v === "desktop" ? "mobile" : "desktop"))}
+              aria-pressed={previewViewport === "mobile"}
+              aria-label={pickLocalized(locale, {
+                en:
+                  previewViewport === "mobile"
+                    ? "Switch to desktop width"
+                    : "Preview mobile width (390px)",
+                zh: previewViewport === "mobile" ? "切回桌面宽度" : "预览移动端宽度 (390px)",
+                "zh-tw": previewViewport === "mobile" ? "切回桌面寬度" : "預覽行動端寬度 (390px)",
+                ja: previewViewport === "mobile" ? "デスクトップ幅" : "モバイル幅 (390px)",
+                ko: previewViewport === "mobile" ? "데스크톱 너비" : "모바일 너비 (390px)",
+                fr: previewViewport === "mobile" ? "Largeur bureau" : "Largeur mobile (390px)",
+                de: previewViewport === "mobile" ? "Desktop-Breite" : "Mobilbreite (390px)",
+                es: previewViewport === "mobile" ? "Ancho escritorio" : "Ancho móvil (390px)",
+                pt: previewViewport === "mobile" ? "Largura desktop" : "Largura móvel (390px)",
+                ar: previewViewport === "mobile" ? "عرض سطح المكتب" : "عرض الجوال (390px)",
+              })}
+              title={
+                previewViewport === "mobile"
+                  ? pickLocalized(locale, {
+                      en: "Desktop width",
+                      zh: "桌面宽度",
+                      "zh-tw": "桌面寬度",
+                      ja: "デスクトップ",
+                      ko: "데스크톱",
+                      fr: "Bureau",
+                      de: "Desktop",
+                      es: "Escritorio",
+                      pt: "Desktop",
+                      ar: "سطح المكتب",
+                    })
+                  : pickLocalized(locale, {
+                      en: "Mobile 390px",
+                      zh: "移动端 390px",
+                      "zh-tw": "行動端 390px",
+                      ja: "モバイル 390px",
+                      ko: "모바일 390px",
+                      fr: "Mobile 390px",
+                      de: "Mobil 390px",
+                      es: "Móvil 390px",
+                      pt: "Móvil 390px",
+                      ar: "الجوال 390px",
+                    })
+              }
+              className={`tone-touch-target tone-focus tone-pressable tone-press-icon hidden size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:inline-flex ${
+                previewViewport === "mobile"
+                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              {previewViewport === "mobile" ? (
+                <Monitor className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              ) : (
+                <Smartphone className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewRtl((v) => !v)}
+              aria-pressed={previewRtl}
+              aria-label={previewRtl ? "LTR" : "RTL"}
+              title={previewRtl ? "LTR" : "RTL"}
+              className={`tone-touch-target tone-focus tone-pressable tone-press-icon hidden size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:inline-flex ${
+                previewRtl
+                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              <ArrowLeftRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            </button>
+            <button
+              type="button"
+              onClick={cyclePreviewMotion}
+              aria-label={motionLabel}
+              title={motionLabel}
+              className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:size-7 ${
+                previewMotion !== "normal"
+                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              <Zap className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            </button>
+            <SiteCopyButton text={code} locale={locale} className="size-9 sm:size-7" />
             <button
               type="button"
               onClick={toggleStagePolarity}
@@ -1016,7 +1169,9 @@ export function DocPreviewFrame({
       >
         <div
           key={replayKey}
+          dir={previewRtl ? "rtl" : undefined}
           data-tone-mode={isOverridden ? (effectiveDark ? "dark" : "light") : undefined}
+          data-tone-motion={previewMotion === "normal" ? undefined : previewMotion}
           className={isOverridden ? (effectiveDark ? "dark" : "light") : undefined}
         >
           <Stage
@@ -1024,7 +1179,13 @@ export function DocPreviewFrame({
               wide ? "p-3.5 sm:p-5 lg:p-6" : "p-3.5 sm:p-6 lg:p-8"
             }`}
           >
-            {children}
+            {previewViewport === "mobile" ? (
+              <div className="mx-auto w-full max-w-[390px] rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border)] p-4">
+                {children}
+              </div>
+            ) : (
+              children
+            )}
           </Stage>
         </div>
       </motion.div>

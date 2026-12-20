@@ -1690,10 +1690,16 @@ function normalizeComponentProps(type, resolvedProps, context = {}) {
       const lines = clampNum(props.lines, 1, 8, 3);
       const lineItems = [];
       for (let i = 0; i < lines; i += 1) {
-        lineItems.push({ index: i, widthPct: i === lines - 1 && lines > 1 ? 68 : 100 });
+        lineItems.push({
+          index: i,
+          widthPct: i === lines - 1 && lines > 1 ? 68 : 100,
+          delayMs: Math.min(i, 5) * 90,
+        });
       }
       return {
-        variant: ["default", "text", "circle"].includes(props.variant) ? props.variant : "default",
+        variant: ["default", "text", "circle", "pill"].includes(props.variant)
+          ? props.variant
+          : "default",
         rounded: ["sm", "md", "lg", "full"].includes(props.rounded) ? props.rounded : "md",
         lineItems,
       };

@@ -3,7 +3,9 @@
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
+import { TonePortal } from "../portal";
 import { ToneGlassSurfaceProvider, triggerToneHaptic, useToneLocale } from "../runtime";
+import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton, type ToneButtonVariant } from "./button";
 
 export interface ToneStickyActionIcon {
@@ -59,11 +61,12 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = locale === "zh" || locale === "zh-tw";
+    useToneVisualViewport({ enabled: position === "fixed" });
 
     const positionCls =
       position === "fixed"
-        ? "fixed inset-x-0 bottom-0 z-[var(--tone-z-dock)]"
+        ? "fixed inset-x-0 bottom-[var(--tone-keyboard-inset)] z-[var(--tone-z-dock)]"
         : position === "sticky"
           ? "sticky bottom-0 z-[var(--tone-z-dock)]"
           : "relative";
@@ -111,7 +114,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                     </span>
                   )}
                 </span>
-                <span className="max-w-[64px] truncate text-[length:var(--tone-text-sm)] leading-none font-medium">
+                <span className="max-w-[80px] truncate text-[length:var(--tone-text-sm)] leading-none font-medium">
                   {item.label}
                 </span>
               </button>
@@ -132,7 +135,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                 if (haptic) triggerToneHaptic("selection");
                 secondaryAction.onClick?.();
               }}
-              className="min-w-0 flex-1"
+              className="min-w-0 flex-1 [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
             >
               <span className="truncate">{secondaryAction.label}</span>
             </ToneButton>
@@ -146,7 +149,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
               if (haptic) triggerToneHaptic("impact-light");
               primaryAction.onClick?.();
             }}
-            className="min-w-0 flex-1"
+            className="min-w-0 flex-1 [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
           >
             <span className="truncate">{primaryAction.label}</span>
           </ToneButton>
@@ -154,7 +157,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
       </div>
     );
 
-    return (
+    const barEl = (
       <div
         ref={ref}
         role="region"
@@ -174,6 +177,11 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
         </ToneGlassSurfaceProvider>
       </div>
     );
+
+    if (position === "fixed") {
+      return <TonePortal viewport>{barEl}</TonePortal>;
+    }
+    return barEl;
   }
 );
 

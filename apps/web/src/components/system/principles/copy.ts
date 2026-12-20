@@ -100,7 +100,7 @@ export const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> =
       "下午下雨不想逛「哲学之道」了，顺手划掉这种随时能加回来的小事，别弹窗拦着盘问，直接划掉递个「撤销」就好。只有清空整趟行程这种大事，才弹窗把后果讲清楚。",
     enBody:
       "Crossing off a rainy-day stop is easy to undo, so do it immediately and offer Undo instead of nagging. Reserve confirmation dialogs for permanent loss with clear consequences.",
-    deepDiveSlug: "feedback",
+    deepDiveSlug: "modality",
   },
   "accessible-by-default": {
     zhThesis: "鼠标、键盘、手机单手点和中文输入法，都得一样顺手。",

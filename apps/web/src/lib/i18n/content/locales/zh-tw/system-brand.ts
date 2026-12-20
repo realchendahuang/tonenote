@@ -1,6 +1,9 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "Design System": "設計系統",
+  Copied: "已複製",
+  Copy: "複製",
   "Light mark": "淺色標誌",
   "Dark mark": "深色標誌",
   Monochrome: "單色標誌",
@@ -18,7 +21,6 @@ const dict: ContentDictionary = {
   Clearspace: "留白標尺",
   "Mark & clearspace": "標誌與留白",
   "Tone UI emblem": "Tone UI 標誌",
-  Components: "元件",
   System: "系統",
   "Download {labelEn} ({format})": "下載 {labelEn}（{format}）",
   Minimum: "最小圖示",
@@ -30,7 +32,7 @@ const dict: ContentDictionary = {
   "No snapshots yet": "尚無封存快照",
   "Create snapshot": "建立快照",
   "Snapshot created": "已建立新快照",
-  "Search\u0000搜索": "搜尋",
+  Search: "搜尋",
   "No matches yet": "找不到符合的結果",
   "Reset filter": "重設篩選",
   "Filters cleared": "已清除篩選條件",
@@ -104,7 +106,7 @@ const dict: ContentDictionary = {
   Visual: "視覺",
   "Type & Copy": "排版與文案",
   "Interaction\u0000交互": "互動",
-  "Play motion\u0000演示交互": "示範互動",
+  "Play motion": "示範互動",
   "Craft Standards": "品質基準",
   "Craft Standards Tokens": "品質基準變數",
   "Ten craft benchmarks": "十項品質基準",
@@ -389,6 +391,27 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "即時回饋，輕快跟手",
   "Forgiveness & Safe Recovery": "寬容失誤，留出退路",
   "Accessible by Default": "人人可用（無障礙）",
+  "Design language, foundations, guidelines & delivery architecture":
+    "設計語言、視覺基礎、互動規範與多端交付架構",
+  "Components\u0000组件库": "元件庫",
+  "Components\u0000组件": "元件",
+  "On-demand atomic primitives & interactive controls": "可按需複製的原子元件與基礎互動原語",
+  Patterns: "組合場景",
+  "Copyable pages, workflows, editorial blocks & AI orchestrations":
+    "可複製的整頁版面、業務流程、內容區塊與 AI 編排",
+  "AI & Skill": "AI 與 Skill",
+  "L0–L3 progressive endpoints, offline audit CLI & prompts":
+    "L0–L3 漸進揭露端點、離線稽核 CLI 與提示詞入口",
+  "Install tokens & Tailwind v4 bridge": "安裝權杖與 Tailwind v4 樣式基礎",
+  "Add an atomic component": "按需新增原子元件",
+  "Install offline Skill CLI": "安裝離線 Skill CLI",
+  "Compact L0 router for agents & developers": "AI 與開發者最小入口路由圖",
+  "Neutral scale, G² radii & Tailwind v4 vars": "中性色階、G² 圓角與 Tailwind v4 語意變數",
+  "Indexes all 31 system specs & components": "包含 31 個規範頁與全部元件索引",
+  "Site architecture": "全站四欄分工",
+  "Quick start": "快速接入",
+  "Specification groups": "規範分組導覽",
+  "Reference Endpoints": "參考端點",
 };
 
 export default dict;

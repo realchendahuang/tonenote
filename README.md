@@ -182,7 +182,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## Use With Your Stack
 
-With the Skill installed above (Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, DeepSeek Harness), just ask:
+With the Skill installed above (Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode; DeepSeek Harness is auto-detected at runtime only), just ask:
 
 ```text
 Build a billing and team settings page with Tone UI in Light and Dark mode.
@@ -239,17 +239,18 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
+
+> `@tonenote/cli` and `@tone-ui/*` are currently workspace/source packages (not yet published to npm). For Web projects, install via the `shadcn` / `shadcn-vue` Registry URLs or static CDN assets below.
 
 ### Stacks & delivery tiers
 
 | Stack | Highlights |
 | :--- | :--- |
-| **React 19 + Tailwind CSS v4** | Full Registry (atomic UI, modular slices & blocks), `@tone-ui/sdk`, `@tone-ui/json-render` (built on `@base-ui/react` + `motion/react`) |
+| **React 18/19 + Tailwind CSS v4** | Full Registry (atomic UI, modular slices & blocks), workspace `@tone-ui/sdk` & `@tone-ui/json-render` (built on `@base-ui/react` + `motion/react`; Tailwind v4 required — for v3 or zero-Tailwind apps, use pure CSS `/packs/tone/tone.min.css`) |
 | **Vue 3 / Nuxt** | **38** official SFCs (**43** items in `/r/tone-vue/registry.json`), Tailwind v4 bridge, OKLCH composables, GenUI, Takumi OG |
-| **Vanilla / HTMX / Docs / SolidJS** | `tone.min.css`, `tone-vanilla.js`, `tone-sdk.js`, `tone-inspector.js`, VitePress / Starlight / Fumadocs bridges |
-| **Native & Mini Program** | SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, WeChat WXSS (`/r/tone/native/*`) |
+| **Vanilla / HTMX / Docs / SolidJS** | Static assets `/packs/tone/tone.min.css`, `/packs/tone/tone-vanilla.js`, `/packs/tone/tone-sdk.js`, `/packs/tone/tone-inspector.js`, VitePress / Starlight / Fumadocs bridges |
+| **Native & Mini Program** | Token exports (`/r/tone/native/*`) for SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, WeChat WXSS; full GenUI packages are currently local/source-only (`packages/native-*`) |
 
 ```bash
 # Vue 3

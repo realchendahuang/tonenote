@@ -328,6 +328,7 @@ const dict: ContentDictionary = {
   Plus: "추가",
   ArrowRight: "다음으로 이동",
   "Layers\u0000图层呼吸": "레이어",
+  "Sparkles (deprecated)": "Sparkles (지원 중단)",
 };
 
 export default dict;

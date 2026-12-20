@@ -3,13 +3,14 @@
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { resolveToneLocaleDirection } from "../format";
 import {
   TONE_PAGE_ENTER_TRANSITION,
   TONE_PAGE_EXIT_TRANSITION,
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
 } from "../motion-tokens";
-import { useReducedMotion, useToneInstantMotion } from "../runtime";
+import { useReducedMotion, useToneInstantMotion, useToneLocale } from "../runtime";
 
 export type TonePageTransitionKind = "sibling" | "forward" | "back" | "fade" | "none";
 
@@ -173,6 +174,8 @@ export function TonePageTransition({
 }: TonePageTransitionProps) {
   const reduced = useReducedMotion();
   const instant = useToneInstantMotion();
+  const isRtl = resolveToneLocaleDirection(useToneLocale()) === "rtl";
+  const dirSign = isRtl ? -1 : 1;
   const [hasMounted, setHasMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -194,15 +197,15 @@ export function TonePageTransition({
     reduced || kind === "sibling" || kind === "fade"
       ? 0
       : kind === "forward"
-        ? TONE_PAGE_TRAVEL
-        : -TONE_PAGE_TRAVEL;
+        ? TONE_PAGE_TRAVEL * dirSign
+        : -TONE_PAGE_TRAVEL * dirSign;
 
   const exitX =
     reduced || kind === "sibling" || kind === "fade"
       ? 0
       : kind === "forward"
-        ? -Math.round(TONE_PAGE_TRAVEL * 0.45)
-        : Math.round(TONE_PAGE_TRAVEL * 0.7);
+        ? -Math.round(TONE_PAGE_TRAVEL * 0.45) * dirSign
+        : Math.round(TONE_PAGE_TRAVEL * 0.7) * dirSign;
 
   const enterTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_PAGE_ENTER_TRANSITION;
   const exitTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_PAGE_EXIT_TRANSITION;

@@ -1,10 +1,10 @@
 "use client";
 
-import { AtSign, Hash, Slash } from "lucide-react";
+import { AlertCircle, AtSign, Hash, Slash } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { TonePortal, useModalStack } from "../portal";
@@ -121,7 +121,13 @@ function detectMentionTriggerMatch(
         prev === "[" ||
         prev === "{" ||
         prev === "（" ||
-        prev === "，";
+        prev === "，" ||
+        prev === "、" ||
+        prev === "。" ||
+        prev === "；" ||
+        prev === "：" ||
+        prev === "「" ||
+        prev === "『";
       if (!validBoundary) return null;
       const query = before.slice(i + 1);
       return { trigger: ch, query, start: i, end: caret };
@@ -149,6 +155,8 @@ const MENTION_MIRROR_PROPS = [
   "fontWeight",
   "fontStretch",
   "fontSize",
+  "fontFeatureSettings",
+  "fontOpticalSizing",
   "lineHeight",
   "fontFamily",
   "textAlign",
@@ -181,6 +189,8 @@ function measureMentionCaretCoords(
   for (const prop of MENTION_MIRROR_PROPS) {
     mirror.style[prop] = computed[prop];
   }
+  const textAutospace = computed.getPropertyValue("text-autospace");
+  if (textAutospace) mirror.style.setProperty("text-autospace", textAutospace);
 
   mirror.textContent = el.value.slice(0, position);
   const marker = document.createElement("span");
@@ -258,7 +268,7 @@ export const ToneMentionInput = React.forwardRef<
   forwardedRef
 ) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const popupEnterTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
@@ -518,7 +528,7 @@ export const ToneMentionInput = React.forwardRef<
       return;
     }
 
-    if (e.key === "Enter" && onSubmit) {
+    if (e.key === "Enter" && onSubmit && !popupOpen) {
       if (!multiline || e.metaKey || e.ctrlKey) {
         e.preventDefault();
         onSubmit(activeValue);
@@ -660,7 +670,16 @@ export const ToneMentionInput = React.forwardRef<
                 transition={popupEnterTx}
                 style={{
                   fontFamily: "var(--tone-font-sans)",
-                  transformOrigin: popupPos.flipped ? "bottom left" : "top left",
+                  transformOrigin:
+                    typeof window !== "undefined" &&
+                    wrapperRef.current &&
+                    window.getComputedStyle(wrapperRef.current).direction === "rtl"
+                      ? popupPos.flipped
+                        ? "bottom right"
+                        : "top right"
+                      : popupPos.flipped
+                        ? "bottom left"
+                        : "top left",
                 }}
                 data-tone-glass-host=""
                 className="tone-glass-floating relative w-[min(272px,calc(100vw-16px))] overflow-visible rounded-[var(--tone-radius-lg)] border"
@@ -721,7 +740,9 @@ export const ToneMentionInput = React.forwardRef<
                                   highlighted
                                     ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
                                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                                  item.disabled
+                                    ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                                    : "cursor-pointer"
                                 )}
                               >
                                 <span className="flex min-w-0 items-center gap-2">
@@ -766,9 +787,10 @@ export const ToneMentionInput = React.forwardRef<
         <p
           id={inlineErrorId}
           role="alert"
-          className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
-          {errorMessage ?? lastErrorRef.current}
+          <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+          <span>{errorMessage ?? lastErrorRef.current}</span>
         </p>
       </ToneCollapse>
     </div>

@@ -879,7 +879,9 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                             onChange={(e) => setNewKeyName(e.target.value)}
                             className="rounded-[var(--tone-radius-md)]"
                             placeholder={
-                              isZh ? "输入密钥用途名称，如 Edge CI..." : "Key name, e.g. Edge CI..."
+                              isZh
+                                ? "输入密钥用途名称，如 文档同步..."
+                                : "Key name, e.g. Doc sync..."
                             }
                           />
                         </div>

@@ -3,8 +3,7 @@
 import * as React from "react";
 import type { ToneLocale } from "../format";
 import { useToneLocale } from "../runtime";
-import { ToneButton } from "./button";
-import { ToneDialog } from "./dialog";
+import { ToneDialog, ToneDialogAction } from "./dialog";
 
 /* ==========================================================================
  * 3. Feedback & Overlay Components (11 Exports)
@@ -21,7 +20,9 @@ export function ToneConfirmDialog({
   cancelLabel,
   destructive = false,
   loading = false,
+  size = "md",
   locale: localeProp,
+  className = "",
 }: {
   open: boolean;
   onClose?: () => void;
@@ -33,10 +34,12 @@ export function ToneConfirmDialog({
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
+  size?: "sm" | "md";
   locale?: ToneLocale;
+  className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const messageId = React.useId();
   const handleClose = React.useCallback(() => {
     onClose?.();
@@ -55,19 +58,25 @@ export function ToneConfirmDialog({
       closeDisabled={loading}
       locale={locale}
       maxWidth="sm"
+      className={className}
       footer={
         <>
-          <ToneButton variant="secondary" size="sm" disabled={loading} onClick={handleClose}>
+          <ToneDialogAction
+            variant="secondary"
+            size={size}
+            disabled={loading}
+            onClick={handleClose}
+          >
             {cancelLabel ?? (isZh ? "取消" : "Cancel")}
-          </ToneButton>
-          <ToneButton
+          </ToneDialogAction>
+          <ToneDialogAction
             variant={destructive ? "destructive" : "primary"}
-            size="sm"
+            size={size}
             loading={loading}
             onClick={onConfirm}
           >
             {confirmLabel ?? (isZh ? "确认" : "Confirm")}
-          </ToneButton>
+          </ToneDialogAction>
         </>
       }
     >

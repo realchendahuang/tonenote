@@ -307,4 +307,39 @@ final class ToneGenUITests: XCTestCase {
         verifyViewBuildsAndLaysOut(ToneSpecView(runtime: runtime, customComponents: registry))
         XCTAssertEqual(renderedPanels, ["logs"])
     }
+
+    func testSkeletonShimmerVariantsLayoutInLightDarkAndRTL() {
+        let spec = ToneSpec(
+            root: "skel-root",
+            elements: [
+                "skel-root": ToneSpecElement(
+                    type: "Stack",
+                    props: ["direction": "vertical", "gap": "sm"],
+                    children: ["s-default", "s-default-full", "s-text", "s-circle", "s-pill"]
+                ),
+                "s-default": ToneSpecElement(type: "Skeleton", props: ["variant": "default"]),
+                "s-default-full": ToneSpecElement(type: "Skeleton", props: ["variant": "default", "rounded": "full"]),
+                "s-text": ToneSpecElement(type: "Skeleton", props: ["variant": "text", "lines": 6]),
+                "s-circle": ToneSpecElement(type: "Skeleton", props: ["variant": "circle"]),
+                "s-pill": ToneSpecElement(type: "Skeleton", props: ["variant": "pill"]),
+            ]
+        )
+        let runtime = ToneRendererRuntime(spec: spec)
+        XCTAssertTrue(runtime.violations.isEmpty)
+
+        verifyViewBuildsAndLaysOut(
+            ToneSpecView(runtime: runtime)
+                .environment(\.colorScheme, .light)
+                .environment(\.layoutDirection, .leftToRight),
+            width: 360,
+            height: 480
+        )
+        verifyViewBuildsAndLaysOut(
+            ToneSpecView(runtime: runtime)
+                .environment(\.colorScheme, .dark)
+                .environment(\.layoutDirection, .rightToLeft),
+            width: 360,
+            height: 480
+        )
+    }
 }

@@ -92,7 +92,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* Exact 9x3 grid on md+ desktop (27 specs -> zero orphan slots, zero truncation); balanced odd last item on 2-col */}
+      {/* Balanced 3-col grid on md+ desktop (31 specs across 6 groups); odd last item spans 2-col on sm */}
       <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 md:grid-cols-3">
         {visibleTopics.map((topic) => (
           <Link

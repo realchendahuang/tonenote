@@ -405,14 +405,24 @@ export function SiteInstallCommand({
           ) : null}
 
           {!showFrameworkTabs && componentSlug ? (
-            <span
-              title={t(
-                "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk",
-                "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
-              )}
-              className="inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink-secondary)]"
-            >
-              {t("React 19 · 无头 SDK", "React 19 · Headless SDK")}
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+              <span
+                title={t(
+                  "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk",
+                  "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
+                )}
+                className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]"
+              >
+                {t("React 19 · Registry", "React 19 · Registry")}
+              </span>
+              <a
+                href={registryUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="tone-focus inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] px-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                {t("JSON 源码", "JSON")}
+              </a>
             </span>
           ) : null}
 
@@ -433,16 +443,16 @@ export function SiteInstallCommand({
 
         <SiteCopyButton text={cmd} locale={locale} className="my-auto shrink-0" />
       </div>
-      <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
+      <div className="tone-scrollbar flex min-w-0 items-baseline gap-3 overflow-x-auto px-4 py-3">
         {isTerminalCmd ? (
           <span
             aria-hidden="true"
-            className="font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
+            className="shrink-0 font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
           >
             $
           </span>
         ) : null}
-        <code className="min-w-0 flex-1 font-mono text-[length:var(--tone-text-caption)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
+        <code className="font-mono text-[length:var(--tone-text-caption)] whitespace-nowrap text-[var(--tone-ink)]">
           {cmd}
         </code>
       </div>

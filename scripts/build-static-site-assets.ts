@@ -739,8 +739,10 @@ export function renderLegacySystemTopicRedirects(): string[] {
   const rules: string[] = [];
   for (const [alias, target] of Object.entries(LEGACY_SYSTEM_TOPIC_ALIASES)) {
     rules.push(`/system/${alias} /${DEFAULT_SITE_LOCALE}/system/${target} 301`);
+    rules.push(`/system/${alias}/ /${DEFAULT_SITE_LOCALE}/system/${target} 301`);
     for (const loc of ACTIVE_SITE_LOCALES) {
       rules.push(`/${loc}/system/${alias} /${loc}/system/${target} 301`);
+      rules.push(`/${loc}/system/${alias}/ /${loc}/system/${target} 301`);
     }
   }
   return rules;
@@ -755,16 +757,38 @@ export function renderBareSystemTopicRedirects(): string[] {
   return rules;
 }
 
+export const MIGRATED_PATTERN_UI_SLUGS: readonly string[] = [
+  "prompt-composer",
+  "approval-card",
+  "tool-trace",
+  "status-view",
+  "tour",
+];
+
+export function renderPatternComponentRedirects(): string[] {
+  const rules: string[] = [];
+  for (const slug of MIGRATED_PATTERN_UI_SLUGS) {
+    rules.push(`/components/${slug} /${DEFAULT_SITE_LOCALE}/patterns/${slug} 301`);
+    for (const loc of ACTIVE_SITE_LOCALES) {
+      rules.push(`/${loc}/components/${slug} /${loc}/patterns/${slug} 301`);
+    }
+  }
+  return rules;
+}
+
 export function renderFullStaticRedirects(): string {
   const base = renderStaticRedirects().trimEnd();
   const bareTopicRules = renderBareSystemTopicRedirects();
   const aliasRules = renderLegacySystemTopicRedirects();
+  const patternUiRules = renderPatternComponentRedirects();
   return [
     base,
     "# Bare canonical /system/<topic> 301 redirects",
     ...bareTopicRules,
     "# Legacy /system/<alias> 301 redirects",
     ...aliasRules,
+    "# Migrated UI slugs routed under /patterns/<slug>",
+    ...patternUiRules,
     "",
   ].join("\n");
 }

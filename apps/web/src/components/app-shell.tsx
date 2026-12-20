@@ -32,7 +32,6 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { findComponentIndexEntry, getCatalogKind } from "@/components/docs/catalog-index";
 import type { StudioPanelKind } from "@/components/global-theme-studio";
 import {
   CLOSE_LANG_SWITCHER_EVENT,
@@ -94,13 +93,7 @@ type PageBucket = SitePageBucket;
 function resolveSection(pathname: string): SectionId {
   const stripped = normalizePathname(pathname);
   if (stripped === "/") return "home";
-  if (stripped === "/components") return "components";
-  if (stripped.startsWith("/components/")) {
-    const slug = stripped.slice("/components/".length).split("/")[0];
-    const entry = findComponentIndexEntry(slug);
-    if (entry && getCatalogKind(entry) === "pattern") return "patterns";
-    return "components";
-  }
+  if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/patterns" || stripped.startsWith("/patterns/")) return "patterns";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
@@ -116,7 +109,7 @@ function resolvePageBucket(pathname: string): PageBucket {
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
   if (stripped === "/showcase") return "showcase";
-  if (stripped === "/comparisons") return "comparisons";
+  if (stripped === "/comparisons" || stripped.startsWith("/comparisons/")) return "comparisons";
   if (stripped === "/about") return "about";
   return "other";
 }

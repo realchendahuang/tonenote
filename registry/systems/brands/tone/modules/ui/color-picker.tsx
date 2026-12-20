@@ -7,11 +7,11 @@ import {
   formatHex8 as culoriFormatHex8,
   parse as culoriParse,
 } from "culori";
-import { ChevronDown, Pipette } from "lucide-react";
+import { AlertCircle, ChevronDown, Pipette } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE, ToneIconCopy } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
@@ -94,6 +94,19 @@ interface ColorPickerOklch {
 interface ToneEyeDropperCtor {
   new (): { open: () => Promise<{ sRGBHex: string }> };
 }
+
+const DEFAULT_COLOR_PICKER_SWATCHES_ZH_LABELS: Record<string, string> = {
+  "Sand 950": "深岩 950",
+  "Sand 600": "石板 600",
+  "Sand 400": "浅灰 400",
+  "Accent Blue": "强调蓝",
+  "Info Cobalt": "信息钴蓝",
+  Emerald: "翠绿",
+  Amber: "琥珀",
+  Crimson: "绯红",
+  "AI Violet": "AI 紫",
+  "Cyan Slate": "青石板",
+};
 
 const DEFAULT_COLOR_PICKER_SWATCHES: ReadonlyArray<ToneColorSwatch> = [
   { value: "oklch(0.145 0.005 285.8)", label: "Sand 950" },
@@ -277,7 +290,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const locale = useToneLocale(localeProp);
     const motionMode = useToneMotionMode();
     const formatPillId = React.useId();
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
 
@@ -291,8 +304,13 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const inlineErrorId = `${id ?? autoId}-err`;
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const inheritedError = field ? undefined : (formError ?? undefined);
     const errorMessage =
-      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+      typeof errorProp === "string" && errorProp.length > 0
+        ? errorProp
+        : errorProp === false
+          ? undefined
+          : inheritedError;
     const showInlineError = Boolean(errorMessage && !field?.errorMessage);
     const lastErrorRef = React.useRef<string | undefined>(errorMessage);
     if (showInlineError && errorMessage) {
@@ -520,8 +538,15 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
 
     const resolvedSwatches = React.useMemo<ToneColorSwatch[]>(() => {
       const src = swatches ?? DEFAULT_COLOR_PICKER_SWATCHES;
-      return src.map((s) => (typeof s === "string" ? { value: s } : s));
-    }, [swatches]);
+      return src.map((s) => {
+        if (typeof s === "string") return { value: s };
+        const label =
+          isZh && !swatches && s.label
+            ? (DEFAULT_COLOR_PICKER_SWATCHES_ZH_LABELS[s.label] ?? s.label)
+            : s.label;
+        return { value: s.value, label };
+      });
+    }, [swatches, isZh]);
 
     const previewCss = hsvaToCssColor(hsva);
     const opaqueCss = hsvaToOpaqueCssColor(hsva);
@@ -777,7 +802,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 backgroundImage:
                   "linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
               }}
-              className="tone-color-picker-rail tone-focus relative h-3 w-full cursor-pointer touch-none rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] [@media(hover:none),(pointer:coarse)]:h-5"
+              className="tone-color-picker-rail tone-focus relative h-3 w-full cursor-pointer touch-none rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] [@media(hover:none),(pointer:coarse)]:h-8"
             >
               <span
                 aria-hidden="true"
@@ -849,7 +874,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   }
                 }}
                 style={COLOR_PICKER_CHECKERBOARD_STYLE}
-                className="tone-color-picker-rail tone-focus relative h-3 w-full cursor-pointer touch-none overflow-visible rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] [@media(hover:none),(pointer:coarse)]:h-5"
+                className="tone-color-picker-rail tone-focus relative h-3 w-full cursor-pointer touch-none overflow-visible rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] [@media(hover:none),(pointer:coarse)]:h-8"
               >
                 <div
                   aria-hidden="true"
@@ -928,7 +953,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                       }}
                       style={{ fontFamily: "var(--tone-font-mono)" }}
                       className={toneCn(
-                        "tone-color-picker-format-btn tone-focus tone-touch-target relative h-7 cursor-pointer rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                        "tone-color-picker-format-btn tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:h-10",
                         active
                           ? "font-semibold text-[var(--tone-ink)]"
                           : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -936,7 +961,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     >
                       {active && (
                         <motion.span
-                          layoutId="tone-color-fmt-pill"
+                          layoutId={`${formatPillId}-pill`}
                           aria-hidden="true"
                           transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                           className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
@@ -1015,8 +1040,8 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 const parsedSwatch = parseColorPickerString(swatch.value);
                 if (!parsedSwatch) return null;
                 const swatchCss = hsvaToCssColor(parsedSwatch);
-                const swatchHex = formatColorPickerOutput(parsedSwatch, "hex", false);
-                const currentHex = formatColorPickerOutput(hsva, "hex", false);
+                const swatchHex = formatColorPickerOutput(parsedSwatch, "hex", showAlpha);
+                const currentHex = formatColorPickerOutput(hsva, "hex", showAlpha);
                 const active = swatchHex === currentHex;
                 return (
                   <button
@@ -1033,7 +1058,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     style={COLOR_PICKER_CHECKERBOARD_STYLE}
                     className={toneCn(
                       "tone-focus relative cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-transform duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:scale-110 motion-reduce:hover:scale-100",
-                      useSheet ? "h-9 w-full" : "h-5 w-5",
+                      useSheet ? "h-11 w-full" : "h-5 w-5",
                       active
                         ? "border-[var(--tone-ink)] ring-1 ring-[var(--tone-ink)]"
                         : "border-[var(--tone-border-strong)]"
@@ -1084,7 +1109,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             }}
             side="bottom"
             align="start"
-            className="w-[min(264px,calc(100vw-16px))] p-3"
+            className="w-[min(280px,calc(100vw-16px))] p-3"
             trigger={triggerButton}
           >
             {pickerPanel}
@@ -1095,9 +1120,10 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             <p
               id={inlineErrorId}
               role="alert"
-              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+              className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
             >
-              {renderedError}
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{renderedError}</span>
             </p>
           )}
         </ToneCollapse>

@@ -420,18 +420,88 @@
   background-color: var(--tone-bg-recessed);
 }
 
+@keyframes tone-genui-skeleton-sweep {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes tone-genui-skeleton-sweep-rtl {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.tone-genui-skeleton-box,
+.tone-genui-skeleton-circle,
+.tone-genui-skeleton-pill {
+  --tone-skel-delay: 0ms;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--tone-bg-recessed);
+}
+
 .tone-genui-skeleton-box {
   height: 16px;
   border-radius: var(--tone-radius-sm);
-  background-color: var(--tone-bg-recessed);
   margin-bottom: var(--tone-space-2);
+}
+
+.tone-genui-skeleton-box--full {
+  border-radius: var(--tone-radius-pill);
 }
 
 .tone-genui-skeleton-circle {
   width: 40px;
   height: 40px;
   border-radius: var(--tone-radius-pill);
-  background-color: var(--tone-bg-recessed);
+}
+
+.tone-genui-skeleton-pill {
+  width: 88px;
+  height: 24px;
+  border-radius: var(--tone-radius-pill);
+}
+
+/* Uses --tone-skeleton-shimmer (auto-switched across light, prefers-color-scheme: dark & .tone-dark in tone.wxss) */
+.tone-genui-skeleton-box::after,
+.tone-genui-skeleton-circle::after,
+.tone-genui-skeleton-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--tone-skeleton-shimmer, var(--tone-glass-specular)) 50%,
+    transparent 100%
+  );
+  animation: tone-genui-skeleton-sweep var(--tone-dur-skeleton, 1600ms)
+    var(--tone-ease-skeleton, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+  animation-delay: var(--tone-skel-delay, 0ms);
+  pointer-events: none;
+}
+
+[dir="rtl"] .tone-genui-skeleton-box::after,
+[dir="rtl"] .tone-genui-skeleton-circle::after,
+[dir="rtl"] .tone-genui-skeleton-pill::after {
+  animation-name: tone-genui-skeleton-sweep-rtl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-genui-skeleton-box::after,
+  .tone-genui-skeleton-circle::after,
+  .tone-genui-skeleton-pill::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 .tone-genui-kbd {

@@ -24,14 +24,16 @@ import {
 import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import {
+  getLocalizedAiRoute,
   getLocalizedComponentsRoute,
+  getLocalizedPatternDetailRoute,
   getLocalizedSystemRoute,
   getLocalizedSystemTopicRoute,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 const SHOWCASE_AFTER_BODY = new Set<string>([
-  "settings",
+  "privacy",
   "modality",
   "platforms",
   "motion",
@@ -76,21 +78,25 @@ function importSystemChunkRaw(chunk: SystemChunkId): Promise<SystemTopicComponen
           (m) => m.FoundationsCraftGroupTopic
         )
       );
-    case "inputs":
+    case "interaction":
       return importWithRetry(() =>
-        import("@/components/system/group-inputs").then((m) => m.InputsGroupTopic)
+        import("@/components/system/group-interaction").then((m) => m.InteractionGroupTopic)
       );
-    case "patterns-core":
+    case "guidelines-core":
       return importWithRetry(() =>
-        import("@/components/system/group-patterns-core").then((m) => m.PatternsCoreGroupTopic)
+        import("@/components/system/group-guidelines-core").then((m) => m.GuidelinesCoreGroupTopic)
       );
-    case "patterns-flow":
+    case "guidelines-flow":
       return importWithRetry(() =>
-        import("@/components/system/group-patterns-flow").then((m) => m.PatternsFlowGroupTopic)
+        import("@/components/system/group-guidelines-flow").then((m) => m.GuidelinesFlowGroupTopic)
       );
     case "resilience":
       return importWithRetry(() =>
         import("@/components/system/group-resilience").then((m) => m.ResilienceGroupTopic)
+      );
+    case "architecture":
+      return importWithRetry(() =>
+        import("@/components/system/group-architecture").then((m) => m.ArchitectureGroupTopic)
       );
   }
 }
@@ -115,20 +121,8 @@ function loadSystemChunk(chunk: SystemChunkId): Promise<SystemTopicComponent> {
   return pending;
 }
 
-function getTopicChunkIds(topic: SystemTopic): SystemChunkId[] {
-  const chunks = new Set<SystemChunkId>([topic.chunk]);
-  if (topic.extraSections) {
-    for (const sec of topic.extraSections) {
-      chunks.add(sec.chunk);
-    }
-  }
-  return Array.from(chunks);
-}
-
 function preloadSystemTopic(topic: SystemTopic): void {
-  for (const chunk of getTopicChunkIds(topic)) {
-    void loadSystemChunk(chunk).catch(() => {});
-  }
+  void loadSystemChunk(topic.chunk).catch(() => {});
   void preloadSystemTopicScenes(topic.slug).catch(() => {});
 }
 
@@ -137,10 +131,7 @@ export async function preloadSystemPrerenderData(topicSlug?: string): Promise<vo
   if (!resolvedSlug) return;
   const topic = getSystemTopic(resolvedSlug);
   if (!topic) return;
-  await Promise.all([
-    ...getTopicChunkIds(topic).map((chunk) => loadSystemChunk(chunk)),
-    preloadSystemTopicScenes(topic.slug),
-  ]);
+  await Promise.all([loadSystemChunk(topic.chunk), preloadSystemTopicScenes(topic.slug)]);
 }
 
 function TopicStageFallback() {
@@ -160,22 +151,20 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
   const [, setChunkTick] = React.useState(0);
   const [loadError, setLoadError] = React.useState(false);
 
-  const requiredChunks = React.useMemo(() => getTopicChunkIds(topic), [topic]);
-  const allReady = requiredChunks.every((chunk) => resolvedSystemChunks.has(chunk));
   const ResolvedComponent = resolvedSystemChunks.get(topic.chunk);
+  const isReady = Boolean(ResolvedComponent);
 
   useHashScrollSync({
-    ready: allReady,
+    ready: isReady,
     block: "start",
     highlight: true,
   });
 
   React.useEffect(() => {
     setLoadError(false);
-    const missing = requiredChunks.filter((chunk) => !resolvedSystemChunks.has(chunk));
-    if (missing.length === 0) return;
+    if (resolvedSystemChunks.has(topic.chunk)) return;
     let cancelled = false;
-    void Promise.all(missing.map((chunk) => loadSystemChunk(chunk)))
+    void loadSystemChunk(topic.chunk)
       .then(() => {
         if (!cancelled) setChunkTick((tick) => tick + 1);
       })
@@ -185,23 +174,10 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
     return () => {
       cancelled = true;
     };
-  }, [requiredChunks]);
+  }, [topic.chunk]);
 
-  if (allReady && ResolvedComponent) {
-    if (!topic.extraSections?.length) {
-      return <ResolvedComponent slug={topic.slug} locale={locale} />;
-    }
-    const extraNodes = topic.extraSections.map((sec) => {
-      const ExtraComp = resolvedSystemChunks.get(sec.chunk);
-      return ExtraComp ? (
-        <ExtraComp key={`${sec.chunk}:${sec.slug}`} slug={sec.slug} locale={locale} embedded />
-      ) : null;
-    });
-    return (
-      <ResolvedComponent slug={topic.slug} locale={locale}>
-        {extraNodes}
-      </ResolvedComponent>
-    );
+  if (ResolvedComponent) {
+    return <ResolvedComponent slug={topic.slug} locale={locale} />;
   }
 
   if (loadError) {
@@ -215,8 +191,7 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
           variant="secondary"
           onClick={() => {
             setLoadError(false);
-            const missing = requiredChunks.filter((chunk) => !resolvedSystemChunks.has(chunk));
-            void Promise.all(missing.map((chunk) => loadSystemChunk(chunk)))
+            void loadSystemChunk(topic.chunk)
               .then(() => setChunkTick((tick) => tick + 1))
               .catch(() => setLoadError(true));
           }}
@@ -445,6 +420,49 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
             </>
           )}
         </article>
+
+        {topic.related?.length ? (
+          <nav
+            aria-label={t("关联内容", "Related")}
+            className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-6"
+          >
+            <span className="me-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+              {t("关联", "Related")}
+            </span>
+            {topic.related.map((link) => {
+              const linkCls =
+                "tone-focus tone-touch-target inline-flex min-h-[32px] items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]";
+              if (link.kind === "ai") {
+                return (
+                  <PlainLink key="ai" to={getLocalizedAiRoute(locale)} className={linkCls}>
+                    /ai
+                  </PlainLink>
+                );
+              }
+              if (link.kind === "pattern") {
+                return (
+                  <PlainLink
+                    key={`pattern:${link.slug}`}
+                    to={getLocalizedPatternDetailRoute(locale)}
+                    params={{ name: link.slug }}
+                    className={linkCls}
+                  >
+                    {link.slug}
+                  </PlainLink>
+                );
+              }
+              return (
+                <PlainLink
+                  key={`component:${link.slug}`}
+                  to={getLocalizedComponentsRoute(locale) + `/${link.slug}`}
+                  className={linkCls}
+                >
+                  {link.slug}
+                </PlainLink>
+              );
+            })}
+          </nav>
+        ) : null}
 
         <ContentPrevNextNav
           ariaLabel={t("上下翻页", "Pagination")}

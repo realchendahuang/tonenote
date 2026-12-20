@@ -326,8 +326,50 @@ export const COMPARISONS_GENUI_PAGE_SEO: {
 
 export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLocaleMap>> = {
   // =========================================================================
-  // Group 1 · Getting Started & Brand (2)
+  // Group 1 · Getting Started & Brand (3)
   // =========================================================================
+  "getting-started": {
+    ja: {
+      title: "クイックスタートと案内",
+      description:
+        "Tone UI の 4 本柱（/system 仕様・/components プリミティブ・/patterns 構成レシピ・/ai エンドポイントと Skill）、CLI 導入手順、6 グループ案内。",
+    },
+    "zh-tw": {
+      title: "快速開始與導覽",
+      description:
+        "Tone UI 四欄全站分工（/system 規範、/components 原子元件、/patterns 可複製組合場景、/ai 端點與 Skill）、CLI 快速接入與六大分組導覽。",
+    },
+    ko: {
+      title: "빠른 시작 및 안내",
+      description:
+        "Tone UI 4개 영역(/system 규격, /components 컴포넌트, /patterns 패턴, /ai 및 Skill), CLI 설치 명령과 6개 그룹 가이드를 안내합니다.",
+    },
+    fr: {
+      title: "Démarrage rapide",
+      description:
+        "Architecture en 4 volets (/system, /components, /patterns, /ai), commandes d'installation CLI et guide des 6 groupes de spécifications.",
+    },
+    de: {
+      title: "Erste Schritte",
+      description:
+        "Vier-Säulen-Struktur (/system, /components, /patterns, /ai), schnelle CLI-Installation und Leitfaden durch die 6 Spezifikationsgruppen.",
+    },
+    es: {
+      title: "Inicio rápido",
+      description:
+        "Arquitectura en 4 pilares (/system, /components, /patterns, /ai), instalación CLI y guía de los 6 grupos de especificaciones.",
+    },
+    pt: {
+      title: "Primeiros passos",
+      description:
+        "Arquitetura em 4 pilares (/system, /components, /patterns, /ai), instalação CLI e guia pelos 6 grupos de especificações.",
+    },
+    ar: {
+      title: "البدء السريع",
+      description:
+        "تقسيم الموقع إلى 4 ركائز (/system و/components و/patterns و/ai) مع أوامر التثبيت عبر CLI ودليل المجموعات الست.",
+    },
+  },
   principles: {
     ja: {
       title: "デザイン原則とクラフト基準",
@@ -1014,44 +1056,86 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   feedback: {
     ja: {
-      title: "フィードバックとマイクロ音響",
+      title: "フィードバックと通知",
       description:
-        "4 段階の通知選定基準（Inline Alert・Banner・Toast・ConfirmDialog、パステル枠なし）と既定ミュート・オプトイン型の Web Audio 6 種提示音（8–24ms・25ms スロットル）および iOS/Android 触覚対応。",
+        "4 段階の通知選定基準（Inline Alert・Banner・Toast・ConfirmDialog、パステル枠なし）と通知センターのアーカイブ運用。",
     },
     "zh-tw": {
-      title: "回饋、通知與微聲",
+      title: "回饋與通知",
       description:
-        "4 類回饋選型（Inline Alert／Banner／Toast／ConfirmDialog，杜絕粉彩框），搭配預設靜音、可手動開啟的 6 組 8–24ms Web Audio 提示音（25ms 節流防連發）與 iOS／Android 原生觸覺回饋對應。",
+        "4 類回饋選型（Inline Alert／Banner／Toast／ConfirmDialog，杜絕粉彩框）與訊息通知中心封存策略。",
     },
     ko: {
-      title: "피드백, 알림 및 마이크로 사운드",
+      title: "피드백 및 알림",
       description:
-        "4단계 알림 에스컬레이션(Inline Alert, Banner, Toast, ConfirmDialog, 파스텔 박스 배제)과 기본 음소거·선택형 Web Audio 6종 사운드(8–24ms, 25ms 스로틀) 및 iOS·Android 햅틱 매핑.",
+        "4단계 알림 에스컬레이션(Inline Alert, Banner, Toast, ConfirmDialog, 파스텔 박스 배제)과 알림 센터 정리 패턴.",
     },
     fr: {
-      title: "Retours, alertes et acoustique",
+      title: "Retours et notifications",
       description:
-        "4 niveaux de retour (alerte en ligne, bannière, toast, ConfirmDialog) et 6 signaux Web Audio opt-in (8–24 ms) liés à l'haptique.",
+        "4 niveaux de retour (alerte en ligne, bannière, toast, ConfirmDialog) et gestion de la boîte de notifications.",
     },
     de: {
-      title: "Feedback, Hinweise & Akustik",
+      title: "Feedback & Benachrichtigungen",
       description:
-        "4-stufiges Feedback (Inline, Banner, Toast, ConfirmDialog ohne Pastellboxen) plus 6 optionale Web-Audio-Signale (8–24 ms) mit Haptik.",
+        "4-stufiges Feedback (Inline, Banner, Toast, ConfirmDialog ohne Pastellboxen) und Benachrichtigungszentrale.",
     },
     es: {
-      title: "Avisos, alertas y acústica",
+      title: "Avisos y notificaciones",
       description:
-        "4 niveles de aviso (en línea, banner, toast, ConfirmDialog) y 6 señales Web Audio opcionales (8–24 ms) vinculadas a háptica iOS/Android.",
+        "4 niveles de aviso (en línea, banner, toast, ConfirmDialog) y gestión del centro de notificaciones.",
     },
     pt: {
-      title: "Feedback, alertas e acústica",
+      title: "Feedback e notificações",
       description:
-        "4 níveis de feedback (inline, banner, toast, ConfirmDialog) e 6 sinais Web Audio opcionais (8–24 ms) ligados à resposta tátil iOS/Android.",
+        "4 níveis de feedback (inline, banner, toast, ConfirmDialog) e organização da central de notificações.",
     },
     ar: {
-      title: "الاستجابة والتنبيهات والمؤثرات",
+      title: "الاستجابة والإشعارات",
       description:
-        "4 مستويات للاستجابة (تنبيه مضمّن ولافتة وToast وConfirmDialog) مع 6 إشارات Web Audio اختيارية (8–24ms) مرتبطة بالاهتزاز اللمسي.",
+        "4 مستويات للاستجابة (تنبيه مضمّن ولافتة وToast وConfirmDialog) مع أنماط إدارة مركز الإشعارات.",
+    },
+  },
+  "sound-haptics": {
+    ja: {
+      title: "マイクロ音響とハプティクス",
+      description:
+        "既定ミュート・オプトイン型の Web Audio 6 種提示音（8–24ms・25ms 連発防止）、視差効果軽減時の自動無音化と iOS/Android 触覚対応。",
+    },
+    "zh-tw": {
+      title: "微聲與觸感回饋",
+      description:
+        "預設靜音、可手動開啟的 6 組 8–24ms Web Audio 微聲提示（25ms 節流防連發）、系統減少動態時自動靜音與 iOS／Android 原生觸覺對應。",
+    },
+    ko: {
+      title: "사운드 및 햅틱 피드백",
+      description:
+        "기본 음소거·선택형 Web Audio 6종 사운드(8–24ms, 25ms 스로틀), 모션 감소 시 자동 무음 및 iOS·Android 햅틱 매핑.",
+    },
+    fr: {
+      title: "Sons et haptique",
+      description:
+        "6 signaux Web Audio désactivés par défaut (8–24 ms, limite 25 ms), sourdine automatique sous réduction de mouvement et haptique native.",
+    },
+    de: {
+      title: "Klang & Haptik",
+      description:
+        "6 optionale Web-Audio-Signale (8–24 ms, 25-ms-Sperre), automatisches Stummschalten bei reduzierter Bewegung und native Haptik.",
+    },
+    es: {
+      title: "Sonido y háptica",
+      description:
+        "6 señales Web Audio opcionales (8–24 ms, límite 25 ms), silencio automático con movimiento reducido y háptica nativa iOS/Android.",
+    },
+    pt: {
+      title: "Som e háptica",
+      description:
+        "6 sinais Web Audio opcionais (8–24 ms, limite 25 ms), silêncio automático com movimento reduzido e háptica nativa iOS/Android.",
+    },
+    ar: {
+      title: "الصوت واللمس",
+      description:
+        "6 إشارات Web Audio صامتة افتراضياً (8–24ms بفاصل 25ms) مع كتم تلقائي عند تقليل الحركة وربط بالاهتزاز اللمسي الأصلي.",
     },
   },
   modality: {
@@ -1140,44 +1224,44 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   settings: {
     ja: {
-      title: "設定・プライバシー・権限",
+      title: "設定と環境設定",
       description:
-        "静かな既定値・即時トグル・保存バー・危険操作ゾーンの整理に加え、API キーや電話番号の既定マスクと自動再マスク、同意と拒否が対等な権限要求、撤回可能なテレメトリ／AI 許可スイッチ。",
+        "静かな既定値・即時トグル・明示的な保存バー・危険操作ゾーンの分離により、設定画面を簡潔に保つ設計。",
     },
     "zh-tw": {
-      title: "設定、隱私與權限",
+      title: "設定與偏好",
       description:
-        "預設靜默生效與即時／顯式儲存分區、獨立危險操作區，結合 API Key 與手機號碼預設遮罩並自動重新遮蔽、拒絕與同意等權的權限視窗及可隨時關閉的遙測／AI 授權開關。",
+        "預設靜默生效、即時儲存開關、顯式未儲存底欄與獨立危險操作區，保持設定介面清晰克制。",
     },
     ko: {
-      title: "설정, 개인정보 및 권한",
+      title: "설정 및 환경설정",
       description:
-        "조용한 기본값·즉시 토글·저장 바·위험 작업 영역 구조화와 함께 API 키·전화번호 기본 마스킹 및 자동 재마스킹, 거절과 허용이 동등한 권한 요청, 철회 가능한 텔레메트리·AI 동의 스위치.",
+        "조용한 기본값, 즉시 저장 토글, 명시적 저장 바 및 위험 작업 영역 분리로 간결한 설정 화면을 유지합니다.",
     },
     fr: {
-      title: "Paramètres et confidentialité",
+      title: "Paramètres et préférences",
       description:
-        "Défauts silencieux, interrupteurs immédiats, barre de sauvegarde et zone sensible, clés masquées et consentements télémétrie/IA réversibles.",
+        "Valeurs par défaut silencieuses, interrupteurs immédiats, barre de sauvegarde explicite et zone sensible isolée.",
     },
     de: {
-      title: "Einstellungen & Datenschutz",
+      title: "Einstellungen & Präferenzen",
       description:
-        "Stille Standardwerte, Sofort-Schalter, Speicherleiste und Gefahrenzone, remaskierte Zugangsdaten und widerrufbare Telemetrie-/KI-Freigaben.",
+        "Stille Standardwerte, Sofort-Schalter, explizite Speicherleiste und klar getrennte Gefahrenzone.",
     },
     es: {
-      title: "Ajustes y privacidad",
+      title: "Ajustes y preferencias",
       description:
-        "Valores silenciosos, interruptores inmediatos, guardado explícito y zona peligrosa, claves ocultas y permisos de telemetría/IA reversibles.",
+        "Valores silenciosos, interruptores inmediatos, guardado explícito y zona peligrosa aislada.",
     },
     pt: {
-      title: "Configurações e privacidade",
+      title: "Configurações e preferências",
       description:
-        "Padrões silenciosos, interruptores imediatos, salvamento explícito e zona de perigo, chaves ocultas e permissões reversíveis de IA.",
+        "Padrões silenciosos, interruptores imediatos, salvamento explícito e zona de perigo isolada.",
     },
     ar: {
-      title: "الإعدادات والخصوصية",
+      title: "الإعدادات والتفضيلات",
       description:
-        "قيم افتراضية هادئة ومفاتيح فورية ومنطقة خطرة، مع إخفاء بيانات الاعتماد وتكافؤ الرفض والقبول وأذونات قابلة للعكس للذكاء الاصطناعي.",
+        "قيم افتراضية هادئة ومفاتيح فورية وشريط حفظ صريح ومنطقة خطرة معزولة لإعدادات واضحة ومقتضبة.",
     },
   },
   onboarding: {
@@ -1312,44 +1396,127 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   // =========================================================================
   accessibility: {
     ja: {
-      title: "アクセシビリティと多言語",
+      title: "アクセシビリティ",
       description:
-        "WCAG 2.1 AA/AAA コントラスト、ARIA ライブリージョン、5 段階 OS 環境設定への適応に加え、CSS 論理プロパティの RTL ミラーリング、方向性アイコンの選択的反転、10 言語対応と +35% テキスト伸長保護。",
+        "WCAG 2.1 AA/AAA コントラスト、ARIA ライブリージョン、フォーカス制御と 5 段階の OS 環境設定フォールバック。",
     },
     "zh-tw": {
-      title: "無障礙與多語言",
-      description:
-        "WCAG 2.1 AA/AAA 對比度、ARIA 即時播報與 5 層系統偏好降級，結合 CSS 邏輯屬性 RTL 鏡像、方向性圖示選擇性翻轉、10 語系適配與 +35% 文字拉長防溢位保護。",
+      title: "無障礙",
+      description: "WCAG 2.1 AA/AAA 對比度、ARIA 即時播報、鍵盤焦點秩序與 5 層系統偏好降級策略。",
     },
     ko: {
-      title: "접근성 및 다국어",
+      title: "접근성",
       description:
-        "WCAG 2.1 AA/AAA 명도 대비, ARIA 라이브 영역 및 5계층 OS 설정 대응과 함께 CSS 논리 속성 RTL 미러링, 방향성 아이콘 선택 반전, 10개 언어 지원 및 +35% 문장 팽창 보호.",
+        "WCAG 2.1 AA/AAA 명도 대비, ARIA 라이브 영역, 포커스 제어 및 5계층 OS 설정 대응 전략.",
     },
     fr: {
-      title: "Accessibilité et i18n",
+      title: "Accessibilité",
       description:
-        "Contraste WCAG 2.1, ARIA live, 5 préférences système, miroir RTL logique CSS, 10 langues et protection contre l'allongement +35 %.",
+        "Contraste WCAG 2.1 AA/AAA, régions ARIA live, gestion du focus et 5 replis liés aux préférences système.",
     },
     de: {
-      title: "Barrierefreiheit & i18n",
+      title: "Barrierefreiheit",
       description:
-        "WCAG-2.1-Kontrast, ARIA-Live, 5 Systemvorgaben, logische CSS-RTL-Spiegelung, 10 Sprachen und Schutz bei +35 % Textexpansion.",
+        "WCAG-2.1-Kontrast AA/AAA, ARIA-Live-Regionen, Fokusführung und 5 Systemvorgaben-Fallbacks.",
     },
     es: {
-      title: "Accesibilidad e i18n",
+      title: "Accesibilidad",
       description:
-        "Contraste WCAG 2.1, ARIA live, 5 preferencias del sistema, espejado RTL lógico CSS, 10 idiomas y guarda contra expansión +35 %.",
+        "Contraste WCAG 2.1 AA/AAA, regiones ARIA live, orden de foco y 5 adaptaciones del sistema operativo.",
     },
     pt: {
-      title: "Acessibilidade e i18n",
+      title: "Acessibilidade",
       description:
-        "Contraste WCAG 2.1, ARIA live, 5 preferências do sistema, espelhamento RTL lógico CSS, 10 idiomas e guarda para expansão de +35%.",
+        "Contraste WCAG 2.1 AA/AAA, regiões ARIA live, ordem de foco e 5 adaptações de preferências do sistema.",
     },
     ar: {
-      title: "إمكانية الوصول والتدويل",
+      title: "إمكانية الوصول",
       description:
-        "تباين WCAG 2.1 وARIA live و5 تفضيلات للنظام، مع عكس RTL بالخصائص المنطقية ودعم 10 لغات وحماية تمدّد النصوص بنسبة +35%.",
+        "تباين WCAG 2.1 AA/AAA ومناطق ARIA live وتنظيم التركيز مع 5 استجابات لتفضيلات النظام.",
+    },
+  },
+  "i18n-rtl": {
+    ja: {
+      title: "国際化と RTL",
+      description:
+        "CSS 論理プロパティによる RTL ミラーリング、方向性アイコンの選択的反転、10 言語書式と +35% テキスト伸長保護。",
+    },
+    "zh-tw": {
+      title: "國際化與 RTL",
+      description:
+        "CSS 邏輯屬性自動 RTL 鏡像、方向性圖示選擇性翻轉、10 語系在地化數字格式與 +35% 文字拉長防溢位保護。",
+    },
+    ko: {
+      title: "국제화 및 RTL",
+      description:
+        "CSS 논리 속성 기반 RTL 미러링, 방향성 아이콘 선택 반전, 10개 언어 서식 및 +35% 문장 팽창 보호.",
+    },
+    fr: {
+      title: "Internationalisation et RTL",
+      description:
+        "Miroir RTL par propriétés logiques CSS, inversion sélective d'icônes, 10 langues et garde d'allongement +35 %.",
+    },
+    de: {
+      title: "i18n & RTL",
+      description:
+        "Logische CSS-RTL-Spiegelung, gezielte Icon-Spiegelung, 10 Sprachen und Schutz bei +35 % Textexpansion.",
+    },
+    es: {
+      title: "Internacionalización y RTL",
+      description:
+        "Espejado RTL con propiedades lógicas CSS, inversión selectiva de iconos, 10 idiomas y guarda de expansión +35 %.",
+    },
+    pt: {
+      title: "Internacionalização e RTL",
+      description:
+        "Espelhamento RTL com propriedades lógicas CSS, inversão seletiva de ícones, 10 idiomas e guarda para expansão de +35%.",
+    },
+    ar: {
+      title: "التدويل وRTL",
+      description:
+        "عكس RTL بالخصائص المنطقية في CSS وعكس انتقائي للأيقونات وتنسيق 10 لغات وحماية تمدّد النصوص بنسبة +35%.",
+    },
+  },
+  privacy: {
+    ja: {
+      title: "プライバシー・マスク・権限",
+      description:
+        "API キーや機密項目の既定マスクと自動再マスク、拒否と許可が対等な権限要求、PIN テンキーと撤回可能な AI・テレメトリ同意。",
+    },
+    "zh-tw": {
+      title: "隱私、遮罩與權限",
+      description:
+        "API Key 與敏感欄位預設遮罩並自動重新遮蔽、拒絕與允許等權的權限視窗、防誤觸隱私鍵盤與可撤回的遙測／AI 授權開關。",
+    },
+    ko: {
+      title: "개인정보·마스킹 및 권한",
+      description:
+        "API 키와 민감 필드 기본 마스킹·자동 재마스킹, 거절과 허용이 동등한 권한 요청 및 철회 가능한 AI·텔레메트리 동의.",
+    },
+    fr: {
+      title: "Confidentialité et autorisations",
+      description:
+        "Identifiants masqués avec reverrouillage auto, invites d'autorisation équitables, pavé PIN et consentements IA réversibles.",
+    },
+    de: {
+      title: "Datenschutz & Berechtigungen",
+      description:
+        "Maskierte Zugangsdaten mit automatischer Neusperre, gleichgewichtige Freigaben, PIN-Tastatur und widerrufbare KI-Zustimmung.",
+    },
+    es: {
+      title: "Privacidad y permisos",
+      description:
+        "Credenciales ocultas con bloqueo automático, permisos equilibrados, teclado PIN y consentimiento de IA reversible.",
+    },
+    pt: {
+      title: "Privacidade e permissões",
+      description:
+        "Credenciais mascaradas com rebloqueio automático, permissões equilibradas, teclado PIN e consentimento de IA reversível.",
+    },
+    ar: {
+      title: "الخصوصية والأذونات",
+      description:
+        "إخفاء بيانات الاعتماد وإعادة قفلها تلقائياً مع طلبات أذونات متكافئة ولوحة مفاتيح PIN وموافقات ذكاء اصطناعي قابلة للعكس.",
     },
   },
   printing: {

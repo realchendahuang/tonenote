@@ -763,4 +763,50 @@ describe("@tone-ui/vue GenUI runtime, 38 real SFCs registry & ToneSpecRenderer",
 
     wrapper.unmount();
   });
+
+  it("forwards Skeleton variant, rounded, and lines props through the Vue GenUI registry", () => {
+    const wrapper = mount(ToneSpecRenderer, {
+      props: {
+        spec: {
+          root: "stack",
+          elements: {
+            stack: {
+              type: "Stack",
+              props: {},
+              children: ["sk-text", "sk-pill", "sk-full"],
+            },
+            "sk-text": {
+              type: "Skeleton",
+              props: { variant: "text", lines: 4 },
+            },
+            "sk-pill": {
+              type: "Skeleton",
+              props: { variant: "pill", width: "6rem", height: "1.5rem" },
+            },
+            "sk-full": {
+              type: "Skeleton",
+              props: { rounded: "full" },
+            },
+          },
+        } satisfies ToneSpec,
+      },
+    });
+
+    const skText = wrapper.find('[data-spec-key="sk-text"]');
+    expect(skText.attributes("data-slot")).toBe("skeleton");
+    expect(skText.attributes("data-variant")).toBe("text");
+    const bars = skText.findAll(".tone-skeleton");
+    expect(bars).toHaveLength(4);
+    expect(bars[3]!.attributes("style")).toContain("--tone-skel-delay: 270ms");
+    expect(bars[3]!.attributes("style")).toContain("width: 75%");
+
+    const skPill = wrapper.find('[data-spec-key="sk-pill"]');
+    expect(skPill.attributes("data-variant")).toBe("pill");
+    expect(skPill.attributes("style")).toContain("width: 6rem");
+
+    const skFull = wrapper.find('[data-spec-key="sk-full"]');
+    expect(skFull.attributes("data-variant")).toBe("pill");
+
+    wrapper.unmount();
+  });
 });

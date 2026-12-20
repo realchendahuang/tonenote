@@ -10,6 +10,7 @@
 @source not "../__tests__";
 @source "../../../../registry/systems/brands/tone/modules";
 @source "../../../../packages/json-render/src";
+@source inline("[&>*:first-child]:mt-0 [&>*:last-child]:mb-0");
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tn-mode="dark"], [data-tn-mode="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));
 

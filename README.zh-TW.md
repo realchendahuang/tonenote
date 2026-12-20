@@ -181,7 +181,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## 搭配你的技術堆疊使用
 
-在頁首安裝好 Skill 之後（支援 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode 與 DeepSeek Harness），照平常的語氣說出你想做的介面即可：
+在頁首安裝好 Skill 之後（支援 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode；DeepSeek Harness 目前僅做執行時環境偵測，尚未提供自動安裝目錄），照平常的語氣說出你想做的介面即可：
 
 ```text
 請用 Tone UI 幫我打造一個支援淺色與深色雙模式的帳單與團隊成員設定頁。
@@ -234,7 +234,6 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
 
 ### 支援的技術堆疊

@@ -216,6 +216,18 @@ const dict: ContentDictionary = {
   "Publish revision": "Revision veröffentlichen",
   "Releases\u0000文档发布记录": "Veröffentlichungen",
   Publish: "Veröffentlichen",
+  "Floating Bar": "Schwebende Leiste",
+  "Controls visibility of the floating action bar.":
+    "Steuert die Sichtbarkeit der schwebenden Aktionsleiste.",
+  "Selected item count with rolling digit transition.":
+    "Anzahl ausgewählter Elemente mit rollendem Ziffernübergang.",
+  "Supporting label next to the selection count.": "Begleitendes Label neben der Auswahlanzahl.",
+  "Inline container or fixed viewport dock.": "Inline-Container oder festes Viewport-Dock.",
+  "selected\u0000已选": "ausgewählt",
+  Archive: "Archivieren",
+  "Add item": "Element hinzufügen",
+  "Restore bar": "Leiste wiederherstellen",
+  "selected\u0000项已选": "ausgewählt",
 };
 
 export default dict;

@@ -145,7 +145,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
         >
           {icon}
         </motion.span>
-        <span className="relative z-10 max-w-full truncate text-[length:var(--tone-text-sm)] leading-tight font-medium">
+        <span className="relative z-10 max-w-full truncate text-[length:var(--tone-text-caption)] leading-tight font-medium">
           {label}
         </span>
         {meta && (
@@ -201,7 +201,7 @@ export function TonePresetTileGroup<T extends string>({
   className = "",
 }: TonePresetTileGroupProps<T>) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "预设" : "Presets");
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const enabledIndices = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);

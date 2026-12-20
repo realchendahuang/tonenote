@@ -565,10 +565,12 @@ export function ToneEmptyState({
   icon,
   illustration = "empty",
   title,
+  headingAs = "div",
   description,
   action,
   secondaryAction,
   compact = false,
+  role = "status",
   className = "",
   style,
   ...rest
@@ -577,15 +579,19 @@ export function ToneEmptyState({
   icon?: React.ReactNode;
   illustration?: ToneEmptyIllustrationVariant;
   title: React.ReactNode;
+  /** Semantic heading element for the empty-state title (default `"div"`). */
+  headingAs?: "div" | "h2" | "h3" | "h4";
   description?: React.ReactNode;
   action?: React.ReactNode;
   secondaryAction?: React.ReactNode;
   compact?: boolean;
   className?: string;
 }) {
+  const HeadingTag = headingAs;
   return (
     <div
       ref={ref}
+      role={role}
       data-slot="empty-state"
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
@@ -604,9 +610,9 @@ export function ToneEmptyState({
           <ToneEmptyIllustration variant={illustration} />
         </div>
       )}
-      <div className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+      <HeadingTag className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
         {title}
-      </div>
+      </HeadingTag>
       {description && (
         <div className="tone-wrap-phrase mt-1.5 max-w-sm text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
           {description}

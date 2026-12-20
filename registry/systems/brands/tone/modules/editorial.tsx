@@ -457,7 +457,7 @@ export function ToneIndexedList({
   className = "",
 }: ToneIndexedListProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   if (items.length === 0) {
     return (
@@ -654,7 +654,7 @@ export function ToneFeatureStage({
   stageClassName = "",
 }: ToneFeatureStageProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const stageId = React.useId();
 
   const [internalId, setInternalId] = React.useState<string>(
@@ -1052,7 +1052,7 @@ export function ToneDirectoryBar({
   className = "",
 }: ToneDirectoryBarProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const showSearch = onQueryChange !== undefined;
 
   return (
@@ -1592,7 +1592,7 @@ export function ToneSlashMenu({
   className = "",
 }: ToneSlashMenuProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const menuId = React.useId();
   const listboxId = `${menuId}-listbox`;
   const searchInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -1992,7 +1992,7 @@ export function ToneAnnotationThread({
   className = "",
 }: ToneAnnotationThreadProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [filter, setFilter] = React.useState<"open" | "resolved">("open");
   const [replyDrafts, setReplyDrafts] = React.useState<Record<string, string>>({});
 
@@ -2308,7 +2308,7 @@ export function ToneDocumentHeader({
   className = "",
 }: ToneDocumentHeaderProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const HeadingTag = headingAs;
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(title);

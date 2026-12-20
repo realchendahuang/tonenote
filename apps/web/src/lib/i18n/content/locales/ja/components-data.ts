@@ -404,8 +404,15 @@ const dict: ContentDictionary = {
   "Spinner size.": "スピナーのサイズ。",
   "Accessible status label.": "スクリーンリーダー向けのアクセシブルなステータスラベル。",
   Skeleton: "スケルトン",
+  "Placeholder shape variant (text renders staggered multi-line bars).":
+    "プレースホルダーの形状バリアント（text は波形のずれた複数行を表示）。",
   "Border radius scale.": "角丸のスケール。",
+  "Number of lines when variant is text (1–8).": "variant が text のときの行数（1–8）。",
   "Width and height utility classes.": "幅と高さを指定するユーティリティクラス。",
+  "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).":
+    "ToneSkeletonRegion / useToneDelayedLoading でスケルトン表示までの遅延時間（ms）。",
+  "Minimum visible duration once shown to prevent flicker (ms).":
+    "ちらつきを防ぐための表示後の最小維持時間（ms）。",
   "Empty State": "空状態",
   "Empty state heading.": "空状態の見出し。",
   "Built-in monochrome illustration.": "組み込みのモノクロイラストレーション。",

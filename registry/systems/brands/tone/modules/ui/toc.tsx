@@ -130,7 +130,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   ref
 ) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const indicatorTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
@@ -234,6 +234,13 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 
     if (elements.length === 0) return;
 
+    const containerEl = containerRef?.current ?? null;
+    const isScrollableContainer = Boolean(
+      containerEl && containerEl.scrollHeight > containerEl.clientHeight + 4
+    );
+    const rootTop =
+      isScrollableContainer && containerEl ? containerEl.getBoundingClientRect().top : 0;
+
     const visibleIds = new Set<string>();
     const pickBest = () => {
       const list = itemsRef.current;
@@ -246,7 +253,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       // Fallback: last heading scrolled above threshold
       let lastPassed = list[0]?.id ?? "";
       for (const el of elements) {
-        if (el.getBoundingClientRect().top <= scrollOffset + 32) {
+        if (el.getBoundingClientRect().top - rootTop <= scrollOffset + 32) {
           lastPassed = el.id;
         } else {
           break;
@@ -265,21 +272,35 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
               }
               pickBest();
             },
-            { rootMargin, threshold: [0, 1] }
+            {
+              root: isScrollableContainer ? containerEl : null,
+              rootMargin,
+              threshold: [0, 1],
+            }
           )
         : null;
 
     elements.forEach((el) => observer?.observe(el));
 
-    const onScroll = () => pickBest();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    let rafId: number | null = null;
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        pickBest();
+      });
+    };
+    const scrollTarget: HTMLElement | Window =
+      isScrollableContainer && containerEl ? containerEl : window;
+    scrollTarget.addEventListener("scroll", onScroll, { passive: true });
     pickBest();
 
     return () => {
       observer?.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      scrollTarget.removeEventListener("scroll", onScroll);
     };
-  }, [itemsKey, rootMargin, scrollOffset, setActive]);
+  }, [itemsKey, rootMargin, scrollOffset, setActive, containerRef]);
 
   const minLevel = React.useMemo(() => {
     const levels = items
@@ -297,11 +318,28 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
     if (typeof window !== "undefined" && typeof document !== "undefined") {
       const el = document.getElementById(item.id);
       if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - scrollOffset;
-        window.scrollTo({
-          top: Math.max(0, y),
-          behavior: reduced ? "auto" : "smooth",
-        });
+        const containerEl = containerRef?.current;
+        if (
+          containerEl &&
+          containerEl.scrollHeight > containerEl.clientHeight + 4 &&
+          containerEl.contains(el)
+        ) {
+          const y =
+            el.getBoundingClientRect().top -
+            containerEl.getBoundingClientRect().top +
+            containerEl.scrollTop -
+            scrollOffset;
+          containerEl.scrollTo({
+            top: Math.max(0, y),
+            behavior: reduced ? "auto" : "smooth",
+          });
+        } else {
+          const y = el.getBoundingClientRect().top + window.scrollY - scrollOffset;
+          window.scrollTo({
+            top: Math.max(0, y),
+            behavior: reduced ? "auto" : "smooth",
+          });
+        }
       }
     }
   };
@@ -369,7 +407,10 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
         ref={ref}
         aria-label={resolvedTitle ?? (isZh ? "页内目录" : "Table of contents")}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn("sticky top-2 z-[var(--tone-z-sticky)]", className)}
+        className={toneCn(
+          "sticky top-[max(0.5rem,var(--tone-safe-top))] z-[var(--tone-z-sticky)]",
+          className
+        )}
         {...rest}
       >
         <button

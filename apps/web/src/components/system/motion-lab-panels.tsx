@@ -170,7 +170,7 @@ export function MotionFirstFrameLab({
   locale: Locale;
   motionMode: ToneMotionMode;
 }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [checkpoint, setCheckpoint] = React.useState<FrameCheckpoint>("16");
   const [speed, setSpeed] = React.useState<PlaybackSpeed>("0.2x");
   const [racePhase, setRacePhase] = React.useState<"checkpoint" | "reset" | "playing">(
@@ -525,7 +525,7 @@ export function MotionGuardrailsLab({
   locale: Locale;
   motionMode: ToneMotionMode;
 }) {
-  const t = useLocaleCopy("system-inputs", locale);
+  const t = useLocaleCopy("system-interaction", locale);
   const [activeId, setActiveId] = React.useState<GuardrailId>("aspect");
   const [morphExpanded, setMorphExpanded] = React.useState(false);
   const [collapseOpen, setCollapseOpen] = React.useState(true);
@@ -620,8 +620,8 @@ export function MotionGuardrailsLab({
                     className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                   >
                     {t(
-                      "格尔木 B3 储能阵列 · 在线率 98.47% · 37 ms",
-                      "Golmud B3 Array · 98.47% online · 37 ms"
+                      "核心文档库 · 同步正常率 98.47% · 37 ms",
+                      "Core handbook · 98.47% synced · 37 ms"
                     )}
                   </div>
                 </div>

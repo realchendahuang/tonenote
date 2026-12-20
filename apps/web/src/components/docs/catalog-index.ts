@@ -3,6 +3,8 @@
  * Shared by AppShell, Overview, About, DocsSidebar, Components index mode, and Cloudflare Worker SEO/sitemap.
  */
 
+import { matchesCatalogPinyin } from "./catalog-pinyin";
+
 export type ComponentCategoryId = "core" | "form" | "overlay" | "navigation" | "data" | "blocks";
 
 export type CatalogKind = "component" | "pattern";
@@ -186,7 +188,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "core",
     registryItem: "toggle-group",
     chunk: "core",
-    keywords: ["segmented", "format", "align", "multiple", "切换组", "排版"],
+    keywords: ["segmented", "format", "align", "multiple", "button", "切换组", "排版"],
   },
   {
     slug: "toolbar",
@@ -288,6 +290,86 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
       "波形",
       "播放器",
     ],
+  },
+  {
+    slug: "mark",
+    name: "Brand Mark",
+    nameZh: "品牌标识",
+    exportName: "ToneMark",
+    category: "core",
+    registryItem: "mark",
+    chunk: "core",
+    keywords: ["brand", "logo", "mark", "seal", "dot", "status", "品牌标识", "徽标", "状态点"],
+  },
+  {
+    slug: "hover-highlight",
+    name: "Hover Highlight",
+    nameZh: "滑移高亮列表",
+    exportName: "ToneHoverHighlight",
+    category: "core",
+    registryItem: "hover-highlight",
+    chunk: "core",
+    keywords: ["hover", "glide", "layoutId", "list", "highlight", "滑移高亮", "悬停背景"],
+  },
+  {
+    slug: "morph-card",
+    name: "Morph Card",
+    nameZh: "形变卡片",
+    exportName: "ToneMorphCard",
+    category: "core",
+    registryItem: "morph-card",
+    chunk: "core",
+    keywords: ["morph", "shared-element", "card", "dialog", "motion", "形变卡片", "共享元素"],
+  },
+  {
+    slug: "motion-root",
+    name: "Motion Root",
+    nameZh: "动效根容器",
+    exportName: "ToneMotionRoot",
+    category: "core",
+    registryItem: "motion-root",
+    chunk: "core",
+    keywords: ["motion", "reduced-motion", "config", "a11y", "动效根容器", "动效配置"],
+  },
+  {
+    slug: "presence",
+    name: "Presence & Collapse",
+    nameZh: "进退场容器",
+    exportName: "TonePresence",
+    category: "core",
+    registryItem: "presence",
+    chunk: "core",
+    keywords: ["presence", "collapse", "animate", "enter", "exit", "reveal", "进退场", "折叠动画"],
+  },
+  {
+    slug: "sound",
+    name: "Sound Provider",
+    nameZh: "微声效反馈",
+    exportName: "ToneSoundProvider",
+    category: "core",
+    registryItem: "sound",
+    chunk: "core",
+    keywords: ["sound", "audio", "acoustic", "tick", "feedback", "微声效", "音效", "触感声音"],
+  },
+  {
+    slug: "density-toggle",
+    name: "Density Toggle",
+    nameZh: "密度切换",
+    exportName: "ToneDensityToggle",
+    category: "core",
+    registryItem: "density-toggle",
+    chunk: "core",
+    keywords: ["density", "compact", "spacious", "toggle", "密度切换", "紧凑", "舒展"],
+  },
+  {
+    slug: "font-size-control",
+    name: "Font Size Control",
+    nameZh: "字号调节",
+    exportName: "ToneFontSizeControl",
+    category: "core",
+    registryItem: "font-size-control",
+    chunk: "core",
+    keywords: ["font", "size", "typography", "scale", "字号调节", "字体大小"],
   },
   {
     slug: "input",
@@ -665,7 +747,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "overlay",
     registryItem: "sheet",
     chunk: "overlay",
-    keywords: ["drawer", "bottom", "side", "snap", "panel", "抽屉", "侧边面板"],
+    keywords: ["drawer", "bottom", "side", "snap", "panel", "抽屉", "侧边面板", "弹窗"],
   },
   {
     slug: "drawer",
@@ -675,7 +757,17 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "overlay",
     registryItem: "drawer",
     chunk: "overlay",
-    keywords: ["bottom", "sheet", "drawer", "drag", "snap", "底部抽屉", "底部滑出", "拖拽抽屉"],
+    keywords: [
+      "bottom",
+      "sheet",
+      "drawer",
+      "drag",
+      "snap",
+      "底部抽屉",
+      "底部滑出",
+      "拖拽抽屉",
+      "弹窗",
+    ],
   },
   {
     slug: "popover",
@@ -685,7 +777,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "overlay",
     registryItem: "popover",
     chunk: "overlay",
-    keywords: ["floating", "panel", "overlay", "气泡", "浮层"],
+    keywords: ["floating", "panel", "overlay", "气泡", "浮层", "弹窗"],
   },
   {
     slug: "tooltip",
@@ -735,7 +827,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "overlay",
     registryItem: "command-dialog",
     chunk: "overlay",
-    keywords: ["cmdk", "palette", "spotlight", "search", "命令面板", "快捷检索"],
+    keywords: ["cmdk", "palette", "spotlight", "search", "命令面板", "快捷检索", "弹窗"],
   },
   {
     slug: "shortcut-sheet",
@@ -745,7 +837,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "overlay",
     registryItem: "patterns",
     chunk: "overlay",
-    keywords: ["hotkeys", "cheatsheet", "keyboard", "快捷键表"],
+    keywords: ["hotkeys", "cheatsheet", "keyboard", "快捷键表", "弹窗"],
   },
   {
     slug: "lightbox",
@@ -836,6 +928,16 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
       "多语言",
       "国际化",
     ],
+  },
+  {
+    slug: "floating-bar",
+    name: "Floating Bar",
+    nameZh: "悬浮操作条",
+    exportName: "ToneFloatingBar",
+    category: "navigation",
+    registryItem: "floating-bar",
+    chunk: "navigation",
+    keywords: ["floating", "selection", "dock", "batch", "action", "bar", "悬浮操作条", "批量操作"],
   },
   {
     slug: "menubar",
@@ -1195,7 +1297,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["chart", "svg", "trend", "line", "area", "折线图", "趋势图"],
+    keywords: ["chart", "svg", "trend", "line", "area", "折线图", "趋势图", "图表"],
   },
   {
     slug: "bar-chart",
@@ -1205,7 +1307,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["chart", "column", "histogram", "comparison", "柱状图"],
+    keywords: ["chart", "column", "histogram", "comparison", "柱状图", "图表"],
   },
   {
     slug: "donut-chart",
@@ -1215,7 +1317,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["pie", "ring", "share", "proportion", "环形图", "饼图"],
+    keywords: ["chart", "pie", "ring", "share", "proportion", "环形图", "饼图", "图表"],
   },
   {
     slug: "sparkline",
@@ -1225,7 +1327,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["mini", "trend", "inline", "chart", "迷你折线"],
+    keywords: ["mini", "trend", "inline", "chart", "迷你折线", "图表"],
   },
   {
     slug: "heatmap-grid",
@@ -1235,7 +1337,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["calendar", "contributions", "activity", "matrix", "热力图"],
+    keywords: ["chart", "calendar", "contributions", "activity", "matrix", "热力图", "图表"],
   },
   {
     slug: "breakdown-bar",
@@ -1245,7 +1347,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["stacked", "storage", "distribution", "bar", "占比条"],
+    keywords: ["chart", "stacked", "storage", "distribution", "bar", "占比条", "图表"],
   },
   {
     slug: "combo-chart",
@@ -1255,7 +1357,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["combo", "dual-axis", "bar", "line", "chart", "柱线组合", "双轴图"],
+    keywords: ["combo", "dual-axis", "bar", "line", "chart", "柱线组合", "双轴图", "图表"],
   },
   {
     slug: "matrix-heatmap",
@@ -1265,7 +1367,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["matrix", "heatmap", "cohort", "correlation", "grid", "矩阵热力图"],
+    keywords: ["chart", "matrix", "heatmap", "cohort", "correlation", "grid", "矩阵热力图", "图表"],
   },
   {
     slug: "funnel-chart",
@@ -1275,7 +1377,17 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["funnel", "conversion", "dropoff", "stages", "retention", "漏斗图", "转化率"],
+    keywords: [
+      "chart",
+      "funnel",
+      "conversion",
+      "dropoff",
+      "stages",
+      "retention",
+      "漏斗图",
+      "转化率",
+      "图表",
+    ],
   },
   {
     slug: "radial-gauge",
@@ -1285,7 +1397,18 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["gauge", "meter", "radial", "slo", "cpu", "threshold", "仪表盘", "半圆图"],
+    keywords: [
+      "chart",
+      "gauge",
+      "meter",
+      "radial",
+      "slo",
+      "cpu",
+      "threshold",
+      "仪表盘",
+      "半圆图",
+      "图表",
+    ],
   },
   {
     slug: "chart-card",
@@ -1295,7 +1418,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["card", "analytics", "table", "csv", "dashboard", "分析卡片", "图表容器"],
+    keywords: ["chart", "card", "analytics", "table", "csv", "dashboard", "分析卡片", "图表容器"],
   },
   {
     slug: "chart-sync-provider",
@@ -1305,7 +1428,17 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "data",
     registryItem: "charts",
     chunk: "data",
-    keywords: ["sync", "crosshair", "linked", "hover", "multi-chart", "多图联动", "同步准星"],
+    keywords: [
+      "chart",
+      "sync",
+      "crosshair",
+      "linked",
+      "hover",
+      "multi-chart",
+      "多图联动",
+      "同步准星",
+      "图表",
+    ],
   },
   {
     slug: "shortcut-recorder",
@@ -1624,6 +1757,16 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     ],
   },
   {
+    slug: "thinking-shimmer",
+    name: "Thinking Shimmer",
+    nameZh: "思考微光文案",
+    exportName: "ToneThinkingShimmer",
+    category: "blocks",
+    registryItem: "thinking-shimmer",
+    chunk: "ai",
+    keywords: ["thinking", "shimmer", "loading", "reasoning", "ai", "思考微光", "加载文案"],
+  },
+  {
     slug: "glass",
     name: "Overlay Glass",
     nameZh: "浮层玻璃",
@@ -1790,7 +1933,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "overlay",
     registryItem: "mobile",
     chunk: "fluid-mobile",
-    keywords: ["ios", "sheet", "menu", "mobile", "底部菜单"],
+    keywords: ["ios", "sheet", "menu", "mobile", "底部菜单", "弹窗"],
   },
   {
     slug: "swipe-row",
@@ -2279,5 +2422,6 @@ export function matchesComponentIndexQuery(
   if (entry.nameZh.toLowerCase().includes(q)) return true;
   if (entry.slug.toLowerCase().includes(q)) return true;
   if (entry.exportName.toLowerCase().includes(q)) return true;
-  return entry.keywords.some((kw) => kw.toLowerCase().includes(q));
+  if (entry.keywords.some((kw) => kw.toLowerCase().includes(q))) return true;
+  return matchesCatalogPinyin(entry.slug, q);
 }

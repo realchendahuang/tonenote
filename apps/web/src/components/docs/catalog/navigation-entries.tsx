@@ -15,6 +15,7 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneBreadcrumb } from "@registry/systems/brands/tone/modules/ui/breadcrumb";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCollapsible } from "@registry/systems/brands/tone/modules/ui/collapsible";
+import { ToneFloatingBar } from "@registry/systems/brands/tone/modules/ui/floating-bar";
 import {
   TONE_COMMON_LOCALES,
   ToneLocaleSwitcher,
@@ -2393,4 +2394,93 @@ export function Example() {
     renderDemo: (locale) => <LocaleSwitcherDemo locale={locale} />,
     renderThumbnail: (locale) => <LocaleSwitcherThumbnail locale={locale} />,
   },
+  {
+    slug: "floating-bar",
+    name: "Floating Bar",
+    nameZh: "悬浮操作条",
+    exportName: "ToneFloatingBar",
+    category: "navigation",
+    registryItem: "floating-bar",
+    keywords: ["floating", "selection", "dock", "batch", "action", "bar", "悬浮操作条", "批量操作"],
+    code: `import { ToneFloatingBar } from "@/components/ui/floating-bar";
+import { ToneButton } from "@/components/ui/button";
+
+export function Example() {
+  return (
+    <ToneFloatingBar open count={3} label="selected" onClear={() => {}}>
+      <ToneButton size="sm" variant="secondary">Archive</ToneButton>
+    </ToneFloatingBar>
+  );
+}`,
+    props: [
+      {
+        name: "open",
+        type: "boolean",
+        descriptionZh: "控制悬浮操作条显示/退场。",
+        descriptionEn: "Controls visibility of the floating action bar.",
+      },
+      {
+        name: "count",
+        type: "number",
+        descriptionZh: "选中项数量（使用滚动数字过渡）。",
+        descriptionEn: "Selected item count with rolling digit transition.",
+      },
+      {
+        name: "label",
+        type: "string",
+        descriptionZh: "数量旁的状态文案。",
+        descriptionEn: "Supporting label next to the selection count.",
+      },
+      {
+        name: "position",
+        type: '"inline" | "fixed"',
+        defaultValue: '"inline"',
+        descriptionZh: "行内演示或底部固定浮层。",
+        descriptionEn: "Inline container or fixed viewport dock.",
+      },
+    ],
+    renderDemo: (locale) => <FloatingBarDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <ToneFloatingBar
+        open
+        count={3}
+        label={resolveLocaleCopy(locale, "components-nav", "已选", "selected")}
+        locale={locale}
+      >
+        <ToneButton size="xs" variant="secondary">
+          {resolveLocaleCopy(locale, "components-nav", "归档", "Archive")}
+        </ToneButton>
+      </ToneFloatingBar>
+    ),
+  },
 ];
+
+function FloatingBarDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [count, setCount] = React.useState(3);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex items-center gap-2">
+        <ToneButton size="sm" variant="secondary" onClick={() => setCount((c) => c + 1)}>
+          {t("增加选中", "Add item")}
+        </ToneButton>
+        {count === 0 ? (
+          <ToneButton size="sm" variant="secondary" onClick={() => setCount(3)}>
+            {t("重新显示", "Restore bar")}
+          </ToneButton>
+        ) : null}
+      </div>
+      <ToneFloatingBar
+        open={count > 0}
+        count={count}
+        label={t("项已选", "selected")}
+        onClear={() => setCount(0)}
+        locale={locale}
+      >
+        <ToneButton size="xs" variant="secondary" onClick={() => setCount(0)}>
+          {t("归档", "Archive")}
+        </ToneButton>
+      </ToneFloatingBar>
+    </div>
+  );
+}

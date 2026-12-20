@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import type { ToneLocale } from "../format";
 import { useToneLocale } from "../runtime";
 import { ToneSegmentedControl } from "./segmented-control";
@@ -12,20 +13,28 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
   density,
   onChange,
   showSpacious,
+  size = "sm",
+  disabled = false,
+  ariaLabel,
   locale: localeProp,
   className = "",
 }: {
   density: T;
   onChange: (d: T) => void;
   showSpacious?: boolean;
+  size?: "sm" | "md";
+  disabled?: boolean;
+  ariaLabel?: string;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
-  const isLegacyComfortable = density === "comfortable";
+  const isZh = locale === "zh" || locale === "zh-tw";
+  const legacyModeRef = React.useRef(density === "comfortable");
+  if (density === "comfortable") legacyModeRef.current = true;
+  const isLegacyComfortable = legacyModeRef.current;
   const includeSpacious = showSpacious ?? !isLegacyComfortable;
-  const normalizedValue = isLegacyComfortable ? "default" : density;
+  const normalizedValue = density === "comfortable" ? "default" : density;
 
   const options = includeSpacious
     ? [
@@ -40,8 +49,9 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
 
   return (
     <ToneSegmentedControl
-      ariaLabel={isZh ? "界面密度" : "Interface density"}
-      size="sm"
+      ariaLabel={ariaLabel ?? (isZh ? "界面密度" : "Interface density")}
+      size={size}
+      disabled={disabled}
       locale={locale}
       value={normalizedValue}
       onChange={(v) => {
@@ -53,3 +63,5 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
     />
   );
 }
+
+export const DensityToggle = ToneDensityToggle;

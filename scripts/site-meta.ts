@@ -63,15 +63,24 @@ export interface SystemTopicSeoEntry {
 }
 
 export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
-  // Group 1 · Getting Started & Brand (2)
+  // Group 1 · Getting Started & Brand (3)
+  {
+    slug: "getting-started",
+    zhTitle: "快速开始与导览",
+    enTitle: "Getting Started",
+    zhDescription:
+      "Tone UI 四栏全站分工（/system 规范、/components 原子组件、/patterns 可复制组合场景、/ai 端点与 Skill）、CLI 快速接入与六大规范分组阅读导览。",
+    enDescription:
+      "Tone UI four-pillar architecture (/system specs, /components primitives, /patterns recipes, /ai endpoints & Skill), quick-start install commands, and 6-group guide.",
+  },
   {
     slug: "principles",
     zhTitle: "设计原则与品质基准",
     enTitle: "Principles & Craft",
     zhDescription:
-      "Tone UI 十一条核心设计原则（7 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、浮层玻璃边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
+      "Tone UI 十一条核心设计原则（7 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、实底优先与媒体磨砂边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
     enDescription:
-      "11 Tone UI principles (7 P0 axioms, 4 P1 rules) and 10 craft benchmarks: 90/9/1 color, concentric radii, tabular figures, focus rings, and <=250ms motion.",
+      "11 Tone UI principles (7 P0 axioms, 4 P1 rules) and 10 craft benchmarks: 90/9/1 color, concentric radii, solid-first media glass, tabular figures, focus rings, and <=250ms motion.",
   },
   {
     slug: "identity",
@@ -82,16 +91,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Apple G² emblem, 0.25x clearspace, light/dark/mono Brand Kit, 40px optical grids, 1.5px empty illustrations, screenshot framing, and dark dimming.",
   },
-  // Group 2 · Foundations (8)
-  {
-    slug: "tokens",
-    zhTitle: "Token 与换肤",
-    enTitle: "Tokens & Theming",
-    zhDescription:
-      "Primitive → Semantic → Component 三层单向引用、按用途命名变量、OKLCH 动态换肤与 shadcn/ui 变量映射。",
-    enDescription:
-      "Three-tier Primitive → Semantic → Component token architecture, intent naming, dynamic OKLCH brand derivation, and shadcn/ui mapping.",
-  },
+  // Group 2 · Foundations (6)
   {
     slug: "color",
     zhTitle: "色彩与深色模式",
@@ -142,20 +142,11 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "图标与符号",
     enTitle: "Icons & Symbols",
     zhDescription:
-      "任意尺寸保持 1.5px 描边、5 档大小、3 种填充形态（线框 / 双色 / 实心）与 32 组 Lucide / SF Symbols / Material 对应表。",
+      "任意尺寸保持 1.5px 描边、5 档大小、3 种填充形态（线框 / 双色 / 实心）与 54 组 Lucide / SF Symbols / Material 对应表。",
     enDescription:
-      "Constant 1.5px optical stroke icons across 5 sizes, 3 visual weights (outline, duotone, filled), and 32 Lucide / SF Symbols / Material mappings.",
+      "Constant 1.5px optical stroke icons across 5 sizes, 3 visual weights (outline, duotone, filled), and 54 Lucide / SF Symbols / Material mappings.",
   },
-  {
-    slug: "writing",
-    zhTitle: "文案与格式",
-    enTitle: "Writing & Format",
-    zhDescription:
-      "直接、准确、不吵闹的界面文案、动词对照表、三段式报错，以及标准减号 −、空值 — 和中英文数字缩写。",
-    enDescription:
-      "Direct, precise, calm UX writing, concrete verb vocabulary, three-part errors, true minus signs, em-dash fallbacks, and localized compact numbers.",
-  },
-  // Group 3 · Inputs & Interaction (4)
+  // Group 3 · Interaction & Motion (5)
   {
     slug: "states",
     zhTitle: "交互与加载状态",
@@ -192,7 +183,25 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Springs and accelerating exits (<=250ms, 35% faster), 12 motion checks, and View Transitions spatial navigation (0px sibling, 14px drill-in/back).",
   },
-  // Group 4 · Patterns (9)
+  {
+    slug: "sound-haptics",
+    zhTitle: "微声与触感反馈",
+    enTitle: "Sound & Haptics",
+    zhDescription:
+      "默认静音、可手动开启的 6 组 8–24ms Web Audio 微声提示（25ms 防连发门控）、系统减弱动效自动静音与 iOS / Android 原生触感映射。",
+    enDescription:
+      "6 silent-default Web Audio cues (8–24ms, 25ms cooldown gate), automatic reduced-motion muting, and iOS/Android native haptic mapping.",
+  },
+  // Group 4 · Guidelines (9)
+  {
+    slug: "writing",
+    zhTitle: "文案与格式",
+    enTitle: "Writing & Format",
+    zhDescription:
+      "直接、准确、不吵闹的界面文案、动词对照表、三段式报错，以及标准减号 −、空值 — 和中英文数字缩写。",
+    enDescription:
+      "Direct, precise, calm UX writing, concrete verb vocabulary, three-part errors, true minus signs, em-dash fallbacks, and localized compact numbers.",
+  },
   {
     slug: "charting",
     zhTitle: "数据可视化",
@@ -213,12 +222,12 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
   },
   {
     slug: "feedback",
-    zhTitle: "反馈、通知与微声",
-    enTitle: "Feedback & Acoustics",
+    zhTitle: "反馈与通知",
+    enTitle: "Feedback & Notifications",
     zhDescription:
-      "4 级反馈选型（Inline Alert / Banner / Toast / ConfirmDialog，杜绝粉彩框），配合默认静音、可手动开启的 6 组 8–24ms Web Audio 提示音（25ms 防连发）与 iOS / Android 原生触感映射。",
+      "4 级反馈选型（Inline Alert / Banner / Toast / ConfirmDialog，杜绝粉彩框）与消息通知中心归档策略。",
     enDescription:
-      "4-tier feedback escalation (Inline, Banner, Toast, ConfirmDialog; zero pastel boxes) plus 6 silent-default Web Audio cues (8–24ms) mapped to haptics.",
+      "4-tier feedback escalation (Inline, Banner, Toast, ConfirmDialog; zero pastel boxes) and notification center inbox patterns.",
   },
   {
     slug: "modality",
@@ -240,12 +249,12 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
   },
   {
     slug: "settings",
-    zhTitle: "设置、隐私与权限",
-    enTitle: "Settings & Privacy",
+    zhTitle: "设置与偏好",
+    enTitle: "Settings & Preferences",
     zhDescription:
-      "默认静默生效与即时/显式保存分区、独立危险操作区，结合 API Key 与手机号默认打码自动重遮、拒绝与同意等权的权限弹窗及可撤回的遥测/AI 授权开关。",
+      "默认静默生效、即时保存开关、显式未保存底栏与独立危险操作区，保持设置界面清晰克制。",
     enDescription:
-      "Silent defaults, instant-save switches, explicit save bars, and danger zones with masked credentials, equal-weight Decline prompts, and reversible consent.",
+      "Silent defaults, instant-save switches, explicit unsaved action bars, and isolated danger zones for clean preference surfaces.",
   },
   {
     slug: "onboarding",
@@ -265,24 +274,32 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Presence avatar stacks, role-based sharing controls, instant link-copy feedback, and structured file upload/export states.",
   },
-  {
-    slug: "generative-ai",
-    zhTitle: "生成式 AI 体验",
-    enTitle: "Generative AI",
-    zhDescription:
-      "独立 --tone-ai 紫靛语义、流式思考与工具调用卡片、高风险 Diff 人工确认，以及 GenUI 2.0 受约束界面规范（dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 与 IM/Email 渠道）。",
-    enDescription:
-      "Dedicated --tone-ai palette, streaming reasoning and tool cards, HITL Diff approvals, and GenUI 2.0 (dirtyPaths, WebMCP, OpenUI/AG-UI/A2UI, IM/Email).",
-  },
-  // Group 5 · Resilience & Platforms (4)
+  // Group 5 · Inclusivity, Privacy & Offline (4)
   {
     slug: "accessibility",
-    zhTitle: "无障碍与多语言",
-    enTitle: "Accessibility & I18n",
-    zhDescription:
-      "WCAG 2.1 AA/AAA 对比度、ARIA 实时播报与 5 层系统偏好降级，叠加 CSS 逻辑属性 RTL 镜像、方向性图标选择性翻转、10 语种适配与 +35% 文本拉长防护。",
+    zhTitle: "无障碍",
+    enTitle: "Accessibility",
+    zhDescription: "WCAG 2.1 AA/AAA 对比度、ARIA 实时播报、键盘聚焦秩序与 5 层系统偏好降级策略。",
     enDescription:
-      "WCAG 2.1 contrast, ARIA live regions, 5 OS fallbacks, CSS logical RTL mirroring, selective icon flips, 10 locales, and +35% text expansion guards.",
+      "WCAG 2.1 AA/AAA contrast, ARIA live regions, focus choreography, and 5 OS-level preference fallbacks.",
+  },
+  {
+    slug: "i18n-rtl",
+    zhTitle: "国际化与 RTL",
+    enTitle: "I18n & RTL",
+    zhDescription:
+      "CSS 逻辑属性自动 RTL 镜像、方向性图标选择性翻转、10 语种本地化数字格式与 +35% 文本拉长防护。",
+    enDescription:
+      "CSS logical-property RTL mirroring, selective icon flips, 10-locale formatting, and +35% text expansion guards.",
+  },
+  {
+    slug: "privacy",
+    zhTitle: "隐私、脱敏与权限",
+    enTitle: "Privacy & Trust",
+    zhDescription:
+      "API Key 与敏感字段默认打码自动重遮、拒绝与允许等权的权限弹窗、防误触隐私键盘与可撤回的遥测 / AI 授权开关。",
+    enDescription:
+      "Masked credentials with auto-relock, equal-weight Decline/Allow prompts, privacy keypad patterns, and revocable telemetry/AI consent.",
   },
   {
     slug: "printing",
@@ -293,14 +310,15 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "@media print white-paper styling (.tone-no-print & break-inside: avoid) paired with offline read-only banners, local edit queues, and retry controls.",
   },
+  // Group 6 · Architecture & Delivery (4)
   {
-    slug: "platforms",
-    zhTitle: "多端适配",
-    enTitle: "Platforms & Delivery",
+    slug: "tokens",
+    zhTitle: "Token 与换肤",
+    enTitle: "Tokens & Theming",
     zhDescription:
-      "一份源配置同步输出 Web Tailwind/shadcn、原生 GenUI 包（iOS SwiftUI / Android Compose / 微信小程序）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0 目录与 IM/Email 卡片编译。",
+      "Primitive → Semantic → Component 三层单向引用、按用途命名变量、OKLCH 动态换肤与 shadcn/ui 变量映射。",
     enDescription:
-      "Single-source delivery for Web Tailwind/shadcn, native GenUI (SwiftUI, Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0, and IM/Email.",
+      "Three-tier Primitive → Semantic → Component token architecture, intent naming, dynamic OKLCH brand derivation, and shadcn/ui mapping.",
   },
   {
     slug: "component-architecture",
@@ -311,22 +329,24 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Component engineering spec from components.build: compound composition, data-slot/data-state contracts, Base UI render polymorphism, and toneCn precedence.",
   },
-] as const;
-
-export const DEPRECATED_SYSTEM_TOPIC_REDIRECTS: readonly (readonly [string, string])[] = [
-  ["redlines", "principles#craft-benchmarks"],
-  ["graphics", "identity#graphics-framing"],
-  ["dark-mode", "color#dual-polarity"],
-  ["density", "layout#density-workspace"],
-  ["elevation", "shape#shadow-steps"],
-  ["layering", "shape#stacking-order"],
-  ["focus-pointer", "keyboards#keyboard-focus"],
-  ["transitions", "motion#page-transitions"],
-  ["sound-haptics", "feedback#acoustic-cues"],
-  ["loading", "states#loading-thresholds"],
-  ["undo-destructive", "modality#undo-destructive-tiers"],
-  ["privacy", "settings#privacy-redaction"],
-  ["rtl-i18n", "accessibility#bidi-layout"],
+  {
+    slug: "platforms",
+    zhTitle: "多端适配与交付",
+    enTitle: "Platforms & Delivery",
+    zhDescription:
+      "多端真实覆盖矩阵（React 116 / Vue 38 / CSS 11 / SwiftUI·Compose·小程序 59 GenUI / Flutter·RN·ArkUI 令牌）、W3C DTCG 与 Figma Variables 交付。",
+    enDescription:
+      "Honest platform coverage matrix (React 116, Vue 38, CSS 11, SwiftUI/Compose/WeChat 59 GenUI, Flutter/RN/ArkUI tokens), W3C DTCG, and Figma Variables.",
+  },
+  {
+    slug: "generative-ai",
+    zhTitle: "生成式 AI 与协议",
+    enTitle: "Generative AI",
+    zhDescription:
+      "独立 --tone-ai 紫靛语义、流式思考与工具调用卡片、高风险 Diff 人工确认，以及 GenUI 2.0 受约束界面规范（dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 与 IM/Email 渠道）。",
+    enDescription:
+      "Dedicated --tone-ai palette, streaming reasoning and tool cards, HITL Diff approvals, and GenUI 2.0 (dirtyPaths, WebMCP, OpenUI/AG-UI/A2UI, IM/Email).",
+  },
 ] as const;
 
 export const SYSTEM_TOPIC_SEO_MAP = new Map<string, SystemTopicSeoEntry>(
@@ -697,16 +717,16 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         ar: "نظام التصميم ورموز CSS — Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: `Tone UI design system across 5 groups and ${topicCount} interactive specs: Brand, Foundations, Inputs, Experience Patterns, Accessibility & Platforms.`,
-        zh: `Tone UI 设计系统（5 大分组、${topicCount} 项交互规范）：入门与品牌、视觉基础、输入与交互、体验模式、无障碍与多端。`,
-        ja: `Tone UI デザインシステム（5 グループ・${topicCount} のインタラクティブ仕様）：ブランド、ビジュアル基盤、入力、体験パターン、アクセシビリティとマルチプラットフォーム配信。`,
-        "zh-tw": `Tone UI 設計系統（5 大分組、${topicCount} 項互動規範）：品牌、視覺基礎、輸入互動、體驗模式、無障礙與多端交付。`,
-        ko: `Tone UI 디자인 시스템 (5개 그룹, ${topicCount}개 인터랙티브 규격): 브랜드, 비주얼 기반, 입력, UX 패턴, 접근성 및 멀티 플랫폼.`,
-        fr: `Design system complet Tone UI en 5 groupes et ${topicCount} spécifications interactives : marque, fondations, saisie, patrons UX et accessibilité.`,
-        de: `Vollständiges Tone UI Designsystem in 5 Gruppen und ${topicCount} interaktiven Spezifikationen: Marke, Grundlagen, Eingaben, UX-Muster und Barrierefreiheit.`,
-        es: `Sistema de diseño Tone UI en 5 grupos y ${topicCount} especificaciones interactivas: marca, fundamentos visuales, entradas, patrones UX y accesibilidad.`,
-        pt: `Design system completo Tone UI em 5 grupos e ${topicCount} especificações interativas: marca, fundamentos visuais, entradas, padrões UX e acessibilidade.`,
-        ar: `نظام تصميم Tone UI المتكامل عبر 5 مجموعات و${topicCount} مواصفة تفاعلية: الهوية، الأسس البصرية، الإدخال، أنماط التجربة، وإمكانية الوصول.`,
+        en: `Tone UI design system across 6 groups and ${topicCount} interactive specs: Brand, Foundations, Interaction & Motion, Guidelines, Inclusivity & Privacy, Architecture & Delivery.`,
+        zh: `Tone UI 设计系统（6 大分组、${topicCount} 项交互规范）：入门与品牌、视觉基础、交互与动效、界面规范、无障碍/隐私与离线、架构与工程交付。`,
+        ja: `Tone UI デザインシステム（6 グループ・${topicCount} の仕様）：入門とブランド、ビジュアル基盤、インタラクションとモーション、UI ガイドライン、インクルージョン・プライバシー、アーキテクチャと配信。`,
+        "zh-tw": `Tone UI 設計系統（6 大分組、${topicCount} 項互動規範）：入門與品牌、視覺基礎、互動與動效、介面規範、無障礙/隱私與離線、架構與工程交付。`,
+        ko: `Tone UI 디자인 시스템 (6개 그룹, ${topicCount}개 규격): 시작 및 브랜드, 비주얼 기반, 인터랙션 및 모션, 가이드라인, 포용성·프라이버시, 아키텍처 및 배포.`,
+        fr: `Design system Tone UI en 6 groupes et ${topicCount} spécifications : marque, fondations, interaction, directives UI, inclusivité et confidentialité, architecture et livraison.`,
+        de: `Tone UI Designsystem in 6 Gruppen und ${topicCount} Spezifikationen: Marke, Grundlagen, Interaktion & Motion, Richtlinien, Barrierefreiheit & Datenschutz, Architektur.`,
+        es: `Sistema de diseño Tone UI en 6 grupos y ${topicCount} especificaciones: marca, fundamentos, interacción, directrices UI, inclusión y privacidad, arquitectura y entrega.`,
+        pt: `Design system Tone UI em 6 grupos e ${topicCount} especificações: marca, fundamentos, interação, diretrizes UI, inclusão e privacidade, arquitetura e entrega.`,
+        ar: `نظام تصميم Tone UI عبر 6 مجموعات و${topicCount} مواصفة: الهوية، الأسس البصرية، التفاعل والحركة، إرشادات الواجهة، الشمولية والخصوصية، والمعمارية والتسليم.`,
       }),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,
@@ -1440,6 +1460,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
   - React Native / Expo (+ NativeWind): ${origin}/r/tone/native/ToneTokens.rn.ts
   - HarmonyOS ArkUI (ArkTS): ${origin}/r/tone/native/ToneTokens.ets
   - WeChat / UniApp / Taro (WXSS): ${origin}/r/tone/native/tone.wxss
+- **Design System Specifications (${SYSTEM_TOPIC_SEO.length} Topics · 6 Groups)**: ${SYSTEM_TOPIC_SEO.map((t) => `[${t.enTitle}](${origin}/en/system/${t.slug})`).join(" · ")}
 - **Full Expanded Index**: ${origin}/llms-full.txt
 `;
 }
@@ -1936,6 +1957,7 @@ ${swatchCards}
 
 export function renderStaticRedirects(): string {
   const rules = [
+    "/install.sh /skill/install.sh 301",
     "/packs/tone/native/ToneTokens.swift /r/tone/native/ToneTokens.swift 301",
     "/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301",
     "/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301",

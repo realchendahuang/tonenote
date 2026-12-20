@@ -13,7 +13,7 @@
   --toast-swipe-movement-x: 0px;
   --toast-swipe-movement-y: 0px;
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: 100%;
   transform-origin: bottom center;
@@ -50,8 +50,7 @@
 .tone-toast[data-expanded="true"]::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   top: 100%;
   height: 12px;
 }
@@ -150,6 +149,15 @@
   }
 }
 
+@keyframes tone-skeleton-sweep-rtl {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
 .tone-skeleton {
   --tone-skel-delay: 0ms;
   position: relative;
@@ -158,6 +166,11 @@
   border-radius: var(--tone-radius-sm);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-muted);
+}
+
+.tone-skeleton[data-variant="text"] {
+  border-radius: var(--tone-radius-sm);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
 }
 
 .tone-skeleton[data-variant="circle"] {
@@ -179,10 +192,17 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
+    var(--tone-skeleton-shimmer, rgba(255, 255, 255, 0.55)) 50%,
     transparent 100%
   );
-  animation: tone-skeleton-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: tone-skeleton-sweep var(--tone-dur-skeleton, 1600ms)
+    var(--tone-ease-skeleton, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+  animation-delay: var(--tone-skel-delay, 0ms);
+}
+
+[dir="rtl"] .tone-skeleton::after,
+.tone-skeleton[dir="rtl"]::after {
+  animation-name: tone-skeleton-sweep-rtl;
 }
 
 .dark .tone-skeleton::after,
@@ -192,9 +212,23 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.06) 50%,
+    var(--tone-skeleton-shimmer, rgba(255, 255, 255, 0.06)) 50%,
     transparent 100%
   );
+}
+
+/* Calm zero-CLS content reveal after skeleton exits (fails safe to opacity: 1 without @starting-style) */
+.tone-skeleton-fade-in {
+  opacity: 1;
+  transition: opacity var(--tone-dur-control, 150ms) var(--tone-ease-out, ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.tone-skeleton-fade-in[data-starting-style] {
+  opacity: 0;
 }
 
 @keyframes tone-spin {
@@ -538,12 +572,11 @@
   transform: translate3d(var(--tone-indicator-x, 0px), var(--tone-indicator-y, 0px), 0);
 }
 
+/* GPU-compositor only (transform + opacity): JS publishes --tone-indicator-x/y/w/h physically from left. */
 [data-tone-indicator-animated="true"] > .tone-indicator,
 .tone-indicator[data-tone-indicator-animated="true"] {
   transition:
     transform var(--tone-dur-control) var(--tone-ease-out),
-    width var(--tone-dur-control) var(--tone-ease-out),
-    height var(--tone-dur-control) var(--tone-ease-out),
     opacity var(--tone-dur-micro) var(--tone-ease-out);
 }
 
@@ -683,6 +716,11 @@
   object-fit: none;
   object-position: top left;
   overflow: clip;
+}
+
+:root[dir="rtl"]::view-transition-old(tone-main),
+:root[dir="rtl"]::view-transition-new(tone-main) {
+  object-position: top right;
 }
 
 ::view-transition-old(tone-main) {

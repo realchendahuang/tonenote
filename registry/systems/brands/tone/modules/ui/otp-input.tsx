@@ -5,9 +5,9 @@ import { AlertCircle } from "lucide-react";
 import { useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_DURATIONS, TONE_EASE_OUT, TONE_ERROR_SHAKE } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -96,7 +96,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
     },
     forwardedRef
   ) {
-    const isZh = useToneLocale(localeProp) === "zh";
+    const isZh = isToneZhLocale(useToneLocale(localeProp));
     const motionMode = useToneMotionMode();
     const reduced = motionMode !== "normal";
     const fieldCtx = useToneFieldContext();
@@ -238,7 +238,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
             aria-labelledby={resolvedLabelledBy}
             aria-describedby={describedBy}
             aria-invalid={hasError ? true : ariaInvalidProp}
-            className="inline-flex items-center gap-1.5 select-none"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 select-none"
           >
             {Array.from({ length }, (_, idx) => (
               <React.Fragment key={idx}>
@@ -252,9 +252,17 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                   <BaseOTPField.Input
                     ref={idx === 0 ? forwardedRef : undefined}
                     autoFocus={autoFocus && idx === 0}
+                    onKeyDown={(e) => {
+                      if (isImeComposing(e)) {
+                        e.preventDefault();
+                        (
+                          e as unknown as { preventBaseUIHandler?: () => void }
+                        ).preventBaseUIHandler?.();
+                      }
+                    }}
                     aria-labelledby={idx === 0 ? resolvedLabelledBy : undefined}
                     aria-label={
-                      idx === 0
+                      idx === 0 && resolvedLabelledBy
                         ? undefined
                         : resolvedAriaLabel
                           ? `${resolvedAriaLabel} ${idx + 1}`
@@ -267,7 +275,10 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                     aria-invalid={hasError ? true : undefined}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                      length > 6
+                        ? "w-8 sm:w-[var(--tone-control-h-md)]"
+                        : "w-[var(--tone-control-h-md)]",
                       !hasError && completeFlash && "border-[var(--tone-success)]"
                     )}
                   />
@@ -280,7 +291,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
           <p
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+            className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
           >
             <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
             <span>{errorMessage ?? lastErrorRef.current}</span>

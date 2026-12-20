@@ -2216,7 +2216,9 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
           const wideMetrics = await page.evaluate(() => {
             const article = document.querySelector("main article");
             const articleW = article ? Math.round(article.getBoundingClientRect().width) : 0;
-            const toc = document.querySelector("main aside");
+            const toc = Array.from(document.querySelectorAll("main aside")).find(
+              (el) => !el.closest("article")
+            );
             const tocVisible = Boolean(toc && getComputedStyle(toc).display !== "none");
             return { articleW, tocVisible };
           });

@@ -1,8 +1,10 @@
+// @vitest-environment happy-dom
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { act, cleanup, render, renderHook } from "@testing-library/react";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createToneDiffHunks,
   ToneActionSheet,
@@ -79,6 +81,12 @@ import {
 import { ToneMorphCard } from "../../../../registry/systems/brands/tone/modules/ui/morph-card.tsx";
 import { ToneQrCode } from "../../../../registry/systems/brands/tone/modules/ui/qr-code.tsx";
 import { ToneSignaturePad } from "../../../../registry/systems/brands/tone/modules/ui/signature-pad.tsx";
+import {
+  SkeletonRegion,
+  ToneSkeleton as ModuleToneSkeleton,
+  ToneSkeletonRegion,
+  useToneDelayedLoading,
+} from "../../../../registry/systems/brands/tone/modules/ui/skeleton.tsx";
 import { ToneTour } from "../../../../registry/systems/brands/tone/modules/ui/tour.tsx";
 import { ToneTransfer } from "../../../../registry/systems/brands/tone/modules/ui/transfer.tsx";
 import {
@@ -780,7 +788,7 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       />
     );
     expect(groupHtml).toContain("+1");
-    expect(groupHtml).toContain("-space-x-1.5");
+    expect(groupHtml).toContain("-ms-1.5");
   });
 
   it("propagates ToneLocaleProvider context across extension components", () => {
@@ -3378,5 +3386,243 @@ describe("10-principle polarity, calm neutral, and touch-target hardening", () =
       />
     );
     expect(searchHtml).not.toContain("bg-[var(--tone-accent-soft)]");
+  });
+});
+
+describe("ToneSkeleton variants, useToneDelayedLoading, and ToneSkeletonRegion", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("emits data-slot, data-variant, pill superellipse mapping, and clamped staggered text lines", () => {
+    const html = renderToStaticMarkup(
+      <>
+        <ModuleToneSkeleton />
+        <ModuleToneSkeleton rounded="full" />
+        <ModuleToneSkeleton variant="pill" className="h-6 w-24" />
+        <ModuleToneSkeleton variant="circle" />
+        <ModuleToneSkeleton variant="text" lines={10} />
+        <ModuleToneSkeleton variant="text" lines={0} />
+      </>
+    );
+
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    const roots = Array.from(host.querySelectorAll(':scope > [data-slot="skeleton"]'));
+    expect(roots).toHaveLength(6);
+
+    expect(roots[0]!.getAttribute("data-variant")).toBe("default");
+    expect(roots[0]!.className).toContain("tone-skeleton");
+    expect(roots[0]!.getAttribute("aria-hidden")).toBe("true");
+
+    // rounded="full" on default maps to data-variant="pill" for superellipse(1.06)
+    expect(roots[1]!.getAttribute("data-variant")).toBe("pill");
+    expect(roots[1]!.className).toContain("rounded-[var(--tone-radius-pill)]");
+
+    expect(roots[2]!.getAttribute("data-variant")).toBe("pill");
+    expect(roots[2]!.className).toContain("rounded-[var(--tone-radius-pill)]");
+    expect(roots[2]!.className).toContain("h-6");
+    expect(roots[2]!.className).toContain("w-24");
+
+    expect(roots[3]!.getAttribute("data-variant")).toBe("circle");
+    expect(roots[3]!.className).toContain("rounded-full");
+
+    // text variant clamps to 8 lines with staggered --tone-skel-delay capped at 450ms
+    expect(roots[4]!.getAttribute("data-variant")).toBe("text");
+    const clampedBars = roots[4]!.querySelectorAll(".tone-skeleton");
+    expect(clampedBars).toHaveLength(8);
+    expect(clampedBars[0]!.getAttribute("style")).toContain("--tone-skel-delay:0ms");
+    expect(clampedBars[1]!.getAttribute("style")).toContain("--tone-skel-delay:90ms");
+    expect(clampedBars[5]!.getAttribute("style")).toContain("--tone-skel-delay:450ms");
+    expect(clampedBars[7]!.getAttribute("style")).toContain("--tone-skel-delay:450ms");
+    expect(clampedBars[7]!.className).toContain("w-3/4");
+    expect(clampedBars[0]!.className).not.toContain("after:[animation-delay:");
+
+    // text variant clamps lower bound to 1 line at full width
+    const minBars = roots[5]!.querySelectorAll(".tone-skeleton");
+    expect(minBars).toHaveLength(1);
+    expect(minBars[0]!.className).toContain("w-full");
+    expect(minBars[0]!.className).not.toContain("w-3/4");
+  });
+
+  it("suppresses skeleton flash on fast loads (<200ms) and holds minDurationMs (>=300ms) once shown", () => {
+    vi.useFakeTimers();
+
+    // Fast load finishes at 150ms -> never becomes true
+    const fast = renderHook(({ loading }) => useToneDelayedLoading(loading), {
+      initialProps: { loading: true },
+    });
+    expect(fast.result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(fast.result.current).toBe(false);
+    fast.rerender({ loading: false });
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(fast.result.current).toBe(false);
+    fast.unmount();
+
+    // Slow load crosses 200ms -> stays true at least 300ms (until t=500ms)
+    const slow = renderHook(({ loading }) => useToneDelayedLoading(loading), {
+      initialProps: { loading: true },
+    });
+    act(() => {
+      vi.advanceTimersByTime(199);
+    });
+    expect(slow.result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(slow.result.current).toBe(true);
+
+    // Finishes at t=250ms (50ms elapsed) -> must hold for remaining 250ms
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    slow.rerender({ loading: false });
+    expect(slow.result.current).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(249);
+    });
+    expect(slow.result.current).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(slow.result.current).toBe(false);
+    slow.unmount();
+  });
+
+  it("supports delayMs=0 immediately, handles loading re-entry during hold, and cleans up timers on unmount", () => {
+    vi.useFakeTimers();
+
+    // delayMs=0 renders true immediately (SSR-safe too)
+    const imm = renderHook(
+      ({ loading }) => useToneDelayedLoading(loading, { delayMs: 0, minDurationMs: 300 }),
+      { initialProps: { loading: true } }
+    );
+    expect(imm.result.current).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    imm.rerender({ loading: false });
+    expect(imm.result.current).toBe(true);
+
+    // Re-enter loading during hold -> stays visible without restarting delay
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    imm.rerender({ loading: true });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(imm.result.current).toBe(true);
+    imm.rerender({ loading: false });
+    expect(imm.result.current).toBe(false);
+    imm.unmount();
+
+    // Unmount clears pending delay timer
+    const clearSpy = vi.spyOn(globalThis, "clearTimeout");
+    const unmounting = renderHook(({ loading }) => useToneDelayedLoading(loading), {
+      initialProps: { loading: true },
+    });
+    expect(vi.getTimerCount()).toBe(1);
+    unmounting.unmount();
+    expect(clearSpy).toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("manages ToneSkeletonRegion a11y, SSR initial render, and fade-in only after skeleton was shown", () => {
+    expect(SkeletonRegion).toBe(ToneSkeletonRegion);
+
+    // Initial SSR render with loading=false must NOT emit tone-skeleton-fade-in or aria-busy
+    const ssrReady = renderToStaticMarkup(
+      <ToneSkeletonRegion loading={false} fallback={<ModuleToneSkeleton />}>
+        <p>Ready content</p>
+      </ToneSkeletonRegion>
+    );
+    expect(ssrReady).toContain('data-slot="skeleton-region"');
+    expect(ssrReady).toContain('data-state="ready"');
+    expect(ssrReady).not.toContain("aria-busy");
+    expect(ssrReady).not.toContain('role="status"');
+    expect(ssrReady).not.toContain("tone-skeleton-fade-in");
+
+    // Initial SSR render with loading=true and delayMs=0 renders fallback + live region immediately
+    const ssrLoading = renderToStaticMarkup(
+      <ToneSkeletonRegion
+        loading={true}
+        delayMs={0}
+        label="Fetching metrics"
+        fallback={<ModuleToneSkeleton />}
+      >
+        <p>Ready content</p>
+      </ToneSkeletonRegion>
+    );
+    expect(ssrLoading).toContain('data-state="loading"');
+    expect(ssrLoading).toContain('aria-busy="true"');
+    expect(ssrLoading).toContain('role="status"');
+    expect(ssrLoading).toContain('aria-live="polite"');
+    expect(ssrLoading).toContain("Fetching metrics");
+
+    // Client lifecycle: pending -> loading -> ready (with fade-in only after skeleton showed)
+    vi.useFakeTimers();
+    const { container, rerender, unmount } = render(
+      <ToneSkeletonRegion
+        loading={true}
+        delayMs={200}
+        minDurationMs={300}
+        fallback={<ModuleToneSkeleton />}
+      >
+        <p>Loaded data</p>
+      </ToneSkeletonRegion>
+    );
+    const region = container.querySelector('[data-slot="skeleton-region"]')!;
+    expect(region.getAttribute("data-state")).toBe("pending");
+    expect(region.getAttribute("aria-busy")).toBe("true");
+    expect(region.getAttribute("role")).toBeNull();
+    expect(region.textContent).toBe("Loaded data");
+    expect(region.querySelector(".tone-skeleton-fade-in")).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(region.getAttribute("data-state")).toBe("loading");
+    expect(region.getAttribute("role")).toBe("status");
+    expect(region.getAttribute("aria-live")).toBe("polite");
+    expect(region.querySelector(".sr-only")?.textContent).toBe("Loading…");
+
+    rerender(
+      <ToneSkeletonRegion
+        loading={false}
+        delayMs={200}
+        minDurationMs={300}
+        fallback={<ModuleToneSkeleton />}
+      >
+        <p>Loaded data</p>
+      </ToneSkeletonRegion>
+    );
+    // Still holding skeleton until minDurationMs expires
+    expect(region.getAttribute("data-state")).toBe("loading");
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(region.getAttribute("data-state")).toBe("ready");
+    expect(region.getAttribute("aria-busy")).toBeNull();
+    expect(region.getAttribute("role")).toBeNull();
+    expect(region.querySelector(".tone-skeleton-fade-in")).not.toBeNull();
+    expect(region.textContent).toBe("Loaded data");
+
+    // label="" omits sr-only node
+    rerender(
+      <ToneSkeletonRegion loading={true} delayMs={0} label="" fallback={<ModuleToneSkeleton />}>
+        <p>Loaded data</p>
+      </ToneSkeletonRegion>
+    );
+    expect(region.getAttribute("data-state")).toBe("loading");
+    expect(region.querySelector(".sr-only")).toBeNull();
+    unmount();
   });
 });

@@ -19,6 +19,7 @@ export {
   TONE_MOTION_SCHEMA,
   TONE_NEUTRAL_LADDER,
   TONE_SAND_CANVAS_SCHEMA,
+  TONE_SKELETON_SCHEMA,
   TONE_STATUS_SCHEMA,
   type ToneCubicBezier,
   type ToneElevationTokens,

@@ -1396,7 +1396,7 @@ function TextareaThumb({ locale }: { locale: Locale }) {
     }
   }, [initialText]);
   return (
-    <div className="w-full max-w-[224px]">
+    <div className="w-full max-w-[224px] [&>div>div:last-child]:justify-end">
       <ToneTextarea
         size="sm"
         rows={2}

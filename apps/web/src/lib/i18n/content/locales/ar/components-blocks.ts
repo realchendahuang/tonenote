@@ -947,6 +947,18 @@ const dict: ContentDictionary = {
   "Version history": "سجل الإصدارات",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### ملخص التحقق من مزامنة مستندات ToneNote\n\nأصبحت خدمات مزامنة المستندات تبثّ لقطات تزايدية كل 15 ثانية دون أي تنازع في الكتابة:\n\n- تم التحقق من `46` مساحة عمل (`1,482` مستندًا نشطًا)\n- تم تدقيق قواعد دمج التعارضات في `sync-policy.ts` وحدود الحفظ التلقائي دون اتصال\n- انخفض زمن استجابة المزامنة P95 عبر 5 مناطق من `112 ms` إلى `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "القرارات الرئيسية من مراجعة اليوم:",
+  "Simplify onboarding copy for clarity": "تبسيط نص الإعداد الأولي للوضوح",
+  "Align dark-mode surface hierarchy on mobile": "مواءمة تسلسل أسطح الوضع الداكن على الجوال",
+  "Complete QA checks before Friday's release": "إكمال فحوصات ضمان الجودة قبل إصدار الجمعة",
+  "Thinking…\u0000思考中…": "جارٍ التفكير…\u0000جارٍ التفكير…",
+  "Thinking Shimmer": "وميض التفكير",
+  "Shimmering status text displayed during reasoning or generation.":
+    "نص حالة متلألئ يُعرض أثناء الاستدلال أو التوليد.",
+  "Optional extra class names.": "أسماء أصناف إضافية اختيارية.",
+  "Checking component contracts and contrast ratios…": "التحقق من عقود المكوّنات ونسب التباين…",
+  "Thinking…\u0000正在思考与校验…": "جارٍ التفكير…\u0000جارٍ التفكير والتحقق…",
 };
 
 export default dict;

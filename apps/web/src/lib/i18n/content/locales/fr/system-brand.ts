@@ -1,6 +1,9 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "Design System": "Design System",
+  Copied: "Copié",
+  Copy: "Copier",
   "Light mark": "Marque claire",
   "Dark mark": "Marque sombre",
   Monochrome: "Monochrome",
@@ -18,7 +21,6 @@ const dict: ContentDictionary = {
   Clearspace: "Dégagement",
   "Mark & clearspace": "Marque et dégagement",
   "Tone UI emblem": "Emblème Tone UI",
-  Components: "Composants",
   System: "Système",
   "Download {labelEn} ({format})": "Télécharger {labelEn} ({format})",
   Minimum: "Minimum",
@@ -30,7 +32,7 @@ const dict: ContentDictionary = {
   "No snapshots yet": "Aucun instantané pour l'instant",
   "Create snapshot": "Créer un instantané",
   "Snapshot created": "Instantané créé",
-  "Search\u0000搜索": "Recherche",
+  Search: "Recherche",
   "No matches yet": "Aucun résultat pour l'instant",
   "Reset filter": "Réinitialiser le filtre",
   "Filters cleared": "Filtres effacés",
@@ -104,7 +106,7 @@ const dict: ContentDictionary = {
   Visual: "Visuel",
   "Type & Copy": "Typo et texte",
   "Interaction\u0000交互": "Interaction",
-  "Play motion\u0000演示交互": "Tester l'interaction",
+  "Play motion": "Tester l'interaction",
   "Craft Standards": "Standards de finition",
   "Craft Standards Tokens": "Variables des standards de savoir-faire",
   "Ten craft benchmarks": "Dix standards de finition",
@@ -391,6 +393,29 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "Retour instantané et mouvement mesuré",
   "Forgiveness & Safe Recovery": "Tolérance à l'erreur et récupération sûre",
   "Accessible by Default": "Accessible par défaut",
+  "Design language, foundations, guidelines & delivery architecture":
+    "Langage de design, fondations, directives et architecture de livraison",
+  "Components\u0000组件库": "Composants",
+  "Components\u0000组件": "Composants",
+  "On-demand atomic primitives & interactive controls":
+    "Primitives atomiques et contrôles interactifs à la demande",
+  Patterns: "Modèles",
+  "Copyable pages, workflows, editorial blocks & AI orchestrations":
+    "Pages complètes, parcours, blocs éditoriaux et orchestrations IA copiables",
+  "AI & Skill": "IA et Skill",
+  "L0–L3 progressive endpoints, offline audit CLI & prompts":
+    "Points de terminaison L0–L3, CLI d'audit hors ligne et prompts",
+  "Install tokens & Tailwind v4 bridge": "Installer les tokens et le pont Tailwind v4",
+  "Add an atomic component": "Ajouter un composant atomique",
+  "Install offline Skill CLI": "Installer la CLI Skill hors ligne",
+  "Compact L0 router for agents & developers": "Routeur L0 compact pour agents et développeurs",
+  "Neutral scale, G² radii & Tailwind v4 vars":
+    "Échelle neutre, rayons G² et variables Tailwind v4",
+  "Indexes all 31 system specs & components": "Indexe les 31 spécifications et tous les composants",
+  "Site architecture": "Architecture du site",
+  "Quick start": "Démarrage rapide",
+  "Specification groups": "Groupes de spécifications",
+  "Reference Endpoints": "Points de référence",
 };
 
 export default dict;

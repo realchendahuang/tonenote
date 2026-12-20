@@ -129,8 +129,14 @@
 
   <block wx:elif="{{node.type === 'Skeleton'}}">
     <view wx:if="{{node.props.variant === 'circle'}}" class="tone-genui-skeleton-circle"></view>
+    <view wx:elif="{{node.props.variant === 'pill'}}" class="tone-genui-skeleton-pill"></view>
     <view wx:else>
-      <view wx:for="{{node.props.lineItems}}" wx:key="index" class="tone-genui-skeleton-box" style="width: {{item.widthPct}}%;"></view>
+      <view
+        wx:for="{{node.props.lineItems}}"
+        wx:key="index"
+        class="tone-genui-skeleton-box {{node.props.rounded === 'full' ? 'tone-genui-skeleton-box--full' : ''}}"
+        style="width: {{item.widthPct}}%; --tone-skel-delay: {{item.delayMs}}ms;"
+      ></view>
     </view>
   </block>
 

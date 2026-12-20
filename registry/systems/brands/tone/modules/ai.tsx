@@ -57,6 +57,11 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import {
+  ToneCitationChip,
+  type ToneCitationChipProps,
+  type ToneCitationSource,
+} from "./citation-chip";
 import { toneCn } from "./cn";
 import { ToneEmptyState } from "./empty-state";
 import {
@@ -86,7 +91,6 @@ import { ToneButton } from "./ui/button";
 import { ToneCheckbox } from "./ui/checkbox";
 import { ToneCodeBlock, type ToneCodeLanguage } from "./ui/code-block";
 import { ToneCopyButton } from "./ui/copy-button";
-import { ToneHoverCard } from "./ui/hover-card";
 import { ToneInput } from "./ui/input";
 import { TonePopover } from "./ui/popover";
 import { ToneCollapse } from "./ui/presence";
@@ -94,6 +98,8 @@ import { ToneSegmentedControl } from "./ui/segmented-control";
 import { ToneSelect } from "./ui/select";
 import { ToneSpinner } from "./ui/spinner";
 import { ToneTooltip } from "./ui/tooltip";
+
+export { ToneCitationChip, type ToneCitationChipProps, type ToneCitationSource };
 
 function normalizePct(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -197,7 +203,8 @@ export function ToneReasoningPanel({
   locale: localeProp,
   className = "",
 }: ToneReasoningPanelProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const [internalOpen, setInternalOpen] = React.useState<boolean>(
     defaultOpen ?? status === "thinking"
@@ -307,108 +314,7 @@ export function ToneReasoningPanel({
   );
 }
 
-/* --- 4.2 ToneCitationChip + ToneSourcesBar --- */
-
-export interface ToneCitationSource {
-  id: string;
-  index: number;
-  title: string;
-  domain: string;
-  url?: string;
-  excerpt: string;
-  confidence?: number;
-  publishedAt?: string;
-}
-
-export interface ToneCitationChipProps {
-  source: ToneCitationSource;
-  showDomain?: boolean;
-  onSelect?: (source: ToneCitationSource) => void;
-  locale?: ToneLocale;
-  className?: string;
-}
-
-export function ToneCitationChip({
-  source,
-  showDomain = false,
-  onSelect,
-  locale: localeProp,
-  className = "",
-}: ToneCitationChipProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
-  const safeUrl = sanitizeToneSafeHref(source.url);
-  return (
-    <ToneHoverCard
-      side="top"
-      align="start"
-      className="w-72"
-      trigger={
-        <button
-          type="button"
-          onClick={() => onSelect?.(source)}
-          style={{ fontSize: "var(--tone-text-sm)" }}
-          className={toneCn(
-            "tone-focus tone-touch-target tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-            className
-          )}
-        >
-          <span>[{source.index}]</span>
-          {showDomain && <span className="max-w-[90px] truncate font-normal">{source.domain}</span>}
-        </button>
-      }
-    >
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div
-              style={{ fontSize: "var(--tone-text-caption)" }}
-              className="line-clamp-2 font-semibold text-[var(--tone-ink)]"
-            >
-              {source.title}
-            </div>
-            <div
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-              className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
-            >
-              {source.domain}
-              {source.publishedAt ? ` · ${source.publishedAt}` : ""}
-            </div>
-          </div>
-          {safeUrl && (
-            <a
-              href={safeUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={source.title}
-              className="tone-focus tone-touch-target shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <ArrowUpRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </a>
-          )}
-        </div>
-        <p
-          style={{ fontSize: "var(--tone-text-caption)" }}
-          className="line-clamp-3 border-s-2 border-[var(--tone-border)] ps-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
-        >
-          {source.excerpt}
-        </p>
-        {source.confidence !== undefined && (
-          <div
-            style={{ fontSize: "var(--tone-text-sm)" }}
-            className="tone-tabular flex items-center justify-between text-[var(--tone-ink-muted)]"
-          >
-            <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
-            <span>
-              {isZh
-                ? `匹配度 ${normalizePct(source.confidence)}%`
-                : `Match ${normalizePct(source.confidence)}%`}
-            </span>
-          </div>
-        )}
-      </div>
-    </ToneHoverCard>
-  );
-}
+/* --- 4.2 ToneCitationChip (re-exported from ./citation-chip) + ToneSourcesBar --- */
 
 export interface ToneSourcesBarProps {
   sources: ReadonlyArray<ToneCitationSource>;
@@ -425,7 +331,8 @@ export function ToneSourcesBar({
   locale: localeProp,
   className = "",
 }: ToneSourcesBarProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const [expanded, setExpanded] = React.useState(defaultExpanded);
 
@@ -868,7 +775,8 @@ export function ToneDiffViewer({
   locale: localeProp,
   className = "",
 }: ToneDiffViewerProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [internalMode, setInternalMode] = React.useState<"unified" | "split">(defaultViewMode);
   const [internalDecisions, setInternalDecisions] = React.useState<
     Record<string, "pending" | "accepted" | "rejected">
@@ -1403,7 +1311,7 @@ export function ToneAgentTree({
   className = "",
 }: ToneAgentTreeProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [expanded, setExpanded] = React.useState<Set<string>>(
@@ -1703,7 +1611,8 @@ export function ToneTokenMeter({
   locale: localeProp,
   className = "",
 }: ToneTokenMeterProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const pct = Math.max(0, Math.min(100, Math.round((usedTokens / Math.max(1, maxTokens)) * 100)));
   const ringR = 6.5;
   const ringC = 2 * Math.PI * ringR;
@@ -1968,7 +1877,8 @@ export function ToneAgentPlanCard({
   locale: localeProp,
   className = "",
 }: ToneAgentPlanCardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [newStepTitle, setNewStepTitle] = React.useState("");
@@ -2295,7 +2205,8 @@ export function ToneArtifactCanvas({
   locale: localeProp,
   className = "",
 }: ToneArtifactCanvasProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -2656,7 +2567,7 @@ export function ToneArtifactCanvas({
             {activeViewMode === "preview" && (
               <div
                 className={toneCn(
-                  "mx-auto w-full transition-[max-width] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+                  "mx-auto w-full",
                   activeViewport === "mobile" ? "max-w-[390px]" : "max-w-none"
                 )}
               >
@@ -2846,7 +2757,8 @@ export function ToneChatThread({
   className = "",
   scrollClassName = "",
 }: ToneChatThreadProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -3043,12 +2955,16 @@ export function ToneChatThread({
                 const fb =
                   msg.feedback !== undefined ? msg.feedback : (internalFeedback[msg.id] ?? null);
                 const canRegenerate = Boolean(msg.onRegenerate || onRegenerate);
+                const canFeedback = Boolean(msg.onFeedback || onFeedback);
                 const showFooter =
                   !isSystem &&
                   !isMsgStreaming &&
                   (Boolean(msg.branch) ||
                     (!isUser &&
-                      (Boolean(msg.copyText) || canRegenerate || Boolean(msg.actions) || true)));
+                      (Boolean(msg.copyText) ||
+                        canRegenerate ||
+                        canFeedback ||
+                        Boolean(msg.actions))));
 
                 if (isSystem) {
                   return (
@@ -3486,7 +3402,8 @@ export function ToneToolCallCard({
   locale: localeProp,
   className = "",
 }: ToneToolCallCardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
 
   const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);
@@ -4144,7 +4061,8 @@ export function ToneContextTray({
   locale: localeProp,
   className = "",
 }: ToneContextTrayProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [filter, setFilter] = React.useState<"all" | ToneContextItemCategory>("all");
 
   const categoryLabels: Record<ToneContextItemCategory, string> = {
@@ -4793,7 +4711,8 @@ export function ToneAgentGraph({
   locale: localeProp,
   className = "",
 }: ToneAgentGraphProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 

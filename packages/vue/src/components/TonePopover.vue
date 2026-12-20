@@ -22,10 +22,12 @@ const props = withDefaults(
   defineProps<{
     side?: "top" | "right" | "bottom" | "left";
     triggerLabel?: string;
+    ariaLabel?: string;
   }>(),
   {
     side: "bottom",
     triggerLabel: "Toggle popover",
+    ariaLabel: undefined,
   }
 );
 
@@ -283,6 +285,7 @@ onUnmounted(() => {
       <div
         :id="contentId"
         ref="contentRef"
+        :aria-label="ariaLabel"
         class="tone-popover-content tone-popup-motion"
         :data-state="visualState"
         :data-side="effectiveSide"

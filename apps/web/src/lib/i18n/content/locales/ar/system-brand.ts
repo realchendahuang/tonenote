@@ -1,6 +1,9 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "Design System": "نظام التصميم",
+  Copied: "تم النسخ",
+  Copy: "نسخ",
   "Light mark": "الشعار الفاتح",
   "Dark mark": "الشعار الداكن",
   Monochrome: "أحادي اللون",
@@ -18,7 +21,6 @@ const dict: ContentDictionary = {
   Clearspace: "المساحة الخالية",
   "Mark & clearspace": "الشعار والمساحة الخالية",
   "Tone UI emblem": "شعار Tone UI",
-  Components: "المكوّنات",
   System: "النظام",
   "Download {labelEn} ({format})": "تنزيل {labelEn} ({format})",
   Minimum: "الحد الأدنى",
@@ -392,6 +394,28 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "استجابة فورية وحركة هادئة",
   "Forgiveness & Safe Recovery": "التسامح مع الأخطاء والاستعادة الآمنة",
   "Accessible by Default": "إتاحة شاملة افتراضياً",
+  "Design language, foundations, guidelines & delivery architecture":
+    "لغة التصميم والأسس البصرية وإرشادات التفاعل ومعمارية التسليم",
+  "Components\u0000组件库": "مكتبة المكوّنات",
+  "Components\u0000组件": "المكوّنات",
+  "On-demand atomic primitives & interactive controls":
+    "عناصر ذرّية وعناصر تحكم تفاعلية تُنسخ عند الحاجة",
+  Patterns: "الأنماط المركّبة",
+  "Copyable pages, workflows, editorial blocks & AI orchestrations":
+    "صفحات كاملة ومسارات عمل وكتل تحريرية وتنسيقات ذكاء اصطناعي قابلة للنسخ",
+  "AI & Skill": "الذكاء الاصطناعي وSkill",
+  "L0–L3 progressive endpoints, offline audit CLI & prompts":
+    "نقاط نهاية تدريجية L0–L3 وأداة CLI للتدقيق دون اتصال ومطالبات",
+  "Install tokens & Tailwind v4 bridge": "تثبيت الرموز وجسر Tailwind v4",
+  "Add an atomic component": "إضافة مكوّن ذرّي",
+  "Install offline Skill CLI": "تثبيت أداة Skill CLI دون اتصال",
+  "Compact L0 router for agents & developers": "موجّه L0 مقتضب للوكلاء والمطورين",
+  "Neutral scale, G² radii & Tailwind v4 vars": "التدرج المحايد وزوايا G² ومتغيرات Tailwind v4",
+  "Indexes all 31 system specs & components": "يفهرس جميع المواصفات الـ31 والمكوّنات",
+  "Site architecture": "بنية الموقع",
+  "Quick start": "بدء سريع",
+  "Specification groups": "مجموعات المواصفات",
+  "Reference Endpoints": "نقاط النهاية المرجعية",
 };
 
 export default dict;

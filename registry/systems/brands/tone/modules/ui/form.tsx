@@ -6,10 +6,15 @@ import { useField, useForm, useStore } from "@tanstack/react-form";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { isImeComposing } from "../runtime";
-import { ToneField, ToneFormErrorsContext, type ToneFieldProps } from "./field";
+import {
+  ToneField,
+  ToneFormErrorsContext,
+  type ToneFieldProps,
+  type ToneFormErrorsMap,
+} from "./field";
 
 export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
-  errors?: Record<string, string | string[]>;
+  errors?: ToneFormErrorsMap;
   validationMode?: "onSubmit" | "onBlur" | "onChange";
   onFormSubmit?: (formValues: Record<string, unknown>) => void;
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
@@ -33,11 +38,19 @@ export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(functio
   },
   ref
 ) {
+  const baseErrors = React.useMemo(() => {
+    if (!errors) return undefined;
+    const out: Record<string, string | string[]> = {};
+    for (const [k, v] of Object.entries(errors)) {
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }, [errors]);
   return (
     <ToneFormErrorsContext.Provider value={errors}>
       <BaseForm
         ref={ref}
-        errors={errors}
+        errors={baseErrors}
         validationMode={validationMode}
         onFormSubmit={onFormSubmit ? (values) => onFormSubmit(values) : undefined}
         onSubmit={onSubmit}
@@ -92,24 +105,20 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
           "m-0 flex min-w-0 flex-col gap-3 border-0 p-0",
           variant === "card" &&
             "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4",
-          disabled && "opacity-60",
+          disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
         {...rest}
       >
-        {(legend || description) && (
-          <div className="space-y-0.5">
-            {legend && (
-              <BaseFieldset.Legend className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {legend}
-              </BaseFieldset.Legend>
-            )}
-            {description && (
-              <p className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
-                {description}
-              </p>
-            )}
-          </div>
+        {legend && (
+          <BaseFieldset.Legend className="mb-0.5 text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {legend}
+          </BaseFieldset.Legend>
+        )}
+        {description && (
+          <p className="-mt-2 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+            {description}
+          </p>
         )}
         <div className="flex min-w-0 flex-col gap-3">{children}</div>
       </BaseFieldset.Root>

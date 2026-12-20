@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -37,12 +37,15 @@ export interface ToneArcSliderProps {
   /** Show a subtle floating value bubble while dragging (default `false`). */
   showDragTooltip?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
+  error?: string | boolean | null;
   haptic?: boolean;
   sound?: boolean;
   id?: string;
   name?: string;
   locale?: ToneLocale;
   "aria-label"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
   className?: string;
@@ -114,19 +117,22 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
       formatValue,
       showDragTooltip = false,
       disabled: disabledProp,
+      readOnly = false,
+      error,
       haptic = true,
       sound = false,
       id: idProp,
       name,
       locale: localeProp,
       "aria-label": ariaLabelProp,
+      "aria-invalid": ariaInvalidProp,
       "aria-labelledby": ariaLabelledbyProp,
       "aria-describedby": ariaDescribedbyProp,
       className = "",
     },
     forwardedRef
   ) {
-    const isZh = useToneLocale(localeProp) === "zh";
+    const isZh = isToneZhLocale(useToneLocale(localeProp));
     const fieldCtx = useToneFieldContext();
     const resolvedLabelledBy =
       ariaLabelledbyProp ?? (!ariaLabelProp ? fieldCtx?.labelId : undefined);
@@ -139,7 +145,12 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
     const gradId = `tone-arc-${autoId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
     const id = idProp ?? fieldCtx?.controlId ?? autoId;
     const effectiveDisabled = Boolean(disabledProp ?? fieldCtx?.disabled);
-    const hasError = Boolean(fieldCtx?.invalid) || Boolean(!fieldCtx && formError);
+    const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const hasError =
+      Boolean(error) ||
+      isAriaInvalid ||
+      Boolean(fieldCtx?.invalid) ||
+      Boolean(!fieldCtx && formError);
     const describedBy =
       [ariaDescribedbyProp, fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(" ") ||
       undefined;
@@ -216,7 +227,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
     );
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (effectiveDisabled) return;
+      if (effectiveDisabled || readOnly) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       e.preventDefault();
       activePointerRef.current = e.pointerId;
@@ -248,7 +259,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (effectiveDisabled) return;
+      if (effectiveDisabled || readOnly) return;
       const largeStep = Math.max(step, span / 10);
       let next: number | null = null;
       if (e.key === "ArrowRight" || e.key === "ArrowUp") {
@@ -317,7 +328,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
       <div
         className={toneCn(
           "inline-flex max-w-full items-center justify-center gap-2 select-none",
-          effectiveDisabled && "opacity-50",
+          effectiveDisabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
       >
@@ -340,7 +351,8 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           aria-valuenow={currentValue}
           aria-valuetext={valueText}
           aria-disabled={effectiveDisabled || undefined}
-          aria-invalid={hasError || undefined}
+          aria-readonly={readOnly || undefined}
+          aria-invalid={hasError ? true : ariaInvalidProp}
           aria-label={resolvedAriaLabel}
           aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}
@@ -356,7 +368,14 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
             effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
           )}
         >
-          {resolvedName && <input type="hidden" name={resolvedName} value={currentValue} />}
+          {resolvedName && (
+            <input
+              type="hidden"
+              name={resolvedName}
+              value={currentValue}
+              disabled={effectiveDisabled}
+            />
+          )}
 
           <svg
             ref={svgRef}
@@ -367,9 +386,9 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           >
             <defs>
               <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="var(--tone-spectrum-warm)" stopOpacity="0.95" />
-                <stop offset="72%" stopColor="var(--tone-spectrum-warm)" stopOpacity="0.62" />
-                <stop offset="100%" stopColor="var(--tone-spectrum-warm)" stopOpacity="0.34" />
+                <stop offset="0%" stopColor="var(--tone-spectrum-warm)" stopOpacity="0.38" />
+                <stop offset="65%" stopColor="var(--tone-spectrum-warm)" stopOpacity="0.68" />
+                <stop offset="100%" stopColor="var(--tone-spectrum-warm)" stopOpacity="0.96" />
               </linearGradient>
             </defs>
 

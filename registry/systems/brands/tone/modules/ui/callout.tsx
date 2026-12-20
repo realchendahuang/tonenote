@@ -1,20 +1,30 @@
 "use client";
 
-import { AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, Cpu, Info } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, Cpu, Info, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIcon } from "../icons";
 import { triggerToneHaptic, useToneLocale } from "../runtime";
+import { ToneButton } from "./button";
 import { ToneCollapse } from "./presence";
 
-export type ToneCalloutTone = "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
+/** Semantic callout tone (`"destructive"` canonical; `"danger"` kept as backward-compatible alias). */
+export type ToneCalloutTone =
+  | "neutral"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "danger"
+  | "ai";
+type ResolvedCalloutTone = Exclude<ToneCalloutTone, "danger">;
 export type ToneCalloutVariant = ToneCalloutTone;
 
 export interface ToneCalloutProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Semantic tone aligned 1:1 with `ToneAlert` (default `"neutral"`). */
   tone?: ToneCalloutTone;
-  /** Alias for `tone` accepting the same 6 canonical semantics. */
+  /** Alias for `tone` accepting the same canonical semantics. */
   variant?: ToneCalloutTone;
   /** Optional heading; defaults to localized tone label. Pass `null` to hide heading row. */
   title?: React.ReactNode | null;
@@ -24,6 +34,9 @@ export interface ToneCalloutProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   action?: React.ReactNode;
   /** Optional citation attribution rendered beneath callout body. */
   cite?: React.ReactNode;
+  /** Allow dismissing the callout with smooth collapse. */
+  dismissible?: boolean;
+  onDismiss?: () => void;
   /** Enable zero-reflow collapsible disclosure via `ToneCollapse` (default `false`). */
   collapsible?: boolean;
   /** Controlled open state when `collapsible` is `true`. */
@@ -48,7 +61,7 @@ interface CalloutToneMeta {
   enLabel: string;
 }
 
-const CALLOUT_TONE_MAP: Record<ToneCalloutTone, CalloutToneMeta> = {
+const CALLOUT_TONE_MAP: Record<ResolvedCalloutTone, CalloutToneMeta> = {
   neutral: {
     icon: Info,
     iconClass: "text-[var(--tone-ink-muted)]",
@@ -81,8 +94,8 @@ const CALLOUT_TONE_MAP: Record<ToneCalloutTone, CalloutToneMeta> = {
     icon: AlertCircle,
     iconClass: "text-[var(--tone-danger)]",
     titleClass: "text-[var(--tone-danger-ink)]",
-    zhLabel: "注意",
-    enLabel: "Caution",
+    zhLabel: "严重",
+    enLabel: "Critical",
   },
   ai: {
     icon: Cpu,
@@ -94,9 +107,9 @@ const CALLOUT_TONE_MAP: Record<ToneCalloutTone, CalloutToneMeta> = {
 };
 
 /**
- * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface` (calm architectural neutral
- * neutral paper + 1px border + 1.5px semantic icon, zero pastel wash, zero left stripe) and
- * zero-reflow `ToneCollapse` disclosure.
+ * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface`
+ * (calm architectural neutral paper + 1px border + 1.5px semantic icon, zero left stripe),
+ * flex-aligned body (no brittle `ps-[23px]` magic offset), optional `dismissible`, and `ToneCollapse`.
  */
 export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(function ToneCallout(
   {
@@ -106,6 +119,8 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
     icon,
     action,
     cite,
+    dismissible = false,
+    onDismiss,
     collapsible = false,
     open: controlledOpen,
     defaultOpen = true,
@@ -118,14 +133,16 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
   },
   ref
 ) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const isZh = isToneZhLocale(useToneLocale(localeProp));
   const contentId = React.useId();
 
   const isControlled = controlledOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const [dismissed, setDismissed] = React.useState(false);
   const isOpen = collapsible ? (isControlled ? controlledOpen : uncontrolledOpen) : true;
 
-  const resolvedTone: ToneCalloutTone = tone ?? variant ?? "neutral";
+  const rawTone = tone ?? variant ?? "neutral";
+  const resolvedTone: ResolvedCalloutTone = rawTone === "danger" ? "destructive" : rawTone;
   const meta = CALLOUT_TONE_MAP[resolvedTone] ?? CALLOUT_TONE_MAP.neutral;
   const resolvedTitle =
     title === null ? null : title !== undefined ? title : isZh ? meta.zhLabel : meta.enLabel;
@@ -136,6 +153,11 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
     triggerToneHaptic("selection");
     if (!isControlled) setUncontrolledOpen(next);
     onOpenChange?.(next);
+  };
+
+  const handleDismiss = () => {
+    setDismissed(true);
+    onDismiss?.();
   };
 
   const leadingIcon =
@@ -166,7 +188,19 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
     </div>
   );
 
-  return (
+  const dismissBtn = dismissible ? (
+    <ToneButton
+      variant="ghost"
+      size="icon-sm"
+      onClick={handleDismiss}
+      aria-label={isZh ? "关闭标注" : "Dismiss callout"}
+      className="tone-overlay-close tone-touch-target"
+    >
+      <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+    </ToneButton>
+  ) : null;
+
+  const calloutNode = (
     <div
       ref={ref}
       role={resolvedTone === "destructive" ? "alert" : "note"}
@@ -180,49 +214,61 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       {...rest}
     >
       {resolvedTitle !== null ? (
-        <div className="flex items-center justify-between gap-2">
-          {collapsible ? (
-            <button
-              type="button"
-              data-slot="callout-trigger"
-              aria-expanded={isOpen}
-              aria-controls={contentId}
-              onClick={toggleOpen}
-              className="tone-focus tone-touch-target -mx-1 -my-0.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-start"
-            >
-              {leadingIcon}
-              <span
-                className={toneCn(
-                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
-                  meta.titleClass
-                )}
-              >
-                {resolvedTitle}
-              </span>
-              <ChevronDown
-                size={14}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                className={toneCn(
-                  "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-                  isOpen && "rotate-180"
-                )}
-              />
-            </button>
-          ) : (
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              {leadingIcon}
-              <div
-                className={toneCn(
-                  "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
-                  meta.titleClass
-                )}
-              >
-                {resolvedTitle}
-              </div>
+        <div className="flex items-start gap-2.5">
+          <div className="pt-[2px]">{leadingIcon}</div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              {collapsible ? (
+                <button
+                  type="button"
+                  data-slot="callout-trigger"
+                  aria-expanded={isOpen}
+                  aria-controls={contentId}
+                  onClick={toggleOpen}
+                  className="tone-focus tone-touch-target -mx-1 -my-0.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-start"
+                >
+                  <span
+                    className={toneCn(
+                      "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
+                      meta.titleClass
+                    )}
+                  >
+                    {resolvedTitle}
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className={toneCn(
+                      "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+                      isOpen && "rotate-180"
+                    )}
+                  />
+                </button>
+              ) : (
+                <div
+                  className={toneCn(
+                    "min-w-0 flex-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)]",
+                    meta.titleClass
+                  )}
+                >
+                  {resolvedTitle}
+                </div>
+              )}
+              {(action || dismissBtn) && (
+                <div className="flex shrink-0 items-center gap-1">
+                  {action}
+                  {dismissBtn}
+                </div>
+              )}
             </div>
-          )}
-          {action && <div className="shrink-0">{action}</div>}
+
+            {children !== undefined && children !== null && (
+              <ToneCollapse id={contentId} open={isOpen}>
+                <div className="pt-1.5">{bodyNode}</div>
+              </ToneCollapse>
+            )}
+          </div>
         </div>
       ) : (
         <div
@@ -232,16 +278,23 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
         >
           {leadingIcon}
           <div className="tone-control-row-body min-w-0 flex-1">{bodyNode}</div>
-          {action && <div className="shrink-0">{action}</div>}
+          {(action || dismissBtn) && (
+            <div className="flex shrink-0 items-center gap-1">
+              {action}
+              {dismissBtn}
+            </div>
+          )}
         </div>
       )}
-
-      {resolvedTitle !== null && children !== undefined && children !== null && (
-        <ToneCollapse id={contentId} open={isOpen}>
-          <div className="ps-[23px] pt-1.5">{bodyNode}</div>
-        </ToneCollapse>
-      )}
     </div>
+  );
+
+  if (!dismissible) return calloutNode;
+
+  return (
+    <ToneCollapse open={!dismissed} unmountOnExit>
+      {calloutNode}
+    </ToneCollapse>
   );
 });
 

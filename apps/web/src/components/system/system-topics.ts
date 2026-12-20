@@ -1,58 +1,62 @@
-export type SystemGroupId = "brand" | "foundations" | "inputs" | "patterns" | "resilience";
-
-export type SystemPlatform = "web" | "ios" | "android" | "miniprogram";
+export type SystemGroupId =
+  | "brand"
+  | "foundations"
+  | "interaction"
+  | "guidelines"
+  | "resilience"
+  | "architecture";
 
 export type SystemChunkId =
   | "brand"
   | "foundations-core"
   | "foundations-craft"
-  | "inputs"
-  | "patterns-core"
-  | "patterns-flow"
-  | "resilience";
+  | "interaction"
+  | "guidelines-core"
+  | "guidelines-flow"
+  | "resilience"
+  | "architecture";
 
 export type SystemIconName =
   | "Compass"
-  | "Stamp"
-  | "Frame"
   | "Scale"
-  | "SlidersHorizontal"
+  | "Stamp"
   | "Palette"
-  | "Moon"
   | "Type"
   | "LayoutGrid"
-  | "AlignJustify"
   | "Squircle"
   | "Layers"
-  | "Box"
-  | "Layers2"
   | "Shapes"
-  | "PenLine"
   | "ToggleRight"
-  | "MousePointerClick"
   | "Keyboard"
   | "Hand"
   | "Wind"
-  | "ArrowLeftRight"
   | "Volume2"
-  | "BarChart3"
+  | "PenLine"
   | "TextCursorInput"
+  | "BarChart3"
   | "Bell"
-  | "Loader2"
   | "AppWindow"
   | "Search"
   | "Settings"
-  | "Undo2"
+  | "BookOpen"
   | "Users"
-  | "Cpu"
   | "Accessibility"
   | "Languages"
-  | "Printer"
   | "ShieldCheck"
-  | "Smartphone"
-  | "BookOpen"
+  | "Printer"
+  | "SlidersHorizontal"
   | "Blocks"
-  | "Globe";
+  | "Smartphone"
+  | "Cpu"
+  | "MousePointerClick"
+  | "LayoutList"
+  | "Globe"
+  | "Layers2";
+
+export type SystemRelatedLink =
+  | { readonly kind: "component"; readonly slug: string }
+  | { readonly kind: "pattern"; readonly slug: string }
+  | { readonly kind: "ai" };
 
 export interface SystemGroupMeta {
   id: SystemGroupId;
@@ -64,30 +68,17 @@ export interface SystemGroupMeta {
   iconName: SystemIconName;
 }
 
-export interface SystemTopicExtraSection {
-  readonly chunk: SystemChunkId;
-  readonly slug: string;
-}
-
 export interface SystemTopic {
   slug: string;
   group: SystemGroupId;
   chunk: SystemChunkId;
-  readonly extraSections?: readonly SystemTopicExtraSection[];
   order: number;
   titleZh: string;
   titleEn: string;
-  platforms: readonly SystemPlatform[];
   iconName: SystemIconName;
   keywords: readonly string[];
+  related?: readonly SystemRelatedLink[];
 }
-
-export const SYSTEM_PLATFORM_LABELS: Record<SystemPlatform, { zh: string; en: string }> = {
-  web: { zh: "Web", en: "Web" },
-  ios: { zh: "iOS", en: "iOS" },
-  android: { zh: "Android", en: "Android" },
-  miniprogram: { zh: "小程序", en: "MiniProgram" },
-};
 
 export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
   {
@@ -95,8 +86,8 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     order: 1,
     titleZh: "入门与品牌",
     titleEn: "Getting Started & Brand",
-    shortZh: "品牌",
-    shortEn: "Brand",
+    shortZh: "入门",
+    shortEn: "Start",
     iconName: "Compass",
   },
   {
@@ -109,48 +100,84 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
     iconName: "Palette",
   },
   {
-    id: "inputs",
+    id: "interaction",
     order: 3,
-    titleZh: "输入与交互",
-    titleEn: "Inputs & Interaction",
+    titleZh: "交互与动效",
+    titleEn: "Interaction & Motion",
     shortZh: "交互",
-    shortEn: "Inputs",
+    shortEn: "Interaction",
     iconName: "MousePointerClick",
   },
   {
-    id: "patterns",
+    id: "guidelines",
     order: 4,
-    titleZh: "体验模式",
-    titleEn: "Patterns",
-    shortZh: "模式",
-    shortEn: "Patterns",
-    iconName: "Blocks",
+    titleZh: "界面规范",
+    titleEn: "Guidelines",
+    shortZh: "规范",
+    shortEn: "Guidelines",
+    iconName: "LayoutList",
   },
   {
     id: "resilience",
     order: 5,
-    titleZh: "无障碍、隐私与多端",
-    titleEn: "Inclusivity & Platforms",
-    shortZh: "多端",
-    shortEn: "Resilience",
+    titleZh: "无障碍、隐私与离线",
+    titleEn: "Inclusivity, Privacy & Offline",
+    shortZh: "包容",
+    shortEn: "Inclusivity",
     iconName: "Globe",
+  },
+  {
+    id: "architecture",
+    order: 6,
+    titleZh: "架构与工程交付",
+    titleEn: "Architecture & Delivery",
+    shortZh: "架构",
+    shortEn: "Architecture",
+    iconName: "Layers2",
   },
 ] as const;
 
-const ALL_PLATFORMS: readonly SystemPlatform[] = ["web", "ios", "android", "miniprogram"];
-const WEB_IOS_ANDROID: readonly SystemPlatform[] = ["web", "ios", "android"];
-
 export const SYSTEM_TOPICS: readonly SystemTopic[] = [
-  // ── Group 1: Getting Started & Brand (01–02) ──
+  // ── Group 1: Getting Started & Brand (01–03) ──
+  {
+    slug: "getting-started",
+    group: "brand",
+    chunk: "brand",
+    order: 1,
+    titleZh: "快速开始与导览",
+    titleEn: "Getting Started",
+    iconName: "Compass",
+    keywords: [
+      "getting started",
+      "quickstart",
+      "install",
+      "setup",
+      "guide",
+      "onboarding",
+      "site map",
+      "cli",
+      "shadcn",
+      "快速开始",
+      "入门",
+      "安装",
+      "导览",
+      "接入",
+      "分工",
+    ],
+    related: [
+      { kind: "component", slug: "button" },
+      { kind: "pattern", slug: "app-shell" },
+      { kind: "ai" },
+    ],
+  },
   {
     slug: "principles",
     group: "brand",
     chunk: "brand",
-    order: 1,
+    order: 2,
     titleZh: "设计原则与品质基准",
     titleEn: "Principles & Craft",
-    platforms: ALL_PLATFORMS,
-    iconName: "Compass",
+    iconName: "Scale",
     keywords: [
       "principles",
       "philosophy",
@@ -184,7 +211,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "习惯一致",
       "即时反馈",
       "容错可逆",
-      "撤销",
       "人人可用",
       "无障碍",
       "品质",
@@ -193,15 +219,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "规范",
       "细节",
     ],
+    related: [
+      { kind: "component", slug: "button" },
+      { kind: "component", slug: "card" },
+      { kind: "ai" },
+    ],
   },
   {
     slug: "identity",
     group: "brand",
     chunk: "brand",
-    order: 2,
+    order: 3,
     titleZh: "品牌标志与图形",
     titleEn: "Brand & Graphics",
-    platforms: ALL_PLATFORMS,
     iconName: "Stamp",
     keywords: [
       "logo",
@@ -227,32 +257,13 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "截图",
       "网格",
     ],
-  },
-
-  // ── Group 2: Foundations (03–10) ──
-  {
-    slug: "tokens",
-    group: "foundations",
-    chunk: "foundations-core",
-    order: 3,
-    titleZh: "Token 与换肤",
-    titleEn: "Tokens & Theming",
-    platforms: ALL_PLATFORMS,
-    iconName: "SlidersHorizontal",
-    keywords: [
-      "tokens",
-      "theming",
-      "oklch",
-      "css variables",
-      "accent",
-      "preset",
-      "shadcn",
-      "换肤",
-      "令牌",
-      "主题",
-      "调色台",
+    related: [
+      { kind: "component", slug: "empty-state" },
+      { kind: "component", slug: "avatar" },
     ],
   },
+
+  // ── Group 2: Foundations (04–09) ──
   {
     slug: "color",
     group: "foundations",
@@ -260,13 +271,11 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 4,
     titleZh: "色彩与深色模式",
     titleEn: "Color & Dark Mode",
-    platforms: ALL_PLATFORMS,
     iconName: "Palette",
     keywords: [
       "color",
       "palette",
       "neutral",
-      "sand",
       "oklch",
       "semantic",
       "contrast",
@@ -284,6 +293,10 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "暗色",
       "夜间模式",
     ],
+    related: [
+      { kind: "component", slug: "badge" },
+      { kind: "component", slug: "color-picker" },
+    ],
   },
   {
     slug: "typography",
@@ -292,7 +305,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 5,
     titleZh: "字体与排版",
     titleEn: "Typography",
-    platforms: ALL_PLATFORMS,
     iconName: "Type",
     keywords: [
       "typography",
@@ -300,6 +312,9 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "inter",
       "instrument-sans",
       "ibm-plex",
+      "misans",
+      "harmonyos",
+      "oppo",
       "opsz",
       "cjk",
       "tabular",
@@ -310,6 +325,10 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "排印",
       "等宽数字",
     ],
+    related: [
+      { kind: "component", slug: "kbd" },
+      { kind: "component", slug: "toc" },
+    ],
   },
   {
     slug: "layout",
@@ -318,7 +337,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 6,
     titleZh: "布局与密度",
     titleEn: "Layout & Density",
-    platforms: ALL_PLATFORMS,
     iconName: "LayoutGrid",
     keywords: [
       "layout",
@@ -342,6 +360,11 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "紧凑",
       "宽松",
     ],
+    related: [
+      { kind: "pattern", slug: "app-shell" },
+      { kind: "component", slug: "sidebar-nav" },
+      { kind: "component", slug: "split-pane" },
+    ],
   },
   {
     slug: "shape",
@@ -350,7 +373,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 7,
     titleZh: "几何、阴影与层级",
     titleEn: "Shape, Elevation & Layering",
-    platforms: ALL_PLATFORMS,
     iconName: "Squircle",
     keywords: [
       "shape",
@@ -383,6 +405,11 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "堆叠",
       "层级",
     ],
+    related: [
+      { kind: "component", slug: "card" },
+      { kind: "component", slug: "dialog" },
+      { kind: "component", slug: "popover" },
+    ],
   },
   {
     slug: "materials",
@@ -391,12 +418,12 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 8,
     titleZh: "材质与玻璃",
     titleEn: "Materials",
-    platforms: WEB_IOS_ANDROID,
     iconName: "Layers",
     keywords: [
       "materials",
       "glass",
       "overlay glass",
+      "media glass",
       "blur",
       "substrate",
       "floating",
@@ -404,6 +431,11 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "材质",
       "玻璃",
       "浮层",
+      "实底",
+    ],
+    related: [
+      { kind: "component", slug: "segmented-control" },
+      { kind: "component", slug: "sheet" },
     ],
   },
   {
@@ -413,7 +445,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 9,
     titleZh: "图标与符号",
     titleEn: "Icons & Symbols",
-    platforms: ALL_PLATFORMS,
     iconName: "Shapes",
     keywords: [
       "icons",
@@ -426,42 +457,20 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "符号",
       "描边",
     ],
-  },
-  {
-    slug: "writing",
-    group: "foundations",
-    chunk: "foundations-craft",
-    order: 10,
-    titleZh: "文案与格式",
-    titleEn: "Writing & Format",
-    platforms: ALL_PLATFORMS,
-    iconName: "PenLine",
-    keywords: [
-      "writing",
-      "copy",
-      "voice",
-      "tone",
-      "format",
-      "number",
-      "error",
-      "微文案",
-      "文案",
-      "格式",
-      "数字",
-      "错误",
+    related: [
+      { kind: "component", slug: "button" },
+      { kind: "component", slug: "copy-button" },
     ],
   },
 
-  // ── Group 3: Inputs & Interaction (11–14) ──
+  // ── Group 3: Interaction & Motion (10–14) ──
   {
     slug: "states",
-    group: "inputs",
-    chunk: "inputs",
-    extraSections: [{ chunk: "patterns-core", slug: "loading" }],
-    order: 11,
+    group: "interaction",
+    chunk: "interaction",
+    order: 10,
     titleZh: "交互与加载状态",
     titleEn: "States & Loading",
-    platforms: ALL_PLATFORMS,
     iconName: "ToggleRight",
     keywords: [
       "states",
@@ -483,15 +492,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "骨架屏",
       "进度条",
     ],
+    related: [
+      { kind: "component", slug: "stateful-button" },
+      { kind: "component", slug: "skeleton" },
+      { kind: "component", slug: "progress" },
+    ],
   },
   {
     slug: "keyboards",
-    group: "inputs",
-    chunk: "inputs",
-    order: 12,
+    group: "interaction",
+    chunk: "interaction",
+    order: 11,
     titleZh: "键盘、焦点与指针",
     titleEn: "Keyboard & Focus",
-    platforms: WEB_IOS_ANDROID,
     iconName: "Keyboard",
     keywords: [
       "keyboard",
@@ -514,15 +527,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "选择",
       "右键",
     ],
+    related: [
+      { kind: "component", slug: "kbd" },
+      { kind: "component", slug: "context-menu" },
+      { kind: "component", slug: "command-dialog" },
+    ],
   },
   {
     slug: "touch-gestures",
-    group: "inputs",
-    chunk: "inputs",
-    order: 13,
+    group: "interaction",
+    chunk: "interaction",
+    order: 12,
     titleZh: "触控与手势",
     titleEn: "Touch & Gestures",
-    platforms: ALL_PLATFORMS,
     iconName: "Hand",
     keywords: [
       "touch",
@@ -537,15 +554,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "热区",
       "拖拽",
     ],
+    related: [
+      { kind: "component", slug: "swipe-row" },
+      { kind: "component", slug: "slide-to-confirm" },
+      { kind: "component", slug: "slider" },
+    ],
   },
   {
     slug: "motion",
-    group: "inputs",
-    chunk: "inputs",
-    order: 14,
+    group: "interaction",
+    chunk: "interaction",
+    order: 13,
     titleZh: "动效与页面转场",
     titleEn: "Motion & Transitions",
-    platforms: ALL_PLATFORMS,
     iconName: "Wind",
     keywords: [
       "motion",
@@ -569,17 +590,92 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "页面转场",
       "路由转场",
     ],
+    related: [
+      { kind: "component", slug: "page-transition" },
+      { kind: "component", slug: "accordion" },
+      { kind: "component", slug: "tabs" },
+    ],
+  },
+  {
+    slug: "sound-haptics",
+    group: "interaction",
+    chunk: "interaction",
+    order: 14,
+    titleZh: "微声与触感反馈",
+    titleEn: "Sound & Haptics",
+    iconName: "Volume2",
+    keywords: [
+      "sound",
+      "audio",
+      "haptics",
+      "acoustics",
+      "web audio",
+      "feedback",
+      "tactile",
+      "uifeedbackgenerator",
+      "微声",
+      "触觉",
+      "触感",
+      "音效",
+      "声音",
+      "静音",
+    ],
+    related: [
+      { kind: "component", slug: "switch" },
+      { kind: "component", slug: "slide-to-confirm" },
+    ],
   },
 
-  // ── Group 4: Patterns (15–23) ──
+  // ── Group 4: Guidelines (15–23) ──
+  {
+    slug: "writing",
+    group: "guidelines",
+    chunk: "guidelines-core",
+    order: 15,
+    titleZh: "文案与格式",
+    titleEn: "Writing & Format",
+    iconName: "PenLine",
+    keywords: [
+      "writing",
+      "copy",
+      "voice",
+      "tone",
+      "format",
+      "number",
+      "error",
+      "微文案",
+      "文案",
+      "格式",
+      "数字",
+      "错误",
+    ],
+    related: [
+      { kind: "component", slug: "alert" },
+      { kind: "component", slug: "field" },
+    ],
+  },
+  {
+    slug: "entering-data",
+    group: "guidelines",
+    chunk: "guidelines-core",
+    order: 16,
+    titleZh: "表单与输入",
+    titleEn: "Entering Data",
+    iconName: "TextCursorInput",
+    keywords: ["form", "input", "validation", "entering data", "field", "表单", "数据输入", "校验"],
+    related: [
+      { kind: "component", slug: "form" },
+      { kind: "component", slug: "input" },
+      { kind: "component", slug: "select" },
+    ],
+  },
   {
     slug: "charting",
-    group: "patterns",
-    chunk: "patterns-core",
-    order: 15,
+    group: "guidelines",
+    chunk: "guidelines-core",
+    order: 17,
     titleZh: "数据可视化",
     titleEn: "Charting Data",
-    platforms: ALL_PLATFORMS,
     iconName: "BarChart3",
     keywords: [
       "chart",
@@ -588,30 +684,23 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "graph",
       "heatmap",
       "diverging",
+      "table",
       "数据可视化",
       "图表",
     ],
-  },
-  {
-    slug: "entering-data",
-    group: "patterns",
-    chunk: "patterns-core",
-    order: 16,
-    titleZh: "表单与输入",
-    titleEn: "Entering Data",
-    platforms: ALL_PLATFORMS,
-    iconName: "TextCursorInput",
-    keywords: ["form", "input", "validation", "entering data", "field", "表单", "数据输入", "校验"],
+    related: [
+      { kind: "pattern", slug: "chart-card" },
+      { kind: "component", slug: "line-area-chart" },
+      { kind: "component", slug: "data-table" },
+    ],
   },
   {
     slug: "feedback",
-    group: "patterns",
-    chunk: "patterns-core",
-    extraSections: [{ chunk: "inputs", slug: "sound-haptics" }],
-    order: 17,
-    titleZh: "反馈、通知与微声",
-    titleEn: "Feedback & Acoustics",
-    platforms: ALL_PLATFORMS,
+    group: "guidelines",
+    chunk: "guidelines-core",
+    order: 18,
+    titleZh: "反馈与通知",
+    titleEn: "Feedback & Notifications",
     iconName: "Bell",
     keywords: [
       "feedback",
@@ -619,30 +708,25 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "alert",
       "banner",
       "notification",
-      "sound",
-      "audio",
-      "haptics",
-      "acoustics",
-      "web audio",
-      "tactile",
+      "inbox",
       "反馈",
       "通知",
       "提示",
-      "微声",
-      "触觉",
-      "音效",
-      "声音",
+      "横幅",
+    ],
+    related: [
+      { kind: "component", slug: "toaster" },
+      { kind: "component", slug: "banner" },
+      { kind: "pattern", slug: "notification-center" },
     ],
   },
   {
     slug: "modality",
-    group: "patterns",
-    chunk: "patterns-core",
-    extraSections: [{ chunk: "patterns-flow", slug: "undo-destructive" }],
-    order: 18,
+    group: "guidelines",
+    chunk: "guidelines-core",
+    order: 19,
     titleZh: "弹窗、确认与容错",
     titleEn: "Modality & Recovery",
-    platforms: ALL_PLATFORMS,
     iconName: "AppWindow",
     keywords: [
       "modality",
@@ -666,15 +750,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "容错",
       "删除确认",
     ],
+    related: [
+      { kind: "component", slug: "dialog" },
+      { kind: "component", slug: "confirm-dialog" },
+      { kind: "component", slug: "sheet" },
+    ],
   },
   {
     slug: "searching",
-    group: "patterns",
-    chunk: "patterns-core",
-    order: 19,
+    group: "guidelines",
+    chunk: "guidelines-core",
+    order: 20,
     titleZh: "搜索与命令",
     titleEn: "Searching",
-    platforms: ALL_PLATFORMS,
     iconName: "Search",
     keywords: [
       "search",
@@ -687,16 +775,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "命令面板",
       "过滤",
     ],
+    related: [
+      { kind: "component", slug: "command-dialog" },
+      { kind: "component", slug: "combobox" },
+      { kind: "component", slug: "mobile-search-bar" },
+    ],
   },
   {
     slug: "settings",
-    group: "patterns",
-    chunk: "patterns-flow",
-    extraSections: [{ chunk: "resilience", slug: "privacy" }],
-    order: 20,
-    titleZh: "设置、隐私与权限",
-    titleEn: "Settings & Privacy",
-    platforms: ALL_PLATFORMS,
+    group: "guidelines",
+    chunk: "guidelines-flow",
+    order: 21,
+    titleZh: "设置与偏好",
+    titleEn: "Settings & Preferences",
     iconName: "Settings",
     keywords: [
       "settings",
@@ -704,31 +795,24 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "account",
       "unsaved",
       "danger zone",
-      "privacy",
-      "security",
-      "permission",
-      "mask",
-      "secret",
-      "consent",
-      "trust",
+      "workspace",
       "设置",
       "偏好",
       "账户",
-      "隐私",
-      "权限",
-      "脱敏",
-      "信任",
+    ],
+    related: [
+      { kind: "pattern", slug: "settings-section" },
+      { kind: "pattern", slug: "settings-workspace-block" },
     ],
   },
   {
     slug: "onboarding",
-    group: "patterns",
-    chunk: "patterns-flow",
-    order: 21,
+    group: "guidelines",
+    chunk: "guidelines-flow",
+    order: 22,
     titleZh: "引导与空状态",
     titleEn: "Onboarding & Empty",
-    platforms: ALL_PLATFORMS,
-    iconName: "Compass",
+    iconName: "BookOpen",
     keywords: [
       "onboarding",
       "empty",
@@ -740,15 +824,19 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "空状态",
       "新手",
     ],
+    related: [
+      { kind: "component", slug: "empty-state" },
+      { kind: "pattern", slug: "tour" },
+      { kind: "pattern", slug: "onboarding-wizard-block" },
+    ],
   },
   {
     slug: "collaboration",
-    group: "patterns",
-    chunk: "patterns-flow",
-    order: 22,
+    group: "guidelines",
+    chunk: "guidelines-flow",
+    order: 23,
     titleZh: "协作、分享与文件",
     titleEn: "Collaboration",
-    platforms: ALL_PLATFORMS,
     iconName: "Users",
     keywords: [
       "collaboration",
@@ -763,15 +851,226 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "权限",
       "文件",
     ],
+    related: [
+      { kind: "component", slug: "avatar" },
+      { kind: "component", slug: "file-dropzone" },
+    ],
+  },
+
+  // ── Group 5: Inclusivity, Privacy & Offline (24–27) ──
+  {
+    slug: "accessibility",
+    group: "resilience",
+    chunk: "resilience",
+    order: 24,
+    titleZh: "无障碍",
+    titleEn: "Accessibility",
+    iconName: "Accessibility",
+    keywords: [
+      "accessibility",
+      "a11y",
+      "aria",
+      "wcag",
+      "voiceover",
+      "reduced motion",
+      "contrast",
+      "high contrast",
+      "无障碍",
+      "旁白",
+      "适老",
+      "读屏",
+      "对比度",
+    ],
+    related: [
+      { kind: "component", slug: "button" },
+      { kind: "component", slug: "dialog" },
+    ],
+  },
+  {
+    slug: "i18n-rtl",
+    group: "resilience",
+    chunk: "resilience",
+    order: 25,
+    titleZh: "国际化与 RTL",
+    titleEn: "I18n & RTL",
+    iconName: "Languages",
+    keywords: [
+      "rtl",
+      "i18n",
+      "l10n",
+      "bidi",
+      "arabic",
+      "localization",
+      "logical properties",
+      "truncation",
+      "cjk",
+      "国际化",
+      "从右到左",
+      "多语言",
+      "本地化",
+      "逻辑属性",
+    ],
+    related: [
+      { kind: "component", slug: "date-picker" },
+      { kind: "component", slug: "number-field" },
+    ],
+  },
+  {
+    slug: "privacy",
+    group: "resilience",
+    chunk: "resilience",
+    order: 26,
+    titleZh: "隐私、脱敏与权限",
+    titleEn: "Privacy & Trust",
+    iconName: "ShieldCheck",
+    keywords: [
+      "privacy",
+      "security",
+      "permission",
+      "mask",
+      "secret",
+      "consent",
+      "trust",
+      "redaction",
+      "隐私",
+      "权限",
+      "脱敏",
+      "授权",
+      "信任",
+    ],
+    related: [
+      { kind: "component", slug: "otp-input" },
+      { kind: "pattern", slug: "settings-section" },
+    ],
+  },
+  {
+    slug: "printing",
+    group: "resilience",
+    chunk: "resilience",
+    order: 27,
+    titleZh: "打印与离线",
+    titleEn: "Printing & Offline",
+    iconName: "Printer",
+    keywords: [
+      "printing",
+      "print",
+      "offline",
+      "resilience",
+      "retry",
+      "pdf",
+      "打印",
+      "离线",
+      "断网",
+      "韧性",
+    ],
+    related: [
+      { kind: "component", slug: "table" },
+      { kind: "component", slug: "banner" },
+    ],
+  },
+
+  // ── Group 6: Architecture & Delivery (28–31) ──
+  {
+    slug: "tokens",
+    group: "architecture",
+    chunk: "architecture",
+    order: 28,
+    titleZh: "Token 与换肤",
+    titleEn: "Tokens & Theming",
+    iconName: "SlidersHorizontal",
+    keywords: [
+      "tokens",
+      "theming",
+      "oklch",
+      "css variables",
+      "accent",
+      "preset",
+      "shadcn",
+      "换肤",
+      "令牌",
+      "主题",
+      "调色台",
+    ],
+    related: [{ kind: "component", slug: "color-picker" }, { kind: "ai" }],
+  },
+  {
+    slug: "component-architecture",
+    group: "architecture",
+    chunk: "architecture",
+    order: 29,
+    titleZh: "组件架构",
+    titleEn: "Component Architecture",
+    iconName: "Blocks",
+    keywords: [
+      "component",
+      "architecture",
+      "components.build",
+      "composition",
+      "compound",
+      "data-slot",
+      "data-state",
+      "polymorphism",
+      "render",
+      "base-ui",
+      "controlled",
+      "uncontrolled",
+      "styling",
+      "toneCn",
+      "types",
+      "registry",
+      "组件架构",
+      "组合",
+      "多态",
+      "受控",
+      "非受控",
+      "数据属性",
+      "源码归属",
+    ],
+    related: [
+      { kind: "component", slug: "button" },
+      { kind: "component", slug: "card" },
+      { kind: "ai" },
+    ],
+  },
+  {
+    slug: "platforms",
+    group: "architecture",
+    chunk: "architecture",
+    order: 30,
+    titleZh: "多端适配与交付",
+    titleEn: "Platforms & Delivery",
+    iconName: "Smartphone",
+    keywords: [
+      "platforms",
+      "native",
+      "swiftui",
+      "compose",
+      "kotlin",
+      "flutter",
+      "react native",
+      "arkui",
+      "miniprogram",
+      "wxss",
+      "vue",
+      "svelte",
+      "dtcg",
+      "figma",
+      "delivery",
+      "bridges",
+      "跨端",
+      "原生",
+      "交付",
+      "多端",
+    ],
+    related: [{ kind: "ai" }, { kind: "pattern", slug: "app-shell" }],
   },
   {
     slug: "generative-ai",
-    group: "patterns",
-    chunk: "patterns-flow",
-    order: 23,
-    titleZh: "生成式 AI 体验",
+    group: "architecture",
+    chunk: "architecture",
+    order: 31,
+    titleZh: "生成式 AI 与协议",
     titleEn: "Generative AI",
-    platforms: ALL_PLATFORMS,
     iconName: "Cpu",
     keywords: [
       "ai",
@@ -792,131 +1091,13 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "devtools",
       "生成式",
       "智能体",
+      "协议",
     ],
-  },
-
-  // ── Group 5: Inclusivity, Privacy & Platforms (24–27) ──
-  {
-    slug: "accessibility",
-    group: "resilience",
-    chunk: "resilience",
-    order: 24,
-    titleZh: "无障碍与多语言",
-    titleEn: "Accessibility & I18n",
-    platforms: ALL_PLATFORMS,
-    iconName: "Accessibility",
-    keywords: [
-      "accessibility",
-      "a11y",
-      "aria",
-      "wcag",
-      "voiceover",
-      "reduced motion",
-      "contrast",
-      "rtl",
-      "i18n",
-      "l10n",
-      "bidi",
-      "arabic",
-      "localization",
-      "truncation",
-      "无障碍",
-      "旁白",
-      "适老",
-      "读屏",
-      "国际化",
-      "从右到左",
-      "多语言",
-    ],
-  },
-  {
-    slug: "printing",
-    group: "resilience",
-    chunk: "resilience",
-    order: 25,
-    titleZh: "打印与离线",
-    titleEn: "Printing & Offline",
-    platforms: WEB_IOS_ANDROID,
-    iconName: "Printer",
-    keywords: [
-      "printing",
-      "print",
-      "offline",
-      "resilience",
-      "retry",
-      "pdf",
-      "打印",
-      "离线",
-      "断网",
-      "韧性",
-    ],
-  },
-  {
-    slug: "platforms",
-    group: "resilience",
-    chunk: "resilience",
-    order: 26,
-    titleZh: "多端适配",
-    titleEn: "Platforms & Delivery",
-    platforms: ALL_PLATFORMS,
-    iconName: "Smartphone",
-    keywords: [
-      "platforms",
-      "native",
-      "swiftui",
-      "compose",
-      "miniprogram",
-      "wxss",
-      "dtcg",
-      "figma",
-      "mcp",
-      "openui",
-      "ag-ui",
-      "a2ui",
-      "json-render",
-      "webmcp",
-      "channels",
-      "genui",
-      "devtools",
-      "跨端",
-      "原生",
-      "交付",
-    ],
-  },
-  {
-    slug: "component-architecture",
-    group: "resilience",
-    chunk: "resilience",
-    order: 27,
-    titleZh: "组件架构",
-    titleEn: "Component Architecture",
-    platforms: ALL_PLATFORMS,
-    iconName: "Blocks",
-    keywords: [
-      "component",
-      "architecture",
-      "components.build",
-      "composition",
-      "compound",
-      "data-slot",
-      "data-state",
-      "polymorphism",
-      "render",
-      "base-ui",
-      "controlled",
-      "uncontrolled",
-      "styling",
-      "toneCn",
-      "types",
-      "a11y",
-      "registry",
-      "组件架构",
-      "组合",
-      "多态",
-      "受控",
-      "非受控",
-      "数据属性",
-      "源码归属",
+    related: [
+      { kind: "ai" },
+      { kind: "pattern", slug: "prompt-composer" },
+      { kind: "pattern", slug: "approval-card" },
+      { kind: "pattern", slug: "diff-viewer" },
     ],
   },
 ] as const;
@@ -955,10 +1136,16 @@ export const SYSTEM_CHUNK_TO_GROUP: Readonly<Record<SystemChunkId, SystemGroupId
   brand: "brand",
   "foundations-core": "foundations",
   "foundations-craft": "foundations",
-  inputs: "inputs",
-  "patterns-core": "patterns",
-  "patterns-flow": "patterns",
+  interaction: "interaction",
+  "guidelines-core": "guidelines",
+  "guidelines-flow": "guidelines",
   resilience: "resilience",
+  architecture: "architecture",
+};
+
+export const LEGACY_SYSTEM_GROUP_ALIASES: Readonly<Record<string, SystemGroupId>> = {
+  inputs: "interaction",
+  patterns: "guidelines",
 };
 
 export const LEGACY_SYSTEM_TOPIC_ALIASES: Readonly<Record<string, string>> = {
@@ -971,11 +1158,9 @@ export const LEGACY_SYSTEM_TOPIC_ALIASES: Readonly<Record<string, string>> = {
   layering: "shape",
   "focus-pointer": "keyboards",
   transitions: "motion",
-  "sound-haptics": "feedback",
   loading: "states",
   "undo-destructive": "modality",
-  privacy: "settings",
-  "rtl-i18n": "accessibility",
+  "rtl-i18n": "i18n-rtl",
 };
 
 export function resolveSystemTopicSlug(topicSlug?: string): string | undefined {

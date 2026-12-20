@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { isImeComposing, useToneLocale } from "../runtime";
+import { ToneCheckboxIndicator } from "./checkbox";
 
 export interface ToneTransferItem {
   id: string;
@@ -31,7 +33,8 @@ export interface ToneTransferProps extends Omit<
   searchable?: boolean;
   /** Maximum scrollable height of each list body in pixels. */
   listHeight?: number;
-  locale?: string;
+  disabled?: boolean;
+  locale?: ToneLocale;
 }
 
 function filterTransferList(list: readonly ToneTransferItem[], q: string) {
@@ -80,6 +83,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
       titles,
       searchable = true,
       listHeight = 220,
+      disabled = false,
       locale: localeProp,
       className = "",
       style,
@@ -88,7 +92,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
     ref
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh" || locale === "zh-tw";
+    const isZh = isToneZhLocale(locale);
     const [uncontrolledTarget, setUncontrolledTarget] = React.useState<string[]>(() => [
       ...defaultValue,
     ]);
@@ -153,12 +157,10 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
       commitTarget(next);
     };
 
-    const canMoveToTarget = visibleSource.some(
-      (item) => !item.disabled && sourceChecked.has(item.id)
-    );
-    const canMoveToSource = visibleTarget.some(
-      (item) => !item.disabled && targetChecked.has(item.id)
-    );
+    const canMoveToTarget =
+      !disabled && visibleSource.some((item) => !item.disabled && sourceChecked.has(item.id));
+    const canMoveToSource =
+      !disabled && visibleTarget.some((item) => !item.disabled && targetChecked.has(item.id));
 
     const sourceTitle = titles?.[0] ?? (isZh ? "可选列表" : "Available");
     const targetTitle = titles?.[1] ?? (isZh ? "已选列表" : "Selected");
@@ -176,6 +178,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
       const selectable = opts.visible.filter((i) => !i.disabled);
       const checkedVisibleCount = selectable.filter((i) => opts.checked.has(i.id)).length;
       const allChecked = selectable.length > 0 && checkedVisibleCount === selectable.length;
+      const someChecked = checkedVisibleCount > 0 && !allChecked;
 
       return (
         <div
@@ -185,22 +188,14 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
           <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3 py-2.5">
             <button
               type="button"
-              aria-pressed={allChecked}
+              aria-pressed={someChecked ? "mixed" : allChecked}
               onClick={() => toggleTransferAll(opts.visible, opts.checked, opts.setChecked)}
-              disabled={selectable.length === 0}
-              className="tone-focus tone-touch-target inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] text-start disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={disabled || selectable.length === 0}
+              className="tone-focus tone-touch-target inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] text-start disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
             >
-              <span
-                aria-hidden="true"
-                className={toneCn(
-                  "inline-flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                  allChecked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent-solid))] bg-[var(--tone-control-accent,var(--tone-accent-solid))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
-                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
-                )}
-              >
-                {allChecked ? <Check size={11} strokeWidth={2.2} absoluteStrokeWidth /> : null}
-              </span>
+              <ToneCheckboxIndicator
+                checked={allChecked ? true : someChecked ? "indeterminate" : false}
+              />
               <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                 {opts.title}
               </span>
@@ -222,6 +217,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
                 />
                 <input
                   type="search"
+                  disabled={disabled}
                   value={opts.query}
                   onChange={(e) => opts.setQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -240,6 +236,29 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
             aria-multiselectable="true"
             aria-label={opts.title}
             style={{ height: listHeight }}
+            onKeyDown={(e) => {
+              if (disabled) return;
+              const options = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  'button[role="option"]:not(:disabled)'
+                )
+              );
+              if (options.length === 0) return;
+              const idx = options.indexOf(e.target as HTMLButtonElement);
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                options[(idx + 1) % options.length]?.focus();
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                options[(idx - 1 + options.length) % options.length]?.focus();
+              } else if (e.key === "Home") {
+                e.preventDefault();
+                options[0]?.focus();
+              } else if (e.key === "End") {
+                e.preventDefault();
+                options[options.length - 1]?.focus();
+              }
+            }}
             className="tone-scrollbar flex flex-col gap-0.5 overflow-y-auto p-1.5"
           >
             {opts.visible.length === 0 ? (
@@ -249,34 +268,27 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
             ) : (
               opts.visible.map((item) => {
                 const isChecked = opts.checked.has(item.id);
+                const itemDisabled = Boolean(disabled || item.disabled);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     role="option"
                     aria-selected={isChecked}
-                    disabled={item.disabled}
+                    disabled={itemDisabled}
                     onClick={() => toggleTransferItem(item.id, opts.setChecked)}
                     className={toneCn(
-                      "tone-focus flex w-full items-start gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
-                      item.disabled
-                        ? "cursor-not-allowed opacity-45"
+                      "tone-focus flex w-full items-center gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                      itemDisabled
+                        ? disabled
+                          ? "cursor-not-allowed"
+                          : "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                         : isChecked
                           ? "cursor-pointer bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                           : "cursor-pointer text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                     )}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={toneCn(
-                        "mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                        isChecked
-                          ? "border-[var(--tone-control-accent,var(--tone-accent-solid))] bg-[var(--tone-control-accent,var(--tone-accent-solid))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
-                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
-                      )}
-                    >
-                      {isChecked ? <Check size={11} strokeWidth={2.2} absoluteStrokeWidth /> : null}
-                    </span>
+                    <ToneCheckboxIndicator checked={isChecked} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                         {item.label}
@@ -300,9 +312,11 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
       <div
         ref={ref}
         data-slot="transfer"
+        data-disabled={disabled ? "true" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
           "tone-card flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] sm:flex-row",
+          disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
         {...rest}
@@ -324,7 +338,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
             disabled={!canMoveToTarget}
             onClick={moveToTarget}
             aria-label={isZh ? "移入已选列表" : "Move selected to target"}
-            className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
           >
             <ChevronRight
               size={15}
@@ -338,7 +352,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
             disabled={!canMoveToSource}
             onClick={moveToSource}
             aria-label={isZh ? "移回可选列表" : "Move selected back to source"}
-            className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
           >
             <ChevronLeft
               size={15}

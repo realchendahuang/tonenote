@@ -1,7 +1,11 @@
 package com.tone.ui.genui.compose
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.tone.ui.genui.core.ToneCatalog
 import com.tone.ui.genui.core.ToneRendererRuntime
@@ -36,13 +40,13 @@ class ToneComposeGenUITest {
     }
 
     @Test
-    fun toneThemeTokensAlignWithRadixSandAndMonotonicDarkElevation() {
-        // Radix Sand Light surface hierarchy (aligned with packages/tokens/src/schema/palettes.ts)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFFAFAF9), ToneTokens.LightColors.bg)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFF3F3F0), ToneTokens.LightColors.stage)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFF7F7F5), ToneTokens.LightColors.subtle)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFF3F3F0), ToneTokens.LightColors.recessed)
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFE8E8E3), ToneTokens.LightColors.border)
+    fun toneThemeTokensAlignWithPureNeutralAndMonotonicDarkElevation() {
+        // Pure Architectural Neutral Light surface hierarchy (aligned with packages/tokens/src/schema/palettes.ts)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), ToneTokens.LightColors.bg)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF4F4F5), ToneTokens.LightColors.stage)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFAFAFA), ToneTokens.LightColors.subtle)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF4F4F5), ToneTokens.LightColors.recessed)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFE8E8EB), ToneTokens.LightColors.border)
         assertEquals(ToneTokens.LightColors.bg, ToneLightExtendedColors.bg)
         assertEquals(ToneTokens.LightColors.surface, ToneLightExtendedColors.surface)
         assertEquals(ToneTokens.LightColors.stage, ToneLightExtendedColors.stage)
@@ -233,5 +237,53 @@ class ToneComposeGenUITest {
         val cyclicBmp = cyclicScene.render()
         assertEquals(600, cyclicBmp.width)
         cyclicScene.close()
+    }
+
+    @Test
+    fun rendersSkeletonVariantsInLightDarkRtlAndInspectionMode() {
+        val spec = ToneSpec(
+            root = "skel-root",
+            elements = mapOf(
+                "skel-root" to ToneSpecElement(
+                    type = "Stack",
+                    props = jsonObj("direction" to JsonPrimitive("vertical"), "gap" to JsonPrimitive("sm")),
+                    children = listOf("s-default", "s-default-full", "s-text", "s-circle", "s-pill"),
+                ),
+                "s-default" to ToneSpecElement(type = "Skeleton", props = jsonObj("variant" to JsonPrimitive("default"))),
+                "s-default-full" to ToneSpecElement(
+                    type = "Skeleton",
+                    props = jsonObj("variant" to JsonPrimitive("default"), "rounded" to JsonPrimitive("full")),
+                ),
+                "s-text" to ToneSpecElement(
+                    type = "Skeleton",
+                    props = jsonObj("variant" to JsonPrimitive("text"), "lines" to JsonPrimitive(6)),
+                ),
+                "s-circle" to ToneSpecElement(type = "Skeleton", props = jsonObj("variant" to JsonPrimitive("circle"))),
+                "s-pill" to ToneSpecElement(type = "Skeleton", props = jsonObj("variant" to JsonPrimitive("pill"))),
+            ),
+        )
+        assertTrue(ToneCatalog.Standard.validateSpec(spec).isOk)
+
+        val configs = listOf(
+            Triple(false, LayoutDirection.Ltr, false),
+            Triple(true, LayoutDirection.Rtl, false),
+            Triple(false, LayoutDirection.Ltr, true),
+        )
+        for ((darkMode, layoutDir, inspectionMode) in configs) {
+            val scene = ImageComposeScene(width = 480, height = 400) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides layoutDir,
+                    LocalInspectionMode provides inspectionMode,
+                ) {
+                    ToneTheme(darkTheme = darkMode) {
+                        ToneSpecView(spec = spec)
+                    }
+                }
+            }
+            val bitmap = scene.render()
+            assertEquals(480, bitmap.width)
+            assertEquals(400, bitmap.height)
+            scene.close()
+        }
     }
 }

@@ -1,7 +1,6 @@
 /* ==========================================================================
- * Tone UI · Component Recipe: Feedback (Spinner, Progress, Meter, EmptyState)
- * Tone DOM Contract v1 — Reduced-Motion & Instant-Mode Safe
- * Note: Canonical .tone-skeleton recipe lives in styles/05-motion-transitions.css.
+ * Tone UI · Component Recipe: Feedback (Spinner, Skeleton, Progress, Meter, EmptyState)
+ * Tone DOM Contract v1 — Reduced-Motion, Instant-Mode, Forced-Colors & Print Safe
  * ========================================================================== */
 
 /* Reuse canonical `tone-spin` keyframe (mirrors styles/05-motion-transitions.css for standalone imports) */
@@ -141,4 +140,138 @@
   align-items: center;
   gap: 0.5rem;
   margin-block-start: 0.25rem;
+}
+
+/* Reuse canonical `tone-skeleton-sweep` keyframes (mirrors styles/05-motion-transitions.css for standalone imports) */
+@keyframes tone-skeleton-sweep {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes tone-skeleton-sweep-rtl {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.tone-skeleton {
+  --tone-skel-delay: 0ms;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--tone-radius-sm);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-muted);
+}
+
+.tone-skeleton[data-variant="text"] {
+  border-radius: var(--tone-radius-sm);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+}
+
+.tone-skeleton[data-variant="circle"] {
+  border-radius: var(--tone-radius-pill, 9999px);
+  corner-shape: round;
+}
+
+.tone-skeleton[data-variant="pill"] {
+  border-radius: var(--tone-radius-pill, 9999px);
+  corner-shape: superellipse(1.06);
+}
+
+.tone-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--tone-skeleton-shimmer, color-mix(in srgb, var(--tone-neutral-0) 55%, transparent)) 50%,
+    transparent 100%
+  );
+  animation: tone-skeleton-sweep var(--tone-dur-skeleton, 1600ms)
+    var(--tone-ease-skeleton, cubic-bezier(0.4, 0, 0.2, 1)) infinite;
+  animation-delay: var(--tone-skel-delay, 0ms);
+}
+
+[dir="rtl"] .tone-skeleton::after,
+.tone-skeleton[dir="rtl"]::after {
+  animation-name: tone-skeleton-sweep-rtl;
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--tone-skeleton-shimmer, color-mix(in srgb, var(--tone-neutral-0) 6%, transparent)) 50%,
+    transparent 100%
+  );
+}
+
+.tone-skeleton-fade-in {
+  opacity: 1;
+  transition: opacity var(--tone-dur-control, 150ms) var(--tone-ease-out, ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.tone-skeleton-fade-in[data-starting-style] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-skeleton::after,
+  .tone-skeleton-fade-in {
+    animation: none !important;
+  }
+
+  .tone-skeleton-fade-in {
+    transition: none !important;
+  }
+}
+
+[data-tone-motion="instant"] .tone-skeleton::after,
+[data-tone-motion="instant"] .tone-skeleton-fade-in {
+  animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-skeleton-fade-in {
+  transition: none !important;
+}
+
+@media (forced-colors: active) {
+  .tone-skeleton {
+    background-color: Canvas !important;
+    border: 1px solid GrayText !important;
+  }
+
+  .tone-skeleton::after {
+    display: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .tone-skeleton {
+    animation: none !important;
+    border: 1px solid var(--tone-border) !important;
+    background-color: var(--tone-bg-subtle) !important;
+  }
+
+  .tone-skeleton::after {
+    display: none !important;
+    animation: none !important;
+  }
 }

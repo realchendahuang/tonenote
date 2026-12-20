@@ -160,7 +160,7 @@ export function ToneAuthGlassBlock({
   className = "",
 }: ToneAuthGlassBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [step, setStep] = React.useState<ToneAuthStep>("email");
   const [email, setEmail] = React.useState(defaultEmail);
@@ -464,7 +464,7 @@ function ToneSettingsWorkspaceInner({
   className = "",
 }: ToneSettingsWorkspaceBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const sound = useToneSound();
 
   const [nav, setNav] = React.useState<"appearance" | "security">(defaultSection);
@@ -1013,7 +1013,7 @@ export function ToneAiWorkspaceBlock({
   className = "",
 }: ToneAiWorkspaceBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const resolvedThreads = React.useMemo(
     () => (customThreads && customThreads.length > 0 ? customThreads : buildDefaultAiThreads(isZh)),
@@ -1359,7 +1359,7 @@ export function ToneAnalyticsDashboardBlock({
   className = "",
 }: ToneAnalyticsDashboardBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [range, setRange] = React.useState<"7d" | "30d" | "90d">("30d");
   const [rules, setRules] = React.useState<ToneFilterRule[]>([]);
@@ -1702,7 +1702,7 @@ export function ToneEditorialPortalBlock({
   className = "",
 }: ToneEditorialPortalBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const activeEntries = entries && entries.length > 0 ? entries : PORTAL_DIRECTORY_ENTRIES;
   const activeMaintainers =
@@ -2165,7 +2165,7 @@ export function ToneBillingTeamBlock({
   className = "",
 }: ToneBillingTeamBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [tab, setTab] = React.useState<"billing" | "rbac" | "keys">(defaultTab);
   const [selectedPlan, setSelectedPlan] = React.useState("pro");
@@ -2467,29 +2467,28 @@ export function ToneBillingTeamBlock({
             locale={activeLocale}
             items={apiKeys}
             onCreate={({ name, scope }) => {
-              const rand = Math.random().toString(16).slice(2, 6);
+              const suffix = String(apiKeys.length + 1).padStart(2, "0");
               const created: ToneApiKeyItem = {
-                id: `k-${Date.now()}`,
+                id: `k-${Date.now()}-${suffix}`,
                 name,
-                prefix: `tn_live_${rand}`,
-                secret: `tn_live_${rand}92c7a41d8b5e0f36a11d`,
+                prefix: `tn_live_${suffix}••`,
+                secret: "tn_live_••••••••••••••••••••••••",
                 scope,
-                lastUsed: isZh ? "刚刚创建" : "Just created",
+                lastUsed: isZh ? "待服务端签发" : "Pending server issue",
                 status: "active",
               };
               setApiKeys((prev) => [created, ...prev]);
               return created;
             }}
             onRotate={(id) => {
-              const rand = Math.random().toString(16).slice(2, 6);
               setApiKeys((prev) =>
-                prev.map((k) =>
+                prev.map((k, idx) =>
                   k.id === id
                     ? {
                         ...k,
-                        prefix: `tn_live_${rand}`,
-                        secret: `tn_live_${rand}44e8b2c0d1f9a732c08e`,
-                        lastUsed: isZh ? "刚刚轮换" : "Rotated now",
+                        prefix: `tn_live_r${idx + 1}•`,
+                        secret: "tn_live_••••••••••••••••••••••••",
+                        lastUsed: isZh ? "待服务端轮换" : "Pending rotation",
                         status: "active",
                       }
                     : k
@@ -2531,7 +2530,7 @@ export function ToneOnboardingWizardBlock({
   className = "",
 }: ToneOnboardingWizardBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [stepIdx, setStepIdx] = React.useState(0);
   const [workspaceName, setWorkspaceName] = React.useState("Tone Studio");
@@ -2809,7 +2808,7 @@ export function ToneAgentStudioBlock({
   className = "",
 }: ToneAgentStudioBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [showContext, setShowContext] = React.useState(false);
   const [rightPanelMode, setRightPanelMode] = React.useState<"artifact" | "graph">("artifact");
@@ -3415,7 +3414,7 @@ export function ToneKnowledgeDocsBlock({
   className = "",
 }: ToneKnowledgeDocsBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [activeDocId, setActiveDocId] = React.useState("doc-wal");
   const [docTitle, setDocTitle] = React.useState(
@@ -3945,7 +3944,7 @@ export function ToneIssueWorkspaceBlock({
   className = "",
 }: ToneIssueWorkspaceBlockProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   const [issues, setIssues] = React.useState<ToneIssueItem[]>(() =>
     customIssues && customIssues.length > 0 ? [...customIssues] : buildDefaultIssues(isZh)

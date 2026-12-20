@@ -5,18 +5,14 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   Accessibility,
-  AlignJustify,
   AppWindow,
-  ArrowLeftRight,
   BarChart3,
   Bell,
   Blocks,
   BookOpen,
-  Box,
   ChevronRight,
   Compass,
   Cpu,
-  Frame,
   Globe,
   Hand,
   Keyboard,
@@ -24,8 +20,7 @@ import {
   Layers,
   Layers2,
   LayoutGrid,
-  Loader2,
-  Moon,
+  LayoutList,
   MousePointerClick,
   Palette,
   PenLine,
@@ -42,7 +37,6 @@ import {
   TextCursorInput,
   ToggleRight,
   Type,
-  Undo2,
   Users,
   Volume2,
   Wind,
@@ -72,46 +66,40 @@ import { useGallery } from "@/state/gallery-store";
 
 const SYSTEM_ICON_MAP: Record<SystemIconName, LucideIcon> = {
   Compass,
-  Stamp,
-  Frame,
   Scale,
-  SlidersHorizontal,
+  Stamp,
   Palette,
-  Moon,
   Type,
   LayoutGrid,
-  AlignJustify,
   Squircle,
   Layers,
-  Box,
-  Layers2,
   Shapes,
-  PenLine,
   ToggleRight,
-  MousePointerClick,
   Keyboard,
   Hand,
   Wind,
-  ArrowLeftRight,
   Volume2,
-  BarChart3,
+  PenLine,
   TextCursorInput,
+  BarChart3,
   Bell,
-  Loader2,
   AppWindow,
   Search,
   Settings,
-  Undo2,
+  BookOpen,
   Users,
-  Cpu,
   Accessibility,
   Languages,
-  Printer,
   ShieldCheck,
-  Smartphone,
-  BookOpen,
+  Printer,
+  SlidersHorizontal,
   Blocks,
+  Smartphone,
+  Cpu,
+  MousePointerClick,
+  LayoutList,
   Globe,
+  Layers2,
 };
 
 export function SystemTopicIcon({
@@ -165,11 +153,12 @@ export function matchesTopicQuery(
 
 function buildInitialGroupState(activeGroup?: SystemGroupId): Record<SystemGroupId, boolean> {
   return {
-    brand: activeGroup === "brand",
-    foundations: activeGroup === "foundations",
-    inputs: activeGroup === "inputs",
-    patterns: activeGroup === "patterns",
-    resilience: activeGroup === "resilience",
+    brand: !activeGroup || activeGroup === "brand",
+    foundations: !activeGroup || activeGroup === "foundations",
+    interaction: !activeGroup || activeGroup === "interaction",
+    guidelines: !activeGroup || activeGroup === "guidelines",
+    resilience: !activeGroup || activeGroup === "resilience",
+    architecture: !activeGroup || activeGroup === "architecture",
   };
 }
 
@@ -289,6 +278,7 @@ function SidebarTree({
                   <button
                     type="button"
                     aria-expanded={expanded}
+                    aria-controls={`system-nav-group-${group.id}`}
                     onClick={() => onToggleGroup(group.id)}
                     className={[
                       "tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
@@ -312,7 +302,10 @@ function SidebarTree({
                   </button>
 
                   <ToneCollapse open={expanded} innerClassName="pt-0.5">
-                    <div className="ms-3.5 flex flex-col gap-0.5 border-s border-[var(--tone-border)] ps-2">
+                    <div
+                      id={`system-nav-group-${group.id}`}
+                      className="ms-3.5 flex flex-col gap-0.5 border-s border-[var(--tone-border)] ps-2"
+                    >
                       {items.map((topic) => {
                         const active = activeTopic?.slug === topic.slug;
                         return (

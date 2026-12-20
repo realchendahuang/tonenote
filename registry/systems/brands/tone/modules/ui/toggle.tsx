@@ -15,10 +15,20 @@ import {
 } from "../motion-tokens";
 import { triggerToneHaptic, useToneMotionMode } from "../runtime";
 
-export type ToneToggleVariant = "default" | "outline";
-export type ToneToggleSize = "sm" | "md" | "lg" | "icon" | "icon-sm";
+export type ToneToggleVariant = "default" | "outline" | "soft";
+export type ToneToggleSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
-export interface ToneToggleProps {
+export interface ToneToggleProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  | "value"
+  | "defaultValue"
+  | "defaultChecked"
+  | "color"
+  | "onChange"
+  | "children"
+  | "className"
+  | "style"
+> {
   value?: string;
   pressed?: boolean;
   defaultPressed?: boolean;
@@ -56,13 +66,15 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
     title,
     className = "",
     style,
+    onPointerDown,
     children,
+    ...rest
   },
   ref
 ) {
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
-  const isIconSize = size === "icon" || size === "icon-sm";
+  const isIconSize = size === "icon" || size === "icon-sm" || size === "icon-lg";
   const pressScale = isIconSize ? TONE_PRESS.icon : TONE_PRESS.control;
   const fillTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
@@ -97,23 +109,28 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
   }, [isPointerDown]);
 
   const sizeClass: Record<ToneToggleSize, string> = {
+    xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)]",
     sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)]",
     md: "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
     lg: "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
     icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)]",
     "icon-sm":
       "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-md)]",
+    "icon-lg":
+      "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-[var(--tone-radius-md)]",
   };
 
   const variantClass: Record<ToneToggleVariant, string> = {
     default:
       "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+    soft: "border-transparent bg-[var(--tone-secondary)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-secondary-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
     outline:
-      "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:text-[var(--tone-ink)]",
+      "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:text-[var(--tone-ink)]",
   };
 
   return (
     <BaseToggle
+      {...rest}
       ref={ref}
       value={value}
       pressed={controlledPressed}
@@ -123,6 +140,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
       aria-label={ariaLabelProp ?? ariaLabel}
       onPointerDown={(e) => {
         if (!disabled && e.button === 0) setIsPointerDown(true);
+        onPointerDown?.(e);
       }}
       onPressedChange={(next) => {
         if (!isControlled) setUncontrolledPressed(next);
@@ -140,7 +158,9 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
         isPointerDown
           ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
           : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
-        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+        disabled
+          ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+          : "cursor-pointer",
         sizeClass[size],
         variantClass[variant],
         className

@@ -11,7 +11,7 @@ import {
   ALDER_SITES,
   ALDER_TICKETS,
 } from "@/components/docs/catalog/demo-universe";
-import { InputsGroupTopic } from "@/components/system/group-inputs";
+import { InteractionGroupTopic } from "@/components/system/group-interaction";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const catalogDir = resolve(here, "../components/docs/catalog");
@@ -19,8 +19,8 @@ const systemDir = resolve(here, "../components/system");
 
 describe("/system/motion lab & ToneNote catalog integrity", () => {
   it("renders upgraded /system/motion lab cleanly in zh and en without drifted tokens or width reflows", () => {
-    const zhHtml = renderToStaticMarkup(<InputsGroupTopic slug="motion" locale="zh" />);
-    const enHtml = renderToStaticMarkup(<InputsGroupTopic slug="motion" locale="en" />);
+    const zhHtml = renderToStaticMarkup(<InteractionGroupTopic slug="motion" locale="zh" />);
+    const enHtml = renderToStaticMarkup(<InteractionGroupTopic slug="motion" locale="en" />);
 
     for (const html of [zhHtml, enHtml]) {
       expect(html).toContain("--tone-dur-instant");
@@ -78,7 +78,10 @@ describe("/system/motion lab & ToneNote catalog integrity", () => {
     expect(hits).toEqual([]);
 
     // Also ensure /system/charting no longer repeats +14.2%
-    const patternsCoreSrc = readFileSync(resolve(systemDir, "group-patterns-core.tsx"), "utf-8");
-    expect(patternsCoreSrc).not.toContain("+14.2%");
+    const guidelinesCoreSrc = readFileSync(
+      resolve(systemDir, "group-guidelines-core.tsx"),
+      "utf-8"
+    );
+    expect(guidelinesCoreSrc).not.toContain("+14.2%");
   });
 });

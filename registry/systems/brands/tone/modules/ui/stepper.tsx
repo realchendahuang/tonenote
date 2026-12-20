@@ -4,6 +4,7 @@ import { AlertCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
 import {
   resolveToneTransition,
@@ -30,6 +31,8 @@ export interface ToneStepperProps {
   currentIndex: number;
   orientation?: "horizontal" | "vertical";
   onStepClick?: (index: number) => void;
+  ariaLabel?: string;
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -42,9 +45,11 @@ export function ToneStepper({
   currentIndex,
   orientation = "horizontal",
   onStepClick,
+  ariaLabel,
+  locale: localeProp,
   className = "",
 }: ToneStepperProps) {
-  const locale = useToneLocale();
+  const locale = useToneLocale(localeProp);
   const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -125,9 +130,14 @@ export function ToneStepper({
 
   if (orientation === "vertical") {
     return (
-      <ol className={toneCn("m-0 flex list-none flex-col p-0", className)}>
+      <ol
+        aria-label={ariaLabel ?? (isZh ? "步骤进度" : "Steps")}
+        className={toneCn("m-0 flex list-none flex-col p-0", className)}
+      >
         {steps.map((step, idx) => {
           const status = resolveStatus(step, idx);
+          const isCompletedConnector = status === "done";
+          const isErrorConnector = status === "error";
           const clickable = Boolean(onStepClick) && !step.disabled;
           const isLast = idx === steps.length - 1;
           return (
@@ -135,14 +145,17 @@ export function ToneStepper({
               {!isLast && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute start-[11.25px] top-[30px] bottom-[6px] w-[1.5px] overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]"
+                  className="pointer-events-none absolute start-[11px] top-7 bottom-1.5 w-[1.5px] overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]"
                 >
                   <motion.div
                     initial={false}
-                    animate={{ scaleY: idx < currentIndex ? 1 : 0 }}
+                    animate={{ scaleY: isCompletedConnector ? 1 : isErrorConnector ? 0.5 : 0 }}
                     transition={connectorTx}
                     style={{ originY: 0 }}
-                    className="h-full w-full bg-[var(--tone-primary)]"
+                    className={toneCn(
+                      "h-full w-full",
+                      isErrorConnector ? "bg-[var(--tone-danger)]" : "bg-[var(--tone-primary)]"
+                    )}
                   />
                 </div>
               )}
@@ -194,24 +207,28 @@ export function ToneStepper({
   }
 
   return (
-    <div
+    <ol
+      aria-label={ariaLabel ?? (isZh ? "步骤进度" : "Steps")}
       className={toneCn(
-        "tone-no-scrollbar flex w-full max-w-full items-start overflow-x-auto p-1.5",
+        "tone-no-scrollbar m-0 flex w-full max-w-full list-none items-start overflow-x-auto p-1.5",
         className
       )}
     >
       {steps.map((step, idx) => {
         const status = resolveStatus(step, idx);
+        const isCompletedConnector = status === "done";
+        const isErrorConnector = status === "error";
         const clickable = Boolean(onStepClick) && !step.disabled;
+        const isLast = idx === steps.length - 1;
         return (
-          <React.Fragment key={step.id}>
+          <li key={step.id} className={toneCn("flex min-w-0 items-start", !isLast && "flex-1")}>
             <button
               type="button"
               disabled={!clickable}
               aria-current={status === "active" ? "step" : undefined}
               onClick={() => clickable && onStepClick?.(idx)}
               className={toneCn(
-                "tone-focus group flex shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-start",
+                "tone-focus group flex max-w-[200px] shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-start",
                 clickable ? "tone-touch-target cursor-pointer" : "cursor-default",
                 step.disabled && "opacity-45"
               )}
@@ -221,7 +238,7 @@ export function ToneStepper({
                 <span className="flex items-baseline gap-1.5">
                   <span
                     className={toneCn(
-                      "block truncate text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "block max-w-[160px] truncate text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       status === "error"
                         ? "text-[var(--tone-danger-ink)]"
                         : status === "active" || status === "done"
@@ -245,21 +262,27 @@ export function ToneStepper({
                 )}
               </span>
             </button>
-            {idx < steps.length - 1 && (
-              <div className="mx-2.5 mt-3 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]">
+            {!isLast && (
+              <div
+                aria-hidden="true"
+                className="mx-2.5 mt-3 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]"
+              >
                 <motion.div
                   initial={false}
-                  animate={{ scaleX: idx < currentIndex ? 1 : 0 }}
+                  animate={{ scaleX: isCompletedConnector ? 1 : isErrorConnector ? 0.5 : 0 }}
                   transition={connectorTx}
                   style={{ originX: 0 }}
-                  className="h-full w-full bg-[var(--tone-primary)]"
+                  className={toneCn(
+                    "h-full w-full",
+                    isErrorConnector ? "bg-[var(--tone-danger)]" : "bg-[var(--tone-primary)]"
+                  )}
                 />
               </div>
             )}
-          </React.Fragment>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
 

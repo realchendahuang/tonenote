@@ -35,7 +35,7 @@ import {
 } from "@registry/systems/brands/tone/modules/ui/table";
 import { ToneTabPanel, ToneTabs } from "@registry/systems/brands/tone/modules/ui/tabs";
 import { toneToast, ToneToaster } from "@registry/systems/brands/tone/modules/ui/toaster";
-import type { Locale } from "@tonenote/core";
+import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import {
   Archive,
   ArrowUpRight,
@@ -99,9 +99,23 @@ export function CenteredHairlineGrid({ offsetY = 0 }: { offsetY?: number }) {
 function ButtonDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
   const [loading, setLoading] = React.useState(false);
+  const [accentDemo, setAccentDemo] = React.useState<"obsidian" | "cobalt">("cobalt");
   const timerRef = React.useRef<number>(0);
 
   React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const accentPreviewVars = React.useMemo(() => {
+    if (accentDemo === "obsidian") return undefined;
+    const derived = deriveToneOklchTheme({ accent: "cobalt", canvas: "sand" });
+    return {
+      "--tone-accent": derived.lightVars["--tone-accent"],
+      "--tone-accent-hover": derived.lightVars["--tone-accent-hover"],
+      "--tone-accent-active": derived.lightVars["--tone-accent-active"],
+      "--tone-accent-solid": derived.lightVars["--tone-accent-solid"],
+      "--tone-accent-solid-hover": derived.lightVars["--tone-accent-solid-hover"],
+      "--tone-ink-on-accent": derived.lightVars["--tone-ink-on-accent"],
+    } as React.CSSProperties;
+  }, [accentDemo]);
 
   const triggerLoading = () => {
     if (loading) return;
@@ -114,12 +128,27 @@ function ButtonDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-xl">
       <div className="space-y-5">
         <div className="space-y-2.5">
-          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-            {t("形态", "Variants")}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+              {t("形态", "Variants")}
+            </div>
+            <ToneSegmentedControl<"cobalt" | "obsidian">
+              size="sm"
+              locale={locale}
+              ariaLabel={t("品牌强调色预览", "Accent preview")}
+              value={accentDemo}
+              onChange={setAccentDemo}
+              options={[
+                { value: "cobalt", label: t("钴蓝 Accent", "Cobalt") },
+                { value: "obsidian", label: t("黑曜默认", "Obsidian") },
+              ]}
+            />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ToneButton variant="primary">{t("保存变更", "Primary")}</ToneButton>
-            <ToneButton variant="accent">{t("发布上线", "Publish")}</ToneButton>
+            <span style={accentPreviewVars} className="inline-flex">
+              <ToneButton variant="accent">{t("发布上线", "Accent")}</ToneButton>
+            </span>
             <ToneButton variant="secondary">{t("次要操作", "Secondary")}</ToneButton>
             <ToneButton variant="ghost">{t("幽灵按钮", "Ghost")}</ToneButton>
             <ToneButton variant="destructive">{t("删除项目", "Destructive")}</ToneButton>
@@ -134,6 +163,9 @@ function ButtonDemo({ locale }: { locale: Locale }) {
             {t("尺寸", "Sizes")}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <ToneButton variant="secondary" size="xs">
+              {t("极小 xs", "XS")}
+            </ToneButton>
             <ToneButton variant="secondary" size="sm">
               {t("小号 sm", "Small")}
             </ToneButton>
@@ -145,8 +177,29 @@ function ButtonDemo({ locale }: { locale: Locale }) {
             </ToneButton>
             <ToneButton
               variant="secondary"
+              size="icon-xs"
+              aria-label={t("新建（icon-xs）", "Create (icon-xs)")}
+            >
+              <Plus className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
+            </ToneButton>
+            <ToneButton
+              variant="secondary"
+              size="icon-sm"
+              aria-label={t("新建（icon-sm）", "Create (icon-sm)")}
+            >
+              <Plus className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            </ToneButton>
+            <ToneButton
+              variant="secondary"
               size="icon"
-              aria-label={t("新建项目", "Create project")}
+              aria-label={t("新建项目（icon）", "Create project (icon)")}
+            >
+              <Plus className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+            </ToneButton>
+            <ToneButton
+              variant="secondary"
+              size="icon-lg"
+              aria-label={t("新建（icon-lg）", "Create (icon-lg)")}
             >
               <Plus className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
             </ToneButton>

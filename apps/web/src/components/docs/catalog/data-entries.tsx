@@ -144,8 +144,8 @@ function DataTableDemo({ locale }: { locale: Locale }) {
         label: t("状态", "Status"),
         getValue: (r: AlderSiteRow) => r.status,
         options: [
-          { value: "online", label: t("在线", "online") },
-          { value: "degraded", label: t("降级", "degraded") },
+          { value: "online", label: t("在线", "Online") },
+          { value: "degraded", label: t("降级", "Degraded") },
         ],
       },
     ],

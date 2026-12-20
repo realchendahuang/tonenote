@@ -19,11 +19,19 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ArrowUp, ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowUp,
+  ArrowUpDown,
+  RotateCw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneEmptyState } from "../empty-state";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { isImeComposing, useToneContainerBelow, useToneIsMobile, useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
@@ -34,6 +42,8 @@ import { ToneInput } from "./input";
 import { TonePagination } from "./pagination";
 import { TonePopover } from "./popover";
 import { ToneSkeleton } from "./skeleton";
+
+export type ToneDataTableDensity = "compact" | "default" | "spacious";
 
 export interface ToneDataTableColumn<T> {
   id: string;
@@ -65,10 +75,15 @@ export interface ToneDataTableProps<T> {
   searchPlaceholder?: string;
   facets?: ReadonlyArray<ToneDataTableFacet<T>>;
   selectable?: boolean;
+  density?: ToneDataTableDensity;
   pageSize?: number;
   onRowClick?: (row: T) => void;
   bulkActions?: (selectedIds: string[], clear: () => void) => React.ReactNode;
   emptyTitle?: string;
+  emptyDescription?: string;
+  emptyAction?: React.ReactNode;
+  error?: boolean | string | null;
+  onRetry?: () => void;
   locale?: ToneLocale;
   mobileView?: "cards" | "scroll";
   forceMobileView?: boolean;
@@ -105,46 +120,104 @@ const DATA_TABLE_FEATURES = tableFeatures({
 
 type DataTableFeatures = typeof DATA_TABLE_FEATURES;
 
-export function ToneDataTable<T extends RowData>({
-  data,
-  columns,
-  getRowId,
-  searchKeys,
-  searchPlaceholder,
-  facets = [],
-  selectable = false,
-  pageSize: initialPageSize = 5,
-  onRowClick,
-  bulkActions,
-  emptyTitle,
-  locale: localeProp,
-  mobileView = "cards",
-  forceMobileView = false,
-  manual = false,
-  totalCount,
-  page: controlledPage,
-  onPageChange,
-  onPageSizeChange,
-  sort: controlledSort,
-  onSortChange,
-  searchValue: controlledSearchValue,
-  onSearchChange,
-  facetValues: controlledFacetValues,
-  onFacetValuesChange,
-  selectedIds: controlledSelectedIds,
-  onSelectionChange,
-  loading = false,
-  enableColumnVisibility = false,
-  className = "",
-}: ToneDataTableProps<T>) {
+const DENSITY_ROW_PAD: Record<ToneDataTableDensity, string> = {
+  compact: "6px",
+  default: "var(--tone-row-py)",
+  spacious: "14px",
+};
+
+function ToneDataTableInner<T extends RowData>(
+  {
+    data,
+    columns,
+    getRowId,
+    searchKeys,
+    searchPlaceholder,
+    facets = [],
+    selectable = false,
+    density = "default",
+    pageSize: initialPageSize = 10,
+    onRowClick,
+    bulkActions,
+    emptyTitle,
+    emptyDescription,
+    emptyAction,
+    error,
+    onRetry,
+    locale: localeProp,
+    mobileView = "cards",
+    forceMobileView = false,
+    manual = false,
+    totalCount,
+    page: controlledPage,
+    onPageChange,
+    onPageSizeChange,
+    sort: controlledSort,
+    onSortChange,
+    searchValue: controlledSearchValue,
+    onSearchChange,
+    facetValues: controlledFacetValues,
+    onFacetValuesChange,
+    selectedIds: controlledSelectedIds,
+    onSelectionChange,
+    loading = false,
+    enableColumnVisibility = false,
+    className = "",
+  }: ToneDataTableProps<T>,
+  ref: React.ForwardedRef<HTMLDivElement>
+) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const isMobile = useToneIsMobile();
   const { containerRef, isCompact } = useToneContainerBelow(
     540,
     mobileView === "cards" && !forceMobileView
   );
   const renderCards = (forceMobileView || isMobile || isCompact) && mobileView === "cards";
+
+  const scrollWrapRef = React.useRef<HTMLDivElement | null>(null);
+  const [scrollCue, setScrollCue] = React.useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  });
+
+  const updateScrollCue = React.useCallback(() => {
+    const el = scrollWrapRef.current;
+    if (!el) return;
+    const overflow = el.scrollWidth - el.clientWidth;
+    if (overflow <= 1) {
+      setScrollCue((prev) => (prev.start || prev.end ? { start: false, end: false } : prev));
+      return;
+    }
+    const isRtl = typeof window !== "undefined" && window.getComputedStyle(el).direction === "rtl";
+    const normStart = isRtl ? Math.abs(el.scrollLeft) : el.scrollLeft;
+    const nextStart = normStart > 2;
+    const nextEnd = normStart < overflow - 2;
+    setScrollCue((prev) =>
+      prev.start === nextStart && prev.end === nextEnd ? prev : { start: nextStart, end: nextEnd }
+    );
+  }, []);
+
+  React.useEffect(() => {
+    const el = scrollWrapRef.current;
+    if (!el || renderCards) return;
+    updateScrollCue();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(updateScrollCue);
+    ro.observe(el);
+    const tbl = el.querySelector("table");
+    if (tbl) ro.observe(tbl);
+    return () => ro.disconnect();
+  }, [renderCards, updateScrollCue]);
+
+  const setRootRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      containerRef(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [containerRef, ref]
+  );
 
   const [internalQuery, setInternalQuery] = React.useState("");
   const [internalFacetValues, setInternalFacetValues] = React.useState<Record<string, string[]>>(
@@ -217,6 +290,7 @@ export function ToneDataTable<T extends RowData>({
     () => (manual ? rawSelectedIds : rawSelectedIds.filter((id) => activeDataIds.has(id))),
     [manual, rawSelectedIds, activeDataIds]
   );
+  const selectedSet = React.useMemo(() => new Set(validSelectedIds), [validSelectedIds]);
 
   const updateSelectedIds = React.useCallback(
     (updater: (prev: string[]) => string[]) => {
@@ -231,7 +305,18 @@ export function ToneDataTable<T extends RowData>({
     updateSelectedIds(() => []);
   }, [updateSelectedIds]);
 
+  const resetAllFilters = React.useCallback(() => {
+    searchComposingRef.current = false;
+    setSearchDraft(null);
+    if (!isSearchControlled) setInternalQuery("");
+    onSearchChange?.("");
+    updateFacetValues({});
+    handlePageChange(1);
+  }, [isSearchControlled, onSearchChange, updateFacetValues, handlePageChange]);
+
+  // Avoid misleading page-only counts in manual/server-side mode
   const facetCounts = React.useMemo(() => {
+    if (manual) return null;
     const result: Record<string, Record<string, number>> = {};
     for (const facet of facets) {
       const counts: Record<string, number> = {};
@@ -242,7 +327,7 @@ export function ToneDataTable<T extends RowData>({
       result[facet.id] = counts;
     }
     return result;
-  }, [data, facets]);
+  }, [manual, data, facets]);
 
   const facetFilteredData = React.useMemo(() => {
     if (manual) return [...data];
@@ -327,7 +412,6 @@ export function ToneDataTable<T extends RowData>({
   const pageCount = Math.max(1, Math.ceil(totalItems / safePageSize));
   const currentPage = Math.min(Math.max(1, page), pageCount);
 
-  // If currentPage was clamped below requested page, slice from sorted model cleanly
   const pageRows = React.useMemo(() => {
     if (manual) return data;
     if (currentPage === page) {
@@ -365,9 +449,9 @@ export function ToneDataTable<T extends RowData>({
   );
 
   const allOnPageSelected =
-    pageRows.length > 0 && pageRows.every((r) => validSelectedIds.includes(getRowId(r)));
+    pageRows.length > 0 && pageRows.every((r) => selectedSet.has(getRowId(r)));
   const someOnPageSelected =
-    !allOnPageSelected && pageRows.some((r) => validSelectedIds.includes(getRowId(r)));
+    !allOnPageSelected && pageRows.some((r) => selectedSet.has(getRowId(r)));
 
   const toggleSort = (colId: string) => {
     const next: ToneDataTableSort | null =
@@ -389,18 +473,62 @@ export function ToneDataTable<T extends RowData>({
     (col) => col.header.trim().length > 0 && col.id !== "actions" && col.id !== "action"
   );
 
+  const hasError = Boolean(error);
+  const errorMessage =
+    typeof error === "string" && error.trim().length > 0
+      ? error
+      : isZh
+        ? "数据加载失败，请稍后重试"
+        : "Failed to load data. Please retry.";
+
+  const rowPadY = DENSITY_ROW_PAD[density];
+  const headerHeight = density === "compact" ? "h-8" : density === "spacious" ? "h-11" : "h-9";
   const skeletonRowCount = Math.max(1, Math.min(safePageSize, 5));
   const pageSizeOptions = React.useMemo(
-    () => Array.from(new Set([initialPageSize, safePageSize, 5, 10, 20])).sort((a, b) => a - b),
+    () => Array.from(new Set([initialPageSize, safePageSize, 5, 10, 20, 50])).sort((a, b) => a - b),
     [initialPageSize, safePageSize]
   );
   const showPagination = manual
     ? totalItems > safePageSize || pageCount > 1 || currentPage > 1 || Boolean(onPageSizeChange)
     : totalItems > Math.min(initialPageSize, safePageSize) || pageCount > 1;
 
+  const resolvedEmptyAction =
+    emptyAction ??
+    (hasFilters ? (
+      <ToneButton variant="secondary" size="sm" onClick={resetAllFilters}>
+        {isZh ? "重置筛选" : "Reset filters"}
+      </ToneButton>
+    ) : undefined);
+
+  const errorBlock = (
+    <div
+      role="alert"
+      className="flex flex-col items-center justify-center gap-2.5 px-4 py-8 text-center"
+    >
+      <AlertCircle
+        size={20}
+        strokeWidth={TONE_ICON_STROKE}
+        absoluteStrokeWidth
+        aria-hidden="true"
+        className="text-[var(--tone-danger)]"
+      />
+      <p className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-danger-ink)]">
+        {errorMessage}
+      </p>
+      {onRetry && (
+        <ToneButton variant="secondary" size="sm" onClick={onRetry}>
+          <RotateCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <span>{isZh ? "重试" : "Retry"}</span>
+        </ToneButton>
+      )}
+    </div>
+  );
+
   return (
     <div
-      ref={containerRef}
+      ref={setRootRef}
+      data-slot="data-table"
+      data-density={density}
       className={toneCn("tone-container @container min-w-0 space-y-3", className)}
     >
       {/* Toolbar */}
@@ -448,36 +576,28 @@ export function ToneDataTable<T extends RowData>({
             />
           )}
           {facets.map((facet) => (
-            <ToneCombobox
-              key={facet.id}
-              multiple
-              label={facet.label}
-              locale={locale}
-              value={facetValues[facet.id] ?? []}
-              onChange={(next) => {
-                updateFacetValues({
-                  ...facetValues,
-                  [facet.id]: Array.isArray(next) ? next : [next],
-                });
-                handlePageChange(1);
-              }}
-              options={facet.options.map((opt) => ({
-                ...opt,
-                count: facetCounts[facet.id]?.[opt.value] ?? 0,
-              }))}
-            />
+            <div key={facet.id} className="w-full shrink-0 sm:w-44">
+              <ToneCombobox
+                multiple
+                label={facet.label}
+                locale={locale}
+                value={facetValues[facet.id] ?? []}
+                onChange={(next) => {
+                  updateFacetValues({
+                    ...facetValues,
+                    [facet.id]: Array.isArray(next) ? next : [next],
+                  });
+                  handlePageChange(1);
+                }}
+                options={facet.options.map((opt) => ({
+                  ...opt,
+                  ...(facetCounts ? { count: facetCounts[facet.id]?.[opt.value] ?? 0 } : {}),
+                }))}
+              />
+            </div>
           ))}
           {hasFilters && (
-            <ToneButton
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (!isSearchControlled) setInternalQuery("");
-                onSearchChange?.("");
-                updateFacetValues({});
-                handlePageChange(1);
-              }}
-            >
+            <ToneButton variant="ghost" size="sm" onClick={resetAllFilters}>
               <span>{isZh ? "重置" : "Reset"}</span>
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </ToneButton>
@@ -564,7 +684,7 @@ export function ToneDataTable<T extends RowData>({
       {/* Cards (Mobile Adaptive) vs Table (Desktop / Scroll) */}
       {renderCards ? (
         <div className="space-y-2.5" aria-busy={loading || undefined}>
-          {selectable && !loading && pageRows.length > 0 && (
+          {selectable && !loading && !hasError && pageRows.length > 0 && (
             <div className="flex items-center justify-between px-1">
               <ToneCheckbox
                 label={isZh ? "全选本页" : "Select page"}
@@ -584,11 +704,15 @@ export function ToneDataTable<T extends RowData>({
             </div>
           )}
 
-          {loading ? (
+          {hasError ? (
+            <div data-slot="data-table-surface" className="tone-card">
+              {errorBlock}
+            </div>
+          ) : loading ? (
             Array.from({ length: skeletonRowCount }).map((_, idx) => (
               <div
                 key={`card-skel-${idx}`}
-                data-slot="card"
+                data-slot="data-table-card"
                 data-tone-loading="true"
                 className="tone-card min-w-0 space-y-3 p-3.5"
               >
@@ -609,15 +733,19 @@ export function ToneDataTable<T extends RowData>({
               </div>
             ))
           ) : pageRows.length === 0 ? (
-            <ToneEmptyState title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")} />
+            <ToneEmptyState
+              title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+              description={emptyDescription}
+              action={resolvedEmptyAction}
+            />
           ) : (
             pageRows.map((row) => {
               const rowId = getRowId(row);
-              const isSelected = validSelectedIds.includes(rowId);
+              const isSelected = selectedSet.has(rowId);
               return (
                 <div
                   key={rowId}
-                  data-slot="card"
+                  data-slot="data-table-card"
                   role={onRowClick ? "button" : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={
@@ -716,227 +844,255 @@ export function ToneDataTable<T extends RowData>({
           )}
         </div>
       ) : (
-        <div data-slot="card" className="tone-card tone-scrollbar overflow-x-auto">
-          <table className="tone-tabular w-full border-collapse text-start text-[length:var(--tone-text-caption)]">
-            <thead>
-              <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
-                {selectable && (
-                  <th className="w-11 px-3">
-                    <ToneCheckbox
-                      ariaLabel={isZh ? "全选本页" : "Select all"}
-                      disabled={loading}
-                      checked={
-                        allOnPageSelected ? true : someOnPageSelected ? "indeterminate" : false
-                      }
-                      onCheckedChange={(checked) => {
-                        const ids = pageRows.map(getRowId);
-                        updateSelectedIds((prev) =>
-                          checked
-                            ? Array.from(new Set([...prev, ...ids]))
-                            : prev.filter((id) => !ids.includes(id))
-                        );
-                      }}
-                    />
-                  </th>
-                )}
-                {visibleColumns.map((col) => {
-                  const isSortable = Boolean(col.sortable && (manual || col.sortValue));
-                  const ariaSort: React.AriaAttributes["aria-sort"] = isSortable
-                    ? sort?.id === col.id
-                      ? sort.dir === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                    : undefined;
-
-                  return (
-                    <th
-                      key={col.id}
-                      aria-sort={ariaSort}
-                      className={[
-                        "px-3 font-medium whitespace-nowrap",
-                        col.align === "right" ? "text-end" : "text-start",
-                        col.hideBelowMd ? "hidden md:table-cell" : "",
-                      ].join(" ")}
-                    >
-                      {isSortable ? (
-                        <button
-                          type="button"
-                          onClick={() => toggleSort(col.id)}
-                          className={`tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
-                            col.align === "right" ? "flex-row-reverse" : ""
-                          }`}
-                        >
-                          <span>{col.header}</span>
-                          {sort?.id === col.id ? (
-                            <ArrowUp
-                              size={12}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
-                              className={toneCn(
-                                "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                                sort.dir === "desc" && "rotate-180"
-                              )}
-                            />
-                          ) : (
-                            <ArrowUpDown
-                              size={12}
-                              strokeWidth={TONE_ICON_STROKE}
-                              absoluteStrokeWidth
-                              className="text-[var(--tone-ink-muted)]"
-                            />
-                          )}
-                        </button>
-                      ) : (
-                        col.header
-                      )}
+        <div data-slot="data-table-surface" className="tone-card relative">
+          <div
+            ref={scrollWrapRef}
+            onScroll={updateScrollCue}
+            className="tone-scrollbar overflow-x-auto rounded-[inherit]"
+          >
+            <table className="tone-tabular w-full border-collapse text-start text-[length:var(--tone-text-caption)]">
+              <thead>
+                <tr
+                  className={toneCn(
+                    headerHeight,
+                    "border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
+                  )}
+                >
+                  {selectable && (
+                    <th scope="col" className="w-11 px-3">
+                      <ToneCheckbox
+                        ariaLabel={isZh ? "全选本页" : "Select all"}
+                        disabled={loading || hasError}
+                        checked={
+                          allOnPageSelected ? true : someOnPageSelected ? "indeterminate" : false
+                        }
+                        onCheckedChange={(checked) => {
+                          const ids = pageRows.map(getRowId);
+                          updateSelectedIds((prev) =>
+                            checked
+                              ? Array.from(new Set([...prev, ...ids]))
+                              : prev.filter((id) => !ids.includes(id))
+                          );
+                        }}
+                      />
                     </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody
-              aria-busy={loading || undefined}
-              className="divide-y divide-[var(--tone-border-subtle)]"
-            >
-              {loading ? (
-                Array.from({ length: skeletonRowCount }).map((_, rowIdx) => (
-                  <tr key={`row-skel-${rowIdx}`} data-tone-loading="true">
-                    {selectable && (
-                      <td
-                        className="w-9 px-3"
-                        style={{
-                          paddingTop: "var(--tone-row-py)",
-                          paddingBottom: "var(--tone-row-py)",
-                        }}
-                      >
-                        <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
-                      </td>
-                    )}
-                    {visibleColumns.map((col, colIdx) => (
-                      <td
+                  )}
+                  {visibleColumns.map((col) => {
+                    const isSortable = Boolean(col.sortable && (manual || col.sortValue));
+                    const missingSortValue = Boolean(col.sortable && !manual && !col.sortValue);
+                    const ariaSort: React.AriaAttributes["aria-sort"] = isSortable
+                      ? sort?.id === col.id
+                        ? sort.dir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : "none"
+                      : undefined;
+
+                    return (
+                      <th
                         key={col.id}
-                        style={{
-                          paddingTop: "var(--tone-row-py)",
-                          paddingBottom: "var(--tone-row-py)",
-                        }}
-                        className={[
-                          "px-3 whitespace-nowrap",
+                        scope="col"
+                        aria-sort={ariaSort}
+                        data-sort-disabled={missingSortValue ? "true" : undefined}
+                        className={toneCn(
+                          "px-3 font-medium whitespace-nowrap",
                           col.align === "right" ? "text-end" : "text-start",
-                          col.hideBelowMd ? "hidden md:table-cell" : "",
-                        ].join(" ")}
+                          col.hideBelowMd && "hidden md:table-cell"
+                        )}
                       >
-                        <ToneSkeleton
-                          className={toneCn(
-                            "h-4",
-                            colIdx === 0 ? "w-32" : col.align === "right" ? "ms-auto w-16" : "w-24"
-                          )}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : pageRows.length === 0 ? (
-                <tr>
-                  <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-6">
-                    <ToneEmptyState
-                      title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
-                      className="bg-transparent"
-                    />
-                  </td>
+                        {isSortable ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleSort(col.id)}
+                            className={toneCn(
+                              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)]",
+                              density !== "compact" && "tone-touch-target",
+                              col.align === "right" && "flex-row-reverse"
+                            )}
+                          >
+                            <span>{col.header}</span>
+                            {sort?.id === col.id ? (
+                              <ArrowUp
+                                size={12}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                                className={toneCn(
+                                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                  sort.dir === "desc" && "rotate-180"
+                                )}
+                              />
+                            ) : (
+                              <ArrowUpDown
+                                size={12}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                                className="text-[var(--tone-ink-muted)]"
+                              />
+                            )}
+                          </button>
+                        ) : (
+                          col.header
+                        )}
+                      </th>
+                    );
+                  })}
                 </tr>
-              ) : (
-                pageRows.map((row) => {
-                  const rowId = getRowId(row);
-                  const isSelected = validSelectedIds.includes(rowId);
-                  return (
-                    <tr
-                      key={rowId}
-                      tabIndex={onRowClick ? 0 : undefined}
-                      onClick={
-                        onRowClick
-                          ? (e) => {
-                              const target = e.target as HTMLElement;
-                              if (
-                                target !== e.currentTarget &&
-                                target.closest("button, a, input, select, textarea")
-                              ) {
-                                return;
-                              }
-                              onRowClick(row);
-                            }
-                          : undefined
-                      }
-                      onKeyDown={
-                        onRowClick
-                          ? (e) => {
-                              if (isImeComposing(e)) return;
-                              const target = e.target as HTMLElement;
-                              if (
-                                target !== e.currentTarget &&
-                                target.closest("button, a, input, select, textarea")
-                              ) {
-                                return;
-                              }
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                onRowClick(row);
-                              }
-                            }
-                          : undefined
-                      }
-                      className={[
-                        "transition-colors duration-[var(--tone-dur-instant)]",
-                        isSelected
-                          ? "bg-[var(--tone-bg-selected)]"
-                          : "hover:bg-[var(--tone-bg-hover)]",
-                        onRowClick ? "tone-focus cursor-pointer" : "",
-                      ].join(" ")}
-                    >
+              </thead>
+              <tbody
+                aria-busy={loading || undefined}
+                className="divide-y divide-[var(--tone-border-subtle)]"
+              >
+                {hasError ? (
+                  <tr>
+                    <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-4">
+                      {errorBlock}
+                    </td>
+                  </tr>
+                ) : loading ? (
+                  Array.from({ length: skeletonRowCount }).map((_, rowIdx) => (
+                    <tr key={`row-skel-${rowIdx}`} data-tone-loading="true">
                       {selectable && (
                         <td
-                          className="w-9 px-3"
-                          style={{
-                            paddingTop: "var(--tone-row-py)",
-                            paddingBottom: "var(--tone-row-py)",
-                          }}
-                          onClick={(e) => e.stopPropagation()}
+                          className="w-11 px-3"
+                          style={{ paddingTop: rowPadY, paddingBottom: rowPadY }}
                         >
-                          <ToneCheckbox
-                            ariaLabel={isZh ? `选择 ${rowId}` : `Select ${rowId}`}
-                            checked={isSelected}
-                            onCheckedChange={(checked) =>
-                              updateSelectedIds((prev) =>
-                                checked
-                                  ? Array.from(new Set([...prev, rowId]))
-                                  : prev.filter((id) => id !== rowId)
-                              )
-                            }
-                          />
+                          <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
                         </td>
                       )}
-                      {visibleColumns.map((col) => (
+                      {visibleColumns.map((col, colIdx) => (
                         <td
                           key={col.id}
-                          style={{
-                            paddingTop: "var(--tone-row-py)",
-                            paddingBottom: "var(--tone-row-py)",
-                          }}
-                          className={[
+                          style={{ paddingTop: rowPadY, paddingBottom: rowPadY }}
+                          className={toneCn(
                             "px-3 whitespace-nowrap",
                             col.align === "right" ? "text-end" : "text-start",
-                            col.hideBelowMd ? "hidden md:table-cell" : "",
-                          ].join(" ")}
+                            col.hideBelowMd && "hidden md:table-cell"
+                          )}
                         >
-                          {col.cell(row)}
+                          <ToneSkeleton
+                            className={toneCn(
+                              "h-4",
+                              colIdx === 0
+                                ? "w-32"
+                                : col.align === "right"
+                                  ? "ms-auto w-16"
+                                  : "w-24"
+                            )}
+                          />
                         </td>
                       ))}
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                  ))
+                ) : pageRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-6">
+                      <ToneEmptyState
+                        title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+                        description={emptyDescription}
+                        action={resolvedEmptyAction}
+                        className="bg-transparent"
+                      />
+                    </td>
+                  </tr>
+                ) : (
+                  pageRows.map((row) => {
+                    const rowId = getRowId(row);
+                    const isSelected = selectedSet.has(rowId);
+                    return (
+                      <tr
+                        key={rowId}
+                        tabIndex={onRowClick ? 0 : undefined}
+                        onClick={
+                          onRowClick
+                            ? (e) => {
+                                const target = e.target as HTMLElement;
+                                if (
+                                  target !== e.currentTarget &&
+                                  target.closest("button, a, input, select, textarea")
+                                ) {
+                                  return;
+                                }
+                                onRowClick(row);
+                              }
+                            : undefined
+                        }
+                        onKeyDown={
+                          onRowClick
+                            ? (e) => {
+                                if (isImeComposing(e)) return;
+                                const target = e.target as HTMLElement;
+                                if (
+                                  target !== e.currentTarget &&
+                                  target.closest("button, a, input, select, textarea")
+                                ) {
+                                  return;
+                                }
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  onRowClick(row);
+                                }
+                              }
+                            : undefined
+                        }
+                        className={toneCn(
+                          "transition-colors duration-[var(--tone-dur-instant)]",
+                          isSelected
+                            ? "bg-[var(--tone-bg-selected)]"
+                            : "hover:bg-[var(--tone-bg-hover)]",
+                          onRowClick && "tone-focus cursor-pointer"
+                        )}
+                      >
+                        {selectable && (
+                          <td
+                            className="w-11 px-3"
+                            style={{ paddingTop: rowPadY, paddingBottom: rowPadY }}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <ToneCheckbox
+                              ariaLabel={isZh ? `选择 ${rowId}` : `Select ${rowId}`}
+                              checked={isSelected}
+                              onCheckedChange={(checked) =>
+                                updateSelectedIds((prev) =>
+                                  checked
+                                    ? Array.from(new Set([...prev, rowId]))
+                                    : prev.filter((id) => id !== rowId)
+                                )
+                              }
+                            />
+                          </td>
+                        )}
+                        {visibleColumns.map((col) => (
+                          <td
+                            key={col.id}
+                            style={{ paddingTop: rowPadY, paddingBottom: rowPadY }}
+                            className={toneCn(
+                              "px-3 whitespace-nowrap",
+                              col.align === "right" ? "text-end" : "text-start",
+                              col.hideBelowMd && "hidden md:table-cell"
+                            )}
+                          >
+                            {col.cell(row)}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+          {scrollCue.start && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 start-0 w-6 rounded-s-[inherit] bg-gradient-to-r from-[var(--tone-bg-card)] to-transparent rtl:bg-gradient-to-l"
+            />
+          )}
+          {scrollCue.end && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 end-0 w-6 rounded-e-[inherit] bg-gradient-to-l from-[var(--tone-bg-card)] to-transparent rtl:bg-gradient-to-r"
+            />
+          )}
         </div>
       )}
 
@@ -956,3 +1112,9 @@ export function ToneDataTable<T extends RowData>({
     </div>
   );
 }
+
+export const ToneDataTable = React.forwardRef(ToneDataTableInner) as <T extends RowData>(
+  props: ToneDataTableProps<T> & { ref?: React.ForwardedRef<HTMLDivElement> }
+) => React.ReactElement | null;
+
+(ToneDataTable as { displayName?: string }).displayName = "ToneDataTable";

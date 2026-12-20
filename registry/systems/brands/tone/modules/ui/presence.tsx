@@ -96,9 +96,6 @@ export function usePresence(
           };
         }
 
-        const slowRaw = (window as unknown as { __toneSlow?: number }).__toneSlow;
-        const slowScale =
-          typeof slowRaw === "number" && Number.isFinite(slowRaw) && slowRaw > 1 ? slowRaw : 1;
         timerRef.current = window.setTimeout(
           () => {
             const running =
@@ -111,7 +108,7 @@ export function usePresence(
               finishExit();
             }
           },
-          delay * slowScale + (el ? 60 : 0)
+          delay + (el ? 60 : 0)
         );
       }
     }
@@ -142,7 +139,10 @@ export function useSlidingIndicator(
   const measure = React.useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
-    const escaped = activeKey.replace(/["\\]/g, "\\$&");
+    const escaped =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(activeKey)
+        : activeKey.replace(/["\\]/g, "\\$&");
     const activeEl = container.querySelector<HTMLElement>(`[data-tone-indicator-key="${escaped}"]`);
     if (!activeEl) return;
     const left = activeEl.offsetLeft;
@@ -288,9 +288,6 @@ export function ToneCollapse({
       reportDone(false);
       return clearExitTimer;
     }
-    const slowRaw = (window as unknown as { __toneSlow?: number }).__toneSlow;
-    const slowScale =
-      typeof slowRaw === "number" && Number.isFinite(slowRaw) && slowRaw > 1 ? slowRaw : 1;
     let cancelled = false;
     const finishUnmount = () => {
       if (cancelled) return;
@@ -310,7 +307,7 @@ export function ToneCollapse({
       } else {
         finishUnmount();
       }
-    }, 220 * slowScale);
+    }, 220);
     return () => {
       cancelled = true;
       clearExitTimer();

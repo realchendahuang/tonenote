@@ -7,6 +7,7 @@ export type ToneModularSliceName =
   | "glass"
   | "avatar"
   | "empty-state"
+  | "citation-chip"
   | "icons"
   | "charts"
   | "mobile"
@@ -124,6 +125,13 @@ export const TONE_CORE_MODULES: ReadonlyArray<ToneCoreModuleEntry> = [
     item: "portal",
     importPath: "@/lib/tone-portal",
     isLib: true,
+  },
+  {
+    file: "citation-chip.tsx",
+    stem: "citation-chip",
+    item: "citation-chip",
+    importPath: "@/components/tone/citation-chip",
+    isLib: false,
   },
 ];
 
@@ -729,6 +737,7 @@ export const KNOWN_MODULAR_SLICES = new Set<ToneModularSliceName>([
   "glass",
   "avatar",
   "empty-state",
+  "citation-chip",
   "icons",
   "charts",
   "mobile",
@@ -1079,6 +1088,7 @@ export function buildToneModularSlicesFromModules(
   const glass = transformSliceToAtomic(modulesDir, "glass.tsx", baseUrl, symbolMap);
   const avatar = transformSliceToAtomic(modulesDir, "avatar.tsx", baseUrl, symbolMap);
   const emptyState = transformSliceToAtomic(modulesDir, "empty-state.tsx", baseUrl, symbolMap);
+  const citationChip = transformSliceToAtomic(modulesDir, "citation-chip.tsx", baseUrl, symbolMap);
   const icons = transformSliceToAtomic(modulesDir, "icons.tsx", baseUrl, symbolMap);
   const charts = transformSliceToAtomic(modulesDir, "charts.tsx", baseUrl, symbolMap);
   const mobile = transformSliceToAtomic(modulesDir, "mobile.tsx", baseUrl, symbolMap);
@@ -1127,6 +1137,18 @@ export function buildToneModularSlicesFromModules(
       registryDependencies: emptyState.registryDependencies,
       atomicRegistryDependencies: emptyState.registryDependencies,
       content: emptyState.content,
+    },
+    "citation-chip": {
+      title: "Tone UI Citation Chip",
+      description:
+        "Lightweight inline citation badge with hover preview card (ToneCitationChip), extracted from ai.tsx so ai-stream.tsx never pulls in heavy graph/diff deps.",
+      layer: "L3",
+      type: "registry:ui",
+      path: "components/tone/citation-chip.tsx",
+      dependencies: citationChip.dependencies,
+      registryDependencies: citationChip.registryDependencies,
+      atomicRegistryDependencies: citationChip.registryDependencies,
+      content: citationChip.content,
     },
     icons: {
       title: "Tone UI Unified 1.5px Icons & 24 Animated SVG Icons",
@@ -1635,7 +1657,8 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   },
   skeleton: {
     title: "Tone UI Skeleton",
-    description: "Shimmer placeholder primitive (ToneSkeleton / Skeleton).",
+    description:
+      "Shimmer placeholder primitive (ToneSkeleton / Skeleton), anti-flicker loading region (ToneSkeletonRegion / SkeletonRegion), and delayed-loading hook (useToneDelayedLoading).",
   },
   slider: {
     title: "Tone UI Slider",

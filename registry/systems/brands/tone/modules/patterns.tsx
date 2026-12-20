@@ -259,7 +259,8 @@ export function ToneSplitPane({
   secondClassName = "",
   thirdClassName = "",
 }: ToneSplitPaneProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const hasThird = third !== undefined && third !== null;
   const resolvedDefaultRatio = defaultRatio ?? (hasThird ? 0.24 : 0.42);
 
@@ -676,7 +677,7 @@ export function ToneDateRangePicker({
   className = "",
 }: ToneDateRangePickerProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const isMobileViewport = useToneIsMobile();
   const useBottomSheet = (forceMobile || isMobileViewport) && mobileSheet;
 
@@ -1361,7 +1362,7 @@ export function ToneFilterBar({
   className = "",
 }: ToneFilterBarProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [internalRules, setInternalRules] = React.useState<ToneFilterRule[]>([...defaultRules]);
@@ -2433,7 +2434,7 @@ export function ToneShortcutSheet({
   locale: localeProp,
 }: ToneShortcutSheetProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const { shortcuts, sheetOpen, setSheetOpen, isMac } = useToneShortcutRegistry();
   const [query, setQuery] = React.useState("");
 
@@ -2603,7 +2604,8 @@ export function ToneShortcutRecorder({
   locale: localeProp,
   className = "",
 }: ToneShortcutRecorderProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const { isMac } = useToneShortcutRegistry();
   const [internalVal, setInternalVal] = React.useState(defaultValue);
   const [recording, setRecording] = React.useState(false);
@@ -2845,7 +2847,8 @@ export function TonePropertyInspector({
   locale: localeProp,
   className = "",
 }: TonePropertyInspectorProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [collapsedSections, setCollapsedSections] = React.useState<Set<string>>(() => {
     const init = new Set<string>();
     for (const s of sections) {
@@ -3264,7 +3267,8 @@ export function ToneMasterDetail({
   locale: localeProp,
   className = "",
 }: ToneMasterDetailProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const isMobile = useToneIsMobile();
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -3397,7 +3401,8 @@ export function ToneNotificationCenter({
   locale: localeProp,
   className = "",
 }: ToneNotificationCenterProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const isMobile = useToneIsMobile();
   const [open, setOpen] = React.useState(false);
   const [tab, setTab] = React.useState<"all" | "unread" | "mention" | "system">("all");
@@ -3667,7 +3672,8 @@ export function ToneActivityFeed({
   locale: localeProp,
   className = "",
 }: ToneActivityFeedProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [query, setQuery] = React.useState("");
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
 
@@ -4107,7 +4113,8 @@ export function ToneKanbanBoard({
   locale: localeProp,
   className = "",
 }: ToneKanbanBoardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [collapsedCols, setCollapsedCols] = React.useState<Set<string>>(() => new Set());
@@ -4394,7 +4401,8 @@ export function TonePermissionMatrix({
   locale: localeProp,
   className = "",
 }: TonePermissionMatrixProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [draft, setDraft] = React.useState<TonePermissionMap>(value);
   const lastValueSigRef = React.useRef<string>("");
 
@@ -4632,7 +4640,8 @@ export function ToneApiKeyList({
   locale: localeProp,
   className = "",
 }: ToneApiKeyListProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const resolvedScopes = scopes ?? [
@@ -4684,7 +4693,7 @@ export function ToneApiKeyList({
               leadingIcon={
                 <KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               }
-              placeholder={isZh ? "输入密钥用途，例如 Edge CI..." : "Key name, e.g. Edge CI..."}
+              placeholder={isZh ? "输入密钥用途，例如 文档同步..." : "Key name, e.g. Doc sync..."}
             />
           </div>
           <div className="w-36">
@@ -4933,7 +4942,8 @@ export function TonePricingTable({
   locale: localeProp,
   className = "",
 }: TonePricingTableProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [internalBilling, setInternalBilling] = React.useState<"monthly" | "yearly">(
     defaultBilling
   );

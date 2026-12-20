@@ -3,6 +3,7 @@
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { resolveToneLocaleDirection } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 
@@ -31,6 +32,8 @@ export interface ToneAudioPlayerProps extends Omit<React.HTMLAttributes<HTMLDivE
   locale?: string;
   onPlayChange?: (playing: boolean) => void;
   onSeek?: (seconds: number) => void;
+  /** Fired when audio playback or loading fails (e.g. autoplay policy or invalid source). */
+  onAudioError?: (error: unknown) => void;
 }
 
 const DEFAULT_PEAKS: readonly number[] = [
@@ -60,6 +63,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
       locale: localeProp,
       onPlayChange,
       onSeek,
+      onAudioError,
       className = "",
       style,
       ...rest
@@ -68,11 +72,13 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
   ) {
     const locale = useToneLocale(localeProp);
     const isZh = locale === "zh" || locale === "zh-tw";
+    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
     const motionMode = useToneMotionMode();
     const audioRef = React.useRef<HTMLAudioElement | null>(null);
     const trackRef = React.useRef<HTMLDivElement | null>(null);
 
     const [playing, setPlaying] = React.useState(false);
+    const [audioError, setAudioError] = React.useState(false);
     const [muted, setMuted] = React.useState(false);
     const [rateIndex, setRateIndex] = React.useState(0);
     const [currentTime, setCurrentTime] = React.useState(0);
@@ -118,14 +124,29 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
     const togglePlay = () => {
       const el = audioRef.current;
       if (src && el) {
-        if (playing) {
+        if (!el.paused) {
           el.pause();
           setPlaying(false);
           onPlayChange?.(false);
         } else {
-          void el.play().catch(() => {});
-          setPlaying(true);
-          onPlayChange?.(true);
+          setAudioError(false);
+          const result = el.play();
+          if (result && typeof result.then === "function") {
+            void result
+              .then(() => {
+                setPlaying(true);
+                onPlayChange?.(true);
+              })
+              .catch((err: unknown) => {
+                setPlaying(false);
+                setAudioError(true);
+                onPlayChange?.(false);
+                onAudioError?.(err);
+              });
+          } else {
+            setPlaying(true);
+            onPlayChange?.(true);
+          }
         }
         return;
       }
@@ -153,9 +174,10 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
       (clientX: number) => {
         const rect = trackRef.current?.getBoundingClientRect();
         if (!rect || rect.width <= 0) return;
-        seekToFraction((clientX - rect.left) / rect.width);
+        const raw = (clientX - rect.left) / rect.width;
+        seekToFraction(isRtl ? 1 - raw : raw);
       },
-      [seekToFraction]
+      [isRtl, seekToFraction]
     );
 
     const cycleRate = () => {
@@ -196,6 +218,22 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             onLoadedMetadata={(e) => {
               const d = e.currentTarget.duration;
               if (Number.isFinite(d) && d > 0) setMediaDuration(d);
+              setAudioError(false);
+            }}
+            onPlay={() => {
+              setPlaying(true);
+              setAudioError(false);
+              onPlayChange?.(true);
+            }}
+            onPause={() => {
+              setPlaying(false);
+              onPlayChange?.(false);
+            }}
+            onError={(e) => {
+              setPlaying(false);
+              setAudioError(true);
+              onPlayChange?.(false);
+              onAudioError?.(e.currentTarget.error ?? new Error("Audio playback failed"));
             }}
             onTimeUpdate={(e) => {
               if (!dragging) setCurrentTime(e.currentTarget.currentTime);
@@ -280,10 +318,12 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             onKeyDown={(e) => {
               if (isImeComposing(e)) return;
               const step = e.shiftKey ? 10 : 5;
-              if (e.key === "ArrowRight") {
+              const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+              const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
+              if (e.key === forwardKey) {
                 e.preventDefault();
                 seekToFraction((currentTime + step) / effectiveDuration);
-              } else if (e.key === "ArrowLeft") {
+              } else if (e.key === backwardKey) {
                 e.preventDefault();
                 seekToFraction((currentTime - step) / effectiveDuration);
               } else if (e.key === "Home") {
@@ -313,9 +353,12 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                 <span
                   key={idx}
                   aria-hidden="true"
-                  style={{ height: `${Math.round(pulseBoost * 100)}%` }}
+                  style={{
+                    transform: `scaleY(${pulseBoost.toFixed(3)})`,
+                    transformOrigin: "center",
+                  }}
                   className={toneCn(
-                    "flex-1 rounded-[var(--tone-radius-pill)] transition-[background-color,height] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                    "h-full flex-1 rounded-[var(--tone-radius-pill)] transition-[background-color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                     size === "sm" ? "min-w-[1.5px]" : "min-w-[2px]",
                     isPlayed
                       ? activeBarClass
@@ -360,6 +403,14 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             ) : null}
           </div>
         </div>
+        {audioError && (
+          <p
+            role="alert"
+            className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
+          >
+            {isZh ? "音频加载或播放失败，请稍后重试" : "Audio playback failed. Please try again."}
+          </p>
+        )}
       </div>
     );
   }

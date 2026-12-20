@@ -977,6 +977,21 @@ const dict: ContentDictionary = {
   "Version history": "Historique des versions",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### Rapport de vérification de la synchronisation docs ToneNote\n\nLes services de synchronisation docs diffusent désormais des instantanés incrémentiels toutes les 15 secondes, sans contention d'écriture :\n\n- `46` espaces de travail vérifiés (`1,482` docs actifs)\n- Règles de fusion des conflits de `sync-policy.ts` et seuils d'enregistrement automatique hors ligne audités\n- Latence P95 de synchronisation sur 5 régions réduite de `112 ms` à `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "Décisions clés de la revue d'aujourd'hui :",
+  "Simplify onboarding copy for clarity": "Simplifier le texte d'accueil pour plus de clarté",
+  "Align dark-mode surface hierarchy on mobile":
+    "Aligner la hiérarchie des surfaces en mode sombre sur mobile",
+  "Complete QA checks before Friday's release":
+    "Terminer les vérifications QA avant la sortie de vendredi",
+  "Thinking…\u0000思考中…": "Réflexion…\u0000Réflexion…",
+  "Thinking Shimmer": "Scintillement de réflexion",
+  "Shimmering status text displayed during reasoning or generation.":
+    "Texte d'état scintillant affiché pendant le raisonnement ou la génération.",
+  "Optional extra class names.": "Noms de classes supplémentaires facultatifs.",
+  "Checking component contracts and contrast ratios…":
+    "Vérification des contrats de composants et des ratios de contraste…",
+  "Thinking…\u0000正在思考与校验…": "Réflexion…\u0000Réflexion et vérification en cours…",
 };
 
 export default dict;

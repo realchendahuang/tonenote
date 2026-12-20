@@ -14,7 +14,10 @@ import { ToneMeter } from "@registry/systems/brands/tone/modules/ui/meter";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
 import { ToneProgressRing } from "@registry/systems/brands/tone/modules/ui/progress-ring";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
-import { ToneSkeleton } from "@registry/systems/brands/tone/modules/ui/skeleton";
+import {
+  ToneSkeleton,
+  ToneSkeletonRegion,
+} from "@registry/systems/brands/tone/modules/ui/skeleton";
 import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
 import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-view";
 import { toneToast, ToneToaster } from "@registry/systems/brands/tone/modules/ui/toaster";
@@ -318,20 +321,24 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
         />
       </div>
       <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        {loading ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <ToneSkeleton variant="circle" className="h-9 w-9" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <ToneSkeleton className="h-3.5 w-2/3" />
-                <ToneSkeleton className="h-2.5 w-2/5" />
+        <ToneSkeletonRegion
+          loading={loading}
+          delayMs={0}
+          minDurationMs={0}
+          fallback={
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <ToneSkeleton variant="circle" className="h-9 w-9" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <ToneSkeleton className="h-3.5 w-2/3" />
+                  <ToneSkeleton className="h-2.5 w-2/5" />
+                </div>
+                <ToneSkeleton variant="pill" className="h-5 w-14" />
               </div>
-              <ToneSkeleton className="h-5 w-14" rounded="full" />
+              <ToneSkeleton variant="text" lines={2} />
             </div>
-            <ToneSkeleton className="h-2.5 w-full" />
-            <ToneSkeleton className="h-2.5 w-4/5" />
-          </div>
-        ) : (
+          }
+        >
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -359,7 +366,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
               )}
             </p>
           </div>
-        )}
+        </ToneSkeletonRegion>
       </div>
     </div>
   );
@@ -380,7 +387,10 @@ function BannerDemo({ locale }: { locale: Locale }) {
     { id: "ai", zh: "AI", en: "AI" },
   ];
 
-  const copyByTone: Record<ToneBannerTone, { title: string; body: string; actionLabel: string }> = {
+  const copyByTone: Record<
+    Exclude<ToneBannerTone, "danger">,
+    { title: string; body: string; actionLabel: string }
+  > = {
     neutral: {
       title: t("维护窗口", "Maintenance window"),
       body: t(
@@ -425,7 +435,7 @@ function BannerDemo({ locale }: { locale: Locale }) {
     },
   };
 
-  const current = copyByTone[tone];
+  const current = copyByTone[tone === "danger" ? "destructive" : tone];
 
   return (
     <div className="w-full max-w-lg space-y-3">
@@ -680,7 +690,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
     { id: "ai", en: "AI", zh: "AI" },
   ];
 
-  const copyMap: Record<ToneCalloutTone, { body: string; cite?: string }> = {
+  const copyMap: Record<Exclude<ToneCalloutTone, "danger">, { body: string; cite?: string }> = {
     neutral: {
       body: t(
         "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。",
@@ -746,8 +756,13 @@ function CalloutDemo({ locale }: { locale: Locale }) {
         </ToneToggle>
       </div>
 
-      <ToneCallout tone={tone} collapsible={collapsible} cite={copyMap[tone].cite} locale={locale}>
-        {copyMap[tone].body}
+      <ToneCallout
+        tone={tone}
+        collapsible={collapsible}
+        cite={copyMap[tone === "danger" ? "destructive" : tone].cite}
+        locale={locale}
+      >
+        {copyMap[tone === "danger" ? "destructive" : tone].body}
       </ToneCallout>
     </div>
   );
@@ -768,7 +783,7 @@ function AlertThumbnail({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
   const [idx, setIdx] = React.useState(0);
   const tone = ALERT_THUMB_TONES[idx] ?? "info";
-  const titles: Record<ToneAlertTone, string> = {
+  const titles: Record<Exclude<ToneAlertTone, "danger">, string> = {
     neutral: t("草稿", "Draft"),
     info: t("已同步", "Synced"),
     success: t("已通过", "Passed"),
@@ -782,7 +797,7 @@ function AlertThumbnail({ locale }: { locale: Locale }) {
       <ToneAlert
         locale={locale}
         tone={tone}
-        title={titles[tone]}
+        title={titles[tone === "danger" ? "destructive" : tone]}
         action={
           <ToneButton
             size="xs"
@@ -1371,20 +1386,40 @@ export function Example() {
     category: "data",
     registryItem: "skeleton",
     keywords: ["placeholder", "shimmer", "loading", "骨架屏", "占位"],
-    code: `import { ToneSkeleton } from "@/components/ui/skeleton";
+    code: `import { ToneSkeleton, ToneSkeletonRegion } from "@/components/ui/skeleton";
 
-export function Example() {
+export function Example({ loading }: { loading: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <ToneSkeleton variant="circle" className="h-10 w-10" />
-      <div className="space-y-2">
-        <ToneSkeleton className="h-3.5 w-32" />
-        <ToneSkeleton className="h-3 w-24" />
-      </div>
-    </div>
+    <ToneSkeletonRegion
+      loading={loading}
+      delayMs={200}
+      minDurationMs={300}
+      fallback={
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <ToneSkeleton variant="circle" className="h-9 w-9" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <ToneSkeleton className="h-3.5 w-2/3" />
+              <ToneSkeleton className="h-2.5 w-2/5" />
+            </div>
+            <ToneSkeleton variant="pill" className="h-5 w-14" />
+          </div>
+          <ToneSkeleton variant="text" lines={2} />
+        </div>
+      }
+    >
+      {/* Loaded content */}
+    </ToneSkeletonRegion>
   );
 }`,
     props: [
+      {
+        name: "variant",
+        type: '"default" | "text" | "circle" | "pill"',
+        defaultValue: '"default"',
+        descriptionZh: "占位形态变体（text 渲染带错落波峰的多行骨架）。",
+        descriptionEn: "Placeholder shape variant (text renders staggered multi-line bars).",
+      },
       {
         name: "rounded",
         type: '"sm" | "md" | "lg" | "full"',
@@ -1393,10 +1428,32 @@ export function Example() {
         descriptionEn: "Border radius scale.",
       },
       {
+        name: "lines",
+        type: "number",
+        defaultValue: "3",
+        descriptionZh: "text 变体下的占位行数（1–8）。",
+        descriptionEn: "Number of lines when variant is text (1–8).",
+      },
+      {
         name: "className",
         type: "string",
         descriptionZh: "控制占位块宽高尺寸。",
         descriptionEn: "Width and height utility classes.",
+      },
+      {
+        name: "delayMs",
+        type: "number",
+        defaultValue: "200",
+        descriptionZh: "ToneSkeletonRegion / useToneDelayedLoading 延迟显示阈值（毫秒）。",
+        descriptionEn:
+          "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).",
+      },
+      {
+        name: "minDurationMs",
+        type: "number",
+        defaultValue: "300",
+        descriptionZh: "骨架显示后的最短停留时长，避免快速切换闪烁（毫秒）。",
+        descriptionEn: "Minimum visible duration once shown to prevent flicker (ms).",
       },
     ],
     renderDemo: (locale) => <SkeletonDemo locale={locale} />,

@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronDown, ChevronRight, Search, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -178,7 +178,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const motionMode = useToneMotionMode();
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
@@ -194,8 +194,13 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     const inlineErrorId = `${id ?? autoId}-err`;
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const inheritedError = field ? undefined : (formError ?? undefined);
     const errorMessage =
-      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+      typeof errorProp === "string" && errorProp.length > 0
+        ? errorProp
+        : errorProp === false
+          ? undefined
+          : inheritedError;
     const showInlineError = Boolean(errorMessage && !field?.errorMessage);
     const lastErrorRef = React.useRef<string | undefined>(errorMessage);
     if (showInlineError && errorMessage) {
@@ -494,7 +499,9 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 isSelected
                   ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                node.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                node.disabled
+                  ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                  : "cursor-pointer"
               )}
             >
               {hasKids ? (
@@ -516,7 +523,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     absoluteStrokeWidth
                     className={toneCn(
                       "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                      isOpen && "rotate-90"
+                      isOpen ? "rotate-90" : "tone-rtl-flip"
                     )}
                   />
                 </span>
@@ -666,9 +673,13 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       >
         {name &&
           (multiple ? (
-            selectedValues.map((v) => (
-              <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
-            ))
+            selectedValues.length > 0 ? (
+              selectedValues.map((v) => (
+                <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
+              ))
+            ) : (
+              <input type="hidden" name={name} value="" disabled={disabled} required={required} />
+            )
           ) : (
             <input
               type="hidden"
@@ -735,7 +746,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       disabled={disabled}
                       aria-label={isZh ? `移除 ${info.node.label}` : `Remove ${info.node.label}`}
                       onClick={() => selectNode(info.node)}
-                      className="tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
+                      className="tone-focus inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                     >
                       <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -808,7 +819,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   animate={{ opacity: 1, scale: 1 }}
                   exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
                   transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-                  className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                 >
                   <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </motion.button>
@@ -845,10 +856,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   style={{ ...floatingStyle, zIndex }}
                   onBlur={(e) => {
                     const nextTarget = e.relatedTarget as Node | null;
+                    if (!nextTarget) return;
                     if (
-                      nextTarget &&
-                      (floatingRef.current?.contains(nextTarget) ||
-                        triggerAnchorRef.current?.contains(nextTarget))
+                      floatingRef.current?.contains(nextTarget) ||
+                      triggerAnchorRef.current?.contains(nextTarget)
                     ) {
                       return;
                     }
@@ -885,7 +896,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                     style={{
                       fontFamily: "var(--tone-font-sans)",
-                      transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
+                      transformOrigin: actualPlacement === "top" ? "bottom center" : "top center",
                     }}
                     className="tone-glass-floating relative max-w-[calc(100vw-16px)] min-w-[248px] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
@@ -906,9 +917,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             <p
               id={inlineErrorId}
               role="alert"
-              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+              className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
             >
-              {renderedError}
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{renderedError}</span>
             </p>
           )}
         </ToneCollapse>
@@ -1031,7 +1043,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     forwardedRef
   ) {
     const locale = useToneLocale(localeProp);
-    const isZh = locale === "zh";
+    const isZh = isToneZhLocale(locale);
     const motionMode = useToneMotionMode();
     const isMobile = useToneIsMobile();
     const useSheet = forceMobileSheet || (isMobile && mobileSheet);
@@ -1047,8 +1059,13 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
     const inlineErrorId = `${id ?? autoId}-err`;
 
     const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+    const inheritedError = field ? undefined : (formError ?? undefined);
     const errorMessage =
-      typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+      typeof errorProp === "string" && errorProp.length > 0
+        ? errorProp
+        : errorProp === false
+          ? undefined
+          : inheritedError;
     const showInlineError = Boolean(errorMessage && !field?.errorMessage);
     const lastErrorRef = React.useRef<string | undefined>(errorMessage);
     if (showInlineError && errorMessage) {
@@ -1190,21 +1207,28 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           e.preventDefault();
           focusCascaderOption(colIdx, last.value);
         }
-      } else if (e.key === "ArrowRight") {
-        const kids = opt.children?.filter((child) => !child.disabled);
-        if (kids && kids.length > 0 && !opt.disabled) {
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const isRtl =
+          typeof window !== "undefined" &&
+          triggerAnchorRef.current !== null &&
+          window.getComputedStyle(triggerAnchorRef.current).direction === "rtl";
+        const isForward = isRtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+        if (isForward) {
+          const kids = opt.children?.filter((child) => !child.disabled);
+          if (kids && kids.length > 0 && !opt.disabled) {
+            e.preventDefault();
+            const nextPath = [...activePath.slice(0, colIdx), opt.value];
+            setActivePath(nextPath);
+            focusCascaderOption(colIdx + 1, kids[0]!.value);
+          }
+        } else if (colIdx > 0) {
           e.preventDefault();
-          const nextPath = [...activePath.slice(0, colIdx), opt.value];
-          setActivePath(nextPath);
-          focusCascaderOption(colIdx + 1, kids[0]!.value);
+          const parentVal = activePath[colIdx - 1];
+          const prevCol = columns[colIdx - 1] ?? [];
+          const fallback = prevCol.find((o) => !o.disabled)?.value;
+          const target = parentVal ?? fallback;
+          if (target) focusCascaderOption(colIdx - 1, target);
         }
-      } else if (e.key === "ArrowLeft" && colIdx > 0) {
-        e.preventDefault();
-        const parentVal = activePath[colIdx - 1];
-        const prevCol = columns[colIdx - 1] ?? [];
-        const fallback = prevCol.find((o) => !o.disabled)?.value;
-        const target = parentVal ?? fallback;
-        if (target) focusCascaderOption(colIdx - 1, target);
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         handleOptionSelect(colIdx, opt, false);
@@ -1426,7 +1450,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                   animate={{ opacity: 1, scale: 1 }}
                   exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
                   transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-                  className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                 >
                   <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </motion.button>
@@ -1463,7 +1487,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       setDrillDir(-1);
                       setActivePath((prev) => prev.slice(0, Math.max(0, mobileDepth - 1)));
                     }}
-                    className="tone-pressable tone-press-icon tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-pressable tone-press-icon tone-focus inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <ArrowLeft
                       size={13}
@@ -1481,7 +1505,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     setActivePath([]);
                   }}
                   className={toneCn(
-                    "tone-focus inline-flex min-h-[36px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                    "tone-focus inline-flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                     mobileDepth === 0
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -1504,7 +1528,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                         if (idx + 1 < mobileDepth) setDrillDir(-1);
                         setActivePath(activePath.slice(0, idx + 1));
                       }}
-                      className="tone-focus inline-flex min-h-[36px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium text-[var(--tone-ink)]"
                     >
                       {crumb.label}
                     </button>
@@ -1554,7 +1578,9 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                               : isHighlighted
                                 ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
                                 : "text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]",
-                            opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                            opt.disabled
+                              ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                              : "cursor-pointer"
                           )}
                         >
                           <span className="flex min-w-0 items-center gap-2">
@@ -1593,10 +1619,10 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                   style={{ ...floatingStyle, zIndex }}
                   onBlur={(e) => {
                     const nextTarget = e.relatedTarget as Node | null;
+                    if (!nextTarget) return;
                     if (
-                      nextTarget &&
-                      (floatingRef.current?.contains(nextTarget) ||
-                        triggerAnchorRef.current?.contains(nextTarget))
+                      floatingRef.current?.contains(nextTarget) ||
+                      triggerAnchorRef.current?.contains(nextTarget)
                     ) {
                       return;
                     }
@@ -1634,13 +1660,13 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                     style={{
                       fontFamily: "var(--tone-font-sans)",
-                      transformOrigin: actualPlacement === "top" ? "bottom left" : "top left",
+                      transformOrigin: actualPlacement === "top" ? "bottom center" : "top center",
                     }}
                     className="tone-glass-floating relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
                     <div className="relative z-10 overflow-x-auto rounded-[inherit]">
                       <ToneGlassSurfaceProvider tier="floating">
-                        <div className="flex divide-x divide-[var(--tone-border-subtle)]">
+                        <div className="flex divide-x divide-[var(--tone-border-subtle)] rtl:divide-x-reverse">
                           {columns.map((colOptions, colIdx) => {
                             const colTabStop =
                               focusedCell?.col === colIdx &&
@@ -1722,7 +1748,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                             ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                                           opt.disabled
-                                            ? "cursor-not-allowed opacity-45"
+                                            ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                                             : "cursor-pointer"
                                         )}
                                       >
@@ -1769,9 +1795,10 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
             <p
               id={inlineErrorId}
               role="alert"
-              className="pt-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+              className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
             >
-              {renderedError}
+              <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+              <span>{renderedError}</span>
             </p>
           )}
         </ToneCollapse>

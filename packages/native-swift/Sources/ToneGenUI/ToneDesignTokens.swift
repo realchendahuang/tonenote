@@ -8,7 +8,7 @@ import AppKit
 // ============================================================================
 // Tone UI (TN-BRAND-111 v1.3.0) — SwiftUI Native Design Tokens & Overlay Glass
 // Aligned 1:1 with `packages/core/src/export-native/swiftui.ts` & `ToneTokens.swift`
-// Warm-Neutral Radix Sand Light & Dark Adaptive sRGB Palette + Concentric Radii
+// Pure Architectural Neutral Light & Dark Adaptive sRGB Palette + Concentric Radii
 // ============================================================================
 
 public enum ToneDesignTokens {
@@ -32,75 +32,75 @@ public enum ToneDesignTokens {
     }
 
     public enum Colors {
-        // ── Architectural Neutral Surfaces (Radix Sand Light & Dark) ───────
-        /// Light: #fafaf9 · Dark: #111110
-        public static let bg: Color = adaptive(light: (0.9804, 0.9804, 0.9765, 1), dark: (0.0667, 0.0667, 0.0627, 1))
-        /// Light: #f3f3f0 · Dark: #222220
-        public static let stage: Color = adaptive(light: (0.9529, 0.9529, 0.9412, 1), dark: (0.1333, 0.1333, 0.1255, 1))
-        /// Light: #ffffff · Dark: #191918
-        public static let surface: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0980, 0.0980, 0.0941, 1))
-        /// Light: #ffffff · Dark: #191918
-        public static let card: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0980, 0.0980, 0.0941, 1))
-        /// Light: #f7f7f5 · Dark: #141413
-        public static let subtle: Color = adaptive(light: (0.9686, 0.9686, 0.9608, 1), dark: (0.0784, 0.0784, 0.0745, 1))
-        /// Light: #ffffff · Dark: #141413
-        public static let input: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0784, 0.0784, 0.0745, 1))
-        /// Light: #f3f3f0 · Dark: #131312
-        public static let recessed: Color = adaptive(light: (0.9529, 0.9529, 0.9412, 1), dark: (0.0745, 0.0745, 0.0706, 1))
-        /// Light: rgba(26, 26, 23, 0.05) · Dark: rgba(240, 240, 236, 0.08)
-        public static let muted: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.05), dark: (0.9412, 0.9412, 0.9255, 0.08))
-        /// Light: #ffffff · Dark: #222220
-        public static let elevated: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.1333, 0.1333, 0.1255, 1))
-        /// Light: #ffffff · Dark: #1e1e1c
-        public static let popover: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.1176, 0.1176, 0.1098, 1))
-        /// Light: rgba(26, 26, 23, 0.045) · Dark: rgba(240, 240, 236, 0.065)
-        public static let bgHover: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.045), dark: (0.9412, 0.9412, 0.9255, 0.065))
-        /// Light: rgba(26, 26, 23, 0.06) · Dark: rgba(238, 238, 236, 0.1)
-        public static let bgSelected: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.06), dark: (0.9333, 0.9333, 0.9255, 0.10))
-        /// Light: #c9c8c2 · Dark: #3d3c37
-        public static let switchTrack: Color = adaptive(light: (0.7882, 0.7843, 0.7608, 1), dark: (0.2392, 0.2353, 0.2157, 1))
-        /// Light: #1a1a17 · Dark: #eeeeec
-        public static let controlAccent: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.9333, 0.9333, 0.9255, 1))
+        // ── Architectural Neutral Surfaces (Pure Neutral Light & Dark) ───────
+        /// Light: #ffffff · Dark: #0a0a0b
+        public static let bg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0392, 0.0392, 0.0431, 1))
+        /// Light: #f4f4f5 · Dark: #222225
+        public static let stage: Color = adaptive(light: (0.9569, 0.9569, 0.9608, 1), dark: (0.1333, 0.1333, 0.1451, 1))
+        /// Light: #ffffff · Dark: #171719
+        public static let surface: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0902, 0.0902, 0.0980, 1))
+        /// Light: #ffffff · Dark: #171719
+        public static let card: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0902, 0.0902, 0.0980, 1))
+        /// Light: #fafafa · Dark: #121213
+        public static let subtle: Color = adaptive(light: (0.9804, 0.9804, 0.9804, 1), dark: (0.0706, 0.0706, 0.0745, 1))
+        /// Light: #ffffff · Dark: #121213
+        public static let input: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0706, 0.0706, 0.0745, 1))
+        /// Light: #f4f4f5 · Dark: #0f0f10
+        public static let recessed: Color = adaptive(light: (0.9569, 0.9569, 0.9608, 1), dark: (0.0588, 0.0588, 0.0627, 1))
+        /// Light: rgba(9, 9, 11, 0.045) · Dark: rgba(255, 255, 255, 0.075)
+        public static let muted: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.045), dark: (1.0000, 1.0000, 1.0000, 0.075))
+        /// Light: #ffffff · Dark: #222225
+        public static let elevated: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.1333, 0.1333, 0.1451, 1))
+        /// Light: #ffffff · Dark: #1d1d20
+        public static let popover: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.1137, 0.1137, 0.1255, 1))
+        /// Light: rgba(9, 9, 11, 0.04) · Dark: rgba(255, 255, 255, 0.065)
+        public static let bgHover: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.04), dark: (1.0000, 1.0000, 1.0000, 0.065))
+        /// Light: rgba(9, 9, 11, 0.06) · Dark: rgba(255, 255, 255, 0.1)
+        public static let bgSelected: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.06), dark: (1.0000, 1.0000, 1.0000, 0.1))
+        /// Light: #d4d4d8 · Dark: #3f3f44
+        public static let switchTrack: Color = adaptive(light: (0.5373, 0.5373, 0.5569, 1), dark: (0.4392, 0.4392, 0.4627, 1))
+        /// Light: #09090b · Dark: #fafafa
+        public static let controlAccent: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.9804, 0.9804, 0.9804, 1))
 
         // ── Ink Ladder ─────────────────────────────────────────────────────
-        /// Light: #1a1a17 · Dark: #f0f0ec
-        public static let ink: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.9412, 0.9412, 0.9255, 1))
-        /// Light: #383733 · Dark: #d2d0c9
-        public static let inkSecondary: Color = adaptive(light: (0.2196, 0.2157, 0.2000, 1), dark: (0.8235, 0.8157, 0.7882, 1))
-        /// Light: #504f4a · Dark: #b3b1a9
-        public static let inkMuted: Color = adaptive(light: (0.3137, 0.3098, 0.2902, 1), dark: (0.7020, 0.6941, 0.6627, 1))
-        /// Light: #63625d · Dark: #929088
-        public static let inkFaint: Color = adaptive(light: (0.3882, 0.3843, 0.3647, 1), dark: (0.5725, 0.5647, 0.5333, 1))
-        /// Light: #a9a8a2 · Dark: #5c5b55
-        public static let inkDisabled: Color = adaptive(light: (0.6627, 0.6588, 0.6353, 1), dark: (0.3608, 0.3569, 0.3333, 1))
+        /// Light: #09090b · Dark: #fafafa
+        public static let ink: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.9804, 0.9804, 0.9804, 1))
+        /// Light: #323236 · Dark: #d4d4d8
+        public static let inkSecondary: Color = adaptive(light: (0.1961, 0.1961, 0.2118, 1), dark: (0.8314, 0.8314, 0.8471, 1))
+        /// Light: #505056 · Dark: #b4b4ba
+        public static let inkMuted: Color = adaptive(light: (0.3137, 0.3137, 0.3373, 1), dark: (0.7059, 0.7059, 0.7294, 1))
+        /// Light: #64646b · Dark: #94949b
+        public static let inkFaint: Color = adaptive(light: (0.3922, 0.3922, 0.4196, 1), dark: (0.5804, 0.5804, 0.6078, 1))
+        /// Light: #a1a1aa · Dark: #52525b
+        public static let inkDisabled: Color = adaptive(light: (0.6314, 0.6314, 0.6667, 1), dark: (0.3216, 0.3216, 0.3569, 1))
 
         // ── Primary / Secondary / Pure Ink Monochrome Accent ───────────────
-        /// Light: #1a1a17 · Dark: #f0f0ec
-        public static let primary: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.9412, 0.9412, 0.9255, 1))
-        /// Light: #fdfdfc · Dark: #111110 (inverting foreground for primary only)
-        public static let onPrimary: Color = adaptive(light: (0.9922, 0.9922, 0.9882, 1), dark: (0.0667, 0.0667, 0.0627, 1))
-        /// Light: #f3f3f2 · Dark: #222220
-        public static let secondary: Color = adaptive(light: (0.9529, 0.9529, 0.9490, 1), dark: (0.1333, 0.1333, 0.1255, 1))
-        /// Light: #1a1a17 · Dark: #f0f0ec
-        public static let onSecondary: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.9412, 0.9412, 0.9255, 1))
-        /// Light: #1a1a17 · Dark: #eeeeec
-        public static let accent: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.9333, 0.9333, 0.9255, 1))
-        /// Light: #fdfdfc · Dark: #111110
-        public static let onAccent: Color = adaptive(light: (0.9922, 0.9922, 0.9882, 1), dark: (0.0667, 0.0667, 0.0627, 1))
-        /// Light: #eeeeea · Dark: rgba(238, 238, 236, 0.1)
-        public static let accentSoft: Color = adaptive(light: (0.9333, 0.9333, 0.9176, 1), dark: (0.9333, 0.9333, 0.9255, 0.10))
+        /// Light: #09090b · Dark: #fafafa
+        public static let primary: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.9804, 0.9804, 0.9804, 1))
+        /// Light: #ffffff · Dark: #0a0a0b (inverting foreground for primary only)
+        public static let onPrimary: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0392, 0.0392, 0.0431, 1))
+        /// Light: #f4f4f5 · Dark: #222225
+        public static let secondary: Color = adaptive(light: (0.9569, 0.9569, 0.9608, 1), dark: (0.1333, 0.1333, 0.1451, 1))
+        /// Light: #09090b · Dark: #fafafa
+        public static let onSecondary: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.9804, 0.9804, 0.9804, 1))
+        /// Light: #09090b · Dark: #fafafa
+        public static let accent: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.9804, 0.9804, 0.9804, 1))
+        /// Light: #ffffff · Dark: #0a0a0b
+        public static let onAccent: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0392, 0.0392, 0.0431, 1))
+        /// Light: #f4f4f5 · Dark: rgba(250, 250, 250, 0.1)
+        public static let accentSoft: Color = adaptive(light: (0.9569, 0.9569, 0.9608, 1), dark: (0.9804, 0.9804, 0.9804, 0.1))
 
         // ── Borders & Focus Rings ──────────────────────────────────────────
-        /// Light: #e8e8e3 · Dark: #252522
-        public static let border: Color = adaptive(light: (0.9098, 0.9098, 0.8902, 1), dark: (0.1451, 0.1451, 0.1333, 1))
-        /// Light: rgba(26, 26, 23, 0.055) · Dark: rgba(240, 240, 236, 0.06)
-        public static let borderSubtle: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.055), dark: (0.9412, 0.9412, 0.9255, 0.06))
-        /// Light: #8a8881 · Dark: #6e6c65 (WCAG 1.4.11 >= 3.0:1 across all 6 grounds)
-        public static let borderControl: Color = adaptive(light: (0.5412, 0.5333, 0.5059, 1), dark: (0.4314, 0.4235, 0.3961, 1))
-        /// Light: #d2d1cb · Dark: #43423d
-        public static let borderStrong: Color = adaptive(light: (0.8235, 0.8196, 0.7961, 1), dark: (0.2627, 0.2588, 0.2392, 1))
-        /// Light: rgba(26, 26, 23, 0.22) · Dark: rgba(238, 238, 236, 0.28)
-        public static let ring: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.22), dark: (0.9333, 0.9333, 0.9255, 0.28))
+        /// Light: #e8e8eb · Dark: #262629
+        public static let border: Color = adaptive(light: (0.9098, 0.9098, 0.9216, 1), dark: (0.1490, 0.1490, 0.1608, 1))
+        /// Light: rgba(9, 9, 11, 0.055) · Dark: rgba(255, 255, 255, 0.06)
+        public static let borderSubtle: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.055), dark: (1.0000, 1.0000, 1.0000, 0.06))
+        /// Light: #8c8c91 · Dark: #6d6d73 (WCAG 1.4.11 >= 3.0:1 across all 6 grounds)
+        public static let borderControl: Color = adaptive(light: (0.5490, 0.5490, 0.5686, 1), dark: (0.4275, 0.4275, 0.4510, 1))
+        /// Light: #d4d4d8 · Dark: #3f3f44
+        public static let borderStrong: Color = adaptive(light: (0.8314, 0.8314, 0.8471, 1), dark: (0.2471, 0.2471, 0.2667, 1))
+        /// Light: rgba(9, 9, 11, 0.2) · Dark: rgba(250, 250, 250, 0.28)
+        public static let ring: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.2), dark: (0.9804, 0.9804, 0.9804, 0.28))
 
         // ── Five Semantic Status Groups (WCAG 2.1 AA, Non-Inverting onSolid) ─
         public static let success: Color = adaptive(light: (0.1020, 0.4941, 0.3922, 1), dark: (0.1373, 0.4980, 0.4000, 1))
@@ -115,7 +115,7 @@ public enum ToneDesignTokens {
         public static let warningInk: Color = adaptive(light: (0.5412, 0.3098, 0.0000, 1), dark: (1.0000, 0.7922, 0.0863, 1))
         public static let warningSoft: Color = adaptive(light: (0.9882, 0.9725, 0.8902, 1), dark: (1.0000, 0.7725, 0.2392, 0.15))
         public static let warningBorder: Color = adaptive(light: (0.9333, 0.8745, 0.6431, 1), dark: (1.0000, 0.7725, 0.2392, 0.32))
-        public static let onWarning: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.0667, 0.0667, 0.0627, 1))
+        public static let onWarning: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.0392, 0.0392, 0.0431, 1))
 
         public static let danger: Color = adaptive(light: (0.8078, 0.1765, 0.1961, 1), dark: (0.7961, 0.2353, 0.2549, 1))
         public static let dangerSolid: Color = adaptive(light: (0.8078, 0.1765, 0.1961, 1), dark: (0.7765, 0.1608, 0.1804, 1))
@@ -139,9 +139,9 @@ public enum ToneDesignTokens {
         public static let onAi: Color = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 1)
 
         // ── 8-Series Chart Palette ─────────────────────────────────────────
-        public static let chart1: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.9412, 0.9412, 0.9255, 1))
-        public static let chart2: Color = adaptive(light: (0.3961, 0.3922, 0.3725, 1), dark: (0.6588, 0.6510, 0.6196, 1))
-        public static let chart3: Color = adaptive(light: (0.6314, 0.6275, 0.6039, 1), dark: (0.4392, 0.4353, 0.4235, 1))
+        public static let chart1: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 1), dark: (0.9804, 0.9804, 0.9804, 1))
+        public static let chart2: Color = adaptive(light: (0.3216, 0.3216, 0.3569, 1), dark: (0.6314, 0.6314, 0.6667, 1))
+        public static let chart3: Color = adaptive(light: (0.5490, 0.5490, 0.5686, 1), dark: (0.4431, 0.4431, 0.4784, 1))
         public static let chart4: Color = Color(.sRGB, red: 0.8980, green: 0.3020, blue: 0.1804, opacity: 1)
         public static let chart5: Color = Color(.sRGB, red: 0.1608, green: 0.6392, blue: 0.5137, opacity: 1)
         public static let chart6: Color = Color(.sRGB, red: 1.0000, green: 0.7725, blue: 0.2392, opacity: 1)
@@ -157,14 +157,14 @@ public enum ToneDesignTokens {
         }
 
         // ── 3-Primitive Overlay Glass Tokens ───────────────────────────────
-        public static let glassBarBg: Color = adaptive(light: (0.9804, 0.9804, 0.9765, 0.86), dark: (0.0667, 0.0667, 0.0627, 0.82))
-        public static let glassBarBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.068), dark: (0.9412, 0.9412, 0.9255, 0.075))
-        public static let glassFloatingBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.88), dark: (0.1098, 0.1098, 0.1020, 0.90))
-        public static let glassFloatingBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.08), dark: (0.9412, 0.9412, 0.9255, 0.14))
-        public static let glassPillBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.56), dark: (0.1490, 0.1490, 0.1373, 0.48))
-        public static let glassPillBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.055), dark: (0.9412, 0.9412, 0.9255, 0.15))
+        public static let glassBarBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.84), dark: (0.0392, 0.0392, 0.0431, 0.82))
+        public static let glassBarBorder: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.065), dark: (1.0000, 1.0000, 1.0000, 0.08))
+        public static let glassFloatingBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.88), dark: (0.0941, 0.0941, 0.1059, 0.9))
+        public static let glassFloatingBorder: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.08), dark: (1.0000, 1.0000, 1.0000, 0.14))
+        public static let glassPillBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.54), dark: (1.0000, 1.0000, 1.0000, 0.085))
+        public static let glassPillBorder: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.085), dark: (1.0000, 1.0000, 1.0000, 0.15))
         public static let glassSpecular: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.92), dark: (1.0000, 1.0000, 1.0000, 0.24))
-        public static let gridLine: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.045), dark: (0.9412, 0.9412, 0.9255, 0.055))
+        public static let gridLine: Color = adaptive(light: (0.0353, 0.0353, 0.0431, 0.045), dark: (1.0000, 1.0000, 1.0000, 0.055))
     }
 
     public enum Radius {

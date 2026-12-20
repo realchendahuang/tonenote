@@ -1,7 +1,6 @@
-import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
 import { ToneEmptyState } from "@registry/systems/brands/tone/modules/empty-state";
 import { formatToneNumber } from "@registry/systems/brands/tone/modules/format";
-import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import { ToneGlass, ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
 import {
   ToneNotificationCenter,
@@ -9,9 +8,11 @@ import {
 } from "@registry/systems/brands/tone/modules/patterns";
 import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
 import { isImeComposing } from "@registry/systems/brands/tone/modules/runtime";
+import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneBanner } from "@registry/systems/brands/tone/modules/ui/banner";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneConfirmDialog } from "@registry/systems/brands/tone/modules/ui/confirm-dialog";
 import { ToneDialog } from "@registry/systems/brands/tone/modules/ui/dialog";
 import { ToneField } from "@registry/systems/brands/tone/modules/ui/field";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
@@ -21,19 +22,16 @@ import {
   TonePopoverBody,
   TonePopoverFooter,
 } from "@registry/systems/brands/tone/modules/ui/popover";
-import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
-import { ToneProgressRing } from "@registry/systems/brands/tone/modules/ui/progress-ring";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
 import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
-import { ToneSkeleton } from "@registry/systems/brands/tone/modules/ui/skeleton";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { ToneToaster, useToneToast } from "@registry/systems/brands/tone/modules/ui/toaster";
-import type { Locale } from "@tonenote/core";
+import { type Locale } from "@tonenote/core";
 import {
+  Archive,
   ArrowDownRight,
   ArrowUpRight,
-  Bookmark,
   Check,
   CheckCircle2,
   Command,
@@ -42,14 +40,16 @@ import {
   Layers,
   Maximize2,
   Minimize2,
-  PanelRight,
   Palette,
-  RefreshCw,
+  PanelRight,
+  Plus,
   RotateCcw,
   Search,
   Settings,
   Tag,
   Terminal,
+  Trash2,
+  Undo2,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -57,8 +57,8 @@ import {
   SystemControlBar,
   SystemSpecFooter,
   SystemStageFrame,
-  useCopyToken,
   type SystemTokenItem,
+  useCopyToken,
 } from "@/components/system/system-stage-primitives";
 import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n/content-engine";
 
@@ -66,6 +66,373 @@ function guardImeEnter(e: React.KeyboardEvent<HTMLElement>): void {
   if (e.key === "Enter" && isImeComposing(e)) {
     e.preventDefault();
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 16. Writing & Format ("writing")                                           */
+/* -------------------------------------------------------------------------- */
+
+const NUMBER_PRESETS = [
+  {
+    id: "neg",
+    raw: "-1284.5",
+    labelZh: "负数 −1,284.5",
+    labelEn: "Negative −1,284.5",
+  },
+  {
+    id: "wan",
+    raw: "128400",
+    labelZh: "紧凑 12.8万",
+    labelEn: "Compact 128.4K",
+  },
+  {
+    id: "yi",
+    raw: "428000000",
+    labelZh: "超大数 4.3亿",
+    labelEn: "Large 428M",
+  },
+  {
+    id: "empty",
+    raw: "",
+    labelZh: "空值 → —",
+    labelEn: "Empty / NaN → —",
+  },
+] as const;
+
+function WritingTopic({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-guidelines", locale);
+  const [rawNum, setRawNum] = React.useState("-1284.5");
+  const [fmtLocale, setFmtLocale] = React.useState<Locale>(locale);
+  const [compact, setCompact] = React.useState(false);
+  const [currencyMode, setCurrencyMode] = React.useState<"none" | "CNY" | "USD">("none");
+  const [calibrated, setCalibrated] = React.useState(false);
+  const [verbFeedback, setVerbFeedback] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setFmtLocale(locale);
+  }, [locale]);
+
+  const parsedNum = React.useMemo(() => {
+    const trimmed = rawNum.trim();
+    if (!trimmed) return null;
+    const n = Number(trimmed);
+    return Number.isFinite(n) ? n : Number.NaN;
+  }, [rawNum]);
+
+  const formattedOutput = formatToneNumber(parsedNum, {
+    locale: fmtLocale,
+    compact,
+    currency: currencyMode === "none" ? undefined : currencyMode,
+  });
+
+  const counterpartCurrency = formatToneNumber(parsedNum, {
+    locale: fmtLocale,
+    compact,
+    currency: fmtLocale === "zh" ? "CNY" : "USD",
+  });
+
+  const hasTrueMinus = formattedOutput.includes("\u2212");
+  const isFallbackDash = formattedOutput === "—";
+
+  const tokens: SystemTokenItem[] = [
+    {
+      token: "formatToneNumber()",
+      value: "locale · compact · currency",
+      note: t(
+        "内置标准减号、空值占位与中英文缩写",
+        "True minus, em-dash fallback & compact scales"
+      ),
+    },
+    {
+      token: "U+2212 (−)",
+      value: "True Minus",
+      note: t("负数采用标准排印减号 U+2212", "Typographic true minus for negatives"),
+    },
+    {
+      token: "U+2014 (—)",
+      value: "Em-Dash Fallback",
+      note: t("null / undefined / NaN 统一显示 —", "Unified fallback for missing values"),
+    },
+    {
+      token: "zh: 万 / 亿 · en: K / M",
+      value: "Localized Compact",
+      note: t("按语言切换万/亿与 K/M", "Locale-aware compact magnitude tiers"),
+    },
+  ];
+
+  return (
+    <div className="min-w-0 space-y-5">
+      {/* Empty state & error alert (Single Primary CTA in this section) */}
+      <SystemStageFrame id="interface-copy" label={t("界面文案", "Interface copy")}>
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Left: Real ToneEmptyState */}
+          <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-5">
+            <ToneEmptyState
+              compact
+              illustration="empty"
+              title={t("还没有访问密钥", "No API keys yet")}
+              description={t(
+                "创建一把密钥，就能把这台机器接到当前工作区。",
+                "Create a key to connect this machine to the workspace."
+              )}
+              action={
+                <ToneButton
+                  size="sm"
+                  variant="primary"
+                  onClick={() =>
+                    setVerbFeedback(t("正在创建新的 API 密钥…", "Creating a new API key…"))
+                  }
+                >
+                  <Plus size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{t("创建 API 密钥", "Create API key")}</span>
+                </ToneButton>
+              }
+              className="h-full"
+            />
+          </div>
+
+          {/* Right: Actionable error alert with reversible fix */}
+          <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
+            <ToneAlert
+              locale={locale}
+              tone={calibrated ? "success" : "destructive"}
+              title={
+                calibrated
+                  ? t("对比度已调到 4.7:1，可以发布", "Contrast is now 4.7:1—ready to publish")
+                  : t("这个主题还不能发布", "This theme can’t be published yet")
+              }
+              action={
+                <ToneButton
+                  size="xs"
+                  variant={calibrated ? "secondary" : "destructive"}
+                  onClick={() => setCalibrated((v) => !v)}
+                >
+                  {calibrated
+                    ? t("改回原来的颜色", "Restore old color")
+                    : t("自动加深主色", "Darken accent")}
+                </ToneButton>
+              }
+            >
+              {calibrated ? (
+                <span>
+                  {t(
+                    "主色已调到 #A84710，正文和按钮文字都达到 WCAG AA。",
+                    "Accent set to #A84710; body and button text now pass WCAG AA."
+                  )}
+                </span>
+              ) : (
+                <span>
+                  {t(
+                    "主色 #C25A1E 在浅色背景上的对比度只有 2.8:1，低于 4.5:1 的下限，正文会看不清。",
+                    "Accent #C25A1E has only 2.8:1 contrast on light canvas, below the 4.5:1 minimum."
+                  )}
+                </span>
+              )}
+            </ToneAlert>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      {/* Button wording pairs — Dedicated Stage (Secondary Left, Primary/Destructive Right, Zero Nested Sub-Cards) */}
+      <SystemStageFrame
+        id="button-wording"
+        label={t("按钮措辞", "Button wording")}
+        actions={
+          verbFeedback ? (
+            <span
+              aria-live="polite"
+              className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]"
+            >
+              {verbFeedback}
+            </span>
+          ) : undefined
+        }
+      >
+        <div className="grid grid-cols-1 divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("删除与移除", "Delete vs Remove")}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <ToneButton
+                size="xs"
+                variant="secondary"
+                onClick={() =>
+                  setVerbFeedback(t("已从列表移除，项目还在", "Removed from list, project kept"))
+                }
+              >
+                {t("移除成员", "Remove")}
+              </ToneButton>
+              <ToneButton
+                size="xs"
+                variant="destructive"
+                onClick={() =>
+                  setVerbFeedback(t("项目已删除，无法恢复", "Project deleted—cannot be undone"))
+                }
+              >
+                <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{t("删除项目", "Delete")}</span>
+              </ToneButton>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("保存与应用", "Save vs Apply")}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <ToneButton
+                size="xs"
+                variant="secondary"
+                onClick={() =>
+                  setVerbFeedback(t("筛选已应用，未保存", "Filter applied, not saved"))
+                }
+              >
+                {t("应用筛选", "Apply")}
+              </ToneButton>
+              <ToneButton
+                size="xs"
+                variant="primary"
+                onClick={() => setVerbFeedback(t("已保存，对所有人生效", "Saved for everyone"))}
+              >
+                {t("保存变更", "Save")}
+              </ToneButton>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      {/* Number formatting playground */}
+      <SystemStageFrame
+        id="number-format"
+        label={t("数字格式", "Number format")}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <ToneSegmentedControl
+              size="sm"
+              value={fmtLocale}
+              onChange={setFmtLocale}
+              ariaLabel={t("数字格式化语言", "Number format locale")}
+              options={[
+                { value: "zh", label: "中文 (万/亿)" },
+                { value: "en", label: "EN (K/M)" },
+              ]}
+            />
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="min-w-[180px] flex-1">
+              <ToneInput
+                locale={locale}
+                size="sm"
+                value={rawNum}
+                onChange={(e) => setRawNum(e.target.value)}
+                placeholder={t("输入任意数字", "Enter a number")}
+                aria-label={t("待格式化数值", "Number to format")}
+                clearable
+                onClear={() => setRawNum("")}
+              />
+            </div>
+            <ToneSwitch
+              checked={compact}
+              onCheckedChange={setCompact}
+              label={t("紧凑单位", "Compact")}
+            />
+            <ToneSegmentedControl
+              size="sm"
+              value={currencyMode}
+              onChange={setCurrencyMode}
+              ariaLabel={t("货币格式", "Currency format")}
+              options={[
+                { value: "none", label: t("纯数字", "Plain") },
+                { value: "CNY", label: "¥ CNY" },
+                { value: "USD", label: "$ USD" },
+              ]}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {NUMBER_PRESETS.map((p) => {
+              const active = rawNum.trim() === p.raw;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setRawNum(p.raw);
+                    if (p.id === "wan" || p.id === "yi") setCompact(true);
+                    if (p.id === "neg") setCompact(false);
+                  }}
+                  className={[
+                    "tone-focus tone-tabular tone-touch-target cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                    active
+                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)] ring-1 ring-[var(--tone-accent)]"
+                      : "bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  {t(p.labelZh, p.labelEn)}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+              <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                <span>{t("标准输出", "Formatted output")}</span>
+                <span className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {hasTrueMinus
+                    ? "U+2212 True Minus"
+                    : isFallbackDash
+                      ? "U+2014 Em-Dash"
+                      : compact
+                        ? fmtLocale === "zh"
+                          ? "万 / 亿"
+                          : "K / M / B"
+                        : "tabular-nums"}
+                </span>
+              </div>
+              <div className="tone-tabular mt-2 text-2xl font-semibold tracking-tight break-words text-[var(--tone-ink)]">
+                {formattedOutput}
+              </div>
+            </div>
+
+            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+              <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                <span>{t("双语与紧凑换算", "Bilingual & compact")}</span>
+                <span className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]">
+                  {fmtLocale === "zh" ? "en-US" : "zh-CN"}
+                </span>
+              </div>
+              <div className="mt-2.5 space-y-1.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
+                <div className="flex items-center justify-between gap-2 text-[var(--tone-ink-secondary)]">
+                  <span>{t("对应语言", "Counterpart locale")}</span>
+                  <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
+                    {formatToneNumber(parsedNum, {
+                      locale: fmtLocale === "zh" ? "en" : "zh",
+                      compact,
+                      currency: currencyMode === "none" ? undefined : currencyMode,
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[var(--tone-ink-secondary)]">
+                  <span>{t("货币格式", "Currency format")}</span>
+                  <span className="tone-tabular font-medium text-[var(--tone-ink)]">
+                    {counterpartCurrency}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+    </div>
+  );
 }
 
 /* ==========================================================================
@@ -129,7 +496,7 @@ function buildChartPolyline(key: "current" | "baseline" | "secondary"): string {
 type ChartSeriesFocus = "all" | "current" | "secondary" | "baseline";
 
 function ChartingTopic({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-patterns", locale);
+  const t = useLocaleCopy("system-guidelines", locale);
   const [seriesFocus, setSeriesFocus] = React.useState<ChartSeriesFocus>("all");
   const [activeMonthIdx, setActiveMonthIdx] = React.useState<number>(5);
   const [hoveredCell, setHoveredCell] = React.useState<{
@@ -685,7 +1052,7 @@ function validateSlug(value: string, t: LocaleCopyFn): string | null {
 }
 
 function EnteringDataTopic({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-patterns", locale);
+  const t = useLocaleCopy("system-guidelines", locale);
   const [markerStyle, setMarkerStyle] = React.useState<"optional" | "asterisk">("optional");
   const [email, setEmail] = React.useState("");
   const [slugVal, setSlugVal] = React.useState("");
@@ -1018,7 +1385,7 @@ function createInitialNotifications(t: LocaleCopyFn): ToneNotificationItem[] {
 }
 
 function FeedbackStageInner({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-patterns", locale);
+  const t = useLocaleCopy("system-guidelines", locale);
   const { toast } = useToneToast();
   const [activeTier, setActiveTier] = React.useState<FeedbackTierId>("inline");
   const [inlineErrorActive, setInlineErrorActive] = React.useState(true);
@@ -1314,7 +1681,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
 }
 
 function FeedbackTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
-  const t = useLocaleCopy("system-patterns", locale);
+  const t = useLocaleCopy("system-guidelines", locale);
 
   const tokens: readonly SystemTokenItem[] = [
     {
@@ -1354,366 +1721,13 @@ function FeedbackTopic({ locale, children }: { locale: Locale; children?: React.
 }
 
 /* ==========================================================================
- * 26 · Loading Strategies (加载策略)
- * ========================================================================== */
-
-function LoadingTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
-  const t = useLocaleCopy("system-patterns", locale);
-
-  // 1. Optimistic UI (<150ms)
-  const [starred, setStarred] = React.useState(false);
-  const [starCount, setStarCount] = React.useState(128);
-  const [simulateRollback, setSimulateRollback] = React.useState(false);
-  const [rollbackMsg, setRollbackMsg] = React.useState<string | null>(null);
-  const optimisticTimer = React.useRef<number | null>(null);
-
-  // 2. Width-locked button (150ms-3s)
-  const [btnLoading, setBtnLoading] = React.useState(false);
-  const [btnSavedCount, setBtnSavedCount] = React.useState(0);
-  const [draftSaved, setDraftSaved] = React.useState(false);
-  const btnTimer = React.useRef<number | null>(null);
-
-  // 3. Isomorphic Skeleton (zero CLS)
-  const [skeletonMode, setSkeletonMode] = React.useState(false);
-  const skelTimer = React.useRef<number | null>(null);
-
-  // 4. Quantifiable progress (>3s)
-  const [progress, setProgress] = React.useState(64);
-  const [runningExport, setRunningExport] = React.useState(false);
-  const [exportCanceled, setExportCanceled] = React.useState(false);
-  const progressTimer = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (optimisticTimer.current) window.clearTimeout(optimisticTimer.current);
-      if (btnTimer.current) window.clearTimeout(btnTimer.current);
-      if (skelTimer.current) window.clearTimeout(skelTimer.current);
-      if (progressTimer.current) window.clearInterval(progressTimer.current);
-    };
-  }, []);
-
-  const handleToggleStar = () => {
-    if (optimisticTimer.current) window.clearTimeout(optimisticTimer.current);
-    setRollbackMsg(null);
-    const prevStarred = starred;
-    const prevCount = starCount;
-    const nextStarred = !prevStarred;
-    setStarred(nextStarred);
-    setStarCount(prevCount + (nextStarred ? 1 : -1));
-
-    if (simulateRollback) {
-      optimisticTimer.current = window.setTimeout(() => {
-        setStarred(prevStarred);
-        setStarCount(prevCount);
-        setRollbackMsg(t("请求超时，已自动退回原状态", "Request failed — rolled back cleanly"));
-      }, 650);
-    }
-  };
-
-  const handleWidthLockedSave = () => {
-    if (btnLoading) return;
-    setDraftSaved(false);
-    setBtnLoading(true);
-    btnTimer.current = window.setTimeout(() => {
-      setBtnLoading(false);
-      setBtnSavedCount((c) => c + 1);
-    }, 1400);
-  };
-
-  const handleRefetchSkeleton = () => {
-    if (skelTimer.current) window.clearTimeout(skelTimer.current);
-    setSkeletonMode(true);
-    skelTimer.current = window.setTimeout(() => {
-      setSkeletonMode(false);
-    }, 1250);
-  };
-
-  const handleStartProgress = () => {
-    if (progressTimer.current) window.clearInterval(progressTimer.current);
-    setExportCanceled(false);
-    setProgress(8);
-    setRunningExport(true);
-    progressTimer.current = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          if (progressTimer.current) window.clearInterval(progressTimer.current);
-          setRunningExport(false);
-          return 100;
-        }
-        return Math.min(100, prev + 11);
-      });
-    }, 260);
-  };
-
-  const handleCancelProgress = () => {
-    if (progressTimer.current) window.clearInterval(progressTimer.current);
-    setRunningExport(false);
-    setExportCanceled(true);
-    setProgress(0);
-  };
-
-  const handleRunAll = () => {
-    handleToggleStar();
-    handleWidthLockedSave();
-    handleRefetchSkeleton();
-    handleStartProgress();
-  };
-
-  const progressStage = exportCanceled
-    ? t("已取消", "Canceled")
-    : progress >= 100
-      ? t("导出就绪", "Bundle ready")
-      : progress >= 70
-        ? t("正在校验文件完整性…", "Checking file integrity…")
-        : progress > 0
-          ? t("正在整理导出文件…", "Preparing your export…")
-          : t("等待启动", "Idle");
-
-  const tokens: readonly SystemTokenItem[] = [
-    {
-      token: "< 150ms",
-      value: "Optimistic UI",
-      note: t("收藏、开关、排序立即响应", "Instant response with failure rollback"),
-    },
-    {
-      token: "150ms – 3s",
-      value: "Width-Locked Loading",
-      note: t("加载中宽度锁定", "Width locked while loading"),
-    },
-    {
-      token: "Initial Fetch (~200ms)",
-      value: "Isomorphic Skeleton",
-      note: t("占位高度与真实内容一致", "Placeholders match the real layout"),
-    },
-    {
-      token: "> 3s Determinate",
-      value: "Progress / Ring",
-      note: t("百分比 + 当前步骤 + 取消", "Percent, current step and cancel"),
-    },
-  ];
-
-  return (
-    <div
-      id={embedded ? "loading-thresholds" : undefined}
-      className={
-        embedded
-          ? "min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
-          : "min-w-0 space-y-5"
-      }
-    >
-      <SystemControlBar>
-        <ToneButton size="xs" variant="secondary" onClick={handleRunAll}>
-          <RefreshCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          <span>{t("全部演示", "Run all")}</span>
-        </ToneButton>
-      </SystemControlBar>
-
-      <SystemStageFrame
-        id={embedded ? "loading-thresholds-stage" : "loading-thresholds"}
-        label={embedded ? t("加载阈值与骨架屏", "Loading tiers & skeletons") : undefined}
-        tocLabel={t("加载阈值与骨架屏", "Loading tiers & skeletons")}
-      >
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Tier 1: <150ms Optimistic UI */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("即时响应 · < 150ms", "Optimistic · < 150ms")}
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-y border-[var(--tone-border-subtle)] py-3">
-              <div className="min-w-0">
-                <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  tokens-v1-spec.md
-                </div>
-                <div
-                  aria-live="polite"
-                  className="min-h-[20px] text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                >
-                  {rollbackMsg ? (
-                    <span className="text-[var(--tone-danger-ink)]">{rollbackMsg}</span>
-                  ) : starred ? (
-                    t("已加入收藏", "Bookmarked")
-                  ) : (
-                    t("未收藏", "Not bookmarked")
-                  )}
-                </div>
-              </div>
-              <ToneButton
-                size="sm"
-                variant={starred ? "accent" : "secondary"}
-                onClick={handleToggleStar}
-                className="shrink-0"
-              >
-                <Bookmark
-                  size={14}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  fill={starred ? "currentColor" : "none"}
-                />
-                <span className="tone-tabular">{starCount}</span>
-              </ToneButton>
-            </div>
-
-            <ToneSwitch
-              checked={simulateRollback}
-              onCheckedChange={setSimulateRollback}
-              label={t("失败回滚", "Roll back")}
-            />
-          </div>
-
-          {/* Tier 2: 150ms-3s Fixed-width Button Loading */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("按钮加载 · 150ms–3s", "Button loading · 150ms–3s")}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-2 border-y border-[var(--tone-border-subtle)] py-3">
-              <ToneButton
-                variant="secondary"
-                size="sm"
-                disabled={btnLoading}
-                onClick={() => setDraftSaved(true)}
-              >
-                {t("存为草稿", "Save draft")}
-              </ToneButton>
-              <ToneButton
-                variant="primary"
-                size="sm"
-                loading={btnLoading}
-                onClick={handleWidthLockedSave}
-              >
-                {t("发布变更", "Publish update")}
-              </ToneButton>
-            </div>
-
-            <div className="flex items-center justify-between text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              <span>{t("加载时锁定宽度", "Width stays locked")}</span>
-              <span className="tone-tabular" aria-live="polite">
-                {draftSaved
-                  ? t("已存为草稿", "Saved as draft")
-                  : btnSavedCount > 0
-                    ? t("已发布 {btnSavedCount} 次", "Published ×{btnSavedCount}", {
-                        btnSavedCount,
-                      })
-                    : t("0px 偏移", "0px shift")}
-              </span>
-            </div>
-          </div>
-
-          {/* Tier 3: Isomorphic Skeleton <-> Real Card */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("骨架屏", "Skeleton")}
-            </div>
-
-            {/* Exact height-matched container */}
-            <div className="flex h-[72px] items-center justify-between gap-3 border-y border-[var(--tone-border-subtle)]">
-              {skeletonMode ? (
-                <>
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <ToneSkeleton variant="circle" className="h-9 w-9 shrink-0" />
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <ToneSkeleton className="h-3.5 w-36" rounded="sm" />
-                      <ToneSkeleton className="h-3 w-24" rounded="sm" />
-                    </div>
-                  </div>
-                  <ToneSkeleton className="h-5 w-14 shrink-0 rounded-[var(--tone-radius-pill)]" />
-                </>
-              ) : (
-                <>
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <ToneAvatar name={t("沈砚", "Shen Yan")} size="md" status="online" />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                        {t("沈砚 · 设计系统负责人", "Shen Yan · Design Lead")}
-                      </div>
-                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {t("更新了 14 阶暖灰色", "Updated the 14-step sand ramp")}
-                      </div>
-                    </div>
-                  </div>
-                  <ToneBadge tone="success" className="shrink-0">
-                    {t("已同步", "Synced")}
-                  </ToneBadge>
-                </>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <ToneSwitch
-                checked={skeletonMode}
-                onCheckedChange={setSkeletonMode}
-                label={t("锁定骨架", "Hold skeleton")}
-              />
-              <ToneButton size="xs" variant="secondary" onClick={handleRefetchSkeleton}>
-                {t("重新加载", "Reload")}
-              </ToneButton>
-            </div>
-          </div>
-
-          {/* Tier 4: Quantifiable Progress / ProgressRing */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("具体进度 · > 3s", "Determinate · > 3s")}
-            </div>
-
-            <div className="flex items-center gap-4 border-y border-[var(--tone-border-subtle)] py-3">
-              <ToneProgressRing
-                value={progress}
-                size="md"
-                tone={progress >= 100 ? "success" : "accent"}
-                showValue
-                locale={locale}
-              />
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {progressStage}
-                </div>
-                <ToneProgress
-                  value={progress}
-                  tone={progress >= 100 ? "success" : "accent"}
-                  size="sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2">
-              <ToneButton
-                size="xs"
-                variant="ghost"
-                disabled={!runningExport}
-                onClick={handleCancelProgress}
-              >
-                {t("取消任务", "Cancel")}
-              </ToneButton>
-              <ToneButton
-                size="xs"
-                variant="secondary"
-                disabled={runningExport}
-                onClick={handleStartProgress}
-              >
-                {progress >= 100 ? t("重新导出", "Export again") : t("开始导出", "Start export")}
-              </ToneButton>
-            </div>
-          </div>
-        </div>
-      </SystemStageFrame>
-
-      {!embedded ? (
-        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
-      ) : null}
-    </div>
-  );
-}
-
-/* ==========================================================================
  * 27 · Modality & Presentation (模态与呈现)
  * ========================================================================== */
 
 type ReleaseStatus = "draft" | "review" | "ready";
 
 function ModalityTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
-  const t = useLocaleCopy("system-patterns", locale);
+  const t = useLocaleCopy("system-guidelines", locale);
   const defaultReviewer = t("陈舟", "Chen Zhou");
   const defaultNotes = t(
     "已完成明暗双模式对比度审计与移动端 390px 验收。",
@@ -2145,6 +2159,354 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
 }
 
 /* ==========================================================================
+ * 30 · Undo & Destructive Confirmation (撤销与破坏性确认)
+ * ========================================================================== */
+
+const WORKSPACE_TARGET_NAME = "tonenote-prod";
+
+function UndoDestructiveTopic({
+  locale,
+  embedded = false,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+}) {
+  const t = useLocaleCopy("system-guidelines", locale);
+
+  // Tier 1: Reversible Archive -> Instant + Undo bar (no modal!)
+  const [archived, setArchived] = React.useState(false);
+  const [undoSeconds, setUndoSeconds] = React.useState(0);
+  const undoInterval = React.useRef<number | null>(null);
+
+  // Tier 2: Single-item irreversible -> ConfirmDialog (Cancel focused first)
+  const [draftDeleted, setDraftDeleted] = React.useState(false);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
+
+  // Tier 3: Workspace-wide destruction -> Typed Name OR Slide-to-Confirm
+  const [unlockMode, setUnlockMode] = React.useState<"type" | "slide">("type");
+  const [typedName, setTypedName] = React.useState("");
+  const [destroyed, setDestroyed] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      if (undoInterval.current) window.clearInterval(undoInterval.current);
+    };
+  }, []);
+
+  const handleArchiveNow = () => {
+    if (undoInterval.current) window.clearInterval(undoInterval.current);
+    setArchived(true);
+    setUndoSeconds(8);
+    undoInterval.current = window.setInterval(() => {
+      setUndoSeconds((s) => {
+        if (s <= 1) {
+          if (undoInterval.current) window.clearInterval(undoInterval.current);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+  };
+
+  const handleUndoArchive = () => {
+    if (undoInterval.current) window.clearInterval(undoInterval.current);
+    setArchived(false);
+    setUndoSeconds(0);
+  };
+
+  const handleResetAll = () => {
+    handleUndoArchive();
+    setDraftDeleted(false);
+    setConfirmOpen(false);
+    setTypedName("");
+    setDestroyed(false);
+  };
+
+  const exactMatch = typedName.trim() === WORKSPACE_TARGET_NAME;
+  const hasInteracted = archived || draftDeleted || destroyed || typedName.length > 0;
+
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "Tier 1 · Reversible",
+      value: "Instant + Undo Bar",
+      note: t("可撤销操作直接执行，并提供撤销入口", "Immediate execution with Undo"),
+    },
+    {
+      token: "Tier 2 · Single Delete",
+      value: "ToneConfirmDialog",
+      note: t("默认聚焦取消，明确危险动词", "Cancel focused first, clear verb"),
+      swatch: "var(--tone-danger)",
+    },
+    {
+      token: "Tier 3 · Global Destroy",
+      value: "Exact Match / Slide",
+      note: t("输入精确名称或滑动确认", "Typed exact name or ToneSlideToConfirm"),
+      swatch: "var(--tone-danger-solid)",
+    },
+    {
+      token: "role='alertdialog'",
+      value: "ARIA Modal",
+      note: t("高危确认声明 alertdialog 语义", "Semantic alertdialog for danger prompts"),
+    },
+  ];
+
+  return (
+    <section
+      id={embedded ? "undo-destructive-tiers" : undefined}
+      data-system-toc={embedded ? t("可撤销与破坏性分级", "Undo & destructive tiers") : undefined}
+      className={
+        embedded
+          ? "min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-5 border-t border-[var(--tone-border-subtle)] pt-10 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
+          : "min-w-0 space-y-5"
+      }
+    >
+      {embedded ? (
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("可撤销与破坏性分级", "Undo & destructive tiers")}
+        </h2>
+      ) : null}
+      <SystemStageFrame
+        id={embedded ? "undo-destructive-tiers-stage" : "undo-destructive-tiers"}
+        tocLabel={!embedded ? t("可撤销与破坏性分级", "Undo & destructive tiers") : undefined}
+        actions={
+          hasInteracted ? (
+            <ToneButton size="xs" variant="ghost" onClick={handleResetAll}>
+              <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{t("重新开始", "Start over")}</span>
+            </ToneButton>
+          ) : undefined
+        }
+      >
+        <div className="space-y-4">
+          {/* Tier 1: Low-risk Reversible -> Immediate + Undo Bar */}
+          <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("可以撤销的操作", "Reversible actions")}
+            </div>
+
+            {!archived ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
+                <div className="min-w-0">
+                  <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    {t("Q4 设计评审纪要", "Q4 Design Review Notes")}
+                  </div>
+                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {t("林溪 · 2 小时前更新", "Lin Xi · Updated 2h ago")}
+                  </div>
+                </div>
+                <ToneButton size="xs" variant="secondary" onClick={handleArchiveNow}>
+                  <Archive size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{t("移出并归档", "Archive")}</span>
+                </ToneButton>
+              </div>
+            ) : (
+              <ToneGlass
+                tier="floating"
+                rounded="lg"
+                className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                  <CheckCircle2
+                    size={14}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="shrink-0 text-[var(--tone-success)]"
+                  />
+                  <span className="truncate">
+                    {t("已归档「Q4 设计评审纪要」", 'Archived "Q4 Design Review Notes"')}
+                  </span>
+                  {undoSeconds > 0 && (
+                    <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      ({undoSeconds}s)
+                    </span>
+                  )}
+                </div>
+                <ToneButton size="xs" variant="primary" onClick={handleUndoArchive}>
+                  <Undo2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{t("撤销归档", "Undo")}</span>
+                </ToneButton>
+              </ToneGlass>
+            )}
+          </div>
+
+          {/* Tier 2: Medium-risk Single-Item Irreversible -> ConfirmDialog */}
+          <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("永久删除单项", "Permanent single delete")}
+            </div>
+
+            {!draftDeleted ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
+                <div className="min-w-0">
+                  <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    {t("旧版变量迁移草稿", "Legacy Token Migration Draft")}
+                  </div>
+                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {t("含 14 条评论 · 3 天前", "14 comments · 3d ago")}
+                  </div>
+                </div>
+                <ToneButton size="xs" variant="destructive" onClick={() => setConfirmOpen(true)}>
+                  <Trash2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{t("彻底删除草稿", "Delete draft")}</span>
+                </ToneButton>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                <span>{t("草稿已永久删除", "Draft permanently deleted")}</span>
+                <ToneButton size="xs" variant="ghost" onClick={() => setDraftDeleted(false)}>
+                  {t("重置", "Reset")}
+                </ToneButton>
+              </div>
+            )}
+          </div>
+
+          {/* Tier 3: High-risk Global Destruction -> Exact Name OR Slide-to-Confirm */}
+          <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("删除工作区", "Destroy workspace")}
+              </span>
+              <ToneSegmentedControl
+                size="sm"
+                value={unlockMode}
+                onChange={(v) => {
+                  setUnlockMode(v);
+                  setDestroyed(false);
+                }}
+                options={[
+                  { value: "type", label: t("输入名称", "Type name") },
+                  {
+                    value: "slide",
+                    label: t("滑动确认", "Slide gesture"),
+                  },
+                ]}
+              />
+            </div>
+
+            {!destroyed ? (
+              unlockMode === "type" ? (
+                <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-3">
+                  <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                    <span>
+                      {t(
+                        "输入 {WORKSPACE_TARGET_NAME} 以确认删除",
+                        "Type {WORKSPACE_TARGET_NAME} to confirm",
+                        { WORKSPACE_TARGET_NAME }
+                      )}
+                    </span>
+                    {exactMatch ? (
+                      <span className="font-medium text-[var(--tone-success-ink)]">
+                        {t("名称已匹配", "Matched")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="min-w-0 flex-1">
+                      <ToneInput
+                        value={typedName}
+                        locale={locale}
+                        placeholder={WORKSPACE_TARGET_NAME}
+                        aria-label={t(
+                          "输入 {WORKSPACE_TARGET_NAME} 以确认删除",
+                          "Type {WORKSPACE_TARGET_NAME} to confirm",
+                          { WORKSPACE_TARGET_NAME }
+                        )}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            if (isImeComposing(e)) {
+                              e.preventDefault();
+                              return;
+                            }
+                            if (exactMatch) {
+                              e.preventDefault();
+                              setDestroyed(true);
+                            }
+                          }
+                        }}
+                        onChange={(e) => setTypedName(e.target.value)}
+                      />
+                    </div>
+                    <ToneButton
+                      variant="destructive"
+                      size="sm"
+                      disabled={!exactMatch}
+                      onClick={() => setDestroyed(true)}
+                      className="shrink-0"
+                    >
+                      <Trash2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <span>{t("删除工作区", "Destroy workspace")}</span>
+                    </ToneButton>
+                  </div>
+                </div>
+              ) : (
+                <div className="border-t border-[var(--tone-border-subtle)] pt-3">
+                  <ToneSlideToConfirm
+                    fill
+                    size="md"
+                    label={t(
+                      "右滑确认删除 {WORKSPACE_TARGET_NAME}",
+                      "Slide to destroy {WORKSPACE_TARGET_NAME}",
+                      { WORKSPACE_TARGET_NAME }
+                    )}
+                    successLabel={t("已确认删除", "Destruction confirmed")}
+                    onConfirm={() => {
+                      setDestroyed(true);
+                    }}
+                  />
+                </div>
+              )
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-danger-ink)]">
+                <span className="font-medium">
+                  {t(
+                    "工作区 {WORKSPACE_TARGET_NAME} 已开始删除",
+                    "Workspace {WORKSPACE_TARGET_NAME} queued for permanent deletion",
+                    { WORKSPACE_TARGET_NAME }
+                  )}
+                </span>
+                <ToneButton
+                  size="xs"
+                  variant="secondary"
+                  onClick={() => {
+                    setDestroyed(false);
+                    setTypedName("");
+                  }}
+                >
+                  {t("重置", "Reset")}
+                </ToneButton>
+              </div>
+            )}
+          </div>
+        </div>
+      </SystemStageFrame>
+
+      {/* Real ToneConfirmDialog for Tier 2 */}
+      <ToneConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          setDraftDeleted(true);
+        }}
+        destructive
+        locale={locale}
+        title={t("永久删除「旧版变量迁移草稿」？", 'Delete "Legacy Token Migration Draft"?')}
+        message={t(
+          "删除后该草稿及关联评论将无法恢复。",
+          "This draft and its comments cannot be recovered."
+        )}
+        cancelLabel={t("取消", "Cancel")}
+        confirmLabel={t("彻底删除草稿", "Delete draft")}
+      />
+
+      {!embedded ? (
+        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      ) : null}
+    </section>
+  );
+}
+
+/* ==========================================================================
  * 28 · Searching & Commands (搜索与命令)
  * ========================================================================== */
 
@@ -2251,7 +2613,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 }
 
 function SearchingTopic({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-patterns", locale);
+  const t = useLocaleCopy("system-guidelines", locale);
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState<CommandCategory>("all");
   const [activeIndex, setActiveIndex] = React.useState(0);
@@ -2585,30 +2947,31 @@ function SearchingTopic({ locale }: { locale: Locale }) {
  * Group Export Router
  * ========================================================================== */
 
-export function PatternsCoreGroupTopic({
+export function GuidelinesCoreGroupTopic({
   slug,
   locale,
-  embedded = false,
-  children,
 }: {
   slug: string;
   locale: Locale;
   embedded?: boolean;
-  children?: React.ReactNode;
 }): React.ReactElement | null {
   switch (slug) {
+    case "writing":
+      return <WritingTopic locale={locale} />;
     case "charting":
       return <ChartingTopic locale={locale} />;
     case "entering-data":
       return <EnteringDataTopic locale={locale} />;
     case "feedback":
-      return <FeedbackTopic locale={locale}>{children}</FeedbackTopic>;
+      return <FeedbackTopic locale={locale} />;
     case "modality":
-      return <ModalityTopic locale={locale}>{children}</ModalityTopic>;
+      return (
+        <ModalityTopic locale={locale}>
+          <UndoDestructiveTopic locale={locale} embedded />
+        </ModalityTopic>
+      );
     case "searching":
       return <SearchingTopic locale={locale} />;
-    case "loading":
-      return <LoadingTopic locale={locale} embedded={embedded} />;
     default:
       return null;
   }

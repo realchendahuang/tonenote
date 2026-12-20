@@ -11,6 +11,7 @@ import { matchesTopicQuery, SystemTopicIcon } from "@/components/system/system-s
 import { SystemThumbnail } from "@/components/system/system-thumbnails";
 import {
   getTopicsByGroup,
+  LEGACY_SYSTEM_GROUP_ALIASES,
   SYSTEM_GROUPS,
   type SystemGroupId,
   type SystemTopic,
@@ -45,7 +46,8 @@ export function SystemOverview({
     }
     const params = new URLSearchParams(window.location.search);
     const rawQ = params.get("q") ?? "";
-    const rawCat = params.get("cat") ?? "all";
+    const rawCatInput = params.get("cat") ?? "all";
+    const rawCat = LEGACY_SYSTEM_GROUP_ALIASES[rawCatInput] ?? rawCatInput;
     const rawView = params.get("view") ?? "preview";
     const forceAllForHash = window.location.hash.startsWith("#group-");
     return {
@@ -201,10 +203,7 @@ export function SystemOverview({
         ) : (
           <div className="space-y-8">
             {filteredGroups.map(({ group, items }) => {
-              const gridClassName =
-                group.id === "brand"
-                  ? "grid grid-cols-1 gap-3 sm:grid-cols-2"
-                  : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
+              const gridClassName = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
 
               return (
                 <section

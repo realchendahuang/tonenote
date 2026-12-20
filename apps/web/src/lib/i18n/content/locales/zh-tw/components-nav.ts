@@ -212,6 +212,16 @@ const dict: ContentDictionary = {
   "Publish revision": "發布修訂",
   "Releases\u0000文档发布记录": "文件發布紀錄",
   Publish: "發布",
+  "Floating Bar": "浮動列",
+  "Controls visibility of the floating action bar.": "控制浮動動作列的可見性。",
+  "Selected item count with rolling digit transition.": "已選項目數量，附有數字捲動轉場。",
+  "Supporting label next to the selection count.": "選取數量旁的輔助標籤。",
+  "Inline container or fixed viewport dock.": "行內容器或固定於視窗的停靠區。",
+  "selected\u0000已选": "已選",
+  Archive: "封存",
+  "Add item": "新增項目",
+  "Restore bar": "還原列",
+  "selected\u0000项已选": "項已選",
 };
 
 export default dict;

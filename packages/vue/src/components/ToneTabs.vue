@@ -12,6 +12,7 @@ export interface ToneTabItem {
 const props = defineProps<{
   modelValue: string;
   items: readonly ToneTabItem[];
+  ariaLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -95,7 +96,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
 
 <template>
   <div class="tone-tabs" data-orientation="horizontal">
-    <div ref="listRef" class="tone-tabs-list" role="tablist">
+    <div ref="listRef" class="tone-tabs-list" role="tablist" :aria-label="props.ariaLabel">
       <button
         v-for="(item, idx) in items"
         :key="item.value"

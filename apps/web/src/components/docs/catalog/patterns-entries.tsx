@@ -84,7 +84,7 @@ function ShortcutRecorderThumb({ locale }: { locale: Locale }) {
         <span className="font-medium text-[var(--tone-ink)]">
           {t("命令面板", "Command palette")}
         </span>
-        <span className="font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
+        <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
           {conflictKey ? t("冲突", "Conflict") : "⌘⇧I"}
         </span>
       </div>

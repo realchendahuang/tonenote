@@ -214,6 +214,17 @@ const dict: ContentDictionary = {
   "Publish revision": "نشر المراجعة",
   "Releases\u0000文档发布记录": "سجل الإصدارات",
   Publish: "نشر",
+  "Floating Bar": "الشريط العائم",
+  "Controls visibility of the floating action bar.": "يتحكم في ظهور شريط الإجراءات العائم.",
+  "Selected item count with rolling digit transition.":
+    "عدد العناصر المحدّدة مع انتقال تدحرج الأرقام.",
+  "Supporting label next to the selection count.": "تسمية مساندة بجوار عدد المحدّد.",
+  "Inline container or fixed viewport dock.": "حاوية مضمّنة أو رصيف مثبّت في إطار العرض.",
+  "selected\u0000已选": "محدّد\u0000المحدّد",
+  Archive: "أرشفة",
+  "Add item": "إضافة عنصر",
+  "Restore bar": "استعادة الشريط",
+  "selected\u0000项已选": "محدّد\u0000عناصر محدّدة",
 };
 
 export default dict;

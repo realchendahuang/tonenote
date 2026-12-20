@@ -5,7 +5,12 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { resolveBaseUiButtonTrigger, useModalStack, useToneBasePortal } from "../portal";
+import {
+  toneMenuPopupConcentricStyle,
+  resolveBaseUiButtonTrigger,
+  useModalStack,
+  useToneBasePortal,
+} from "../portal";
 import {
   isImeComposing,
   ToneGlassSurfaceProvider,
@@ -17,13 +22,9 @@ import { ToneButton } from "./button";
 import { ToneKbd } from "./kbd";
 import { ToneSheet } from "./sheet";
 
-const MENU_POPUP_CONCENTRIC_STYLE = {
-  fontFamily: "var(--tone-font-sans)",
-  "--tone-parent-radius": "var(--tone-radius-lg)",
-  "--tone-parent-pad": "6px",
-  "--tone-radius-concentric":
-    "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px), var(--tone-radius-sm)))",
-} as React.CSSProperties;
+function ToneMenuCheckGlyph() {
+  return <Check size={11} strokeWidth={2.2} absoluteStrokeWidth aria-hidden="true" />;
+}
 
 function ToneMenuCheckboxBox({
   checked,
@@ -42,18 +43,7 @@ function ToneMenuCheckboxBox({
           : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
       )}
     >
-      {indicator ??
-        (checked && (
-          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path
-              d="M2.4 6.2L4.9 8.7L9.6 3.5"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ))}
+      {indicator ?? (checked && <ToneMenuCheckGlyph />)}
     </span>
   );
 }
@@ -206,10 +196,12 @@ export function renderToneMobileMenuSheetItems(
             onClose();
             item.onSelect?.();
           }}
-          style={{
-            color: item.destructive ? "var(--tone-danger-ink)" : "var(--tone-ink)",
-          }}
-          className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+          className={toneCn(
+            "tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-40",
+            item.destructive
+              ? "text-[var(--tone-danger-ink)] active:bg-[var(--tone-danger-soft)]"
+              : "text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]"
+          )}
         >
           <span className="flex min-w-0 items-center gap-2.5">
             {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
@@ -246,8 +238,9 @@ export function renderToneMobileMenuSheetItems(
 export function renderToneBaseMenuItems(
   items: ReadonlyArray<ToneDropdownMenuItem>,
   portal: ReturnType<typeof useToneBasePortal>,
-  _insideGlass?: boolean
+  baseZIndex = 60
 ): React.ReactNode {
+  const submenuZIndex = baseZIndex + 2;
   return items.map((item, idx) => {
     if (item.type === "separator") {
       return (
@@ -259,12 +252,11 @@ export function renderToneBaseMenuItems(
     }
     if (item.type === "label") {
       return (
-        <div
-          key={item.id ?? `lbl-${idx}`}
-          className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
-        >
-          {item.label}
-        </div>
+        <Menu.Group key={item.id ?? `lbl-${idx}`}>
+          <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+            {item.label}
+          </Menu.GroupLabel>
+        </Menu.Group>
       );
     }
     if (item.type === "checkbox") {
@@ -289,15 +281,7 @@ export function renderToneBaseMenuItems(
               checked={isChecked}
               indicator={
                 <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
-                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <path
-                      d="M2.4 6.2L4.9 8.7L9.6 3.5"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ToneMenuCheckGlyph />
                 </Menu.CheckboxItemIndicator>
               }
             />
@@ -383,18 +367,18 @@ export function renderToneBaseMenuItems(
                 sideOffset={4}
                 alignOffset={-4}
                 collisionPadding={8}
-                style={{ zIndex: "var(--tone-z-popover, 60)" }}
+                style={{ zIndex: submenuZIndex }}
               >
                 <Menu.Popup
                   data-tone-floating-popup="true"
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  style={MENU_POPUP_CONCENTRIC_STYLE}
+                  style={toneMenuPopupConcentricStyle}
                   className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                 >
-                  <div className="relative z-10">
+                  <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] overflow-y-auto overscroll-contain">
                     <ToneGlassSurfaceProvider tier="floating">
-                      {renderToneBaseMenuItems(item.children, portal)}
+                      {renderToneBaseMenuItems(item.children, portal, submenuZIndex)}
                     </ToneGlassSurfaceProvider>
                   </div>
                 </Menu.Popup>
@@ -442,6 +426,9 @@ export function ToneDropdownMenu({
   items,
   align = "end",
   side = "bottom",
+  sideOffset = 6,
+  alignOffset = 0,
+  modal = false,
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -453,8 +440,11 @@ export function ToneDropdownMenu({
 }: {
   trigger: React.ReactNode;
   items: ReadonlyArray<ToneDropdownMenuItem>;
-  align?: "start" | "end";
-  side?: "bottom" | "top";
+  align?: "start" | "center" | "end";
+  side?: "top" | "bottom" | "left" | "right";
+  sideOffset?: number;
+  alignOffset?: number;
+  modal?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -467,7 +457,7 @@ export function ToneDropdownMenu({
   const portal = useToneBasePortal();
   const isMobile = useToneIsMobile();
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const useSheet = forceMobileSheet || (mobileSheet && isMobile);
   const isControlled = controlledOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -540,7 +530,7 @@ export function ToneDropdownMenu({
     <span className={toneCn("inline-flex", className)}>
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <Menu.Root
-        modal={false}
+        modal={modal}
         open={isControlled ? controlledOpen : undefined}
         defaultOpen={defaultOpen}
         onOpenChange={(next) => {
@@ -564,7 +554,8 @@ export function ToneDropdownMenu({
             <Menu.Positioner
               side={side}
               align={align}
-              sideOffset={6}
+              sideOffset={sideOffset}
+              alignOffset={alignOffset}
               collisionPadding={8}
               style={{ zIndex: popupZIndex }}
             >
@@ -572,12 +563,12 @@ export function ToneDropdownMenu({
                 data-tone-floating-popup="true"
                 data-tone-glass-host=""
                 data-tone-glass-surface="true"
-                style={MENU_POPUP_CONCENTRIC_STYLE}
+                style={toneMenuPopupConcentricStyle}
                 className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
               >
-                <div className="relative z-10">
+                <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] overflow-y-auto overscroll-contain">
                   <ToneGlassSurfaceProvider tier="floating">
-                    {renderToneBaseMenuItems(items, portal)}
+                    {renderToneBaseMenuItems(items, portal, popupZIndex)}
                   </ToneGlassSurfaceProvider>
                 </div>
               </Menu.Popup>

@@ -1,9 +1,10 @@
 "use client";
 
+import { AlertCircle } from "lucide-react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -47,6 +48,7 @@ export interface ToneRatingProps extends Omit<
   labels?: ReadonlyArray<string>;
   readOnly?: boolean;
   disabled?: boolean;
+  required?: boolean;
   name?: string;
   error?: string | boolean | null;
   locale?: ToneLocale;
@@ -82,6 +84,7 @@ interface RatingGlyphProps {
   pulseDelay?: number;
   isPulsed?: boolean;
   isLeadPulse?: boolean;
+  isRtl?: boolean;
 }
 
 function RatingGlyphShape({
@@ -127,11 +130,14 @@ function RatingGlyph({
   pulseDelay = 0,
   isPulsed = false,
   isLeadPulse = false,
+  isRtl = false,
 }: RatingGlyphProps) {
   const reduced = motionMode !== "normal";
   const scaledStroke = Number(((TONE_ICON_STROKE * 24) / px).toFixed(2));
   const fillPercent = fillState === "full" ? 100 : fillState === "half" ? 50 : 0;
-  const clipInset = `inset(0 ${100 - fillPercent}% 0 0)`;
+  const clipInset = isRtl
+    ? `inset(0 0 0 ${100 - fillPercent}%)`
+    : `inset(0 ${100 - fillPercent}% 0 0)`;
   const [scope, animate] = useAnimate();
 
   React.useEffect(() => {
@@ -291,6 +297,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
     labels,
     readOnly = false,
     disabled: disabledProp = false,
+    required: requiredProp,
     id: idProp,
     name: nameProp,
     error: errorProp,
@@ -304,21 +311,34 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   },
   ref
 ) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const isZh = isToneZhLocale(useToneLocale(localeProp));
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const labelSlideTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const tapSpringTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
   const baseId = React.useId();
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const [isRtl, setIsRtl] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !rootRef.current) return;
+    setIsRtl(window.getComputedStyle(rootRef.current).direction === "rtl");
+  }, []);
 
   const field = useToneFieldContext();
   const name = nameProp ?? field?.name;
   const formError = useToneFormError(name);
   const id = idProp ?? field?.controlId;
   const disabled = disabledProp || Boolean(field?.disabled);
+  const required = Boolean(requiredProp ?? field?.required);
   const inlineErrorId = `${id ?? baseId}-err`;
+  const inheritedError = field ? undefined : (formError ?? undefined);
   const errorMessage =
-    typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    typeof errorProp === "string" && errorProp.length > 0
+      ? errorProp
+      : errorProp === false
+        ? undefined
+        : inheritedError;
   const showInlineError = Boolean(errorMessage && !field?.errorMessage);
   const lastErrorRef = React.useRef<string | undefined>(errorMessage);
   if (errorMessage) lastErrorRef.current = errorMessage;
@@ -371,8 +391,12 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   const resolvePointerScore = (e: React.PointerEvent<HTMLButtonElement>, index: number) => {
     if (!allowHalf) return index;
     const rect = e.currentTarget.getBoundingClientRect();
-    const isLeftHalf = rect.width > 0 && e.clientX - rect.left < rect.width / 2;
-    return isLeftHalf ? index - 0.5 : index;
+    const rtl =
+      typeof window !== "undefined" && window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const isFirstHalf =
+      rect.width > 0 &&
+      (rtl ? rect.right - e.clientX < rect.width / 2 : e.clientX - rect.left < rect.width / 2);
+    return isFirstHalf ? index - 0.5 : index;
   };
 
   const focusRadioIndex = (score: number) => {
@@ -382,12 +406,18 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (!interactive) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+    const rtl =
+      typeof window !== "undefined" &&
+      rootRef.current !== null &&
+      window.getComputedStyle(rootRef.current).direction === "rtl";
+    const incKey = rtl ? "ArrowLeft" : "ArrowRight";
+    const decKey = rtl ? "ArrowRight" : "ArrowLeft";
+    if (e.key === incKey || e.key === "ArrowUp") {
       e.preventDefault();
       const next = Math.min(safeMax, currentValue + step);
       commitScore(next);
       focusRadioIndex(next);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+    } else if (e.key === decKey || e.key === "ArrowDown") {
       e.preventDefault();
       const minVal = clearable ? 0 : step;
       const next = Math.max(minVal, currentValue - step);
@@ -435,13 +465,25 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
 
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        rootRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       id={id}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn("inline-flex flex-col gap-1", className)}
       {...rest}
     >
-      {name && <input type="hidden" name={name} value={String(currentValue)} disabled={disabled} />}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          value={String(currentValue)}
+          disabled={disabled}
+          required={required}
+        />
+      )}
       <div className="inline-flex items-center gap-2.5">
         <div
           role={readOnly ? "img" : "radiogroup"}
@@ -450,12 +492,14 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
           aria-describedby={describedBy}
           aria-disabled={disabled || undefined}
           aria-invalid={hasError || undefined}
+          aria-required={required || undefined}
           onMouseLeave={() => {
             if (interactive) setHoverValue(null);
           }}
           className={toneCn(
             "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-            disabled && "opacity-45",
+            disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
+            hasError && "ring-1 ring-[var(--tone-danger)]",
             RATING_TONE_CLASS[tone]
           )}
         >
@@ -489,6 +533,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                     fillState={fillState}
                     px={px}
                     motionMode={motionMode}
+                    isRtl={isRtl}
                   />
                 </span>
               );
@@ -526,7 +571,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                 }}
                 onKeyDown={handleKeyDown}
                 className={toneCn(
-                  "tone-focus tone-touch-target inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[var(--tone-radius-sm)] p-1 outline-none [@media(hover:none),(pointer:coarse)]:min-h-[36px] [@media(hover:none),(pointer:coarse)]:min-w-[36px]",
+                  "tone-focus tone-touch-target inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[var(--tone-radius-sm)] p-1 outline-none [@media(hover:none),(pointer:coarse)]:min-h-[40px] [@media(hover:none),(pointer:coarse)]:min-w-[40px]",
                   interactive ? "cursor-pointer" : "cursor-not-allowed"
                 )}
               >
@@ -539,6 +584,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                   pulseDelay={i * 0.032}
                   isPulsed={isPulsed}
                   isLeadPulse={isLeadPulse}
+                  isRtl={isRtl}
                 />
               </motion.button>
             );
@@ -594,9 +640,10 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
         <p
           id={inlineErrorId}
           role="alert"
-          className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          className="flex items-center gap-1.5 pt-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
         >
-          {errorMessage ?? lastErrorRef.current}
+          <AlertCircle size={12} strokeWidth={1.5} absoluteStrokeWidth className="shrink-0" />
+          <span>{errorMessage ?? lastErrorRef.current}</span>
         </p>
       </ToneCollapse>
     </div>

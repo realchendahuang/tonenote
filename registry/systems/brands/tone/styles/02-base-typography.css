@@ -156,6 +156,8 @@
   --tone-control-h-lg: max(var(--tone-control-h-lg-base, 42px), calc(var(--tone-text-lg) * 2.15));
 }
 
+/* Explicit Optical Weight-Axis Presets (Default `normal` enforces the strict 400 / 500 / 600 UI charter;
+ * `light` and `bold` are user-selectable accessibility/editorial overrides only.) */
 [data-tone-font-weight="light"] {
   --tone-weight-light: 300;
   --tone-weight-regular: 350;
@@ -321,6 +323,16 @@ input,
 textarea,
 [contenteditable] {
   caret-color: var(--tone-accent);
+}
+
+/* Suppress native WebKit search clear button so ToneMobileSearchBar / ToneInput never render double × icons */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 /* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from the active CJK preset; nested English subtrees restore Latin punctuation) */
@@ -505,7 +517,7 @@ textarea,
   background-image: var(--tone-bevel-sheen);
 }
 
-/* Tactile Physical Keycap Surface (macOS / Linear Precision) */
+/* Tactile Physical Keycap Surface (macOS / Linear Precision · Matte Semantic Tokens Only) */
 .tone-kbd {
   position: relative;
   top: -0.5px;
@@ -518,9 +530,8 @@ textarea,
   font-variant-numeric: slashed-zero tabular-nums;
   background-image: linear-gradient(180deg, var(--tone-bg-surface) 0%, var(--tone-bg-subtle) 100%);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
     0 1px 0 0 var(--tone-border-strong),
-    0 1.5px 1px rgba(9, 9, 11, 0.06);
+    var(--tone-shadow-xs);
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-kbd {
@@ -530,9 +541,9 @@ textarea,
     var(--tone-bg-surface) 100%
   );
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-    0 1px 0 0 rgba(0, 0, 0, 0.65),
-    0 1.5px 2px rgba(0, 0, 0, 0.35);
+    var(--tone-specular-top),
+    0 1px 0 0 var(--tone-border-strong),
+    var(--tone-shadow-xs);
 }
 
 /* Editorial Link Underline Craft (0.22em Offset, 1px Hairline, Crisp Hover Solidification) */
@@ -552,17 +563,37 @@ textarea,
   }
 }
 
-/* Optical Icon-Text Padding Compensation (Tightens Icon Side by 2px so Leading/Trailing Icons Never Look Floaty) */
+/* Optical Icon-Text Padding Compensation (Tightens Icon Side by 2px per size token without collapsing md/lg) */
 .tone-btn-label {
   justify-content: inherit;
 }
 
-.tone-btn-optical:has(.tone-btn-label > svg:first-child) {
-  padding-inline-start: calc(var(--tone-space-3) - 1px);
+.tone-btn-optical[data-size="xs"]:has(.tone-btn-label > svg:first-child) {
+  padding-inline-start: calc(var(--tone-btn-px-xs, 10px) - 2px);
+}
+.tone-btn-optical[data-size="xs"]:has(.tone-btn-label > svg:last-child) {
+  padding-inline-end: calc(var(--tone-btn-px-xs, 10px) - 2px);
 }
 
-.tone-btn-optical:has(.tone-btn-label > svg:last-child) {
-  padding-inline-end: calc(var(--tone-space-3) - 1px);
+.tone-btn-optical[data-size="sm"]:has(.tone-btn-label > svg:first-child) {
+  padding-inline-start: calc(var(--tone-btn-px-sm, 12px) - 2px);
+}
+.tone-btn-optical[data-size="sm"]:has(.tone-btn-label > svg:last-child) {
+  padding-inline-end: calc(var(--tone-btn-px-sm, 12px) - 2px);
+}
+
+.tone-btn-optical:is([data-size="md"], :not([data-size])):has(.tone-btn-label > svg:first-child) {
+  padding-inline-start: calc(var(--tone-btn-px-md, 16px) - 2px);
+}
+.tone-btn-optical:is([data-size="md"], :not([data-size])):has(.tone-btn-label > svg:last-child) {
+  padding-inline-end: calc(var(--tone-btn-px-md, 16px) - 2px);
+}
+
+.tone-btn-optical[data-size="lg"]:has(.tone-btn-label > svg:first-child) {
+  padding-inline-start: calc(var(--tone-btn-px-lg, 20px) - 2px);
+}
+.tone-btn-optical[data-size="lg"]:has(.tone-btn-label > svg:last-child) {
+  padding-inline-end: calc(var(--tone-btn-px-lg, 20px) - 2px);
 }
 
 .tone-card {

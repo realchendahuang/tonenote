@@ -407,8 +407,15 @@ const dict: ContentDictionary = {
   "Spinner size.": "Größe der Ladeanzeige.",
   "Accessible status label.": "Barrierefreie Statusbeschriftung für Screenreader.",
   Skeleton: "Skeleton-Platzhalter",
+  "Placeholder shape variant (text renders staggered multi-line bars).":
+    "Formvariante des Platzhalters (text rendert mehrzeilige, versetzte Balken).",
   "Border radius scale.": "Eckenradius-Skala.",
+  "Number of lines when variant is text (1–8).": "Anzahl der Zeilen bei Variante text (1–8).",
   "Width and height utility classes.": "Utility-Klassen für Breite und Höhe.",
+  "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).":
+    "Verzögerung vor dem Anzeigen des Skeletons in ToneSkeletonRegion / useToneDelayedLoading (ms).",
+  "Minimum visible duration once shown to prevent flicker (ms).":
+    "Minimale Sichtbarkeitsdauer nach Anzeige, um Flackern zu vermeiden (ms).",
   "Empty State": "Leerzustand",
   "Empty state heading.": "Überschrift des Leerzustands.",
   "Built-in monochrome illustration.": "Integrierte monochrome Vektorillustration.",

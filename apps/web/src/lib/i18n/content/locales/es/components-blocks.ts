@@ -977,6 +977,22 @@ const dict: ContentDictionary = {
   "Version history": "Historial de versiones",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### Resumen de verificación de sincronización de documentos de ToneNote\n\nLos servicios de sincronización de documentos ahora transmiten instantáneas incrementales cada 15 segundos sin contención de escritura:\n\n- Se verificaron `46` espacios de trabajo (`1,482` documentos activos)\n- Se auditaron las reglas de fusión de conflictos de `sync-policy.ts` y los umbrales de autoguardado sin conexión\n- Se redujo la latencia P95 de sincronización en 5 regiones de `112 ms` a `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "Decisiones clave de la revisión de hoy:",
+  "Simplify onboarding copy for clarity":
+    "Simplificar el texto de incorporación para mayor claridad",
+  "Align dark-mode surface hierarchy on mobile":
+    "Alinear la jerarquía de superficies del modo oscuro en móvil",
+  "Complete QA checks before Friday's release":
+    "Completar las comprobaciones de QA antes del lanzamiento del viernes",
+  "Thinking…\u0000思考中…": "Pensando…",
+  "Thinking Shimmer": "Brillo de pensamiento",
+  "Shimmering status text displayed during reasoning or generation.":
+    "Texto de estado con brillo que se muestra durante el razonamiento o la generación.",
+  "Optional extra class names.": "Nombres de clase adicionales opcionales.",
+  "Checking component contracts and contrast ratios…":
+    "Comprobando los contratos de componentes y las relaciones de contraste…",
+  "Thinking…\u0000正在思考与校验…": "Pensando y verificando…",
 };
 
 export default dict;

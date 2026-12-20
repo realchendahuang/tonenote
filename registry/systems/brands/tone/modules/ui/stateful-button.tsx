@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
 import {
   resolveToneTransition,
@@ -63,7 +63,7 @@ export function ToneStatefulButton({
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
@@ -118,6 +118,11 @@ export function ToneStatefulButton({
             transition: enterTx,
           };
 
+  const isLoading = status === "loading";
+  const isDisabled = Boolean(disabled) && !isLoading;
+  const iconPx = size === "sm" ? 12 : size === "lg" ? 16 : 14;
+  const spinnerSize = size === "sm" ? "xs" : size === "lg" ? "md" : "sm";
+
   return (
     <motion.button
       ref={ref}
@@ -125,10 +130,11 @@ export function ToneStatefulButton({
       data-status={status}
       data-variant={effectiveVariant}
       data-size={size}
-      aria-busy={status === "loading" || undefined}
+      data-disabled={isDisabled ? "true" : undefined}
+      aria-busy={isLoading || undefined}
       animate={!reduced && status === "error" ? { x: TONE_ERROR_SHAKE.x } : { x: 0 }}
       whileTap={
-        !reduced && status !== "loading" && !disabled
+        !reduced && !isLoading && !isDisabled
           ? {
               scale: TONE_PRESS.control,
               transition: { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
@@ -139,17 +145,25 @@ export function ToneStatefulButton({
         x: shakeTx,
         scale: springTx,
       }}
-      disabled={Boolean(disabled) || status === "loading"}
+      disabled={isDisabled || isLoading}
       onClick={(e) => onClick?.(e)}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:cursor-wait",
+        "tone-focus tone-touch-target relative inline-flex items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+        isLoading
+          ? "cursor-wait"
+          : isDisabled
+            ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+            : "cursor-pointer",
         variantCls,
         sizeCls,
         className
       )}
       {...rest}
     >
+      <span className="sr-only" aria-live="polite">
+        {status === "idle" ? "" : label}
+      </span>
       <span className="relative inline-grid items-center justify-items-center">
         <span
           aria-hidden="true"
@@ -189,7 +203,7 @@ export function ToneStatefulButton({
                 className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
               >
                 <ToneSpinner
-                  size="sm"
+                  size={spinnerSize}
                   role="presentation"
                   aria-hidden="true"
                   className="text-current"
@@ -202,7 +216,7 @@ export function ToneStatefulButton({
                 {...iconMotion}
                 className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
               >
-                <ToneIconCheck size={14} active />
+                <ToneIconCheck size={iconPx} active />
               </motion.span>
             )}
             {status === "error" && (
@@ -211,7 +225,7 @@ export function ToneStatefulButton({
                 {...iconMotion}
                 className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
               >
-                <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <X size={iconPx} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </motion.span>
             )}
           </AnimatePresence>

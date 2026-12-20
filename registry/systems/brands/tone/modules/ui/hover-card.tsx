@@ -15,9 +15,11 @@ export function ToneHoverCard({
   side = "bottom",
   align = "start",
   sideOffset = 6,
+  alignOffset = 0,
   delay = 160,
   closeDelay = 140,
   open,
+  defaultOpen = false,
   onOpenChange,
   className = "",
 }: {
@@ -26,15 +28,17 @@ export function ToneHoverCard({
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   sideOffset?: number;
+  alignOffset?: number;
   delay?: number;
   closeDelay?: number;
   open?: boolean;
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
 }) {
   const portal = useToneBasePortal();
   const triggerEl = React.isValidElement(trigger) ? trigger : null;
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isControlled = open !== undefined;
   const resolvedOpen = isControlled ? open : uncontrolledOpen;
   const { zIndex } = useModalStack(resolvedOpen, undefined, "floating");
@@ -44,6 +48,7 @@ export function ToneHoverCard({
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <BasePreviewCard.Root
         open={isControlled ? open : undefined}
+        defaultOpen={defaultOpen}
         onOpenChange={(next) => {
           if (!isControlled) setUncontrolledOpen(next);
           onOpenChange?.(next);
@@ -74,6 +79,7 @@ export function ToneHoverCard({
               side={side}
               align={align}
               sideOffset={sideOffset}
+              alignOffset={alignOffset}
               collisionPadding={8}
               style={{ zIndex }}
             >
@@ -91,11 +97,11 @@ export function ToneHoverCard({
                   } as React.CSSProperties
                 }
                 className={toneCn(
-                  "tone-glass-floating tone-popup-motion relative w-64 overflow-visible rounded-[var(--tone-radius-lg)] border p-4 text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
+                  "tone-glass-floating tone-popup-motion relative w-64 max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border p-4 text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                   className
                 )}
               >
-                <div className="relative z-10">
+                <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] overflow-y-auto overscroll-contain">
                   <ToneGlassSurfaceProvider tier="floating">{children}</ToneGlassSurfaceProvider>
                 </div>
               </BasePreviewCard.Popup>

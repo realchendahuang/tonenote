@@ -1,5 +1,13 @@
 package com.tone.ui.genui.compose
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.StartOffsetType
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,10 +34,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.tone.ui.genui.core.asDoubleOrNull
 import com.tone.ui.genui.core.asStringOrNull
@@ -482,6 +497,49 @@ public fun ToneMeterView(ctx: ToneRenderContext) {
 }
 
 @Composable
+private fun Modifier.toneShimmer(
+    baseColor: Color,
+    isDark: Boolean,
+    delayMs: Int = 0,
+): Modifier {
+    if (LocalInspectionMode.current) {
+        return this.background(baseColor)
+    }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val highlightAlpha = if (isDark) 0.06f else 0.55f
+    val highlightColor = Color.White.copy(alpha = highlightAlpha)
+    val transition = rememberInfiniteTransition(label = "toneSkeletonShimmer")
+    val progress by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 1600,
+                easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f),
+            ),
+            repeatMode = RepeatMode.Restart,
+            initialStartOffset = StartOffset(delayMs, StartOffsetType.Delay),
+        ),
+        label = "toneSkeletonSweep",
+    )
+    val direction = if (isRtl) -1f else 1f
+    return this.drawBehind {
+        drawRect(color = baseColor)
+        val width = size.width
+        if (width > 0f) {
+            val startX = progress * width * direction
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(Color.Transparent, highlightColor, Color.Transparent),
+                    start = Offset(startX, 0f),
+                    end = Offset(startX + width, 0f),
+                ),
+            )
+        }
+    }
+}
+
+@Composable
 public fun ToneSkeletonView(ctx: ToneRenderContext) {
     val colors = ToneTheme.colors
     val variant = ctx.props.str("variant", "default")
@@ -491,7 +549,7 @@ public fun ToneSkeletonView(ctx: ToneRenderContext) {
     val shape = when (rounded) {
         "sm" -> RoundedCornerShape(ToneTokens.Radius.sm)
         "lg" -> RoundedCornerShape(ToneTokens.Radius.lg)
-        "full" -> CircleShape
+        "full" -> RoundedCornerShape(ToneTokens.Radius.pill)
         else -> RoundedCornerShape(ToneTokens.Radius.md)
     }
 
@@ -500,10 +558,21 @@ public fun ToneSkeletonView(ctx: ToneRenderContext) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(colors.muted),
+                .toneShimmer(baseColor = colors.muted, isDark = colors.isDark)
+                .clearAndSetSemantics {},
+        )
+        "pill" -> Box(
+            modifier = Modifier
+                .width(88.dp)
+                .height(24.dp)
+                .clip(RoundedCornerShape(ToneTokens.Radius.pill))
+                .toneShimmer(baseColor = colors.muted, isDark = colors.isDark)
+                .clearAndSetSemantics {},
         )
         "text" -> Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {},
             verticalArrangement = Arrangement.spacedBy(ToneTokens.Spacing.space2),
         ) {
             for (i in 0 until lines) {
@@ -513,7 +582,11 @@ public fun ToneSkeletonView(ctx: ToneRenderContext) {
                         .fillMaxWidth(widthFrac)
                         .height(14.dp)
                         .clip(shape)
-                        .background(colors.muted),
+                        .toneShimmer(
+                            baseColor = colors.muted,
+                            isDark = colors.isDark,
+                            delayMs = minOf(i, 5) * 90,
+                        ),
                 )
             }
         }
@@ -522,7 +595,8 @@ public fun ToneSkeletonView(ctx: ToneRenderContext) {
                 .fillMaxWidth()
                 .height(64.dp)
                 .clip(shape)
-                .background(colors.muted),
+                .toneShimmer(baseColor = colors.muted, isDark = colors.isDark)
+                .clearAndSetSemantics {},
         )
     }
 }

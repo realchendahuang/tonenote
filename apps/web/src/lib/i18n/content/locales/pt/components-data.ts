@@ -408,8 +408,15 @@ const dict: ContentDictionary = {
   "Spinner size.": "Tamanho do indicador.",
   "Accessible status label.": "Rótulo acessível de status para leitor de tela.",
   Skeleton: "Esqueleto de carregamento",
+  "Placeholder shape variant (text renders staggered multi-line bars).":
+    "Variante de forma do espaço reservado (text renderiza várias linhas escalonadas).",
   "Border radius scale.": "Escala de raio de borda.",
+  "Number of lines when variant is text (1–8).": "Número de linhas quando variant é text (1–8).",
   "Width and height utility classes.": "Classes utilitárias de largura e altura.",
+  "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).":
+    "Atraso antes de exibir o esqueleto em ToneSkeletonRegion / useToneDelayedLoading (ms).",
+  "Minimum visible duration once shown to prevent flicker (ms).":
+    "Duração mínima visível após exibido para evitar oscilações (ms).",
   "Empty State": "Estado vazio",
   "Empty state heading.": "Título do estado vazio.",
   "Built-in monochrome illustration.": "Ilustração monocromática integrada.",

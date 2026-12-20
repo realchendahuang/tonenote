@@ -1,14 +1,20 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  isImeComposing,
+  isToneEditableTarget,
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
 
 export interface ToneCarouselSlideProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
@@ -66,9 +72,9 @@ export interface ToneCarouselProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 /**
- * Touch-physics carousel powered by `embla-carousel-react` with floating overlay glass
- * prev/next controls, expanding indicator dots, keyboard `ArrowLeft`/`ArrowRight` navigation,
- * and reduced-motion-safe autoplay.
+ * Touch-physics carousel powered by `embla-carousel-react` with high-contrast floating
+ * prev/next controls, expanding indicator dots, RTL-aware `ArrowLeft`/`ArrowRight` navigation,
+ * and WCAG 2.2.2 pause/play autoplay.
  */
 export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
   function ToneCarousel(
@@ -96,7 +102,9 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
     ref
   ) {
     const carouselId = React.useId();
-    const isZh = useToneLocale(localeProp) === "zh";
+    const locale = useToneLocale(localeProp);
+    const isZh = locale === "zh" || locale === "zh-tw";
+    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
     const motionMode = useToneMotionMode();
     const reduced = motionMode !== "normal";
 
@@ -106,20 +114,24 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
     );
     const slideCount = slides.length;
     const safePerView = Math.max(1, slidesPerView);
-    const maxIndex = Math.max(0, slideCount - Math.floor(safePerView));
+    const fallbackMaxIndex = Math.max(0, slideCount - Math.floor(safePerView));
+    const [emblaSnapCount, setEmblaSnapCount] = React.useState<number | null>(null);
+    const maxIndex = emblaSnapCount !== null ? Math.max(0, emblaSnapCount - 1) : fallbackMaxIndex;
 
     const isControlled = controlledIndex !== undefined;
     const [uncontrolledIdx, setUncontrolledIdx] = React.useState(() =>
-      Math.max(0, Math.min(maxIndex, defaultIndex))
+      Math.max(0, Math.min(fallbackMaxIndex, defaultIndex))
     );
     const activeIndex = Math.max(
       0,
       Math.min(maxIndex, isControlled ? controlledIndex : uncontrolledIdx)
     );
+    const [userPaused, setUserPaused] = React.useState(false);
 
     const [emblaRef, emblaApi] = useEmblaCarousel({
       loop,
       align,
+      direction: isRtl ? "rtl" : "ltr",
       containScroll: loop ? false : "trimSnaps",
       startIndex: activeIndex,
       duration: reduced ? 0 : 24,
@@ -137,13 +149,19 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       [maxIndex, isControlled, onIndexChange]
     );
 
-    // Sync Embla selection events -> React state
+    // Sync Embla snap list & selection events -> React state
     React.useEffect(() => {
       if (!emblaApi) return;
+      const syncSnaps = () => {
+        const snaps = emblaApi.scrollSnapList().length;
+        if (snaps > 0) setEmblaSnapCount(snaps);
+      };
       const onSelect = () => {
+        syncSnaps();
         const snap = emblaApi.selectedScrollSnap();
         setActiveIndex(snap);
       };
+      syncSnaps();
       emblaApi.on("select", onSelect);
       emblaApi.on("reInit", onSelect);
       return () => {
@@ -178,30 +196,42 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
       [slideCount, loop, maxIndex, emblaApi, reduced, setActiveIndex]
     );
 
-    // Reduced-motion-safe & interaction-aware autoplay
+    // Reduced-motion-safe & interaction-aware autoplay (with WCAG 2.2.2 user pause toggle)
     React.useEffect(() => {
-      if (!autoPlay || reduced || maxIndex <= 0) return;
+      if (!autoPlay || userPaused || reduced || maxIndex <= 0) return;
       const safeMs = Math.max(1200, autoPlayInterval);
       const timer = window.setInterval(() => {
         if (pausedRef.current || (typeof document !== "undefined" && document.hidden)) return;
+        if (!loop && activeIndex >= maxIndex) return;
         const nextIdx = activeIndex >= maxIndex ? 0 : activeIndex + 1;
         scrollToSlide(nextIdx);
       }, safeMs);
       return () => window.clearInterval(timer);
-    }, [autoPlay, reduced, maxIndex, autoPlayInterval, activeIndex, scrollToSlide]);
+    }, [
+      autoPlay,
+      userPaused,
+      reduced,
+      loop,
+      maxIndex,
+      autoPlayInterval,
+      activeIndex,
+      scrollToSlide,
+    ]);
 
     const canPrev = maxIndex > 0 && (loop || activeIndex > 0);
     const canNext = maxIndex > 0 && (loop || activeIndex < maxIndex);
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (maxIndex <= 0 || isImeComposing(e)) return;
-      if (e.key === "ArrowLeft") {
+      if (maxIndex <= 0 || isImeComposing(e) || isToneEditableTarget(e.target)) return;
+      const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+      const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+      if (e.key === prevKey) {
         e.preventDefault();
         if (canPrev) {
           triggerToneHaptic("selection");
           scrollToSlide(activeIndex - 1);
         }
-      } else if (e.key === "ArrowRight") {
+      } else if (e.key === nextKey) {
         e.preventDefault();
         if (canNext) {
           triggerToneHaptic("selection");
@@ -250,10 +280,12 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                 onKeyDown={(e) => {
                   if (isImeComposing(e)) return;
                   const total = maxIndex + 1;
+                  const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+                  const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
                   let target: number | null = null;
-                  if (e.key === "ArrowLeft") {
+                  if (e.key === prevKey) {
                     target = loop ? (idx - 1 + total) % total : Math.max(0, idx - 1);
-                  } else if (e.key === "ArrowRight") {
+                  } else if (e.key === nextKey) {
                     target = loop ? (idx + 1) % total : Math.min(maxIndex, idx + 1);
                   } else if (e.key === "Home") {
                     target = 0;
@@ -331,7 +363,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
             <div style={{ gap: `${gap}px` }} className="flex touch-pan-y">
               {slides.map((child, idx) => (
                 <div
-                  key={idx}
+                  key={React.isValidElement(child) && child.key !== null ? child.key : idx}
                   role="group"
                   aria-roledescription="slide"
                   aria-label={
@@ -350,7 +382,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
             <>
               <div
                 className={toneCn(
-                  "absolute top-1/2 left-3 z-10 -translate-y-1/2 transition-opacity duration-[var(--tone-dur-micro)]",
+                  "absolute top-1/2 start-3 z-10 -translate-y-1/2 transition-opacity duration-[var(--tone-dur-micro)]",
                   !canPrev && "pointer-events-none opacity-0"
                 )}
               >
@@ -364,14 +396,19 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
                 >
-                  <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <ChevronLeft
+                    size={15}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="tone-rtl-flip"
+                  />
                 </button>
               </div>
               <div
                 className={toneCn(
-                  "absolute top-1/2 right-3 z-10 -translate-y-1/2 transition-opacity duration-[var(--tone-dur-micro)]",
+                  "absolute top-1/2 end-3 z-10 -translate-y-1/2 transition-opacity duration-[var(--tone-dur-micro)]",
                   !canNext && "pointer-events-none opacity-0"
                 )}
               >
@@ -385,12 +422,41 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
                 >
-                  <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <ChevronRight
+                    size={15}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="tone-rtl-flip"
+                  />
                 </button>
               </div>
             </>
+          )}
+
+          {autoPlay && !reduced && maxIndex > 0 && (
+            <button
+              type="button"
+              onClick={() => setUserPaused((p) => !p)}
+              aria-pressed={userPaused}
+              aria-label={
+                userPaused
+                  ? isZh
+                    ? "恢复自动轮播"
+                    : "Resume autoplay"
+                  : isZh
+                    ? "暂停自动轮播"
+                    : "Pause autoplay"
+              }
+              className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target absolute end-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
+            >
+              {userPaused ? (
+                <Play size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              ) : (
+                <Pause size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              )}
+            </button>
           )}
 
           {indicatorsPlacement === "overlay" && indicatorDots && (
@@ -399,6 +465,12 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
             </div>
           )}
         </div>
+
+        <span aria-live="polite" className="sr-only">
+          {isZh
+            ? `当前第 ${activeIndex + 1} 张，共 ${maxIndex + 1} 页`
+            : `Slide ${activeIndex + 1} of ${maxIndex + 1}`}
+        </span>
 
         {indicatorsPlacement === "below" && indicatorDots && (
           <div className="mt-2.5 flex justify-center">{indicatorDots}</div>

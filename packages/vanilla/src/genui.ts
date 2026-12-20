@@ -1933,15 +1933,71 @@ function createMountedRecord(
 
   if (type === "Skeleton") {
     const el = doc.createElement("div");
-    el.className = "tone-skeleton";
+    el.setAttribute("data-slot", "skeleton");
     el.setAttribute("aria-hidden", "true");
     el.setAttribute("data-spec-key", initialNode.elementKey);
+    const radiusMap: Record<string, string> = {
+      sm: "var(--tone-radius-sm)",
+      md: "var(--tone-radius-md)",
+      lg: "var(--tone-radius-lg)",
+      full: "var(--tone-radius-pill)",
+    };
     return {
       type,
       el,
       nodeRef: initialNode,
       patch: (nextNode) => {
-        el.setAttribute("data-variant", asString(nextNode.props.variant, "default"));
+        const p = nextNode.props;
+        const rawVariant = asString(p.variant, "default");
+        const rounded = asString(p.rounded, "");
+        const resolvedVariant =
+          rawVariant === "text" || rawVariant === "circle" || rawVariant === "pill"
+            ? rawVariant
+            : rounded === "full"
+              ? "pill"
+              : "default";
+        el.setAttribute("data-variant", resolvedVariant);
+
+        if (resolvedVariant === "text") {
+          el.className = "";
+          el.style.display = "flex";
+          el.style.flexDirection = "column";
+          el.style.gap = "0.5rem";
+          el.style.borderRadius = "";
+          const count = Math.max(1, Math.min(8, Math.round(asNumber(p.lines, 3))));
+          const lineRadius = rounded && radiusMap[rounded] ? radiusMap[rounded] : "";
+          el.replaceChildren();
+          for (let idx = 0; idx < count; idx += 1) {
+            const bar = doc.createElement("div");
+            bar.className = "tone-skeleton";
+            if (rounded === "full") {
+              bar.setAttribute("data-variant", "pill");
+            }
+            bar.style.setProperty("--tone-skel-delay", `${Math.min(idx, 5) * 90}ms`);
+            bar.style.height = "0.875rem";
+            bar.style.width = idx === count - 1 && count > 1 ? "75%" : "100%";
+            if (lineRadius) {
+              bar.style.borderRadius = lineRadius;
+            }
+            el.appendChild(bar);
+          }
+          return;
+        }
+
+        el.replaceChildren();
+        el.className = "tone-skeleton";
+        el.style.display = "";
+        el.style.flexDirection = "";
+        el.style.gap = "";
+        if (resolvedVariant === "pill") {
+          el.style.borderRadius = radiusMap.full!;
+        } else if (resolvedVariant === "circle") {
+          el.style.borderRadius = "";
+        } else if (rounded && radiusMap[rounded]) {
+          el.style.borderRadius = radiusMap[rounded];
+        } else {
+          el.style.borderRadius = "";
+        }
       },
       cleanups,
     };

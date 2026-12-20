@@ -12,6 +12,7 @@ import {
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
+import { findComponentIndexEntry, getCatalogKind } from "@/components/docs/catalog-index";
 import { column } from "@/components/site/frame";
 import { PlainLink } from "@/components/site/plain-link";
 import { getGalleryCopy, pickLocalized } from "@/lib/i18n";
@@ -417,8 +418,19 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/components/$name",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ location, search }) => {
+    beforeLoad: ({ location, search, params }) => {
       redirectLegacyLang(location, search.lang);
+      const slug = (params as { name?: string }).name;
+      const entry = findComponentIndexEntry(slug);
+      if (entry && getCatalogKind(entry) === "pattern") {
+        throw redirect({
+          href:
+            location.pathname.replace(/\/components\/[^/]+/, `/patterns/${entry.slug}`) +
+            (location.searchStr || "") +
+            (location.hash || ""),
+          replace: true,
+        });
+      }
     },
     component: () => {
       const { name } = componentDetailRoute.useParams() as { name: string };

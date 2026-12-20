@@ -191,7 +191,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## استخدمه مع تقنياتك
 
-بعد تثبيت المهارة أعلاه (`Claude Code` و`Cursor` و`Codex` و`Antigravity` و`Windsurf` و`Cline` و`Roo Code` و`OpenCode` و`DeepSeek Harness`)، اطلب ببساطة:
+بعد تثبيت المهارة أعلاه (`Claude Code` و`Cursor` و`Codex` و`Antigravity` و`Windsurf` و`Cline` و`Roo Code` و`OpenCode`؛ بينما يُكتشف `DeepSeek Harness` تلقائيًّا وقت التشغيل فقط)، اطلب ببساطة:
 
 ```text
 ابنِ صفحة للفوترة وإعدادات الفريق باستخدام Tone UI في الوضعين الفاتح والداكن.
@@ -256,7 +256,6 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
 
 </div>

@@ -90,4 +90,64 @@ describe("@tone-ui/css pure CSS recipes", () => {
       '.tone-segmented[data-tone-indicator="ready"][data-tone-indicator-animated="true"]::before'
     );
   });
+
+  it("ships full standalone .tone-skeleton parity with delay wiring, RTL reversal, fade-in, forced-colors, and print rules", () => {
+    const stylesDir = resolve(CSS_SRC_DIR, "../../../registry/systems/brands/tone/styles");
+    const feedbackCss = readFileSync(resolve(COMPONENTS_DIR, "feedback.css"), "utf-8");
+    const motionCss = readFileSync(resolve(stylesDir, "05-motion-transitions.css"), "utf-8");
+    const a11yCss = readFileSync(resolve(stylesDir, "07-a11y-print.css"), "utf-8");
+
+    for (const [label, css] of [
+      ["feedback.css", feedbackCss],
+      ["05-motion-transitions.css", motionCss],
+    ] as const) {
+      expect(css, `${label} missing .tone-skeleton`).toContain(".tone-skeleton {");
+      expect(css, `${label} missing --tone-skel-delay on ::after`).toMatch(
+        /\.tone-skeleton::after\s*\{[^}]*animation-delay:\s*var\(--tone-skel-delay,\s*0ms\)/s
+      );
+      expect(css, `${label} missing --tone-skeleton-shimmer token`).toContain(
+        "var(--tone-skeleton-shimmer"
+      );
+      expect(css, `${label} missing --tone-dur-skeleton token`).toContain(
+        "var(--tone-dur-skeleton"
+      );
+      expect(css, `${label} missing --tone-ease-skeleton token`).toContain(
+        "var(--tone-ease-skeleton"
+      );
+      expect(css, `${label} missing RTL sweep keyframes`).toMatch(
+        /@keyframes tone-skeleton-sweep-rtl\s*\{\s*from\s*\{[^}]*translate3d\(100%,\s*0,\s*0\)[^}]*\}\s*to\s*\{[^}]*translate3d\(-100%,\s*0,\s*0\)/s
+      );
+      expect(css, `${label} missing [dir="rtl"] sweep override`).toMatch(
+        /\[dir="rtl"\]\s*\.tone-skeleton::after[\s\S]*?animation-name:\s*tone-skeleton-sweep-rtl/
+      );
+      expect(css, `${label} missing circle round variant`).toMatch(
+        /\.tone-skeleton\[data-variant="circle"\]\s*\{[^}]*corner-shape:\s*round/s
+      );
+      expect(css, `${label} missing pill superellipse variant`).toMatch(
+        /\.tone-skeleton\[data-variant="pill"\]\s*\{[^}]*corner-shape:\s*superellipse\(1\.06\)/s
+      );
+      expect(css, `${label} missing text variant`).toContain('.tone-skeleton[data-variant="text"]');
+      expect(css, `${label} missing .tone-skeleton-fade-in reveal`).toMatch(
+        /\.tone-skeleton-fade-in\s*\{[^}]*transition:\s*opacity\s+var\(--tone-dur-control,\s*150ms\)\s+var\(--tone-ease-out[^}]*@starting-style\s*\{[^}]*opacity:\s*0/s
+      );
+    }
+
+    for (const [label, css] of [
+      ["feedback.css", feedbackCss],
+      ["07-a11y-print.css", a11yCss],
+    ] as const) {
+      expect(css, `${label} missing reduced-motion skeleton stop`).toMatch(
+        /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.tone-skeleton::after[\s\S]*?\.tone-skeleton-fade-in[\s\S]*?animation:\s*none\s*!important/
+      );
+      expect(css, `${label} missing instant-mode skeleton stop`).toMatch(
+        /\[data-tone-motion="instant"\]\s*\.tone-skeleton::after[\s\S]*?\[data-tone-motion="instant"\]\s*\.tone-skeleton-fade-in[\s\S]*?animation:\s*none\s*!important/
+      );
+      expect(css, `${label} missing forced-colors skeleton rules`).toMatch(
+        /@media\s*\(forced-colors:\s*active\)[\s\S]*?\.tone-skeleton\s*\{[^}]*background-color:\s*Canvas[^}]*border:\s*1px solid GrayText[\s\S]*?\.tone-skeleton::after\s*\{[^}]*display:\s*none\s*!important/s
+      );
+      expect(css, `${label} missing print skeleton rules`).toMatch(
+        /@media\s+print[\s\S]*?\.tone-skeleton\s*\{[^}]*animation:\s*none\s*!important[^}]*border:\s*1px solid var\(--tone-border\)[^}]*background-color:\s*var\(--tone-bg-subtle\)\s*!important[\s\S]*?\.tone-skeleton::after\s*\{[^}]*display:\s*none\s*!important/s
+      );
+    }
+  });
 });

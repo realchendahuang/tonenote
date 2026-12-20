@@ -3,10 +3,12 @@ withDefaults(
   defineProps<{
     attached?: boolean;
     orientation?: "horizontal" | "vertical";
+    ariaLabel?: string;
   }>(),
   {
     attached: false,
     orientation: "horizontal",
+    ariaLabel: undefined,
   }
 );
 </script>
@@ -15,6 +17,7 @@ withDefaults(
   <div
     role="group"
     class="tone-btn-group"
+    :aria-label="ariaLabel"
     :data-attached="attached ? 'true' : undefined"
     :data-orientation="orientation"
   >

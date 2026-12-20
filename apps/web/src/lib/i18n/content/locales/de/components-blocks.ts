@@ -974,6 +974,21 @@ const dict: ContentDictionary = {
   "Version history": "Versionsverlauf",
   "### ToneNote Doc Sync Verification Summary\n\nDoc sync services now stream 15-second incremental snapshots with zero write contention:\n\n- Verified `46` workspaces (`1,482` active docs)\n- Audited `sync-policy.ts` conflict merge rules and offline auto-save thresholds\n- Reduced 5-region sync P95 latency from `112 ms` to `37 ms`\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```":
     "### ToneNote-Übersicht der Dokument-Sync-Prüfung\n\nDie Dokument-Sync-Dienste übertragen jetzt inkrementelle Snapshots im 15-Sekunden-Takt ohne Schreibkonflikte:\n\n- `46` Workspaces verifiziert (`1,482` aktive Dokumente)\n- `sync-policy.ts` auf Konflikt-Merge-Regeln und Schwellenwerte für Offline-Autospeichern geprüft\n- Sync-P95-Latenz in 5 Regionen von `112 ms` auf `37 ms` reduziert\n\n```bash\ntonenote sync verify --workspace handbook-v3\n```",
+  "Zhiyao Lin": "Zhiyao Lin",
+  "Key decisions from today's review:": "Wichtige Entscheidungen aus dem heutigen Review:",
+  "Simplify onboarding copy for clarity": "Onboarding-Texte für mehr Klarheit vereinfachen",
+  "Align dark-mode surface hierarchy on mobile":
+    "Oberflächenhierarchie im Dark Mode auf Mobilgeräten angleichen",
+  "Complete QA checks before Friday's release":
+    "QA-Prüfungen vor dem Release am Freitag abschließen",
+  "Thinking…\u0000思考中…": "Denkt nach…",
+  "Thinking Shimmer": "Denk-Schimmer",
+  "Shimmering status text displayed during reasoning or generation.":
+    "Schimmernder Statustext, der während des Denkens oder Generierens angezeigt wird.",
+  "Optional extra class names.": "Optionale zusätzliche Klassennamen.",
+  "Checking component contracts and contrast ratios…":
+    "Komponentenverträge und Kontrastverhältnisse werden geprüft…",
+  "Thinking…\u0000正在思考与校验…": "Denkt nach und prüft…",
 };
 
 export default dict;

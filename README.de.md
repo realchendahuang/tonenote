@@ -181,7 +181,7 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 
 ## Mit deinem Stack nutzen
 
-Mit dem oben installierten Skill (Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, DeepSeek Harness) reicht eine einfache Anfrage:
+Mit dem oben installierten Skill (Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode; DeepSeek Harness wird nur zur Laufzeit erkannt) reicht eine einfache Anfrage:
 
 ```text
 Erstelle mit Tone UI eine Seite für Abrechnung und Team-Einstellungen im hellen und dunklen Modus.
@@ -234,7 +234,6 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs check-update
 ```bash
 npx skills add https://tonenote.chendahuang.com
 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh
-npx @tonenote/cli skill install --global
 ```
 
 ### Stacks und Lieferstufen

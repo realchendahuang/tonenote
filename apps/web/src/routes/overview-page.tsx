@@ -57,9 +57,9 @@ const LEGACY_SCENE_TOPICS: Readonly<Record<string, string>> = {
   "dark-density": "color",
   icons: "icons",
   instruments: "touch-gestures",
-  tactile: "modality",
-  keypad: "settings",
-  inputs: "entering-data",
+  tactile: "touch-gestures",
+  keypad: "privacy",
+  inputs: "states",
   "fluid-dock": "materials",
   "fluid-tray": "modality",
   spatial: "layout",
@@ -516,12 +516,12 @@ export function OverviewPage(): React.ReactElement {
               </span>
               <motion.span
                 initial={false}
-                animate={{ height: active ? 20 : 5 }}
+                animate={{ scaleY: active ? 1 : 0.25 }}
                 transition={indicatorTransition}
-                className={`block w-[3px] rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)] ${
+                className={`block h-[20px] w-[3px] origin-center rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)] ${
                   active
-                    ? "h-[20px] bg-[var(--tone-ink)]"
-                    : "h-[5px] bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                    ? "bg-[var(--tone-ink)]"
+                    : "bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                 }`}
               />
             </button>

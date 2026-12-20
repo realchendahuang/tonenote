@@ -399,8 +399,15 @@ const dict: ContentDictionary = {
   "Spinner size.": "حجم المؤشر الدوّار.",
   "Accessible status label.": "تسمية الحالة لقارئ الشاشة.",
   Skeleton: "هيكل التحميل",
+  "Placeholder shape variant (text renders staggered multi-line bars).":
+    "متغير شكل العنصر النائب (يعرض text أسطرًا متعددة متتابعة).",
   "Border radius scale.": "مقياس استدارة الحواف.",
+  "Number of lines when variant is text (1–8).": "عدد الأسطر عندما تكون قيمة variant هي text (1–8).",
   "Width and height utility classes.": "فئات العرض والارتفاع المساعدة.",
+  "Delay before showing the skeleton in ToneSkeletonRegion / useToneDelayedLoading (ms).":
+    "التأخير قبل إظهار هيكل التحميل في ToneSkeletonRegion / useToneDelayedLoading (مللي ثانية).",
+  "Minimum visible duration once shown to prevent flicker (ms).":
+    "الحد الأدنى لمدة العرض بعد الظهور لمنع الوميض (مللي ثانية).",
   "Empty State": "حالة فارغة",
   "Empty state heading.": "عنوان الحالة الفارغة.",
   "Built-in monochrome illustration.": "رسم توضيحي أحادي اللون مدمج.",

@@ -386,6 +386,67 @@ struct ToneMeterView: View {
 
 // MARK: 13. Skeleton
 
+private struct ToneShimmerModifier<S: Shape>: ViewModifier {
+    let shape: S
+    let delay: Double
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var isAnimating = false
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+                .clipShape(shape)
+                .accessibilityHidden(true)
+        } else {
+            let highlightOpacity: Double = colorScheme == .dark ? 0.06 : 0.55
+            let direction: CGFloat = layoutDirection == .rightToLeft ? -1 : 1
+
+            content
+                .overlay {
+                    GeometryReader { geo in
+                        let width = max(geo.size.width, 1)
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0.0),
+                                .init(color: Color.white.opacity(highlightOpacity), location: 0.5),
+                                .init(color: .clear, location: 1.0),
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                        .frame(width: width)
+                        .offset(x: (isAnimating ? 1 : -1) * width * direction)
+                    }
+                    .allowsHitTesting(false)
+                }
+                .clipShape(shape)
+                .onAppear {
+                    guard !isAnimating else { return }
+                    withAnimation(
+                        .timingCurve(0.4, 0, 0.2, 1, duration: 1.6)
+                            .delay(delay)
+                            .repeatForever(autoreverses: false)
+                    ) {
+                        isAnimating = true
+                    }
+                }
+                .onDisappear {
+                    isAnimating = false
+                }
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+private extension View {
+    func toneShimmer<S: Shape>(in shape: S, delay: Double = 0) -> some View {
+        modifier(ToneShimmerModifier(shape: shape, delay: delay))
+    }
+}
+
 struct ToneSkeletonView: View {
     let ctx: ToneComponentRenderContext
 
@@ -402,26 +463,57 @@ struct ToneSkeletonView: View {
             }
         }()
 
-        switch variant {
-        case "circle":
-            Circle()
-                .fill(ToneDesignTokens.Colors.recessed)
-                .frame(width: 40, height: 40)
-        case "text":
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(0..<lines, id: \.self) { idx in
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+        Group {
+            switch variant {
+            case "circle":
+                Circle()
+                    .fill(ToneDesignTokens.Colors.recessed)
+                    .frame(width: 40, height: 40)
+                    .toneShimmer(in: Circle())
+            case "pill":
+                Capsule()
+                    .fill(ToneDesignTokens.Colors.recessed)
+                    .frame(width: 88, height: 24)
+                    .toneShimmer(in: Capsule())
+            case "text":
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(0..<lines, id: \.self) { idx in
+                        let delay = Double(min(idx, 5)) * 0.09
+                        let bar = Group {
+                            if rounded == "full" {
+                                Capsule()
+                                    .fill(ToneDesignTokens.Colors.recessed)
+                                    .toneShimmer(in: Capsule(), delay: delay)
+                            } else {
+                                let barShape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+                                barShape
+                                    .fill(ToneDesignTokens.Colors.recessed)
+                                    .toneShimmer(in: barShape, delay: delay)
+                            }
+                        }
+                        bar
+                            .frame(maxWidth: idx == lines - 1 && lines > 1 ? 180 : .infinity)
+                            .frame(height: 12)
+                    }
+                }
+            default:
+                if rounded == "full" {
+                    Capsule()
                         .fill(ToneDesignTokens.Colors.recessed)
-                        .frame(maxWidth: idx == lines - 1 && lines > 1 ? 180 : .infinity)
-                        .frame(height: 12)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 64)
+                        .toneShimmer(in: Capsule())
+                } else {
+                    let blockShape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    blockShape
+                        .fill(ToneDesignTokens.Colors.recessed)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 64)
+                        .toneShimmer(in: blockShape)
                 }
             }
-        default:
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(ToneDesignTokens.Colors.recessed)
-                .frame(maxWidth: .infinity)
-                .frame(height: 64)
         }
+        .accessibilityHidden(true)
     }
 }
 

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import {
   mergeRefs,
   triggerToneHaptic,
@@ -18,6 +18,27 @@ export interface ToneSegmentedOption<T extends string> {
   disabled?: boolean;
 }
 
+export interface ToneSegmentedControlProps<T extends string> extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange" | "children" | "className"
+> {
+  ref?: React.Ref<HTMLDivElement>;
+  options: ReadonlyArray<ToneSegmentedOption<T>>;
+  value?: T;
+  defaultValue?: T;
+  onChange?: (value: T) => void;
+  size?: "sm" | "md" | "lg";
+  variant?: "floating" | "track";
+  fullWidth?: boolean;
+  disabled?: boolean;
+  haptic?: boolean;
+  sound?: boolean;
+  ariaLabel?: string;
+  "aria-label"?: string;
+  locale?: ToneLocale;
+  className?: string;
+}
+
 export function ToneSegmentedControl<T extends string>({
   ref,
   options,
@@ -25,30 +46,20 @@ export function ToneSegmentedControl<T extends string>({
   defaultValue,
   onChange,
   size = "sm",
+  variant = "floating",
   fullWidth = false,
+  disabled = false,
   haptic = true,
   sound = true,
   ariaLabel,
   "aria-label": ariaLabelAttr,
   locale: localeProp,
   className = "",
-}: {
-  ref?: React.Ref<HTMLDivElement>;
-  options: ReadonlyArray<ToneSegmentedOption<T>>;
-  value?: T;
-  defaultValue?: T;
-  onChange?: (value: T) => void;
-  size?: "sm" | "md";
-  fullWidth?: boolean;
-  haptic?: boolean;
-  sound?: boolean;
-  ariaLabel?: string;
-  "aria-label"?: string;
-  locale?: ToneLocale;
-  className?: string;
-}) {
+  style,
+  ...rest
+}: ToneSegmentedControlProps<T>) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = isToneZhLocale(locale);
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "分段控制" : "Segmented control");
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -94,19 +105,19 @@ export function ToneSegmentedControl<T extends string>({
 
   const selectValue = React.useCallback(
     (nextVal: T) => {
-      if (nextVal === value) return;
+      if (disabled || nextVal === value) return;
       if (haptic) triggerToneHaptic("selection");
       if (sound) triggerToneSound("tick");
       if (!isControlled) setUncontrolledValue(nextVal);
       onChange?.(nextVal);
     },
-    [haptic, isControlled, onChange, sound, value]
+    [disabled, haptic, isControlled, onChange, sound, value]
   );
 
   const liquidPill = useToneLiquidPill<T>({
     items: options,
     activeValue: value,
-    enabled: !reduced,
+    enabled: !reduced && !disabled,
     hostRef,
     itemRefs: tabRefs,
     onSelect: selectValue,
@@ -116,17 +127,27 @@ export function ToneSegmentedControl<T extends string>({
   const padClass =
     size === "sm"
       ? "h-[var(--tone-control-h-sm)] px-2.5 sm:px-3 text-[length:var(--tone-text-sm)]"
-      : "h-[var(--tone-control-h-md)] px-3 sm:px-4 text-[length:var(--tone-text-caption)]";
+      : size === "lg"
+        ? "h-[var(--tone-control-h-lg)] px-4 sm:px-5 text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] px-3 sm:px-4 text-[length:var(--tone-text-caption)]";
 
-  const enabledIndices = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
+  const enabledIndices = disabled
+    ? []
+    : options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    if (enabledIndices.length === 0) return;
+    if (disabled || enabledIndices.length === 0) return;
+    const isRtl =
+      typeof window !== "undefined" &&
+      hostRef.current !== null &&
+      window.getComputedStyle(hostRef.current).direction === "rtl";
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
     let nextIdx: number | null = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    if (e.key === forwardKey || e.key === "ArrowDown") {
       const pos = enabledIndices.indexOf(idx);
       nextIdx = enabledIndices[(pos + 1) % enabledIndices.length] ?? null;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    } else if (e.key === backwardKey || e.key === "ArrowUp") {
       const pos = enabledIndices.indexOf(idx);
       nextIdx = enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length] ?? null;
     } else if (e.key === "Home") {
@@ -148,11 +169,12 @@ export function ToneSegmentedControl<T extends string>({
     }
   };
 
-  const hasActive = options.some((o) => o.value === value && !o.disabled);
+  const hasActive = options.some((o) => o.value === value && !o.disabled && !disabled);
   const firstEnabledIdx = enabledIndices[0] ?? 0;
 
   const radioButtons = options.map((opt, idx) => {
     const active = opt.value === value;
+    const itemDisabled = Boolean(disabled || opt.disabled);
     const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
     return (
       <button
@@ -162,11 +184,11 @@ export function ToneSegmentedControl<T extends string>({
         }}
         type="button"
         role="radio"
-        tabIndex={opt.disabled ? -1 : isFocusable ? 0 : -1}
-        disabled={opt.disabled}
+        tabIndex={itemDisabled ? -1 : isFocusable ? 0 : -1}
+        disabled={itemDisabled}
         aria-checked={active}
         onPointerDown={(e) => {
-          if (opt.disabled || e.button !== 0) return;
+          if (itemDisabled || e.button !== 0) return;
           if (!reduced) {
             liquidPill.onPointerDownItem(e, opt.value);
           }
@@ -174,7 +196,7 @@ export function ToneSegmentedControl<T extends string>({
         onKeyDown={(e) => handleKeyDown(e, idx)}
         onClick={() => {
           if (liquidPill.shouldSuppressClick()) return;
-          if (!opt.disabled) selectValue(opt.value);
+          if (!itemDisabled) selectValue(opt.value);
         }}
         className={toneCn(
           "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
@@ -182,10 +204,14 @@ export function ToneSegmentedControl<T extends string>({
           fullWidth ? "min-w-0 flex-1" : "shrink-0",
           active
             ? "text-[var(--tone-ink)]"
-            : opt.disabled
+            : itemDisabled
               ? "text-[var(--tone-ink-secondary)]"
               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-          opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+          itemDisabled
+            ? disabled
+              ? "cursor-not-allowed"
+              : "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+            : "cursor-pointer",
           padClass
         )}
       >
@@ -193,7 +219,7 @@ export function ToneSegmentedControl<T extends string>({
           <span
             aria-hidden="true"
             className={toneCn(
-              "tone-glass-pill-active pointer-events-none absolute inset-0",
+              "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
               pillRadiusClass
             )}
           />
@@ -233,18 +259,30 @@ export function ToneSegmentedControl<T extends string>({
 
   return (
     <div
+      {...rest}
       ref={mergeRefs(hostRef, ref)}
       role="radiogroup"
       aria-label={resolvedAriaLabel}
+      aria-disabled={disabled || undefined}
+      data-disabled={disabled ? "true" : undefined}
+      data-variant={variant}
       data-tone-glass-host=""
       data-overflowing={scrollState.overflowing ? "true" : undefined}
-      onScroll={scrollState.overflowing ? syncScrollState : undefined}
+      onScroll={(e) => {
+        if (scrollState.overflowing) syncScrollState();
+        rest.onScroll?.(e);
+      }}
       style={{
         fontFamily: "var(--tone-font-sans)",
         ...(edgeFadeMask ? { maskImage: edgeFadeMask, WebkitMaskImage: edgeFadeMask } : undefined),
+        ...style,
       }}
       className={toneCn(
-        "relative isolate max-w-full touch-pan-y items-center bg-transparent py-0.5 select-none",
+        "relative isolate max-w-full touch-pan-y items-center select-none",
+        variant === "track"
+          ? "bg-[var(--tone-control-track)] p-1 shadow-[var(--tone-input-trough)]"
+          : "bg-transparent py-0.5",
+        disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
         size === "sm" ? "gap-0.5" : "gap-1",
         scrollState.overflowing
           ? "tone-no-scrollbar overflow-x-auto overflow-y-hidden"
@@ -260,7 +298,7 @@ export function ToneSegmentedControl<T extends string>({
         aria-hidden="true"
         style={{ opacity: 0 }}
         className={toneCn(
-          "tone-glass-pill-active pointer-events-none absolute top-0 left-0",
+          "tone-glass-pill-active tone-corner-apple pointer-events-none absolute top-0 left-0",
           pillRadiusClass
         )}
       />
@@ -271,3 +309,4 @@ export function ToneSegmentedControl<T extends string>({
 
 export const SegmentedControl = ToneSegmentedControl;
 export type SegmentedOption<T extends string> = ToneSegmentedOption<T>;
+export type SegmentedControlProps<T extends string> = ToneSegmentedControlProps<T>;

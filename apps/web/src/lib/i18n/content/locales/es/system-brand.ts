@@ -1,6 +1,9 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "Design System": "Sistema de diseño",
+  Copied: "Copiado",
+  Copy: "Copiar",
   "Light mark": "Marca clara",
   "Dark mark": "Marca oscura",
   Monochrome: "Monocroma",
@@ -18,7 +21,6 @@ const dict: ContentDictionary = {
   Clearspace: "Margen libre",
   "Mark & clearspace": "Marca y margen libre",
   "Tone UI emblem": "Emblema de Tone UI",
-  Components: "Componentes",
   System: "Sistema",
   "Download {labelEn} ({format})": "Descargar {labelEn} ({format})",
   Minimum: "Mínimo",
@@ -392,6 +394,30 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "Respuesta inmediata y movimiento sereno",
   "Forgiveness & Safe Recovery": "Tolerancia al error y recuperación segura",
   "Accessible by Default": "Accesible por defecto",
+  "Design language, foundations, guidelines & delivery architecture":
+    "Lenguaje de diseño, fundamentos, directrices y arquitectura de entrega",
+  "Components\u0000组件库": "Componentes",
+  "Components\u0000组件": "Componentes",
+  "On-demand atomic primitives & interactive controls":
+    "Primitivas atómicas y controles interactivos bajo demanda",
+  Patterns: "Patrones",
+  "Copyable pages, workflows, editorial blocks & AI orchestrations":
+    "Páginas completas, flujos, bloques editoriales y orquestaciones de IA copiables",
+  "AI & Skill": "IA y Skill",
+  "L0–L3 progressive endpoints, offline audit CLI & prompts":
+    "Puntos de acceso L0–L3, CLI de auditoría sin conexión y prompts",
+  "Install tokens & Tailwind v4 bridge": "Instalar tokens y puente Tailwind v4",
+  "Add an atomic component": "Añadir un componente atómico",
+  "Install offline Skill CLI": "Instalar CLI Skill sin conexión",
+  "Compact L0 router for agents & developers":
+    "Enrutador L0 compacto para agentes y desarrolladores",
+  "Neutral scale, G² radii & Tailwind v4 vars": "Escala neutra, radios G² y variables Tailwind v4",
+  "Indexes all 31 system specs & components":
+    "Indexa las 31 especificaciones y todos los componentes",
+  "Site architecture": "Arquitectura del sitio",
+  "Quick start": "Inicio rápido",
+  "Specification groups": "Grupos de especificaciones",
+  "Reference Endpoints": "Puntos de referencia",
 };
 
 export default dict;

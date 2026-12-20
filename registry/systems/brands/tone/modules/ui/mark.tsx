@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { toneCn } from "../cn";
 
 const TONE_MARK_SQUIRCLE_PATH =
@@ -7,30 +8,41 @@ const TONE_MARK_SQUIRCLE_PATH =
 
 export type ToneMarkVariant = "surface" | "mono";
 
+export interface ToneMarkProps extends React.SVGProps<SVGSVGElement> {
+  className?: string;
+  variant?: ToneMarkVariant;
+  /** Optional accessible label when the mark stands alone without adjacent brand text. */
+  title?: string;
+}
+
 /**
  * Official Tone UI Brand House emblem (Monolith T / 分体丁字):
  * architectural Swiss T with a centered stem and a detached right accent cap.
  * Ships `surface` (borderless mark on Light/Dark paper) and `mono` (inverted
  * Apple G² squircle container) so contrast holds under Pure Ink Monochrome.
  */
-export function ToneMark({
-  className = "h-7 w-7",
-  variant = "surface",
-}: {
-  className?: string;
-  variant?: ToneMarkVariant;
-}) {
+export const ToneMark = React.forwardRef<SVGSVGElement, ToneMarkProps>(function ToneMark(
+  { className = "h-7 w-7", variant = "surface", title, ...rest },
+  ref
+) {
   const isSurface = variant === "surface";
   const inkFill = isSurface ? "var(--tone-ink)" : "var(--tone-ink-on-primary)";
   const accentFill = isSurface ? "var(--tone-accent)" : "var(--tone-ink-on-primary)";
 
   return (
     <svg
+      ref={ref}
+      data-slot="brand-mark"
+      data-variant={variant}
       viewBox="0 0 32 32"
       fill="none"
       className={toneCn("shrink-0", className)}
-      aria-hidden="true"
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      {...rest}
     >
+      {title && <title>{title}</title>}
       {isSurface ? (
         <>
           <path
@@ -53,7 +65,9 @@ export function ToneMark({
       )}
     </svg>
   );
-}
+});
+
+ToneMark.displayName = "ToneMark";
 
 export type ToneSealDotTone =
   | "neutral"
@@ -62,9 +76,23 @@ export type ToneSealDotTone =
   | "success"
   | "warning"
   | "destructive"
+  | "danger"
   | "ai";
 
-const SEAL_DOT_CLASS_MAP: Record<ToneSealDotTone, string> = {
+export type ToneSealDotSize = "sm" | "md" | "lg";
+
+export interface ToneSealDotProps extends React.HTMLAttributes<HTMLSpanElement> {
+  tone?: ToneSealDotTone;
+  size?: ToneSealDotSize;
+  /** Subtle live-status pulse ring (honors `motion-reduce`). */
+  pulse?: boolean;
+  /** Surface cutout ring for overlaying cleanly on avatars or thumbnails. */
+  ring?: boolean;
+  /** Accessible status label when rendered standalone without adjacent text. */
+  label?: string;
+}
+
+const SEAL_DOT_CLASS_MAP: Record<Exclude<ToneSealDotTone, "danger">, string> = {
   neutral: "bg-[var(--tone-ink-muted)]",
   accent: "bg-[var(--tone-accent)]",
   info: "bg-[var(--tone-info)]",
@@ -74,23 +102,55 @@ const SEAL_DOT_CLASS_MAP: Record<ToneSealDotTone, string> = {
   ai: "bg-[var(--tone-ai)]",
 };
 
+const SEAL_DOT_SIZE_CLASS: Record<ToneSealDotSize, string> = {
+  sm: "h-1.5 w-1.5",
+  md: "h-2 w-2",
+  lg: "h-2.5 w-2.5",
+};
+
 /**
- * 6px functional status / accent indicator dot aligned 1:1 with `ToneBadge` 7 semantic tones.
+ * Functional status / accent indicator dot aligned with `ToneBadge` semantic tones,
+ * with `size`, `pulse`, avatar `ring` cutout, and standalone accessible `label`.
  */
-export function ToneSealDot({
-  tone = "accent",
-  className = "",
-}: {
-  tone?: ToneSealDotTone;
-  className?: string;
-}) {
-  const dotClass = SEAL_DOT_CLASS_MAP[tone] ?? SEAL_DOT_CLASS_MAP.neutral;
+export const ToneSealDot = React.forwardRef<HTMLSpanElement, ToneSealDotProps>(function ToneSealDot(
+  { tone = "accent", size = "sm", pulse = false, ring = false, label, className = "", ...rest },
+  ref
+) {
+  const resolvedTone = tone === "danger" ? "destructive" : tone;
+  const dotClass = SEAL_DOT_CLASS_MAP[resolvedTone] ?? SEAL_DOT_CLASS_MAP.neutral;
+  const sizeClass = SEAL_DOT_SIZE_CLASS[size];
 
   return (
     <span
-      aria-hidden="true"
-      data-tone={tone}
-      className={toneCn("inline-block h-1.5 w-1.5 shrink-0 rounded-full", dotClass, className)}
-    />
+      ref={ref}
+      data-slot="seal-dot"
+      data-tone={resolvedTone}
+      data-size={size}
+      role={label ? "status" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={toneCn("relative inline-flex shrink-0 items-center justify-center", className)}
+      {...rest}
+    >
+      {pulse && (
+        <span
+          aria-hidden="true"
+          className={toneCn(
+            "absolute inset-0 animate-ping rounded-full opacity-55 motion-reduce:hidden",
+            dotClass
+          )}
+        />
+      )}
+      <span
+        className={toneCn(
+          "relative inline-block rounded-full",
+          sizeClass,
+          dotClass,
+          ring && "ring-2 ring-[var(--tone-bg-surface)]"
+        )}
+      />
+    </span>
   );
-}
+});
+
+ToneSealDot.displayName = "ToneSealDot";

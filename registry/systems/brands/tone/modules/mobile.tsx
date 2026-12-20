@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
-import type { ToneLocale } from "./format";
+import { resolveToneLocaleDirection, type ToneLocale } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   resolveToneTransition,
@@ -95,7 +95,7 @@ export function ToneMobileHeader({
   className = "",
 }: ToneMobileHeaderProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
   const { insideGlass } = useToneGlassContext();
   const vtHeaderClass = persistViewTransition ? "tone-vt-persist-header" : "";
@@ -232,7 +232,7 @@ export function ToneBottomTabBar({
 }: ToneBottomTabBarProps) {
   const barId = React.useId();
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "主导航" : "Main navigation");
   const motionMode = useToneMotionMode();
   const pillSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
@@ -248,6 +248,9 @@ export function ToneBottomTabBar({
     [activeId, onChange]
   );
 
+  const activeLocale = locale ?? contextLocale;
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+
   const handleTabListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const enabledIndices = items
       .map((item, idx) => (item.disabled ? -1 : idx))
@@ -257,10 +260,12 @@ export function ToneBottomTabBar({
     const currentIdx = items.findIndex((item) => item.id === activeId);
     const currentPos = Math.max(0, enabledIndices.indexOf(currentIdx));
     let targetIdx: number | null = null;
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
 
-    if (e.key === "ArrowRight") {
+    if (e.key === forwardKey) {
       targetIdx = enabledIndices[(currentPos + 1) % enabledIndices.length];
-    } else if (e.key === "ArrowLeft") {
+    } else if (e.key === backwardKey) {
       targetIdx = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
     } else if (e.key === "Home") {
       targetIdx = enabledIndices[0];
@@ -419,7 +424,7 @@ export function ToneActionSheet({
   className = "",
 }: ToneActionSheetProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
 
   return (
@@ -515,6 +520,9 @@ export function ToneSwipeRow({
   className = "",
 }: ToneSwipeRowProps) {
   const rowId = React.useId();
+  const swipeLocale = useToneLocale();
+  const isRtl = resolveToneLocaleDirection(swipeLocale) === "rtl";
+  const dirSign = isRtl ? -1 : 1;
   const motionMode = useToneMotionMode();
   const swipeSpringTx = React.useMemo(
     () => resolveToneTransition(TONE_SPRING_SNAPPY, motionMode),
@@ -539,8 +547,18 @@ export function ToneSwipeRow({
   );
   const [isDragging, setIsDragging] = React.useState(false);
   const x = useMotionValue(0);
-  const trailingOpacity = useTransform(x, [-12, -1], [1, 0]);
-  const leadingOpacity = useTransform(x, [1, 12], [0, 1]);
+  const trailingOpacity = useTransform(x, (v) => {
+    const logical = v * dirSign;
+    if (logical >= -1) return 0;
+    if (logical <= -12) return 1;
+    return (-logical - 1) / 11;
+  });
+  const leadingOpacity = useTransform(x, (v) => {
+    const logical = v * dirSign;
+    if (logical <= 1) return 0;
+    if (logical >= 12) return 1;
+    return (logical - 1) / 11;
+  });
   const rightWidth = Math.max(0, actions.length * actionWidth);
   const leftWidth = Math.max(0, leadingActions.length * actionWidth);
   const hasAnyActions = rightWidth > 0 || leftWidth > 0;
@@ -603,7 +621,9 @@ export function ToneSwipeRow({
     ) {
       return;
     }
-    if (e.key === "ArrowLeft") {
+    const openTrailingKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    const openLeadingKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    if (e.key === openTrailingKey) {
       if (openedSide === "left") {
         e.preventDefault();
         setRowOpenedSide(null);
@@ -612,7 +632,7 @@ export function ToneSwipeRow({
         e.preventDefault();
         setRowOpenedSide("right");
       }
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === openLeadingKey) {
       if (openedSide === "right") {
         e.preventDefault();
         setRowOpenedSide(null);
@@ -634,7 +654,8 @@ export function ToneSwipeRow({
     destructive: { bg: "var(--tone-danger-solid)", fg: "var(--tone-ink-on-danger)" },
   };
 
-  const targetX = openedSide === "right" ? -rightWidth : openedSide === "left" ? leftWidth : 0;
+  const targetX =
+    (openedSide === "right" ? -rightWidth : openedSide === "left" ? leftWidth : 0) * dirSign;
 
   React.useEffect(() => {
     const controls = animate(x, targetX, swipeSpringTx);
@@ -652,11 +673,12 @@ export function ToneSwipeRow({
             ? null
             : next;
       const nextX =
-        resolvedNext === "right" ? -rightWidth : resolvedNext === "left" ? leftWidth : 0;
+        (resolvedNext === "right" ? -rightWidth : resolvedNext === "left" ? leftWidth : 0) *
+        dirSign;
       setRowOpenedSide(resolvedNext);
       void animate(x, nextX, swipeSpringTx);
     },
-    [disabled, leftWidth, rightWidth, setRowOpenedSide, swipeSpringTx, x]
+    [dirSign, disabled, leftWidth, rightWidth, setRowOpenedSide, swipeSpringTx, x]
   );
 
   return (
@@ -676,7 +698,9 @@ export function ToneSwipeRow({
         tabIndex={disabled || !hasAnyActions ? undefined : 0}
         drag={disabled || !hasAnyActions ? false : "x"}
         dragDirectionLock
-        dragConstraints={{ left: -rightWidth, right: leftWidth }}
+        dragConstraints={
+          isRtl ? { left: -leftWidth, right: rightWidth } : { left: -rightWidth, right: leftWidth }
+        }
         dragElastic={0.1}
         style={{ x, backgroundColor: "var(--tone-bg-surface)" }}
         onDragStart={() => {
@@ -685,13 +709,14 @@ export function ToneSwipeRow({
         }}
         onDrag={(_, info) => {
           if (!hasAnyActions) return;
+          const logicalOffset = info.offset.x * dirSign;
           const crossed =
             openedSide === null
-              ? (rightWidth > 0 && info.offset.x <= -rightWidth * 0.42) ||
-                (leftWidth > 0 && info.offset.x >= leftWidth * 0.42)
+              ? (rightWidth > 0 && logicalOffset <= -rightWidth * 0.42) ||
+                (leftWidth > 0 && logicalOffset >= leftWidth * 0.42)
               : openedSide === "right"
-                ? info.offset.x >= rightWidth * 0.25
-                : info.offset.x <= -leftWidth * 0.25;
+                ? logicalOffset >= rightWidth * 0.25
+                : logicalOffset <= -leftWidth * 0.25;
           if (crossed && !thresholdHapticRef.current) {
             thresholdHapticRef.current = true;
             triggerToneHaptic("impact-medium");
@@ -701,19 +726,21 @@ export function ToneSwipeRow({
         }}
         onDragEnd={(_, info) => {
           setIsDragging(false);
-          const projected = info.offset.x + info.velocity.x * 0.12;
+          const logicalOffset = info.offset.x * dirSign;
+          const logicalVelocity = info.velocity.x * dirSign;
+          const projected = logicalOffset + logicalVelocity * 0.12;
           if (openedSide === null) {
-            if (rightWidth > 0 && (projected < -rightWidth * 0.42 || info.velocity.x < -280)) {
+            if (rightWidth > 0 && (projected < -rightWidth * 0.42 || logicalVelocity < -280)) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide("right");
-            } else if (leftWidth > 0 && (projected > leftWidth * 0.42 || info.velocity.x > 280)) {
+            } else if (leftWidth > 0 && (projected > leftWidth * 0.42 || logicalVelocity > 280)) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide("left");
             } else {
               snapToSide(null);
             }
           } else if (openedSide === "right") {
-            if (projected > rightWidth * 0.25 || info.velocity.x > 240) {
+            if (projected > rightWidth * 0.25 || logicalVelocity > 240) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide(
                 leftWidth > 0 && -rightWidth + projected > leftWidth * 0.42 ? "left" : null
@@ -722,7 +749,7 @@ export function ToneSwipeRow({
               snapToSide("right");
             }
           } else {
-            if (projected < -leftWidth * 0.25 || info.velocity.x < -240) {
+            if (projected < -leftWidth * 0.25 || logicalVelocity < -240) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide(
                 rightWidth > 0 && leftWidth + projected < -rightWidth * 0.42 ? "right" : null
@@ -749,7 +776,7 @@ export function ToneSwipeRow({
         <motion.div
           aria-hidden={openedSide !== "left"}
           style={{ width: leftWidth, opacity: openedSide === "left" ? 1 : leadingOpacity }}
-          className={`absolute inset-y-px left-px z-0 flex items-stretch overflow-hidden rounded-l-[calc(var(--tone-radius-xl)-1px)] ${
+          className={`absolute inset-y-px start-px z-0 flex items-stretch overflow-hidden rounded-s-[calc(var(--tone-radius-xl)-1px)] ${
             openedSide === "left" ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -785,7 +812,7 @@ export function ToneSwipeRow({
         <motion.div
           aria-hidden={openedSide !== "right"}
           style={{ width: rightWidth, opacity: openedSide === "right" ? 1 : trailingOpacity }}
-          className={`absolute inset-y-px right-px z-0 flex items-stretch overflow-hidden rounded-r-[calc(var(--tone-radius-xl)-1px)] ${
+          className={`absolute inset-y-px end-px z-0 flex items-stretch overflow-hidden rounded-e-[calc(var(--tone-radius-xl)-1px)] ${
             openedSide === "right" ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -857,7 +884,7 @@ export function TonePullRefresh({
   children,
 }: TonePullRefreshProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const pullSpringTx = resolveToneTransition(TONE_SPRING_GENTLE, motionMode);
@@ -1160,7 +1187,7 @@ export function ToneDesktopTitlebar({
   className = "",
 }: ToneDesktopTitlebarProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const { insideGlass } = useToneGlassContext();
 
   return (
@@ -1351,7 +1378,7 @@ export function ToneFloatingDock({
 }: ToneFloatingDockProps) {
   const dockId = React.useId();
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索..." : "Search...");
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "悬浮导航栏" : "Floating navigation dock");
   const resolvedCloseSearchLabel = isZh ? "关闭搜索" : "Close search";
@@ -1425,6 +1452,9 @@ export function ToneFloatingDock({
   });
   triggerBloomRef.current = scrub.triggerGlideBloom;
 
+  const activeLocale = locale ?? contextLocale;
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+
   const handleTabListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const enabledIndices = items
       .map((item, idx) => (item.disabled ? -1 : idx))
@@ -1434,10 +1464,12 @@ export function ToneFloatingDock({
     const currentIdx = items.findIndex((item) => item.id === activeId);
     const currentPos = Math.max(0, enabledIndices.indexOf(currentIdx));
     let targetIdx: number | null = null;
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
 
-    if (e.key === "ArrowRight") {
+    if (e.key === forwardKey) {
       targetIdx = enabledIndices[(currentPos + 1) % enabledIndices.length];
-    } else if (e.key === "ArrowLeft") {
+    } else if (e.key === backwardKey) {
       targetIdx = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
     } else if (e.key === "Home") {
       targetIdx = enabledIndices[0];
@@ -1599,7 +1631,7 @@ export function ToneFloatingDock({
           </ToneGlassSurfaceProvider>
         </nav>
 
-        {/* Separate Morphing Search Capsule (Continuous Spring Width + Sibling Glide) */}
+        {/* Separate Morphing Search Capsule (Compositor-Safe Expansion + Sibling Glide) */}
         {searchable && (
           <div
             data-tone-glass-host=""
@@ -1611,22 +1643,16 @@ export function ToneFloatingDock({
             )}
           >
             <ToneGlassSurfaceProvider tier="floating">
-              <motion.div
-                initial={false}
-                animate={{ width: searchOpen ? 220 : 44 }}
-                transition={dockGentleTx}
+              <div
                 className={toneCn(
                   "relative z-10 flex h-11 max-w-full items-center overflow-hidden",
-                  searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                  searchOpen ? "w-[220px] rounded-[var(--tone-radius-pill)]" : "w-11 rounded-full"
                 )}
               >
-                <motion.button
+                <button
                   type="button"
                   aria-label={resolvedSearchPlaceholder}
                   aria-expanded={searchOpen}
-                  initial={false}
-                  animate={{ width: searchOpen ? 34 : 44 }}
-                  transition={dockGentleTx}
                   onClick={() => {
                     if (!searchOpen) {
                       setSearchOpen(true, true);
@@ -1636,7 +1662,7 @@ export function ToneFloatingDock({
                   }}
                   className={toneCn(
                     "tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]",
-                    searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                    searchOpen ? "w-[34px] rounded-[var(--tone-radius-pill)]" : "w-11 rounded-full"
                   )}
                 >
                   <Search
@@ -1649,7 +1675,7 @@ export function ToneFloatingDock({
                         : "text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)]"
                     }
                   />
-                </motion.button>
+                </button>
 
                 <AnimatePresence initial={false}>
                   {searchOpen && (
@@ -1694,7 +1720,7 @@ export function ToneFloatingDock({
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </div>
             </ToneGlassSurfaceProvider>
           </div>
         )}

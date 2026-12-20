@@ -124,6 +124,7 @@ import {
   formatToneNumber,
   isImeComposing,
   isToneEditableTarget,
+  resolveToneLocaleDirection,
   resolveToneTransition,
   sanitizeToneSafeHref,
   TONE_BREAKPOINTS,
@@ -147,6 +148,9 @@ import {
   ToneBadge,
   ToneButton,
   ToneCheckbox,
+  ToneCitationChip,
+  type ToneCitationChipProps,
+  type ToneCitationSource,
   toneCn,
   ToneCodeBlock,
   type ToneCodeLanguage,
@@ -158,7 +162,6 @@ import {
   ToneFloatingBar,
   ToneGlass,
   ToneGlassSurfaceProvider,
-  ToneHoverCard,
   ToneIcon,
   ToneInput,
   ToneKbd,
@@ -176,6 +179,7 @@ import {
   ToneTooltip,
   ToneTooltipProvider,
   ToneTransitionPanel,
+  type ToneVirtualElement,
   triggerToneHaptic,
   triggerToneSound,
   useDialogA11y,
@@ -185,6 +189,7 @@ import {
   useToneLocale,
   useToneMotionMode,
   useTonePillScrub,
+  useToneVirtualFloating,
 } from "./primitives";
 
 function safePatternJsonStringify(value: unknown, maxChars = 64_000): string {
@@ -363,7 +368,8 @@ export function ToneSplitPane({
   secondClassName = "",
   thirdClassName = "",
 }: ToneSplitPaneProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const hasThird = third !== undefined && third !== null;
   const resolvedDefaultRatio = defaultRatio ?? (hasThird ? 0.24 : 0.42);
 
@@ -780,7 +786,7 @@ export function ToneDateRangePicker({
   className = "",
 }: ToneDateRangePickerProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const isMobileViewport = useToneIsMobile();
   const useBottomSheet = (forceMobile || isMobileViewport) && mobileSheet;
 
@@ -1465,7 +1471,7 @@ export function ToneFilterBar({
   className = "",
 }: ToneFilterBarProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [internalRules, setInternalRules] = React.useState<ToneFilterRule[]>([...defaultRules]);
@@ -2537,7 +2543,7 @@ export function ToneShortcutSheet({
   locale: localeProp,
 }: ToneShortcutSheetProps) {
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const { shortcuts, sheetOpen, setSheetOpen, isMac } = useToneShortcutRegistry();
   const [query, setQuery] = React.useState("");
 
@@ -2707,7 +2713,8 @@ export function ToneShortcutRecorder({
   locale: localeProp,
   className = "",
 }: ToneShortcutRecorderProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const { isMac } = useToneShortcutRegistry();
   const [internalVal, setInternalVal] = React.useState(defaultValue);
   const [recording, setRecording] = React.useState(false);
@@ -2949,7 +2956,8 @@ export function TonePropertyInspector({
   locale: localeProp,
   className = "",
 }: TonePropertyInspectorProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [collapsedSections, setCollapsedSections] = React.useState<Set<string>>(() => {
     const init = new Set<string>();
     for (const s of sections) {
@@ -3368,7 +3376,8 @@ export function ToneMasterDetail({
   locale: localeProp,
   className = "",
 }: ToneMasterDetailProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const isMobile = useToneIsMobile();
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -3501,7 +3510,8 @@ export function ToneNotificationCenter({
   locale: localeProp,
   className = "",
 }: ToneNotificationCenterProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const isMobile = useToneIsMobile();
   const [open, setOpen] = React.useState(false);
   const [tab, setTab] = React.useState<"all" | "unread" | "mention" | "system">("all");
@@ -3771,7 +3781,8 @@ export function ToneActivityFeed({
   locale: localeProp,
   className = "",
 }: ToneActivityFeedProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [query, setQuery] = React.useState("");
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set());
 
@@ -4211,7 +4222,8 @@ export function ToneKanbanBoard({
   locale: localeProp,
   className = "",
 }: ToneKanbanBoardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [collapsedCols, setCollapsedCols] = React.useState<Set<string>>(() => new Set());
@@ -4498,7 +4510,8 @@ export function TonePermissionMatrix({
   locale: localeProp,
   className = "",
 }: TonePermissionMatrixProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [draft, setDraft] = React.useState<TonePermissionMap>(value);
   const lastValueSigRef = React.useRef<string>("");
 
@@ -4736,7 +4749,8 @@ export function ToneApiKeyList({
   locale: localeProp,
   className = "",
 }: ToneApiKeyListProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const resolvedScopes = scopes ?? [
@@ -4788,7 +4802,7 @@ export function ToneApiKeyList({
               leadingIcon={
                 <KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               }
-              placeholder={isZh ? "输入密钥用途，例如 Edge CI..." : "Key name, e.g. Edge CI..."}
+              placeholder={isZh ? "输入密钥用途，例如 文档同步..." : "Key name, e.g. Doc sync..."}
             />
           </div>
           <div className="w-36">
@@ -5037,7 +5051,8 @@ export function TonePricingTable({
   locale: localeProp,
   className = "",
 }: TonePricingTableProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLocale = useToneLocale(localeProp);
+  const isZh = _toneLocale === "zh" || _toneLocale === "zh-tw";
   const [internalBilling, setInternalBilling] = React.useState<"monthly" | "yearly">(
     defaultBilling
   );
@@ -5230,8 +5245,8 @@ export function TonePricingTable({
 }
 
 /* ==========================================================================
- * 3. Pure-Neutral Data Visualization Suite (SVG + motion/react)
- *    100% --tone-chart-1..8 driven · Zero External Chart Deps · All .tone-tabular
+ * 3. Pure-Neutral Data Visualization Suite (SVG + d3 micro-modules + motion/react)
+ *    100% --tone-chart-1..8 driven · Geometry via d3-array/d3-delaunay/d3-scale/d3-shape · All .tone-tabular
  * ========================================================================== */
 
 const CHART_COLOR_VARS = [
@@ -5296,7 +5311,7 @@ const getChartColorVar = (i: number, override?: string) =>
 const useChartLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
-const defaultChartValueFormatter = (v: number) => formatToneNumber(v, { locale: "en" });
+const defaultChartValueFormatter = (v: number) => formatToneNumber(v);
 
 /* --- 3.0 Shared Chart Types & Multi-Chart Sync Context --- */
 
@@ -6192,7 +6207,8 @@ export function ToneLineAreaChart({
   className = "",
 }: ToneLineAreaChartProps) {
   const uid = React.useId().replace(/:/g, "");
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const resolvedCurve: ToneChartCurve = curve ?? (smooth ? "smooth" : "linear");
@@ -6956,7 +6972,8 @@ export function ToneDonutChart({
   locale: localeProp,
   className = "",
 }: ToneDonutChartProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
@@ -7169,7 +7186,8 @@ export function ToneHeatmapGrid({
   locale: localeProp,
   className = "",
 }: ToneHeatmapGridProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
@@ -7417,7 +7435,8 @@ export function ToneBarChart({
   locale: localeProp,
   className = "",
 }: ToneBarChartProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isHoriz = orientation === "horizontal";
@@ -7848,7 +7867,7 @@ export function ToneBreakdownBar({
   className = "",
 }: ToneBreakdownBarProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -8175,7 +8194,8 @@ export function ToneComboChart({
   locale: localeProp,
   className = "",
 }: ToneComboChartProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const { wrapRef, width } = useContainerWidth(480);
@@ -8958,7 +8978,7 @@ export function ToneMatrixHeatmap({
   className = "",
 }: ToneMatrixHeatmapProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [hovered, setHovered] = React.useState<{ x: number; y: number } | null>(null);
 
   const fmt = React.useCallback(
@@ -9255,7 +9275,7 @@ export function ToneFunnelChart({
   className = "",
 }: ToneFunnelChartProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
@@ -9768,7 +9788,8 @@ export function ToneChartCard({
   className = "",
   children,
 }: ToneChartCardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const _toneLoc = useToneLocale(localeProp);
+  const isZh = _toneLoc === "zh" || _toneLoc === "zh-tw";
   const [view, setView] = React.useState<"chart" | "table">(defaultView);
   const canToggleTable = Boolean(tableData && tableData.headers.length > 0);
   const activeView = canToggleTable ? view : "chart";
@@ -10001,6 +10022,8 @@ export function ToneChartCard({
   );
 }
 
+export { ToneCitationChip, type ToneCitationChipProps, type ToneCitationSource };
+
 function normalizePct(value: number): number {
   if (!Number.isFinite(value)) return 0;
   const pct = value > 0 && value <= 1 ? value * 100 : value;
@@ -10103,7 +10126,8 @@ export function ToneReasoningPanel({
   locale: localeProp,
   className = "",
 }: ToneReasoningPanelProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const [internalOpen, setInternalOpen] = React.useState<boolean>(
     defaultOpen ?? status === "thinking"
@@ -10213,108 +10237,7 @@ export function ToneReasoningPanel({
   );
 }
 
-/* --- 4.2 ToneCitationChip + ToneSourcesBar --- */
-
-export interface ToneCitationSource {
-  id: string;
-  index: number;
-  title: string;
-  domain: string;
-  url?: string;
-  excerpt: string;
-  confidence?: number;
-  publishedAt?: string;
-}
-
-export interface ToneCitationChipProps {
-  source: ToneCitationSource;
-  showDomain?: boolean;
-  onSelect?: (source: ToneCitationSource) => void;
-  locale?: ToneLocale;
-  className?: string;
-}
-
-export function ToneCitationChip({
-  source,
-  showDomain = false,
-  onSelect,
-  locale: localeProp,
-  className = "",
-}: ToneCitationChipProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
-  const safeUrl = sanitizeToneSafeHref(source.url);
-  return (
-    <ToneHoverCard
-      side="top"
-      align="start"
-      className="w-72"
-      trigger={
-        <button
-          type="button"
-          onClick={() => onSelect?.(source)}
-          style={{ fontSize: "var(--tone-text-sm)" }}
-          className={toneCn(
-            "tone-focus tone-touch-target tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
-            className
-          )}
-        >
-          <span>[{source.index}]</span>
-          {showDomain && <span className="max-w-[90px] truncate font-normal">{source.domain}</span>}
-        </button>
-      }
-    >
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div
-              style={{ fontSize: "var(--tone-text-caption)" }}
-              className="line-clamp-2 font-semibold text-[var(--tone-ink)]"
-            >
-              {source.title}
-            </div>
-            <div
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-              className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
-            >
-              {source.domain}
-              {source.publishedAt ? ` · ${source.publishedAt}` : ""}
-            </div>
-          </div>
-          {safeUrl && (
-            <a
-              href={safeUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={source.title}
-              className="tone-focus tone-touch-target shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <ArrowUpRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </a>
-          )}
-        </div>
-        <p
-          style={{ fontSize: "var(--tone-text-caption)" }}
-          className="line-clamp-3 border-s-2 border-[var(--tone-border)] ps-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
-        >
-          {source.excerpt}
-        </p>
-        {source.confidence !== undefined && (
-          <div
-            style={{ fontSize: "var(--tone-text-sm)" }}
-            className="tone-tabular flex items-center justify-between text-[var(--tone-ink-muted)]"
-          >
-            <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
-            <span>
-              {isZh
-                ? `匹配度 ${normalizePct(source.confidence)}%`
-                : `Match ${normalizePct(source.confidence)}%`}
-            </span>
-          </div>
-        )}
-      </div>
-    </ToneHoverCard>
-  );
-}
+/* --- 4.2 ToneCitationChip (re-exported from ./citation-chip) + ToneSourcesBar --- */
 
 export interface ToneSourcesBarProps {
   sources: ReadonlyArray<ToneCitationSource>;
@@ -10331,7 +10254,8 @@ export function ToneSourcesBar({
   locale: localeProp,
   className = "",
 }: ToneSourcesBarProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const [expanded, setExpanded] = React.useState(defaultExpanded);
 
@@ -10774,7 +10698,8 @@ export function ToneDiffViewer({
   locale: localeProp,
   className = "",
 }: ToneDiffViewerProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [internalMode, setInternalMode] = React.useState<"unified" | "split">(defaultViewMode);
   const [internalDecisions, setInternalDecisions] = React.useState<
     Record<string, "pending" | "accepted" | "rejected">
@@ -11309,7 +11234,7 @@ export function ToneAgentTree({
   className = "",
 }: ToneAgentTreeProps) {
   const activeLocale = useToneLocale(localeProp);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [expanded, setExpanded] = React.useState<Set<string>>(
@@ -11609,7 +11534,8 @@ export function ToneTokenMeter({
   locale: localeProp,
   className = "",
 }: ToneTokenMeterProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const pct = Math.max(0, Math.min(100, Math.round((usedTokens / Math.max(1, maxTokens)) * 100)));
   const ringR = 6.5;
   const ringC = 2 * Math.PI * ringR;
@@ -11874,7 +11800,8 @@ export function ToneAgentPlanCard({
   locale: localeProp,
   className = "",
 }: ToneAgentPlanCardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [newStepTitle, setNewStepTitle] = React.useState("");
@@ -12201,7 +12128,8 @@ export function ToneArtifactCanvas({
   locale: localeProp,
   className = "",
 }: ToneArtifactCanvasProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -12562,7 +12490,7 @@ export function ToneArtifactCanvas({
             {activeViewMode === "preview" && (
               <div
                 className={toneCn(
-                  "mx-auto w-full transition-[max-width] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+                  "mx-auto w-full",
                   activeViewport === "mobile" ? "max-w-[390px]" : "max-w-none"
                 )}
               >
@@ -12752,7 +12680,8 @@ export function ToneChatThread({
   className = "",
   scrollClassName = "",
 }: ToneChatThreadProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -12949,12 +12878,16 @@ export function ToneChatThread({
                 const fb =
                   msg.feedback !== undefined ? msg.feedback : (internalFeedback[msg.id] ?? null);
                 const canRegenerate = Boolean(msg.onRegenerate || onRegenerate);
+                const canFeedback = Boolean(msg.onFeedback || onFeedback);
                 const showFooter =
                   !isSystem &&
                   !isMsgStreaming &&
                   (Boolean(msg.branch) ||
                     (!isUser &&
-                      (Boolean(msg.copyText) || canRegenerate || Boolean(msg.actions) || true)));
+                      (Boolean(msg.copyText) ||
+                        canRegenerate ||
+                        canFeedback ||
+                        Boolean(msg.actions))));
 
                 if (isSystem) {
                   return (
@@ -13392,7 +13325,8 @@ export function ToneToolCallCard({
   locale: localeProp,
   className = "",
 }: ToneToolCallCardProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
 
   const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);
@@ -14050,7 +13984,8 @@ export function ToneContextTray({
   locale: localeProp,
   className = "",
 }: ToneContextTrayProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [filter, setFilter] = React.useState<"all" | ToneContextItemCategory>("all");
 
   const categoryLabels: Record<ToneContextItemCategory, string> = {
@@ -14699,7 +14634,8 @@ export function ToneAgentGraph({
   locale: localeProp,
   className = "",
 }: ToneAgentGraphProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -15118,7 +15054,7 @@ export function ToneMobileHeader({
   className = "",
 }: ToneMobileHeaderProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedBackLabel = backLabel ?? (isZh ? "返回" : "Back");
   const { insideGlass } = useToneGlassContext();
   const vtHeaderClass = persistViewTransition ? "tone-vt-persist-header" : "";
@@ -15255,7 +15191,7 @@ export function ToneBottomTabBar({
 }: ToneBottomTabBarProps) {
   const barId = React.useId();
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "主导航" : "Main navigation");
   const motionMode = useToneMotionMode();
   const pillSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
@@ -15271,6 +15207,9 @@ export function ToneBottomTabBar({
     [activeId, onChange]
   );
 
+  const activeLocale = locale ?? contextLocale;
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+
   const handleTabListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const enabledIndices = items
       .map((item, idx) => (item.disabled ? -1 : idx))
@@ -15280,10 +15219,12 @@ export function ToneBottomTabBar({
     const currentIdx = items.findIndex((item) => item.id === activeId);
     const currentPos = Math.max(0, enabledIndices.indexOf(currentIdx));
     let targetIdx: number | null = null;
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
 
-    if (e.key === "ArrowRight") {
+    if (e.key === forwardKey) {
       targetIdx = enabledIndices[(currentPos + 1) % enabledIndices.length];
-    } else if (e.key === "ArrowLeft") {
+    } else if (e.key === backwardKey) {
       targetIdx = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
     } else if (e.key === "Home") {
       targetIdx = enabledIndices[0];
@@ -15442,7 +15383,7 @@ export function ToneActionSheet({
   className = "",
 }: ToneActionSheetProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
 
   return (
@@ -15538,6 +15479,9 @@ export function ToneSwipeRow({
   className = "",
 }: ToneSwipeRowProps) {
   const rowId = React.useId();
+  const swipeLocale = useToneLocale();
+  const isRtl = resolveToneLocaleDirection(swipeLocale) === "rtl";
+  const dirSign = isRtl ? -1 : 1;
   const motionMode = useToneMotionMode();
   const swipeSpringTx = React.useMemo(
     () => resolveToneTransition(TONE_SPRING_SNAPPY, motionMode),
@@ -15562,8 +15506,18 @@ export function ToneSwipeRow({
   );
   const [isDragging, setIsDragging] = React.useState(false);
   const x = useMotionValue(0);
-  const trailingOpacity = useTransform(x, [-12, -1], [1, 0]);
-  const leadingOpacity = useTransform(x, [1, 12], [0, 1]);
+  const trailingOpacity = useTransform(x, (v) => {
+    const logical = v * dirSign;
+    if (logical >= -1) return 0;
+    if (logical <= -12) return 1;
+    return (-logical - 1) / 11;
+  });
+  const leadingOpacity = useTransform(x, (v) => {
+    const logical = v * dirSign;
+    if (logical <= 1) return 0;
+    if (logical >= 12) return 1;
+    return (logical - 1) / 11;
+  });
   const rightWidth = Math.max(0, actions.length * actionWidth);
   const leftWidth = Math.max(0, leadingActions.length * actionWidth);
   const hasAnyActions = rightWidth > 0 || leftWidth > 0;
@@ -15626,7 +15580,9 @@ export function ToneSwipeRow({
     ) {
       return;
     }
-    if (e.key === "ArrowLeft") {
+    const openTrailingKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    const openLeadingKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    if (e.key === openTrailingKey) {
       if (openedSide === "left") {
         e.preventDefault();
         setRowOpenedSide(null);
@@ -15635,7 +15591,7 @@ export function ToneSwipeRow({
         e.preventDefault();
         setRowOpenedSide("right");
       }
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === openLeadingKey) {
       if (openedSide === "right") {
         e.preventDefault();
         setRowOpenedSide(null);
@@ -15657,7 +15613,8 @@ export function ToneSwipeRow({
     destructive: { bg: "var(--tone-danger-solid)", fg: "var(--tone-ink-on-danger)" },
   };
 
-  const targetX = openedSide === "right" ? -rightWidth : openedSide === "left" ? leftWidth : 0;
+  const targetX =
+    (openedSide === "right" ? -rightWidth : openedSide === "left" ? leftWidth : 0) * dirSign;
 
   React.useEffect(() => {
     const controls = animate(x, targetX, swipeSpringTx);
@@ -15675,11 +15632,12 @@ export function ToneSwipeRow({
             ? null
             : next;
       const nextX =
-        resolvedNext === "right" ? -rightWidth : resolvedNext === "left" ? leftWidth : 0;
+        (resolvedNext === "right" ? -rightWidth : resolvedNext === "left" ? leftWidth : 0) *
+        dirSign;
       setRowOpenedSide(resolvedNext);
       void animate(x, nextX, swipeSpringTx);
     },
-    [disabled, leftWidth, rightWidth, setRowOpenedSide, swipeSpringTx, x]
+    [dirSign, disabled, leftWidth, rightWidth, setRowOpenedSide, swipeSpringTx, x]
   );
 
   return (
@@ -15699,7 +15657,9 @@ export function ToneSwipeRow({
         tabIndex={disabled || !hasAnyActions ? undefined : 0}
         drag={disabled || !hasAnyActions ? false : "x"}
         dragDirectionLock
-        dragConstraints={{ left: -rightWidth, right: leftWidth }}
+        dragConstraints={
+          isRtl ? { left: -leftWidth, right: rightWidth } : { left: -rightWidth, right: leftWidth }
+        }
         dragElastic={0.1}
         style={{ x, backgroundColor: "var(--tone-bg-surface)" }}
         onDragStart={() => {
@@ -15708,13 +15668,14 @@ export function ToneSwipeRow({
         }}
         onDrag={(_, info) => {
           if (!hasAnyActions) return;
+          const logicalOffset = info.offset.x * dirSign;
           const crossed =
             openedSide === null
-              ? (rightWidth > 0 && info.offset.x <= -rightWidth * 0.42) ||
-                (leftWidth > 0 && info.offset.x >= leftWidth * 0.42)
+              ? (rightWidth > 0 && logicalOffset <= -rightWidth * 0.42) ||
+                (leftWidth > 0 && logicalOffset >= leftWidth * 0.42)
               : openedSide === "right"
-                ? info.offset.x >= rightWidth * 0.25
-                : info.offset.x <= -leftWidth * 0.25;
+                ? logicalOffset >= rightWidth * 0.25
+                : logicalOffset <= -leftWidth * 0.25;
           if (crossed && !thresholdHapticRef.current) {
             thresholdHapticRef.current = true;
             triggerToneHaptic("impact-medium");
@@ -15724,19 +15685,21 @@ export function ToneSwipeRow({
         }}
         onDragEnd={(_, info) => {
           setIsDragging(false);
-          const projected = info.offset.x + info.velocity.x * 0.12;
+          const logicalOffset = info.offset.x * dirSign;
+          const logicalVelocity = info.velocity.x * dirSign;
+          const projected = logicalOffset + logicalVelocity * 0.12;
           if (openedSide === null) {
-            if (rightWidth > 0 && (projected < -rightWidth * 0.42 || info.velocity.x < -280)) {
+            if (rightWidth > 0 && (projected < -rightWidth * 0.42 || logicalVelocity < -280)) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide("right");
-            } else if (leftWidth > 0 && (projected > leftWidth * 0.42 || info.velocity.x > 280)) {
+            } else if (leftWidth > 0 && (projected > leftWidth * 0.42 || logicalVelocity > 280)) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide("left");
             } else {
               snapToSide(null);
             }
           } else if (openedSide === "right") {
-            if (projected > rightWidth * 0.25 || info.velocity.x > 240) {
+            if (projected > rightWidth * 0.25 || logicalVelocity > 240) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide(
                 leftWidth > 0 && -rightWidth + projected > leftWidth * 0.42 ? "left" : null
@@ -15745,7 +15708,7 @@ export function ToneSwipeRow({
               snapToSide("right");
             }
           } else {
-            if (projected < -leftWidth * 0.25 || info.velocity.x < -240) {
+            if (projected < -leftWidth * 0.25 || logicalVelocity < -240) {
               if (!thresholdHapticRef.current) triggerToneHaptic("impact-medium");
               snapToSide(
                 rightWidth > 0 && leftWidth + projected < -rightWidth * 0.42 ? "right" : null
@@ -15772,7 +15735,7 @@ export function ToneSwipeRow({
         <motion.div
           aria-hidden={openedSide !== "left"}
           style={{ width: leftWidth, opacity: openedSide === "left" ? 1 : leadingOpacity }}
-          className={`absolute inset-y-px left-px z-0 flex items-stretch overflow-hidden rounded-l-[calc(var(--tone-radius-xl)-1px)] ${
+          className={`absolute inset-y-px start-px z-0 flex items-stretch overflow-hidden rounded-s-[calc(var(--tone-radius-xl)-1px)] ${
             openedSide === "left" ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -15808,7 +15771,7 @@ export function ToneSwipeRow({
         <motion.div
           aria-hidden={openedSide !== "right"}
           style={{ width: rightWidth, opacity: openedSide === "right" ? 1 : trailingOpacity }}
-          className={`absolute inset-y-px right-px z-0 flex items-stretch overflow-hidden rounded-r-[calc(var(--tone-radius-xl)-1px)] ${
+          className={`absolute inset-y-px end-px z-0 flex items-stretch overflow-hidden rounded-e-[calc(var(--tone-radius-xl)-1px)] ${
             openedSide === "right" ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -15880,7 +15843,7 @@ export function TonePullRefresh({
   children,
 }: TonePullRefreshProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const pullSpringTx = resolveToneTransition(TONE_SPRING_GENTLE, motionMode);
@@ -16183,7 +16146,7 @@ export function ToneDesktopTitlebar({
   className = "",
 }: ToneDesktopTitlebarProps) {
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const { insideGlass } = useToneGlassContext();
 
   return (
@@ -16374,7 +16337,7 @@ export function ToneFloatingDock({
 }: ToneFloatingDockProps) {
   const dockId = React.useId();
   const contextLocale = useToneLocale();
-  const isZh = (locale ?? contextLocale) === "zh";
+  const isZh = (locale ?? contextLocale) === "zh" || (locale ?? contextLocale) === "zh-tw";
   const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索..." : "Search...");
   const resolvedAriaLabel = ariaLabel ?? (isZh ? "悬浮导航栏" : "Floating navigation dock");
   const resolvedCloseSearchLabel = isZh ? "关闭搜索" : "Close search";
@@ -16448,6 +16411,9 @@ export function ToneFloatingDock({
   });
   triggerBloomRef.current = scrub.triggerGlideBloom;
 
+  const activeLocale = locale ?? contextLocale;
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+
   const handleTabListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const enabledIndices = items
       .map((item, idx) => (item.disabled ? -1 : idx))
@@ -16457,10 +16423,12 @@ export function ToneFloatingDock({
     const currentIdx = items.findIndex((item) => item.id === activeId);
     const currentPos = Math.max(0, enabledIndices.indexOf(currentIdx));
     let targetIdx: number | null = null;
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
 
-    if (e.key === "ArrowRight") {
+    if (e.key === forwardKey) {
       targetIdx = enabledIndices[(currentPos + 1) % enabledIndices.length];
-    } else if (e.key === "ArrowLeft") {
+    } else if (e.key === backwardKey) {
       targetIdx = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
     } else if (e.key === "Home") {
       targetIdx = enabledIndices[0];
@@ -16622,7 +16590,7 @@ export function ToneFloatingDock({
           </ToneGlassSurfaceProvider>
         </nav>
 
-        {/* Separate Morphing Search Capsule (Continuous Spring Width + Sibling Glide) */}
+        {/* Separate Morphing Search Capsule (Compositor-Safe Expansion + Sibling Glide) */}
         {searchable && (
           <div
             data-tone-glass-host=""
@@ -16634,22 +16602,16 @@ export function ToneFloatingDock({
             )}
           >
             <ToneGlassSurfaceProvider tier="floating">
-              <motion.div
-                initial={false}
-                animate={{ width: searchOpen ? 220 : 44 }}
-                transition={dockGentleTx}
+              <div
                 className={toneCn(
                   "relative z-10 flex h-11 max-w-full items-center overflow-hidden",
-                  searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                  searchOpen ? "w-[220px] rounded-[var(--tone-radius-pill)]" : "w-11 rounded-full"
                 )}
               >
-                <motion.button
+                <button
                   type="button"
                   aria-label={resolvedSearchPlaceholder}
                   aria-expanded={searchOpen}
-                  initial={false}
-                  animate={{ width: searchOpen ? 34 : 44 }}
-                  transition={dockGentleTx}
                   onClick={() => {
                     if (!searchOpen) {
                       setSearchOpen(true, true);
@@ -16659,7 +16621,7 @@ export function ToneFloatingDock({
                   }}
                   className={toneCn(
                     "tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]",
-                    searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                    searchOpen ? "w-[34px] rounded-[var(--tone-radius-pill)]" : "w-11 rounded-full"
                   )}
                 >
                   <Search
@@ -16672,7 +16634,7 @@ export function ToneFloatingDock({
                         : "text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)]"
                     }
                   />
-                </motion.button>
+                </button>
 
                 <AnimatePresence initial={false}>
                   {searchOpen && (
@@ -16717,7 +16679,7 @@ export function ToneFloatingDock({
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </div>
             </ToneGlassSurfaceProvider>
           </div>
         )}
@@ -16853,7 +16815,7 @@ export function ToneAppShell({
   const autoMainId = React.useId();
   const resolvedMainId = mainIdProp ?? `tone-main-${autoMainId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const locale = useToneLocale(localeProp);
-  const isZh = locale === "zh";
+  const isZh = locale === "zh" || locale === "zh-tw";
   const isMobileViewport = useToneIsMobile(TONE_BREAKPOINTS.md);
   const isCompactInspectorViewport = useToneIsMobile(TONE_BREAKPOINTS.lg);
   const isMobile = forceMobile ?? isMobileViewport;
@@ -16910,13 +16872,22 @@ export function ToneAppShell({
   ) : null;
 
   const sheetInspectorTrigger =
-    hasInspector && controlledInspectorOpen === undefined && useSheetInspector ? (
+    hasInspector && useSheetInspector ? (
       <button
         type="button"
         aria-label={inspectorTitle ?? (isZh ? "打开检查器面板" : "Open inspector panel")}
         aria-expanded={mobileInspectorOpen}
-        onClick={() => setInternalMobileInspectorOpen(true)}
-        className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        onClick={() => {
+          if (controlledInspectorOpen === undefined) {
+            setInternalMobileInspectorOpen(true);
+          } else if (onInspectorClose && mobileInspectorOpen) {
+            onInspectorClose();
+          }
+        }}
+        className={toneCn(
+          "tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+          controlledInspectorOpen !== undefined && !onInspectorClose && "hidden"
+        )}
       >
         <PanelRight size={17} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
       </button>
@@ -17000,11 +16971,11 @@ export function ToneAppShell({
         color: "var(--tone-ink)",
         fontFamily: "var(--tone-font-sans)",
       }}
-      className={[
+      className={toneCn(
         "flex w-full min-w-0 overflow-x-clip",
         contained ? "relative h-full overflow-hidden" : "min-h-dvh",
-        className,
-      ].join(" ")}
+        className
+      )}
     >
       {/* Accessible Skip-to-Content Landmark Link */}
       <a
@@ -17020,14 +16991,12 @@ export function ToneAppShell({
             width: resolvedSidebarW,
             backgroundColor: "var(--tone-bg-surface)",
           }}
-          className={[
+          className={toneCn(
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
             enableViewTransition ? "tone-vt-persist-sidebar" : "",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)]"
+          )}
         >
           {sidebarHeader && (
             <div className="flex min-h-12 shrink-0 items-center border-b border-[var(--tone-border-subtle)] px-4 py-1.5">
@@ -17053,10 +17022,10 @@ export function ToneAppShell({
 
       <div
         ref={scrollRef}
-        className={[
+        className={toneCn(
           "tone-scrollbar relative flex min-w-0 flex-1 flex-col",
-          contained ? "min-h-0 overflow-y-auto" : "min-h-dvh",
-        ].join(" ")}
+          contained ? "min-h-0 overflow-y-auto" : "min-h-dvh"
+        )}
       >
         {activeHeaderNode}
 
@@ -17077,7 +17046,7 @@ export function ToneAppShell({
               : undefined,
             paddingTop: padded ? "var(--tone-space-6)" : undefined,
           }}
-          className={[
+          className={toneCn(
             "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
             enableViewTransition ? "tone-vt-main" : "",
             padded
@@ -17091,10 +17060,8 @@ export function ToneAppShell({
                   ? "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+0.75rem)]"
                   : "pb-[calc(var(--tone-mobile-tabbar-h)+var(--tone-safe-bottom)+0.75rem)] md:pb-0"
                 : "",
-            mainClassName,
-          ]
-            .filter(Boolean)
-            .join(" ")}
+            mainClassName
+          )}
         >
           {children}
         </MainTag>
@@ -17123,14 +17090,14 @@ export function ToneAppShell({
             width: desktopInspectorExpanded ? inspectorWidth : 0,
             backgroundColor: "var(--tone-bg-surface)",
           }}
-          className={[
+          className={toneCn(
             forceMobile === false ? "flex" : "hidden lg:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-opacity duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             desktopInspectorExpanded
               ? "border-s border-[var(--tone-rail)] opacity-100"
-              : "pointer-events-none border-s-0 opacity-0",
-          ].join(" ")}
+              : "pointer-events-none border-s-0 opacity-0"
+          )}
         >
           <div style={{ width: inspectorWidth }} className="flex h-full min-h-0 flex-col">
             {(inspectorTitle || onInspectorClose) && (
@@ -17240,11 +17207,11 @@ export function TonePageHeader({
         gap: "var(--tone-space-2)",
         paddingBottom: bordered ? "var(--tone-space-5)" : undefined,
       }}
-      className={[
+      className={toneCn(
         "flex flex-col",
-        bordered ? "border-b border-[var(--tone-border)]" : "",
-        className,
-      ].join(" ")}
+        bordered && "border-b border-[var(--tone-border)]",
+        className
+      )}
     >
       {breadcrumb && <div className="min-w-0">{breadcrumb}</div>}
 
@@ -17321,11 +17288,11 @@ export function ToneSettingsSection({
       style={{
         paddingTop: bordered ? "var(--tone-gap-section)" : undefined,
       }}
-      className={[
+      className={toneCn(
         "grid grid-cols-1 gap-[var(--tone-space-4)] md:grid-cols-12 md:gap-[var(--tone-gap-section)]",
-        bordered ? "border-t border-[var(--tone-border)]" : "",
-        className,
-      ].join(" ")}
+        bordered && "border-t border-[var(--tone-border)]",
+        className
+      )}
     >
       <div className="min-w-0 space-y-[var(--tone-space-1-5)] md:col-span-4">
         <div style={{ gap: "var(--tone-gap-inline)" }} className="flex flex-wrap items-center">
@@ -17447,7 +17414,9 @@ export function ToneFluidTray({
   children,
 }: ToneFluidTrayProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
+  const dirSign = isRtl ? -1 : 1;
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const glassCtx = useToneGlassContext();
@@ -17461,14 +17430,6 @@ export function ToneFluidTray({
   const canSwipeDismiss = showDragHandle && !reduced;
 
   const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const measureRef = React.useRef<HTMLDivElement | null>(null);
-  const [measureEl, setMeasureEl] = React.useState<HTMLDivElement | null>(null);
-  const setMeasureNode = React.useCallback((node: HTMLDivElement | null) => {
-    measureRef.current = node;
-    setMeasureEl((prev) => (prev === node ? prev : node));
-  }, []);
-  const [measuredHeight, setMeasuredHeight] = React.useState<number | null>(null);
-  const hasMeasuredRef = React.useRef(false);
   const [portalActive, setPortalActive] = React.useState(open);
 
   if (open && !portalActive) {
@@ -17502,30 +17463,6 @@ export function ToneFluidTray({
     }
   }, [viewKey, open]);
 
-  useFluidLayoutEffect(() => {
-    if (!open) {
-      hasMeasuredRef.current = false;
-      setMeasuredHeight(null);
-      return;
-    }
-    const el = measureEl ?? measureRef.current;
-    if (!el) return;
-
-    const syncHeight = () => {
-      const next = Math.ceil(el.getBoundingClientRect().height);
-      if (next > 0) {
-        setMeasuredHeight(next);
-        hasMeasuredRef.current = true;
-      }
-    };
-
-    syncHeight();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => syncHeight());
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [open, viewKey, measureEl]);
-
   const handleBack = React.useCallback(() => {
     backSeqRef.current += 1;
     triggerToneHaptic("selection");
@@ -17556,36 +17493,24 @@ export function ToneFluidTray({
 
   const viewVariants = React.useMemo(
     () => ({
-      enter: (dir: 1 | -1) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 14 }),
+      enter: (dir: 1 | -1) => (reduced ? { opacity: 0 } : { opacity: 0, x: dir * 14 * dirSign }),
       center: { opacity: 1, x: 0 },
       exit: (dir: 1 | -1) =>
         reduced
           ? { opacity: 0, transition: viewExitTransition }
           : {
               opacity: 0,
-              x: dir * -12,
+              x: dir * -12 * dirSign,
               transition: viewExitTransition,
             },
     }),
-    [reduced, viewExitTransition]
+    [dirSign, reduced, viewExitTransition]
   );
 
   const innerBody = (
     <ToneGlassSurfaceProvider tier={nextGlassTier}>
-      <motion.div
-        animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
-        initial={false}
-        transition={
-          !hasMeasuredRef.current
-            ? resolveToneTransition({ duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT }, mode)
-            : trayFluidTransition
-        }
-        className="overflow-hidden"
-      >
-        <div
-          ref={setMeasureNode}
-          className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}
-        >
+      <motion.div layout={reduced ? false : "position"} className="overflow-hidden">
+        <div className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}>
           {showDragHandle && (
             <div
               aria-hidden="true"
@@ -17928,7 +17853,8 @@ export function ToneDynamicPill({
   className = "",
 }: ToneDynamicPillProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const isRtl = resolveToneLocaleDirection(activeLocale) === "rtl";
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const pillSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
@@ -18107,7 +18033,6 @@ export function ToneDynamicPill({
             opacity: 1,
             scale: 1,
             y: 0,
-            width: isExpanded ? 360 : "auto",
           }}
           exit={
             reduced
@@ -18124,7 +18049,9 @@ export function ToneDynamicPill({
           onMouseLeave={() => setIsHovered(false)}
           className={toneCn(
             "inline-block max-w-full transition-[border-radius] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-            isExpanded ? "rounded-[var(--tone-radius-xl)]" : "rounded-[var(--tone-radius-pill)]",
+            isExpanded
+              ? "w-[360px] rounded-[var(--tone-radius-xl)]"
+              : "rounded-[var(--tone-radius-pill)]",
             className
           )}
         >
@@ -18168,13 +18095,9 @@ export function ToneDynamicPill({
                     {effectiveDetail && !isExpanded && (
                       <motion.span
                         key="collapsed-detail"
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto" }}
-                        exit={
-                          reduced
-                            ? { opacity: 0, transition: pillExitTransition }
-                            : { opacity: 0, width: 0, transition: pillExitTransition }
-                        }
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: pillExitTransition }}
                         transition={pillSnappyTransition}
                         style={{ fontSize: "var(--tone-text-sm)" }}
                         className="tone-tabular hidden overflow-hidden whitespace-nowrap text-[var(--tone-ink-muted)] sm:inline-block"
@@ -18185,13 +18108,9 @@ export function ToneDynamicPill({
                     {clampedProgress !== null && !isExpanded && (
                       <motion.span
                         key="collapsed-progress"
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto" }}
-                        exit={
-                          reduced
-                            ? { opacity: 0, transition: pillExitTransition }
-                            : { opacity: 0, width: 0, transition: pillExitTransition }
-                        }
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, transition: pillExitTransition }}
                         transition={pillSnappyTransition}
                         style={{
                           fontFamily: "var(--tone-font-mono)",
@@ -18261,17 +18180,21 @@ export function ToneDynamicPill({
                   <motion.div
                     key="collapsed-hairline-progress"
                     aria-hidden="true"
-                    initial={mode === "instant" ? false : { opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 2 }}
-                    exit={{ opacity: 0, height: 0, transition: pillExitTransition }}
+                    initial={mode === "instant" ? false : { opacity: 0, scaleY: 0 }}
+                    animate={{ opacity: 1, scaleY: 1 }}
+                    exit={{ opacity: 0, scaleY: 0, transition: pillExitTransition }}
                     transition={pillSnappyTransition}
-                    className="w-full overflow-hidden bg-[var(--tone-border-subtle)]"
+                    style={{ transformOrigin: "bottom center" }}
+                    className="h-[2px] w-full overflow-hidden bg-[var(--tone-border-subtle)]"
                   >
                     <motion.div
                       initial={false}
                       animate={{ scaleX: clampedProgress / 100 }}
                       transition={pillProgressTransition}
-                      style={{ backgroundColor: progressColor, transformOrigin: "left center" }}
+                      style={{
+                        backgroundColor: progressColor,
+                        transformOrigin: isRtl ? "right center" : "left center",
+                      }}
                       className="h-full w-full"
                     />
                   </motion.div>
@@ -18317,7 +18240,7 @@ export function ToneDynamicPill({
                             transition={pillProgressTransition}
                             style={{
                               backgroundColor: progressColor,
-                              transformOrigin: "left center",
+                              transformOrigin: isRtl ? "right center" : "left center",
                             }}
                             className="h-full w-full rounded-[var(--tone-radius-pill)]"
                           />
@@ -18468,10 +18391,8 @@ export interface ToneSelectionToolbarProps {
   children?: React.ReactNode;
 }
 
-interface SelectionCoords {
-  left: number;
-  top: number;
-  placement: "top" | "bottom";
+interface SelectionAnchorState {
+  virtualElement: ToneVirtualElement;
   text: string;
 }
 
@@ -18488,7 +18409,7 @@ export function ToneSelectionToolbar({
   children,
 }: ToneSelectionToolbarProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const toolbarSnappyTransition = resolveToneTransition(
@@ -18508,83 +18429,91 @@ export function ToneSelectionToolbar({
   const toolbarRef = React.useRef<HTMLDivElement | null>(null);
   const inlineInputRef = React.useRef<HTMLInputElement | null>(null);
   const composingRef = React.useRef(false);
-  const [coords, setCoords] = React.useState<SelectionCoords | null>(null);
+  const [selectionAnchor, setSelectionAnchor] = React.useState<SelectionAnchorState | null>(null);
   const [portalActive, setPortalActive] = React.useState(false);
   const [activeInputAction, setActiveInputAction] = React.useState<ToneSelectionAction | null>(
     null
   );
   const [inputValue, setInputValue] = React.useState("");
 
-  if (coords && !portalActive) {
+  if (selectionAnchor && !portalActive) {
     setPortalActive(true);
   }
 
   const activeInputActionRef = React.useRef<ToneSelectionAction | null>(null);
   activeInputActionRef.current = activeInputAction;
 
+  const isToolbarOpen = selectionAnchor !== null;
+  const virtualFloating = useToneVirtualFloating(
+    selectionAnchor?.virtualElement ?? null,
+    isToolbarOpen && !disabled,
+    {
+      placement: "top",
+      align: "center",
+      offset,
+      padding: 12,
+    }
+  );
+  const resolvedPlacement: "top" | "bottom" =
+    virtualFloating.actualPlacement === "bottom" ? "bottom" : "top";
+
   const computeSelection = React.useCallback(() => {
     // Keep floating capsule anchored while user is typing in the expanded inline input
     if (activeInputActionRef.current) return;
 
     if (disabled || typeof window === "undefined") {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
     const host = containerRef?.current ?? internalRef.current;
     if (!host) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
     const anchor = sel.anchorNode;
     const focus = sel.focusNode;
     if (!anchor || !focus || !host.contains(anchor) || !host.contains(focus)) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
     const text = sel.toString().trim();
     if (text.length < minLength) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
     const range = sel.getRangeAt(0);
     const rect = range.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) {
-      setCoords(null);
+      setSelectionAnchor(null);
       return;
     }
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const barW =
-      toolbarRef.current?.offsetWidth ?? Math.min(vw - 24, Math.max(180, actions.length * 78));
-    const barH = toolbarRef.current?.offsetHeight ?? 40;
-    const pad = 12;
+    const snapshotRect = DOMRect.fromRect({
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height,
+    });
+    const virtualElement: ToneVirtualElement = {
+      getBoundingClientRect: () => snapshotRect,
+      contextElement: host,
+    };
 
-    const idealLeft = rect.left + rect.width / 2 - barW / 2;
-    const clampedLeft = Math.max(pad, Math.min(vw - barW - pad, idealLeft));
-
-    const fitsAbove = rect.top - barH - offset >= pad;
-    const placement: "top" | "bottom" = fitsAbove ? "top" : "bottom";
-    const rawTop = fitsAbove ? rect.top - barH - offset : rect.bottom + offset;
-    const clampedTop = Math.max(pad, Math.min(vh - barH - pad, rawTop));
-
-    setCoords({ left: Math.round(clampedLeft), top: Math.round(clampedTop), placement, text });
-  }, [disabled, containerRef, minLength, offset, actions.length]);
-
-  const isToolbarOpen = coords !== null;
+    setSelectionAnchor({ virtualElement, text });
+  }, [disabled, containerRef, minLength]);
 
   // Selection discovery listeners (only lightweight selection/pointer/key triggers while idle)
   React.useEffect(() => {
     if (disabled || typeof document === "undefined") {
-      setCoords(null);
+      setSelectionAnchor(null);
       setActiveInputAction(null);
       setInputValue("");
       return;
@@ -18615,22 +18544,15 @@ export function ToneSelectionToolbar({
       setActiveInputAction(null);
       setInputValue("");
     } else {
-      setCoords(null);
+      setSelectionAnchor(null);
     }
   }, []);
 
   useModalStack(isToolbarOpen && !disabled, handleToolbarEscape, "floating");
 
-  // Active viewport reposition & dismiss listeners (attached ONLY while toolbar is visible)
+  // Active viewport dismiss listener (reposition is handled by useToneVirtualFloating autoUpdate)
   React.useEffect(() => {
     if (disabled || !isToolbarOpen || typeof document === "undefined") return;
-
-    let rafId = 0;
-    const schedule = () => {
-      if (activeInputActionRef.current) return;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(computeSelection);
-    };
 
     const onPointerDownOutside = (e: Event) => {
       if (!activeInputActionRef.current) return;
@@ -18638,20 +18560,14 @@ export function ToneSelectionToolbar({
       if (toolbarRef.current && target && toolbarRef.current.contains(target)) return;
       setActiveInputAction(null);
       setInputValue("");
-      setCoords(null);
+      setSelectionAnchor(null);
     };
 
     document.addEventListener("pointerdown", onPointerDownOutside);
-    window.addEventListener("resize", schedule, { passive: true });
-    window.addEventListener("scroll", schedule, { capture: true, passive: true });
-
     return () => {
-      cancelAnimationFrame(rafId);
       document.removeEventListener("pointerdown", onPointerDownOutside);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("scroll", schedule, true);
     };
-  }, [disabled, isToolbarOpen, computeSelection]);
+  }, [disabled, isToolbarOpen]);
 
   // Focus inline input once morphed open
   React.useEffect(() => {
@@ -18662,56 +18578,48 @@ export function ToneSelectionToolbar({
     return () => cancelAnimationFrame(rafId);
   }, [activeInputAction]);
 
-  // Re-clamp once the actual toolbar element measures its exact pixel width (including inline input expansion)
+  // Re-position once inline input changes toolbar width
   useFluidLayoutEffect(() => {
-    if (!coords || !toolbarRef.current || typeof window === "undefined") return;
-    const barW = toolbarRef.current.offsetWidth;
-    if (barW <= 0) return;
-    const vw = window.innerWidth;
-    const pad = 12;
-    const maxLeft = Math.max(pad, vw - barW - pad);
-    if (coords.left > maxLeft) {
-      setCoords((prev) => (prev ? { ...prev, left: Math.round(maxLeft) } : prev));
-    }
-  }, [coords?.text, coords?.left, activeInputAction?.id]);
+    if (!selectionAnchor) return;
+    virtualFloating.update();
+  }, [selectionAnchor, activeInputAction?.id]);
 
   const handleSubmitInlineInput = React.useCallback(() => {
-    if (!activeInputAction?.inlineInput || !coords) return;
+    if (!activeInputAction?.inlineInput || !selectionAnchor) return;
     const trimmed = inputValue.trim();
     if (!trimmed) return;
     triggerToneHaptic("success");
     triggerToneSound("confirm");
-    activeInputAction.inlineInput.onSubmit(trimmed, coords.text);
-    activeInputAction.onSelect?.(coords.text);
-    onAction?.(activeInputAction.id, coords.text);
+    activeInputAction.inlineInput.onSubmit(trimmed, selectionAnchor.text);
+    activeInputAction.onSelect?.(selectionAnchor.text);
+    onAction?.(activeInputAction.id, selectionAnchor.text);
     setActiveInputAction(null);
     setInputValue("");
-    setCoords(null);
+    setSelectionAnchor(null);
     if (clearOnAction && typeof window !== "undefined") {
       window.getSelection()?.removeAllRanges();
     }
-  }, [activeInputAction, coords, inputValue, onAction, clearOnAction]);
+  }, [activeInputAction, selectionAnchor, inputValue, onAction, clearOnAction]);
 
   const floatingBar =
-    coords || portalActive ? (
+    selectionAnchor || portalActive ? (
       <TonePortal viewport>
         <AnimatePresence onExitComplete={() => setPortalActive(false)}>
-          {coords && (
+          {selectionAnchor && (
             <motion.div
-              ref={toolbarRef}
+              ref={(node) => {
+                toolbarRef.current = node;
+                virtualFloating.floatingRef(node);
+              }}
               role="toolbar"
               aria-label={isZh ? "文本选区快捷操作" : "Text selection actions"}
-              style={{
-                position: "fixed",
-                left: coords.left,
-                top: coords.top,
-              }}
+              style={virtualFloating.style}
               initial={
                 mode === "instant"
                   ? false
                   : reduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: coords.placement === "top" ? 5 : -5, scale: 0.96 }
+                    : { opacity: 0, y: resolvedPlacement === "top" ? 5 : -5, scale: 0.96 }
               }
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
@@ -18719,7 +18627,7 @@ export function ToneSelectionToolbar({
                   ? { opacity: 0, transition: toolbarExitTransition }
                   : {
                       opacity: 0,
-                      y: coords.placement === "top" ? 4 : -4,
+                      y: resolvedPlacement === "top" ? 4 : -4,
                       scale: 0.96,
                       transition: toolbarExitTransition,
                     }
@@ -18875,11 +18783,11 @@ export function ToneSelectionToolbar({
                                 setActiveInputAction(action);
                                 return;
                               }
-                              action.onSelect?.(coords.text);
-                              onAction?.(action.id, coords.text);
+                              action.onSelect?.(selectionAnchor.text);
+                              onAction?.(action.id, selectionAnchor.text);
                               if (clearOnAction && typeof window !== "undefined") {
                                 window.getSelection()?.removeAllRanges();
-                                setCoords(null);
+                                setSelectionAnchor(null);
                               }
                             }}
                             style={{ fontSize: "var(--tone-text-sm)" }}
@@ -19335,7 +19243,7 @@ export function ToneIndexedList({
   className = "",
 }: ToneIndexedListProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
 
   if (items.length === 0) {
     return (
@@ -19532,7 +19440,7 @@ export function ToneFeatureStage({
   stageClassName = "",
 }: ToneFeatureStageProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const stageId = React.useId();
 
   const [internalId, setInternalId] = React.useState<string>(
@@ -19930,7 +19838,7 @@ export function ToneDirectoryBar({
   className = "",
 }: ToneDirectoryBarProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const showSearch = onQueryChange !== undefined;
 
   return (
@@ -20470,7 +20378,7 @@ export function ToneSlashMenu({
   className = "",
 }: ToneSlashMenuProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const menuId = React.useId();
   const listboxId = `${menuId}-listbox`;
   const searchInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -20870,7 +20778,7 @@ export function ToneAnnotationThread({
   className = "",
 }: ToneAnnotationThreadProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const [filter, setFilter] = React.useState<"open" | "resolved">("open");
   const [replyDrafts, setReplyDrafts] = React.useState<Record<string, string>>({});
 
@@ -21186,7 +21094,7 @@ export function ToneDocumentHeader({
   className = "",
 }: ToneDocumentHeaderProps) {
   const activeLocale = useToneLocale(locale);
-  const isZh = activeLocale === "zh";
+  const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const HeadingTag = headingAs;
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(title);

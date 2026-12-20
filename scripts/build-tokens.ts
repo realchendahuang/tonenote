@@ -12,9 +12,11 @@ import {
   TONE_MOTION_RESOLVED,
   TONE_MOTION_SCHEMA,
   TONE_NEUTRAL_LADDER,
+  TONE_SKELETON_SCHEMA,
   TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../packages/tokens/src/index.ts";
+import { TONE_CHART_SCHEMA, TONE_SWITCH_SCHEMA } from "../packages/tokens/src/schema/palettes.ts";
 import { extractCssRootAndDarkVars, hoistTopLevelCssRules } from "./_shared/css.ts";
 import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 
@@ -22,30 +24,6 @@ const DARK_SELECTORS =
   '.dark,\n[data-theme="dark"],\n[data-tn-mode="dark"],\n[data-tone-mode="dark"]';
 const COMPACT_DARK_SELECTORS =
   '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
-
-const GLASS_CLARITY_BLURS = {
-  clear: {
-    barBlur: "10px",
-    blur: "6px",
-    blurClear: "4px",
-    floatingBlur: "8px",
-    mediaBlur: "8px",
-  },
-  frosted: {
-    barBlur: "24px",
-    blur: "20px",
-    blurClear: "12px",
-    floatingBlur: "26px",
-    mediaBlur: "22px",
-  },
-  tinted: {
-    barBlur: "30px",
-    blur: "26px",
-    blurClear: "18px",
-    floatingBlur: "30px",
-    mediaBlur: "26px",
-  },
-} as const;
 
 export const TONE_TOKEN_SLICE_IDS = [
   "colors",
@@ -142,9 +120,9 @@ export const TONE_STYLE_SLICE_SPECS: readonly ToneStyleSliceSpec[] = [
     sourceFile: "03-surfaces-glass.css",
     url: "/packs/tone/styles/03-surfaces-glass.css",
     purpose:
-      "3-primitive overlay-only CSS frosted glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) & solid fallbacks.",
+      "Solid-first overlay surfaces (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) & media-only frosted glass (.tone-glass-media).",
     whenToLoad:
-      "Styling floating overlays, sticky chrome bars, popovers, dialogs, or active liquid-droplet pills.",
+      "Styling opaque sticky bars, overlays, active switcher capsules, or small frosted controls directly over photos/video.",
   },
   {
     id: "04-controls-tactile",
@@ -303,13 +281,10 @@ export function renderGeneratedTokensCss(): string {
   const mot = TONE_MOTION_SCHEMA;
   const motLin = TONE_MOTION_RESOLVED.cssLinear;
 
-  const clarityBlurs = GLASS_CLARITY_BLURS;
-
   const clarityBlocks = (["clear", "frosted", "tinted"] as const)
     .map((key) => {
       const lc = glL.clarity[key];
       const dc = glD.clarity[key];
-      const b = clarityBlurs[key];
       return `[data-tone-glass-clarity="${key}"] {
   --tone-glass-bg: ${lc.bg};
   --tone-glass-bg-clear: ${lc.bgClear};
@@ -317,12 +292,12 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-floating-bg: ${lc.floatingBg};
   --tone-glass-bar-bg: ${lc.barBg};
   --tone-glass-media-bg: ${lc.mediaBg};
-  --tone-glass-bar-blur: ${b.barBlur};
+  --tone-glass-bar-blur: ${lc.barBlur};
   --tone-glass-bar-saturate: ${lc.saturate};
-  --tone-glass-blur: ${b.blur};
-  --tone-glass-blur-clear: ${b.blurClear};
-  --tone-glass-floating-blur: ${b.floatingBlur};
-  --tone-glass-media-blur: ${b.mediaBlur};
+  --tone-glass-blur: ${lc.blur};
+  --tone-glass-blur-clear: ${lc.blurClear};
+  --tone-glass-floating-blur: ${lc.floatingBlur};
+  --tone-glass-media-blur: ${lc.mediaBlur};
   --tone-glass-saturate: ${lc.saturate};
   --tone-glass-floating-saturate: ${lc.saturate};
   --tone-glass-media-saturate: ${lc.mediaSaturate};
@@ -404,7 +379,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-bg-active: rgba(9, 9, 11, 0.08);
   --tone-bg-bubble: #f4f4f5;
   --tone-bg-disabled: rgba(9, 9, 11, 0.04);
-  --tone-switch-track: #d4d4d8;
+  --tone-switch-track: ${TONE_SWITCH_SCHEMA.light.track};
   --tone-switch-thumb-checked: #ffffff;
   --tone-switch-thumb-checked-shadow:
     0 1px 2.5px rgba(9, 9, 11, 0.22), 0 0.5px 1px rgba(9, 9, 11, 0.12),
@@ -419,6 +394,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-rivet: rgba(9, 9, 11, 0.14);
   --tone-optical-grid-line: rgba(9, 9, 11, 0.08);
   --tone-scrim: rgba(9, 9, 11, 0.24);
+  --tone-skeleton-shimmer: ${TONE_SKELETON_SCHEMA.light.shimmer};
 
   /* 3. Light Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
   --tone-ink: ${baseL.ink};
@@ -455,7 +431,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-border: ${baseL.border};
   --tone-border-subtle: rgba(9, 9, 11, 0.055);
   --tone-border-control: ${baseL.borderControl};
-  --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
+  --tone-border-control-soft: var(--tone-border-control);
   --tone-border-strong: ${baseL.borderStrong};
   --tone-border-hover: ${baseL.borderHover};
   --tone-ring: ${accL.ring};
@@ -472,6 +448,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-ink-on-success: ${stL.success.onSolid};
 
   --tone-warning: ${stL.warning.base};
+  /* Light warning.solid (#ffc53d) is 1.58:1 on white — always pair with --tone-warning-border when drawn over light grounds */
   --tone-warning-solid: ${stL.warning.solid};
   --tone-warning-solid-hover: ${stL.warning.solidHover};
   --tone-warning-ink: ${stL.warning.ink};
@@ -503,10 +480,10 @@ export function renderGeneratedTokensCss(): string {
   --tone-ai-border: ${stL.ai.border};
   --tone-ink-on-ai: ${stL.ai.onSolid};
 
-  /* 8. 8-Step Neutral-Harmonious Data Visualization Scale */
+  /* 8. 8-Step Neutral-Harmonious Data Visualization Scale (chart-3 >= 3.0:1; chart-6 #ffc53d MUST pair with stroke on light bg) */
   --tone-chart-1: #09090b;
   --tone-chart-2: #52525b;
-  --tone-chart-3: #a1a1aa;
+  --tone-chart-3: ${TONE_CHART_SCHEMA.light.chart3};
   --tone-chart-4: #e54d2e;
   --tone-chart-5: #29a383;
   --tone-chart-6: #ffc53d;
@@ -637,6 +614,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-marquee-duration: ${mot.marqueeDurationSec}s;
   --tone-dur-page-exit: ${mot.durationsMs.pageExit}ms;
   --tone-dur-page-enter: ${mot.durationsMs.pageEnter}ms;
+  --tone-dur-skeleton: ${mot.durationsMs.skeleton}ms;
   --tone-page-travel: ${mot.pageTravelPx}px;
 
   --tone-press-scale: ${mot.pressScale.control};
@@ -656,6 +634,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-ease-spring-snappy: ${formatCubicBezier(mot.easings.springSnappyFallback)};
   --tone-ease-spring-tactile: ${formatCubicBezier(mot.easings.springTactileFallback)};
   --tone-ease-spring-soft: ${formatCubicBezier(mot.easings.springSoftFallback)};
+  --tone-ease-skeleton: ${formatCubicBezier(mot.easings.skeleton)};
 
   /* 13. Multi-Density Rhythm, Shared Component Geometry, Spacing, Z-Index & Icon Scale */
   --tone-row-py: 10px;
@@ -772,10 +751,8 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-specular: ${glL.specular};
   --tone-glass-specular-mid: ${glL.specularMid};
   --tone-glass-specular-bottom: ${glL.specularBottom};
-  --tone-glass-sheen: ${glL.sheen};
   --tone-glass-glint: ${glL.glint};
   --tone-glass-press-glow: ${glL.pressGlow};
-  --tone-glass-edge-outer: ${glL.edgeOuter};
   --tone-glass-pill-bg: ${glL.pillBg};
   --tone-glass-pill-fill: ${glL.pillFill};
   --tone-glass-pill-border: ${glL.pillBorder};
@@ -784,9 +761,6 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-pill-active-shadow: ${glL.pillActiveShadow};
   --tone-glass-pill-blur: ${glL.pillBlur};
   --tone-glass-pill-saturate: ${glL.pillSaturate};
-  --tone-glass-pill-specular: ${glL.pillSpecular};
-  --tone-glass-pill-specular-bottom: ${glL.pillSpecularBottom};
-  --tone-glass-pill-rim-edge: ${glL.pillRimEdge};
   --tone-glass-dialog-shadow: ${glL.dialogShadow};
 
   /* Floating Overlay Chrome Primitive (.tone-glass-floating) */
@@ -853,7 +827,7 @@ ${DARK_SELECTORS} {
   --tone-bg-active: rgba(255, 255, 255, 0.11);
   --tone-bg-bubble: #1d1d20;
   --tone-bg-disabled: rgba(255, 255, 255, 0.045);
-  --tone-switch-track: #3f3f44;
+  --tone-switch-track: ${TONE_SWITCH_SCHEMA.dark.track};
   --tone-switch-thumb-checked: #0a0a0b;
   --tone-switch-thumb-checked-shadow:
     0 1px 2.5px rgba(0, 0, 0, 0.28), 0 0.5px 1px rgba(0, 0, 0, 0.16),
@@ -868,6 +842,7 @@ ${DARK_SELECTORS} {
   --tone-rivet: rgba(255, 255, 255, 0.16);
   --tone-optical-grid-line: rgba(255, 255, 255, 0.09);
   --tone-scrim: rgba(0, 0, 0, 0.58);
+  --tone-skeleton-shimmer: ${TONE_SKELETON_SCHEMA.dark.shimmer};
 
   /* Dark Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
   --tone-ink: ${baseD.ink};
@@ -903,7 +878,7 @@ ${DARK_SELECTORS} {
   --tone-border: ${baseD.border};
   --tone-border-subtle: rgba(255, 255, 255, 0.06);
   --tone-border-control: ${baseD.borderControl};
-  --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
+  --tone-border-control-soft: var(--tone-border-control);
   --tone-border-strong: ${baseD.borderStrong};
   --tone-border-hover: ${baseD.borderHover};
   --tone-ring: ${accD.ring};
@@ -954,7 +929,7 @@ ${DARK_SELECTORS} {
   /* Dark Chart Scale */
   --tone-chart-1: #fafafa;
   --tone-chart-2: #a1a1aa;
-  --tone-chart-3: #71717a;
+  --tone-chart-3: ${TONE_CHART_SCHEMA.dark.chart3};
   --tone-chart-4: #e54d2e;
   --tone-chart-5: #29a383;
   --tone-chart-6: #ffc53d;
@@ -1013,10 +988,8 @@ ${DARK_SELECTORS} {
   --tone-glass-specular: ${glD.specular};
   --tone-glass-specular-mid: ${glD.specularMid};
   --tone-glass-specular-bottom: ${glD.specularBottom};
-  --tone-glass-sheen: ${glD.sheen};
   --tone-glass-glint: ${glD.glint};
   --tone-glass-press-glow: ${glD.pressGlow};
-  --tone-glass-edge-outer: ${glD.edgeOuter};
   --tone-glass-pill-bg: ${glD.pillBg};
   --tone-glass-pill-fill: ${glD.pillFill};
   --tone-glass-pill-border: ${glD.pillBorder};
@@ -1025,9 +998,6 @@ ${DARK_SELECTORS} {
   --tone-glass-pill-active-shadow: ${glD.pillActiveShadow};
   --tone-glass-pill-blur: ${glD.pillBlur};
   --tone-glass-pill-saturate: ${glD.pillSaturate};
-  --tone-glass-pill-specular: ${glD.pillSpecular};
-  --tone-glass-pill-specular-bottom: ${glD.pillSpecularBottom};
-  --tone-glass-pill-rim-edge: ${glD.pillRimEdge};
   --tone-glass-dialog-shadow: ${glD.dialogShadow};
 
   /* Dark Floating Overlay Chrome Primitive (.tone-glass-floating) */
@@ -1309,13 +1279,14 @@ const TOKEN_SLICE_META: Readonly<
     },
   },
   glass: {
-    title: "Overlay Glass & Fallbacks",
+    title: "Solid-First Surfaces & Media Glass",
     headerNote:
-      "Overlay-only glass: .tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active ONLY; ordinary layout cards stay solid.",
+      "Solid-first UI: .tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active stay opaque paper; frosted .tone-glass-media is strictly for small controls/badges over photos/video.",
     prefixes: ["--tone-glass-", "--tone-blur-edge-"],
-    whenToLoad: "Floating overlays, bars & active glass pills ONLY.",
+    whenToLoad: "Opaque overlays/bars/pills or media-only frosted badges over photos/video.",
     contract: {
-      primitives: ".tone-glass-bar | .tone-glass-floating | .tone-glass-pill-active",
+      solidPrimitives: ".tone-glass-bar | .tone-glass-floating | .tone-glass-pill-active",
+      mediaFrost: ".tone-glass-media (photos/maps/video only)",
       solidFallback: "var(--tone-bg-popover) / var(--tone-bg-surface)",
     },
   },
@@ -1444,6 +1415,7 @@ export function classifyToneTokenSlice(varName: string): ToneTokenSliceId {
     varName === "--tone-rivet" ||
     varName === "--tone-optical-grid-line" ||
     varName === "--tone-scrim" ||
+    varName === "--tone-skeleton-shimmer" ||
     varName === "--tone-grid-line" ||
     varName === "--tone-stage-frame-mark" ||
     varName.startsWith("--tone-spectrum-")
@@ -1464,7 +1436,6 @@ function renderCompactGlassClarityCss(): string {
     .map((key) => {
       const lc = glL.clarity[key];
       const dc = glD.clarity[key];
-      const b = GLASS_CLARITY_BLURS[key];
       return `[data-tone-glass-clarity="${key}"] {
   --tone-glass-bg: ${lc.bg};
   --tone-glass-bg-clear: ${lc.bgClear};
@@ -1472,12 +1443,12 @@ function renderCompactGlassClarityCss(): string {
   --tone-glass-floating-bg: ${lc.floatingBg};
   --tone-glass-bar-bg: ${lc.barBg};
   --tone-glass-media-bg: ${lc.mediaBg};
-  --tone-glass-bar-blur: ${b.barBlur};
+  --tone-glass-bar-blur: ${lc.barBlur};
   --tone-glass-bar-saturate: ${lc.saturate};
-  --tone-glass-blur: ${b.blur};
-  --tone-glass-blur-clear: ${b.blurClear};
-  --tone-glass-floating-blur: ${b.floatingBlur};
-  --tone-glass-media-blur: ${b.mediaBlur};
+  --tone-glass-blur: ${lc.blur};
+  --tone-glass-blur-clear: ${lc.blurClear};
+  --tone-glass-floating-blur: ${lc.floatingBlur};
+  --tone-glass-media-blur: ${lc.mediaBlur};
   --tone-glass-saturate: ${lc.saturate};
   --tone-glass-floating-saturate: ${lc.saturate};
   --tone-glass-media-saturate: ${lc.mediaSaturate};
@@ -1619,7 +1590,29 @@ export function renderToneTokenSlices(): Record<ToneTokenSliceId, ToneTokenSlice
         clarity: {
           light: TONE_GLASS_SCHEMA.light.clarity,
           dark: TONE_GLASS_SCHEMA.dark.clarity,
-          blurs: GLASS_CLARITY_BLURS,
+          blurs: {
+            clear: {
+              barBlur: TONE_GLASS_SCHEMA.light.clarity.clear.barBlur,
+              blur: TONE_GLASS_SCHEMA.light.clarity.clear.blur,
+              blurClear: TONE_GLASS_SCHEMA.light.clarity.clear.blurClear,
+              floatingBlur: TONE_GLASS_SCHEMA.light.clarity.clear.floatingBlur,
+              mediaBlur: TONE_GLASS_SCHEMA.light.clarity.clear.mediaBlur,
+            },
+            frosted: {
+              barBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.barBlur,
+              blur: TONE_GLASS_SCHEMA.light.clarity.frosted.blur,
+              blurClear: TONE_GLASS_SCHEMA.light.clarity.frosted.blurClear,
+              floatingBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.floatingBlur,
+              mediaBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.mediaBlur,
+            },
+            tinted: {
+              barBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.barBlur,
+              blur: TONE_GLASS_SCHEMA.light.clarity.tinted.blur,
+              blurClear: TONE_GLASS_SCHEMA.light.clarity.tinted.blurClear,
+              floatingBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.floatingBlur,
+              mediaBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.mediaBlur,
+            },
+          },
         },
         solidFallback: {
           "--tone-glass-bg": "var(--tone-bg-surface)",
