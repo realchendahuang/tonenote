@@ -2211,43 +2211,36 @@ function FluidTrayThumb({ locale }: { locale: Locale }) {
   return (
     <div
       data-tone-interactive
-      className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+      className="w-full max-w-[208px] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start text-[length:calc(13px*var(--tone-font-scale,1))] shadow-[var(--tone-shadow-sm)]"
     >
-      <ArchitecturalOpticalBackdrop dark />
-      <ToneGlass
-        tier="floating"
-        data-tone-mode="dark"
-        rounded="xl"
-        className="relative z-10 w-40 px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))]"
-      >
-        <div className="flex items-center justify-between font-semibold">
-          <span>{view === "root" ? t("安全设置", "Security") : t("访问密钥", "API Keys")}</span>
-          {view === "keys" ? (
-            <button
-              type="button"
-              onClick={() => setView("root")}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] font-mono text-[12px] opacity-80"
-            >
-              ‹
-            </button>
-          ) : null}
-        </div>
-        {view === "root" ? (
+      <div className="flex items-center justify-between font-semibold text-[var(--tone-ink)]">
+        <span>{view === "root" ? t("安全设置", "Security") : t("访问密钥", "API Keys")}</span>
+        {view === "keys" ? (
           <button
             type="button"
-            onClick={() => setView("keys")}
-            className="tone-focus mt-1.5 flex w-full cursor-pointer justify-between rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] opacity-90 hover:opacity-100"
+            onClick={() => setView("root")}
+            aria-label={t("返回", "Back")}
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 font-mono text-[12px] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
-            <span>{t("管理密钥 (2)", "Manage keys")}</span>
-            <span aria-hidden="true">→</span>
+            ‹
           </button>
-        ) : (
-          <div className="mt-1.5 flex items-center justify-between font-mono text-[12px] opacity-85">
-            <span>sk_live_94••a8c</span>
-            <span className="text-[var(--tone-success-ink)]">Active</span>
-          </div>
-        )}
-      </ToneGlass>
+        ) : null}
+      </div>
+      {view === "root" ? (
+        <button
+          type="button"
+          onClick={() => setView("keys")}
+          className="tone-focus mt-2 flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        >
+          <span>{t("管理密钥 (2)", "Manage keys")}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      ) : (
+        <div className="mt-2 flex items-center justify-between px-1 py-0.5 font-mono text-[12px] text-[var(--tone-ink-secondary)]">
+          <span>sk_live_94••a8c</span>
+          <span className="text-[var(--tone-success-ink)]">Active</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -2632,76 +2625,81 @@ function BottomTabBarThumb({ locale }: { locale: Locale }) {
 
 function FloatingDockThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [active, setActive] = React.useState<"home" | "explore">("home");
+  const [active, setActive] = React.useState<"home" | "explore" | "bell">("home");
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const composingRef = React.useRef(false);
 
+  const items = [
+    { id: "home" as const, label: t("首页", "Home"), Icon: Home },
+    { id: "explore" as const, label: t("发现", "Explore"), Icon: Compass },
+    { id: "bell" as const, label: t("通知", "Alerts"), Icon: Bell },
+  ];
+
   return (
-    <div
-      data-tone-interactive
-      className="relative flex h-24 w-48 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
-    >
-      <ArchitecturalOpticalBackdrop dark />
+    <div data-tone-interactive className="flex w-full max-w-[236px] flex-col items-center">
       {searchOpen ? (
-        <input
-          type="text"
-          value={query}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={(e) => {
-            composingRef.current = false;
-            setQuery(e.currentTarget.value);
-          }}
-          onChange={(e) => setQuery(e.currentTarget.value)}
-          placeholder={t("搜索…", "Search…")}
-          aria-label={t("搜索", "Search")}
-          className="tone-focus relative z-10 w-36 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[16px] text-[var(--tone-ink)] sm:text-[12px]"
-        />
-      ) : null}
-      <ToneGlass
-        tier="floating"
-        rounded="pill"
-        data-tone-mode="dark"
-        className="relative z-10 inline-flex items-center gap-2 px-3 py-1"
-      >
-        <button
-          type="button"
-          onClick={() => setActive("home")}
-          aria-label={t("首页", "Home")}
-          className="tone-focus cursor-pointer rounded-full p-0.5"
-        >
-          <Home
-            className={
-              active === "home" ? "h-3.5 w-3.5 text-[var(--tone-accent)]" : "h-3.5 w-3.5 opacity-65"
-            }
+        <div className="flex h-10 w-full items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 shadow-[var(--tone-shadow-sm)]">
+          <Search className="size-3.5 shrink-0 text-[var(--tone-ink-faint)]" />
+          <input
+            type="text"
+            value={query}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={(e) => {
+              composingRef.current = false;
+              setQuery(e.currentTarget.value);
+            }}
+            onChange={(e) => setQuery(e.currentTarget.value)}
+            placeholder={t("搜索…", "Search…")}
+            aria-label={t("搜索", "Search")}
+            className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[12px]"
           />
-        </button>
-        <button
-          type="button"
-          onClick={() => setActive("explore")}
-          aria-label={t("发现", "Explore")}
-          className="tone-focus cursor-pointer rounded-full p-0.5"
-        >
-          <Compass
-            className={
-              active === "explore"
-                ? "h-3.5 w-3.5 text-[var(--tone-accent)]"
-                : "h-3.5 w-3.5 opacity-65"
-            }
-          />
-        </button>
-        <span className="h-3 w-px bg-[var(--tone-border-strong)]" />
-        <button
-          type="button"
-          onClick={() => setSearchOpen((v) => !v)}
-          aria-label={t("搜索", "Search")}
-          className="tone-focus cursor-pointer rounded-full p-0.5"
-        >
-          <Search className="h-3.5 w-3.5 opacity-80" />
-        </button>
-      </ToneGlass>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(false)}
+            aria-label={t("返回", "Back")}
+            className="tone-focus inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          >
+            <X className="size-3" />
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-sm)]">
+            {items.map(({ id, label, Icon }) => {
+              const isActive = active === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActive(id)}
+                  aria-label={label}
+                  aria-pressed={isActive}
+                  className={[
+                    "tone-focus inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                    isActive
+                      ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                  ].join(" ")}
+                >
+                  <Icon className="size-3.5 shrink-0" />
+                  {isActive ? <span>{label}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("搜索", "Search")}
+            className="tone-focus inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-sm)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          >
+            <Search className="size-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
