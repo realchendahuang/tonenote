@@ -41895,6 +41895,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
     };
 
     const guideText = placeholder ?? (isZh ? "在此手写签名" : "Sign here");
+    const isCompact = height < 110;
 
     return (
       <div className="w-full min-w-0">
@@ -41917,7 +41918,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
           aria-invalid={hasError || undefined}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(
-            "tone-field-surface relative flex w-full flex-col overflow-hidden rounded-[var(--tone-radius-lg)]",
+            "tone-field-surface tone-container @container relative flex w-full flex-col overflow-hidden rounded-[var(--tone-radius-lg)]",
             disabled && "pointer-events-none opacity-[var(--tone-opacity-disabled,0.45)]",
             className
           )}
@@ -41927,14 +41928,20 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
             {showBaseline ? (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-5 bottom-8 border-b border-dashed border-[var(--tone-border)]"
+                className={toneCn(
+                  "pointer-events-none absolute inset-x-5 border-b border-dashed border-[var(--tone-border)]",
+                  isCompact ? "bottom-4" : "bottom-8"
+                )}
               />
             ) : null}
 
             {!signed ? (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] select-none"
+                className={toneCn(
+                  "pointer-events-none absolute inset-0 flex items-center justify-center text-[length:var(--tone-text-caption)] text-[var(--tone-ink-faint)] select-none",
+                  isCompact ? "pb-2" : "pb-4"
+                )}
               >
                 {guideText}
               </div>
@@ -41953,33 +41960,40 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+            <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
               {signed ? (
                 <>
                   <Check
                     size={13}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className="text-[var(--tone-ink-secondary)]"
+                    className="shrink-0 text-[var(--tone-ink-secondary)]"
                   />
-                  <span>
+                  <span className="truncate whitespace-nowrap">
                     {isZh ? `已签名 · ${strokeCount} 笔` : `Signed · ${strokeCount} strokes`}
                   </span>
                 </>
               ) : (
-                <span>{isZh ? "支持鼠标、触控与压感笔" : "Mouse, touch & stylus"}</span>
+                <span className="hidden truncate whitespace-nowrap @[320px]:inline">
+                  {isZh ? "支持鼠标、触控与压感笔" : "Mouse, touch & stylus"}
+                </span>
               )}
             </span>
 
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 disabled={disabled || !signed}
                 onClick={handleUndo}
                 aria-label={isZh ? "撤销上一笔" : "Undo last stroke"}
-                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
+                className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
               >
-                <Undo2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <Undo2
+                  size={13}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="shrink-0"
+                />
                 <span>{isZh ? "撤销" : "Undo"}</span>
               </button>
               <button
@@ -41987,9 +42001,14 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
                 disabled={disabled || !signed}
                 onClick={handleClear}
                 aria-label={isZh ? "清空签名" : "Clear signature"}
-                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
+                className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
               >
-                <Eraser size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <Eraser
+                  size={13}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="shrink-0"
+                />
                 <span>{isZh ? "清空" : "Clear"}</span>
               </button>
             </div>
@@ -42313,7 +42332,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
         data-disabled={disabled ? "true" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-card flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] sm:flex-row",
+          "tone-card tone-container @container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] @[420px]:flex-row",
           disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
@@ -42330,7 +42349,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
           setQuery: setSourceQuery,
         })}
 
-        <div className="flex shrink-0 items-center justify-center gap-3 border-y border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 sm:flex-col sm:gap-1.5 sm:border-x sm:border-y-0">
+        <div className="flex shrink-0 items-center justify-center gap-3 border-y border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 @[420px]:flex-col @[420px]:gap-1.5 @[420px]:border-x @[420px]:border-y-0">
           <button
             type="button"
             disabled={!canMoveToTarget}
@@ -42342,7 +42361,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
               size={15}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="rotate-90 sm:rotate-0 sm:rtl:rotate-180"
+              className="rotate-90 @[420px]:rotate-0 @[420px]:rtl:rotate-180"
             />
           </button>
           <button
@@ -42356,7 +42375,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
               size={15}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="rotate-90 sm:rotate-0 sm:rtl:rotate-180"
+              className="rotate-90 @[420px]:rotate-0 @[420px]:rtl:rotate-180"
             />
           </button>
         </div>

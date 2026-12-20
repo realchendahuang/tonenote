@@ -2192,6 +2192,91 @@ function RichTextEditorThumb({ locale }: { locale: Locale }) {
   );
 }
 
+function TransferThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-form", locale);
+  const [targetIds, setTargetIds] = React.useState<string[]>(["b"]);
+  const items = [
+    { id: "a", label: t("核心", "Core") },
+    { id: "b", label: t("玻璃", "Glass") },
+  ];
+  const sourceItems = items.filter((item) => !targetIds.includes(item.id));
+  const targetItems = items.filter((item) => targetIds.includes(item.id));
+
+  const moveToTarget = () => {
+    const first = sourceItems[0];
+    if (!first) return;
+    setTargetIds((prev) => [...prev, first.id]);
+  };
+  const moveToSource = () => {
+    const first = targetItems[0];
+    if (!first) return;
+    setTargetIds((prev) => prev.filter((id) => id !== first.id));
+  };
+
+  const renderCol = (title: string, colItems: typeof items, side: "source" | "target") => (
+    <div className="flex min-w-0 flex-1 flex-col bg-[var(--tone-bg-surface)]">
+      <div className="flex items-center justify-between gap-1 border-b border-[var(--tone-border-subtle)] px-2 py-1.5">
+        <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)]">
+          {title}
+        </span>
+        <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {colItems.length}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-0.5 p-1.5">
+        {colItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() =>
+              side === "source"
+                ? setTargetIds((prev) => [...prev, item.id])
+                : setTargetIds((prev) => prev.filter((id) => id !== item.id))
+            }
+            className="tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          >
+            <span
+              aria-hidden="true"
+              className="size-3.5 shrink-0 rounded-[4px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]"
+            />
+            <span className="truncate whitespace-nowrap">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      data-tone-interactive=""
+      className="flex min-h-[104px] w-full max-w-[248px] items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start"
+    >
+      {renderCol(t("可选", "Pool"), sourceItems, "source")}
+      <div className="flex w-8 shrink-0 flex-col items-center justify-center gap-1 border-x border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
+        <button
+          type="button"
+          disabled={sourceItems.length === 0}
+          onClick={moveToTarget}
+          aria-label={t("已选", "Used")}
+          className="tone-focus inline-flex size-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
+        >
+          <ChevronRight className="size-3 rtl:rotate-180" />
+        </button>
+        <button
+          type="button"
+          disabled={targetItems.length === 0}
+          onClick={moveToSource}
+          aria-label={t("可选", "Pool")}
+          className="tone-focus inline-flex size-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
+        >
+          <ChevronLeft className="size-3 rtl:rotate-180" />
+        </button>
+      </div>
+      {renderCol(t("已选", "Used"), targetItems, "target")}
+    </div>
+  );
+}
+
 export const FORM_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "input",
@@ -3810,10 +3895,10 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div data-tone-interactive="" className="w-48">
+      <div data-tone-interactive="" className="w-full max-w-[264px]">
         <ToneSignaturePad
           locale={locale}
-          height={86}
+          height={74}
           placeholder={resolveLocaleCopy(locale, "components-form", "手写签名", "Sign here")}
         />
       </div>
@@ -3930,23 +4015,6 @@ export function Example() {
         />
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div data-tone-interactive="" className="w-52">
-        <ToneTransfer
-          locale={locale}
-          searchable={false}
-          listHeight={68}
-          defaultValue={["b"]}
-          titles={[
-            resolveLocaleCopy(locale, "components-form", "可选", "Pool"),
-            resolveLocaleCopy(locale, "components-form", "已选", "Used"),
-          ]}
-          items={[
-            { id: "a", label: resolveLocaleCopy(locale, "components-form", "核心", "Core") },
-            { id: "b", label: resolveLocaleCopy(locale, "components-form", "玻璃", "Glass") },
-          ]}
-        />
-      </div>
-    ),
+    renderThumbnail: (locale) => <TransferThumb locale={locale} />,
   },
 ];

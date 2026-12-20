@@ -315,7 +315,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
         data-disabled={disabled ? "true" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "tone-card flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] sm:flex-row",
+          "tone-card tone-container @container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] @[420px]:flex-row",
           disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
@@ -332,7 +332,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
           setQuery: setSourceQuery,
         })}
 
-        <div className="flex shrink-0 items-center justify-center gap-3 border-y border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 sm:flex-col sm:gap-1.5 sm:border-x sm:border-y-0">
+        <div className="flex shrink-0 items-center justify-center gap-3 border-y border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 @[420px]:flex-col @[420px]:gap-1.5 @[420px]:border-x @[420px]:border-y-0">
           <button
             type="button"
             disabled={!canMoveToTarget}
@@ -344,7 +344,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
               size={15}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="rotate-90 sm:rotate-0 sm:rtl:rotate-180"
+              className="rotate-90 @[420px]:rotate-0 @[420px]:rtl:rotate-180"
             />
           </button>
           <button
@@ -358,7 +358,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
               size={15}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="rotate-90 sm:rotate-0 sm:rtl:rotate-180"
+              className="rotate-90 @[420px]:rotate-0 @[420px]:rtl:rotate-180"
             />
           </button>
         </div>

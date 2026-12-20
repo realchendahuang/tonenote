@@ -3317,6 +3317,8 @@ describe("ToneAudioPlayer, ToneQrCode, ToneSignaturePad, ToneTransfer & ToneTour
 
     const sigHtml = renderToStaticMarkup(<ToneSignaturePad locale="zh" />);
     expect(sigHtml).toContain('data-slot="signature-pad"');
+    expect(sigHtml).toContain("@container");
+    expect(sigHtml).toContain("whitespace-nowrap");
     expect(sigHtml).toContain("<canvas");
     expect(sigHtml).toContain("在此手写签名");
 
@@ -3331,6 +3333,8 @@ describe("ToneAudioPlayer, ToneQrCode, ToneSignaturePad, ToneTransfer & ToneTour
       />
     );
     expect(transferHtml).toContain('data-slot="transfer"');
+    expect(transferHtml).toContain("@container");
+    expect(transferHtml).toContain("@[420px]:flex-row");
     expect(transferHtml).toContain('data-slot="transfer-source"');
     expect(transferHtml).toContain('data-slot="transfer-target"');
     expect(transferHtml).toContain("令牌发布");
