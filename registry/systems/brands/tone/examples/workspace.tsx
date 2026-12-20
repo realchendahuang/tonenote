@@ -1550,7 +1550,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               >
                 <ToneIconSearch size={13} />
                 <span className="hidden @4xl:inline">{isZh ? "搜索" : "Search"}</span>
-                <ToneKbd>⌘K</ToneKbd>
+                <ToneKbd variant="plain">⌘K</ToneKbd>
               </ToneButton>
 
               <ToneButton variant="primary" size="sm" onClick={() => setNewTaskOpen(true)}>

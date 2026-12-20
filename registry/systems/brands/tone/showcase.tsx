@@ -1151,7 +1151,7 @@ function OverlayGlassClarityStudio({
               aria-label={isZh ? "打开指令面板预览浮层联动" : "Test command overlay"}
             >
               <span>{isZh ? "浮层" : "Overlay"}</span>
-              <ToneKbd>⌘K</ToneKbd>
+              <ToneKbd variant="plain">⌘K</ToneKbd>
             </ToneButton>
             <ToneCopyButton
               value={snippet}
@@ -6192,7 +6192,7 @@ function ToneShowcaseInner({
                 }}
               >
                 <span>{isZh ? "指令" : "Command"}</span>
-                <ToneKbd>⌘K</ToneKbd>
+                <ToneKbd variant="plain">⌘K</ToneKbd>
               </ToneButton>
             </div>
           </Exhibit>
@@ -7131,7 +7131,7 @@ function ToneShowcaseInner({
               <ToneGlassPill
                 className="pointer-events-auto"
                 icon={<span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />}
-                badge={<ToneKbd>⌘K</ToneKbd>}
+                badge={<ToneKbd variant="plain">⌘K</ToneKbd>}
               >
                 {isZh ? "运行正常" : "Healthy"}
               </ToneGlassPill>
@@ -7664,7 +7664,7 @@ function ToneShowcaseInner({
             >
               <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               <span className="hidden sm:inline">{isZh ? "搜索" : "Search"}</span>
-              <ToneKbd>⌘K</ToneKbd>
+              <ToneKbd variant="plain">⌘K</ToneKbd>
             </ToneButton>
           </div>
 

@@ -407,7 +407,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             >
               <ToneIconSearch size={13} />
               <span className="hidden @xl:inline">{isZh ? "搜索" : "Search"}</span>
-              <ToneKbd>⌘K</ToneKbd>
+              <ToneKbd variant="plain">⌘K</ToneKbd>
             </ToneButton>
             <ToneButton
               variant="primary"
@@ -454,7 +454,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   }}
                 >
                   <span>{isZh ? "命令面板" : "Command Menu"}</span>
-                  <ToneKbd>⌘K</ToneKbd>
+                  <ToneKbd variant="plain">⌘K</ToneKbd>
                 </ToneButton>
               </div>
             </div>

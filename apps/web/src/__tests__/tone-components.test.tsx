@@ -1376,6 +1376,14 @@ describe("Tone UI Wave 1 craft, a11y, and uncontrolled form upgrades", () => {
     expect(inputHtml).toContain("pe-24");
     expect(inputHtml).toContain("⌘K");
 
+    const plainKbdHtml = renderToStaticMarkup(<ToneKbd variant="plain">⌘K</ToneKbd>);
+    expect(plainKbdHtml).toContain('data-variant="plain"');
+    expect(plainKbdHtml).toContain("border-0");
+    expect(plainKbdHtml).toContain("bg-transparent");
+    expect(plainKbdHtml).toContain("leading-none");
+    expect(plainKbdHtml).toContain("text-[var(--tone-ink-faint)]");
+    expect(plainKbdHtml).not.toContain("tone-kbd");
+
     const radioHtml = renderToStaticMarkup(
       <ToneRadioGroup
         name="plan"

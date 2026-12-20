@@ -63,7 +63,7 @@ export const AI_SITE_STATS: AiSiteStats = {
     "/packs/tone/tokens.css": 181669,
     "/packs/tone/DESIGN.md": 31423,
     "/r/tone/llms.txt": 51949,
-    "/r/tone/manifest.json": 808250,
+    "/r/tone/manifest.json": 808274,
     "/llms-full.txt": 13761,
     "/packs/tone/tone-vanilla.js": 138933,
     "/r/tone-vue/registry.json": 16657,

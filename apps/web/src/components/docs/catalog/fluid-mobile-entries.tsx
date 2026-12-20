@@ -30,6 +30,7 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneIndexBar } from "@registry/systems/brands/tone/modules/ui/index-bar";
 import { ToneInfiniteScroll } from "@registry/systems/brands/tone/modules/ui/infinite-scroll";
+import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneListCell, ToneListGroup } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import {
   ToneMobileNavStack,
@@ -250,7 +251,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 interactive
                 onClick={() => setSelected("search")}
                 icon={<Search className="h-3.5 w-3.5" />}
-                badge="⌘K"
+                badge={<ToneKbd variant="plain">⌘K</ToneKbd>}
                 className={selected === "search" ? "ring-1 ring-[var(--tone-accent)]" : ""}
               >
                 {t("快捷搜索", "Quick Search")}

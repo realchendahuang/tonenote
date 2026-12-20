@@ -1289,7 +1289,9 @@ export function ToneDesktopTitlebar({
               <span className="truncate">{searchPlaceholder}</span>
             </span>
             {searchShortcut && (
-              <ToneKbd className="hidden sm:inline-flex">{searchShortcut}</ToneKbd>
+              <ToneKbd variant="plain" className="hidden shrink-0 sm:inline-flex">
+                {searchShortcut}
+              </ToneKbd>
             )}
           </button>
         )}

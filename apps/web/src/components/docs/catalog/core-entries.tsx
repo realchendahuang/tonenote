@@ -2012,6 +2012,14 @@ export function Example() {
 }`,
     props: [
       {
+        name: "variant",
+        type: '"default" | "outline" | "ghost" | "plain" | "inverted"',
+        defaultValue: '"default"',
+        descriptionZh: "样式变体；置于带边框输入框或按钮内时优先用 plain（无框浅灰）。",
+        descriptionEn:
+          "Visual variant; prefer plain (borderless muted hint) inside bordered inputs or buttons.",
+      },
+      {
         name: "inverted",
         type: "boolean",
         defaultValue: "false",

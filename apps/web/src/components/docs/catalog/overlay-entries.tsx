@@ -372,7 +372,7 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
       <ToneButton variant="secondary" className="h-10 px-5" onClick={() => setOpen(true)}>
         <Search className="h-3.5 w-3.5" />
         <span>{t("打开命令面板", "Open Command Palette")}</span>
-        <ToneKbd>⌘K</ToneKbd>
+        <ToneKbd variant="plain">⌘K</ToneKbd>
       </ToneButton>
       {lastCmd ? (
         <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -1339,7 +1339,7 @@ function CommandDialogThumb({ locale }: { locale: Locale }) {
           <Search className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{picked || t("搜索…", "Search...")}</span>
         </span>
-        <ToneKbd>⌘K</ToneKbd>
+        <ToneKbd variant="plain">⌘K</ToneKbd>
       </button>
       <ToneCommandDialog
         open={open}

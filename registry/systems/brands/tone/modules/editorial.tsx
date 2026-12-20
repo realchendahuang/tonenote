@@ -1757,7 +1757,9 @@ export function ToneSlashMenu({
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
           )}
-          <ToneKbd>↵</ToneKbd>
+          <ToneKbd variant="plain" className="shrink-0">
+            ↵
+          </ToneKbd>
         </div>
       )}
 

@@ -1090,7 +1090,13 @@ function InputDemo({ locale }: { locale: Locale }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
-            trailing={<ToneKbd>⌘K</ToneKbd>}
+            trailing={
+              search ? undefined : (
+                <ToneKbd variant="plain" className="pointer-events-none pe-1">
+                  ⌘K
+                </ToneKbd>
+              )
+            }
             placeholder={t("搜索项目、成员或部署记录…", "Search projects or deployments…")}
           />
         </div>

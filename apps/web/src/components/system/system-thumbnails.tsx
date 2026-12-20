@@ -1,3 +1,4 @@
+import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import type { Locale } from "@tonenote/core";
 import {
@@ -999,9 +1000,9 @@ function SearchingThumb({ locale }: { locale: Locale }) {
             }}
             className="tone-input-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-muted)] sm:text-[length:calc(13px*var(--tone-font-scale,1))]"
           />
-          <kbd className="inline-flex h-5 shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1 font-sans text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+          <ToneKbd variant="plain" className="shrink-0">
             ⌘K
-          </kbd>
+          </ToneKbd>
         </div>
         <div className="divide-y divide-[var(--tone-border-subtle)]">
           {filtered.length > 0 ? (

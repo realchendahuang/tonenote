@@ -4,7 +4,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 
 export type ToneKbdSize = "xs" | "sm" | "md";
-export type ToneKbdVariant = "default" | "outline" | "ghost" | "inverted";
+export type ToneKbdVariant = "default" | "outline" | "ghost" | "plain" | "inverted";
 
 export interface ToneKbdProps extends React.HTMLAttributes<HTMLElement> {
   size?: ToneKbdSize;
@@ -16,6 +16,12 @@ const KBD_SIZE_CLASS: Record<ToneKbdSize, string> = {
   xs: "h-[18px] min-w-[18px] px-1 text-[length:var(--tone-text-xs)]",
   sm: "h-[22px] min-w-[22px] px-1.5 text-[length:var(--tone-text-xs)]",
   md: "h-[26px] min-w-[26px] px-2 text-[length:var(--tone-text-sm)]",
+};
+
+const KBD_PLAIN_SIZE_CLASS: Record<ToneKbdSize, string> = {
+  xs: "h-auto min-w-0 px-0 text-[length:var(--tone-text-xs)]",
+  sm: "h-auto min-w-0 px-0 text-[length:var(--tone-text-xs)]",
+  md: "h-auto min-w-0 px-0 text-[length:var(--tone-text-sm)]",
 };
 
 export const ToneKbd = React.forwardRef<HTMLElement, ToneKbdProps>(function ToneKbd(
@@ -31,7 +37,9 @@ export const ToneKbd = React.forwardRef<HTMLElement, ToneKbdProps>(function Tone
         ? "border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]"
         : resolvedVariant === "ghost"
           ? "border-0 bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"
-          : "tone-kbd border border-[var(--tone-border-control)] text-[var(--tone-ink-secondary)]";
+          : resolvedVariant === "plain"
+            ? "border-0 bg-transparent shadow-none text-[var(--tone-ink-faint)]"
+            : "tone-kbd border border-[var(--tone-border-control)] text-[var(--tone-ink-secondary)]";
 
   return (
     <kbd
@@ -41,8 +49,10 @@ export const ToneKbd = React.forwardRef<HTMLElement, ToneKbdProps>(function Tone
       data-variant={resolvedVariant}
       style={{ fontFamily: "var(--tone-font-kbd)", ...style }}
       className={toneCn(
-        "tone-tabular inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] align-middle leading-none font-medium whitespace-nowrap select-none",
-        KBD_SIZE_CLASS[size],
+        "tone-tabular inline-flex items-center justify-center align-middle font-medium whitespace-nowrap select-none",
+        resolvedVariant === "plain" ? KBD_PLAIN_SIZE_CLASS[size] : KBD_SIZE_CLASS[size],
+        "leading-none",
+        resolvedVariant !== "plain" && "rounded-[var(--tone-radius-sm)]",
         variantClass,
         className
       )}

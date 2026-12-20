@@ -2777,7 +2777,13 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                   className="shrink-0 text-[var(--tone-ink-muted)]"
                 />
               }
-              trailing={!query ? <ToneKbd>⌘K</ToneKbd> : undefined}
+              trailing={
+                !query ? (
+                  <ToneKbd variant="plain" className="pointer-events-none pe-1">
+                    ⌘K
+                  </ToneKbd>
+                ) : undefined
+              }
               placeholder={t(
                 "搜索命令、页面或 --tone 变量…",
                 "Search actions, pages, or --tone tokens…"

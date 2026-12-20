@@ -16248,7 +16248,9 @@ export function ToneDesktopTitlebar({
               <span className="truncate">{searchPlaceholder}</span>
             </span>
             {searchShortcut && (
-              <ToneKbd className="hidden sm:inline-flex">{searchShortcut}</ToneKbd>
+              <ToneKbd variant="plain" className="hidden shrink-0 sm:inline-flex">
+                {searchShortcut}
+              </ToneKbd>
             )}
           </button>
         )}
@@ -20543,7 +20545,9 @@ export function ToneSlashMenu({
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
           )}
-          <ToneKbd>↵</ToneKbd>
+          <ToneKbd variant="plain" className="shrink-0">
+            ↵
+          </ToneKbd>
         </div>
       )}
 
