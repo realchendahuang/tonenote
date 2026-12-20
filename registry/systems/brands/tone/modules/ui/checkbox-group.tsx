@@ -175,7 +175,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   key={opt.value}
                   htmlFor={itemId}
                   className={toneCn(
-                    "tone-pressable tone-press-card flex justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] select-none",
+                    "tone-pressable tone-press-card flex justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] select-none [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                     opt.description ? "items-start" : "items-center",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"

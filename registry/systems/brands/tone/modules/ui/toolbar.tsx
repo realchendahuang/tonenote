@@ -105,7 +105,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         disabled={disabled}
         data-active={active ? "true" : undefined}
         className={toneCn(
-          "tone-pressable tone-focus relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap select-none",
+          "tone-pressable tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap select-none",
           size === "icon" && "tone-press-icon",
           active
             ? "text-[var(--tone-ink)]"
@@ -144,7 +144,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
                     : { opacity: 0, transition: { duration: 0 } }
               }
               transition={resolveToneTransition(TONE_SPRING_TACTILE, motionMode)}
-              className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
+              className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
             />
           )}
         </AnimatePresence>
@@ -219,7 +219,7 @@ export const ToneToolbarLink = React.forwardRef<
     <BaseToolbar.Link
       ref={ref}
       className={toneCn(
-        "tone-focus inline-flex h-[calc(var(--tone-control-h-sm)-8px)] items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+        "tone-focus tone-touch-target inline-flex h-[calc(var(--tone-control-h-sm)-8px)] items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         className
       )}
       {...rest}

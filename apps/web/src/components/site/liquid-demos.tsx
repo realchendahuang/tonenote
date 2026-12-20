@@ -111,7 +111,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-xl rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 sm:p-6">
+    <div className="w-full max-w-xl">
       <div className="space-y-5">
         <div className="space-y-2.5">
           <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
@@ -119,6 +119,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ToneButton variant="primary">{t("保存变更", "Primary")}</ToneButton>
+            <ToneButton variant="accent">{t("发布上线", "Publish")}</ToneButton>
             <ToneButton variant="secondary">{t("次要操作", "Secondary")}</ToneButton>
             <ToneButton variant="ghost">{t("幽灵按钮", "Ghost")}</ToneButton>
             <ToneButton variant="destructive">{t("删除项目", "Destructive")}</ToneButton>
@@ -159,18 +160,12 @@ function ButtonDemo({ locale }: { locale: Locale }) {
             {t("状态", "States")}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ToneButton
-              variant="primary"
-              loading={loading}
-              onClick={triggerLoading}
-              className="min-w-[108px]"
-            >
-              {loading ? t("提交中", "Saving") : t("点击加载", "Save changes")}
+            <ToneButton variant="secondary" loading={loading} onClick={triggerLoading}>
+              {t("点击加载", "Save changes")}
             </ToneButton>
             <ToneButton variant="secondary" disabled>
               {t("禁用态", "Disabled")}
             </ToneButton>
-            <ToneButton variant="accent">{t("发布上线", "Publish")}</ToneButton>
           </div>
         </div>
       </div>
@@ -238,7 +233,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-6">
       {/* Horizontal Liquid Glass Tabs with Badge */}
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:p-5">
+      <div className="w-full">
         <ToneTabs
           ariaLabel={t("工作区视图", "Workspace views")}
           value={workspaceTab}
@@ -249,9 +244,9 @@ function TabsDemo({ locale }: { locale: Locale }) {
             { value: "billing", label: t("账单", "Billing") },
           ]}
         >
-          <ToneTabPanel value="overview" className="pt-3">
+          <ToneTabPanel value="overview" className="pt-1">
             <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
                 <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {t("本周部署", "Deployments")}
                 </div>
@@ -259,7 +254,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
                   42
                 </div>
               </div>
-              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
                 <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {t("平均构建", "Build time")}
                 </div>
@@ -267,7 +262,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
                   38s
                 </div>
               </div>
-              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
                 <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {t("可用性", "Uptime")}
                 </div>
@@ -278,8 +273,8 @@ function TabsDemo({ locale }: { locale: Locale }) {
             </div>
           </ToneTabPanel>
 
-          <ToneTabPanel value="members" className="pt-3">
-            <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
+          <ToneTabPanel value="members" className="pt-1">
+            <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)]">
               {[
                 {
                   name: t("林知夏", "Maya Lin"),
@@ -308,8 +303,8 @@ function TabsDemo({ locale }: { locale: Locale }) {
             </div>
           </ToneTabPanel>
 
-          <ToneTabPanel value="billing" className="pt-3">
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
+          <ToneTabPanel value="billing" className="pt-1">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
               <div>
                 <div className="font-medium text-[var(--tone-ink)]">
                   {t("团队专业版", "Team Pro")}
@@ -327,7 +322,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
       </div>
 
       {/* Medium Size Liquid Glass Tabs */}
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:p-5">
+      <div className="w-full">
         <ToneTabs
           size="md"
           ariaLabel={t("设置分组", "Settings tabs")}
@@ -339,8 +334,8 @@ function TabsDemo({ locale }: { locale: Locale }) {
             { value: "tokens", label: t("访问令牌", "API Tokens") },
           ]}
         >
-          <ToneTabPanel value="general" className="pt-2">
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
+          <ToneTabPanel value="general" className="pt-1">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
               <span className="text-[var(--tone-ink-secondary)]">
                 {t("默认分支部署", "Default production branch")}
               </span>
@@ -349,16 +344,16 @@ function TabsDemo({ locale }: { locale: Locale }) {
               </span>
             </div>
           </ToneTabPanel>
-          <ToneTabPanel value="security" className="pt-2">
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
+          <ToneTabPanel value="security" className="pt-1">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
               <span className="text-[var(--tone-ink-secondary)]">
                 {t("SAML 单点登录", "SAML Single Sign-On")}
               </span>
               <ToneBadge tone="success">{t("已启用", "Enabled")}</ToneBadge>
             </div>
           </ToneTabPanel>
-          <ToneTabPanel value="tokens" className="pt-2">
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
+          <ToneTabPanel value="tokens" className="pt-1">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
               <span className="font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                 tn_live_••••94a2
               </span>
@@ -413,7 +408,7 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setConfirmed(false)}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
           >
             <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span>{t("重新演示", "Reset")}</span>
@@ -452,7 +447,7 @@ function CardDemo({ locale }: { locale: Locale }) {
                 key={idx}
                 style={{ height: `${Math.round(h * 0.36)}px` }}
                 className={[
-                  "flex-1 rounded-[2px]",
+                  "flex-1 rounded-[min(var(--tone-radius-sm),3px)]",
                   idx === 7 ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
                 ].join(" ")}
               />
@@ -495,7 +490,11 @@ function CardDemo({ locale }: { locale: Locale }) {
           </span>
           <span className="inline-flex items-center gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
             <span>{t("查看变更", "Changelog")}</span>
-            <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            <ArrowUpRight
+              className="tone-rtl-flip size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
           </span>
         </ToneCardFooter>
       </ToneCard>
@@ -517,7 +516,24 @@ function CardDemo({ locale }: { locale: Locale }) {
               size="sm"
               onClick={() => setPreviewActive((prev) => !prev)}
             >
-              {previewActive ? t("暂停", "Pause") : t("恢复", "Resume")}
+              <span className="inline-grid text-center">
+                <span
+                  aria-hidden={!previewActive || undefined}
+                  className={
+                    previewActive ? "col-start-1 row-start-1" : "invisible col-start-1 row-start-1"
+                  }
+                >
+                  {t("暂停", "Pause")}
+                </span>
+                <span
+                  aria-hidden={previewActive || undefined}
+                  className={
+                    previewActive ? "invisible col-start-1 row-start-1" : "col-start-1 row-start-1"
+                  }
+                >
+                  {t("恢复", "Resume")}
+                </span>
+              </span>
             </ToneButton>
             <ToneButton variant="primary" size="sm" onClick={() => setPreviewActive(true)}>
               {t("配置规则", "Configure")}
@@ -538,7 +554,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
   const [value, setValue] = React.useState(64);
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+    <div className="w-full max-w-sm">
       <div className="space-y-3">
         <div className="flex items-baseline justify-between text-[length:calc(14px*var(--tone-font-scale,1))]">
           <span className="font-medium text-[var(--tone-ink)]">
@@ -550,7 +566,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
         </div>
         <div className="flex items-center gap-3">
           <Moon
-            className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+            className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
             strokeWidth={1.5}
             absoluteStrokeWidth
           />
@@ -566,7 +582,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
             />
           </div>
           <Sun
-            className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+            className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
             strokeWidth={1.5}
             absoluteStrokeWidth
           />
@@ -587,7 +603,7 @@ function SwitchDemo({ locale }: { locale: Locale }) {
   const [strictMode, setStrictMode] = React.useState(false);
 
   return (
-    <div className="w-full max-w-sm divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+    <div className="w-full max-w-sm divide-y divide-[var(--tone-border-subtle)]">
       <div className="px-4 py-3.5">
         <ToneSwitch
           checked={alerts}
@@ -639,7 +655,7 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+    <div className="w-full max-w-sm">
       <div className="border-b border-[var(--tone-border-subtle)] pb-3">
         <ToneCheckbox
           checked={parentState}
@@ -648,7 +664,7 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
           label={t("全部环境权限", "All environment scopes")}
         />
       </div>
-      <div className="mt-3 flex flex-col items-start gap-2.5 pl-5">
+      <div className="mt-3 flex flex-col items-start gap-2.5 ps-5">
         <ToneCheckbox
           checked={readLogs}
           onCheckedChange={setReadLogs}
@@ -687,7 +703,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
   const [region, setRegion] = React.useState("hnd1");
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+    <div className="w-full max-w-sm">
       <div className="space-y-4">
         <div className="space-y-1.5">
           <label className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -791,6 +807,13 @@ function DialogDemo({ locale }: { locale: Locale }) {
   const [workspaceName, setWorkspaceName] = React.useState(defaultWorkspaceName);
   const [draft, setDraft] = React.useState(defaultWorkspaceName);
   const [savedNotice, setSavedNotice] = React.useState(false);
+  const savedTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (savedTimerRef.current !== null) window.clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   React.useEffect(() => {
     const prevDefault = prevDefaultRef.current;
@@ -806,9 +829,21 @@ function DialogDemo({ locale }: { locale: Locale }) {
     if (trimmed) {
       setWorkspaceName(trimmed);
       setSavedNotice(true);
-      window.setTimeout(() => setSavedNotice(false), 1800);
+      if (savedTimerRef.current !== null) window.clearTimeout(savedTimerRef.current);
+      savedTimerRef.current = window.setTimeout(() => {
+        savedTimerRef.current = null;
+        setSavedNotice(false);
+      }, 1800);
     }
     setOpen(false);
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSave();
+    }
   };
 
   return (
@@ -829,6 +864,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
             locale={locale}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder={t("输入工作区名称", "Enter workspace name")}
           />
         </div>
@@ -888,7 +924,12 @@ function DialogDemo({ locale }: { locale: Locale }) {
           <label className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
             {t("工作区名称", "Workspace name")}
           </label>
-          <ToneInput locale={locale} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <ToneInput
+            locale={locale}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={handleInputKeyDown}
+          />
         </div>
       </ToneDialog>
     </div>
@@ -960,7 +1001,7 @@ function InputDemo({ locale }: { locale: Locale }) {
   const slugInvalid = !/^[a-z0-9-]+$/.test(slug);
 
   return (
-    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+    <div className="w-full max-w-md">
       <div className="space-y-4">
         {/* Default + Label + Leading Icon + Clearable */}
         <div className="space-y-1.5">
@@ -1129,7 +1170,7 @@ function PopoverDemo({ locale }: { locale: Locale }) {
                 setOnlyProd(false);
                 setOnlyFailed(false);
               }}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
             >
               {t("重置", "Reset")}
             </button>
@@ -1300,7 +1341,7 @@ function TableDemo({ locale }: { locale: Locale }) {
             <ToneTableHead>{t("接口路径", "Endpoint")}</ToneTableHead>
             <ToneTableHead>{t("区域", "Region")}</ToneTableHead>
             <ToneTableHead>{t("状态", "Status")}</ToneTableHead>
-            <ToneTableHead className="text-right">P95</ToneTableHead>
+            <ToneTableHead className="text-end">P95</ToneTableHead>
           </ToneTableRow>
         </ToneTableHeader>
         <ToneTableBody>
@@ -1315,7 +1356,7 @@ function TableDemo({ locale }: { locale: Locale }) {
               <ToneTableCell>
                 <ToneBadge tone={row.status}>{row.statusLabel}</ToneBadge>
               </ToneTableCell>
-              <ToneTableCell className="tone-tabular text-right font-sans text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              <ToneTableCell className="tone-tabular text-end font-sans text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {row.p95}
               </ToneTableCell>
             </ToneTableRow>
@@ -1351,6 +1392,7 @@ export function ButtonMatrixDemo() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <ToneButton variant="primary">Primary</ToneButton>
+        <ToneButton variant="accent">Publish</ToneButton>
         <ToneButton variant="secondary">Secondary</ToneButton>
         <ToneButton variant="ghost">Ghost</ToneButton>
         <ToneButton variant="destructive">Destructive</ToneButton>
@@ -1361,15 +1403,14 @@ export function ButtonMatrixDemo() {
         <ToneButton variant="secondary" size="md">Medium</ToneButton>
         <ToneButton variant="secondary" size="lg">Large</ToneButton>
         <ToneButton
-          variant="primary"
+          variant="secondary"
           loading={loading}
-          className="min-w-[108px]"
           onClick={() => {
             setLoading(true);
             setTimeout(() => setLoading(false), 1400);
           }}
         >
-          {loading ? "Saving" : "Save changes"}
+          Save changes
         </ToneButton>
         <ToneButton variant="secondary" disabled>Disabled</ToneButton>
       </div>
@@ -1763,7 +1804,7 @@ export function EndpointsTableDemo() {
         <ToneTableRow>
           <ToneTableHead>Endpoint</ToneTableHead>
           <ToneTableHead>Status</ToneTableHead>
-          <ToneTableHead className="text-right">P95</ToneTableHead>
+          <ToneTableHead className="text-end">P95</ToneTableHead>
         </ToneTableRow>
       </ToneTableHeader>
       <ToneTableBody>
@@ -1772,7 +1813,7 @@ export function EndpointsTableDemo() {
           <ToneTableCell>
             <ToneBadge tone="success">Healthy</ToneBadge>
           </ToneTableCell>
-          <ToneTableCell className="tone-tabular text-right font-sans">18 ms</ToneTableCell>
+          <ToneTableCell className="tone-tabular text-end font-sans">18 ms</ToneTableCell>
         </ToneTableRow>
       </ToneTableBody>
     </ToneTable>

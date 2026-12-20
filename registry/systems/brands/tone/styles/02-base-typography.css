@@ -797,11 +797,15 @@ textarea,
 }
 
 /* Apple Continuous Superellipse Corners Base Fallback (Lives in @layer tone.base so @layer tone.components
- * and @layer tone.utilities rules like corner-shape: round on circular controls cleanly override it) */
+ * and @layer tone.utilities rules like capsule superellipse(1.06) or circular round cleanly override it) */
 @supports (corner-shape: squircle) {
   :where([class*="tone-"], [class*="rounded-"], button, input, select, textarea, dialog),
-  :where([class*="tone-"], [class*="rounded-"])::before,
-  :where([class*="tone-"], [class*="rounded-"])::after {
+  :where(*) {
     corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  }
+
+  :where(*)::before,
+  :where(*)::after {
+    corner-shape: inherit;
   }
 }

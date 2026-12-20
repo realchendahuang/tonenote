@@ -34,7 +34,7 @@ import {
   formatHex as culoriFormatHex,
   parse as culoriParse,
 } from "culori";
-import { Aperture, Command, GripVertical, Moon, Search, Sun } from "lucide-react";
+import { Command, GripVertical, Moon, Search, Sun } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import {
@@ -309,7 +309,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
           </div>
         </div>
 
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl<ToneCanvasId>
             ariaLabel={t("画布", "Canvas")}
             size="sm"
@@ -496,7 +496,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                     cancelEntry();
                     wght.setSmooth(tier.weight);
                   }}
-                  className="tone-focus relative flex cursor-pointer flex-col items-start justify-between gap-2 px-5 py-6 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:flex-row sm:items-baseline sm:px-8 sm:py-7"
+                  className="tone-focus relative flex cursor-pointer flex-col items-start justify-between gap-2 px-5 py-6 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:flex-row sm:items-baseline sm:px-8 sm:py-7"
                 >
                   {isSelected && (
                     <motion.span
@@ -531,7 +531,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
       </div>
 
       <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_1fr] sm:gap-10">
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl<ToneFontPresetId>
             ariaLabel={t("字体", "Typeface")}
             size="sm"
@@ -757,18 +757,6 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
     }
   };
 
-  const orbTarget = isCompactStage
-    ? beat === 1
-      ? { x: -58, y: -116 }
-      : beat === 2
-        ? { x: 64, y: 102 }
-        : { x: 56, y: -102 }
-    : beat === 1
-      ? { x: -180, y: -88 }
-      : beat === 2
-        ? { x: 170, y: 84 }
-        : { x: -dragOffset.x * 0.55 + 150, y: -96 };
-
   return (
     <div className="flex w-full flex-col gap-5 sm:gap-8">
       <div
@@ -787,8 +775,8 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
             </span>
             <div className="flex items-end justify-between gap-2 sm:gap-4">
               <div className="flex flex-col gap-1.5 sm:gap-2">
-                <div className="h-2 w-10 rounded-full bg-[var(--tone-accent)] sm:h-3 sm:w-36" />
-                <div className="h-2 w-7 rounded-full bg-[var(--tone-ink-on-primary)] opacity-45 sm:h-3 sm:w-24" />
+                <div className="h-2 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)] sm:h-3 sm:w-36" />
+                <div className="h-2 w-7 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink-on-primary)] opacity-45 sm:h-3 sm:w-24" />
               </div>
               <div className="hidden size-24 rounded-full border-2 border-[var(--tone-accent)] sm:block sm:size-32" />
             </div>
@@ -811,7 +799,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 />
               ))}
             </div>
-            <div className="relative z-10 flex size-28 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-accent)] shadow-[var(--tone-shadow-lg)] sm:size-64">
+            <div className="relative z-10 flex size-28 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-accent)] shadow-[var(--tone-shadow-lg)] sm:size-64">
               <span className="tone-display-heading tone-tabular text-[length:calc(40px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-on-accent)] sm:text-[length:calc(108px*var(--tone-font-scale,1))]">
                 135°
               </span>
@@ -825,40 +813,15 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
             </div>
             <div className="flex items-end justify-between gap-2 sm:gap-4">
               <div className="hidden grid-cols-3 gap-2 sm:grid">
-                <span className="h-24 w-4 rounded-full bg-[var(--tone-primary)]" />
-                <span className="h-24 w-4 rounded-full bg-[var(--tone-accent)]" />
-                <span className="h-24 w-4 rounded-full bg-[var(--tone-border-strong)]" />
+                <span className="h-24 w-4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]" />
+                <span className="h-24 w-4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]" />
+                <span className="h-24 w-4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
               </div>
               <span className="tone-display-heading tone-tabular ml-auto text-[length:calc(30px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(136px*var(--tone-font-scale,1))]">
                 03
               </span>
             </div>
           </div>
-        </motion.div>
-
-        <motion.div
-          aria-hidden="true"
-          animate={
-            reduced
-              ? undefined
-              : {
-                  x: orbTarget.x,
-                  y: orbTarget.y,
-                  scaleX: isGliding ? 1.12 : 1,
-                  scaleY: isGliding ? 1.06 : 1,
-                }
-          }
-          transition={orbGlideTx}
-          data-tone-glass-clarity="clear"
-          data-gliding="true"
-          className="tone-glass-pill-active pointer-events-none absolute z-10 flex h-12 w-24 items-center justify-between px-3 sm:h-18 sm:w-36 sm:px-4"
-        >
-          <span className="size-2 rounded-full bg-[var(--tone-accent)] sm:size-2.5" />
-          <Aperture
-            className="size-3.5 text-[var(--tone-ink)] sm:size-4"
-            strokeWidth={1.5}
-            absoluteStrokeWidth
-          />
         </motion.div>
 
         <motion.div
@@ -888,14 +851,16 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               borderRadius: lensExpanded ? 24 : 999,
             }}
             transition={morphTransition}
-            className="max-w-full"
+            className={lensExpanded ? "max-w-full" : "tone-corner-capsule max-w-full"}
           >
             <ToneGlass
               tier="floating"
+              media
               interactive
               glintMode="both"
               data-tone-glass-clarity={clarity}
-              className="overflow-hidden rounded-[inherit]"
+              data-tone-glass-radius={lensExpanded ? undefined : "pill"}
+              className="overflow-hidden rounded-[inherit] border-[var(--tone-glass-media-border)]"
             >
               <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <GripVertical
@@ -906,10 +871,10 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-shadow-xs)]">
                   <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                 </span>
-                <span className="inline-flex h-7 flex-1 items-center justify-center rounded-full bg-[var(--tone-bg-surface)] px-3 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+                <span className="inline-flex h-7 flex-1 items-center justify-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-surface)] px-3 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
                   {clarity} · 135°
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                   <Command className="size-3" strokeWidth={1.5} absoluteStrokeWidth />K
                 </span>
               </div>
@@ -933,7 +898,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                           handleSelectAnchor(row.id);
                           setLensExpanded(false);
                         }}
-                        className={`tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] ${
+                        className={`tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] ${
                           active
                             ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                             : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
@@ -993,7 +958,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
             type="button"
             onClick={() => toggleMode(modeToggleRef.current)}
             aria-label={isDark ? t("浅色", "Light") : t("深色", "Dark")}
-            className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {isDark ? (
               <Sun className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1246,7 +1211,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                   rotateX: plateRotateX,
                 }}
                 transition={activePlateTransition}
-                className={`tone-focus absolute flex h-[76px] w-[232px] cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border px-4 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] sm:h-[94px] sm:w-[376px] sm:px-5 sm:py-3 lg:h-[100px] lg:w-[436px] ${
+                className={`tone-focus absolute flex h-[76px] w-[232px] cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border px-4 py-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] sm:h-[94px] sm:w-[376px] sm:px-5 sm:py-3 lg:h-[100px] lg:w-[436px] ${
                   tier.surfaceClass
                 } ${isSelected ? "border-[var(--tone-accent)]" : ""}`}
               >
@@ -1271,8 +1236,8 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                     aria-hidden="true"
                     className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-2"
                   >
-                    <span className="h-2 w-20 rounded-full bg-[var(--tone-bg-muted)] sm:w-28" />
-                    <span className="h-2 w-8 rounded-full bg-[var(--tone-accent-soft)] sm:w-12" />
+                    <span className="h-2 w-20 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] sm:w-28" />
+                    <span className="h-2 w-8 rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-soft)] sm:w-12" />
                   </div>
                 ) : null}
               </motion.button>
@@ -1292,7 +1257,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => handleSelectSpring(track.id)}
-                className="tone-focus flex w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:gap-5 sm:px-3"
+                className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:min-h-0 sm:gap-5 sm:px-3"
               >
                 <span
                   className={`w-[54px] shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:w-[68px] ${
@@ -1307,7 +1272,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                   aria-hidden="true"
                   className="relative flex h-5 flex-1 items-center"
                 >
-                  <span className="h-[2px] w-full rounded-full bg-[var(--tone-border)]" />
+                  <span className="h-[2px] w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]" />
                   <span className="absolute left-0 h-2.5 w-px bg-[var(--tone-border-strong)]" />
                   <span className="absolute right-0 h-2.5 w-px bg-[var(--tone-border-strong)]" />
                   <motion.span
@@ -1340,7 +1305,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
       {/* Quiet Control Bar: Spring Physics Selector + Light / Dark Polarity Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl<SpringPresetKey>
             ariaLabel={t("弹簧物理", "Spring physics")}
             size="sm"
@@ -1358,7 +1323,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
           type="button"
           onClick={() => toggleMode(modeToggleRef.current)}
           aria-label={isDark ? t("浅色", "Light") : t("深色", "Dark")}
-          className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+          className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
         >
           {isDark ? (
             <Sun className="size-4" strokeWidth={1.5} absoluteStrokeWidth />

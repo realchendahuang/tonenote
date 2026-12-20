@@ -63,7 +63,6 @@ import {
   GripVertical,
   Heart,
   MoreHorizontal,
-  MousePointerClick,
   RotateCcw,
   Search,
   Settings,
@@ -82,6 +81,33 @@ import {
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
+
+function StableToggleLabel({
+  active,
+  activeLabel,
+  inactiveLabel,
+}: {
+  active: boolean;
+  activeLabel: React.ReactNode;
+  inactiveLabel: React.ReactNode;
+}) {
+  return (
+    <span className="inline-grid place-items-center">
+      <span
+        className={active ? "[grid-area:1/1]" : "invisible [grid-area:1/1]"}
+        aria-hidden={!active || undefined}
+      >
+        {activeLabel}
+      </span>
+      <span
+        className={!active ? "[grid-area:1/1]" : "invisible [grid-area:1/1]"}
+        aria-hidden={active || undefined}
+      >
+        {inactiveLabel}
+      </span>
+    </span>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* 17. Interaction States ("states")                                          */
@@ -181,10 +207,19 @@ const PARITY_TREE_NODES: ReadonlyArray<ToneTreeSelectNode> = [
   },
 ];
 
-function StatesTopic({ locale }: { locale: Locale }) {
+const DEFAULT_SIM_FLAGS: Record<Exclude<StateFlag, "rest">, boolean> = {
+  disabled: false,
+  loading: false,
+  error: true,
+  active: false,
+  "focus-visible": true,
+  selected: false,
+  hover: true,
+};
+
+function StatesTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
   const t = useLocaleCopy("system-inputs", locale);
   const [lockedBusy, setLockedBusy] = React.useState(false);
-  const lockedBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const timerRef = React.useRef<number | null>(null);
 
   // Family Parity Matrix interactive state (8 size="md" fields + 3 secondary buttons)
@@ -199,15 +234,16 @@ function StatesTopic({ locale }: { locale: Locale }) {
   const parityBtnTimersRef = React.useRef<number[]>([]);
 
   // State-priority override simulator flags
-  const [simFlags, setSimFlags] = React.useState<Record<Exclude<StateFlag, "rest">, boolean>>({
-    disabled: false,
-    loading: false,
-    error: true,
-    active: false,
-    "focus-visible": true,
-    selected: false,
-    hover: true,
-  });
+  const [simFlags, setSimFlags] =
+    React.useState<Record<Exclude<StateFlag, "rest">, boolean>>(DEFAULT_SIM_FLAGS);
+
+  const simFlagsModified = React.useMemo(
+    () =>
+      (Object.keys(DEFAULT_SIM_FLAGS) as Array<Exclude<StateFlag, "rest">>).some(
+        (key) => simFlags[key] !== DEFAULT_SIM_FLAGS[key]
+      ),
+    [simFlags]
+  );
 
   const winningState: StateFlag = React.useMemo(() => {
     for (const item of STATE_PRECEDENCE) {
@@ -282,22 +318,14 @@ function StatesTopic({ locale }: { locale: Locale }) {
       <SystemStageFrame
         id="family-parity-matrix"
         label={t("同家族像素齐整度验收台", "Family Parity Matrix")}
-        actions={
-          <ToneBadge tone="neutral">
-            {t("8 表单原语 · 3 按钮兄弟 · size=md", "8 Fields · 3 Buttons · size=md")}
-          </ToneBadge>
-        }
       >
         <div className="min-w-0 space-y-5">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-                {t(
-                  "表单输入与选择器家族（统一 .tone-field-surface · 高度/圆角/底色/描边/阴影像素全等）",
-                  "Form Inputs & Pickers (.tone-field-surface — identical height, radius, surface, border & shadow)"
-                )}
+                {t("表单输入", "Form fields")}
               </span>
-              <span className="tone-tabular text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 h: --tone-control-h-md · r: --tone-radius-md
               </span>
             </div>
@@ -428,20 +456,14 @@ function StatesTopic({ locale }: { locale: Locale }) {
           <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-                {t(
-                  "动作按钮三兄弟（variant=secondary · 同源实体底色、描边、圆角与阴影）",
-                  "Action Button Siblings (variant=secondary — identical surface, border, radius & shadow)"
-                )}
-              </span>
-              <span className="tone-tabular text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                ToneButton · ToneSplitButton · ToneStatefulButton
+                {t("动作按钮", "Action buttons")}
               </span>
             </div>
 
             <div data-parity-matrix="buttons" className="flex flex-wrap items-center gap-3">
               <div data-parity-btn="secondary">
                 <ToneButton variant="secondary" size="md">
-                  {t("次要操作", "Secondary")}
+                  {t("保存", "Save")}
                 </ToneButton>
               </div>
               <div data-parity-btn="secondary">
@@ -479,18 +501,12 @@ function StatesTopic({ locale }: { locale: Locale }) {
         id="state-matrix"
         label={t("状态矩阵", "State matrix")}
         actions={
-          <ToneButton
-            ref={lockedBtnRef}
-            size="sm"
-            variant="primary"
-            loading={lockedBusy}
-            onClick={triggerWidthLocked}
-          >
-            {t("加载状态", "Loading")}
+          <ToneButton size="sm" variant="primary" loading={lockedBusy} onClick={triggerWidthLocked}>
+            {t("演示加载", "Preview loading")}
           </ToneButton>
         }
       >
-        <div className="tone-scrollbar overflow-x-auto">
+        <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
           <table className="w-full min-w-[600px] border-collapse text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]">
             <thead>
               <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
@@ -529,7 +545,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch defaultChecked={false} ariaLabel="Rest switch" />
+                  <ToneSwitch defaultChecked={false} ariaLabel={t("静息态开关", "Rest switch")} />
                 </td>
               </tr>
 
@@ -563,7 +579,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch defaultChecked={false} ariaLabel="Hover switch" />
+                  <ToneSwitch defaultChecked={false} ariaLabel={t("悬停态开关", "Hover switch")} />
                 </td>
               </tr>
 
@@ -599,7 +615,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch checked onCheckedChange={() => {}} ariaLabel="Selected switch" />
+                  <ToneSwitch defaultChecked ariaLabel={t("选中态开关", "Selected switch")} />
                 </td>
               </tr>
 
@@ -641,9 +657,9 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 <td className="px-3 py-2.5">
                   <span
                     style={{ boxShadow: "var(--tone-shadow-focus)" }}
-                    className="inline-flex rounded-full"
+                    className="inline-flex rounded-[var(--tone-radius-pill)]"
                   >
-                    <ToneSwitch checked onCheckedChange={() => {}} ariaLabel="Focus switch" />
+                    <ToneSwitch defaultChecked ariaLabel={t("焦点态开关", "Focus switch")} />
                   </span>
                 </td>
               </tr>
@@ -681,7 +697,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch checked onCheckedChange={() => {}} ariaLabel="Active switch" />
+                  <ToneSwitch defaultChecked ariaLabel={t("按下态开关", "Active switch")} />
                 </td>
               </tr>
 
@@ -711,7 +727,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </ToneBadge>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch aria-invalid="true" ariaLabel="Error switch" />
+                  <ToneSwitch aria-invalid="true" ariaLabel={t("报错态开关", "Error switch")} />
                 </td>
               </tr>
 
@@ -744,7 +760,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch disabled checked ariaLabel="Loading switch" />
+                  <ToneSwitch disabled checked ariaLabel={t("加载态开关", "Loading switch")} />
                 </td>
               </tr>
 
@@ -776,7 +792,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneSwitch disabled ariaLabel="Disabled switch" />
+                  <ToneSwitch disabled ariaLabel={t("禁用态开关", "Disabled switch")} />
                 </td>
               </tr>
             </tbody>
@@ -788,14 +804,16 @@ function StatesTopic({ locale }: { locale: Locale }) {
         id="state-priority"
         label={t("优先级", "Priority")}
         actions={
-          <ToneBadge tone="accent">
-            {(() => {
-              const winningEntry = STATE_PRECEDENCE.find((s) => s.id === winningState);
-              return t("生效：{v0}", "Active: {v0}", {
-                v0: winningEntry ? t(winningEntry.zh, winningEntry.en) : winningState,
-              });
-            })()}
-          </ToneBadge>
+          simFlagsModified ? (
+            <button
+              type="button"
+              onClick={() => setSimFlags(DEFAULT_SIM_FLAGS)}
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+            >
+              <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{t("重置", "Reset")}</span>
+            </button>
+          ) : null
         }
       >
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
@@ -808,9 +826,10 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 <button
                   key={st.id}
                   type="button"
+                  aria-pressed={on}
                   onClick={() => toggleFlag(key)}
                   className={[
-                    "tone-focus flex cursor-pointer flex-col justify-between gap-1 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors",
+                    "tone-focus flex min-h-[44px] cursor-pointer flex-col justify-between gap-1 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors",
                     isWinner
                       ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-accent)]/40"
                       : on
@@ -890,7 +909,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                     : ""
                 }
               >
-                {t("按钮", "Button")}
+                {t("保存", "Save")}
               </ToneButton>
 
               <div className="min-w-[140px] flex-1">
@@ -898,7 +917,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   locale={locale}
                   size="sm"
                   readOnly
-                  value={t("当前生效：{winningState}", "state: {winningState}", { winningState })}
+                  value={t("设计变量规范", "Design tokens")}
                   aria-label={t("叠加后的输入框", "Resolved state input")}
                   disabled={winningState === "disabled"}
                   error={winningState === "error"}
@@ -916,6 +935,8 @@ function StatesTopic({ locale }: { locale: Locale }) {
           </div>
         </div>
       </SystemStageFrame>
+
+      {children ? <div className="min-w-0 space-y-10 pt-5">{children}</div> : null}
 
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
@@ -955,6 +976,8 @@ const SELECTABLE_DOCS = [
 
 function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-inputs", locale);
+  const focusSwitchId = React.useId();
+  const rowRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const [lastModality, setLastModality] = React.useState<"keyboard" | "pointer" | "idle">("idle");
   const [forceFocusRing, setForceFocusRing] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(["doc-1", "doc-3"]);
@@ -1029,7 +1052,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
     },
     {
       token: "--tone-bg-selected",
-      value: "rgba(accent, 9% / 14%)",
+      value: "9% / 14% accent α",
       note: t("多选列表与上下文菜单激活底色", "Multi-select rows & active items"),
     },
     {
@@ -1081,21 +1104,21 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
             if (e.key === "Tab") setLastModality("keyboard");
           }}
           onPointerDownCapture={() => setLastModality("pointer")}
-          className="flex flex-wrap items-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]"
+          className="flex flex-wrap items-center gap-3"
         >
-          <ToneButton
-            size="sm"
-            variant="primary"
-            style={forceFocusRing ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
-          >
-            {t("主操作", "Primary")}
-          </ToneButton>
           <ToneButton
             size="sm"
             variant="secondary"
             style={forceFocusRing ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
           >
-            {t("次操作", "Secondary")}
+            {t("取消", "Cancel")}
+          </ToneButton>
+          <ToneButton
+            size="sm"
+            variant="primary"
+            style={forceFocusRing ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
+          >
+            {t("保存", "Save")}
           </ToneButton>
           <div className="w-44 max-w-full">
             <ToneInput
@@ -1113,12 +1136,20 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
               }
             />
           </div>
-          <span
-            style={forceFocusRing ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
-            className="inline-flex rounded-full"
-          >
-            <ToneSwitch defaultChecked label={t("焦点开关", "Switch")} />
-          </span>
+          <div className="inline-flex items-center gap-2">
+            <span
+              style={forceFocusRing ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
+              className="inline-flex rounded-[var(--tone-radius-pill)]"
+            >
+              <ToneSwitch id={focusSwitchId} defaultChecked ariaLabel={t("焦点开关", "Switch")} />
+            </span>
+            <label
+              htmlFor={focusSwitchId}
+              className="cursor-pointer text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] select-none"
+            >
+              {t("焦点开关", "Switch")}
+            </label>
+          </div>
         </div>
       </SystemStageFrame>
 
@@ -1137,7 +1168,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                   <button
                     type="button"
                     onClick={() => setSelectedIds([])}
-                    className="tone-focus cursor-pointer text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     {t("清空", "Clear")}
                   </button>
@@ -1145,7 +1176,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                   <button
                     type="button"
                     onClick={() => setSelectedIds(SELECTABLE_DOCS.map((d) => d.id))}
-                    className="tone-focus cursor-pointer text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)] hover:underline"
+                    className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)] hover:underline"
                   >
                     {t("全选", "Select all")}
                   </button>
@@ -1159,11 +1190,26 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                 return (
                   <button
                     key={doc.id}
+                    ref={(el) => {
+                      rowRefs.current[idx] = el;
+                    }}
                     type="button"
                     aria-pressed={selected}
                     onClick={(e) => handleRowSelect(doc.id, idx, e.shiftKey)}
+                    onKeyDown={(e) => {
+                      if (e.nativeEvent.isComposing) return;
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        const next = (idx + 1) % SELECTABLE_DOCS.length;
+                        rowRefs.current[next]?.focus();
+                      } else if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        const prev = (idx - 1 + SELECTABLE_DOCS.length) % SELECTABLE_DOCS.length;
+                        rowRefs.current[prev]?.focus();
+                      }
+                    }}
                     className={[
-                      "tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors select-none",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors select-none sm:min-h-[38px]",
                       selected
                         ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)] ring-1 ring-[var(--tone-accent)]/25"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -1173,7 +1219,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                       <span
                         aria-hidden="true"
                         className={[
-                          "inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                          "inline-flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors",
                           selected
                             ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                             : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]",
@@ -1204,18 +1250,12 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                 locale={locale}
                 mobileTitle={t("快捷操作", "Quick Actions")}
               >
-                <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-xs)]">
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      <MousePointerClick
-                        size={14}
-                        strokeWidth={TONE_ICON_STROKE}
-                        absoluteStrokeWidth
-                        className="shrink-0 text-[var(--tone-accent)]"
-                      />
-                      <span className="truncate">{t("上下文菜单", "Context menu")}</span>
+                    <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                      {t("设计变量规范", "Design tokens")}
                     </div>
-                    <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                       {contextLog}
                     </div>
                   </div>
@@ -1228,6 +1268,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                         size="icon-sm"
                         variant="secondary"
                         aria-label={t("打开菜单", "Open menu")}
+                        className="tone-touch-target"
                       >
                         <MoreHorizontal
                           size={14}
@@ -1381,6 +1422,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
   );
 
   const handleSandboxKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       e.stopPropagation();
@@ -1546,6 +1588,18 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                 </ToneBadge>
               ))}
             </div>
+            {blockedEnters > 0 || submittedHistory.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setBlockedEnters(0);
+                  setSubmittedHistory([]);
+                }}
+                className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+              >
+                {t("清空", "Clear")}
+              </button>
+            ) : null}
           </div>
         </div>
       </SystemStageFrame>
@@ -1556,7 +1610,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
           tabIndex={0}
           onKeyDown={handleSandboxKeyDown}
           aria-label={t("快捷键测试区", "Shortcut test area")}
-          className="tone-focus grid min-w-0 grid-cols-1 gap-4 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:grid-cols-12"
+          className="tone-focus grid min-w-0 grid-cols-1 gap-4 rounded-[var(--tone-radius-md)] lg:grid-cols-12"
         >
           {/* Left: 6 Interactive Physical Keycaps */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:col-span-6">
@@ -1568,10 +1622,10 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                   type="button"
                   onClick={() => triggerShortcutAction(sc.id)}
                   className={[
-                    "tone-focus flex cursor-pointer flex-col justify-between gap-2 rounded-[var(--tone-radius-md)] border p-2.5 text-left transition-colors",
+                    "tone-focus flex min-h-[44px] cursor-pointer flex-col justify-between gap-2 rounded-[var(--tone-radius-md)] p-2.5 text-left transition-colors",
                     lit
-                      ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)]"
-                      : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+                      ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-accent)]/40"
+                      : "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)]",
                   ].join(" ")}
                 >
                   <div className="flex items-center gap-1">
@@ -1590,7 +1644,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* Right: 0ms Command Cursor Preview */}
-          <div className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 lg:col-span-6">
+          <div className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {paletteChipOpen ? t("命令面板", "Command palette") : t("命令列表", "Commands")}
@@ -1604,20 +1658,22 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
               )}
             </div>
 
-            <div className="space-y-1">
+            <div role="listbox" aria-label={t("命令列表", "Commands")} className="space-y-1">
               {COMMAND_ITEMS.map((item, idx) => {
                 const active = idx === cursorIndex;
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    role="option"
+                    aria-selected={active}
                     onClick={() => {
                       setCursorIndex(idx);
                       setExecutedItem(t(item.zh, item.en));
                       flashKey("enter");
                     }}
                     className={[
-                      "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] sm:min-h-[36px]",
                       active
                         ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -1645,11 +1701,11 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
 const INITIAL_QUEUE = [
   {
     id: "q1",
-    zh: "1. 整理本周发布说明",
-    en: "1. Draft this week's release notes",
+    zh: "整理本周发布说明",
+    en: "Draft this week's release notes",
   },
-  { id: "q2", zh: "2. 校对官网文案", en: "2. Proofread the site copy" },
-  { id: "q3", zh: "3. 更新品牌素材包", en: "3. Update the brand asset pack" },
+  { id: "q2", zh: "校对官网文案", en: "Proofread the site copy" },
+  { id: "q3", zh: "更新品牌素材包", en: "Update the brand asset pack" },
 ];
 
 function TouchGesturesTopic({ locale }: { locale: Locale }) {
@@ -1662,6 +1718,10 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
   // Drag / Reorder list state
   const [queue, setQueue] = React.useState(INITIAL_QUEUE);
   const [dragIdx, setDragIdx] = React.useState<number | null>(null);
+  const isQueueReordered = React.useMemo(
+    () => queue.some((item, idx) => item.id !== INITIAL_QUEUE[idx]?.id),
+    [queue]
+  );
 
   const moveItem = (from: number, to: number) => {
     if (to < 0 || to >= queue.length || from === to) return;
@@ -1732,13 +1792,20 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
             {toolbarActions.map((act) => {
               const IconComp = act.icon;
               const label = t(act.zh, act.en);
+              const isSelected = lastTapped === label;
               return (
                 <button
                   key={act.id}
                   type="button"
                   aria-label={label}
+                  aria-pressed={isSelected}
                   onClick={() => setLastTapped(label)}
-                  className="tone-focus tone-touch-target group relative inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] transition-colors hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+                  className={[
+                    "tone-focus tone-touch-target group relative inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border transition-colors",
+                    isSelected
+                      ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)] text-[var(--tone-accent-ink)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+                  ].join(" ")}
                 >
                   <IconComp size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   {revealHitAreas ? (
@@ -1746,7 +1813,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 left-1/2 size-[44px] -translate-x-1/2 -translate-y-1/2 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]/50"
                     >
-                      <span className="tone-tabular absolute -top-3 left-1/2 -translate-x-1/2 rounded-[4px] bg-[var(--tone-accent)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium text-[var(--tone-ink-on-accent)]">
+                      <span className="tone-tabular absolute -top-3 left-1/2 -translate-x-1/2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium text-[var(--tone-ink-on-accent)]">
                         44
                       </span>
                     </span>
@@ -1772,7 +1839,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                     setSlideConfirmed(false);
                     setSlideKey((k) => k + 1);
                   }}
-                  className="tone-focus inline-flex cursor-pointer items-center gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)] hover:underline"
+                  className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)] hover:underline"
                 >
                   <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{t("重置", "Reset")}</span>
@@ -1795,8 +1862,23 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
         </div>
 
         <div className="min-w-0 lg:col-span-6">
-          <SystemStageFrame id="reorder" label={t("拖拽排序", "Reorder")}>
-            <div className="space-y-1.5">
+          <SystemStageFrame
+            id="reorder"
+            label={t("拖拽排序", "Reorder")}
+            actions={
+              isQueueReordered ? (
+                <button
+                  type="button"
+                  onClick={() => setQueue(INITIAL_QUEUE)}
+                  className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+                >
+                  <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{t("重置", "Reset")}</span>
+                </button>
+              ) : null
+            }
+          >
+            <div className="space-y-2">
               {queue.map((item, idx) => (
                 <div
                   key={item.id}
@@ -1811,7 +1893,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                   }}
                   onDragEnd={() => setDragIdx(null)}
                   className={[
-                    "flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors",
+                    "flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors",
                     dragIdx === idx
                       ? "bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-sm)] ring-1 ring-[var(--tone-accent)]/30"
                       : "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)]",
@@ -1824,19 +1906,22 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                       absoluteStrokeWidth
                       className="shrink-0 text-[var(--tone-ink-faint)]"
                     />
+                    <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {idx + 1}.
+                    </span>
                     <span className="truncate font-medium text-[var(--tone-ink)]">
                       {t(item.zh, item.en)}
                     </span>
                   </span>
 
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-2">
                     <ToneButton
                       variant="secondary"
                       size="icon-sm"
                       disabled={idx === 0}
                       onClick={() => moveItem(idx, idx - 1)}
                       aria-label={t("上移一项", "Move up")}
-                      className="size-6"
+                      className="tone-touch-target size-7"
                     >
                       <ArrowUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </ToneButton>
@@ -1846,7 +1931,7 @@ function TouchGesturesTopic({ locale }: { locale: Locale }) {
                       disabled={idx === queue.length - 1}
                       onClick={() => moveItem(idx, idx + 1)}
                       aria-label={t("下移一项", "Move down")}
-                      className="size-6"
+                      className="tone-touch-target size-7"
                     >
                       <ArrowDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </ToneButton>
@@ -1874,9 +1959,19 @@ const CURSOR_ROWS = [
   { id: "r4", zh: "查看对比度报告", en: "View contrast report" },
 ] as const;
 
-function MotionTopic({ locale }: { locale: Locale }) {
+function MotionTopic({
+  locale,
+  motionMode: controlledMotionMode,
+  onMotionModeChange,
+}: {
+  locale: Locale;
+  motionMode?: ToneMotionMode;
+  onMotionModeChange?: (next: ToneMotionMode) => void;
+}) {
   const t = useLocaleCopy("system-inputs", locale);
-  const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
+  const [localMotionMode, setLocalMotionMode] = React.useState<ToneMotionMode>("normal");
+  const motionMode = controlledMotionMode ?? localMotionMode;
+  const setMotionMode = onMotionModeChange ?? setLocalMotionMode;
   const isReducedOrInstant = motionMode !== "normal";
 
   // 4 Real Spring Components
@@ -1901,7 +1996,39 @@ function MotionTopic({ locale }: { locale: Locale }) {
 
   // 0ms command cursor + <=250ms duration ladder
   const [cursorIdx, setCursorIdx] = React.useState(1);
-  const [durationPlaying, setDurationPlaying] = React.useState(false);
+  const [durationPhase, setDurationPhase] = React.useState<"rest" | "reset" | "playing">("rest");
+  const durationRafRef = React.useRef<number | null>(null);
+  const durationTimerRef = React.useRef<number | null>(null);
+
+  const clearDurationReplay = React.useCallback(() => {
+    if (durationRafRef.current !== null) {
+      window.cancelAnimationFrame(durationRafRef.current);
+      durationRafRef.current = null;
+    }
+    if (durationTimerRef.current !== null) {
+      window.clearTimeout(durationTimerRef.current);
+      durationTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearDurationReplay, [clearDurationReplay]);
+
+  const handleReplayDuration = () => {
+    clearDurationReplay();
+    if (motionMode !== "normal") {
+      setDurationPhase((prev) => (prev === "playing" ? "rest" : "playing"));
+      return;
+    }
+    setDurationPhase("reset");
+    durationRafRef.current = window.requestAnimationFrame(() => {
+      durationRafRef.current = window.requestAnimationFrame(() => {
+        setDurationPhase("playing");
+        durationTimerRef.current = window.setTimeout(() => {
+          setDurationPhase("rest");
+        }, 720);
+      });
+    });
+  };
 
   const tokens: SystemTokenItem[] = [
     {
@@ -2018,7 +2145,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     ariaLabel={t("分段切换", "Segmented switch")}
                     options={[
                       { value: "design", label: t("设计", "Design") },
-                      { value: "tokens", label: "Tokens" },
+                      { value: "tokens", label: t("变量", "Tokens") },
                       { value: "code", label: t("源码", "Code") },
                     ]}
                   />
@@ -2058,7 +2185,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       initial={false}
                       animate={
                         isReducedOrInstant
-                          ? { opacity: tactileOn ? 1 : 0.45, scale: 1 }
+                          ? { opacity: tactileOn ? 1 : 0.45 }
                           : {
                               scale: tactileOn ? 1 : 0.9,
                               opacity: tactileOn ? 1 : 0.5,
@@ -2084,7 +2211,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
               </div>
 
               {/* 3. Fluid (420 / 34) -> Zero-Reflow ToneCollapse */}
-              <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+              <div className="flex min-w-0 flex-col gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -2094,8 +2221,17 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       stiffness 420 · damping 34 · ToneCollapse
                     </div>
                   </div>
-                  <ToneButton size="xs" variant="secondary" onClick={() => setFluidOpen((v) => !v)}>
-                    <span>{fluidOpen ? t("收起", "Collapse") : t("展开", "Expand")}</span>
+                  <ToneButton
+                    size="xs"
+                    variant="secondary"
+                    aria-expanded={fluidOpen}
+                    onClick={() => setFluidOpen((v) => !v)}
+                  >
+                    <StableToggleLabel
+                      active={fluidOpen}
+                      activeLabel={t("收起", "Collapse")}
+                      inactiveLabel={t("展开", "Expand")}
+                    />
                     <motion.span
                       initial={false}
                       animate={{ rotate: fluidOpen ? 180 : 0 }}
@@ -2131,10 +2267,14 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     aria-expanded={drawerOpen}
                     onClick={() => setDrawerOpen((v) => !v)}
                   >
-                    {drawerOpen ? t("收起", "Close") : t("拉起抽屉", "Open drawer")}
+                    <StableToggleLabel
+                      active={drawerOpen}
+                      activeLabel={t("收起", "Close")}
+                      inactiveLabel={t("拉起抽屉", "Open drawer")}
+                    />
                   </ToneButton>
                 </div>
-                <div className="relative h-[84px] overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
+                <div className="relative min-h-[108px] overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
                   <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("主内容区", "Main view")}
                   </div>
@@ -2145,9 +2285,9 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     data-open={drawerOpen ? "true" : "false"}
                     style={{
                       opacity: drawerOpen ? 1 : 0,
-                      transform: drawerOpen
-                        ? "translate3d(0, 0, 0)"
-                        : isReducedOrInstant
+                      transform: isReducedOrInstant
+                        ? "none"
+                        : drawerOpen
                           ? "translate3d(0, 0, 0)"
                           : "translate3d(0, 24px, 0)",
                       pointerEvents: drawerOpen ? "auto" : "none",
@@ -2162,7 +2302,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     }}
                     className="absolute inset-x-2 bottom-2 space-y-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-md)]"
                   >
-                    <div className="mx-auto h-1 w-7 rounded-full bg-[var(--tone-border-strong)]" />
+                    <div className="mx-auto h-1 w-7 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
                     <div className="flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))]">
                       <span className="font-medium text-[var(--tone-ink)]">
                         {t("导出配置", "Export options")}
@@ -2215,15 +2355,31 @@ function MotionTopic({ locale }: { locale: Locale }) {
                 0ms
               </span>
             </div>
-            <div className="relative space-y-1">
+            <div
+              role="listbox"
+              aria-label={t("高频列表高亮", "High-frequency list cursor")}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setCursorIdx((i) => (i - 1 + CURSOR_ROWS.length) % CURSOR_ROWS.length);
+                } else if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setCursorIdx((i) => (i + 1) % CURSOR_ROWS.length);
+                }
+              }}
+              className="relative space-y-1"
+            >
               {CURSOR_ROWS.map((row, idx) => (
                 <button
                   key={row.id}
                   type="button"
+                  role="option"
+                  aria-selected={idx === cursorIdx}
                   onMouseEnter={() => setCursorIdx(idx)}
                   onClick={() => setCursorIdx(idx)}
                   className={[
-                    "tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]",
+                    "tone-focus flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] sm:min-h-[34px]",
                     idx === cursorIdx
                       ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -2242,11 +2398,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
               <span className="font-semibold text-[var(--tone-ink)]">
                 {t("克制时长阶梯", "Calibrated timing ladder")}
               </span>
-              <ToneButton
-                size="xs"
-                variant="secondary"
-                onClick={() => setDurationPlaying((v) => !v)}
-              >
+              <ToneButton size="xs" variant="secondary" onClick={handleReplayDuration}>
                 {t("演示节奏", "Replay")}
               </ToneButton>
             </div>
@@ -2295,15 +2447,17 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       {tier.ms}ms
                     </span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--tone-bg-subtle)]">
+                  <div className="h-1.5 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)]">
                     <div
                       style={{
-                        transform: `scaleX(${durationPlaying ? 1 : tier.ms / 240})`,
+                        transform: `scaleX(${durationPhase === "reset" ? 0 : durationPhase === "playing" ? 1 : tier.ms / 240})`,
                         transformOrigin: "left center",
                         transition:
-                          motionMode !== "normal" ? "none" : `transform ${tier.ms}ms ${tier.ease}`,
+                          motionMode !== "normal" || durationPhase === "reset"
+                            ? "none"
+                            : `transform ${tier.ms}ms ${tier.ease}`,
                       }}
-                      className="h-full w-full rounded-full bg-[var(--tone-primary)]"
+                      className="h-full w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
                     />
                   </div>
                 </div>
@@ -2559,7 +2713,8 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
               </ToneButton>
               <ToneButton
                 size="sm"
-                variant={starred ? "accent" : "secondary"}
+                variant="secondary"
+                aria-pressed={starred}
                 sound={false}
                 onClick={() => {
                   setStarred((s) => !s);
@@ -2571,8 +2726,13 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
                   fill={starred ? "currentColor" : "none"}
+                  className={starred ? "text-[var(--tone-accent)]" : undefined}
                 />
-                <span>{starred ? t("已收藏", "Starred") : t("收藏", "Star")}</span>
+                <StableToggleLabel
+                  active={starred}
+                  activeLabel={t("已收藏", "Starred")}
+                  inactiveLabel={t("收藏", "Star")}
+                />
               </ToneButton>
             </div>
           </div>
@@ -2587,12 +2747,20 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
                 <ToneInput
                   locale={locale}
                   size="sm"
+                  inputMode="numeric"
                   value={quotaVal}
                   error={
                     quotaInvalid
                       ? t("数值超出 1–100 范围", "Value must be between 1 and 100")
                       : false
                   }
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      fireFromControl(quotaInvalid ? "error" : "confirm");
+                    }
+                  }}
                   onChange={(e) => {
                     const v = e.target.value;
                     const wasInvalid = quotaInvalid;
@@ -2687,23 +2855,27 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
                 {ACOUSTIC_PADS.map((pad) => (
                   <tr
                     key={pad.kind}
-                    tabIndex={0}
-                    role="button"
                     onClick={() => auditionPad(pad.kind)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        auditionPad(pad.kind);
-                      }
-                    }}
                     className={[
-                      "tone-focus cursor-pointer transition-colors",
+                      "cursor-pointer transition-colors",
                       activeCue === pad.kind
                         ? "bg-[var(--tone-bg-selected)]"
                         : "hover:bg-[var(--tone-bg-hover)]",
                     ].join(" ")}
                   >
-                    <td className="px-3 py-2.5 font-semibold text-[var(--tone-ink)]">{pad.kind}</td>
+                    <td className="px-3 py-2.5 font-semibold text-[var(--tone-ink)]">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          auditionPad(pad.kind);
+                        }}
+                        aria-label={t("试听 {kind}", "Play {kind}", { kind: pad.kind })}
+                        className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-start font-semibold text-[var(--tone-ink)]"
+                      >
+                        {pad.kind}
+                      </button>
+                    </td>
                     <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{pad.wave}</td>
                     <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{pad.ios}</td>
                     <td className="px-3 py-2.5 text-[var(--tone-ink-muted)]">{pad.android}</td>
@@ -2715,15 +2887,9 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter
-        id={embedded ? "reference-tokens-sound-haptics" : undefined}
-        tokensTitle={
-          embedded
-            ? t("微声与触感变量", "Sound & Haptics Tokens")
-            : t("参考变量", "Reference Tokens")
-        }
-        tokens={tokens}
-      />
+      {!embedded ? (
+        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      ) : null}
     </div>
   );
 }
@@ -2827,9 +2993,21 @@ const MINI_PROJECTS: readonly MiniProjectItem[] = [
   },
 ];
 
-function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
+function TransitionsTopic({
+  locale,
+  embedded = false,
+  motionMode: controlledMotionMode,
+  onMotionModeChange,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+  motionMode?: ToneMotionMode;
+  onMotionModeChange?: (next: ToneMotionMode) => void;
+}) {
   const t = useLocaleCopy("system-inputs", locale);
-  const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
+  const [localMotionMode, setLocalMotionMode] = React.useState<ToneMotionMode>("normal");
+  const motionMode = controlledMotionMode ?? localMotionMode;
+  const setMotionMode = onMotionModeChange ?? setLocalMotionMode;
   const [tab, setTab] = React.useState<"projects" | "docs" | "settings">("projects");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [filterOnlyPublished, setFilterOnlyPublished] = React.useState(false);
@@ -2936,26 +3114,28 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
           : "min-w-0 space-y-5"
       }
     >
-      <SystemControlBar>
-        <ToneSegmentedControl<ToneMotionMode>
-          size="sm"
-          value={motionMode}
-          onChange={setMotionMode}
-          ariaLabel={t("转场动效模式", "Transition motion mode")}
-          options={[
-            { value: "normal", label: t("标准转场", "Normal") },
-            { value: "reduced", label: t("减弱动效", "Reduced") },
-            { value: "instant", label: t("瞬时 0ms", "Instant") },
-          ]}
-        />
-        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {motionMode === "instant"
-            ? "0ms · 0px"
-            : motionMode === "reduced"
-              ? "120ms · 0px"
-              : "180ms / 120ms / 14px"}
-        </span>
-      </SystemControlBar>
+      {!embedded ? (
+        <SystemControlBar>
+          <ToneSegmentedControl<ToneMotionMode>
+            size="sm"
+            value={motionMode}
+            onChange={setMotionMode}
+            ariaLabel={t("转场动效模式", "Transition motion mode")}
+            options={[
+              { value: "normal", label: t("标准转场", "Normal") },
+              { value: "reduced", label: t("减弱动效", "Reduced") },
+              { value: "instant", label: t("瞬时 0ms", "Instant") },
+            ]}
+          />
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {motionMode === "instant"
+              ? "0ms · 0px"
+              : motionMode === "reduced"
+                ? "120ms · 0px"
+                : "180ms / 120ms / 14px"}
+          </span>
+        </SystemControlBar>
+      ) : null}
 
       {/* Interactive Spatial Navigation Sandbox (Dogfooding real TonePageTransition) */}
       <div data-tone-motion={motionMode === "instant" ? "instant" : undefined}>
@@ -2994,7 +3174,6 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
                     { value: "settings", label: t("设置", "Settings") },
                   ]}
                 />
-                <ToneBadge tone="neutral">{t("顶栏固定", "Header anchored")}</ToneBadge>
               </div>
 
               {/* Transitioning Main Well powered directly by TonePageTransition */}
@@ -3041,10 +3220,17 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
                         <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                           {t("项目", "Projects")}
                         </span>
-                        <ToneButton size="xs" variant="secondary" onClick={toggleFilter}>
-                          {filterOnlyPublished
-                            ? t("显示全部", "Show all")
-                            : t("仅看已发布", "Published only")}
+                        <ToneButton
+                          size="xs"
+                          variant="secondary"
+                          aria-pressed={filterOnlyPublished}
+                          onClick={toggleFilter}
+                        >
+                          <StableToggleLabel
+                            active={filterOnlyPublished}
+                            activeLabel={t("显示全部", "Show all")}
+                            inactiveLabel={t("仅看已发布", "Published only")}
+                          />
                         </ToneButton>
                       </div>
                       <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
@@ -3053,7 +3239,7 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
                             key={item.id}
                             type="button"
                             onClick={() => openDetail(item.id)}
-                            className="flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                            className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                           >
                             <div className="min-w-0">
                               <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -3214,8 +3400,8 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
         id="transition-architecture-boundary"
         label={t("路由外壳选型边界", "Shell Transition Boundary")}
       >
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+        <div className="grid grid-cols-1 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t("同构布局路由", "Homogeneous Shell Routes")}
@@ -3230,12 +3416,14 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
             </p>
           </div>
 
-          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+          <div className="p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t("异构侧栏布局", "Heterogeneous Sidebar Shells")}
               </span>
-              <ToneBadge tone="neutral">Opacity Settle</ToneBadge>
+              <code className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                Opacity Settle
+              </code>
             </div>
             <p className="mt-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
               {t(
@@ -3264,18 +3452,35 @@ function TransitionsTopic({ locale, embedded = false }: { locale: Locale; embedd
 /* Group Router Export                                                        */
 /* -------------------------------------------------------------------------- */
 
+function MotionCombinedTopic({ locale }: { locale: Locale }) {
+  const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
+  return (
+    <div className="space-y-12">
+      <MotionTopic locale={locale} motionMode={motionMode} onMotionModeChange={setMotionMode} />
+      <TransitionsTopic
+        locale={locale}
+        embedded
+        motionMode={motionMode}
+        onMotionModeChange={setMotionMode}
+      />
+    </div>
+  );
+}
+
 export function InputsGroupTopic({
   slug,
   locale,
   embedded = false,
+  children,
 }: {
   slug: string;
   locale: Locale;
   embedded?: boolean;
+  children?: React.ReactNode;
 }): React.ReactElement | null {
   switch (slug) {
     case "states":
-      return <StatesTopic locale={locale} />;
+      return <StatesTopic locale={locale}>{children}</StatesTopic>;
     case "keyboards":
       return (
         <div className="space-y-12">
@@ -3286,12 +3491,7 @@ export function InputsGroupTopic({
     case "touch-gestures":
       return <TouchGesturesTopic locale={locale} />;
     case "motion":
-      return (
-        <div className="space-y-12">
-          <MotionTopic locale={locale} />
-          <TransitionsTopic locale={locale} embedded />
-        </div>
-      );
+      return <MotionCombinedTopic locale={locale} />;
     case "sound-haptics":
       return <SoundHapticsTopic locale={locale} embedded={embedded} />;
     default:

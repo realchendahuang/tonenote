@@ -3,7 +3,7 @@
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { resolveToneLocaleDirection, type ToneLocale, triggerToneSound } from "../format";
 import {
   resolveToneTransition,
   TONE_DURATIONS,
@@ -104,14 +104,22 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           {active && (
             <motion.span
               key={groupLayoutId ? "tile-active" : "tile-solo-active"}
-              layoutId={groupLayoutId ?? undefined}
+              layoutId={reduced ? undefined : (groupLayoutId ?? undefined)}
               aria-hidden="true"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+              initial={
+                motionMode === "instant"
+                  ? false
+                  : reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.94 }
+              }
               animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               exit={
-                reduced
-                  ? { opacity: 0, transition: exitTx }
-                  : { opacity: 0, scale: 0.95, transition: exitTx }
+                motionMode === "instant"
+                  ? undefined
+                  : reduced
+                    ? { opacity: 0, transition: exitTx }
+                    : { opacity: 0, scale: 0.95, transition: exitTx }
               }
               transition={activeTx}
               className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--tone-bg-surface)] shadow-[var(--tone-control-thumb-shadow)]"
@@ -203,11 +211,14 @@ export function TonePresetTileGroup<T extends string>({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (enabledIndices.length === 0) return;
+    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
     let nextIdx: number | null = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    if (e.key === forwardKey || e.key === "ArrowDown") {
       const pos = enabledIndices.indexOf(idx);
       nextIdx = enabledIndices[(pos + 1) % enabledIndices.length] ?? null;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    } else if (e.key === backwardKey || e.key === "ArrowUp") {
       const pos = enabledIndices.indexOf(idx);
       nextIdx = enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length] ?? null;
     } else if (e.key === "Home") {

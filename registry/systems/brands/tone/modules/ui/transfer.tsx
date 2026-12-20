@@ -4,7 +4,7 @@ import { Check, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../runtime";
+import { isImeComposing, useToneLocale } from "../runtime";
 
 export interface ToneTransferItem {
   id: string;
@@ -185,16 +185,17 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
           <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3 py-2.5">
             <button
               type="button"
+              aria-pressed={allChecked}
               onClick={() => toggleTransferAll(opts.visible, opts.checked, opts.setChecked)}
               disabled={selectable.length === 0}
-              className="tone-focus inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] text-left disabled:cursor-not-allowed disabled:opacity-50"
+              className="tone-focus tone-touch-target inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] text-start disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span
                 aria-hidden="true"
                 className={toneCn(
                   "inline-flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                   allChecked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent-solid))] bg-[var(--tone-control-accent,var(--tone-accent-solid))] text-[var(--tone-ink-on-accent)]"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent-solid))] bg-[var(--tone-control-accent,var(--tone-accent-solid))] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
                     : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
                 )}
               >
@@ -212,7 +213,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
 
           {searchable ? (
             <div className="border-b border-[var(--tone-border-subtle)] px-2.5 py-2">
-              <div className="tone-field-surface flex h-8 items-center gap-1.5 px-2.5">
+              <div className="tone-field-surface flex h-[var(--tone-control-h-sm)] items-center gap-1.5 px-2.5">
                 <Search
                   size={13}
                   strokeWidth={TONE_ICON_STROKE}
@@ -223,6 +224,9 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
                   type="search"
                   value={opts.query}
                   onChange={(e) => opts.setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && isImeComposing(e)) e.preventDefault();
+                  }}
                   placeholder={isZh ? "筛选项目…" : "Filter items…"}
                   aria-label={isZh ? `筛选${opts.title}` : `Filter ${opts.title}`}
                   className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
@@ -254,7 +258,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
                     disabled={item.disabled}
                     onClick={() => toggleTransferItem(item.id, opts.setChecked)}
                     className={toneCn(
-                      "tone-focus flex w-full items-start gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                      "tone-focus flex w-full items-start gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                       item.disabled
                         ? "cursor-not-allowed opacity-45"
                         : isChecked
@@ -326,7 +330,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
               size={15}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="rotate-90 sm:rotate-0"
+              className="rotate-90 sm:rotate-0 sm:rtl:rotate-180"
             />
           </button>
           <button
@@ -340,7 +344,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
               size={15}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="rotate-90 sm:rotate-0"
+              className="rotate-90 sm:rotate-0 sm:rtl:rotate-180"
             />
           </button>
         </div>

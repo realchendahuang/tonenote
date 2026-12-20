@@ -22,28 +22,79 @@ export type SystemTopicExtraLocaleMap = Readonly<Record<ExtraSeoLocale, Localize
  * Formats a `/system/$topic` document `<title>` using each locale's native
  * section separator and localized "System" label.
  */
+export const TONE_UI_ENTITY_DEFINITION_EN =
+  "Tone UI is an MIT open-source React 19, Base UI & Tailwind v4 design system with #ffffff/#0a0a0b neutral tokens, Apple G² radii, OKLCH themes & AI gates.";
+
+export interface FaqEntry {
+  readonly question: string;
+  readonly answer: string;
+}
+
+export interface HowToStepEntry {
+  readonly name: string;
+  readonly text: string;
+  readonly url?: string;
+}
+
+export interface AiHowToMeta {
+  readonly name: string;
+  readonly description: string;
+  readonly steps: readonly HowToStepEntry[];
+}
+
+export const HOME_PAGE_SEO: {
+  readonly title: FullLocaleTextMap;
+  readonly description: FullLocaleTextMap;
+} = {
+  title: {
+    en: "Tone UI — React 19, Base UI & Tailwind v4 Design System",
+    zh: "Tone UI — React 19 与 Tailwind v4 开源设计系统",
+    ja: "Tone UI — React 19・Base UI デザインシステム",
+    "zh-tw": "Tone UI — React 19 與 Tailwind v4 開源設計系統",
+    ko: "Tone UI — React 19 · Base UI 디자인 시스템",
+    fr: "Tone UI — Design system React 19 & Tailwind v4",
+    de: "Tone UI — Designsystem für React 19 & Tailwind v4",
+    es: "Tone UI — Sistema de diseño React 19 y Tailwind v4",
+    pt: "Tone UI — Design system React 19 e Tailwind v4",
+    ar: "Tone UI — نظام تصميم React 19 وTailwind v4",
+  },
+  description: {
+    en: TONE_UI_ENTITY_DEFINITION_EN,
+    zh: "Tone UI 是基于 React 19、@base-ui/react 与 Tailwind v4 的 MIT 开源设计系统：#ffffff/#0a0a0b 纯净中性 Token、Apple G² 圆角、OKLCH 换肤与 AI 合规门禁。",
+    ja: "Tone UI は React 19・Base UI・Tailwind v4 基盤の MIT 公開デザインシステム。#ffffff/#0a0a0b 中立トークン、Apple G² 角丸、OKLCH テーマ、AI 監査ゲートを提供。",
+    "zh-tw":
+      "Tone UI 是基於 React 19、@base-ui/react 與 Tailwind v4 的 MIT 開源設計系統：#ffffff/#0a0a0b 純淨中性 Token、Apple G² 圓角、OKLCH 換膚與 AI 合規門禁。",
+    ko: "Tone UI는 React 19·Base UI·Tailwind v4 기반 MIT 오픈소스 디자인 시스템입니다. #ffffff/#0a0a0b 뉴트럴 토큰, Apple G² 반경, OKLCH 테마 및 AI 검증 게이트를 제공합니다.",
+    fr: "Tone UI est un design system MIT pour React 19, Base UI et Tailwind v4 : tokens neutres #ffffff/#0a0a0b, courbes Apple G², thèmes OKLCH et audits IA.",
+    de: "Tone UI ist ein MIT-Designsystem für React 19, Base UI & Tailwind v4 mit neutralen #ffffff/#0a0a0b-Tokens, Apple-G²-Radien, OKLCH-Themes & KI-Gates.",
+    es: "Tone UI es un sistema de diseño MIT para React 19, Base UI y Tailwind v4 con tokens neutros #ffffff/#0a0a0b, curvas Apple G², temas OKLCH y puertas IA.",
+    pt: "Tone UI é um design system MIT para React 19, Base UI e Tailwind v4 com tokens neutros #ffffff/#0a0a0b, curvas Apple G², temas OKLCH e verificações IA.",
+    ar: "Tone UI نظام تصميم MIT لـ React 19 وBase UI وTailwind v4 برموز #ffffff/#0a0a0b محايدة وزوايا Apple G² وسمات OKLCH وبوابات تدقيق AI.",
+  },
+};
+
 export function formatSystemTopicTitle(locale: Locale, topicTitle: string): string {
   switch (locale) {
     case "en":
-      return `${topicTitle} — Design System & Tailwind v4 Spec | Tone UI`;
+      return `${topicTitle} — Design System | Tone UI`;
     case "zh":
-      return `${topicTitle} — 设计系统规范与 CSS Tokens ｜ Tone UI`;
+      return `${topicTitle} — 设计规范 ｜ Tone UI`;
     case "ja":
-      return `${topicTitle} — デザインシステム仕様・CSS Tokens ｜ Tone UI`;
+      return `${topicTitle} — 設計仕様 ｜ Tone UI`;
     case "zh-tw":
-      return `${topicTitle} — 設計系統規範與 CSS Tokens ｜ Tone UI`;
+      return `${topicTitle} — 設計規範 ｜ Tone UI`;
     case "ko":
-      return `${topicTitle} — 디자인 시스템 규격 · CSS Tokens | Tone UI`;
+      return `${topicTitle} — 디자인 규격 | Tone UI`;
     case "fr":
-      return `${topicTitle} — Spécification Design System & CSS Tokens | Tone UI`;
+      return `${topicTitle} — Design System | Tone UI`;
     case "de":
-      return `${topicTitle} — Designsystem & CSS Tokens Spezifikation | Tone UI`;
+      return `${topicTitle} — Designsystem | Tone UI`;
     case "es":
-      return `${topicTitle} — Especificación Design System y CSS Tokens | Tone UI`;
+      return `${topicTitle} — Sistema | Tone UI`;
     case "pt":
-      return `${topicTitle} — Especificação Design System e CSS Tokens | Tone UI`;
+      return `${topicTitle} — Sistema | Tone UI`;
     case "ar":
-      return `${topicTitle} — مواصفات نظام التصميم ورموز CSS | Tone UI`;
+      return `${topicTitle} — نظام التصميم | Tone UI`;
   }
 }
 
@@ -81,7 +132,42 @@ export function buildComponentDetailSeo(comp: {
   };
 }
 
-export function buildAiPageSeo(totalAuditRuleCount: number): {
+export function buildPatternDetailSeo(pattern: {
+  readonly name: string;
+  readonly nameZh: string;
+  readonly exportName: string;
+}): { readonly title: FullLocaleTextMap; readonly description: FullLocaleTextMap } {
+  const zhPrefix =
+    pattern.nameZh === pattern.name ? `${pattern.name} ` : `${pattern.nameZh}（${pattern.name}）`;
+  return {
+    title: {
+      en: `${pattern.name} — Multi-Component Pattern | Tone UI`,
+      zh: `${zhPrefix}— 场景模板 ｜ Tone UI`,
+      ja: `${pattern.name} — UI パターン ｜ Tone UI`,
+      "zh-tw": `${pattern.name} — 場景範本 ｜ Tone UI`,
+      ko: `${pattern.name} — UI 패턴 | Tone UI`,
+      fr: `${pattern.name} — Modèle UI | Tone UI`,
+      de: `${pattern.name} — UI-Muster | Tone UI`,
+      es: `${pattern.name} — Patrón UI | Tone UI`,
+      pt: `${pattern.name} — Padrão UI | Tone UI`,
+      ar: `${pattern.name} — نمط واجهة | Tone UI`,
+    },
+    description: {
+      en: `Live preview, shadcn CLI install, and Props API for the Tone UI ${pattern.name} (${pattern.exportName}) pattern — built with React 19, @base-ui/react & Tailwind CSS v4.`,
+      zh: `Tone UI ${pattern.nameZh}（${pattern.name} / ${pattern.exportName}）场景实时预览、shadcn CLI 安装命令与 Props API，基于 React 19、@base-ui/react 与 Tailwind CSS v4。`,
+      ja: `Tone UI ${pattern.name}（${pattern.exportName}）パターンのライブプレビュー、shadcn CLI 導入コマンド、Props API（React 19・@base-ui/react・Tailwind CSS v4 対応）。`,
+      "zh-tw": `Tone UI ${pattern.name}（${pattern.exportName}）場景即時預覽、shadcn CLI 安裝指令與 Props API 規格，基於 React 19、@base-ui/react 與 Tailwind CSS v4。`,
+      ko: `Tone UI ${pattern.name}(${pattern.exportName}) 패턴 라이브 프리뷰, shadcn CLI 설치 명령어 및 Props API(React 19 · @base-ui/react · Tailwind CSS v4).`,
+      fr: `Aperçu interactif, installation shadcn CLI et API Props du modèle Tone UI ${pattern.name} (${pattern.exportName}) pour React 19, @base-ui/react et Tailwind CSS v4.`,
+      de: `Live-Vorschau, shadcn-CLI-Installation und Props-API für das Tone-UI-Muster ${pattern.name} (${pattern.exportName}) auf React 19, @base-ui/react & Tailwind CSS v4.`,
+      es: `Vista previa interactiva, instalación con shadcn CLI y API de Props para el patrón Tone UI ${pattern.name} (${pattern.exportName}) en React 19, @base-ui/react y Tailwind CSS v4.`,
+      pt: `Pré-visualização interativa, instalação via shadcn CLI e API de Props para o padrão Tone UI ${pattern.name} (${pattern.exportName}) em React 19, @base-ui/react e Tailwind CSS v4.`,
+      ar: `معاينة تفاعلية وتثبيت عبر shadcn CLI وواجهة Props API لنمط ${pattern.name} (${pattern.exportName}) في Tone UI لـ React 19 و@base-ui/react وTailwind CSS v4.`,
+    },
+  };
+}
+
+export function buildAiPageSeo(): {
   readonly title: FullLocaleTextMap;
   readonly description: FullLocaleTextMap;
 } {
@@ -94,24 +180,56 @@ export function buildAiPageSeo(totalAuditRuleCount: number): {
       ko: "AI용 가이드 — Tone UI",
       fr: "Pour l'IA — Tone UI",
       de: "Für KI — Tone UI",
-      es: "Para IA — Tone UI",
-      pt: "Para IA — Tone UI",
+      es: "Prompts para IA — Tone UI",
+      pt: "Guia para IA — Tone UI",
       ar: "للذكاء الاصطناعي — Tone UI",
     },
     description: {
-      en: `Install the <= 4 KB Tone UI Agent Skill with bounded L0–L3 progressive disclosure (<= 10 KB/turn, ~95% context saved), ${totalAuditRuleCount}-rule static + CDP visual & motion gates, @tone-ui/sdk, GenUI 2.0, and native token bridges.`,
-      zh: `安装 <= 4 KB Tone UI Agent Skill：有界 L0–L3 渐进式披露（单轮 <= 10 KB、省约 95% 上下文）、${totalAuditRuleCount} 条三层门禁（静态 + 原生 CDP 视觉与动效）、@tone-ui/sdk、GenUI 2.0 与多端原生变量。`,
-      ja: `<= 4 KB の Tone UI Agent Skill 導入、単ターン <= 10 KB の有界 L0–L3 段階的開示（約 95% コンテキスト削減）、${totalAuditRuleCount} ルール静的・CDP 視覚/モーション監査、@tone-ui/sdk、GenUI 2.0、ネイティブ連携。`,
-      "zh-tw": `安裝 <= 4 KB Tone UI Agent Skill：有界 L0–L3 漸進式揭露（單輪 <= 10 KB、省約 95% 上下文）、${totalAuditRuleCount} 條三層稽核（靜態 + 原生 CDP 視覺與動效）、@tone-ui/sdk、GenUI 2.0 與多端原生變數。`,
-      ko: `<= 4 KB Tone UI Agent Skill 설치, 턴당 <= 10 KB 유계 L0–L3 점진적 공개(컨텍스트 ~95% 절감), ${totalAuditRuleCount}개 규칙 정적·CDP 시각·모션 검증, @tone-ui/sdk, GenUI 2.0 및 네이티브 토큰 브리지.`,
-      fr: `Installez le skill agent Tone UI (<= 4 Ko) avec dévoilement progressif borné L0–L3 (<= 10 Ko/tour, ~95 % de contexte économisé), audit en ${totalAuditRuleCount} règles (statique + CDP), @tone-ui/sdk, GenUI 2.0 et ponts natifs.`,
-      de: `Tone UI Agent Skill (<= 4 KB) mit begrenzter L0–L3-Offenlegung (<= 10 KB/Turn, ~95 % Kontext gespart), ${totalAuditRuleCount}-Regeln-Prüfung (statisch + CDP), @tone-ui/sdk, GenUI 2.0 und nativen Token-Brücken.`,
-      es: `Instala el Agent Skill de Tone UI (<= 4 KB) con revelación progresiva acotada L0–L3 (<= 10 KB/turno, ~95 % de contexto ahorrado), auditoría de ${totalAuditRuleCount} reglas (estática + CDP), @tone-ui/sdk, GenUI 2.0 y puentes nativos.`,
-      pt: `Instale a Agent Skill do Tone UI (<= 4 KB) com revelação progressiva limitada L0–L3 (<= 10 KB/turno, ~95% de contexto economizado), auditoria de ${totalAuditRuleCount} regras (estática + CDP), @tone-ui/sdk, GenUI 2.0 e pontes nativas.`,
-      ar: `ثبّت مهارة Tone UI (<= 4 KB) مع الكشف التدريجي المحدود L0–L3 (<= 10 KB لكل دورة وتوفير ~95% من السياق)، وتدقيق ${totalAuditRuleCount} قاعدة (ثابت + CDP)، و@tone-ui/sdk وGenUI 2.0 وجسور المنصات الأصلية.`,
+      en: "Copy ready-made Tone UI prompts or install the <=4 KB Agent Skill with L0–L3 progressive disclosure (~95% context saved), CDP gates, SDK & GenUI 2.0.",
+      zh: "复制即用 Tone UI Prompt 或安装 <=4 KB Agent Skill：L0–L3 渐进披露（省约 95% 上下文）、静态与 CDP 门禁、@tone-ui/sdk 与 GenUI 2.0。",
+      ja: "Tone UI プロンプトを複製、または <=4 KB Agent Skill を導入。L0–L3 段階開示（約 95% 削減）、CDP 監査、@tone-ui/sdk、GenUI 2.0 に対応。",
+      "zh-tw":
+        "複製即用 Tone UI Prompt 或安裝 <=4 KB Agent Skill：L0–L3 漸進揭露（省約 95% 上下文）、靜態與 CDP 門禁、@tone-ui/sdk 與 GenUI 2.0。",
+      ko: "Tone UI 프롬프트 복사 또는 <=4 KB Agent Skill 설치: L0–L3 점진적 공개(컨텍스트 ~95% 절감), CDP 검증, @tone-ui/sdk 및 GenUI 2.0 지원.",
+      fr: "Copiez un prompt Tone UI ou installez le skill <=4 Ko : dévoilement L0–L3 (~95 % de contexte économisé), audits CDP, @tone-ui/sdk et GenUI 2.0.",
+      de: "Tone-UI-Prompts kopieren oder den <=4-KB-Skill installieren: L0–L3-Offenlegung (~95 % weniger Kontext), CDP-Prüfung, @tone-ui/sdk & GenUI 2.0.",
+      es: "Copia prompts de Tone UI o instala el Skill <=4 KB: revelación L0–L3 (~95 % menos contexto), auditoría CDP, @tone-ui/sdk y GenUI 2.0.",
+      pt: "Copie prompts do Tone UI ou instale a Skill <=4 KB: revelação L0–L3 (~95% menos contexto), auditoria CDP, @tone-ui/sdk e GenUI 2.0.",
+      ar: "انسخ أوامر Tone UI أو ثبّت مهارة <=4 KB مع الكشف التدريجي L0–L3 (توفير ~95% من السياق) وتدقيق CDP و@tone-ui/sdk وGenUI 2.0.",
     },
   };
 }
+
+export const PATTERNS_PAGE_SEO: {
+  readonly title: FullLocaleTextMap;
+  readonly description: FullLocaleTextMap;
+} = {
+  title: {
+    en: "Patterns — Tone UI",
+    zh: "场景 ｜ Tone UI",
+    ja: "パターン ｜ Tone UI",
+    "zh-tw": "場景 ｜ Tone UI",
+    ko: "패턴 — Tone UI",
+    fr: "Modèles — Tone UI",
+    de: "Muster — Tone UI",
+    es: "Patrones — Tone UI",
+    pt: "Padrões — Tone UI",
+    ar: "الأنماط — Tone UI",
+  },
+  description: {
+    en: "Ready-to-use multi-component scenes, full-page workspaces, business workflows, editorial sections, and AI orchestration views built with Tone UI tokens.",
+    zh: "由多个 Tone UI 组件组合而成的整页场景、业务流程、内容区块与 AI 编排界面，支持宽幅预览与一键复制代码。",
+    ja: "Tone UI の複数コンポーネントを組み合わせたフルページ、業務ワークフロー、エディトリアル構成、AI オーケストレーション画面集。",
+    "zh-tw":
+      "由多個 Tone UI 元件組合而成的整頁場景、業務流程、內容區塊與 AI 編排介面，支援寬幅預覽與一鍵複製程式碼。",
+    ko: "여러 Tone UI 컴포넌트를 조합한 전체 페이지, 비즈니스 워크플로우, 에디토리얼 섹션 및 AI 오케스트레이션 패턴 모음.",
+    fr: "Scènes multi-composants prêtes à l'emploi : pages complètes, flux métier, sections éditoriales et vues d'orchestration IA construites avec Tone UI.",
+    de: "Sofort einsetzbare Mehrkomponenten-Szenen: komplette Seiten, Workflows, redaktionelle Bereiche und KI-Orchestrierungsansichten mit Tone UI.",
+    es: "Escenas multicomponente listas para usar: páginas completas, flujos de negocio, secciones editoriales y vistas de orquestación IA con Tone UI.",
+    pt: "Cenas multicomponente prontas para uso: páginas completas, fluxos de negócio, seções editoriais e visualizações de orquestração IA com Tone UI.",
+    ar: "مشاهد متعددة المكوّنات جاهزة للاستخدام: صفحات كاملة، وسير عمل، وأقسام تحريرية، وواجهات تنسيق الذكاء الاصطناعي المبنية باستخدام Tone UI.",
+  },
+};
 
 export const SHOWCASE_PAGE_SEO: {
   readonly title: FullLocaleTextMap;
@@ -123,24 +241,24 @@ export const SHOWCASE_PAGE_SEO: {
     ja: "ショーケース ｜ Tone UI",
     "zh-tw": "作品展 ｜ Tone UI",
     ko: "쇼케이스 — Tone UI",
-    fr: "Vitrine — Tone UI",
+    fr: "Réalisations — Tone UI",
     de: "Showcase & Projekte — Tone UI",
     es: "Muestras — Tone UI",
     pt: "Vitrine — Tone UI",
     ar: "المعرض — Tone UI",
   },
   description: {
-    en: "Products, portfolios, and tools built with Tone UI or inspired by its warm-neutral design language. Submit your project via GitHub Issue, PR, or email for permanent showcase placement and referral traffic.",
-    zh: "收录使用或借鉴 Tone UI 设计风格的优秀产品与个人站。支持通过 GitHub Issue、PR 或邮箱投稿，通过审核即获长期展示与带来源标识的外链导流。",
-    ja: "Tone UI のデザイン言語を採用・参考にした優れたプロダクトや個人サイトのショーケース。GitHub Issue / PR / メールから随時応募できます。",
+    en: "Products, portfolios, and tools built with Tone UI's pure neutral design language. Submit yours via GitHub Issue, PR, or email for permanent listing.",
+    zh: "收录使用或借鉴 Tone UI 纯净中性设计语言的优秀产品与个人站。支持通过 GitHub Issue、PR 或邮箱投稿，通过审核即获长期展示与导流链接。",
+    ja: "Tone UI のピュアニュートラルな設計言語を採用・参考にしたプロダクトや個人サイト集。GitHub Issue・PR・メールから応募できます。",
     "zh-tw":
-      "收錄採用或借鏡 Tone UI 暖中性設計語言的優秀產品、工具與個人網站。支援透過 GitHub Issue、PR 或電子郵件投稿，通過審核即可獲得長期展示與來源導流連結。",
-    ko: "Tone UI로 구축되었거나 따뜻한 뉴트럴 디자인 언어에서 영감을 받은 제품, 포트폴리오 및 도구 쇼케이스. GitHub Issue, PR 또는 이메일로 프로젝트를 제출하고 영구 전시와 유입 링크를 받아보세요.",
-    fr: "Produits, portfolios et outils conçus avec Tone UI ou inspirés par son langage neutre chaleureux. Soumettez votre projet via GitHub Issue, PR ou e-mail pour figurer durablement en vitrine.",
-    de: "Produkte, Portfolios und Werkzeuge, die mit Tone UI gebaut oder von seiner warm-neutralen Formensprache inspiriert wurden. Reichen Sie Ihr Projekt per GitHub Issue, PR oder E-Mail für eine dauerhafte Aufnahme ein.",
-    es: "Productos, portafolios y herramientas creados con Tone UI o inspirados en su lenguaje visual neutro y cálido. Envía tu proyecto por GitHub Issue, PR o correo para obtener presencia permanente en la galería.",
-    pt: "Produtos, portfólios e ferramentas construídos com Tone UI ou inspirados em sua linguagem visual neutra e acolhedora. Envie seu projeto via GitHub Issue, PR ou e-mail para destaque permanente na vitrine.",
-    ar: "منتجات ومعارض أعمال وأدوات مبنية باستخدام Tone UI أو مستلهمة من لغته البصرية المحايدة والدافئة. قدّم مشروعك عبر GitHub Issue أو PR أو البريد الإلكتروني للعرض الدائم في المعرض.",
+      "收錄採用或借鏡 Tone UI 純淨中性設計語言的優秀產品、工具與個人網站。支援透過 GitHub Issue、PR 或電子郵件投稿，通過審核即可長期展示並附來源導流連結。",
+    ko: "Tone UI의 순수 뉴트럴 디자인 언어로 만든 제품·포트폴리오·도구 쇼케이스. GitHub Issue, PR 또는 이메일로 제출하면 영구 전시됩니다.",
+    fr: "Produits, portfolios et outils conçus avec le langage neutre de Tone UI. Soumettez votre projet via GitHub Issue, PR ou e-mail pour figurer en vitrine.",
+    de: "Produkte, Portfolios und Tools im klaren, neutralen Design von Tone UI. Per GitHub Issue, PR oder E-Mail einreichen und dauerhaft gelistet werden.",
+    es: "Productos, portafolios y herramientas creados con el lenguaje neutro de Tone UI. Envía tu proyecto por GitHub Issue, PR o correo para aparecer en la galería.",
+    pt: "Produtos, portfólios e ferramentas criados com a linguagem neutra do Tone UI. Envie seu projeto via GitHub Issue, PR ou e-mail para entrar na vitrine.",
+    ar: "منتجات ومعارض أعمال وأدوات مبنية بلغة Tone UI المحايدة الصافية. قدّم مشروعك عبر GitHub Issue أو PR أو البريد الإلكتروني للعرض الدائم.",
   },
 };
 
@@ -161,17 +279,17 @@ export const COMPARISONS_PAGE_SEO: {
     ar: "مقارنة Base UI وRadix UI وshadcn/ui — أنظمة تصميم React 19 | Tone UI",
   },
   description: {
-    en: "Objective React 19 & Tailwind CSS v4 comparison of Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable), and Tone UI—covering architecture layers, design tokens, compliance gates, and when to choose each.",
+    en: "React 19 & Tailwind v4 comparison of Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable, and Tone UI across architecture, tokens, and audit gates.",
     zh: "客观对比 Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI、Impeccable）与 Tone UI 在 React 19 与 Tailwind CSS v4 中的架构分层、Token 体系、合规门禁与明确选型边界。",
-    ja: "React 19・Tailwind CSS v4 環境における Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI・Impeccable）、Tone UI のアーキテクチャ階層、トークン設計、品質ゲートと選定基準を客観比較。",
+    ja: "React 19・Tailwind CSS v4 環境における Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI・Impeccable）、Tone UI の階層・トークン・品質ゲートを客観比較。",
     "zh-tw":
       "客觀比較 Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI、Impeccable）與 Tone UI 在 React 19 與 Tailwind CSS v4 中的架構分層、Token 體系、稽核門禁與明確選型邊界。",
-    ko: "React 19 및 Tailwind CSS v4 환경에서 Base UI, Radix UI, shadcn/ui, AI UI Skill(Oil UI, Impeccable), Tone UI의 아키텍처 계층, 디자인 토큰, 검증 게이트 및 선택 기준을 객관적으로 비교합니다.",
-    fr: "Comparatif objectif React 19 & Tailwind CSS v4 entre Base UI, Radix UI, shadcn/ui, les AI UI Skills (Oil UI, Impeccable) et Tone UI : couches d'architecture, tokens, audits et critères de choix.",
-    de: "Objektiver Vergleich von Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable) und Tone UI für React 19 & Tailwind CSS v4: Architekturschichten, Design-Tokens, Prüf-Gates und Auswahlkriterien.",
-    es: "Comparativa objetiva en React 19 y Tailwind CSS v4 entre Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable) y Tone UI: capas de arquitectura, tokens, auditoría y criterios de selección.",
-    pt: "Comparativo objetivo em React 19 e Tailwind CSS v4 entre Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable) e Tone UI: camadas de arquitetura, tokens, auditoria e critérios de escolha.",
-    ar: "مقارنة موضوعية لـ Base UI وRadix UI وshadcn/ui ومهارات AI UI (Oil UI وImpeccable) مع Tone UI في React 19 وTailwind CSS v4: طبقات المعمارية ورموز التصميم وبوابات التدقيق وحدود الاختيار.",
+    ko: "React 19 및 Tailwind CSS v4 환경에서 Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable, Tone UI의 아키텍처, 토큰, 검증 게이트 및 선택 기준을 비교합니다.",
+    fr: "Comparatif React 19 & Tailwind v4 : Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable et Tone UI (couches, tokens, audits et critères de choix).",
+    de: "React-19- & Tailwind-v4-Vergleich von Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable und Tone UI bei Architektur, Tokens und Prüf-Gates.",
+    es: "Comparativa React 19 y Tailwind v4: Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable y Tone UI en arquitectura, tokens y auditoría.",
+    pt: "Comparativo React 19 e Tailwind v4: Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable e Tone UI em arquitetura, tokens e auditoria.",
+    ar: "مقارنة موضوعية في React 19 وTailwind v4 بين Base UI وRadix UI وshadcn/ui وOil UI وImpeccable وTone UI في المعمارية والرموز وبوابات التدقيق.",
   },
 };
 
@@ -192,17 +310,17 @@ export const COMPARISONS_GENUI_PAGE_SEO: {
     ar: "مقارنة OpenUI وGoogle A2UI وAG-UI وVercel json-render — بروتوكولات الواجهات التوليدية | Tone UI",
   },
   description: {
-    en: "Objective protocol and runtime comparison of OpenUI, Google A2UI, AG-UI, Vercel json-render, and @tone-ui/json-render—covering component allowlists, streaming transport, state sync, multi-channel output, and selection boundaries.",
+    en: "Protocol comparison of OpenUI, Google A2UI, AG-UI, Vercel json-render, and @tone-ui/json-render: allowlists, streaming, state sync & channels.",
     zh: "客观横评 OpenUI、Google A2UI、AG-UI、Vercel json-render 与 @tone-ui/json-render 的协议边界、受约束组件白名单、流式传输、状态同步、多端与 IM/邮件通道编译及选型建议。",
-    ja: "OpenUI、Google A2UI、AG-UI、Vercel json-render、@tone-ui/json-render のプロトコル階層、許可コンポーネント目録、ストリーミング転送、状態同期、マルチチャネル出力と選定基準を客観比較。",
+    ja: "OpenUI、Google A2UI、AG-UI、Vercel json-render、@tone-ui/json-render の階層・許可目録・ストリーミング・状態同期・マルチチャネル出力を比較。",
     "zh-tw":
       "客觀橫評 OpenUI、Google A2UI、AG-UI、Vercel json-render 與 @tone-ui/json-render 的協議分層、受約束元件目錄、串流傳輸、狀態同步、多端與即時通訊通道編譯及選型邊界。",
-    ko: "OpenUI, Google A2UI, AG-UI, Vercel json-render, @tone-ui/json-render의 프로토콜 계층, 허용 컴포넌트 카탈로그, 스트리밍 전송, 상태 동기화, 멀티채널 컴파일 및 선택 기준을 객관적으로 비교합니다.",
-    fr: "Comparatif objectif d'OpenUI, Google A2UI, AG-UI, Vercel json-render et @tone-ui/json-render : couches protocolaires, catalogues de composants, transport en flux, synchronisation d'état et diffusion multicanale.",
-    de: "Objektiver Protokoll- und Laufzeitvergleich von OpenUI, Google A2UI, AG-UI, Vercel json-render und @tone-ui/json-render: Komponenten-Allowlists, Streaming-Transport, State-Sync und Multi-Channel-Ausgabe.",
-    es: "Comparativa objetiva de protocolos y runtimes entre OpenUI, Google A2UI, AG-UI, Vercel json-render y @tone-ui/json-render: catálogos de componentes, streaming, sincronización de estado y salida multicanal.",
-    pt: "Comparativo objetivo de protocolos e runtimes entre OpenUI, Google A2UI, AG-UI, Vercel json-render e @tone-ui/json-render: catálogos de componentes, streaming, sincronização de estado e saída multicanal.",
-    ar: "مقارنة موضوعية لبروتوكولات ومحركات OpenUI وGoogle A2UI وAG-UI وVercel json-render و@tone-ui/json-render: قوائم المكوّنات المعتمدة والبث المتدفق ومزامنة الحالة والإخراج متعدد القنوات.",
+    ko: "OpenUI, Google A2UI, AG-UI, Vercel json-render, @tone-ui/json-render의 프로토콜 계층, 허용 컴포넌트, 스트리밍, 상태 동기화 및 멀티채널 컴파일을 비교합니다.",
+    fr: "Comparatif OpenUI, Google A2UI, AG-UI, Vercel json-render et @tone-ui/json-render : catalogues, flux continu, synchronisation d'état et multicanal.",
+    de: "Vergleich von OpenUI, Google A2UI, AG-UI, Vercel json-render und @tone-ui/json-render: Allowlists, Streaming, State-Sync und Multi-Channel-Ausgabe.",
+    es: "Comparativa de OpenUI, Google A2UI, AG-UI, Vercel json-render y @tone-ui/json-render: catálogos, streaming, sincronización de estado y canales.",
+    pt: "Comparativo de OpenUI, Google A2UI, AG-UI, Vercel json-render e @tone-ui/json-render: catálogos, streaming, sincronização de estado e canais.",
+    ar: "مقارنة OpenUI وGoogle A2UI وAG-UI وVercel json-render و@tone-ui/json-render: القوائم المعتمدة والبث المتدفق ومزامنة الحالة والإخراج متعدد القنوات.",
   },
 };
 
@@ -227,29 +345,29 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "Tone UI의 11가지 핵심 디자인 원칙(P0 공리 7개·P1 원칙 4개)과 핵심 10대 품질 기준: 90/9/1 색상 균형, 동심 모서리 반경, 오버레이 전용 글래스, 3단계 서체 굵기, 고정폭 숫자, 너비 고정 로딩, 동사형 카피, 이중 포커스 링, 250ms 이하 모션.",
     },
     fr: {
-      title: "Principes de design et standards de finition",
+      title: "Principes de design et standards",
       description:
-        "Les 11 principes clés de Tone UI (7 axiomes P0, 4 règles P1) associés à 10 standards de finition : équilibre 90/9/1, rayons concentriques, verre réservé aux surcouches, trois graisses, chiffres tabulaires, chargement à largeur fixe, anneaux de focus et mouvement ≤250 ms.",
+        "Les 11 principes Tone UI (7 axiomes P0, 4 règles P1) et 10 standards : 90/9/1, rayons concentriques, chiffres tabulaires, focus et motion ≤250 ms.",
     },
     de: {
-      title: "Designprinzipien & Qualitätsstandards",
+      title: "Designprinzipien & Standards",
       description:
-        "Die 11 zentralen Designprinzipien von Tone UI (7 P0-Axiome, 4 P1-Regeln) kombiniert mit 10 Qualitätsstandards: 90/9/1-Farbbalance, konzentrische Radien, Overlay-Glasgrenzen, drei Schriftstärken, Tabellenziffern, breitenstabile Ladezustände, Fokusringe und Motion ≤250 ms.",
+        "11 Designprinzipien (7 P0, 4 P1) und 10 Qualitätsstandards: 90/9/1-Farben, konzentrische Radien, Tabellenziffern, Fokusringe und Motion ≤250 ms.",
     },
     es: {
-      title: "Principios de diseño y estándares de calidad",
+      title: "Principios de diseño y calidad",
       description:
-        "Los 11 principios clave de Tone UI (7 axiomas P0, 4 reglas P1) junto a 10 estándares de calidad: balance 90/9/1, radios concéntricos, vidrio solo en capas flotantes, tres pesos tipográficos, cifras tabulares, carga de ancho fijo, anillos de foco y movimiento ≤250 ms.",
+        "11 principios Tone UI (7 axiomas P0, 4 reglas P1) y 10 estándares: 90/9/1, radios concéntricos, cifras tabulares, foco y movimiento ≤250 ms.",
     },
     pt: {
-      title: "Princípios de design e padrões de acabamento",
+      title: "Princípios de design e qualidade",
       description:
-        "Os 11 princípios centrais do Tone UI (7 axiomas P0, 4 regras P1) aliados a 10 padrões de acabamento: equilíbrio 90/9/1, raios concêntricos, vidro apenas em sobreposições, três pesos, algarismos tabulares, carregamento de largura fixa, anéis de foco e movimento ≤250 ms.",
+        "11 princípios Tone UI (7 axiomas P0, 4 regras P1) e 10 padrões: 90/9/1, raios concêntricos, algarismos tabulares, foco e movimento ≤250 ms.",
     },
     ar: {
       title: "مبادئ التصميم ومعايير الحِرفية",
       description:
-        "مبادئ التصميم الـ 11 في Tone UI (7 مسلّمات P0 و4 قواعد P1) مقترنة بـ 10 معايير حِرفية تشمل توازن 90/9/1 وأنصاف الأقطار متحدة المركز وزجاج الطبقات العائمة والأرقام الجدولية وتثبيت العرض وحلقات التركيز وحركة ≤250ms.",
+        "مبادئ Tone UI الـ 11 (7 P0 و4 P1) و10 معايير جودة: توازن 90/9/1، أنصاف أقطار متحدة المركز، أرقام جدولية، حلقات تركيز وحركة ≤250ms.",
     },
   },
   identity: {
@@ -271,27 +389,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Identité de marque et graphismes",
       description:
-        "Emblème architectural Apple G², zone de protection 0,25× et Brand Kit clair, sombre et monochrome, associés aux grilles optiques 40 px, repères d'angle, illustrations monochromes 1,5 px, cadrage des captures et atténuation en mode sombre.",
+        "Emblème Apple G², marge 0,25× et Brand Kit clair/sombre/mono, avec grilles 40 px, repères d'angle, tracés 1,5 px et assombrissement des visuels.",
     },
     de: {
       title: "Markenzeichen & Grafik",
       description:
-        "Buchstabenunabhängiges Apple-G²-Emblem, 0,25×-Schutzzone und Brand-Kit-Assets für Hell/Dunkel/Mono, ergänzt durch 40-px-Raster, Eck-Fadenkreuze, monochrome 1,5-px-Grafiken, Schattenrahmen für Screenshots und Abdunkelung im Dunkelmodus.",
+        "Apple-G²-Emblem, 0,25×-Schutzzone und Brand Kit (Hell/Dunkel/Mono), plus 40-px-Raster, Eck-Marken, 1,5-px-Grafiken und dunkle Bilddämpfung.",
     },
     es: {
       title: "Marca y gráficos",
       description:
-        "Emblema arquitectónico Apple G², resguardo 0,25× y recursos Brand Kit claros, oscuros y monocromos, junto a retículas ópticas de 40 px, marcas de esquina, ilustraciones monocromas de 1,5 px, marcos para capturas y atenuación en modo oscuro.",
+        "Emblema Apple G², margen 0,25× y Brand Kit claro/oscuro/mono, junto a retículas de 40 px, trazos de 1,5 px y atenuación en modo oscuro.",
     },
     pt: {
       title: "Marca e gráficos",
       description:
-        "Emblema arquitetônico Apple G², área de respiro 0,25× e ativos Brand Kit claro, escuro e monocromático, somados a grades ópticas de 40 px, miras de canto, ilustrações monocromáticas de 1,5 px, molduras para capturas e atenuação no modo escuro.",
+        "Emblema Apple G², respiro 0,25× e Brand Kit claro/escuro/mono, com grades de 40 px, traços de 1,5 px e atenuação de imagens no modo escuro.",
     },
     ar: {
       title: "الهوية البصرية والرسوميات",
       description:
-        "شعار Apple G² المعماري ومساحة الأمان 0.25× وأصول Brand Kit الفاتحة والداكنة والأحادية، إلى جانب شبكات بصرية 40px وعلامات زاوية ورسوم أحادية 1.5px وتأطير لقطات الشاشة وخفض سطوع الصور في الوضع الداكن.",
+        "شعار Apple G² ومساحة 0.25× وأصول Brand Kit، إلى جانب شبكات 40px ورسوم 1.5px أحادية وتأطير اللقطات وخفض سطوع الصور في الوضع الداكن.",
     },
   },
 
@@ -359,27 +477,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Couleur et mode sombre",
       description:
-        "Discipline chromatique 90/9/1, échelle neutre de 14 paliers (Sand/Slate/Paper), 5 palettes WCAG 2.1 AA et élévation sombre calibrée (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) avec filet supérieur de 1 px.",
+        "Discipline 90/9/1, 14 gris neutres, 5 palettes WCAG 2.1 AA et élévation sombre (#0a0a0b → #222225) avec filet supérieur de 1 px.",
     },
     de: {
       title: "Farbe & Dunkelmodus",
       description:
-        "90/9/1-Farbdisziplin, 14-stufige Neutralleiter (Sand/Slate/Paper), 5 WCAG-2.1-AA-Statuspaletten sowie kalibrierte Dunkelmodus-Ebenen (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) mit 1-px-Oberkantenreflex.",
+        "90/9/1-Disziplin, 14 Neutralstufen, 5 WCAG-AA-Paletten und Dunkelmodus-Ebenen (#0a0a0b → #222225) mit 1-px-Oberkantenreflex.",
     },
     es: {
       title: "Color y modo oscuro",
       description:
-        "Disciplina cromática 90/9/1, escala neutra de 14 pasos (Sand/Slate/Paper), 5 paletas WCAG 2.1 AA y elevación oscura calibrada (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) con brillo superior de 1 px.",
+        "Disciplina 90/9/1, escala neutra de 14 pasos, 5 paletas WCAG AA y elevación oscura (#0a0a0b → #222225) con brillo superior de 1 px.",
     },
     pt: {
       title: "Cor e modo escuro",
       description:
-        "Disciplina cromática 90/9/1, escala neutra de 14 degraus (Sand/Slate/Paper), 5 paletas WCAG 2.1 AA e elevação escura calibrada (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) com filete superior de 1 px.",
+        "Disciplina 90/9/1, escala neutra de 14 degraus, 5 paletas WCAG AA e elevação escura (#0a0a0b → #222225) com filete superior de 1 px.",
     },
     ar: {
       title: "الألوان والوضع الداكن",
       description:
-        "انضباط الألوان 90/9/1 وسلم محايد من 14 درجة (Sand/Slate/Paper) و5 لوحات حالة متوافقة مع WCAG 2.1 AA مع تدرّج سطوع داكن معاير (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) وحافة علوية لامعة 1px.",
+        "انضباط 90/9/1 وسلم محايد من 14 درجة و5 لوحات WCAG AA مع تدرّج داكن (#0a0a0b → #222225) وحافة علوية لامعة 1px.",
     },
   },
   typography: {
@@ -401,27 +519,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Typographie",
       description:
-        "Système typographique multilingue variable : MiSans VF par défaut avec préréglages HarmonyOS Sans, OPPO Sans 4.0 et police système, associés à Instrument Sans, Inter v4.1 opsz et IBM Plex Mono.",
+        "Polices variables multilingues : MiSans VF, HarmonyOS Sans, OPPO Sans 4.0 ou système, avec Instrument Sans, Inter v4.1 et IBM Plex Mono.",
     },
     de: {
       title: "Typografie",
       description:
-        "Kuratierte mehrsprachige Variable-Font-Presets: MiSans VF als Standard plus HarmonyOS Sans, OPPO Sans 4.0 und Systemschrift, kombiniert mit Instrument Sans, Inter v4.1 opsz und IBM Plex Mono.",
+        "Mehrsprachige Variable Fonts: MiSans VF, HarmonyOS Sans, OPPO Sans 4.0 oder Systemschrift mit Instrument Sans, Inter v4.1 und IBM Plex Mono.",
     },
     es: {
       title: "Tipografía",
       description:
-        "Tipografía bilingüe variable seleccionada: MiSans VF por defecto con perfiles HarmonyOS Sans, OPPO Sans 4.0 y fuente del sistema junto a Instrument Sans, Inter v4.1 opsz e IBM Plex Mono.",
+        "Fuentes variables multilingües: MiSans VF, HarmonyOS Sans, OPPO Sans 4.0 o sistema, con Instrument Sans, Inter v4.1 e IBM Plex Mono.",
     },
     pt: {
       title: "Tipografia",
       description:
-        "Tipografia variável multilíngue selecionada: MiSans VF padrão com perfis HarmonyOS Sans, OPPO Sans 4.0 e fonte do sistema combinados com Instrument Sans, Inter v4.1 opsz e IBM Plex Mono.",
+        "Fontes variáveis multilíngues: MiSans VF, HarmonyOS Sans, OPPO Sans 4.0 ou sistema, com Instrument Sans, Inter v4.1 e IBM Plex Mono.",
     },
     ar: {
       title: "الطباعة والخطوط",
       description:
-        "منظومة خطوط متغيّرة متعددة اللغات: MiSans VF افتراضياً مع خيارات HarmonyOS Sans وOPPO Sans 4.0 والخط الأصلي للنظام، مقترنة بـ Instrument Sans وInter v4.1 opsz وIBM Plex Mono.",
+        "خطوط متغيّرة متعددة اللغات: MiSans VF افتراضياً مع HarmonyOS Sans وOPPO Sans 4.0 والخط الأصلي، مقترنة بـ Instrument Sans وInter v4.1 وIBM Plex Mono.",
     },
   },
   layout: {
@@ -443,7 +561,7 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Mise en page et densité",
       description:
-        "Échelle de 4 px, 6 points de rupture, grilles 4/8/12 colonnes, justification 65ch, zones de sécurité et densité à trois niveaux via data-tone-density (30 / 36 / 44 px).",
+        "Échelle de 4 px, 6 breakpoints, grilles 4/8/12, lecture 65ch, zones sûres et 3 densités via data-tone-density (30/36/44 px).",
     },
     de: {
       title: "Layout & Dichte",
@@ -453,7 +571,7 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     es: {
       title: "Maquetación y densidad",
       description:
-        "Escala base de 4 px, 6 puntos de ruptura, cuadrículas 4/8/12, medida de lectura 65ch, áreas seguras y densidad en tres niveles mediante data-tone-density (30 / 36 / 44 px).",
+        "Escala de 4 px, 6 puntos de ruptura, rejillas 4/8/12, medida 65ch, áreas seguras y 3 densidades con data-tone-density (30/36/44 px).",
     },
     pt: {
       title: "Layout e densidade",
@@ -483,71 +601,71 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "Apple G² 연속 곡률 superellipse(1.75), 동심 반경 공식과 4단계 헤어라인 테두리, 5단계 라이트 Shadow-Border／다크 1px 상단 하이라이트, 8단계 시맨틱 Z-Index(0 → 80) 및 스크림 규칙.",
     },
     fr: {
-      title: "Formes, élévation et empilement",
+      title: "Formes, élévation et couches",
       description:
-        "Courbure Apple G² (superellipse(1.75)), calcul concentrique et 4 filets, 5 niveaux d'élévation Shadow-Border / reflet 1 px sombre, et échelle sémantique de z-index (0 à 80) avec règles de voile.",
+        "Courbure Apple G² superellipse(1.75), rayons concentriques, 5 niveaux Shadow-Border / reflet sombre 1 px et z-index sémantique (0–80).",
     },
     de: {
       title: "Form, Ebenen & Schichtung",
       description:
-        "Apple-G²-Geometrie (superellipse(1.75)), konzentrische Verschachtelung, 4 Haarlinien, 5 Höhenstufen mit Shadow-Borders / 1-px-Oberkantenreflex und 8 semantische Z-Index-Ebenen (0 bis 80).",
+        "Apple-G²-Radien superellipse(1.75), konzentrische Ecken, 5 Shadow-Border-/Oberkantenstufen und 8 semantische Z-Index-Ebenen (0–80).",
     },
     es: {
       title: "Formas, elevación y capas",
       description:
-        "Curvatura Apple G² (superellipse(1.75)), cálculo concéntrico y 4 bordes finos, 5 niveles de elevación con Shadow-Border / brillo 1 px oscuro y escala semántica de z-index (0 a 80).",
+        "Curvatura Apple G² superellipse(1.75), radios concéntricos, 5 niveles Shadow-Border / brillo 1 px y escala z-index semántica (0–80).",
     },
     pt: {
       title: "Formas, elevação e camadas",
       description:
-        "Geometria Apple G² (superellipse(1.75)), matemática concêntrica e 4 bordas finas, 5 níveis de elevação com Shadow-Border / reflexo 1 px escuro e escada semântica de z-index (0 a 80).",
+        "Geometria Apple G² superellipse(1.75), raios concêntricos, 5 níveis Shadow-Border / reflexo 1 px e escala z-index semântica (0–80).",
     },
     ar: {
-      title: "الأشكال والارتفاع وترتيب الطبقات",
+      title: "الأشكال والارتفاع والطبقات",
       description:
-        "انحناء Apple G² (superellipse(1.75)) ومعادلة التمركز الداخلي و4 حدود دقيقة و5 مستويات ارتفاع بحدود ظل ولمعة علوية 1px وسلم دلالي لـ z-index من 0 إلى 80 مع قواعد التظليل.",
+        "انحناء Apple G² (superellipse(1.75)) والتمركز الداخلي و5 مستويات ارتفاع بحدود ظل ولمعة 1px وسلم z-index دلالي من 0 إلى 80.",
     },
   },
   materials: {
     ja: {
       title: "マテリアルとグラス",
       description:
-        "通常レイアウトは不透明なニュートラル面を維持し、オーバーレイのみ 3 種の純 CSS グラス（.tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active）を適用。透明度低減時は自動でソリッドフォールバック。",
+        "ヘッダー・ポップオーバー・カードを含む既定 UI はすべて清潔な実底ニュートラル面を維持。写真・地図・動画上の小浮層のみ .tone-glass-media を任意適用し、低透過環境では自動で実色へ退避。",
     },
     "zh-tw": {
       title: "材質與玻璃",
       description:
-        "一般版面維持實色中性面板，僅於浮層採用 3 種純 CSS 磨砂玻璃（.tone-glass-bar／.tone-glass-floating／.tone-glass-pill-active），在低透明或高對比環境下自動退回實色。",
+        "預設 UI（頂欄、彈窗、選單、切換膠囊與卡片）維持乾淨實底紙面，僅於壓在照片、地圖或影片上的小浮層按需套用 .tone-glass-media，並於低透明或高對比環境自動退回實色。",
     },
     ko: {
       title: "머티리얼 및 글래스",
       description:
-        "일반 레이아웃은 불투명 뉴트럴 서페이스를 유지하고, 오버레이에만 3종 순수 CSS 글래스(.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active)와 자동 불투명 폴백을 적용합니다.",
+        "상단바·팝오버·메뉴·카드 등 기본 UI는 모두 불투명 뉴트럴 서페이스를 유지하고, 사진·지도·영상 위 작은 오버레이에만 .tone-glass-media를 선택 적용하며 저투명 환경에서는 자동으로 실색 폴백됩니다.",
     },
     fr: {
       title: "Matériaux et verre",
       description:
-        "Panneaux opaques neutres pour la mise en page, associés à 3 primitives de verre pur CSS réservées aux superpositions (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) avec repli opaque automatique.",
+        "Surfaces neutres pleines par défaut sur barres, menus et cartes. Le verre .tone-glass-media est réservé aux petits contrôles sur photo, carte ou vidéo.",
     },
     de: {
       title: "Materialien & Glas",
       description:
-        "Opake neutrale Layoutflächen kombiniert mit 3 reinen CSS-Glas-Primitiven nur für Overlays (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) samt automatischem Solid-Fallback.",
+        "Solide neutrale Flächen für Leisten, Menüs und Karten. Optionales .tone-glass-media gilt nur für kleine Overlays über Fotos, Karten oder Video.",
     },
     es: {
       title: "Materiales y vidrio",
       description:
-        "Paneles neutros opacos para el contenido combinados con 3 primitivas de vidrio CSS puro solo para capas flotantes (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) y respaldo opaco automático.",
+        "Superficies neutras sólidas en barras, menús y tarjetas; .tone-glass-media se reserva solo a controles sobre fotos, mapas o vídeo con respaldo sólido.",
     },
     pt: {
       title: "Materiais e vidro",
       description:
-        "Painéis neutros opacos para o layout combinados com 3 primitivas de vidro CSS puro exclusivas de sobreposições (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) e recuo opaco automático.",
+        "Superfícies neutras sólidas em barras, menus e cartões; .tone-glass-media fica restrito a controles sobre fotos, mapas ou vídeo com fallback sólido.",
     },
     ar: {
       title: "الخامات والزجاج",
       description:
-        "ألواح تخطيط معتمة محايدة مقترنة بثلاثة عناصر زجاج أوّلية من CSS النقي للطبقات العائمة فقط (.tone-glass-bar و.tone-glass-floating و.tone-glass-pill-active) مع تراجع تلقائي للألوان المعتمة.",
+        "أسطح محايدة مصمتة افتراضياً للأشرطة والقوائم والبطاقات، مع قصر .tone-glass-media على عناصر صغيرة فوق الصور أو الخرائط أو الفيديو بتراجع تلقائي.",
     },
   },
   icons: {
@@ -616,17 +734,17 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     de: {
       title: "Text & Format",
       description:
-        "Direkte, präzise und ruhige UX-Texte, konkretes Verbvokabular, dreiteilige Fehlermeldungen, echtes Minuszeichen (−), Geviertstrich (—) und lokalisierte Kompaktzahlen.",
+        "Direkte, ruhige UX-Texte, konkrete Verben, dreiteilige Fehlermeldungen, echtes Minus (−), Geviertstrich (—) und lokalisierte Kompaktzahlen.",
     },
     es: {
       title: "Redacción UX y formato",
       description:
-        "Microcopia directa, precisa y serena, vocabulario de verbos concretos, errores en tres partes, signo menos real (−), raya de valor vacío (—) y cifras compactas localizadas.",
+        "Microcopia directa y serena, verbos concretos, errores en tres partes, signo menos real (−), raya vacía (—) y cifras compactas localizadas.",
     },
     pt: {
       title: "Redação UX e formatação",
       description:
-        "Microcópia direta, precisa e serena, vocabulário de verbos concretos, erros em três partes, sinal de menos real (−), travessão para vazio (—) e números compactos localizados.",
+        "Microcópia direta e serena, verbos concretos, erros em três partes, menos real (−), travessão para vazio (—) e números compactos localizados.",
     },
     ar: {
       title: "كتابة الواجهات والتنسيق",
@@ -655,24 +773,24 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "8가지 컨트롤 상태 매트릭스와 우선순위 규칙, 소요 시간별 로딩 임계값(150ms 미만 낙관적 업데이트, 너비 고정 버튼, 200ms 스켈레톤, 확정 진행률)을 통합 규정합니다.",
     },
     fr: {
-      title: "États d'interaction et chargement",
+      title: "États d'interaction et charge",
       description:
-        "Matrice complète en 8 états et règles de priorité associées aux seuils de chargement : mise à jour optimiste <150 ms, boutons à largeur fixe, squelettes à 200 ms et progression déterminée.",
+        "Matrice de 8 états et seuils par durée : optimiste <150 ms, boutons à largeur fixe, squelettes à 200 ms et progression déterminée.",
     },
     de: {
       title: "Interaktions- & Ladezustände",
       description:
-        "8-Zustände-Matrix und Vorrangregeln kombiniert mit zeitgestaffelten Ladeschwellen: optimistische Updates <150 ms, breitenstabile Ladebuttons, 200-ms-Skeletons und determinierter Fortschritt.",
+        "8-Zustände-Matrix und zeitgestaffelte Ladeschwellen: optimistisch <150 ms, breitenstabile Buttons, 200-ms-Skeletons und klarer Fortschritt.",
     },
     es: {
-      title: "Estados de interacción y carga",
+      title: "Estados y carga",
       description:
-        "Matriz de 8 estados y reglas de precedencia junto a umbrales de carga por duración: actualizaciones optimistas <150 ms, botones de ancho fijo, esqueletos a 200 ms y progreso determinado.",
+        "Matriz de 8 estados y umbrales por duración: optimista <150 ms, botones de ancho fijo, esqueletos a 200 ms y progreso determinado.",
     },
     pt: {
-      title: "Estados de interação e carregamento",
+      title: "Estados e carregamento",
       description:
-        "Matriz de 8 estados e regras de precedência aliadas a limites de carregamento por duração: atualizações otimistas <150 ms, botões de largura travada, esqueletos em 200 ms e progresso determinado.",
+        "Matriz de 8 estados e limites por duração: otimista <150 ms, botões de largura fixa, esqueletos em 200 ms e progresso determinado.",
     },
     ar: {
       title: "حالات التفاعل والتحميل",
@@ -699,27 +817,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Clavier, focus et pointeur",
       description:
-        "Raccourcis globaux (⌘K, /, Esc par niveau, flèches), protection isComposing pour IME CJK, focus :focus-visible à double anneau, hygiène tactile du survol, sélection multiple et menus contextuels.",
+        "Raccourcis (⌘K, /, Esc, flèches), garde IME isComposing, focus double anneau :focus-visible, hygiène tactile du survol et menus contextuels.",
     },
     de: {
       title: "Tastatur, Fokus & Zeiger",
       description:
-        "Globale Kürzel (⌘K, /, gestuftes Esc, Pfeilnavigation), isComposing-Schutz für CJK-IME, Doppelring-:focus-visible, saubere Touch-Hover-Regeln, Mehrfachauswahl und Kontextmenü-Hinweise.",
+        "Kürzel (⌘K, /, Esc, Pfeile), IME-isComposing-Schutz, Doppelring-:focus-visible, saubere Touch-Hover-Regeln und Kontextmenü-Hinweise.",
     },
     es: {
       title: "Teclado, foco y puntero",
       description:
-        "Atajos globales (⌘K, /, Esc por capas, flechas), protección isComposing para IME CJK, foco :focus-visible de doble anillo, higiene de hover táctil, selección múltiple y menús contextuales.",
+        "Atajos (⌘K, /, Esc, flechas), protección IME isComposing, doble anillo :focus-visible, hover táctil limpio y menús contextuales.",
     },
     pt: {
       title: "Teclado, foco e ponteiro",
       description:
-        "Atalhos globais (⌘K, /, Esc em camadas, setas), proteção isComposing para IME CJK, foco :focus-visible em anel duplo, higiene de hover tátil, seleção múltipla e menus de contexto.",
+        "Atalhos (⌘K, /, Esc, setas), proteção IME isComposing, anel duplo :focus-visible, hover tátil limpo e menus de contexto.",
     },
     ar: {
-      title: "لوحة المفاتيح والتركيز والمؤشر",
+      title: "لوحة المفاتيح والتركيز",
       description:
-        "اختصارات عامة (⌘K و/ وEsc المتدرّج والأسهم)، وحماية isComposing أثناء الإدخال المركّب، وحلقة تركيز مزدوجة :focus-visible، وتفادي التصاق التمرير اللمسي، والتحديد المتعدد والقوائم السياقية.",
+        "اختصارات (⌘K و/ وEsc والأسهم)، وحماية IME isComposing، وحلقة :focus-visible مزدوجة، وتفادي التصاق التمرير اللمسي، والقوائم السياقية.",
     },
   },
   "touch-gestures": {
@@ -783,27 +901,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Mouvement et transitions",
       description:
-        "Physique de ressort et sorties accélérées (≤250 ms, sorties 35 % plus rapides), 12 contrôles de sécurité d'animation et transitions spatiales avec chrome ancré, fondu pair 180 ms/0 px, glissement hiérarchique 14 px et View Transitions API.",
+        "Ressorts ≤250 ms (sorties 35 % plus rapides), 12 contrôles motion et transitions spatiales View Transitions (0 px pair, 14 px hiérarchique).",
     },
     de: {
       title: "Bewegung & Übergänge",
       description:
-        "Single-Source-Federphysik und beschleunigte Ausblendungen (≤250 ms, 35 % schnellere Exits), 12 Sicherheitsprüfungen sowie räumliche Seitenübergänge mit fixiertem Chrome, 180 ms/0 px auf gleicher Ebene, 14 px beim Ebenenwechsel und View Transitions API.",
+        "Federphysik ≤250 ms (Exits 35 % schneller), 12 Motion-Checks und räumliche View Transitions mit fixiertem Chrome (0 px / 14 px).",
     },
     es: {
       title: "Movimiento y transiciones",
       description:
-        "Física de resortes y salidas aceleradas (≤250 ms, salidas 35 % más rápidas), 12 controles de seguridad y transiciones espaciales con barras fijas, fundido entre pares de 180 ms/0 px, desplazamiento jerárquico de 14 px y View Transitions API.",
+        "Resortes ≤250 ms (salidas 35 % más rápidas), 12 controles de seguridad y View Transitions espaciales con barras fijas (0 px / 14 px).",
     },
     pt: {
       title: "Movimento e transições",
       description:
-        "Física de molas e saídas aceleradas (≤250 ms, saídas 35% mais rápidas), 12 verificações de segurança e transições espaciais com barras fixas, fade irmão de 180 ms/0 px, deslocamento hierárquico de 14 px e View Transitions API.",
+        "Molas ≤250 ms (saídas 35% mais rápidas), 12 verificações de segurança e View Transitions espaciais com barras fixas (0 px / 14 px).",
     },
     ar: {
       title: "الحركة وانتقالات الصفحات",
       description:
-        "فيزياء نابض أحادية المصدر وخروج متسارع (≤250ms، وأسرع بنسبة 35%) و12 فحص أمان، مع انتقالات صفحات مكانية تثبّت الأشرطة (180ms/0px للنظائر وإزاحة هرمية 14px ودعم View Transitions API).",
+        "فيزياء نابض ≤250ms (خروج أسرع 35%) و12 فحص أمان وانتقالات View Transitions مكانية تثبّت الأشرطة (0px للنظائر و14px للتنقل الهرمي).",
     },
   },
 
@@ -913,27 +1031,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Retours, alertes et acoustique",
       description:
-        "Escalade de retours à quatre niveaux (alerte en ligne, bannière, toast, ConfirmDialog, sans encadrés pastel) associée à 6 signaux Web Audio opt-in (8–24 ms, limite 25 ms) et au retour haptique iOS/Android.",
+        "4 niveaux de retour (alerte en ligne, bannière, toast, ConfirmDialog) et 6 signaux Web Audio opt-in (8–24 ms) liés à l'haptique.",
     },
     de: {
       title: "Feedback, Hinweise & Akustik",
       description:
-        "Vierstufige Feedback-Eskalation (Inline-Hinweis, Banner, Toast, ConfirmDialog ohne Pastellboxen) kombiniert mit 6 optionalen, stummen Web-Audio-Signalen (8–24 ms, 25 ms Drossel) und iOS-/Android-Haptik.",
+        "4-stufiges Feedback (Inline, Banner, Toast, ConfirmDialog ohne Pastellboxen) plus 6 optionale Web-Audio-Signale (8–24 ms) mit Haptik.",
     },
     es: {
       title: "Avisos, alertas y acústica",
       description:
-        "Escalonamiento de avisos en cuatro niveles (alerta en línea, banner, toast, ConfirmDialog sin cajas pastel) junto a 6 señales Web Audio opcionales (8–24 ms, límite 25 ms) y háptica iOS/Android.",
+        "4 niveles de aviso (en línea, banner, toast, ConfirmDialog) y 6 señales Web Audio opcionales (8–24 ms) vinculadas a háptica iOS/Android.",
     },
     pt: {
       title: "Feedback, alertas e acústica",
       description:
-        "Escalonamento de feedback em quatro níveis (alerta inline, banner, toast, ConfirmDialog sem caixas pastel) aliado a 6 sinais Web Audio opcionais (8–24 ms, limite 25 ms) e resposta tátil iOS/Android.",
+        "4 níveis de feedback (inline, banner, toast, ConfirmDialog) e 6 sinais Web Audio opcionais (8–24 ms) ligados à resposta tátil iOS/Android.",
     },
     ar: {
-      title: "الاستجابة والتنبيهات والمؤثرات الصوتية",
+      title: "الاستجابة والتنبيهات والمؤثرات",
       description:
-        "تصعيد الاستجابة من أربعة مستويات (تنبيه مضمّن ولافتة وToast وConfirmDialog بلا صناديق باستيل) مع 6 إشارات Web Audio اختيارية صامتة افتراضياً (8–24ms وحد 25ms) مرتبطة بالاهتزاز اللمسي.",
+        "4 مستويات للاستجابة (تنبيه مضمّن ولافتة وToast وConfirmDialog) مع 6 إشارات Web Audio اختيارية (8–24ms) مرتبطة بالاهتزاز اللمسي.",
     },
   },
   modality: {
@@ -953,29 +1071,29 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "중단 수준별 표면 선택(Popover, Drawer, Dialog, 전체 화면, 22px 글래스 및 Esc 닫기)과 3단계 삭제 보호(가역 토스트 실행 취소, 취소 기본 포커스 ConfirmDialog, 이름 입력·슬라이드 확인).",
     },
     fr: {
-      title: "Modalité, confirmation et récupération",
+      title: "Modalité et récupération",
       description:
-        "Surfaces graduées (Popover, tiroir, dialogue, plein écran avec verre 22 px et Esc) et garde-fous destructifs en trois niveaux : annulation par toast, ConfirmDialog focalisé sur Annuler et confirmation saisie ou glissée.",
+        "Popover, tiroir, dialogue et plein écran (Esc) avec 3 garde-fous : annulation toast, ConfirmDialog sur Annuler et confirmation saisie/glissée.",
     },
     de: {
-      title: "Modalität, Bestätigung & Schutz",
+      title: "Modalität & Schutz",
       description:
-        "Unterbrechungsstufen (Popover, Drawer, Dialog, Vollbild mit 22-px-Glas und Esc) kombiniert mit dreistufigem Verlustschutz: Toast-Rückgängig, ConfirmDialog mit Fokus auf Abbrechen sowie Namenseingabe oder Schieberegler.",
+        "Popover, Drawer, Dialog und Vollbild (Esc) mit 3 Schutzstufen: Toast-Undo, ConfirmDialog mit Fokus auf Abbrechen und Namens-/Schiebesperre.",
     },
     es: {
-      title: "Modalidad, confirmación y recuperación",
+      title: "Modalidad y recuperación",
       description:
-        "Superficies según interrupción (Popover, panel, diálogo, pantalla completa con vidrio de 22 px y Esc) junto a protección en tres niveles: deshacer en toast, ConfirmDialog enfocado en Cancelar y confirmación escrita o deslizable.",
+        "Popover, panel, diálogo y pantalla completa (Esc) con 3 niveles: deshacer en toast, ConfirmDialog en Cancelar y confirmación escrita/deslizable.",
     },
     pt: {
-      title: "Modalidade, confirmação e recuperação",
+      title: "Modalidade e recuperação",
       description:
-        "Superfícies por interrupção (Popover, gaveta, diálogo, tela cheia com vidro de 22 px e Esc) somadas à proteção em três níveis: desfazer via toast, ConfirmDialog focado em Cancelar e confirmação digitada ou deslizante.",
+        "Popover, gaveta, diálogo e tela cheia (Esc) com 3 níveis: desfazer em toast, ConfirmDialog em Cancelar e confirmação digitada/deslizante.",
     },
     ar: {
       title: "النوافذ والتأكيد والاستعادة",
       description:
-        "أسطح متدرّجة حسب المقاطعة (Popover وDrawer وDialog وملء الشاشة بزجاج 22px وEsc) مع حماية ثلاثية: تراجع عبر Toast وتأكيد يتركّز على الإلغاء وتأكيد بالكتابة أو السحب للحذف الحرج.",
+        "أسطح متدرّجة (Popover وDrawer وDialog وملء الشاشة) مع 3 مستويات حماية: تراجع Toast وتأكيد على الإلغاء وتأكيد بالكتابة أو السحب.",
     },
   },
   searching: {
@@ -987,7 +1105,7 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     "zh-tw": {
       title: "搜尋與命令",
       description:
-        "即時篩選、全域 ⌘K 命令面板、關鍵字高亮標記、分組範圍過濾，以及查無結果時提供明確下一步建議。",
+        "即時篩選、全域 ⌘K 命令面板、關鍵字高亮標記、多條件分組範圍過濾，以及查無結果時提供明確下一步建議。",
     },
     ko: {
       title: "검색 및 명령 팔레트",
@@ -1037,29 +1155,29 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "조용한 기본값·즉시 토글·저장 바·위험 작업 영역 구조화와 함께 API 키·전화번호 기본 마스킹 및 자동 재마스킹, 거절과 허용이 동등한 권한 요청, 철회 가능한 텔레메트리·AI 동의 스위치.",
     },
     fr: {
-      title: "Paramètres, confidentialité et droits",
+      title: "Paramètres et confidentialité",
       description:
-        "Réglages séparant valeurs par défaut silencieuses, interrupteurs immédiats, barre d'enregistrement et zone sensible, avec identifiants masqués automatiquement, refus à poids égal et consentements télémétrie/IA réversibles.",
+        "Défauts silencieux, interrupteurs immédiats, barre de sauvegarde et zone sensible, clés masquées et consentements télémétrie/IA réversibles.",
     },
     de: {
-      title: "Einstellungen, Datenschutz & Rechte",
+      title: "Einstellungen & Datenschutz",
       description:
-        "Struktur aus stillen Standardwerten, Sofort-Schaltern, Speicherleiste und Gefahrenzone, ergänzt durch automatisch remaskierte Zugangsdaten, gleichwertige Ablehnen-Buttons und widerrufbare Telemetrie-/KI-Freigaben.",
+        "Stille Standardwerte, Sofort-Schalter, Speicherleiste und Gefahrenzone, remaskierte Zugangsdaten und widerrufbare Telemetrie-/KI-Freigaben.",
     },
     es: {
-      title: "Ajustes, privacidad y permisos",
+      title: "Ajustes y privacidad",
       description:
-        "Configuración que separa valores por defecto silenciosos, interruptores inmediatos, barra de guardado y zona peligrosa, junto a credenciales ocultas con reocultación, botón Rechazar equivalente y permisos reversibles de telemetría e IA.",
+        "Valores silenciosos, interruptores inmediatos, guardado explícito y zona peligrosa, claves ocultas y permisos de telemetría/IA reversibles.",
     },
     pt: {
-      title: "Configurações, privacidade e permissões",
+      title: "Configurações e privacidade",
       description:
-        "Configurações separando padrões silenciosos, interruptores imediatos, barra de salvamento e zona de perigo, com credenciais mascaradas com remascaramento automático, Recusar equivalente e consentimentos reversíveis de telemetria e IA.",
+        "Padrões silenciosos, interruptores imediatos, salvamento explícito e zona de perigo, chaves ocultas e permissões reversíveis de IA.",
     },
     ar: {
-      title: "الإعدادات والخصوصية والأذونات",
+      title: "الإعدادات والخصوصية",
       description:
-        "إعدادات تفصل بين القيم الافتراضية الهادئة والمفاتيح الفورية وشريط الحفظ والمنطقة الخطرة، مع إخفاء بيانات الاعتماد تلقائياً وتكافؤ خياري الرفض والقبول ومفاتيح قابلة للعكس لبيانات القياس والذكاء الاصطناعي.",
+        "قيم افتراضية هادئة ومفاتيح فورية ومنطقة خطرة، مع إخفاء بيانات الاعتماد وتكافؤ الرفض والقبول وأذونات قابلة للعكس للذكاء الاصطناعي.",
     },
   },
   onboarding: {
@@ -1150,42 +1268,42 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     ja: {
       title: "生成 AI 体験",
       description:
-        "専用の --tone-ai インディゴ意味色、操作を奪わないストリーミング推論・ツール呼び出しカード、高リスク Diff の人間承認、および制約付き GenUI 2.0 設計（59 コンポーネント許可リスト・dirtyPaths・W3C WebMCP・OpenUI/AG-UI/A2UI・8 配信チャネル）。",
+        "専用の --tone-ai 意味色、操作を奪わないストリーミング推論・ツールカード、高リスク Diff の人間承認、制約付き GenUI 2.0 設計（dirtyPaths・W3C WebMCP・OpenUI/AG-UI/A2UI・IM/メールチャネル）。",
     },
     "zh-tw": {
       title: "生成式 AI 體驗",
       description:
-        "獨立 --tone-ai 紫靛語意色、不搶奪焦點的串流思考與工具呼叫卡片、高風險 Diff 人工審核，以及 GenUI 2.0 受約束介面規範（59 元件白名單、dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 與 8 大 IM／郵件管道）。",
+        "獨立 --tone-ai 紫靛語意色、不搶奪焦點的串流思考與工具呼叫卡片、高風險 Diff 人工審核，以及 GenUI 2.0 受約束介面規範（dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 與 IM／郵件管道）。",
     },
     ko: {
       title: "생성형 AI 경험",
       description:
-        "전용 --tone-ai 시맨틱 팔레트, 흐름을 방해하지 않는 스트리밍 추론·도구 호출 카드, 고위험 Diff 인간 승인 및 제약형 GenUI 2.0 아키텍처(59개 컴포넌트 허용 목록, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI, 8개 IM·이메일 채널).",
+        "전용 --tone-ai 팔레트, 스트리밍 추론·도구 카드, 고위험 Diff 인간 승인 및 제약형 GenUI 2.0 아키텍처(dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI, IM·이메일 채널).",
     },
     fr: {
       title: "Expérience IA générative",
       description:
-        "Palette sémantique dédiée --tone-ai, cartes de raisonnement et d'appels d'outils en flux continu, validation humaine des diffs critiques et architecture GenUI 2.0 contrainte (59 composants, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI et 8 canaux IM/e-mail).",
+        "Palette --tone-ai, flux de raisonnement et validation humaine de diffs, avec GenUI 2.0 (dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI et IM/e-mail).",
     },
     de: {
       title: "Generative KI-Erlebnisse",
       description:
-        "Eigene --tone-ai-Semantikpalette, nicht-blockierendes Streaming für Reasoning & Tool-Calls, HITL-Diff-Freigaben sowie Constrained GenUI 2.0 (59-Komponenten-Allowlist, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI & 8 IM-/E-Mail-Kanäle).",
+        "--tone-ai-Palette, Streaming-Reasoning, HITL-Diff-Freigaben und Constrained GenUI 2.0 (dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI, IM/E-Mail).",
     },
     es: {
       title: "Experiencia de IA generativa",
       description:
-        "Paleta semántica dedicada --tone-ai, razonamiento y llamadas a herramientas en streaming sin secuestrar el foco, aprobaciones humanas de diffs y arquitectura GenUI 2.0 restringida (59 componentes, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI y 8 canales IM/correo).",
+        "Paleta --tone-ai, streaming de razonamiento, aprobaciones humanas de diffs y GenUI 2.0 (dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI, IM/correo).",
     },
     pt: {
       title: "Experiência de IA generativa",
       description:
-        "Paleta semântica dedicada --tone-ai, cartões de raciocínio e chamadas de ferramentas em streaming sem roubar foco, aprovações humanas de diffs e arquitetura GenUI 2.0 restrita (59 componentes, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI e 8 canais IM/e-mail).",
+        "Paleta --tone-ai, streaming de raciocínio, aprovações humanas de diffs e GenUI 2.0 (dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI, IM/e-mail).",
     },
     ar: {
-      title: "تجربة الذكاء الاصطناعي التوليدي",
+      title: "تجربة الذكاء الاصطناعي",
       description:
-        "لوحة دلالية مخصّصة --tone-ai، وبطاقات تفكير واستدعاء أدوات متدفّقة دون خطف التركيز، وموافقات بشرية للتعديلات الحساسة، ومعمارية GenUI 2.0 المقيّدة (59 مكوّناً وdirtyPaths وW3C WebMCP وOpenUI/AG-UI/A2UI و8 قنوات مراسلة وبريد).",
+        "لوحة --tone-ai، وبطاقات تفكير متدفّقة وموافقة بشرية على التعديلات، ومعمارية GenUI 2.0 (dirtyPaths وW3C WebMCP وOpenUI/AG-UI/A2UI).",
     },
   },
 
@@ -1209,29 +1327,29 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "WCAG 2.1 AA/AAA 명도 대비, ARIA 라이브 영역 및 5계층 OS 설정 대응과 함께 CSS 논리 속성 RTL 미러링, 방향성 아이콘 선택 반전, 10개 언어 지원 및 +35% 문장 팽창 보호.",
     },
     fr: {
-      title: "Accessibilité et internationalisation",
+      title: "Accessibilité et i18n",
       description:
-        "Contraste WCAG 2.1, régions dynamiques ARIA et 5 niveaux de préférences système, associés au miroir RTL par propriétés logiques CSS, au retournement sélectif d'icônes, à 10 langues et à la protection +35 %.",
+        "Contraste WCAG 2.1, ARIA live, 5 préférences système, miroir RTL logique CSS, 10 langues et protection contre l'allongement +35 %.",
     },
     de: {
-      title: "Barrierefreiheit & Mehrsprachigkeit",
+      title: "Barrierefreiheit & i18n",
       description:
-        "WCAG-2.1-Kontrast, ARIA-Live-Regionen und 5 Systemvorgabe-Ebenen, ergänzt durch RTL-Spiegelung über logische CSS-Eigenschaften, selektive Icon-Spiegelung, 10 Sprachen und +35-%-Textexpansionsschutz.",
+        "WCAG-2.1-Kontrast, ARIA-Live, 5 Systemvorgaben, logische CSS-RTL-Spiegelung, 10 Sprachen und Schutz bei +35 % Textexpansion.",
     },
     es: {
-      title: "Accesibilidad e internacionalización",
+      title: "Accesibilidad e i18n",
       description:
-        "Contraste WCAG 2.1, regiones activas ARIA y 5 capas de preferencias del sistema, junto al espejado RTL con propiedades lógicas CSS, inversión selectiva de iconos, 10 idiomas y protección de +35 %.",
+        "Contraste WCAG 2.1, ARIA live, 5 preferencias del sistema, espejado RTL lógico CSS, 10 idiomas y guarda contra expansión +35 %.",
     },
     pt: {
-      title: "Acessibilidade e internacionalização",
+      title: "Acessibilidade e i18n",
       description:
-        "Contraste WCAG 2.1, regiões dinâmicas ARIA e 5 camadas de preferências do sistema, aliados ao espelhamento RTL com propriedades lógicas CSS, inversão seletiva de ícones, 10 idiomas e proteção de +35%.",
+        "Contraste WCAG 2.1, ARIA live, 5 preferências do sistema, espelhamento RTL lógico CSS, 10 idiomas e guarda para expansão de +35%.",
     },
     ar: {
-      title: "إمكانية الوصول والتعددية اللغوية",
+      title: "إمكانية الوصول والتدويل",
       description:
-        "تباين WCAG 2.1 ومناطق البث الحي ARIA و5 طبقات لتفضيلات النظام، مقترنة بعكس RTL عبر الخصائص المنطقية في CSS والقلب الانتقائي للأيقونات ودعم 10 لغات وحماية التخطيط عند تمدّد النصوص بنسبة +35%.",
+        "تباين WCAG 2.1 وARIA live و5 تفضيلات للنظام، مع عكس RTL بالخصائص المنطقية ودعم 10 لغات وحماية تمدّد النصوص بنسبة +35%.",
     },
   },
   printing: {
@@ -1253,22 +1371,22 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Impression et hors ligne",
       description:
-        "Feuille de style @media print sur fond blanc (.tone-no-print et break-inside: avoid), accompagnée de bannières hors ligne en lecture seule, files locales et reprises.",
+        "Style @media print blanc (.tone-no-print, break-inside: avoid), bannières hors ligne en lecture seule, files locales et reprises.",
     },
     de: {
       title: "Drucken & Offline",
       description:
-        "@media-print-Weißpapierstil (.tone-no-print & break-inside: avoid) kombiniert mit Offline-Lesemodus-Bannern, lokalen Bearbeitungswarteschlangen und Wiederholungsaktionen.",
+        "@media print (.tone-no-print, break-inside: avoid) sowie Offline-Banner, lokale Bearbeitungswarteschlangen und Wiederholungsaktionen.",
     },
     es: {
-      title: "Impresión y modo sin conexión",
+      title: "Impresión y modo offline",
       description:
-        "Estilos @media print sobre papel blanco (.tone-no-print y break-inside: avoid) junto a avisos de solo lectura sin conexión, colas locales de edición y controles de reintento.",
+        "Estilos @media print blancos (.tone-no-print, break-inside: avoid), avisos de solo lectura sin conexión, colas locales y reintentos.",
     },
     pt: {
       title: "Impressão e modo offline",
       description:
-        "Estilização @media print em papel branco (.tone-no-print e break-inside: avoid) aliada a banners offline somente leitura, filas locais de edição e controles de nova tentativa.",
+        "Estilos @media print brancos (.tone-no-print, break-inside: avoid), banners offline somente leitura, filas locais e nova tentativa.",
     },
     ar: {
       title: "الطباعة والعمل دون اتصال",
@@ -1280,42 +1398,42 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     ja: {
       title: "マルチプラットフォーム配信",
       description:
-        "単一ソースから Web Tailwind/shadcn、59 コンポーネントネイティブ GenUI（SwiftUI / Jetpack Compose / WeChat ミニプログラム）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0、8 チャネル IM/メールを同時生成。",
+        "単一ソースから Web Tailwind/shadcn、ネイティブ GenUI（SwiftUI・Jetpack Compose・WeChat）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0、IM/メールチャネルを同時生成。",
     },
     "zh-tw": {
       title: "多端交付與適配",
       description:
-        "單一來源同步輸出 Web Tailwind/shadcn、59 元件原生 GenUI 套件（iOS SwiftUI／Android Compose／微信小程式）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0 目錄與 8 大 IM／郵件卡片編譯。",
+        "單一來源同步輸出 Web Tailwind/shadcn、原生 GenUI 套件（iOS SwiftUI／Android Compose／微信小程式）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0 目錄與 IM／郵件卡片編譯。",
     },
     ko: {
       title: "멀티 플랫폼 및 배포",
       description:
-        "단일 소스에서 Web Tailwind/shadcn, 59개 컴포넌트 네이티브 GenUI(SwiftUI·Jetpack Compose·WeChat 미니프로그램), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 및 8개 IM·이메일 채널을 일괄 배포합니다.",
+        "단일 소스에서 Web Tailwind/shadcn, 네이티브 GenUI(SwiftUI·Jetpack Compose·WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 및 IM·이메일 채널을 일괄 배포합니다.",
     },
     fr: {
       title: "Plateformes et distribution",
       description:
-        "Distribution statique depuis une source unique vers Web Tailwind/shadcn, paquets natifs GenUI de 59 composants (SwiftUI, Jetpack Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 et 8 canaux IM/e-mail.",
+        "Source unique vers Web Tailwind/shadcn, GenUI natif (SwiftUI, Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 et IM/e-mail.",
     },
     de: {
       title: "Plattformen & Auslieferung",
       description:
-        "Statische Single-Source-Auslieferung für Web Tailwind/shadcn, native 59-Komponenten-GenUI-Pakete (SwiftUI, Jetpack Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 und 8 IM-/E-Mail-Kanäle.",
+        "Single-Source-Auslieferung für Web Tailwind/shadcn, native GenUI-Pakete (SwiftUI, Compose, WeChat), W3C DTCG, Figma & IM-/E-Mail-Kanäle.",
     },
     es: {
       title: "Plataformas y entrega",
       description:
-        "Entrega estática desde una sola fuente para Web Tailwind/shadcn, paquetes nativos GenUI de 59 componentes (SwiftUI, Jetpack Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 y 8 canales IM/correo.",
+        "Fuente única para Web Tailwind/shadcn, GenUI nativo (SwiftUI, Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 e IM/correo.",
     },
     pt: {
       title: "Plataformas e entrega",
       description:
-        "Entrega estática de fonte única para Web Tailwind/shadcn, pacotes nativos GenUI de 59 componentes (SwiftUI, Jetpack Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 e 8 canais IM/e-mail.",
+        "Fonte única para Web Tailwind/shadcn, GenUI nativo (SwiftUI, Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 e IM/e-mail.",
     },
     ar: {
       title: "المنصات والتوزيع",
       description:
-        "توزيع ثابت أحادي المصدر عبر الويب (Tailwind/shadcn) وحزم GenUI الأصلية لـ 59 مكوّناً (SwiftUI وJetpack Compose وWeChat) وW3C DTCG وFigma Variables وOpenUI/A2UI 1.0 و8 قنوات مراسلة وبريد.",
+        "توزيع أحادي المصدر للويب (Tailwind/shadcn) وحزم GenUI الأصلية (SwiftUI وCompose وWeChat) وW3C DTCG وFigma وOpenUI/A2UI 1.0.",
     },
   },
   "component-architecture": {
@@ -1337,27 +1455,27 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     fr: {
       title: "Architecture des composants",
       description:
-        "Spécification d'ingénierie inspirée de components.build : composition par parties, contrats data-slot et data-state, polymorphisme render de Base UI, état contrôlé/non contrôlé, priorité toneCn et propriété du code source.",
+        "Spec components.build : composition par parties, contrats data-slot/data-state, polymorphisme render Base UI, toneCn et propriété du code.",
     },
     de: {
       title: "Komponentenarchitektur",
       description:
-        "Komponenten-Spezifikation nach components.build: Compound-Komposition, data-slot- & data-state-Verträge, Base-UI-render-Polymorphie, steuerbarer Zustand, toneCn-Vorrang, HTML-Typweiterleitung und Code-Eigentum.",
+        "Nach components.build: Compound-Komposition, data-slot-/data-state-Verträge, Base-UI-render, steuerbarer Zustand, toneCn & Code-Eigentum.",
     },
     es: {
       title: "Arquitectura de componentes",
       description:
-        "Especificación de ingeniería basada en components.build: composición modular, contratos data-slot y data-state, polimorfismo render de Base UI, estado controlable, precedencia toneCn y propiedad del código.",
+        "Basado en components.build: composición modular, contratos data-slot/data-state, render de Base UI, estado controlable y prioridad toneCn.",
     },
     pt: {
       title: "Arquitetura de componentes",
       description:
-        "Especificação de engenharia baseada em components.build: composição modular, contratos data-slot e data-state, polimorfismo render do Base UI, estado controlável, precedência toneCn e posse do código-fonte.",
+        "Baseado em components.build: composição modular, contratos data-slot/data-state, render do Base UI, estado controlável e prioridade toneCn.",
     },
     ar: {
       title: "معمارية المكوّنات",
       description:
-        "مواصفة هندسة مكوّنات Tone UI المستندة إلى components.build: التركيب المعياري، وعقود data-slot وdata-state، وتعدد أشكال render في Base UI، والحالة المتحكَّم بها، وأولوية toneCn، وملكية الشيفرة المصدرية.",
+        "مواصفة مستندة إلى components.build: تركيب معياري وعقود data-slot/data-state وrender في Base UI وأولوية toneCn وملكية الشيفرة المصدرية.",
     },
   },
 };
@@ -1397,4 +1515,663 @@ export function resolveSystemTopicSeo(
     title: formatSystemTopicTitle(locale, fallbackTitle),
     description: fallbackDescription,
   };
+}
+
+export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): readonly FaqEntry[] {
+  const aiFaqs: Readonly<Record<Locale, readonly FaqEntry[]>> = {
+    en: [
+      {
+        question: "How do I use Tone UI with Claude Code, Cursor, Codex, or Antigravity?",
+        answer:
+          "Open https://tonenote.chendahuang.com/en/ai, pick an inline option chip if needed, and click Copy to paste the setup prompt into your coding agent so it progressively loads start.md and SKILL.md. For the optional offline `tone.mjs` CLI, run `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` (verifies SHA-256 against `/.well-known/skills/index.json`).",
+      },
+      {
+        question: "How does Tone UI prevent AI context window bloat?",
+        answer:
+          "Bounded L0–L3 progressive disclosure keeps the slim Skill charter <= 4 KB (~1K tokens), L0 start.md <= 2 KB, L1 cards <= 2 / 8 KB per turn, and L2 api/<slug>.md cards <= 3.5 KB (capped at 4 APIs / 10 KB per turn), while L3 docs and the 175 KB tokens.css stay behind --internals / --out — saving ~95% context.",
+      },
+      {
+        question: "What does the Tone UI compliance audit verify?",
+        answer:
+          "It runs offline static AST/CSS rules (`TONE-001`–`TONE-024`), native CDP runtime visual checks (`TONE-VIS-*` for contrast, alignment, and #0a0a0b dark elevation), and motion safety checks (`TONE-MOT-001`–`012`).",
+      },
+      {
+        question: "How does @tone-ui/json-render work with OpenUI, Google A2UI, and AG-UI?",
+        answer:
+          "It provides a constrained component allowlist with modular registries (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`) that compile validated specs across React, Vue, native platforms, and IM/Email channels.",
+      },
+    ],
+    zh: [
+      {
+        question: "如何在 Claude Code、Cursor、Codex 或 Antigravity 中接入 Tone UI？",
+        answer:
+          "前往 https://tonenote.chendahuang.com/zh/ai，按需点选内联选项并点击「复制」，将 Prompt 交给 AI 编程代理即可按需读取 start.md 与 SKILL.md；需要本地离线 CLI（tone.mjs）时，也可经你确认后执行 `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh`，脚本会按 `/.well-known/skills/index.json` 校验 SHA-256。",
+      },
+      {
+        question: "Tone UI 如何避免在 AI 编程时撑爆上下文窗口？",
+        answer:
+          "采用有界 L0–L3 渐进式披露：极简 Skill 宪章 <= 4 KB（~1K tokens），L0 路由 start.md <= 2 KB，L1 单轮硬上限 <= 2 张 / 8 KB，L2 组件 API 卡 <= 3.5 KB（单轮最多 4 张 / 10 KB），L3 完整源码与 175 KB tokens.css 默认锁定在 --internals / --out 后，相比整包灌入节省约 95% 上下文。",
+      },
+      {
+        question: "Tone UI 的三层合规门禁检查哪些内容？",
+        answer:
+          "包含离线静态规则（`TONE-001`–`TONE-024`，拦截硬编码色值、transition-all、Radix UI 与语义极性错误）、原生 CDP 视觉门禁（`TONE-VIS-*`，核验对比度、对齐与 #0a0a0b 深色层级）与动效安全门禁（`TONE-MOT-001`–`012`）。",
+      },
+      {
+        question: "@tone-ui/json-render 如何对接 OpenUI、Google A2UI 与 AG-UI？",
+        answer:
+          "提供受约束组件白名单与模块化注册表（`json-render-core` / `openui` / `protocols` / `channels`），支持将校验后的生成式 UI 规范编译至 React、Vue、原生端及多路 IM/邮件渠道。",
+      },
+    ],
+    "zh-tw": [
+      {
+        question: "如何在 Claude Code、Cursor、Codex 或 Antigravity 中接入 Tone UI？",
+        answer:
+          "前往 https://tonenote.chendahuang.com/zh-tw/ai，依需求點選內嵌選項並按「複製」，將 Prompt 貼給 AI 程式代理即可按需讀取 start.md 與 SKILL.md；若需本機離線 CLI（tone.mjs），可在確認後執行 `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh`，安裝腳本會依 `/.well-known/skills/index.json` 驗證 SHA-256。",
+      },
+      {
+        question: "Tone UI 如何避免在 AI 開發時撐爆上下文視窗？",
+        answer:
+          "採用有界 L0–L3 漸進式揭露：精簡 Skill 憲章 <= 4 KB（約 1K tokens），L0 路由 start.md <= 2 KB，L1 單輪上限 <= 2 張 / 8 KB，L2 元件 API 卡 <= 3.5 KB（單輪最多 4 張 / 10 KB），L3 完整原始碼與 175 KB tokens.css 預設鎖在 --internals / --out 後，節省約 95% 上下文。",
+      },
+      {
+        question: "Tone UI 的三層合規門禁會檢查哪些項目？",
+        answer:
+          "涵蓋離線靜態規則（`TONE-001`–`TONE-024`，攔截硬編碼色值、transition-all、Radix UI 與語意極性錯誤）、原生 CDP 視覺門禁（`TONE-VIS-*`，驗證對比度、對齊與 #0a0a0b 深色層級）以及動效安全門禁（`TONE-MOT-001`–`012`）。",
+      },
+      {
+        question: "@tone-ui/json-render 如何對接 OpenUI、Google A2UI 與 AG-UI？",
+        answer:
+          "提供受約束元件白名單與模組化登錄檔（`json-render-core` / `openui` / `protocols` / `channels`），可將驗證後的生成式 UI 規格編譯至 React、Vue、原生端與多路 IM／電子郵件管道。",
+      },
+    ],
+    ja: [
+      {
+        question: "Claude Code・Cursor・Codex・Antigravity で Tone UI を使う方法は？",
+        answer:
+          "https://tonenote.chendahuang.com/ja/ai を開き、必要に応じてインラインのチップを選択して「コピー」を押し、AI コーディングエージェントに貼り付けてください。start.md と SKILL.md を段階的に読み込みます。任意のオフライン CLI（`tone.mjs`）は `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` で導入でき、`/.well-known/skills/index.json` の SHA-256 を検証します。",
+      },
+      {
+        question: "Tone UI は AI のコンテキスト肥大化をどう防ぎますか？",
+        answer:
+          "有界 L0–L3 段階開示により、軽量 Skill 憲章 <= 4 KB（約 1K tokens）、L0 start.md <= 2 KB、L1 カード <= 2 枚 / 8 KB（単ターン）、L2 api/<slug>.md <= 3.5 KB（最大 4 枚 / 10 KB）に制限し、L3 文書と 175 KB の tokens.css は --internals / --out の後ろに保つことで約 95% のコンテキストを節約します。",
+      },
+      {
+        question: "Tone UI の 3 層コンプライアンス監査は何を検査しますか？",
+        answer:
+          "オフライン静的ルール（`TONE-001`–`TONE-024`）、ネイティブ CDP 視覚検査（`TONE-VIS-*`：コントラスト・整列・#0a0a0b ダーク階層）、モーション安全検査（`TONE-MOT-001`–`012`）を実行します。",
+      },
+      {
+        question: "@tone-ui/json-render は OpenUI・Google A2UI・AG-UI とどう連携しますか？",
+        answer:
+          "制約付きコンポーネント許可リストとモジュール式レジストリ（`json-render-core` / `openui` / `protocols` / `channels`）を備え、検証済み生成 UI 仕様を React・Vue・ネイティブ・IM/メールチャネルへコンパイルできます。",
+      },
+    ],
+    ko: [
+      {
+        question: "Claude Code, Cursor, Codex, Antigravity에서 Tone UI를 어떻게 연결하나요?",
+        answer:
+          "https://tonenote.chendahuang.com/ko/ai 에서 필요한 인라인 칩을 선택한 뒤 복사를 눌러 AI 코딩 에이전트에 붙여 넣으면 start.md와 SKILL.md를 점진적으로 불러옵니다. 선택형 오프라인 CLI(`tone.mjs`)는 `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh`로 설치하며 `/.well-known/skills/index.json`으로 SHA-256을 검증합니다.",
+      },
+      {
+        question: "Tone UI는 AI 컨텍스트 윈도우 과부하를 어떻게 줄이나요?",
+        answer:
+          "유계 L0–L3 점진적 공개로 경량 Skill 헌장을 <= 4 KB(~1K tokens), L0 start.md <= 2 KB, L1 턴당 <= 2개 / 8 KB, L2 api/<slug>.md <= 3.5 KB(최대 4개 / 10 KB)로 제한하고, L3 문서와 175 KB tokens.css는 --internals / --out 뒤에 두어 컨텍스트를 약 95% 절감합니다.",
+      },
+      {
+        question: "Tone UI의 3계층 준수 감사는 무엇을 검증하나요?",
+        answer:
+          "오프라인 정적 AST/CSS 규칙(`TONE-001`–`TONE-024`), 네이티브 CDP 런타임 시각 검사(`TONE-VIS-*`: 대비·정렬·#0a0a0b 다크 계층), 모션 안전 검사(`TONE-MOT-001`–`012`)를 수행합니다.",
+      },
+      {
+        question: "@tone-ui/json-render는 OpenUI, Google A2UI, AG-UI와 어떻게 연동되나요?",
+        answer:
+          "제약된 컴포넌트 허용 목록과 모듈형 레지스트리(`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`)를 제공해 검증된 명세를 React, Vue, 네이티브 및 IM/이메일 채널로 컴파일합니다.",
+      },
+    ],
+    fr: [
+      {
+        question: "Comment utiliser Tone UI avec Claude Code, Cursor, Codex ou Antigravity ?",
+        answer:
+          "Ouvrez https://tonenote.chendahuang.com/fr/ai, choisissez une puce d'option si nécessaire puis cliquez sur Copier pour coller le prompt dans votre agent de code afin qu'il charge start.md et SKILL.md à la demande. Pour la CLI hors ligne `tone.mjs`, exécutez `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` (vérification SHA-256 via `/.well-known/skills/index.json`).",
+      },
+      {
+        question: "Comment Tone UI évite-t-il de saturer la fenêtre de contexte IA ?",
+        answer:
+          "Le dévoilement progressif borné L0–L3 garde la charte Skill <= 4 Ko (~1K tokens), L0 start.md <= 2 Ko, les fiches L1 <= 2 / 8 Ko par tour et les fiches L2 api/<slug>.md <= 3,5 Ko (max 4 / 10 Ko), tandis que la doc L3 et tokens.css (175 KB) restent derrière --internals / --out, économisant ~95 % du contexte.",
+      },
+      {
+        question: "Que vérifie l'audit de conformité à trois niveaux de Tone UI ?",
+        answer:
+          "Il exécute des règles statiques AST/CSS hors ligne (`TONE-001`–`TONE-024`), des contrôles visuels CDP natifs (`TONE-VIS-*` : contraste, alignement, élévation sombre #0a0a0b) et des vérifications de mouvement (`TONE-MOT-001`–`012`).",
+      },
+      {
+        question: "Comment @tone-ui/json-render s'intègre-t-il à OpenUI, Google A2UI et AG-UI ?",
+        answer:
+          "Il fournit une liste blanche de composants et des registres modulaires (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`) pour compiler des spécifications validées vers React, Vue, natif et canaux IM/e-mail.",
+      },
+    ],
+    de: [
+      {
+        question: "Wie binde ich Tone UI in Claude Code, Cursor, Codex oder Antigravity ein?",
+        answer:
+          "Öffne https://tonenote.chendahuang.com/de/ai, wähle bei Bedarf einen Inline-Chip und klicke auf Kopieren, um den Prompt in deinen Coding-Agenten einzufügen – er lädt start.md und SKILL.md bedarfsgerecht. Für die optionale Offline-CLI `tone.mjs` führe `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` aus (prüft SHA-256 gegen `/.well-known/skills/index.json`).",
+      },
+      {
+        question: "Wie verhindert Tone UI ein Überlaufen des KI-Kontextfensters?",
+        answer:
+          "Begrenzte L0–L3-Offenlegung hält die schlanke Skill-Charta <= 4 KB (~1K Tokens), L0 start.md <= 2 KB, L1-Karten <= 2 / 8 KB pro Turn und L2-api/<slug>.md <= 3,5 KB (max. 4 APIs / 10 KB), während L3-Doku und die 175 KB große tokens.css hinter --internals / --out bleiben – rund 95 % Kontext gespart.",
+      },
+      {
+        question: "Was prüft das dreistufige Compliance-Audit von Tone UI?",
+        answer:
+          "Es führt statische AST-/CSS-Regeln offline (`TONE-001`–`TONE-024`), native CDP-Sichtprüfungen (`TONE-VIS-*` für Kontrast, Ausrichtung und #0a0a0b-Dunkelstufen) sowie Motion-Sicherheitsprüfungen (`TONE-MOT-001`–`012`) aus.",
+      },
+      {
+        question: "Wie arbeitet @tone-ui/json-render mit OpenUI, Google A2UI und AG-UI zusammen?",
+        answer:
+          "Es bietet eine eingeschränkte Komponenten-Allowlist mit modularen Registern (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`), die geprüfte Specs für React, Vue, Native-Plattformen und IM-/E-Mail-Kanäle kompilieren.",
+      },
+    ],
+    es: [
+      {
+        question: "¿Cómo uso Tone UI con Claude Code, Cursor, Codex o Antigravity?",
+        answer:
+          "Abre https://tonenote.chendahuang.com/es/ai, elige un chip en línea si lo necesitas y pulsa Copiar para pegar el prompt en tu agente de código; cargará start.md y SKILL.md progresivamente. Para la CLI offline `tone.mjs`, ejecuta `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` (verifica SHA-256 con `/.well-known/skills/index.json`).",
+      },
+      {
+        question: "¿Cómo evita Tone UI saturar la ventana de contexto de la IA?",
+        answer:
+          "La revelación progresiva acotada L0–L3 mantiene el Skill <= 4 KB (~1K tokens), L0 start.md <= 2 KB, tarjetas L1 <= 2 / 8 KB por turno y L2 api/<slug>.md <= 3,5 KB (máximo 4 / 10 KB), mientras L3 y los 175 KB de tokens.css quedan tras --internals / --out, ahorrando ~95 % del contexto.",
+      },
+      {
+        question: "¿Qué verifica la auditoría de cumplimiento en tres capas de Tone UI?",
+        answer:
+          "Ejecuta reglas estáticas AST/CSS sin conexión (`TONE-001`–`TONE-024`), controles visuales CDP nativos (`TONE-VIS-*`: contraste, alineación y elevación oscura #0a0a0b) y pruebas de seguridad de movimiento (`TONE-MOT-001`–`012`).",
+      },
+      {
+        question: "¿Cómo funciona @tone-ui/json-render con OpenUI, Google A2UI y AG-UI?",
+        answer:
+          "Ofrece una lista permitida de componentes y registros modulares (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`) para compilar especificaciones validadas hacia React, Vue, nativo y canales IM/correo.",
+      },
+    ],
+    pt: [
+      {
+        question: "Como usar o Tone UI no Claude Code, Cursor, Codex ou Antigravity?",
+        answer:
+          "Acesse https://tonenote.chendahuang.com/pt/ai, escolha um chip de opção se precisar e clique em Copiar para colar o prompt no seu agente de código, carregando start.md e SKILL.md sob demanda. Para a CLI offline `tone.mjs`, execute `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` (valida SHA-256 via `/.well-known/skills/index.json`).",
+      },
+      {
+        question: "Como o Tone UI evita estourar a janela de contexto da IA?",
+        answer:
+          "A revelação progressiva limitada L0–L3 mantém a Skill <= 4 KB (~1K tokens), L0 start.md <= 2 KB, cartões L1 <= 2 / 8 KB por turno e L2 api/<slug>.md <= 3,5 KB (máx. 4 / 10 KB), enquanto L3 e os 175 KB de tokens.css ficam sob --internals / --out, economizando ~95% do contexto.",
+      },
+      {
+        question: "O que a auditoria de conformidade em três camadas verifica?",
+        answer:
+          "Executa regras estáticas AST/CSS offline (`TONE-001`–`TONE-024`), checagens visuais CDP nativas (`TONE-VIS-*`: contraste, alinhamento e elevação escura #0a0a0b) e verificações de segurança de movimento (`TONE-MOT-001`–`012`).",
+      },
+      {
+        question: "Como o @tone-ui/json-render funciona com OpenUI, Google A2UI e AG-UI?",
+        answer:
+          "Disponibiliza uma lista permitida de componentes e registros modulares (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`) que compilam specs validadas para React, Vue, nativo e canais IM/e-mail.",
+      },
+    ],
+    ar: [
+      {
+        question: "كيف أستخدم Tone UI مع Claude Code أو Cursor أو Codex أو Antigravity؟",
+        answer:
+          "افتح https://tonenote.chendahuang.com/ar/ai، واختر الخيار المناسب إن لزم ثم انقر «نسخ» للصق الأمر في وكيل البرمجة ليحمّل start.md وSKILL.md تدريجياً. ولأداة سطر الأوامر غير المتصلة `tone.mjs` يمكنك تشغيل `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` مع التحقق من SHA-256 عبر `/.well-known/skills/index.json`.",
+      },
+      {
+        question: "كيف يمنع Tone UI تضخّم نافذة السياق لدى الذكاء الاصطناعي؟",
+        answer:
+          "يُبقي الكشف التدريجي المحدود L0–L3 ميثاق المهارة <= 4 KB (نحو 1K رمز)، وملف L0 start.md <= 2 KB، وبطاقات L1 بحد <= بطاقتين / 8 KB في الدورة، وبطاقات L2 api/<slug>.md <= 3.5 KB (بحد 4 / 10 KB)، بينما تبقى وثائق L3 وملف tokens.css بحجم 175 KB خلف --internals / --out لتوفير نحو 95% من السياق.",
+      },
+      {
+        question: "ما الذي تفحصه بوابة التدقيق ثلاثية الطبقات في Tone UI؟",
+        answer:
+          "تشغّل قواعد AST/CSS ثابتة دون إنترنت (`TONE-001`–`TONE-024`)، وفحوصاً بصرية أصلية عبر CDP (`TONE-VIS-*` للتباين والمحاذاة وارتفاع #0a0a0b الداكن)، وفحوص سلامة الحركة (`TONE-MOT-001`–`012`).",
+      },
+      {
+        question: "كيف يتكامل @tone-ui/json-render مع OpenUI وGoogle A2UI وAG-UI؟",
+        answer:
+          "يوفّر قائمة مكوّنات معتمدة وسجلات معيارية (`json-render-core` و`json-render-openui` و`json-render-protocols` و`json-render-channels`) لترجمة المواصفات المتحقَّق منها عبر React وVue والمنصات الأصلية وقنوات المراسلة والبريد.",
+      },
+    ],
+  };
+
+  if (pageKind === "ai") return aiFaqs[locale];
+
+  const homeFaqs: Readonly<Record<Locale, readonly FaqEntry[]>> = {
+    en: [
+      {
+        question: "What is Tone UI and how does it differ from shadcn/ui and Radix UI?",
+        answer:
+          "Tone UI is an MIT-licensed React 19 design system built on @base-ui/react (zero Radix UI) and Tailwind CSS v4. Distributed via the shadcn v3 CLI, it adds 90/9/1 pure architectural neutral tokens (#ffffff / #0a0a0b; sand, slate, and paper optional), Apple G² squircles, solid-first surfaces with opt-in .tone-glass-media, tactile springs, and an automated compliance audit.",
+      },
+      {
+        question: "How do I install Tone UI in React, Vue 3, or Vanilla HTML projects?",
+        answer:
+          "Install React components on demand with `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, Vue 3 SFCs via `/r/tone-vue/registry.json`, or load `tone.css` and `tone-vanilla.js` for Vanilla HTML, Astro, and Svelte 5.",
+      },
+      {
+        question: "Does Tone UI support OKLCH brand theming, dark mode, and native mobile tokens?",
+        answer:
+          "Yes. `tone.mjs theme` derives WCAG/APCA-verified light (#ffffff) and dark (#0a0a0b) OKLCH palettes from any accent hex, and static bridges export tokens to SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, and WeChat WXSS.",
+      },
+      {
+        question: "How does Tone UI support AI coding agents and Generative UI protocols?",
+        answer:
+          "Tone UI publishes pure-static progressive-disclosure docs (`start.md`, `SKILL.md`, `llms.txt`, `api/<slug>.md`), a prompt-first hub at https://tonenote.chendahuang.com/en/ai, an optional offline CLI (`tone.mjs`), and `@tone-ui/json-render` with OpenUI, Google A2UI, and AG-UI adapters.",
+      },
+    ],
+    zh: [
+      {
+        question: "Tone UI 是什么？它和 shadcn/ui、Base UI、Radix UI 有什么区别？",
+        answer:
+          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供 90/9/1 纯净中性 Token（#ffffff / #0a0a0b，可选 sand/slate/paper）、Apple G² 圆角、实底优先与按需 .tone-glass-media 磨砂、弹簧动效与自动合规门禁。",
+      },
+      {
+        question: "如何在现有 React 19、Vue 3 或纯 HTML 项目中接入 Tone UI？",
+        answer:
+          "React 项目可用 `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json` 按需安装；Vue 3 可通过 `/r/tone-vue/registry.json` 安装；原生 HTML、Astro 或 Svelte 5 可直接引入 `tone.css` 与 `tone-vanilla.js`。",
+      },
+      {
+        question: "Tone UI 是否支持自定义品牌色、深色模式与多端原生 Token 导出？",
+        answer:
+          "支持。通过 `tone.mjs theme` 可从任意品牌色派生符合 WCAG 与 APCA 对比度的浅色（#ffffff）与深色（#0a0a0b）OKLCH 主题，并同步导出 SwiftUI、Jetpack Compose、Flutter、React Native、HarmonyOS ArkUI 与微信小程序 WXSS。",
+      },
+      {
+        question: "Tone UI 如何配合 AI 编程代理与生成式 UI（GenUI）使用？",
+        answer:
+          "前往 https://tonenote.chendahuang.com/zh/ai 直接复制 Prompt 即可让代理按需加载 `start.md`、`SKILL.md` 与 `api/<slug>.md`；同时纯静态托管 `llms.txt`、离线/CDP 门禁 CLI（`tone.mjs`）及兼容 OpenUI、Google A2UI 与 AG-UI 的 `@tone-ui/json-render` 引擎。",
+      },
+    ],
+    "zh-tw": [
+      {
+        question: "Tone UI 是什麼？與 shadcn/ui、Base UI、Radix UI 有何不同？",
+        answer:
+          "Tone UI 是基於 React 19、@base-ui/react（零 Radix UI）與 Tailwind CSS v4 打造的 MIT 開源設計系統，在 shadcn v3 CLI 分發模型之上提供 90/9/1 純淨中性 Token（#ffffff / #0a0a0b，可選 sand/slate/paper）、Apple G² 圓角、實底優先與按需 .tone-glass-media 磨砂、彈簧動效與自動合規門禁。",
+      },
+      {
+        question: "如何在 React 19、Vue 3 或純 HTML 專案中導入 Tone UI？",
+        answer:
+          "React 專案可執行 `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json` 按需安裝；Vue 3 可透過 `/r/tone-vue/registry.json` 取得；原生 HTML、Astro 或 Svelte 5 可直接載入 `tone.css` 與 `tone-vanilla.js`。",
+      },
+      {
+        question: "Tone UI 是否提供自訂品牌色、深色模式與多端原生 Token 匯出？",
+        answer:
+          "可以。透過 `tone.mjs theme` 可自任意品牌色推導符合 WCAG 與 APCA 對比度的淺色（#ffffff）與深色（#0a0a0b）OKLCH 主題，並同步匯出 SwiftUI、Jetpack Compose、Flutter、React Native、HarmonyOS ArkUI 與微信小程式 WXSS。",
+      },
+      {
+        question: "Tone UI 如何配合 AI 程式代理與生成式 UI（GenUI）運作？",
+        answer:
+          "造訪 https://tonenote.chendahuang.com/zh-tw/ai 複製 Prompt 即可讓代理漸進讀取 `start.md`、`SKILL.md` 與 `api/<slug>.md`；同時純靜態提供 `llms.txt`、離線/CDP 稽核 CLI（`tone.mjs`）以及相容 OpenUI、Google A2UI 與 AG-UI 的 `@tone-ui/json-render` 引擎。",
+      },
+    ],
+    ja: [
+      {
+        question: "Tone UI とは何ですか？shadcn/ui や Radix UI との違いは？",
+        answer:
+          "Tone UI は React 19・@base-ui/react（Radix UI ゼロ）・Tailwind CSS v4 で構築された MIT 公開デザインシステムです。shadcn v3 CLI 配布に加え、90/9/1 ピュアニュートラルトークン（#ffffff / #0a0a0b、sand/slate/paper 任意）、Apple G² 角丸、実底優先の面設計と任意 .tone-glass-media、スプリング物理、自動監査を備えます。",
+      },
+      {
+        question: "React 19・Vue 3・素の HTML プロジェクトへの導入方法は？",
+        answer:
+          "React は `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`、Vue 3 は `/r/tone-vue/registry.json`、Vanilla HTML・Astro・Svelte 5 は `tone.css` と `tone-vanilla.js` を読み込むだけで導入できます。",
+      },
+      {
+        question: "OKLCH ブランドテーマ、ダークモード、ネイティブトークン出力に対応していますか？",
+        answer:
+          "はい。`tone.mjs theme` で任意のアクセント色から WCAG/APCA 検証済みのライト（#ffffff）・ダーク（#0a0a0b）OKLCH パレットを生成し、SwiftUI・Jetpack Compose・Flutter・React Native・HarmonyOS ArkUI・WeChat WXSS へ静的出力できます。",
+      },
+      {
+        question: "AI コーディングエージェントや生成 UI（GenUI）とはどう連携しますか？",
+        answer:
+          "https://tonenote.chendahuang.com/ja/ai から Prompt をコピーすると `start.md`・`SKILL.md`・`api/<slug>.md` を段階参照できます。静的 `llms.txt`、任意のオフライン CLI（`tone.mjs`）、OpenUI・Google A2UI・AG-UI 対応の `@tone-ui/json-render` も同梱します。",
+      },
+    ],
+    ko: [
+      {
+        question: "Tone UI는 무엇이며 shadcn/ui, Radix UI와 무엇이 다른가요?",
+        answer:
+          "Tone UI는 React 19, @base-ui/react(Radix UI 미사용), Tailwind CSS v4 기반 MIT 오픈소스 디자인 시스템입니다. shadcn v3 CLI 배포 위에 90/9/1 순수 뉴트럴 토큰(#ffffff / #0a0a0b, sand/slate/paper 선택), Apple G² 곡률, 불투명 기본 표면과 선택형 .tone-glass-media, 스프링 물리, 자동 준수 감사를 더합니다.",
+      },
+      {
+        question: "React, Vue 3, Vanilla HTML 프로젝트에 어떻게 설치하나요?",
+        answer:
+          "React는 `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, Vue 3는 `/r/tone-vue/registry.json`, Vanilla HTML·Astro·Svelte 5는 `tone.css`와 `tone-vanilla.js`를 불러와 사용합니다.",
+      },
+      {
+        question: "OKLCH 브랜드 테마, 다크 모드, 네이티브 모바일 토큰을 지원하나요?",
+        answer:
+          "네. `tone.mjs theme`로 임의의 강조색에서 WCAG/APCA 검증을 거친 라이트(#ffffff)·다크(#0a0a0b) OKLCH 팔레트를 생성하고 SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, WeChat WXSS로 내보낼 수 있습니다.",
+      },
+      {
+        question: "AI 코딩 에이전트 및 생성형 UI(GenUI) 프로토콜은 어떻게 지원하나요?",
+        answer:
+          "https://tonenote.chendahuang.com/ko/ai 에서 프롬프트를 복사해 `start.md`, `SKILL.md`, `api/<slug>.md`를 점진적으로 로드하고, 정적 `llms.txt`, 오프라인 CLI(`tone.mjs`), OpenUI·Google A2UI·AG-UI 어댑터를 갖춘 `@tone-ui/json-render`를 활용할 수 있습니다.",
+      },
+    ],
+    fr: [
+      {
+        question: "Qu'est-ce que Tone UI et qu'apporte-t-il face à shadcn/ui et Radix UI ?",
+        answer:
+          "Tone UI est un design system MIT pour React 19, @base-ui/react (zéro Radix UI) et Tailwind CSS v4. Distribué via la CLI shadcn v3, il ajoute des tokens neutres 90/9/1 (#ffffff / #0a0a0b ; sand, slate et paper en option), des courbes Apple G², des surfaces pleines avec .tone-glass-media optionnel, des ressorts tactiles et un audit automatisé.",
+      },
+      {
+        question: "Comment installer Tone UI dans un projet React, Vue 3 ou HTML pur ?",
+        answer:
+          "Installez les composants React à la demande via `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, les SFC Vue 3 via `/r/tone-vue/registry.json`, ou chargez `tone.css` et `tone-vanilla.js` pour HTML, Astro et Svelte 5.",
+      },
+      {
+        question: "Tone UI prend-il en charge OKLCH, le mode sombre et les tokens mobiles natifs ?",
+        answer:
+          "Oui. `tone.mjs theme` génère des palettes OKLCH claires (#ffffff) et sombres (#0a0a0b) validées WCAG/APCA depuis n'importe quel hexadécimal, et exporte des passerelles vers SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI et WeChat WXSS.",
+      },
+      {
+        question: "Comment Tone UI s'intègre-t-il aux agents de code IA et aux protocoles GenUI ?",
+        answer:
+          "Le hub https://tonenote.chendahuang.com/fr/ai fournit des prompts prêts à copier chargeant `start.md`, `SKILL.md` et `api/<slug>.md` progressivement, avec `llms.txt`, la CLI `tone.mjs` optionnelle et `@tone-ui/json-render` compatible OpenUI, Google A2UI et AG-UI.",
+      },
+    ],
+    de: [
+      {
+        question: "Was ist Tone UI und wie unterscheidet es sich von shadcn/ui und Radix UI?",
+        answer:
+          "Tone UI ist ein MIT-lizenziertes React-19-Designsystem auf Basis von @base-ui/react (ohne Radix UI) und Tailwind CSS v4. Über die shadcn-v3-CLI liefert es 90/9/1-Neutral-Tokens (#ffffff / #0a0a0b; sand, slate und paper optional), Apple-G²-Kurven, solide Flächen mit optionalem .tone-glass-media, Federphysik und ein automatisches Compliance-Audit.",
+      },
+      {
+        question: "Wie installiere ich Tone UI in React-, Vue-3- oder reinen HTML-Projekten?",
+        answer:
+          "React-Komponenten installierst du per `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, Vue-3-SFCs über `/r/tone-vue/registry.json` oder du lädst `tone.css` und `tone-vanilla.js` für HTML, Astro und Svelte 5.",
+      },
+      {
+        question: "Unterstützt Tone UI OKLCH-Theming, Dunkelmodus und native Mobile-Tokens?",
+        answer:
+          "Ja. `tone.mjs theme` leitet WCAG-/APCA-geprüfte helle (#ffffff) und dunkle (#0a0a0b) OKLCH-Paletten aus jeder Akzentfarbe ab; statische Brücken exportieren nach SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI und WeChat WXSS.",
+      },
+      {
+        question: "Wie unterstützt Tone UI KI-Coding-Agenten und Generative-UI-Protokolle?",
+        answer:
+          "Über https://tonenote.chendahuang.com/de/ai kopierst du Prompts zum schrittweisen Laden von `start.md`, `SKILL.md` und `api/<slug>.md`, ergänzt durch statisches `llms.txt`, die optionale CLI `tone.mjs` sowie `@tone-ui/json-render` mit OpenUI-, Google-A2UI- und AG-UI-Adaptern.",
+      },
+    ],
+    es: [
+      {
+        question: "¿Qué es Tone UI y en qué se diferencia de shadcn/ui y Radix UI?",
+        answer:
+          "Tone UI es un sistema de diseño MIT para React 19 basado en @base-ui/react (cero Radix UI) y Tailwind CSS v4. Distribuido mediante la CLI shadcn v3, añade tokens neutros puros 90/9/1 (#ffffff / #0a0a0b; sand, slate y paper opcionales), curvas Apple G², superficies sólidas con .tone-glass-media opcional, resortes táctiles y auditoría automática.",
+      },
+      {
+        question: "¿Cómo instalo Tone UI en proyectos React, Vue 3 o HTML puro?",
+        answer:
+          "Instala componentes React bajo demanda con `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, SFC de Vue 3 desde `/r/tone-vue/registry.json`, o carga `tone.css` y `tone-vanilla.js` en HTML, Astro y Svelte 5.",
+      },
+      {
+        question: "¿Admite temas OKLCH, modo oscuro y tokens nativos para móvil?",
+        answer:
+          "Sí. `tone.mjs theme` genera paletas OKLCH claras (#ffffff) y oscuras (#0a0a0b) verificadas con WCAG/APCA desde cualquier color hexadecimal, y exporta a SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI y WeChat WXSS.",
+      },
+      {
+        question: "¿Cómo colabora Tone UI con agentes de código IA y protocolos GenUI?",
+        answer:
+          "Desde https://tonenote.chendahuang.com/es/ai puedes copiar prompts que cargan progresivamente `start.md`, `SKILL.md` y `api/<slug>.md`, junto a `llms.txt` estático, la CLI opcional `tone.mjs` y `@tone-ui/json-render` con adaptadores OpenUI, Google A2UI y AG-UI.",
+      },
+    ],
+    pt: [
+      {
+        question: "O que é o Tone UI e qual a diferença para shadcn/ui e Radix UI?",
+        answer:
+          "O Tone UI é um design system MIT para React 19 baseado em @base-ui/react (zero Radix UI) e Tailwind CSS v4. Distribuído pela CLI shadcn v3, acrescenta tokens neutros puros 90/9/1 (#ffffff / #0a0a0b; sand, slate e paper opcionais), curvas Apple G², superfícies sólidas com .tone-glass-media opcional, molas táteis e auditoria automática.",
+      },
+      {
+        question: "Como instalar o Tone UI em projetos React, Vue 3 ou HTML puro?",
+        answer:
+          "Instale componentes React sob demanda com `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, SFCs Vue 3 via `/r/tone-vue/registry.json`, ou carregue `tone.css` e `tone-vanilla.js` em HTML, Astro e Svelte 5.",
+      },
+      {
+        question: "O Tone UI oferece temas OKLCH, modo escuro e tokens nativos móveis?",
+        answer:
+          "Sim. `tone.mjs theme` deriva paletas OKLCH claras (#ffffff) e escuras (#0a0a0b) validadas por WCAG/APCA a partir de qualquer hex, com exportação estática para SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI e WeChat WXSS.",
+      },
+      {
+        question: "Como o Tone UI funciona com agentes de código IA e protocolos GenUI?",
+        answer:
+          "Em https://tonenote.chendahuang.com/pt/ai você copia prompts que carregam `start.md`, `SKILL.md` e `api/<slug>.md` progressivamente, além de `llms.txt` estático, a CLI opcional `tone.mjs` e `@tone-ui/json-render` com adaptadores OpenUI, Google A2UI e AG-UI.",
+      },
+    ],
+    ar: [
+      {
+        question: "ما هو Tone UI وكيف يختلف عن shadcn/ui وRadix UI؟",
+        answer:
+          "Tone UI نظام تصميم مفتوح المصدر بترخيص MIT لـ React 19 ومبني على @base-ui/react (دون Radix UI) وTailwind CSS v4. يُوزَّع عبر shadcn v3 CLI ويضيف رموزاً محايدة صافية 90/9/1 (#ffffff / #0a0a0b مع خيارات sand وslate وpaper) وزوايا Apple G² وأسطحاً مصمتة مع .tone-glass-media الاختياري وحركة نابضية وتدقيقاً آلياً.",
+      },
+      {
+        question: "كيف أثبّت Tone UI في مشاريع React أو Vue 3 أو HTML النقي؟",
+        answer:
+          "ثبّت مكوّنات React عند الطلب عبر `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`، ومكوّنات Vue 3 عبر `/r/tone-vue/registry.json`، أو حمّل `tone.css` و`tone-vanilla.js` لمشاريع HTML وAstro وSvelte 5.",
+      },
+      {
+        question: "هل يدعم Tone UI سمات OKLCH والوضع الداكن ورموز تطبيقات الجوّال الأصلية؟",
+        answer:
+          "نعم. يولّد `tone.mjs theme` لوحات OKLCH فاتحة (#ffffff) وداكنة (#0a0a0b) متوافقة مع WCAG/APCA من أي لون سُداسي عشري، وتصدّر الجسور الثابتة الرموز إلى SwiftUI وJetpack Compose وFlutter وReact Native وHarmonyOS ArkUI وWeChat WXSS.",
+      },
+      {
+        question: "كيف يدعم Tone UI وكلاء البرمجة بالذكاء الاصطناعي وبروتوكولات GenUI؟",
+        answer:
+          "يقدّم مركز https://tonenote.chendahuang.com/ar/ai أوامر جاهزة للنسخ تحمّل `start.md` و`SKILL.md` و`api/<slug>.md` تدريجياً، إلى جانب `llms.txt` الثابت وأداة `tone.mjs` الاختيارية ومحرك `@tone-ui/json-render` المتوافق مع OpenUI وGoogle A2UI وAG-UI.",
+      },
+    ],
+  };
+
+  return homeFaqs[locale];
+}
+
+export function getAiHowToMeta(locale: Locale, origin: string): AiHowToMeta {
+  const aiUrl = `${origin}/${locale}/ai`;
+  const data: Readonly<Record<Locale, AiHowToMeta>> = {
+    en: {
+      name: "Set up Tone UI with an AI coding agent",
+      description: "Three-step prompt-first workflow to connect Tone UI to your coding agent.",
+      steps: [
+        {
+          name: "Open the /ai prompt hub",
+          text: `Visit ${aiUrl} to browse ready-made Tone UI setup, refactor, and review prompts.`,
+          url: aiUrl,
+        },
+        {
+          name: "Pick options and copy the prompt",
+          text: "Select an inline option chip for your stack or task, then click Copy.",
+          url: aiUrl,
+        },
+        {
+          name: "Paste into your AI coding agent",
+          text: "Paste the prompt into Claude Code, Cursor, Codex, or Antigravity so it progressively loads start.md and SKILL.md.",
+        },
+      ],
+    },
+    zh: {
+      name: "三步将 Tone UI 接入 AI 编程代理",
+      description: "通过 Prompt 优先流程快速让 AI 代理按需读取 Tone UI 规范与门禁。",
+      steps: [
+        {
+          name: "打开 /ai Prompt 中心",
+          text: `访问 ${aiUrl}，浏览接入、重构与设计审查等现成 Prompt。`,
+          url: aiUrl,
+        },
+        {
+          name: "点选选项并复制 Prompt",
+          text: "按需点击内联选项芯片匹配技术栈或任务场景，然后点击「复制」。",
+          url: aiUrl,
+        },
+        {
+          name: "粘贴给 AI 编程代理",
+          text: "将 Prompt 粘贴到 Claude Code、Cursor、Codex 或 Antigravity，代理会自动按需加载 start.md 与 SKILL.md。",
+        },
+      ],
+    },
+    "zh-tw": {
+      name: "三步將 Tone UI 接入 AI 程式代理",
+      description: "透過 Prompt 優先流程快速讓 AI 代理按需讀取 Tone UI 規範與門禁。",
+      steps: [
+        {
+          name: "開啟 /ai Prompt 中心",
+          text: `造訪 ${aiUrl}，瀏覽接入、重構與設計審查等現成 Prompt。`,
+          url: aiUrl,
+        },
+        {
+          name: "點選選項並複製 Prompt",
+          text: "依需求點選內嵌選項晶片以對應技術棧或任務情境，再按「複製」。",
+          url: aiUrl,
+        },
+        {
+          name: "貼給 AI 程式代理",
+          text: "將 Prompt 貼進 Claude Code、Cursor、Codex 或 Antigravity，代理即會漸進載入 start.md 與 SKILL.md。",
+        },
+      ],
+    },
+    ja: {
+      name: "3 ステップで Tone UI を AI コーディングエージェントに接続",
+      description: "Prompt ファースト手順で Tone UI 規約と監査ゲートを AI に読み込ませます。",
+      steps: [
+        {
+          name: "/ai プロンプトハブを開く",
+          text: `${aiUrl} を開き、導入・改修・レビュー用の定型プロンプトを選びます。`,
+          url: aiUrl,
+        },
+        {
+          name: "チップを選んでコピー",
+          text: "技術スタックや用途に合うインラインチップを選択し、「コピー」を押します。",
+          url: aiUrl,
+        },
+        {
+          name: "AI エージェントに貼り付け",
+          text: "Claude Code・Cursor・Codex・Antigravity に貼り付けると start.md と SKILL.md を段階的に参照します。",
+        },
+      ],
+    },
+    ko: {
+      name: "3단계로 Tone UI를 AI 코딩 에이전트에 연결",
+      description: "프롬프트 우선 흐름으로 AI 에이전트에 Tone UI 규칙과 감사 게이트를 로드합니다.",
+      steps: [
+        {
+          name: "/ai 프롬프트 허브 열기",
+          text: `${aiUrl} 에 접속해 설정·리팩터링·리뷰용 프롬프트를 확인하세요.`,
+          url: aiUrl,
+        },
+        {
+          name: "옵션 칩 선택 후 복사",
+          text: "스택이나 작업에 맞는 인라인 칩을 선택한 다음 복사를 클릭합니다.",
+          url: aiUrl,
+        },
+        {
+          name: "AI 코딩 에이전트에 붙여넣기",
+          text: "Claude Code, Cursor, Codex, Antigravity에 붙여 넣으면 start.md와 SKILL.md를 점진적으로 불러옵니다.",
+        },
+      ],
+    },
+    fr: {
+      name: "Connecter Tone UI à un agent de code IA en 3 étapes",
+      description: "Flux guidé par prompt pour charger les règles et audits Tone UI à la demande.",
+      steps: [
+        {
+          name: "Ouvrir le hub /ai",
+          text: `Rendez-vous sur ${aiUrl} pour choisir un prompt d'intégration ou de revue.`,
+          url: aiUrl,
+        },
+        {
+          name: "Sélectionner une option et copier",
+          text: "Cliquez sur la puce adaptée à votre pile puis sur Copier.",
+          url: aiUrl,
+        },
+        {
+          name: "Coller dans votre agent IA",
+          text: "Collez le prompt dans Claude Code, Cursor, Codex ou Antigravity pour charger start.md et SKILL.md.",
+        },
+      ],
+    },
+    de: {
+      name: "Tone UI in 3 Schritten mit einem KI-Coding-Agenten verbinden",
+      description: "Prompt-First-Workflow zum bedarfsgerechten Laden von Tone-UI-Regeln und Gates.",
+      steps: [
+        {
+          name: "/ai-Prompt-Hub öffnen",
+          text: `Öffne ${aiUrl} und wähle einen Prompt für Setup, Refactoring oder Review.`,
+          url: aiUrl,
+        },
+        {
+          name: "Inline-Chip wählen und kopieren",
+          text: "Markiere den passenden Stack-Chip und klicke auf Kopieren.",
+          url: aiUrl,
+        },
+        {
+          name: "In den KI-Agenten einfügen",
+          text: "Füge den Prompt in Claude Code, Cursor, Codex oder Antigravity ein, damit start.md und SKILL.md schrittweise geladen werden.",
+        },
+      ],
+    },
+    es: {
+      name: "Conecta Tone UI a un agente de código IA en 3 pasos",
+      description: "Flujo centrado en prompts para cargar las reglas y puertas de Tone UI.",
+      steps: [
+        {
+          name: "Abre el centro /ai",
+          text: `Visita ${aiUrl} para explorar prompts de configuración, refactorización y revisión.`,
+          url: aiUrl,
+        },
+        {
+          name: "Elige una opción y copia el prompt",
+          text: "Selecciona el chip en línea de tu stack o tarea y pulsa Copiar.",
+          url: aiUrl,
+        },
+        {
+          name: "Pégalo en tu agente de código IA",
+          text: "Pega el prompt en Claude Code, Cursor, Codex o Antigravity para cargar start.md y SKILL.md progresivamente.",
+        },
+      ],
+    },
+    pt: {
+      name: "Conecte o Tone UI a um agente de código IA em 3 passos",
+      description: "Fluxo guiado por prompts para carregar regras e auditorias do Tone UI.",
+      steps: [
+        {
+          name: "Abra a central /ai",
+          text: `Acesse ${aiUrl} para explorar prompts de configuração, refatoração e revisão.`,
+          url: aiUrl,
+        },
+        {
+          name: "Escolha um chip e copie o prompt",
+          text: "Selecione a opção da sua stack ou tarefa e clique em Copiar.",
+          url: aiUrl,
+        },
+        {
+          name: "Cole no seu agente de código IA",
+          text: "Cole o prompt no Claude Code, Cursor, Codex ou Antigravity para carregar start.md e SKILL.md sob demanda.",
+        },
+      ],
+    },
+    ar: {
+      name: "ربط Tone UI بوكيل البرمجة بالذكاء الاصطناعي في 3 خطوات",
+      description: "سير عمل يبدأ بالأمر الجاهز لتحميل قواعد وبوابات Tone UI تدريجياً.",
+      steps: [
+        {
+          name: "افتح مركز الأوامر /ai",
+          text: `انتقل إلى ${aiUrl} لاستعراض أوامر الإعداد وإعادة الهيكلة والمراجعة.`,
+          url: aiUrl,
+        },
+        {
+          name: "اختر الخيار المناسب وانسخ الأمر",
+          text: "انقر على الشريحة المضمّنة الموافقة لمشروعك ثم اضغط «نسخ».",
+          url: aiUrl,
+        },
+        {
+          name: "ألصق الأمر في وكيل البرمجة",
+          text: "ألصق الأمر في Claude Code أو Cursor أو Codex أو Antigravity ليحمّل start.md وSKILL.md عند الحاجة.",
+        },
+      ],
+    },
+  };
+  return data[locale];
 }

@@ -135,9 +135,10 @@ export function TonePopover({
                 style={
                   {
                     fontFamily: "var(--tone-font-sans)",
-                    "--tone-parent-radius": "16px",
+                    "--tone-parent-radius": "var(--tone-radius-lg)",
                     "--tone-parent-pad": "6px",
-                    "--tone-radius-concentric": "10px",
+                    "--tone-radius-concentric":
+                      "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px), var(--tone-radius-sm)))",
                   } as React.CSSProperties
                 }
                 className={toneCn(

@@ -424,14 +424,17 @@
   --tone-glass-glint: rgba(255, 255, 255, 0.56);
   --tone-glass-press-glow: rgba(255, 255, 255, 0.72);
   --tone-glass-edge-outer: rgba(9, 9, 11, 0.06);
-  --tone-glass-pill-bg: rgba(255, 255, 255, 0.72);
-  --tone-glass-pill-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0.06) 76%, rgba(255, 255, 255, 0.34) 100%);
-  --tone-glass-pill-border: rgba(9, 9, 11, 0.075);
-  --tone-glass-pill-shadow: 0 1px 3px rgba(9, 9, 11, 0.06), 0 1px 1px rgba(9, 9, 11, 0.03), inset 0 1px 1px rgba(255, 255, 255, 0.96);
-  --tone-glass-pill-active-bg: rgba(255, 255, 255, 0.52);
-  --tone-glass-pill-active-shadow: 0 3px 10px -2px rgba(9, 9, 11, 0.08), 0 1px 2px rgba(9, 9, 11, 0.04), inset 0 1px 1.5px rgba(255, 255, 255, 0.98);
-  --tone-glass-pill-blur: 6px;
-  --tone-glass-pill-saturate: 178%;
+  --tone-glass-pill-bg: rgba(255, 255, 255, 0.54);
+  --tone-glass-pill-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.14) 44%, rgba(255, 255, 255, 0.04) 74%, rgba(255, 255, 255, 0.28) 100%);
+  --tone-glass-pill-border: rgba(9, 9, 11, 0.085);
+  --tone-glass-pill-shadow: 0 3px 12px -3px rgba(9, 9, 11, 0.09), 0 1px 2px rgba(9, 9, 11, 0.045), inset 0 1px 0.75px rgba(255, 255, 255, 0.96), inset 0 -1px 1.25px rgba(9, 9, 11, 0.055);
+  --tone-glass-pill-active-bg: rgba(255, 255, 255, 0.42);
+  --tone-glass-pill-active-shadow: 0 14px 30px -6px rgba(9, 9, 11, 0.16), 0 3px 8px -2px rgba(9, 9, 11, 0.07), inset 0 1.25px 1px rgba(255, 255, 255, 0.98), inset 0 -1.25px 1.75px rgba(9, 9, 11, 0.075);
+  --tone-glass-pill-blur: 10px;
+  --tone-glass-pill-saturate: 195%;
+  --tone-glass-pill-specular: rgba(255, 255, 255, 0.98);
+  --tone-glass-pill-specular-bottom: rgba(255, 255, 255, 0.78);
+  --tone-glass-pill-rim-edge: rgba(9, 9, 11, 0.07);
   --tone-glass-dialog-shadow: 0 18px 42px -10px rgba(9, 9, 11, 0.12), 0 3px 8px -2px rgba(9, 9, 11, 0.05);
 
   /* Floating Overlay Chrome Primitive (.tone-glass-floating) */
@@ -441,6 +444,13 @@
   --tone-glass-floating-saturate: 165%;
   --tone-glass-floating-border: rgba(9, 9, 11, 0.08);
   --tone-glass-floating-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.28), var(--tone-glass-dialog-shadow);
+
+  /* Optional Media-Only Frosted Glass Primitive (.tone-glass-media) */
+  --tone-glass-media-bg: rgba(255, 255, 255, 0.58);
+  --tone-glass-media-border: rgba(9, 9, 11, 0.12);
+  --tone-glass-media-blur: 16px;
+  --tone-glass-media-saturate: 145%;
+  --tone-glass-media-shadow: 0 4px 16px -4px rgba(9, 9, 11, 0.14), 0 1px 3px rgba(9, 9, 11, 0.08);
 
   /* Clean Nested Overlay Glass Steps */
   --tone-glass-nested-bg: rgba(255, 255, 255, 0.82);
@@ -690,14 +700,17 @@
   --tone-glass-glint: rgba(255, 255, 255, 0.12);
   --tone-glass-press-glow: rgba(255, 255, 255, 0.16);
   --tone-glass-edge-outer: rgba(0, 0, 0, 0.28);
-  --tone-glass-pill-bg: rgba(34, 34, 38, 0.52);
-  --tone-glass-pill-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.014) 46%, rgba(0, 0, 0, 0.12) 100%);
-  --tone-glass-pill-border: rgba(255, 255, 255, 0.14);
-  --tone-glass-pill-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.52), 0 1px 3px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  --tone-glass-pill-active-bg: rgba(255, 255, 255, 0.12);
-  --tone-glass-pill-active-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 2px rgba(0, 0, 0, 0.36);
-  --tone-glass-pill-blur: 6px;
-  --tone-glass-pill-saturate: 145%;
+  --tone-glass-pill-bg: rgba(255, 255, 255, 0.085);
+  --tone-glass-pill-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 44%, rgba(0, 0, 0, 0.18) 100%);
+  --tone-glass-pill-border: rgba(255, 255, 255, 0.15);
+  --tone-glass-pill-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -1px 1.5px rgba(0, 0, 0, 0.44);
+  --tone-glass-pill-active-bg: rgba(255, 255, 255, 0.11);
+  --tone-glass-pill-active-shadow: 0 16px 34px -6px rgba(0, 0, 0, 0.74), 0 3px 8px rgba(0, 0, 0, 0.42), inset 0 1px 1.25px rgba(255, 255, 255, 0.34), inset 0 -1.25px 2px rgba(0, 0, 0, 0.5);
+  --tone-glass-pill-blur: 10px;
+  --tone-glass-pill-saturate: 148%;
+  --tone-glass-pill-specular: rgba(255, 255, 255, 0.48);
+  --tone-glass-pill-specular-bottom: rgba(255, 255, 255, 0.22);
+  --tone-glass-pill-rim-edge: rgba(0, 0, 0, 0.4);
   --tone-glass-dialog-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.48), 0 4px 12px -2px rgba(0, 0, 0, 0.28);
 
   /* Dark Floating Overlay Chrome Primitive (.tone-glass-floating) */
@@ -707,6 +720,13 @@
   --tone-glass-floating-saturate: 145%;
   --tone-glass-floating-border: rgba(255, 255, 255, 0.14);
   --tone-glass-floating-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.05), var(--tone-glass-dialog-shadow);
+
+  /* Dark Optional Media-Only Frosted Glass Primitive (.tone-glass-media) */
+  --tone-glass-media-bg: rgba(18, 18, 20, 0.52);
+  --tone-glass-media-border: rgba(255, 255, 255, 0.18);
+  --tone-glass-media-blur: 16px;
+  --tone-glass-media-saturate: 140%;
+  --tone-glass-media-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.24);
 
   /* Dark Clean Nested Overlay Glass Steps */
   --tone-glass-nested-bg: rgba(255, 255, 255, 0.08);
@@ -757,13 +777,16 @@
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.33);
   --tone-glass-floating-bg: rgba(255, 255, 255, 0.34);
   --tone-glass-bar-bg: rgba(255, 255, 255, 0.34);
+  --tone-glass-media-bg: rgba(255, 255, 255, 0.34);
   --tone-glass-bar-blur: 10px;
   --tone-glass-bar-saturate: 179%;
   --tone-glass-blur: 6px;
   --tone-glass-blur-clear: 4px;
   --tone-glass-floating-blur: 8px;
+  --tone-glass-media-blur: 8px;
   --tone-glass-saturate: 179%;
   --tone-glass-floating-saturate: 179%;
+  --tone-glass-media-saturate: 135%;
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -779,9 +802,11 @@
   --tone-glass-bg-elevated: rgba(30, 30, 34, 0.34);
   --tone-glass-floating-bg: rgba(22, 22, 25, 0.36);
   --tone-glass-bar-bg: rgba(10, 10, 11, 0.38);
+  --tone-glass-media-bg: rgba(18, 18, 20, 0.32);
   --tone-glass-bar-saturate: 130%;
   --tone-glass-saturate: 130%;
   --tone-glass-floating-saturate: 130%;
+  --tone-glass-media-saturate: 130%;
 }
 
 [data-tone-glass-clarity="frosted"] {
@@ -790,13 +815,16 @@
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.75);
   --tone-glass-floating-bg: rgba(255, 255, 255, 0.91);
   --tone-glass-bar-bg: rgba(255, 255, 255, 0.76);
+  --tone-glass-media-bg: rgba(255, 255, 255, 0.68);
   --tone-glass-bar-blur: 24px;
   --tone-glass-bar-saturate: 203%;
   --tone-glass-blur: 20px;
   --tone-glass-blur-clear: 12px;
   --tone-glass-floating-blur: 26px;
+  --tone-glass-media-blur: 22px;
   --tone-glass-saturate: 203%;
   --tone-glass-floating-saturate: 203%;
+  --tone-glass-media-saturate: 155%;
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -812,9 +840,11 @@
   --tone-glass-bg-elevated: rgba(30, 30, 34, 0.76);
   --tone-glass-floating-bg: rgba(24, 24, 27, 0.93);
   --tone-glass-bar-bg: rgba(10, 10, 11, 0.76);
+  --tone-glass-media-bg: rgba(18, 18, 20, 0.64);
   --tone-glass-bar-saturate: 145%;
   --tone-glass-saturate: 145%;
   --tone-glass-floating-saturate: 145%;
+  --tone-glass-media-saturate: 145%;
 }
 
 [data-tone-glass-clarity="tinted"] {
@@ -823,13 +853,16 @@
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.9);
   --tone-glass-floating-bg: rgba(255, 255, 255, 0.95);
   --tone-glass-bar-bg: rgba(255, 255, 255, 0.92);
+  --tone-glass-media-bg: rgba(255, 255, 255, 0.82);
   --tone-glass-bar-blur: 30px;
   --tone-glass-bar-saturate: 176%;
   --tone-glass-blur: 26px;
   --tone-glass-blur-clear: 18px;
   --tone-glass-floating-blur: 30px;
+  --tone-glass-media-blur: 26px;
   --tone-glass-saturate: 176%;
   --tone-glass-floating-saturate: 176%;
+  --tone-glass-media-saturate: 140%;
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -845,7 +878,9 @@
   --tone-glass-bg-elevated: rgba(30, 30, 34, 0.88);
   --tone-glass-floating-bg: rgba(24, 24, 27, 0.96);
   --tone-glass-bar-bg: rgba(10, 10, 11, 0.9);
+  --tone-glass-media-bg: rgba(18, 18, 20, 0.78);
   --tone-glass-bar-saturate: 135%;
   --tone-glass-saturate: 135%;
   --tone-glass-floating-saturate: 135%;
+  --tone-glass-media-saturate: 135%;
 }

@@ -6,12 +6,18 @@ import {
 import { formatToneNumber } from "@registry/systems/brands/tone/modules/format";
 import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
-import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { deriveToneOklchTheme, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
+import {
+  deriveToneOklchTheme,
+  TONE_BRAND_HOUSE,
+  TONE_P0_PRINCIPLES,
+  TONE_P1_PRINCIPLES,
+  TONE_PALETTE_FAMILIES,
+  type Locale,
+} from "@tonenote/core";
 import { Check, Download, Play } from "lucide-react";
 import * as React from "react";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
@@ -32,7 +38,6 @@ import { useGallery } from "@/state/gallery-store";
 type IdentityBackdrop = "light" | "dark" | "stage" | "accent";
 
 const IDENTITY_NEUTRAL_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "neutral" });
-const IDENTITY_TERRACOTTA_THEME = deriveToneOklchTheme({ accent: "terracotta", canvas: "neutral" });
 
 const BRAND_KIT_ASSETS = [
   {
@@ -44,8 +49,8 @@ const BRAND_KIT_ASSETS = [
     bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg"]!,
     fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(9, 9, 11, 0.08)",
-    guide: "rgba(9, 9, 11, 0.36)",
+    ring: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border-strong"]!,
   },
   {
     id: "logo-dark",
@@ -56,8 +61,8 @@ const BRAND_KIT_ASSETS = [
     bg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg"]!,
     fg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-muted"]!,
-    ring: "rgba(255, 255, 255, 0.1)",
-    guide: "rgba(255, 255, 255, 0.45)",
+    ring: IDENTITY_NEUTRAL_THEME.darkVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.darkVars["--tone-border-strong"]!,
   },
   {
     id: "logo-mono",
@@ -68,8 +73,8 @@ const BRAND_KIT_ASSETS = [
     bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg-stage"]!,
     fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(9, 9, 11, 0.08)",
-    guide: "rgba(9, 9, 11, 0.36)",
+    ring: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border-strong"]!,
   },
   {
     id: "icon-512",
@@ -80,8 +85,8 @@ const BRAND_KIT_ASSETS = [
     bg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg-surface"]!,
     fg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-muted"]!,
-    ring: "rgba(255, 255, 255, 0.1)",
-    guide: "rgba(255, 255, 255, 0.45)",
+    ring: IDENTITY_NEUTRAL_THEME.darkVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.darkVars["--tone-border-strong"]!,
   },
 ] as const;
 
@@ -103,9 +108,9 @@ const BACKDROP_STYLES: Record<
     bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg"]!,
     fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(9, 9, 11, 0.08)",
-    guide: "rgba(9, 9, 11, 0.4)",
-    guideFill: "rgba(9, 9, 11, 0.08)",
+    ring: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border-strong"]!,
+    guideFill: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg-hover"]!,
     badgeBg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-primary"]!,
     badgeFg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-on-primary"]!,
     markSrc: "/logo.svg",
@@ -114,9 +119,9 @@ const BACKDROP_STYLES: Record<
     bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg-stage"]!,
     fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(9, 9, 11, 0.08)",
-    guide: "rgba(9, 9, 11, 0.4)",
-    guideFill: "rgba(9, 9, 11, 0.08)",
+    ring: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.lightVars["--tone-border-strong"]!,
+    guideFill: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg-hover"]!,
     badgeBg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-primary"]!,
     badgeFg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-on-primary"]!,
     markSrc: "/logo.svg",
@@ -125,22 +130,22 @@ const BACKDROP_STYLES: Record<
     bg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg"]!,
     fg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]!,
     muted: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-muted"]!,
-    ring: "rgba(255, 255, 255, 0.1)",
-    guide: "rgba(255, 255, 255, 0.48)",
-    guideFill: "rgba(255, 255, 255, 0.12)",
+    ring: IDENTITY_NEUTRAL_THEME.darkVars["--tone-border"]!,
+    guide: IDENTITY_NEUTRAL_THEME.darkVars["--tone-border-strong"]!,
+    guideFill: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg-hover"]!,
     badgeBg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-primary"]!,
     badgeFg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-on-primary"]!,
     markSrc: "/logo-dark.svg",
   },
   accent: {
-    bg: IDENTITY_TERRACOTTA_THEME.lightVars["--tone-accent-solid"]!,
-    fg: IDENTITY_TERRACOTTA_THEME.lightVars["--tone-ink-on-accent"]!,
-    muted: "rgba(255, 255, 255, 0.85)",
-    ring: "rgba(255, 255, 255, 0.16)",
-    guide: "rgba(255, 255, 255, 0.72)",
-    guideFill: "rgba(255, 255, 255, 0.2)",
-    badgeBg: "#ffffff",
-    badgeFg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
+    bg: "var(--tone-accent-solid)",
+    fg: "var(--tone-ink-on-accent)",
+    muted: "color-mix(in srgb, var(--tone-ink-on-accent) 82%, transparent)",
+    ring: "color-mix(in srgb, var(--tone-ink-on-accent) 18%, transparent)",
+    guide: "color-mix(in srgb, var(--tone-ink-on-accent) 72%, transparent)",
+    guideFill: "color-mix(in srgb, var(--tone-ink-on-accent) 20%, transparent)",
+    badgeBg: "var(--tone-ink-on-accent)",
+    badgeFg: "var(--tone-accent-solid)",
     markSrc: "/logo-mono.svg",
   },
 };
@@ -181,7 +186,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
           <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
             {t("背景", "Ground")}
           </span>
-          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
             <ToneSegmentedControl
               ariaLabel={t("切换背景对比", "Switch contrast ground")}
               size="sm"
@@ -203,7 +208,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
         />
       </SystemControlBar>
 
-      <SystemStageFrame id="brand-lockup" tocLabel={t("标志与留白", "Mark & clearspace")}>
+      <SystemStageFrame id="brand-lockup" label={t("标志与留白", "Mark & clearspace")}>
         <div className="space-y-4">
           {/* Live Header Lockup Specimen on Selected Contrast Ground */}
           <div
@@ -224,7 +229,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
                 {showGuides ? (
                   <span
                     style={{ backgroundColor: surface.badgeBg, color: surface.badgeFg }}
-                    className="tone-tabular absolute -top-5 left-1/2 -translate-x-1/2 rounded-[4px] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium"
+                    className="tone-tabular absolute -top-5 left-1/2 -translate-x-1/2 rounded-[min(var(--tone-radius-sm),4px)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium"
                   >
                     0.25×
                   </span>
@@ -242,8 +247,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
                 style={
                   showGuides ? { backgroundColor: surface.guideFill, color: surface.fg } : undefined
                 }
-                className="inline-flex h-6 w-[11px] items-center justify-center rounded-[2px] text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors"
-                title="0.375×"
+                className="inline-flex h-6 w-[11px] items-center justify-center rounded-[min(var(--tone-radius-sm),3px)] text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors"
               >
                 {showGuides ? "·" : ""}
               </span>
@@ -282,7 +286,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
                   color: asset.fg,
                   boxShadow: `0 0 0 1px ${asset.ring}`,
                 }}
-                className="tone-focus tone-pressable tone-press-card group flex min-w-0 flex-col justify-between gap-5 rounded-[var(--tone-radius-lg)] p-4 transition-transform"
+                className="tone-focus tone-pressable tone-press-card group flex min-w-0 flex-col justify-between gap-5 rounded-[var(--tone-radius-lg)] p-4"
               >
                 <div className="flex items-center justify-center pt-3 pb-1">
                   <div
@@ -418,7 +422,15 @@ const EMPTY_VARIANT_OPTIONS: readonly {
   },
 ];
 
-function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
+function GraphicsTopic({
+  locale,
+  embedded = false,
+  hideFooter = false,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+  hideFooter?: boolean;
+}) {
   const t = useLocaleCopy("system-brand", locale);
   const { mode } = useGallery();
   const [gridMode, setGridMode] = React.useState<GridMode>("optical");
@@ -426,7 +438,7 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
   const [darkBackdrop, setDarkBackdrop] = React.useState(() => mode === "dark");
   const [reticle, setReticle] = React.useState(true);
   const [emptyVariant, setEmptyVariant] = React.useState<ToneEmptyIllustrationVariant>("empty");
-  const [emptyActionNote, setEmptyActionNote] = React.useState<string | null>(null);
+  const [emptyActionDone, setEmptyActionDone] = React.useState(false);
 
   React.useEffect(() => {
     setDarkBackdrop(mode === "dark");
@@ -465,7 +477,7 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
 
   const controlBar = (
     <SystemControlBar>
-      <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+      <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
         <ToneSegmentedControl
           ariaLabel={t("选择背景网格", "Select backdrop grid")}
           size="sm"
@@ -543,18 +555,18 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
           {/* Mock White-Canvas App Screenshot Interior */}
           <div className="grid grid-cols-12 gap-3 p-3.5">
             <div className="col-span-4 space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
-              <div className="h-2 w-12 rounded-full bg-[#09090b]/80" />
-              <div className="h-1.5 w-full rounded-full bg-[#e4e4e7]" />
-              <div className="h-1.5 w-3/4 rounded-full bg-[#bc5215]/30" />
-              <div className="h-1.5 w-4/5 rounded-full bg-[#e4e4e7]" />
+              <div className="h-2 w-12 rounded-[var(--tone-radius-pill)] bg-[#09090b]/80" />
+              <div className="h-1.5 w-full rounded-[var(--tone-radius-pill)] bg-[#e4e4e7]" />
+              <div className="h-1.5 w-3/4 rounded-[var(--tone-radius-pill)] bg-[#bc5215]/30" />
+              <div className="h-1.5 w-4/5 rounded-[var(--tone-radius-pill)] bg-[#e4e4e7]" />
             </div>
             <div className="col-span-8 space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="h-2.5 w-24 rounded-full bg-[#09090b]" />
-                <div className="h-4 w-12 rounded-[4px] bg-[#09090b]" />
+                <div className="h-2.5 w-24 rounded-[var(--tone-radius-pill)] bg-[#09090b]" />
+                <div className="h-4 w-12 rounded-[min(var(--tone-radius-sm),4px)] bg-[#09090b]" />
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-[6px] bg-[#fafafa] p-2">
+                <div className="rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
                   <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
                     {t("文档", "Docs")}
                   </div>
@@ -562,7 +574,7 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
                     12
                   </div>
                 </div>
-                <div className="rounded-[6px] bg-[#fafafa] p-2">
+                <div className="rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
                   <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
                     {t("已完成", "Done")}
                   </div>
@@ -570,7 +582,7 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
                     86%
                   </div>
                 </div>
-                <div className="rounded-[6px] bg-[#fafafa] p-2">
+                <div className="rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
                   <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
                     {t("本周", "This week")}
                   </div>
@@ -591,19 +603,20 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
           compact
           illustration={emptyVariant}
           title={t(activeEmpty.titleZh, activeEmpty.titleEn)}
-          description={emptyActionNote ?? undefined}
+          description={emptyActionDone ? t(activeEmpty.doneZh, activeEmpty.doneEn) : undefined}
           action={
             <ToneButton
               variant="primary"
               size="xs"
-              onClick={() => setEmptyActionNote(t(activeEmpty.doneZh, activeEmpty.doneEn))}
+              className="tone-touch-target"
+              onClick={() => setEmptyActionDone(true)}
             >
               {t(activeEmpty.ctaZh, activeEmpty.ctaEn)}
             </ToneButton>
           }
         />
 
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5 border-t border-[var(--tone-border-subtle)] pt-3">
           {EMPTY_VARIANT_OPTIONS.map((option) => {
             const active = emptyVariant === option.value;
             return (
@@ -613,13 +626,13 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
                 aria-pressed={active}
                 onClick={() => {
                   setEmptyVariant(option.value);
-                  setEmptyActionNote(null);
+                  setEmptyActionDone(false);
                 }}
                 className={[
-                  "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors",
+                  "tone-focus flex min-h-[44px] cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] px-2 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                   active
-                    ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                    : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                    : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                 ].join(" ")}
               >
                 <ToneEmptyIllustration variant={option.value} className="h-7 w-10" />
@@ -644,11 +657,13 @@ function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?
         </h2>
         {controlBar}
         <SystemStageFrame id="graphics-framing-stage">{stageContent}</SystemStageFrame>
-        <SystemSpecFooter
-          id="reference-tokens-graphics"
-          tokensTitle={t("图形与图片变量", "Graphics Tokens")}
-          tokens={tokens}
-        />
+        {!hideFooter ? (
+          <SystemSpecFooter
+            id="reference-tokens-graphics"
+            tokensTitle={t("图形与图片变量", "Graphics Tokens")}
+            tokens={tokens}
+          />
+        ) : null}
       </section>
     );
   }
@@ -678,9 +693,8 @@ interface CraftBenchmarkCardProps {
   titleZh: string;
   titleEn: string;
   category: Exclude<CraftCategory, "all">;
-  specBadge: string;
+  specMeta?: string;
   specimen: React.ReactNode;
-  action?: React.ReactNode;
   spanFull?: boolean;
   locale: Locale;
 }
@@ -688,9 +702,8 @@ interface CraftBenchmarkCardProps {
 function CraftBenchmarkCard({
   titleZh,
   titleEn,
-  specBadge,
+  specMeta,
   specimen,
-  action,
   spanFull = false,
   locale,
 }: CraftBenchmarkCardProps) {
@@ -702,16 +715,15 @@ function CraftBenchmarkCard({
         spanFull ? "md:col-span-2" : "",
       ].join(" ")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="min-w-0 text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
           {t(titleZh, titleEn)}
         </span>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <ToneBadge tone="neutral" className="tone-tabular">
-            {specBadge}
-          </ToneBadge>
-          {action}
-        </div>
+        {specMeta ? (
+          <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {specMeta}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex min-h-[72px] min-w-0 items-center pt-1">
@@ -724,17 +736,27 @@ function CraftBenchmarkCard({
 export function RedlinesSection({
   locale,
   embedded = false,
+  hideFooter = false,
 }: {
   locale: Locale;
   embedded?: boolean;
+  hideFooter?: boolean;
 }) {
   const t = useLocaleCopy("system-brand", locale);
   const [category, setCategory] = React.useState<CraftCategory>("all");
+  const [primaryFired, setPrimaryFired] = React.useState(false);
   const [loadingDemo, setLoadingDemo] = React.useState(false);
   const [motionMoved, setMotionMoved] = React.useState(false);
   const [focusPreview, setFocusPreview] = React.useState(true);
-  const [copyFeedback, setCopyFeedback] = React.useState<string | null>(null);
+  const [copyFeedback, setCopyFeedback] = React.useState<"save" | "delete" | null>(null);
   const loadingTimerRef = React.useRef<number | null>(null);
+  const primaryTimerRef = React.useRef<number | null>(null);
+
+  const triggerPrimary = React.useCallback(() => {
+    setPrimaryFired(true);
+    if (primaryTimerRef.current !== null) window.clearTimeout(primaryTimerRef.current);
+    primaryTimerRef.current = window.setTimeout(() => setPrimaryFired(false), 1600);
+  }, []);
 
   const triggerLoading = React.useCallback(() => {
     setLoadingDemo(true);
@@ -745,6 +767,7 @@ export function RedlinesSection({
   React.useEffect(() => {
     return () => {
       if (loadingTimerRef.current !== null) window.clearTimeout(loadingTimerRef.current);
+      if (primaryTimerRef.current !== null) window.clearTimeout(primaryTimerRef.current);
     };
   }, []);
 
@@ -755,11 +778,10 @@ export function RedlinesSection({
       category: "visual",
       titleZh: "90 / 9 / 1 色彩分配",
       titleEn: "90 / 9 / 1 color balance",
-      specBadge: "90 · 9 · 1",
       locale,
       specimen: (
         <div className="space-y-3">
-          <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--tone-bg-surface)] ring-1 ring-[var(--tone-border-subtle)]">
+          <div className="flex h-2 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-surface)] ring-1 ring-[var(--tone-border-subtle)]">
             <span className="h-full w-[90%] bg-[var(--tone-bg-surface)]" />
             <span className="h-full w-[9%] bg-[var(--tone-primary)]" />
             <span className="h-full w-[1%] min-w-[6px] bg-[var(--tone-accent)]" />
@@ -768,7 +790,8 @@ export function RedlinesSection({
             <ToneButton
               variant="primary"
               size="xs"
-              onClick={() => setCopyFeedback(t("已触发主操作", "Primary action"))}
+              className="tone-touch-target"
+              onClick={triggerPrimary}
             >
               {t("发布版本", "Ship release")}
             </ToneButton>
@@ -780,7 +803,11 @@ export function RedlinesSection({
                 aria-hidden="true"
                 className="text-[var(--tone-accent)]"
               />
-              <span>{t("单一视觉焦点", "Single focal accent")}</span>
+              <span>
+                {primaryFired
+                  ? t("已触发主操作", "Primary action")
+                  : t("单一视觉焦点", "Single focal accent")}
+              </span>
             </span>
           </div>
         </div>
@@ -793,7 +820,7 @@ export function RedlinesSection({
       category: "visual",
       titleZh: "同心圆角几何",
       titleEn: "Concentric corner math",
-      specBadge: "16 − 6 = 10px",
+      specMeta: "16 − 6 = 10px",
       locale,
       specimen: (
         <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-[6px]">
@@ -809,19 +836,18 @@ export function RedlinesSection({
       ),
     },
 
-    // 03. Solid Layout + Floating Glass Boundary
+    // 03. Solid UI & Media-Only Glass Boundary
     {
       index: 3,
       category: "visual",
-      titleZh: "实色布局与浮层玻璃",
-      titleEn: "Solid layout & overlay glass",
-      specBadge: "Opaque · Overlay",
+      titleZh: "实底界面与媒体磨砂",
+      titleEn: "Solid UI & media glass",
       locale,
       specimen: (
-        <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 shadow-[var(--tone-shadow-xs)]">
+        <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
           <div className="min-w-0">
             <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {t("实色工作区面板", "Opaque workspace panel")}
+              {t("默认全实底纸面", "Crisp solid paper")}
             </div>
             <div className="truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               --tone-bg-surface
@@ -830,9 +856,9 @@ export function RedlinesSection({
           <ToneGlass
             tier="floating"
             rounded="md"
-            className="shrink-0 px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+            className="shrink-0 border-[var(--tone-border)] px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
           >
-            {t("浮层玻璃", "Overlay glass")}
+            {t("实底浮层", "Solid overlay")}
           </ToneGlass>
         </div>
       ),
@@ -844,21 +870,34 @@ export function RedlinesSection({
       category: "type",
       titleZh: "三档字重清晰分层",
       titleEn: "Three-tier weight hierarchy",
-      specBadge: "400 · 500 · 600",
+      specMeta: "400 · 500 · 600",
       locale,
       specimen: (
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0 space-y-0.5">
-            <div className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
               {t("工作区偏好设置", "Workspace preferences")}
-            </div>
-            <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-secondary)]">
-              {t("正文轻盈克制，层级自然清晰", "Crisp optical weight without bloat")}
-            </div>
+            </span>
+            <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              600
+            </span>
           </div>
-          <ToneBadge tone="neutral" className="shrink-0">
-            500
-          </ToneBadge>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("访问密钥", "API Keys")}
+            </span>
+            <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              500
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-secondary)]">
+              {t("正文轻盈克制，层级自然清晰", "Crisp optical weight without bloat")}
+            </span>
+            <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              400
+            </span>
+          </div>
         </div>
       ),
     },
@@ -869,15 +908,15 @@ export function RedlinesSection({
       category: "type",
       titleZh: "等宽数字与标准负号",
       titleEn: "Tabular figures & true minus",
-      specBadge: "tabular-nums",
+      specMeta: "tabular-nums",
       locale,
       specimen: (
-        <div className="flex items-center justify-between gap-4 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 shadow-[var(--tone-shadow-xs)]">
-          <div className="space-y-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <div className="flex items-center justify-between gap-4 py-1">
+          <div className="space-y-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             <div>{t("云端开销", "Cloud spend")}</div>
             <div>{t("季度营收", "Quarterly rev")}</div>
           </div>
-          <div className="tone-tabular space-y-1 border-r border-dashed border-[var(--tone-border-strong)] pr-2.5 text-right text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
+          <div className="tone-tabular space-y-1.5 border-e border-dashed border-[var(--tone-border-strong)] pe-2.5 text-end text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium">
             <div className="text-[var(--tone-ink)]">
               {formatToneNumber(-1180.5, {
                 locale,
@@ -901,24 +940,19 @@ export function RedlinesSection({
       category: "interaction",
       titleZh: "加载时按钮锁定宽度",
       titleEn: "Width-locked button loading",
-      specBadge: "0px shift",
+      specMeta: "0px shift",
       locale,
-      action: (
-        <ToneButton
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("演示宽度锁定加载", "Replay width-locked loading")}
-          onClick={triggerLoading}
-          className="size-7"
-        >
-          <Play className="size-3" strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-        </ToneButton>
-      ),
       specimen: (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="h-5 w-px bg-[var(--tone-border-strong)]" />
-            <ToneButton size="sm" variant="primary" loading={loadingDemo} onClick={triggerLoading}>
+            <ToneButton
+              size="sm"
+              variant="primary"
+              loading={loadingDemo}
+              onClick={triggerLoading}
+              className="tone-touch-target"
+            >
               {t("保存变更", "Save changes")}
             </ToneButton>
             <span aria-hidden="true" className="h-5 w-px bg-[var(--tone-border-strong)]" />
@@ -938,7 +972,6 @@ export function RedlinesSection({
       category: "type",
       titleZh: "动词与对象明确清晰",
       titleEn: "Concrete verb + object copy",
-      specBadge: "Verb + Object",
       locale,
       specimen: (
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -946,20 +979,26 @@ export function RedlinesSection({
             <ToneButton
               size="xs"
               variant="primary"
-              onClick={() => setCopyFeedback(t("已保存密钥配置", "Key settings saved"))}
+              className="tone-touch-target"
+              onClick={() => setCopyFeedback("save")}
             >
               {t("保存密钥", "Save key")}
             </ToneButton>
             <ToneButton
               size="xs"
               variant="destructive"
-              onClick={() => setCopyFeedback(t("待确认删除密钥", "Confirm key deletion"))}
+              className="tone-touch-target"
+              onClick={() => setCopyFeedback("delete")}
             >
               {t("删除密钥", "Delete key")}
             </ToneButton>
           </div>
           <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {copyFeedback ?? t("访问密钥", "API Keys")}
+            {copyFeedback === "save"
+              ? t("已保存密钥配置", "Key settings saved")
+              : copyFeedback === "delete"
+                ? t("待确认删除密钥", "Confirm key deletion")
+                : t("访问密钥", "API Keys")}
           </span>
         </div>
       ),
@@ -971,15 +1010,17 @@ export function RedlinesSection({
       category: "interaction",
       titleZh: "双环键盘焦点",
       titleEn: "Double-ring focus",
-      specBadge: ":focus-visible",
+      specMeta: ":focus-visible",
       locale,
       specimen: (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <ToneButton
             variant="secondary"
             size="sm"
+            aria-pressed={focusPreview}
             onClick={() => setFocusPreview((v) => !v)}
             style={focusPreview ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
+            className="tone-touch-target"
           >
             {t("键盘焦点环", "Keyboard focus")}
           </ToneButton>
@@ -996,21 +1037,21 @@ export function RedlinesSection({
       category: "interaction",
       titleZh: "迅捷阻尼动效",
       titleEn: "Crisp ≤250ms motion",
-      specBadge: "160ms / 110ms",
       locale,
-      action: (
-        <ToneButton
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("播放动效", "Play motion")}
-          onClick={() => setMotionMoved((v) => !v)}
-          className="size-7"
-        >
-          <Play className="size-3" strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-        </ToneButton>
-      ),
       specimen: (
-        <div className="flex items-center justify-between gap-3">
+        <div className="space-y-2.5">
+          <div className="relative h-2 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)]">
+            <span
+              aria-hidden="true"
+              style={{
+                width: motionMoved ? "100%" : "28%",
+                transition: motionMoved
+                  ? "width var(--tone-dur-control) var(--tone-ease-out)"
+                  : "width var(--tone-dur-micro) var(--tone-ease-exit)",
+              }}
+              className="block h-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)] motion-reduce:transition-none"
+            />
+          </div>
           <ToneSegmentedControl<"enter" | "exit">
             ariaLabel={t("切换动效相位", "Toggle motion phase")}
             size="sm"
@@ -1032,7 +1073,7 @@ export function RedlinesSection({
       category: "visual",
       titleZh: "纯黑与 1px 顶高光",
       titleEn: "Obsidian & 1px rim",
-      specBadge: "#0a0a0b → #171719",
+      specMeta: `${IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg"]} → ${IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg-surface"]}`,
       locale,
       specimen: (
         /* tone-compliance-ignore:start */
@@ -1086,7 +1127,7 @@ export function RedlinesSection({
 
   const controlBar = (
     <SystemControlBar>
-      <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+      <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
         <ToneSegmentedControl
           ariaLabel={t("筛选分类", "Filter by category")}
           size="sm"
@@ -1104,6 +1145,7 @@ export function RedlinesSection({
         <ToneButton
           variant="secondary"
           size="xs"
+          className="tone-touch-target"
           onClick={() => {
             triggerLoading();
             setMotionMoved((v) => !v);
@@ -1139,12 +1181,16 @@ export function RedlinesSection({
           {t("品质基准", "Craft Standards")}
         </h2>
         {controlBar}
-        <SystemStageFrame id="craft-benchmarks-stage">{benchmarkGrid}</SystemStageFrame>
-        <SystemSpecFooter
-          id="reference-tokens-redlines"
-          tokensTitle={t("品质基准变量", "Craft Standards Tokens")}
-          tokens={tokens}
-        />
+        <SystemStageFrame id="craft-benchmarks-stage" bare>
+          {benchmarkGrid}
+        </SystemStageFrame>
+        {!hideFooter ? (
+          <SystemSpecFooter
+            id="reference-tokens-redlines"
+            tokensTitle={t("品质基准变量", "Craft Standards Tokens")}
+            tokens={tokens}
+          />
+        ) : null}
       </section>
     );
   }
@@ -1152,12 +1198,79 @@ export function RedlinesSection({
   return (
     <div className="min-w-0 space-y-5">
       {controlBar}
-      <SystemStageFrame id="craft-benchmarks" tocLabel={t("十项品质基准", "Ten craft benchmarks")}>
+      <SystemStageFrame
+        id="craft-benchmarks"
+        tocLabel={t("十项品质基准", "Ten craft benchmarks")}
+        bare
+      >
         {benchmarkGrid}
       </SystemStageFrame>
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
+}
+
+function PrinciplesSpecFooter({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("system-brand", locale);
+  const principleCount = TONE_P0_PRINCIPLES.length + TONE_P1_PRINCIPLES.length;
+  const tokens: readonly SystemTokenItem[] = [
+    {
+      token: "--tone-bg",
+      value: `${IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg"]} / ${IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg"]}`,
+      note: t("纯净中性页面底色", "Pure-neutral page ground"),
+      swatch: "var(--tone-bg)",
+    },
+    {
+      token: "--tone-ink",
+      value: `${IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]} / ${IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]}`,
+      note: t("主文字墨色", "Primary ink"),
+      swatch: "var(--tone-ink)",
+    },
+    {
+      token: "--tone-accent",
+      value: `${IDENTITY_NEUTRAL_THEME.lightVars["--tone-accent"]} / ${IDENTITY_NEUTRAL_THEME.darkVars["--tone-accent"]}`,
+      note: t(
+        "纯墨默认强调色（可切换 {count} 组预设）",
+        "Pure ink default accent ({count} preset families)",
+        { count: TONE_PALETTE_FAMILIES.length }
+      ),
+      swatch: "var(--tone-accent)",
+    },
+    {
+      token: "--tone-radius-concentric",
+      value: "max(R_out − pad, 2px)",
+      note: t("嵌套容器同心圆角", "Concentric nested corner math"),
+    },
+    {
+      token: "--tone-shadow-focus",
+      value: "2px bg + 4px accent",
+      note: t("双层键盘焦点环", "Double-ring keyboard focus halo"),
+    },
+    {
+      token: "--tone-dur-control",
+      value: "160ms / Exit 110ms",
+      note: t("常规控件动效上限 ≤250ms", "Standard motion cap ≤250ms"),
+    },
+    {
+      token: "--tone-specular-top",
+      value: IDENTITY_NEUTRAL_THEME.darkVars["--tone-specular-top"] ?? "inset 0 1px 0",
+      note: t("暗色模式 1px 顶高光", "Dark-mode 1px top catchlight"),
+    },
+    {
+      token: "TONE_PRINCIPLES",
+      value: `${TONE_P0_PRINCIPLES.length} P0 + ${TONE_P1_PRINCIPLES.length} P1`,
+      note: t("@tonenote/core {count} 条设计原则定义", "{count} principles in @tonenote/core", {
+        count: principleCount,
+      }),
+    },
+    {
+      token: "TONE_BRAND_HOUSE",
+      value: TONE_BRAND_HOUSE.systemName,
+      note: t("品牌名称常量", "Brand name constant"),
+    },
+  ];
+
+  return <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />;
 }
 
 /* ==========================================================================
@@ -1175,11 +1288,16 @@ export function BrandGroupTopic({
 }): React.ReactElement | null {
   switch (slug) {
     case "principles":
-      return <PrinciplesTopic locale={locale} />;
+      return (
+        <PrinciplesTopic locale={locale}>
+          <RedlinesSection locale={locale} embedded hideFooter />
+          <PrinciplesSpecFooter locale={locale} />
+        </PrinciplesTopic>
+      );
     case "identity":
       return (
         <IdentityTopic locale={locale}>
-          <GraphicsTopic locale={locale} embedded />
+          <GraphicsTopic locale={locale} embedded hideFooter />
         </IdentityTopic>
       );
     default:

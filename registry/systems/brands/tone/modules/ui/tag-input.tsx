@@ -143,7 +143,13 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
         <div
           data-invalid={hasError ? "true" : undefined}
           data-disabled={effectiveDisabled ? "true" : undefined}
-          style={{ fontFamily: "var(--tone-font-sans)" }}
+          style={
+            {
+              fontFamily: "var(--tone-font-sans)",
+              "--tone-parent-radius": "var(--tone-radius-md)",
+              "--tone-parent-pad": "4px",
+            } as React.CSSProperties
+          }
           onClick={() => {
             if (!effectiveDisabled) inputRef.current?.focus();
           }}
@@ -174,7 +180,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                   }
                   transition={chipEnterTx}
                   className={toneCn(
-                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                    "inline-flex items-center gap-1 rounded-[var(--tone-radius-concentric)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                     isArmed
                       ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
                       : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
@@ -220,7 +226,11 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
               }
             }}
             onKeyDown={(e) => {
-              if (effectiveDisabled || isImeComposing(e)) return;
+              if (effectiveDisabled) return;
+              if (isImeComposing(e)) {
+                if (e.key === "Enter") e.preventDefault();
+                return;
+              }
               if (e.key === "Enter" || e.key === ",") {
                 e.preventDefault();
                 commit(draft);

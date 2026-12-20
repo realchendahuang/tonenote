@@ -170,7 +170,18 @@ export async function runCli(argv, runtime = {}) {
       return await handlePull({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
     if (command === "init") {
-      return await handleInit({ args, options, fetchFn, cwd, stdout, timeoutMs });
+      return await handleInit({
+        args,
+        options,
+        fetchFn,
+        cwd,
+        homeDir,
+        cacheDir,
+        stdout,
+        stderr,
+        agentEnv,
+        timeoutMs,
+      });
     }
     if (command === "init-agent") {
       return await handleInitAgent({ options, cwd, homeDir, stdout, stderr, agentEnv });

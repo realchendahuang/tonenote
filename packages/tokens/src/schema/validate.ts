@@ -328,10 +328,13 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     ["bar", TONE_GLASS_SCHEMA.dark.barSaturate],
     ["pill", TONE_GLASS_SCHEMA.dark.pillSaturate],
     ["floating", TONE_GLASS_SCHEMA.dark.floating.saturate],
-    ...Object.entries(TONE_GLASS_SCHEMA.dark.clarity).map(([name, preset]): [string, string] => [
-      `clarity.${name}`,
-      preset.saturate,
-    ]),
+    ["media", TONE_GLASS_SCHEMA.dark.media.saturate],
+    ...Object.entries(TONE_GLASS_SCHEMA.dark.clarity).flatMap(
+      ([name, preset]): Array<[string, string]> => [
+        [`clarity.${name}`, preset.saturate],
+        [`clarity.${name}.media`, preset.mediaSaturate],
+      ]
+    ),
   ];
   for (const [label, rawSat] of darkSaturates) {
     const sat = Number.parseFloat(rawSat);
@@ -354,30 +357,30 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 5b. Floating overlay glass legibility floor: dense dialogs/popovers/menus must prevent underlying text bleed-through
-  for (const [polarity, minAlpha] of [
-    ["light", 0.86],
-    ["dark", 0.88],
+  // 5b. Optional media-only glass translucency & monotonic clarity ladder (zero opaque white/gray plastic stickers)
+  for (const [polarity, minAlpha, maxAlpha] of [
+    ["light", 0.35, 0.72],
+    ["dark", 0.35, 0.68],
   ] as const) {
     const gl = TONE_GLASS_SCHEMA[polarity];
-    const regularAlpha = parseColorRgba(gl.floating.bg).a;
-    if (regularAlpha < minAlpha || regularAlpha >= 1) {
+    const mediaAlpha = parseColorRgba(gl.media.bg).a;
+    if (mediaAlpha < minAlpha || mediaAlpha > maxAlpha) {
       errors.push(
-        `Floating glass (${polarity}) alpha (${regularAlpha}) must stay in [${minAlpha}, 1) for readable overlay separation`
+        `Media glass (${polarity}) alpha (${mediaAlpha}) must stay in [${minAlpha}, ${maxAlpha}] so underlying media remains visibly frosted`
       );
     }
-    const blurPx = Number.parseFloat(gl.floating.blur);
-    if (Number.isNaN(blurPx) || blurPx < 20) {
+    const mediaBlurPx = Number.parseFloat(gl.media.blur);
+    if (Number.isNaN(mediaBlurPx) || mediaBlurPx < 10) {
       errors.push(
-        `Floating glass (${polarity}) blur (${gl.floating.blur}) must be >= 20px to diffuse underlying text`
+        `Media glass (${polarity}) blur (${gl.media.blur}) must be >= 10px for genuine frost diffusion`
       );
     }
-    const clearAlpha = parseColorRgba(gl.clarity.clear.floatingBg).a;
-    const frostedAlpha = parseColorRgba(gl.clarity.frosted.floatingBg).a;
-    const tintedAlpha = parseColorRgba(gl.clarity.tinted.floatingBg).a;
-    if (!(clearAlpha < regularAlpha && regularAlpha < frostedAlpha && frostedAlpha < tintedAlpha)) {
+    const clearAlpha = parseColorRgba(gl.clarity.clear.mediaBg).a;
+    const frostedAlpha = parseColorRgba(gl.clarity.frosted.mediaBg).a;
+    const tintedAlpha = parseColorRgba(gl.clarity.tinted.mediaBg).a;
+    if (!(clearAlpha < mediaAlpha && mediaAlpha < frostedAlpha && frostedAlpha < tintedAlpha)) {
       errors.push(
-        `Floating glass clarity ladder (${polarity}) must stay strictly monotonic: clear=${clearAlpha} < regular=${regularAlpha} < frosted=${frostedAlpha} < tinted=${tintedAlpha}`
+        `Media glass clarity ladder (${polarity}) must stay strictly monotonic: clear=${clearAlpha} < regular=${mediaAlpha} < frosted=${frostedAlpha} < tinted=${tintedAlpha}`
       );
     }
   }

@@ -2,6 +2,7 @@ import {
   ToneVirtualDataGrid,
   type ToneVirtualGridColumn,
 } from "@registry/systems/brands/tone/modules/data-grid";
+import { formatToneNumber } from "@registry/systems/brands/tone/modules/format";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
@@ -18,27 +19,21 @@ interface GridRow extends Record<string, unknown> {
 
 const REGIONS = ["cn-northwest-1", "jp-north-2", "eu-west-3", "cn-north-1", "eu-north-1"] as const;
 const SERVICES = [
-  "qinghai-b3-pcs",
-  "hokkaido-e09-wind",
-  "rotterdam-p4-grid",
-  "zhangbei-pv14-inv",
-  "malmo-s02-freq",
+  "handbook-v3",
+  "release-notes",
+  "mobile-draft",
+  "onboarding",
+  "api-reference",
 ] as const;
 
 const GRID_ROWS: GridRow[] = Array.from({ length: 200 }, (_, i) => ({
-  id: `inv-${String(i + 1).padStart(3, "0")}`,
+  id: `doc-${String(i + 1).padStart(3, "0")}`,
   service: SERVICES[i % SERVICES.length],
   region: REGIONS[i % REGIONS.length],
   latencyMs: 14 + ((i * 17) % 68),
   requests: 3840 + ((i * 937) % 42000),
   status: i % 11 === 0 ? "degraded" : "healthy",
 }));
-
-function renderGridStatusCell(row: GridRow) {
-  return (
-    <ToneBadge tone={row.status === "healthy" ? "success" : "warning"}>{row.status}</ToneBadge>
-  );
-}
 
 export function VirtualDataGridHeavyDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
@@ -77,17 +72,21 @@ export function VirtualDataGridHeavyDemo({ locale }: { locale: Locale }) {
         align: "right",
         numeric: true,
         sortable: true,
-        cell: (row) => row.requests.toLocaleString(),
+        cell: (row) => formatToneNumber(row.requests, { locale }),
       },
       {
         id: "status",
         accessorKey: "status",
         header: t("状态", "Status"),
         size: 120,
-        cell: renderGridStatusCell,
+        cell: (row) => (
+          <ToneBadge tone={row.status === "healthy" ? "success" : "warning"}>
+            {row.status === "healthy" ? t("正常", "Healthy") : t("降级", "Degraded")}
+          </ToneBadge>
+        ),
       },
     ],
-    [t]
+    [t, locale]
   );
 
   return (

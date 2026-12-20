@@ -29,8 +29,8 @@ Commands:
   add <components...> [options]  Resolve atomic Tone UI components & shadcn install commands
   skill <install|sync|status>    Install or live-sync the global Tone UI Agent Skill (SSOT: website)
   pull <slug> [options]          Pull a context pack, scenes, or native/web token preset
-  init <slug> [options]          Pull a pack and idempotently wire AI coding agent rules
-  init-agent [options]           Idempotently inject Tone UI & GenUI guide into host rule files
+  init <slug> [options]          Initialize a pack (<slug>), project guardrail/gate (--gate), or global skill (--skill)
+  init-agent [options]           Idempotently inject Tone UI & GenUI guide into host rule files (alias: init --gate)
   genui <prompt|validate> [...]  Offline GenUI prompt compiler & Spec/JSONL/Markdown validator
   status [slug] [options]        Check tracked .tonenote packs against live content hashes
   update [slug] [options]        Re-pull one or all tracked packs using their lockfile settings
@@ -59,10 +59,11 @@ Examples:
   tonenote status
   tonenote update
 
-Live-Sync Skill CLI (Offline Audit, Zero-Playwright CDP Verify & Comparator):
-  Offline compliance audit (audit, scan, fix, verify [--motion], compare, check-update, theme)
-  and progressive disclosure (start, lite, api, recipe, guide) live in the Live-Sync Skill CLI
-  tone.mjs installed by "tonenote skill install --global":
+Live-Sync Skill CLI (Offline Audit, Zero-Playwright CDP Verify, AI-to-AI Handoff & Comparator):
+  Offline compliance audit (audit, scan, fix, verify [--review-pack] [--motion], compare, check-update, theme),
+  AI-to-AI sanitized handoff (handoff --to reviewer|ux|worker, --validate-verdict), and progressive disclosure
+  (start, lite, principles, api, recipe, guide [multi-agent]) live in the Live-Sync Skill CLI tone.mjs
+  installed by "tonenote skill install --global":
     node ~/.agents/skills/tone-ui/scripts/tone.mjs --help
 `;
 }
@@ -100,8 +101,9 @@ Examples:
 Install, live-sync (via HTTP ETag), or inspect the global Tone UI Agent Skill whose
 single source of truth lives on ${DEFAULT_ORIGIN}.
 After install, run the synced scripts/tone.mjs CLI for offline compliance audit
-(audit, scan, fix, verify [--motion], compare, check-update, theme) and progressive
-disclosure (start, lite, api, recipe, guide).
+(audit, scan, fix, verify [--review-pack] [--motion], compare, check-update, theme),
+AI-to-AI sanitized handoff (handoff --to reviewer|ux|worker, --validate-verdict),
+and progressive disclosure (start, lite, principles, api, recipe, guide [multi-agent]).
 
 Subcommands:
   install                        Install ~/.agents/skills/tone-ui and link detected host roots
@@ -187,25 +189,46 @@ Options:
 `;
   }
   if (command === "init") {
-    return `Usage: tonenote init <slug> [options]
+    return `Usage: tonenote init <slug> [options]                 # Pack + Agent Mode (pull .tonenote/<slug>/ & wire host rules)
+       tonenote init --gate [options]                 # Guardrail & Gate Mode (offline rule blocks + package.json/git gate; mirrors "tone.mjs init")
+       tonenote init --skill [--global|--dir <path>]  # Global Skill Mode (alias for "tonenote skill install")
 
-Pull a ToneNote pack into .tonenote/<slug>/ and idempotently wire AI coding agent rules
-using marker blocks (never clobbering existing user rules).
+Unified Dual-CLI Init Mental Model:
+  - Pack Mode (<slug>): downloads .tonenote/<slug>/ pack files and idempotently wires agent marker blocks.
+    Add --gate / --script / --git-hook to also wire package.json lint:tone/prebuild & pre-commit checks.
+  - Guardrail & Gate Mode (no <slug>, e.g. --gate / --target auto / --file / --lang): runs 100% offline,
+    syncs <!-- tone-ui:start --> ... <!-- tone-ui:end --> host rule blocks (aligned 1:1 with "tone.mjs init"
+    and "tonenote init-agent"), and optionally installs lint:tone/prebuild & .git/hooks/pre-commit gates.
+  - Host Target Aliases: --agent, --target, and --hosts accept the exact same host list:
+    agents | claude | cursor | codex | antigravity | windsurf | cline | roo | opencode | auto | all
 
 Options:
-  --agent <targets>              Agent targets: agents | claude | cursor | codex | antigravity |
-                                 windsurf | cline | roo | opencode | auto | all
-                                 (claude -> CLAUDE.md, antigravity -> .agents/skills/tonenote-<slug>/SKILL.md,
-                                  windsurf -> .windsurfrules, cursor -> .cursor/rules/tonenote-<slug>.mdc,
-                                  others -> AGENTS.md; comma-separated; default: auto-detect or cursor,claude)
-  --dir <path>                   Pack destination directory (default: .tonenote/<slug>)
-  --cjk                          Enable CJK mixed typography guardrails in generated agent rules
+  --agent / --target / --hosts <targets>
+                                 Host targets (comma-separated; default: auto-detect; aliases are interchangeable)
+  --gate                         Wire strict "lint:tone --align" + "prebuild" gate in package.json (offline when <slug> omitted)
+  --script                       Wire "lint:tone" audit script in package.json
+  --git-hook                     Install idempotent Tone UI pre-commit check in .git/hooks/pre-commit
+  --pm <pnpm|npm|bun|yarn>       Package manager used for scripts.prebuild with --gate (default: npm)
+  --skill                        Install or update the global Live-Sync Skill (delegates to "tonenote skill install")
+  -g, --global                   With --skill: explicitly target global user skill roots
+  --dir <path>                   Pack destination directory (default: .tonenote/<slug>) or custom skill dir with --skill
+  --file <path>                  Guardrail mode: single target file path (mutually exclusive with --target/--agent/--hosts)
+  --lang <zh|en>                 Guardrail mode: guide language zh | en (default: en)
+  --dry-run                      Guardrail/Gate mode: preview changes without writing files
+  --cjk                          Enable CJK mixed typography guardrails in pack mode
   --format <fmt>                 Pack format preset (default: all)
   --scenes <all|none|csv>        Example scenes to pull (default: all when --format all, else none)
   --force                        Overwrite non-empty non-ToneNote destination directory
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
-  --json                         Output init summary as JSON
+  --json                         Output unified machine-readable init summary as JSON
   -h, --help                     Show this help message
+
+Examples:
+  tonenote init tone --agent auto --cjk
+  tonenote init tone --hosts cursor,claude --gate
+  tonenote init --gate --target auto --git-hook
+  tonenote init --skill --global
+  node ~/.agents/skills/tone-ui/scripts/tone.mjs init . --target auto --gate
 `;
   }
   if (command === "status") {
@@ -227,15 +250,21 @@ Options:
 Idempotently inject or update a concise Tone UI & GenUI guide inside AGENTS.md
 or detected AI coding host rule files using <!-- tone-ui:start --> ... <!-- tone-ui:end --> markers.
 All content outside the marker block is preserved untouched. Zero network calls required.
+Aligned 1:1 with "tonenote init --gate" and "node tone.mjs init".
 
 Options:
-  --file <path>                  Single target file path (default: AGENTS.md; mutually exclusive with --target)
-  --target <targets>             Host targets (writes Tone UI rule blocks; paths differ from "tonenote init --agent"):
+  --file <path>                  Single target file path (default: AGENTS.md; mutually exclusive with --target/--agent/--hosts)
+  --target / --agent / --hosts <targets>
+                                 Host targets (writes Tone UI rule blocks; aliases are interchangeable):
                                  agents | claude | cursor | codex | antigravity | windsurf |
                                  cline | roo | opencode | auto | all (comma-separated allowed;
                                  claude -> .claude/rules/tone-ui.md, windsurf -> .windsurf/rules/tone-ui.md,
                                  cursor -> .cursor/rules/tone-ui.mdc, others incl. antigravity -> AGENTS.md)
   --lang <zh|en>                 Guide language: zh | en (default: en)
+  --gate                         Also wire strict "lint:tone --align" + "prebuild" gate in package.json
+  --script                       Also wire "lint:tone" audit script in package.json
+  --git-hook                     Also install Tone UI pre-commit check in .git/hooks/pre-commit
+  --pm <pnpm|npm|bun|yarn>       Package manager for scripts.prebuild with --gate (default: npm)
   --dry-run                      Print resulting file content without writing to disk
   --json                         Output machine-readable JSON summary
   -h, --help                     Show this help message
@@ -244,8 +273,8 @@ Examples:
   tonenote init-agent
   tonenote init-agent --file AGENTS.md --lang zh
   tonenote init-agent --target auto --lang zh
-  tonenote init-agent --target all --dry-run
-  tonenote init-agent --file CLAUDE.md --dry-run
+  tonenote init-agent --hosts all --dry-run
+  tonenote init --gate --target auto --git-hook
 `;
   }
   if (command === "genui") {
@@ -340,11 +369,17 @@ const VALUE_FLAGS = new Set([
   "--scenes",
   "--agent",
   "--target",
+  "--hosts",
+  "--pm",
   "--framework",
 ]);
 const BOOLEAN_FLAGS = new Set([
   "--global",
   "-g",
+  "--skill",
+  "--gate",
+  "--script",
+  "--git-hook",
   "--dry-run",
   "--stream",
   "--repair-prompt",
@@ -421,11 +456,23 @@ const COMMAND_ALLOWED_FLAGS = {
   ]),
   init: new Set([
     "--agent",
+    "--target",
+    "--hosts",
     "--dir",
+    "--file",
+    "--lang",
     "--cjk",
     "--format",
     "--scenes",
     "--force",
+    "--gate",
+    "--script",
+    "--git-hook",
+    "--pm",
+    "--skill",
+    "--global",
+    "-g",
+    "--dry-run",
     "--origin",
     "--timeout",
     "--allow-insecure-http",
@@ -443,7 +490,21 @@ const COMMAND_ALLOWED_FLAGS = {
     "--help",
     "-h",
   ]),
-  "init-agent": new Set(["--file", "--target", "--lang", "--dry-run", "--json", "--help", "-h"]),
+  "init-agent": new Set([
+    "--file",
+    "--target",
+    "--agent",
+    "--hosts",
+    "--lang",
+    "--gate",
+    "--script",
+    "--git-hook",
+    "--pm",
+    "--dry-run",
+    "--json",
+    "--help",
+    "-h",
+  ]),
   genui: new Set([
     "--catalog",
     "--groups",
@@ -508,9 +569,16 @@ export function parseArgs(argv) {
     agentExplicit: false,
     target: undefined,
     targetExplicit: false,
+    hosts: undefined,
+    hostsExplicit: false,
+    pm: undefined,
     framework: undefined,
     frameworkExplicit: false,
     global: false,
+    skill: false,
+    gate: false,
+    script: false,
+    gitHook: false,
     dryRun: false,
     stream: false,
     repairPrompt: false,
@@ -553,6 +621,10 @@ export function parseArgs(argv) {
       }
       seenFlags.push(flag);
       if (flag === "--global" || flag === "-g") options.global = true;
+      else if (flag === "--skill") options.skill = true;
+      else if (flag === "--gate") options.gate = true;
+      else if (flag === "--script") options.script = true;
+      else if (flag === "--git-hook") options.gitHook = true;
       else if (flag === "--dry-run") options.dryRun = true;
       else if (flag === "--stream") options.stream = true;
       else if (flag === "--repair-prompt") options.repairPrompt = true;
@@ -626,6 +698,11 @@ export function parseArgs(argv) {
       } else if (flag === "--target") {
         options.target = value.trim().toLowerCase();
         options.targetExplicit = true;
+      } else if (flag === "--hosts") {
+        options.hosts = value.trim().toLowerCase();
+        options.hostsExplicit = true;
+      } else if (flag === "--pm") {
+        options.pm = value.trim().toLowerCase();
       } else if (flag === "--framework") {
         const fw = value.trim().toLowerCase();
         if (!VALID_FRAMEWORKS.has(fw)) {

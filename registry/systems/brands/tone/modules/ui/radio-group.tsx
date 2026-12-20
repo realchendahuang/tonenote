@@ -154,7 +154,7 @@ function ToneRadioGroupInner<T extends string = string>(
                 render={<button type="button" />}
                 nativeButton={true}
                 className={toneCn(
-                  "tone-pressable tone-press-card tone-focus flex w-full justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-left",
+                  "tone-pressable tone-press-card tone-focus flex w-full justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] text-start [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                   opt.description ? "items-start" : "items-center",
                   hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
@@ -202,7 +202,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     className={toneCn(
                       "inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                       checked
-                        ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
+                        ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] shadow-[var(--tone-bevel-solid)]"
                         : hasError
                           ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
                           : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
@@ -237,7 +237,7 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-control-row tone-pressable tone-focus group -mx-1.5 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-control-row tone-pressable tone-focus group -mx-1.5 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                 opt.description ? "font-medium" : "font-normal",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"

@@ -15,7 +15,9 @@ import {
   needsContentLocale,
   registerContentDictionary,
   resolveLocaleCopy,
+  resolveLocaleKey,
   useLocaleCopy,
+  useLocaleKeyCopy,
 } from "@/lib/i18n";
 import {
   DEFAULT_CATALOG_DIR,
@@ -102,6 +104,50 @@ describe("Content localization engine (zero-overhead en/zh + lazy section chunks
       await waitFor(() => {
         expect(getByTestId("content-copy").textContent).toBe("Comparer 5 systèmes");
       });
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("resolves short-ID schema keys cleanly across en, zh, and extra locales", async () => {
+    const base = {
+      "u.title": { zh: "横向对比 {n} 项", en: "Compare {n} tracks" },
+      "s.brand": { zh: "**Tone UI**", en: "**Tone UI**" },
+    } as const;
+
+    expect(
+      resolveLocaleKey("en", "comparisons", "u.title", base["u.title"].zh, base["u.title"].en, {
+        n: 2,
+      })
+    ).toBe("Compare 2 tracks");
+    expect(
+      resolveLocaleKey("zh", "comparisons", "u.title", base["u.title"].zh, base["u.title"].en, {
+        n: 2,
+      })
+    ).toBe("横向对比 2 项");
+
+    function ShortIdProbe() {
+      const t = useLocaleKeyCopy("comparisons", base);
+      return React.createElement(
+        "output",
+        { "data-testid": "short-id-copy" },
+        `${t("u.title", { n: 2 })} | ${t("s.brand")}`
+      );
+    }
+
+    registerContentDictionary("de", "comparisons", {
+      "u.title": "{n} Bereiche vergleichen",
+    });
+
+    const { getByTestId } = render(
+      React.createElement(
+        ContentLocaleProvider,
+        { locale: "de" },
+        React.createElement(ShortIdProbe)
+      )
+    );
+    try {
+      expect(getByTestId("short-id-copy").textContent).toBe("2 Bereiche vergleichen | **Tone UI**");
     } finally {
       cleanup();
     }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue?: string;
     placeholder?: string;
@@ -7,21 +7,34 @@ withDefaults(
     disabled?: boolean;
     invalid?: boolean;
     id?: string;
+    submitOnEnter?: boolean;
   }>(),
   {
     rows: 3,
     disabled: false,
     invalid: false,
+    submitOnEnter: false,
   }
 );
 
 const emit = defineEmits<{
   "update:modelValue": [value: string];
+  submit: [value: string];
 }>();
 
 function handleInput(event: Event) {
   const target = event.target as HTMLTextAreaElement;
   emit("update:modelValue", target.value);
+}
+
+function handleKeyDown(event: KeyboardEvent) {
+  // CJK IME safety guard: never submit during active composition
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key !== "Enter") return;
+  if (event.metaKey || event.ctrlKey || (props.submitOnEnter && !event.shiftKey)) {
+    event.preventDefault();
+    emit("submit", String(props.modelValue ?? ""));
+  }
 }
 </script>
 
@@ -37,5 +50,6 @@ function handleInput(event: Event) {
     :data-disabled="disabled ? 'true' : undefined"
     :aria-invalid="invalid ? 'true' : undefined"
     @input="handleInput"
+    @keydown="handleKeyDown"
   />
 </template>

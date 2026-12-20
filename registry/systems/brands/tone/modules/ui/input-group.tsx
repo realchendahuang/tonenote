@@ -76,8 +76,8 @@ export const ToneInputGroupAddon = React.forwardRef<HTMLDivElement, ToneInputGro
         className={toneCn(
           "inline-flex shrink-0 items-center gap-1.5 bg-[var(--tone-bg-subtle)] px-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] select-none",
           align === "inline-start"
-            ? "border-r border-[var(--tone-border)]"
-            : "border-l border-[var(--tone-border)]",
+            ? "border-e border-[var(--tone-border)]"
+            : "border-s border-[var(--tone-border)]",
           className
         )}
         {...rest}

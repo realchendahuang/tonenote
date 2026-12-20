@@ -46,7 +46,7 @@ function renderToneBreadcrumbItem(item: ToneBreadcrumbItem, isLast: boolean) {
       <a
         href={safeHref}
         onClick={item.onClick}
-        className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
       >
         {content}
       </a>
@@ -57,7 +57,7 @@ function renderToneBreadcrumbItem(item: ToneBreadcrumbItem, isLast: boolean) {
       <button
         type="button"
         onClick={item.onClick}
-        className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
       >
         {content}
       </button>
@@ -93,7 +93,7 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
         strokeWidth={TONE_ICON_STROKE}
         absoluteStrokeWidth
         aria-hidden="true"
-        className="shrink-0 text-[var(--tone-ink-faint)]"
+        className="tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
       />
     );
 

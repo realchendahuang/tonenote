@@ -18,48 +18,31 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await expect(page.getByRole("toolbar")).toBeVisible();
   });
 
-  test("interacts with DataPulseSpecimenTile and /en/components/sparkline docs", async ({
+  test("navigates between /en/components, /en/patterns, and /en/components/sparkline docs", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/en/components", { waitUntil: "networkidle" });
 
-    const tileHeading = page.getByText("Sparkline & Metrics").first();
-    await expect(tileHeading).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Components" })).toBeVisible();
+    await expect(
+      page.getByRole("radiogroup", { name: "Component categories" }).first()
+    ).toBeVisible();
+    await expect(page.locator("#system-catalog article").first()).toBeVisible();
 
-    const rangeControl = page.getByRole("radiogroup", { name: "Time range" }).first();
-    await expect(rangeControl).toBeVisible();
-    await expect(page.getByText("+2.4%").first()).toBeVisible();
+    await page.getByRole("link", { name: "Patterns" }).first().click();
+    await expect(page).toHaveURL(/\/en\/patterns/);
+    await expect(page.getByRole("heading", { name: "Patterns" })).toBeVisible();
+    const firstPatternCard = page.locator("#patterns-catalog article a").first();
+    await expect(firstPatternCard).toBeVisible();
+    await firstPatternCard.click();
+    await expect(page).toHaveURL(/\/en\/patterns\/app-shell$/);
+    await expect(
+      page.locator('header.tone-vt-persist-header nav a[aria-current="page"]')
+    ).toContainText("Patterns");
 
-    await rangeControl.getByRole("radio", { name: "30D" }).click();
-    await expect(page.getByText("+8.1%").first()).toBeVisible();
-
-    const sparklineSvg = page.getByRole("img", { name: "Metric trend" }).first();
-    await expect(sparklineSvg).toBeVisible();
-    const svgCheck = await sparklineSvg.evaluate((svg) => {
-      const vb = svg.getAttribute("viewBox") || "";
-      const paths = Array.from(svg.querySelectorAll("path")).map((p) => p.getAttribute("d") || "");
-      return {
-        viewBox: vb,
-        hasPaths: paths.length > 0,
-        hasNaN: paths.some((d) => /NaN/i.test(d)),
-      };
-    });
-    expect(svgCheck.hasPaths).toBe(true);
-    expect(svgCheck.hasNaN).toBe(false);
-
-    // Hover midpoint of sparkline to trigger interactive crosshair, active dot & glass tooltip
-    const box = await sparklineSvg.boundingBox();
-    expect(box).not.toBeNull();
-    if (box) {
-      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-      // Vertical SVG <line> has x1 === x2 (0px width), so assert attachment + visible dot & tooltip
-      await expect(sparklineSvg.locator("line")).toHaveCount(1);
-      await expect(sparklineSvg.locator('circle[r="2.8"]')).toBeVisible();
-      const sparklineTooltip = sparklineSvg.locator("..").locator(".tone-glass-floating").first();
-      await expect(sparklineTooltip).toBeVisible();
-      await expect(sparklineTooltip).toContainText(/%/);
-    }
+    await page.goto("/en/components/auth-glass-block", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: /Component not found/i })).toBeVisible();
 
     await page.goto("/en/components/sparkline", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: /Sparkline/i }).first()).toBeVisible();
@@ -149,6 +132,11 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await page.goto("/en/skill", { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/\/en\/ai$/);
     await expect(page.getByRole("heading", { level: 1, name: "For AI" })).toBeVisible();
+
+    // Legacy ?tab=genui links land cleanly on the prompts view with no Playground tab
+    await page.goto("/en/ai?tab=genui", { waitUntil: "networkidle" });
+    await expect(page.locator("#ai-flagship-heading")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Playground" })).toHaveCount(0);
 
     await page.goto("/en/showcase", { waitUntil: "networkidle" });
     await expect(page.locator("main a[target='_blank']").first()).toBeVisible();

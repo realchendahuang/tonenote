@@ -97,8 +97,10 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                   {item.badge !== undefined && item.badge !== false && (
                     <span
                       className={toneCn(
-                        "tone-tabular absolute -top-1.5 -right-2 inline-flex items-center justify-center rounded-full bg-[var(--tone-accent-solid)] text-[length:var(--tone-text-xs)] leading-none font-semibold text-[var(--tone-ink-on-accent)]",
-                        item.badge === true ? "h-2 w-2" : "min-h-[16px] min-w-[16px] px-1"
+                        "tone-tabular absolute -top-1.5 -end-2 inline-flex items-center justify-center bg-[var(--tone-accent-solid)] text-[length:var(--tone-text-xs)] leading-none font-semibold text-[var(--tone-ink-on-accent)]",
+                        item.badge === true
+                          ? "h-2 w-2 rounded-full"
+                          : "min-h-[16px] min-w-[16px] rounded-[var(--tone-radius-pill)] px-1"
                       )}
                     >
                       {item.badge === true

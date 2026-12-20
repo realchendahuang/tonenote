@@ -1,5 +1,13 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
@@ -44,16 +52,24 @@ import {
   frameworkCoreOutputsComplete,
 } from "./build-framework-core.ts";
 import {
+  buildEmbeddedOfflineDocsSnapshot,
   buildProgressiveDocs,
   classifyProgressiveIndexCategory,
+  PROGRESSIVE_GUIDE_SLUGS,
   progressiveDocsOutputsComplete,
 } from "./build-progressive-docs.ts";
 import {
   buildFontPresetItem,
   buildStaticSiteAssets,
+  deriveDistributionSkillMd,
   staticSiteAssetsComplete,
 } from "./build-static-site-assets.ts";
-import { buildSingleSourceTokens } from "./build-tokens.ts";
+import {
+  buildSingleSourceTokens,
+  emitToneModularSlices,
+  TONE_STYLE_SLICE_SPECS,
+  TONE_TOKEN_SLICE_IDS,
+} from "./build-tokens.ts";
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
@@ -429,6 +445,21 @@ function slugOutputsComplete(loaded: LoadedSystemPack): boolean {
 
   for (const file of requiredFiles) {
     if (!existsSync(join(slugDir, file))) return false;
+  }
+  if (system.manifest.slug === "tone") {
+    if (!existsSync(join(slugDir, "tokens/index.json"))) return false;
+    for (const sliceId of TONE_TOKEN_SLICE_IDS) {
+      if (
+        !existsSync(join(slugDir, `tokens/${sliceId}.css`)) ||
+        !existsSync(join(slugDir, `tokens/${sliceId}.json`))
+      ) {
+        return false;
+      }
+    }
+    if (!existsSync(join(slugDir, "styles/index.json"))) return false;
+    for (const styleSpec of TONE_STYLE_SLICE_SPECS) {
+      if (!existsSync(join(slugDir, `styles/${styleSpec.file}`))) return false;
+    }
   }
   for (const scene of system.manifest.scenes) {
     if (scene.id === "primitives") continue;
@@ -1683,13 +1714,16 @@ function buildToneLlmsTxt(
 
   return `# Tone UI (${displayVer})
 
-> Pure-Static, Progressive-Disclosure-First AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tonenote/core\` + \`Tone DOM Contract v1\`, with **React 19 Full** \`@base-ui/react\`, **Vue 3 Core** 38 SFCs, **Vanilla Core Runtime**, **Svelte 5 CSS & Contract Blueprint**, headless runtime \`@tone-ui/sdk\`, constrained Generative UI \`@tone-ui/json-render\`, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Pure Architectural Neutral** canvas (\`#ffffff\` Light / \`#0a0a0b\` Dark default — optional \`sand\` / \`slate\` / \`paper\`) with crisp white surface cards + **Pure Ink Monochrome** default accent (\`#09090b\` Light / \`#fafafa\` Dark, AAA >= 18:1, with static presets under \`/r/tone/themes/*.json\`) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
+> [!IMPORTANT] **STOP — ~47 KB L3 Full Directory.** Do **NOT** ingest this entire file into an agent context window by default.
+> Web-only & coding agents: start at **L0** [start.md](${CANONICAL_ORIGIN}/r/tone/start.md) (<= 2 KB router) + [retrieval-map.json](${CANONICAL_ORIGIN}/r/tone/retrieval-map.json) + [intents.md](${CANONICAL_ORIGIN}/r/tone/index/intents.md), then pull <= 4 slim L2 API cards at \`${CANONICAL_ORIGIN}/r/tone/api/<slug>.md\` (<= 3.5 KB each).
+
+> Pure-Static, Progressive-Disclosure-First AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tonenote/core\` + \`Tone DOM Contract v1\`, with **React 19 Full** \`@base-ui/react\`, **Vue 3 Core** 38 SFCs, **Vanilla Core Runtime**, **Svelte 5 CSS & Contract Blueprint**, headless runtime \`@tone-ui/sdk\`, constrained Generative UI \`@tone-ui/json-render\`, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Pure Architectural Neutral** canvas (\`#ffffff\` Light / \`#0a0a0b\` Dark default — optional \`sand\` / \`slate\` / \`paper\`) with crisp white surface cards + **Pure Ink Monochrome** default accent (\`#09090b\` Light / \`#fafafa\` Dark, AAA >= 18:1, with static presets under \`/r/tone/themes/*.json\`) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\` rects, \`--tone-radius-pill\` \`superellipse(1.06)\` capsules, \`rounded-full\` 1:1 circles only) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
 
 ## AI Agent Workflow (Progressive Disclosure · L0 -> L1 -> L2 -> L3)
-1. **Start Small at L0 (Read First)**: Fetch [start.md](${CANONICAL_ORIGIN}/r/tone/start.md) (<= 2 KB router) or [lite.md](${CANONICAL_ORIGIN}/r/tone/lite.md) (<= 4 KB Golden-15 floor), or install the offline+CDP ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
-2. **Base Tokens, Pure CSS Floor & Self-Hosted Fonts**: Load [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (or minified [tone.min.css](${CANONICAL_ORIGIN}/packs/tone/tone.min.css)) or [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) + [tailwind-v4.css](${CANONICAL_ORIGIN}/packs/tone/tailwind-v4.css). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install self-hosted fonts via [fonts](${CANONICAL_ORIGIN}/r/tone/api/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
+1. **Start Small at L0 (Read First)**: Fetch [start.md](${CANONICAL_ORIGIN}/r/tone/start.md) (<= 2 KB router), [retrieval-map.json](${CANONICAL_ORIGIN}/r/tone/retrieval-map.json), or [lite.md](${CANONICAL_ORIGIN}/r/tone/lite.md) (<= 4 KB Golden-15 floor), or install the offline+CDP ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
+2. **Base Tokens, Sliced CSS & Self-Hosted Fonts**: Prefer 2–10 KB semantic slices at [tokens/index.json](${CANONICAL_ORIGIN}/packs/tone/tokens/index.json) (\`colors|geometry|typography|elevation|glass|motion\`) or modular layers at [styles/index.json](${CANONICAL_ORIGIN}/packs/tone/styles/index.json); full bundles stay at [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (or minified [tone.min.css](${CANONICAL_ORIGIN}/packs/tone/tone.min.css)) and [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) + [tailwind-v4.css](${CANONICAL_ORIGIN}/packs/tone/tailwind-v4.css). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install self-hosted fonts via [fonts](${CANONICAL_ORIGIN}/r/tone/api/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
 3. **Pull Slim L2 Component APIs & Golden Recipes (Zero Full-Source Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/api/<name>.md\` (<= 3.5 KB with canonical import path, complete union enums & Props; CLI hard cap: <= 4 APIs / 10 KB per turn) or copy complete screens from [recipes/index.md](${CANONICAL_ORIGIN}/r/tone/recipes/index.md). Install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`. Load L3 full TSX source at \`/r/tone/docs/<name>.md\` **only** when editing component internals (\`tone.mjs doc <slug> --internals\`). For fast machine search, query [slug-index.json](${CANONICAL_ORIGIN}/r/tone/slug-index.json) (~25 KB compact; full AST at [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json)).
-4. **Offline Compliance Gate & GitHub Source**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt\` until 0 MUST violations (\`TONE-001\`–\`${lastAuditRuleId}\`). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
+4. **Offline Gate & AI-to-AI Collaboration**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt\` until 0 MUST violations (\`TONE-001\`–\`${lastAuditRuleId}\`) and \`tone.mjs verify <url> --review-pack --motion\`. For sanitized Blind Critic, UX Walkthrough, or Parallel Multi-Agent UI handoffs, see [review-dispatch.md](${CANONICAL_ORIGIN}/r/tone/guides/review-dispatch.md) and [multi-agent.md](${CANONICAL_ORIGIN}/r/tone/guides/multi-agent.md) (\`tone.mjs handoff --to reviewer|ux|worker\` + \`--validate-verdict\`, max 2 review rounds). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
 ## ${TONE_PRINCIPLES.length} Core Design Principles (${TONE_PRINCIPLES_CHARTER.zh} · SSOT: ${CANONICAL_ORIGIN}/r/tone/principles.json)
 ${TONE_PRINCIPLES.map((p) => `${p.index + 1}. **${p.code} ${p.enName} (${p.zhName})**: ${p.enRule}`).join("\n")}
@@ -1756,6 +1790,15 @@ function verifyToneConsistency(
     }
   } else {
     console.log(`${summary} (0 drift warnings)`);
+  }
+}
+
+function verifyOfflineParity(label: string, diskPath: string, embedded: string): void {
+  const onDisk = readFileSync(diskPath, "utf-8");
+  if (onDisk !== embedded) {
+    throw new Error(
+      `[build-registry:tone] Offline snapshot drift detected for ${label}: embedded SSOT does not match ${diskPath}`
+    );
   }
 }
 
@@ -2261,6 +2304,8 @@ function buildToneShadcnRegistry(
     apiBaseUrl: `${baseUrl}/api`,
     retrievalMapUrl: `${baseUrl}/retrieval-map.json`,
     docsBaseUrl: `${baseUrl}/docs`,
+    tokenSlicesIndexUrl: `${CANONICAL_ORIGIN}/packs/tone/tokens/index.json`,
+    styleSlicesIndexUrl: `${CANONICAL_ORIGIN}/packs/tone/styles/index.json`,
     githubBaseUrl: GITHUB_REPO_BASE,
     native: nativeUrls,
     architecture: {
@@ -2285,6 +2330,8 @@ function buildToneShadcnRegistry(
         xl: "22px",
         pill: "9999px",
         cornerShape: "superellipse(1.75)",
+        pillCornerShape: "superellipse(1.06)",
+        circleCornerShape: "round",
       },
     },
     summary: {
@@ -2471,13 +2518,41 @@ function buildToneShadcnRegistry(
     origin: CANONICAL_ORIGIN,
     githubRepoBase: GITHUB_REPO_BASE,
   });
+
+  // Zero-drift parity check: verify embedded offline L0/L1 snapshot matches emitted files byte-for-byte
+  const offlineSnapshot = buildEmbeddedOfflineDocsSnapshot(CANONICAL_ORIGIN, TONE_UI_VERSION);
+  verifyOfflineParity("start.md", join(regDir, "start.md"), offlineSnapshot.start);
+  verifyOfflineParity("lite.md", join(regDir, "lite.md"), offlineSnapshot.lite);
+  for (const guideSlug of PROGRESSIVE_GUIDE_SLUGS) {
+    verifyOfflineParity(
+      `guides/${guideSlug}.md`,
+      join(regDir, "guides", `${guideSlug}.md`),
+      offlineSnapshot.guides[guideSlug]
+    );
+  }
+  const embeddedRecipes =
+    "recipes" in offlineSnapshot &&
+    offlineSnapshot.recipes &&
+    typeof offlineSnapshot.recipes === "object"
+      ? (offlineSnapshot.recipes as Record<string, string>)
+      : null;
+  if (embeddedRecipes) {
+    for (const [recipeSlug, recipeContent] of Object.entries(embeddedRecipes)) {
+      verifyOfflineParity(
+        `recipes/${recipeSlug}.md`,
+        join(regDir, "recipes", `${recipeSlug}.md`),
+        recipeContent
+      );
+    }
+  }
+
   console.log(
     `[build-registry:tone] Progressive disclosure tree: start=${retrievalMap.levels.L0.start.bytes}B, lite=${retrievalMap.levels.L0.lite.bytes}B, api=${retrievalMap.levels.L2.apiCount} cards (max=${retrievalMap.levels.L2.apiMaxObservedBytes}B, avg=${Math.round(retrievalMap.levels.L2.apiTotalBytes / Math.max(1, retrievalMap.levels.L2.apiCount))}B)`
   );
   return { regDir, registryIndex };
 }
 
-function writePublicPackFiles(loaded: LoadedSystemPack): void {
+function writePublicPackFiles(loaded: LoadedSystemPack, contentHash: string): void {
   const system = loaded.pack;
   const slug = system.manifest.slug;
   const slugDir = join(PUBLIC_PACKS_DIR, slug);
@@ -2498,7 +2573,7 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
   writeTextIfChanged(
     join(slugDir, "SKILL.md"),
     slug === "tone"
-      ? `${system.skillMd.trimEnd()}\n\n---\nL0: ${CANONICAL_ORIGIN}/r/tone/start.md · Install: \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\` · L3: ${CANONICAL_ORIGIN}/packs/tone/DESIGN.md\n`
+      ? deriveDistributionSkillMd(system.skillMd, CANONICAL_ORIGIN, contentHash)
       : renderSkillMd(
           { skillMd: system.skillMd, manifest: system.manifest },
           { origin: CANONICAL_ORIGIN, includeCjk: appendLegacyCjk }
@@ -2550,6 +2625,10 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
     if (code) {
       writeTextIfChanged(join(slugDir, scene.file), code);
     }
+  }
+
+  if (slug === "tone") {
+    emitToneModularSlices(slugDir, join(TONE_DIR, "styles"));
   }
 }
 
@@ -2682,7 +2761,7 @@ function main() {
       cachedSlugs += 1;
       continue;
     }
-    writePublicPackFiles(loaded);
+    writePublicPackFiles(loaded, contentHash);
     rebuiltSlugs += 1;
   }
 
@@ -2744,6 +2823,7 @@ function main() {
         .map((name) => `${name}.json`),
     ]);
     pruneStaleFiles(regDir, keepToneRootJson, (name) => name.endsWith(".json"));
+    writeAiSiteStats();
   }
 
   writeFileSync(SLUG_HASHES_PATH, `${JSON.stringify(nextSlugHashes, null, 2)}\n`, "utf-8");
@@ -2754,6 +2834,154 @@ function main() {
   console.log(
     `[build-registry] Built ${systems.length} systems (${brandCount} brands + ${themeCount} themes, rebuilt=${rebuiltSlugs}, cached=${cachedSlugs}, hash=${contentHash}) -> gallery-index.ts, manifest-index.ts, apps/web/public/packs/, apps/web/public/r/tone/, static site assets & offline tone.mjs`
   );
+}
+
+function writeAiSiteStats(): void {
+  const aiPaths = [
+    "/packs/tone/SKILL.md",
+    "/r/tone/start.md",
+    "/llms.txt",
+    "/.well-known/skills/tone-ui/scripts/tone.mjs",
+    "/packs/tone/tone.css",
+    "/r/tone/registry.json",
+    "/r/tone/audit-rules.json",
+    "/r/tone/lite.md",
+    "/r/tone/index/intents.md",
+    "/r/tone/tokens/core.md",
+    "/packs/tone/tokens/index.json",
+    "/packs/tone/styles/index.json",
+    "/r/tone/recipes/index.md",
+    "/r/tone/retrieval-map.json",
+    "/r/tone/slug-index.json",
+    "/r/tone/api/button.md",
+    "/.well-known/skills/index.json",
+    "/r/tone/guides/align.md",
+    "/r/tone/guides/workdir.md",
+    "/r/tone/guides/multi-agent.md",
+    "/r/tone/guides/review-dispatch.md",
+    "/r/tone/guides/critic.md",
+    "/r/tone/guides/ux-walkthrough.md",
+    "/skill/review.md",
+    "/r/tone/principles.json",
+    "/packs/tone/tone-inspector.js",
+    "/r/tone/contracts.json",
+    "/packs/tone/tokens.css",
+    "/packs/tone/DESIGN.md",
+    "/r/tone/llms.txt",
+    "/r/tone/manifest.json",
+    "/llms-full.txt",
+    "/packs/tone/tone-vanilla.js",
+    "/r/tone-vue/registry.json",
+    "/r/tone/guides/genui.md",
+    "/packs/tone/tone-sdk.js",
+    "/r/tone/sdk.json",
+    "/r/tone/json-render.json",
+    "/r/tone/json-render-core.json",
+    "/r/tone/json-render-openui.json",
+    "/r/tone/json-render-protocols.json",
+    "/r/tone/json-render-channels.json",
+    "/r/tone/catalog.json",
+    "/r/tone/a2ui-catalog.json",
+    "/r/tone/openui-library.json",
+    "/r/tone/native/ToneTokens.swift",
+    "/r/tone/native/ToneTheme.kt",
+    "/r/tone/native/ToneTokens.dart",
+    "/r/tone/native/ToneTokens.rn.ts",
+    "/r/tone/native/ToneTokens.ets",
+    "/r/tone/native/tone.wxss",
+  ] as const;
+
+  const endpointBytes: Record<string, number> = {};
+  for (const relPath of aiPaths) {
+    const absPath = join(PUBLIC_DIR, relPath.slice(1));
+    if (existsSync(absPath)) {
+      endpointBytes[relPath] = statSync(absPath).size;
+    }
+  }
+
+  const onDemandBytes =
+    (endpointBytes["/packs/tone/SKILL.md"] ?? 0) +
+    (endpointBytes["/r/tone/start.md"] ?? 0) +
+    (endpointBytes["/r/tone/api/button.md"] ?? 0);
+  const fullDumpBytes =
+    (endpointBytes["/packs/tone/tokens.css"] ?? 0) +
+    (endpointBytes["/r/tone/llms.txt"] ?? 0) +
+    (endpointBytes["/packs/tone/DESIGN.md"] ?? 0);
+
+  let reactCatalogCount = 0;
+  const catalogGroups: Record<string, number> = {
+    layout: 0,
+    feedback: 0,
+    input: 0,
+    navigation: 0,
+    data: 0,
+    charts: 0,
+    overlay: 0,
+    ai: 0,
+  };
+  const openuiLibPath = join(PUBLIC_DIR, "r/tone/openui-library.json");
+  if (existsSync(openuiLibPath)) {
+    const openuiLib = JSON.parse(readFileSync(openuiLibPath, "utf-8")) as {
+      componentCount?: number;
+      componentGroups?: Array<{ name?: string; components?: unknown[] }>;
+    };
+    reactCatalogCount = openuiLib.componentCount ?? 0;
+    const groupKeyMap: Record<string, string> = {
+      Layout: "layout",
+      Feedback: "feedback",
+      Inputs: "input",
+      Navigation: "navigation",
+      Data: "data",
+      Charts: "charts",
+      Overlays: "overlay",
+      AI: "ai",
+    };
+    for (const group of openuiLib.componentGroups ?? []) {
+      const mapped = group.name ? groupKeyMap[group.name] : undefined;
+      if (mapped && Array.isArray(group.components)) {
+        catalogGroups[mapped] = group.components.length;
+      }
+    }
+  }
+
+  const vueCompDir = join(ROOT, "packages/vue/src/components");
+  const vueComponentCount = existsSync(vueCompDir)
+    ? readdirSync(vueCompDir).filter((name) => name.endsWith(".vue")).length
+    : 0;
+
+  const outPath = join(ROOT, "apps/web/src/data/ai-site-stats.generated.ts");
+  const payload = {
+    onDemandBytes,
+    fullDumpBytes,
+    reactCatalogCount,
+    vueComponentCount,
+    catalogGroups,
+    endpointBytes,
+  };
+  const source = [
+    "// AUTO-GENERATED by scripts/build-registry.ts — DO NOT EDIT.",
+    "export interface AiSiteStats {",
+    "  readonly onDemandBytes: number;",
+    "  readonly fullDumpBytes: number;",
+    "  readonly reactCatalogCount: number;",
+    "  readonly vueComponentCount: number;",
+    "  readonly catalogGroups: Readonly<{",
+    "    readonly layout: number;",
+    "    readonly feedback: number;",
+    "    readonly input: number;",
+    "    readonly navigation: number;",
+    "    readonly data: number;",
+    "    readonly charts: number;",
+    "    readonly overlay: number;",
+    "    readonly ai: number;",
+    "  }>;",
+    "  readonly endpointBytes: Readonly<Record<string, number>>;",
+    "}",
+    "",
+    `export const AI_SITE_STATS: AiSiteStats = ${JSON.stringify(payload, null, 2)};`,
+    "",
+  ].join("\n");
+  writeTextIfChanged(outPath, source);
 }
 
 if (isDirectExecution(import.meta.url)) {

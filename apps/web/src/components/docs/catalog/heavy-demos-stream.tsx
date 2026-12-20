@@ -10,30 +10,30 @@ import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n";
 import { ALDER_METRICS } from "./demo-universe";
 
-const STATION_BATCH = ALDER_METRICS.fleetSyncBatch;
+const SYNC_BATCH = ALDER_METRICS.workspaceSyncBatch;
 
-const STREAM_SAMPLE_ZH = `### 格尔木 B3 储能遥测巡检简报
+const STREAM_SAMPLE_ZH = `### ToneNote 文档同步巡检简报
 
-边缘写入网关已切换至 15 秒压缩遥测帧，跨区域采集延迟显著下降：
+文档同步服务已切换至 15 秒增量快照协议，跨区域合并延迟显著下降：
 
-- 已校验 \`${STATION_BATCH}\` 个工作区（\`${ALDER_METRICS.onlineInverters.toLocaleString("en-US")}\` 台活跃文档）
-- 已核对 \`tariff-rules.ts\` 华东峰谷电价窗口与低温充电倍率限幅
-- 5 区域遥测 P95 延迟由 \`112 ms\` 降至 \`${ALDER_METRICS.telemetryP95Ms} ms\`
+- 已校验 \`${SYNC_BATCH}\` 个工作区（\`${ALDER_METRICS.activeDocs.toLocaleString("en-US")}\` 份活跃文档）
+- 已核对 \`sync-policy.ts\` 冲突合并策略与弱网离线自动保存阈值
+- 5 区域同步 P95 延迟由 \`112 ms\` 降至 \`${ALDER_METRICS.syncP95Ms} ms\`
 
 \`\`\`bash
-alder-cli telemetry verify --site qinghai-b3
+tonenote sync verify --workspace handbook-v3
 \`\`\``;
 
-const STREAM_SAMPLE_EN = `### Golmud B3 Telemetry Verification Summary
+const STREAM_SAMPLE_EN = `### ToneNote Doc Sync Verification Summary
 
-Edge ingest gateways now run 15-second compressed telemetry frames with zero write contention:
+Doc sync services now stream 15-second incremental snapshots with zero write contention:
 
-- Verified \`${STATION_BATCH}\` storage stations (\`${ALDER_METRICS.onlineInverters.toLocaleString("en-US")}\` online inverters)
-- Audited \`tariff-rules.ts\` peak-valley windows and sub-zero C-rate caps
-- Reduced 5-region telemetry P95 latency from \`112 ms\` to \`${ALDER_METRICS.telemetryP95Ms} ms\`
+- Verified \`${SYNC_BATCH}\` workspaces (\`${ALDER_METRICS.activeDocs.toLocaleString("en-US")}\` active docs)
+- Audited \`sync-policy.ts\` conflict merge rules and offline auto-save thresholds
+- Reduced 5-region sync P95 latency from \`112 ms\` to \`${ALDER_METRICS.syncP95Ms} ms\`
 
 \`\`\`bash
-alder-cli telemetry verify --site qinghai-b3
+tonenote sync verify --workspace handbook-v3
 \`\`\``;
 
 /**
@@ -97,33 +97,19 @@ export function InlineReviewHeavyDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-lg space-y-3">
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        <div className="mb-3 flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <span className="font-mono text-[var(--tone-ink-muted)]">client-pool.ts:42</span>
-          <ToneBadge
-            tone={status === "accepted" ? "success" : status === "reverted" ? "warning" : "neutral"}
-          >
-            {status === "accepted"
-              ? t("已采纳", "Accepted")
-              : status === "reverted"
-                ? t("已回退", "Reverted")
-                : t("待审阅", "Pending")}
-          </ToneBadge>
-        </div>
-        <ToneInlineReview
-          original="maxRetries: 1, timeoutMs: 2000, keepAlive: false"
-          proposed="maxRetries: 3, timeoutMs: 5000, keepAlive: true"
-          confidence={0.96}
-          source={{ label: "client-pool.ts:42" }}
-          status={status}
-          onStatusChange={setStatus}
-          rationale={t(
-            "开启长连接与指数退避，可减少 92% 的瞬时连接抖动。",
-            "Keep-alive with bounded retries removes 92% of connection spikes."
-          )}
-          locale={locale}
-        />
-      </div>
+      <ToneInlineReview
+        original="maxRetries: 1, timeoutMs: 2000, keepAlive: false"
+        proposed="maxRetries: 3, timeoutMs: 5000, keepAlive: true"
+        confidence={0.96}
+        source={{ label: "client-pool.ts:42" }}
+        status={status}
+        onStatusChange={setStatus}
+        rationale={t(
+          "开启长连接与指数退避，可减少 92% 的瞬时连接抖动。",
+          "Keep-alive with bounded retries removes 92% of connection spikes."
+        )}
+        locale={locale}
+      />
       {status !== "pending" ? (
         <div className="flex justify-end">
           <ToneButton variant="secondary" size="sm" onClick={() => setStatus("pending")}>

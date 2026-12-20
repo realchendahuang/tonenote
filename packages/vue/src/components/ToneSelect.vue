@@ -18,11 +18,17 @@ const props = withDefaults(
     modelValue?: string;
     options: readonly ToneSelectOption[];
     placeholder?: string;
+    size?: "sm" | "md" | "lg";
     disabled?: boolean;
+    invalid?: boolean;
+    id?: string;
+    ariaLabel?: string;
   }>(),
   {
     placeholder: "Select…",
+    size: "md",
     disabled: false,
+    invalid: false,
   }
 );
 
@@ -187,15 +193,20 @@ onUnmounted(() => {
 <template>
   <div ref="rootRef" style="position: relative; display: inline-block; width: 100%">
     <button
+      :id="id"
       ref="triggerRef"
       type="button"
       role="combobox"
       class="tone-select-trigger"
       :disabled="disabled"
+      :aria-label="ariaLabel"
       :aria-expanded="open ? 'true' : 'false'"
       :aria-controls="listboxId"
       :aria-activedescendant="activeDescendantId"
+      :aria-invalid="invalid ? 'true' : undefined"
+      :data-size="size"
       :data-state="open ? 'open' : 'closed'"
+      :data-invalid="invalid ? 'true' : undefined"
       :data-disabled="disabled ? 'true' : undefined"
       @click="toggleSelect"
       @keydown="handleKeyDown"
@@ -227,8 +238,7 @@ onUnmounted(() => {
       style="
         position: absolute;
         top: calc(100% + 6px);
-        left: 0;
-        right: 0;
+        inset-inline: 0;
         z-index: var(--tone-z-popover, 60);
       "
     >

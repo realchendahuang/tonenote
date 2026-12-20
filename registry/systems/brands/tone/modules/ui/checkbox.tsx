@@ -198,7 +198,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             : undefined),
         }}
         className={toneCn(
-          "tone-focus tone-pressable tone-press-icon relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border",
+          "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border",
           isActive
             ? "shadow-[var(--tone-bevel-solid)]"
             : hasError

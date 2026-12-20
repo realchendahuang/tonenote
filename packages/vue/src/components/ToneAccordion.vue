@@ -58,6 +58,7 @@ function toggle(item: ToneAccordionItem) {
 }
 
 function handleKeyDown(e: KeyboardEvent, idx: number) {
+  if (e.isComposing || e.keyCode === 229) return;
   const enabled = props.items.map((item, i) => (item.disabled ? -1 : i)).filter((i) => i >= 0);
   if (enabled.length === 0) return;
   const pos = Math.max(0, enabled.indexOf(idx));

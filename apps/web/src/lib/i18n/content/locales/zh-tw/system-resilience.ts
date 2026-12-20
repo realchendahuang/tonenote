@@ -6,16 +6,13 @@ const dict: ContentDictionary = {
   "Boosts borders, ink & focus outline": "強化邊框、墨色與雙層焦點環",
   "OS high-contrast tokens + explicit borders": "系統高對比色 + 明確控制項描邊",
   "Polite for sync, alert for critical errors": "一般確認走 polite，阻斷異常走 alert",
-  "Less motion": "減少動態效果",
-  "Solid backgrounds": "不透明背景",
+  Preferences: "偏好預覽",
   "High contrast": "高對比度",
   "Follow system colors": "跟隨系統色彩",
   Reset: "恢復預設",
-  Preferences: "偏好預覽",
   "Production release": "正式環境發布",
-  "WCAG AA Pass": "WCAG AA 達標",
-  "Saving...": "儲存中…",
   "Save settings": "儲存設定",
+  "Saving...": "儲存中…",
   "Notification URL": "通知網址",
   "Auto check": "自動檢查",
   "ARIA live announcements": "ARIA 即時播報",
@@ -24,6 +21,17 @@ const dict: ContentDictionary = {
   "Settings saved (#{liveCount})": "設定已儲存（第 {liveCount} 次提示）",
   "Signing key expired (#{liveCount})": "簽章金鑰已過期（第 {liveCount} 次警示）",
   "Reference Tokens": "參考變數",
+  Back: "返回",
+  "Workspace Settings": "工作區設定",
+  "Design tokens": "設計變數同步",
+  Reviewed: "已通過",
+  "Token updates are reviewed and ready to ship": "設計 Token 更新已審閱完畢，可以發布",
+  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
+    "本版本的色彩與間距 Token 已通過對比度檢查，確認後將同步推送至 Web 與原生端程式碼庫。",
+  "Contrast checked": "對比度達標",
+  "Approve & Publish": "核准並發布",
+  "See changes": "檢視變更",
+  "Keep reviewing": "繼續審閱",
   "Mirrors directional arrows & chevrons only": "僅翻轉前進／返回等方向性圖示",
   "Replaces physical left/right spacing": "取代實體 pl/pr/ml/mr 間距",
   "Accent borders & alignment follow dir": "起始強調線與文字對齊隨 dir 自動切換",
@@ -31,6 +39,7 @@ const dict: ContentDictionary = {
   "Arabic (RTL)": "阿拉伯語（RTL）",
   "Long copy (DE)": "長文案（德語）",
   "Bidi layout": "雙向排版",
+  "RTL & I18n Tokens": "RTL 與國際化變數",
   "Component reuses": "元件重用次數",
   "Accessibility checks passed": "無障礙檢查通過項目",
   "Median response (ms)": "中位回應耗時 (ms)",
@@ -45,24 +54,24 @@ const dict: ContentDictionary = {
   "Offline\u0000断网": "斷線",
   Report: "月報",
   "Offline\u0000离线只读": "離線唯讀",
-  Live: "已連線",
-  "{queuedEdits} queued": "{queuedEdits} 筆待同步",
+  "Real-time": "即時資料",
   "Queue note (+1)": "本機記錄備註 (+1)",
   "Publish (online only)": "遠端發布（需連網）",
   "Print\u0000打印预览": "列印預覽",
   Export: "匯出報告",
+  Exported: "已匯出",
   "You are offline · Showing cached snapshot": "網路已中斷 · 目前顯示本機快取快照",
   Retry: "重試連線",
   "Reconnect & Sync": "恢復連線並同步",
   "{queuedEdits} locally queued edits will sync automatically once online{v1}.":
     "佇列中的 {queuedEdits} 筆本機備註將於恢復連線後自動同步{v1}。",
+  " (retried {retryAttempts}×)": "（已重試 {retryAttempts} 次）",
   "Tone UI Quality Report · Nov 2026": "Tone UI 品質月報 · 2026 年 11 月",
   "Page 1 of 1": "第 1 頁／共 1 頁",
   "Q4 Design System Quality Report": "Q4 設計系統品質月報",
   "Period: 2026-11-01 — 2026-11-30": "統計區間：2026-11-01 — 2026-11-30",
   "Status: Passed": "狀態：全數達標",
   "Cached 3m ago": "3 分鐘前的快取",
-  "Real-time": "即時資料",
   Metric: "指標",
   "This month": "本月",
   Change: "變化",
@@ -71,25 +80,23 @@ const dict: ContentDictionary = {
   "Equal-weight Decline and Allow": "拒絕與允許按鈕同等權重，不做誘導高亮",
   "Telemetry & AI grants revocable anytime": "資料與 AI 授權可隨時取消",
   "Turn off all sharing": "關閉所有資料授權",
-  "Ask again": "再問一次",
+  Undo: "復原",
   enabled: "項已開啟",
   Privacy: "隱私",
   "Keys stay hidden by default": "金鑰與手機號碼預設隱藏",
   "Auto-mask in {remaskLeft}s": "{remaskLeft}s 後自動遮罩",
-  Masked: "已遮罩",
   "Production key · Read-only": "正式環境金鑰 · 唯讀",
   "Hide API key": "隱藏金鑰",
   "Reveal API key": "顯示金鑰",
-  Hide: "隱藏",
   Reveal: "顯示",
-  Copied: "已複製",
+  Hide: "隱藏",
   "Copy\u0000复制": "複製",
+  Copied: "已複製",
   "Recovery phone": "備用手機號碼",
   "Hold to reveal": "按住檢視",
   "Clipboard on paste": "貼上時讀取剪貼簿",
   Granted: "已允許",
   Declined: "已略過",
-  Pending: "待決定",
   "Once allowed, pasted color values are recognized on your device. Turn it off anytime.":
     "允許後，貼上色值時會自動辨識。辨識僅於本機完成，隨時皆可關閉。",
   "No problem — you can type color values by hand, nothing is limited.":
@@ -109,23 +116,63 @@ const dict: ContentDictionary = {
   "Sync changes to your own service": "將變更同步至自建服務",
   "On · Pushes on change": "已開啟 · 有變更即推送",
   "Off · No external calls": "已關閉 · 不對外傳送資料",
+  "base.json installs Sand tokens, 3-tier density & G² radii":
+    "base.json 注入 Sand 色階、三檔資訊密度與 G² 連續圓角",
+  "L1–L4 copy clean source directly into src/components/ui/":
+    "L1–L4 按需將乾淨原始碼直接安裝至 src/components/ui/",
+  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
+    "靜態預設 themes/<preset>.json 與離線 tone.mjs theme 推導明暗 AA 配色",
+  "Built on @base-ui/react with keyboard & ARIA semantics":
+    "建構於 @base-ui/react 之上，內建完整鍵盤導覽與 ARIA 語意",
   "Registry Index": "Registry 清單",
   "Base Tokens": "基礎 Token 套件",
   "Theme Preset": "預設主題套件",
+  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
+    "UIColor / NSColor 動態 trait 自動切換明暗 sRGB",
+  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
+    "容器圓角統一採用 .continuous 超橢圓曲率，浮層外框橋接 .glassEffect()",
+  "Standalone SwiftPM GenUI package (packages/native-swift) ships 59 SwiftUI components & Flat Element Map renderer":
+    "獨立 SwiftPM 原生 GenUI 套件（packages/native-swift）內建 59 個 SwiftUI 元件與 Flat Element Map 算繪器",
+  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
+    "微聲回饋 1:1 對應 UIFeedbackGenerator，明暗語意與 Web 零漂移",
   "SwiftUI Tokens": "SwiftUI Token 檔案",
-  "58-Comp SwiftPM Package": "58 元件 SwiftPM 套件",
+  "SwiftPM GenUI Package": "SwiftPM GenUI 套件",
+  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
+    "匯出 Material 3 light/dark ColorScheme 與 ToneTokens.Radius.concentricRadius()",
+  "RenderEffect blur on API 31+; solid opaque fallback below":
+    "API 31+ 啟用 RenderEffect 浮層模糊，低版本自動實色降級",
+  "Standalone Gradle Compose GenUI package (packages/native-kotlin) verified under Light/Dark Skiko rendering":
+    "獨立 Gradle Compose GenUI 套件（packages/native-kotlin），已通過 Skiko 淺暗算繪測試",
+  "Tactile cues map directly to Compose HapticFeedbackType":
+    "觸覺回饋直接對應 Compose HapticFeedbackType，與 Web 語意狀態維持一致",
   "Compose Theme": "Compose 主題檔案",
-  "58-Comp Compose Package": "58 元件 Compose 套件",
+  "Compose GenUI Package": "Compose GenUI 套件",
   "WeChat Mini Program": "微信小程式 · WXSS",
+  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
+    "於 page 節點宣告 --tone-*，自動回應深色媒體查詢並內建 .tone-dark 手動切換",
+  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
+    "提供 .tone-card、.tone-optical-grid 與安全區變數，app.wxss 首行 @import 即生效",
+  "Standalone Mini Program GenUI package (packages/native-miniprogram) with native components & state binding":
+    "獨立微信小程式 GenUI 套件（packages/native-miniprogram），支援原生元件與雙向資料繫結",
+  "Zero build plugin required; renders the same declarative ToneSpec JSON":
+    "零建置外掛依賴，可直接消費同一份宣告式 ToneSpec JSON 驅動動態卡片",
   "WXSS Styles": "小程式樣式表",
-  "58-Comp MiniProgram Package": "58 元件小程式套件",
+  "MiniProgram GenUI Package": "小程式 GenUI 套件",
+  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
+    "遵循 W3C DTCG 2025.10 與明暗雙模 Figma Variables 匯出，支援 Style Dictionary 流程",
+  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
+    "純靜態發布 OpenUI 元件清單（openui-library.json）、Google A2UI 1.0 目錄（a2ui-catalog.json）與 L2 GenUI 指南",
+  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
+    "內建 8 路 Anti-LCD IM／Email 管道編譯引擎（飛書／釘釘／企業微信／Slack／Discord／Teams／Telegram／Email 原地更新）",
+  "Zero-server llms.txt + static/visual/motion CLI (zero-Playwright CDP) + W3C WebMCP bridge":
+    "零伺服器直讀 llms.txt + 靜態／視覺／動效三層門禁零 Playwright CDP CLI（tone.mjs verify --motion / compare / spring）+ W3C WebMCP 橋接",
   "GenUI Guide": "GenUI L2 指南",
   "OpenUI Library": "OpenUI 清單",
   "A2UI 1.0 Catalog": "A2UI 1.0 目錄",
   "8 IM/Email Channels": "8 管道編譯套件",
   "W3C DTCG JSON": "W3C DTCG 變數",
   "Figma Variables": "Figma 變數檔案",
-  "52-Rule Catalog": "52 條三層規則",
+  "Audit Rule Catalog": "稽核規則目錄",
   "packages/native-swift + adaptive sRGB / .continuous / .glassEffect":
     "packages/native-swift + 自適應 sRGB / .continuous / .glassEffect",
   "packages/native-kotlin + M3 ColorScheme + concentricRadius":
@@ -136,15 +183,14 @@ const dict: ContentDictionary = {
     "VitePress / Astro Starlight / Fumadocs 零硬編碼語意主題橋接",
   "packages/native-miniprogram + page vars & .tone-dark":
     "packages/native-miniprogram + page 變數與 .tone-dark",
-  "Single-source 58-comp OpenUI & Google A2UI 1.0 manifests":
-    "58 元件單一真源靜態清單，零強依賴互通",
+  "Single-source OpenUI & Google A2UI 1.0 manifests": "單一真源靜態清單，零強相依互通",
   "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email":
     "飛書 / 釘釘 / 企業微信 / Slack / Discord / Teams / Telegram / Email 原地更新",
   "2025.10 exchange standard + Light/Dark modes & codeSyntax":
     "2025.10 交換標準 + Light/Dark Mode 與 codeSyntax",
   "Select target platform": "選擇目標平台",
   Delivery: "跨端接入",
-  "Platform notes": "平台適配要點",
+  "Platform notes": "平台調適要點",
   Resources: "直接存取",
   "Copy\u0000复制代码": "複製程式碼",
   Compact: "緊湊",
@@ -160,30 +206,33 @@ const dict: ContentDictionary = {
   "Compound sub-part hierarchy, semantic data-slot map, and minimal JSX skeleton.":
     "呈現組合子部件層級、語意 data-slot 與最小可用骨架。",
   "Props & Types": "Props 與型別",
-  "Auto-extracted from TypeScript AST and JSDoc comments with zero manual drift.":
-    "自原始碼 AST 與 JSDoc 自動擷取介面定義，杜絕人工文件漂移。",
+  "Auto-extracted from TypeScript AST and JSDoc.": "從原始碼 AST 與 JSDoc 自動擷取介面定義。",
   Accessibility: "無障礙與鍵盤",
   "Documents ARIA roles, keyboard maps, focus recovery, and CJK IME safety.":
     "詳述 ARIA 角色、快速鍵對應、焦點復原與 CJK IME 防護。",
   "Craft Standards": "品質基準",
   "Canonical composition patterns, semantic token boundaries, and cross-platform standards.":
-    "聚焦標準組合模式、語意變數邊界與跨端一致性規範。",
+    "專注於標準組合模式、語意變數邊界與跨平台一致性規範。",
   "Identifies compound sub-parts cleanly": "為複合子部件提供穩定的語意識別",
   "Drives state CSS cleanly via data attributes": "以標準資料屬性驅動狀態樣式，保持 API 簡潔",
   "Type-safe Base UI polymorphic host swapping":
     "透過 Base UI 原生 render 屬性實現型別安全的多型宿主替換",
   "Single consumer className passed last": "單一 className 置於末位傳入覆蓋基線",
-  "Forwards native props; Omit on collisions": "透傳原生屬性並以 Omit 避開命名衝突",
+  "Forwards native props; Omit on collisions": "直接傳遞原生屬性並以 Omit 避開命名衝突",
   "Blocks premature Enter during IME input": "中文組字期間按 Enter 不誤送出",
   "Cross-framework class & data-* contract": "跨框架統一類別名稱與 data-* 機器契約",
   "AST-generated component docs & props": "自原始碼 JSDoc 自動產生元件清單與文件",
   "Composition over Prop Soup": "組合優先",
+  Badge: "徽章",
+  Action: "操作",
+  Footer: "頁尾",
   "Release · v1.0": "版本發布 · v1.0",
   Ready: "就緒",
   Edit: "編輯",
   "Each sub-part composes independently—adding or removing slots requires zero new boolean props.":
     "每個子部件皆獨立組合，增刪插槽無須修改元件原始碼或堆疊布林參數。",
   Publish: "發布變更",
+  Published: "已發布",
   "Headless behavior & ARIA": "無樣式行為與 ARIA 原語",
   "Styled + data-slot unit": "語意 Token + data-slot 部件",
   "Composed domain pattern": "組合多個元件的業務區塊",
@@ -222,8 +271,8 @@ const dict: ContentDictionary = {
   "Save changes": "儲存變更",
   Base: "Base 基礎",
   Variant: "Variant 變體",
-  "Types, Forwarding & A11y": "型別透傳與無障礙預設態",
-  "Native Props & JSDoc AST": "原生屬性透傳與 JSDoc",
+  "Types, Forwarding & A11y": "型別傳遞與無障礙預設態",
+  "Native Props & JSDoc AST": "原生屬性傳遞與 JSDoc",
   "IME Guard & Focus Defaults": "IME 防誤送出與焦點環",
   "Simulate IME": "模擬組字中",
   "Type & press Enter to test": "輸入後按 Enter 測試 isComposing",
@@ -243,61 +292,6 @@ const dict: ContentDictionary = {
   "Component Docs Anatomy": "元件文件六段式解剖",
   "Component docs sections": "元件文件結構",
   "Reference Contracts": "參考契約",
-  Back: "返回",
-  "Workspace Settings": "工作區設定",
-  "Design tokens": "設計變數同步",
-  Reviewed: "已通過",
-  "Token updates are reviewed and ready to ship": "設計 Token 更新已審閱完畢，可以發布",
-  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
-    "本版本的色彩與間距 Token 已通過對比度檢查，確認後將同步推送至 Web 與原生端程式碼庫。",
-  "Contrast checked": "對比度達標",
-  "Approve & Publish": "核准並發布",
-  "See changes": "檢視變更",
-  "Keep reviewing": "繼續審閱",
-  " (retried {retryAttempts}×)": "（已重試 {retryAttempts} 次）",
-  "base.json installs Sand tokens, 3-tier density & G² radii":
-    "base.json 注入 Sand 色階、三檔資訊密度與 G² 連續圓角",
-  "L1–L4 copy clean source directly into src/components/ui/":
-    "L1–L4 按需將乾淨原始碼直接安裝至 src/components/ui/",
-  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
-    "靜態預設 themes/<preset>.json 與離線 tone.mjs theme 推導明暗 AA 配色",
-  "Built on @base-ui/react with keyboard & ARIA semantics":
-    "建構於 @base-ui/react 之上，內建完整鍵盤導覽與 ARIA 語意",
-  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
-    "UIColor / NSColor 動態 trait 自動切換明暗 sRGB",
-  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
-    "容器圓角統一採用 .continuous 超橢圓曲率，浮層外框橋接 .glassEffect()",
-  "Standalone SwiftPM GenUI package (packages/native-swift) ships 58 SwiftUI components & Flat Element Map renderer":
-    "獨立 SwiftPM 原生 GenUI 套件（packages/native-swift）內建 58 個 SwiftUI 元件與 Flat Element Map 算繪器",
-  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
-    "微聲回饋 1:1 對應 UIFeedbackGenerator，明暗語意與 Web 零漂移",
-  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
-    "匯出 Material 3 light/dark ColorScheme 與 ToneTokens.Radius.concentricRadius()",
-  "RenderEffect blur on API 31+; solid opaque fallback below":
-    "API 31+ 啟用 RenderEffect 浮層模糊，低版本自動實色降級",
-  "Standalone Gradle Compose GenUI package (packages/native-kotlin) ships 58 components verified under Light/Dark Skiko rendering":
-    "獨立 Gradle Compose GenUI 套件（packages/native-kotlin）完整實作 58 個元件並通過 Skiko 明暗算繪驗證",
-  "Tactile cues map directly to Compose HapticFeedbackType":
-    "觸覺回饋直接對應 Compose HapticFeedbackType，與 Web 語意狀態維持一致",
-  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
-    "於 page 節點宣告 --tone-*，自動回應深色媒體查詢並內建 .tone-dark 手動切換",
-  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
-    "提供 .tone-card、.tone-optical-grid 與安全區變數，app.wxss 首行 @import 即生效",
-  "Standalone Mini Program GenUI package (packages/native-miniprogram) covers 58 native components & state binding":
-    "獨立微信小程式 GenUI 套件（packages/native-miniprogram）涵蓋 58 個原生元件與雙向資料繫結",
-  "Zero build plugin required; renders the same declarative ToneSpec JSON":
-    "零建置外掛依賴，可直接消費同一份宣告式 ToneSpec JSON 驅動動態卡片",
-  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
-    "遵循 W3C DTCG 2025.10 與明暗雙模 Figma Variables 匯出，支援 Style Dictionary 流程",
-  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
-    "純靜態發布 OpenUI 元件清單（openui-library.json）、Google A2UI 1.0 目錄（a2ui-catalog.json）與 L2 GenUI 指南",
-  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
-    "內建 8 路 Anti-LCD IM／Email 管道編譯引擎（飛書／釘釘／企業微信／Slack／Discord／Teams／Telegram／Email 原地更新）",
-  "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
-    "零伺服器直讀 llms.txt + 52 條三層門禁（24 靜態 + 16 視覺 + 12 動效）零 Playwright CDP CLI（tone.mjs verify --motion / compare / spring）+ W3C WebMCP 橋接",
-  "Auto-extracted from TypeScript AST and JSDoc.": "從原始碼 AST 與 JSDoc 自動擷取介面定義。",
-  "RTL & I18n Tokens": "RTL 與國際化變數",
-  "Privacy & Trust Tokens": "隱私與權限變數",
 };
 
 export default dict;

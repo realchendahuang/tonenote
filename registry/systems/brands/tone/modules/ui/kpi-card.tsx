@@ -112,8 +112,17 @@ export function ToneKpiCard({
         ? "text-[var(--tone-ink-faint)]"
         : "text-[var(--tone-ink-secondary)]";
 
+  const trimmedDelta = delta?.trim() ?? "";
   const DeltaIcon =
-    deltaTone === "danger" ? ArrowDownRight : deltaTone === "neutral" ? Minus : ArrowUpRight;
+    trimmedDelta.startsWith("-") || trimmedDelta.startsWith("−")
+      ? ArrowDownRight
+      : trimmedDelta.startsWith("+")
+        ? ArrowUpRight
+        : deltaTone === "danger"
+          ? ArrowDownRight
+          : deltaTone === "neutral"
+            ? Minus
+            : ArrowUpRight;
 
   const sparkStroke =
     deltaTone === "danger"
@@ -209,9 +218,9 @@ export function ToneKpiCard({
                 fill="none"
                 aria-hidden="true"
                 className={toneCn(
-                  "shrink-0 text-[var(--tone-ink-faint)] group-hover/kpi:text-[var(--tone-ink)] group-focus-visible/kpi:text-[var(--tone-ink)]",
+                  "tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)] group-hover/kpi:text-[var(--tone-ink)] group-focus-visible/kpi:text-[var(--tone-ink)]",
                   !reduced &&
-                    "transition-transform duration-[var(--tone-dur-micro)] group-hover/kpi:translate-x-0.5 group-hover/kpi:-translate-y-0.5"
+                    "transition-transform duration-[var(--tone-dur-micro)] group-hover/kpi:translate-x-0.5 group-hover/kpi:-translate-y-0.5 rtl:group-hover/kpi:-translate-x-0.5"
                 )}
               >
                 <path
@@ -336,7 +345,7 @@ export function ToneKpiCard({
             </span>
             <span className="shrink-0 font-medium text-[var(--tone-ink-secondary)]">
               {target?.label && (
-                <span className="mr-1.5 text-[var(--tone-ink-muted)]">
+                <span className="me-1.5 text-[var(--tone-ink-muted)]">
                   {formatToneNumber(targetMetrics.current, { locale: "en" })} /{" "}
                   {formatToneNumber(targetMetrics.goal, { locale: "en" })}
                 </span>
@@ -368,11 +377,10 @@ export function ToneKpiCard({
             <div
               style={{
                 transform: `scaleX(${targetMetrics.clampedPct / 100})`,
-                transformOrigin: "left center",
                 backgroundColor: "var(--tone-primary)",
               }}
               className={toneCn(
-                "h-full w-full rounded-[var(--tone-radius-pill)]",
+                "h-full w-full origin-left rounded-[var(--tone-radius-pill)] rtl:origin-right",
                 !reduced &&
                   "transition-transform duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]"
               )}

@@ -15,6 +15,7 @@ const props = withDefaults(
   defineProps<{
     variant?: ToneButtonVariant;
     size?: ToneButtonSize;
+    radius?: "default" | "pill";
     type?: "button" | "submit" | "reset";
     loading?: boolean;
     disabled?: boolean;
@@ -23,6 +24,7 @@ const props = withDefaults(
   {
     variant: "primary",
     size: "md",
+    radius: "default",
     type: "button",
     loading: false,
     disabled: false,
@@ -49,10 +51,11 @@ function handleClick(event: MouseEvent) {
 <template>
   <button
     :type="type"
-    class="tone-btn tone-pressable"
+    :class="['tone-btn', 'tone-pressable', variant !== 'link' ? 'tone-touch-target' : undefined]"
     :disabled="disabled || loading"
     :data-variant="variant"
     :data-size="size"
+    :data-radius="radius === 'pill' ? 'pill' : undefined"
     :data-loading="loading ? 'true' : undefined"
     :data-disabled="disabled || loading ? 'true' : undefined"
     :aria-busy="loading ? 'true' : undefined"

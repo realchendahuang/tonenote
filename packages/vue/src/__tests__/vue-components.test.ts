@@ -247,6 +247,8 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
         ],
       },
     });
+    expect(seg.attributes("data-tone-indicator")).toBe("ready");
+    expect(seg.attributes("style")).toContain("--tone-indicator-opacity: 1");
     await seg.findAll('[role="radio"]')[0]!.trigger("keydown", { key: "ArrowRight" });
     expect(seg.emitted("update:modelValue")?.[0]).toEqual(["default"]);
 
@@ -699,5 +701,81 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
 
     picker.unmount();
     single.unmount();
+  });
+
+  it("guards CJK IME composition on ToneTextarea/ToneColorPicker/ToneSelect, supports pill/touch contracts, and exposes close on Drawer/Sheet footers", async () => {
+    // 1. ToneTextarea CJK IME guard on Cmd/Ctrl+Enter and submitOnEnter
+    const ta = mount(ToneTextarea, { props: { modelValue: "你好", submitOnEnter: true } });
+    await ta.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(ta.emitted("submit")).toBeUndefined();
+    await ta.trigger("keydown", { key: "Enter", metaKey: true, isComposing: true });
+    expect(ta.emitted("submit")).toBeUndefined();
+    await ta.trigger("keydown", { key: "Enter", shiftKey: true, isComposing: false });
+    expect(ta.emitted("submit")).toBeUndefined();
+    await ta.trigger("keydown", { key: "Enter", isComposing: false });
+    expect(ta.emitted("submit")?.[0]).toEqual(["你好"]);
+    ta.unmount();
+
+    // 2. ToneColorPicker CJK IME guard on Enter + popup motion class
+    const picker = mount(ToneColorPicker, {
+      props: { modelValue: "#F76B15", defaultFormat: "hex", showAlpha: false },
+      attachTo: document.body,
+    });
+    await picker.find(".tone-color-picker-trigger").trigger("click");
+    await nextTick();
+    expect(picker.find(".tone-color-picker-popover").classes()).toContain("tone-popup-motion");
+    const colorInput = picker.find<HTMLInputElement>(".tone-color-picker-input");
+    await colorInput.setValue("#00AAFF");
+    await colorInput.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(picker.emitted("update:modelValue")).toBeUndefined();
+    await colorInput.trigger("keydown", { key: "Enter", isComposing: false });
+    expect(picker.emitted("update:modelValue")?.[0]).toEqual(["#00AAFF"]);
+    picker.unmount();
+
+    // 3. ToneSelect size, invalid, id & CJK IME guard
+    const sel = mount(ToneSelect, {
+      props: {
+        id: "region-select",
+        size: "lg",
+        invalid: true,
+        options: [
+          { value: "tokyo", label: "Tokyo" },
+          { value: "kyoto", label: "Kyoto" },
+        ],
+      },
+    });
+    const combo = sel.find('[role="combobox"]');
+    expect(combo.attributes("id")).toBe("region-select");
+    expect(combo.attributes("data-size")).toBe("lg");
+    expect(combo.attributes("aria-invalid")).toBe("true");
+    await combo.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(sel.find('[role="listbox"]').exists()).toBe(false);
+    sel.unmount();
+
+    // 4. ToneDrawer footer receives :close slot prop and dismisses on Esc
+    const drawer = mount(ToneDrawer, {
+      props: { open: true, title: "Settings" },
+      slots: {
+        footer: `<template #footer="{ close }"><button class="drawer-cancel" @click="close">Cancel</button></template>`,
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const cancelBtn = document.body.querySelector<HTMLButtonElement>(".drawer-cancel");
+    expect(cancelBtn).not.toBeNull();
+    cancelBtn!.click();
+    await nextTick();
+    expect(drawer.emitted("update:open")?.[0]).toEqual([false]);
+    drawer.unmount();
+
+    // 5. ToneToaster supports Forgiving Recovery Undo action
+    const toaster = mount(ToneToaster, {
+      props: {
+        toasts: [{ id: "undo-1", title: "Removed stop", actionLabel: "Undo" }],
+      },
+    });
+    await toaster.find('button[data-variant="ghost"]').trigger("click");
+    expect(toaster.emitted("action")?.[0]).toEqual(["undo-1"]);
+    toaster.unmount();
   });
 });

@@ -1,25 +1,35 @@
 (function () {
-  function safeStorageGet(key) {
+  function safeGet(key) {
     try {
       return window.localStorage.getItem(key);
     } catch {
       return null;
     }
   }
-
-  function safeMatchDark() {
+  function safeDark() {
     try {
-      return typeof window.matchMedia === "function"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-        : false;
+      return (
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      );
     } catch {
       return false;
     }
   }
-
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+  function toNullMap(src) {
+    const map = Object.create(null);
+    if (Array.isArray(src)) {
+      for (const k of src) map[k] = true;
+    } else {
+      for (const [k, v] of Object.entries(src)) map[k] = v;
+    }
+    return map;
+  }
   function activateAsyncStylesheets() {
-    const links = document.querySelectorAll('link[data-tone-async-stylesheet="true"]');
-    for (const link of links) {
+    for (const link of document.querySelectorAll('link[data-tone-async-stylesheet="true"]')) {
       if (link.media === "all") continue;
       if (link.sheet) {
         link.media = "all";
@@ -34,17 +44,10 @@
       }
     }
   }
-
-  function hasOwn(obj, key) {
-    return Object.prototype.hasOwnProperty.call(obj, key);
-  }
-
-  function createNullMap(entries) {
-    const map = Object.create(null);
-    for (const [k, v] of Object.entries(entries)) {
-      map[k] = v;
-    }
-    return map;
+  function pushCanvas(out, t, alpha) {
+    out.push(
+      `--tone-bg:${t[0]};--tone-canvas-base:${t[0]};--tone-bg-subtle:${t[1]};--tone-bg-surface:${t[2]};--tone-bg-card:${t[2]};--tone-bg-stage:${t[3]};--tone-glass-bar-bg:rgba(${t[5]}, ${alpha});--tone-ink:${t[4]};`
+    );
   }
 
   try {
@@ -55,17 +58,13 @@
       params = null;
     }
 
-    let urlMode = params ? params.get("mode") : null;
-    if (urlMode !== "dark" && urlMode !== "light") urlMode = null;
-
+    const urlMode = params ? params.get("mode") : null;
     const storedMode =
-      urlMode || safeStorageGet("tone-ui-color-mode") || safeStorageGet("tonenote-color-mode");
+      (urlMode === "dark" || urlMode === "light" ? urlMode : null) ||
+      safeGet("tone-ui-color-mode") ||
+      safeGet("tonenote-color-mode");
     const mode =
-      storedMode === "dark" || storedMode === "light"
-        ? storedMode
-        : safeMatchDark()
-          ? "dark"
-          : "light";
+      storedMode === "dark" || storedMode === "light" ? storedMode : safeDark() ? "dark" : "light";
 
     const root = document.documentElement;
     if (mode === "dark") {
@@ -78,22 +77,13 @@
       root.removeAttribute("data-tone-mode");
     }
 
-    // Early zero-FOUC theme hydration for persisted or URL-shared canvas/accent/font/scale/density/weight/radius.
-    // Injected via <style id="tone-dynamic-theme"> (never root.style) so inline styles stay 0
-    // and print/high-contrast media queries remain intact until full OKLCH derivation mounts.
-    const VALID_SIZES = createNullMap({
-      12: true,
-      13: true,
-      14: true,
-      15: true,
-      16: true,
-      17: true,
-      18: true,
-      19: true,
-      20: true,
-    });
-    const VALID_WEIGHTS = createNullMap({ light: true, normal: true, bold: true });
-    const VALID_RADII = createNullMap({ none: true, sm: true, md: true, lg: true, full: true });
+    // Early zero-FOUC theme hydration via <style id="tone-dynamic-theme"> (never root.style).
+    const VALID_CANVASES = toNullMap(["sand", "neutral", "slate", "paper"]);
+    const VALID_FONTS = toNullMap(["misans", "harmony", "oppo", "system"]);
+    const VALID_SIZES = toNullMap(["12", "13", "14", "15", "16", "17", "18", "19", "20"]);
+    const VALID_DENSITIES = toNullMap(["compact", "default", "spacious"]);
+    const VALID_WEIGHTS = toNullMap(["light", "normal", "bold"]);
+    const VALID_RADII = toNullMap(["none", "sm", "md", "lg", "full"]);
 
     let accent = "obsidian";
     let canvas = "neutral";
@@ -102,49 +92,25 @@
     let density = "default";
     let fontWeight = "normal";
     let radius = "md";
+
     try {
-      const rawCfg = safeStorageGet("tone-ui-theme-config");
+      const rawCfg = safeGet("tone-ui-theme-config");
       if (rawCfg) {
-        const parsed = JSON.parse(rawCfg);
-        if (parsed && typeof parsed.accent === "string") accent = parsed.accent;
-        if (
-          parsed &&
-          (parsed.canvas === "sand" ||
-            parsed.canvas === "neutral" ||
-            parsed.canvas === "slate" ||
-            parsed.canvas === "paper")
-        ) {
-          canvas = parsed.canvas;
-        }
-        if (
-          parsed &&
-          (parsed.font === "misans" ||
-            parsed.font === "harmony" ||
-            parsed.font === "oppo" ||
-            parsed.font === "system")
-        ) {
-          font = parsed.font;
-        }
-        if (parsed && typeof parsed.fontSize === "string" && hasOwn(VALID_SIZES, parsed.fontSize)) {
-          fontSize = parsed.fontSize;
-        }
-        if (
-          parsed &&
-          (parsed.density === "compact" ||
-            parsed.density === "default" ||
-            parsed.density === "spacious")
-        ) {
-          density = parsed.density;
-        }
-        if (
-          parsed &&
-          typeof parsed.fontWeight === "string" &&
-          hasOwn(VALID_WEIGHTS, parsed.fontWeight)
-        ) {
-          fontWeight = parsed.fontWeight;
-        }
-        if (parsed && typeof parsed.radius === "string" && hasOwn(VALID_RADII, parsed.radius)) {
-          radius = parsed.radius;
+        const p = JSON.parse(rawCfg);
+        if (p) {
+          if (typeof p.accent === "string") accent = p.accent;
+          if (typeof p.canvas === "string" && hasOwn(VALID_CANVASES, p.canvas)) canvas = p.canvas;
+          if (typeof p.font === "string" && hasOwn(VALID_FONTS, p.font)) font = p.font;
+          if (typeof p.fontSize === "string" && hasOwn(VALID_SIZES, p.fontSize)) {
+            fontSize = p.fontSize;
+          }
+          if (typeof p.density === "string" && hasOwn(VALID_DENSITIES, p.density)) {
+            density = p.density;
+          }
+          if (typeof p.fontWeight === "string" && hasOwn(VALID_WEIGHTS, p.fontWeight)) {
+            fontWeight = p.fontWeight;
+          }
+          if (typeof p.radius === "string" && hasOwn(VALID_RADII, p.radius)) radius = p.radius;
         }
       }
     } catch {
@@ -160,237 +126,120 @@
       const uw = params.get("weight");
       const ur = params.get("radius");
       if (ua) accent = ua;
-      if (uc === "sand" || uc === "neutral" || uc === "slate" || uc === "paper") canvas = uc;
-      if (uf === "misans" || uf === "harmony" || uf === "oppo" || uf === "system") font = uf;
+      if (uc && hasOwn(VALID_CANVASES, uc)) canvas = uc;
+      if (uf && hasOwn(VALID_FONTS, uf)) font = uf;
       if (us && hasOwn(VALID_SIZES, us)) fontSize = us;
-      if (ud === "compact" || ud === "default" || ud === "spacious") density = ud;
+      if (ud && hasOwn(VALID_DENSITIES, ud)) density = ud;
       if (uw && hasOwn(VALID_WEIGHTS, uw)) fontWeight = uw;
       if (ur && hasOwn(VALID_RADII, ur)) radius = ur;
     }
 
-    if (fontSize !== "15") {
-      root.setAttribute("data-tone-font-size", fontSize);
-    } else {
-      root.removeAttribute("data-tone-font-size");
-    }
-    if (density !== "default") {
-      root.setAttribute("data-tone-density", density);
-    } else {
-      root.removeAttribute("data-tone-density");
-    }
-    if (fontWeight !== "normal") {
-      root.setAttribute("data-tone-font-weight", fontWeight);
-    } else {
-      root.removeAttribute("data-tone-font-weight");
-    }
-    if (radius !== "md") {
-      root.setAttribute("data-tone-radius", radius);
-    } else {
-      root.removeAttribute("data-tone-radius");
-    }
+    const syncAttr = (name, val, def) =>
+      val !== def ? root.setAttribute(name, val) : root.removeAttribute(name);
+    syncAttr("data-tone-font-size", fontSize, "15");
+    syncAttr("data-tone-density", density, "default");
+    syncAttr("data-tone-font-weight", fontWeight, "normal");
+    syncAttr("data-tone-radius", radius, "md");
 
     // Synced with packages/tokens/src/schema/palettes.ts (verified by theme-init.test.ts).
-    const CANVASES = createNullMap({
-      neutral: {
-        light: {
-          bg: "#ffffff",
-          subtle: "#fafafa",
-          surface: "#ffffff",
-          stage: "#f4f4f5",
-          ink: "#09090b",
-          bar: "rgba(255, 255, 255, 0.84)",
-        },
-        dark: {
-          bg: "#0a0a0b",
-          subtle: "#121213",
-          surface: "#171719",
-          stage: "#222225",
-          ink: "#fafafa",
-          bar: "rgba(10, 10, 11, 0.82)",
-        },
-      },
-      sand: {
-        light: {
-          bg: "#fdfdfc",
-          subtle: "#f9f9f8",
-          surface: "#ffffff",
-          stage: "#f5f4f2",
-          ink: "#171615",
-          bar: "rgba(253, 253, 252, 0.84)",
-        },
-        dark: {
-          bg: "#101010",
-          subtle: "#161515",
-          surface: "#1b1a19",
-          stage: "#232221",
-          ink: "#f5f4f2",
-          bar: "rgba(16, 16, 16, 0.82)",
-        },
-      },
-      slate: {
-        light: {
-          bg: "#fbfcfe",
-          subtle: "#f5f8fc",
-          surface: "#ffffff",
-          stage: "#eff3f8",
-          ink: "#0f172a",
-          bar: "rgba(251, 252, 254, 0.84)",
-        },
-        dark: {
-          bg: "#0d1117",
-          subtle: "#111620",
-          surface: "#161c28",
-          stage: "#1e2636",
-          ink: "#f1f5f9",
-          bar: "rgba(13, 17, 23, 0.82)",
-        },
-      },
-      paper: {
-        light: {
-          bg: "#fffcf0",
-          subtle: "#f8f5ea",
-          surface: "#fffdf7",
-          stage: "#f2f0e5",
-          ink: "#100f0f",
-          bar: "rgba(255, 252, 240, 0.84)",
-        },
-        dark: {
-          bg: "#100f0f",
-          subtle: "#141312",
-          surface: "#191716",
-          stage: "#22201e",
-          ink: "#e6e4da",
-          bar: "rgba(16, 15, 15, 0.82)",
-        },
-      },
+    // Tuple: [[light: bg, subtle, surface, stage, ink, barRgb], [dark: ...]]
+    const CANVASES = toNullMap({
+      neutral: [
+        ["#ffffff", "#fafafa", "#ffffff", "#f4f4f5", "#09090b", "255, 255, 255"],
+        ["#0a0a0b", "#121213", "#171719", "#222225", "#fafafa", "10, 10, 11"],
+      ],
+      sand: [
+        ["#fdfdfc", "#f9f9f8", "#ffffff", "#f5f4f2", "#171615", "253, 253, 252"],
+        ["#101010", "#161515", "#1b1a19", "#232221", "#f5f4f2", "16, 16, 16"],
+      ],
+      slate: [
+        ["#fbfcfe", "#f5f8fc", "#ffffff", "#eff3f8", "#0f172a", "251, 252, 254"],
+        ["#0d1117", "#111620", "#161c28", "#1e2636", "#f1f5f9", "13, 17, 23"],
+      ],
+      paper: [
+        ["#fffcf0", "#f8f5ea", "#fffdf7", "#f2f0e5", "#100f0f", "255, 252, 240"],
+        ["#100f0f", "#141312", "#191716", "#22201e", "#e6e4da", "16, 15, 15"],
+      ],
     });
 
     // AA-calibrated accent hints synced with packages/core/src/theme-engine.ts (verified by theme-init.test.ts).
-    const ACCENT_HINTS = createNullMap({
-      terracotta: {
-        light: { accent: "#cc3a1d", ink: "#b92c11", onAccent: "#ffffff" },
-        dark: { accent: "#c43519", ink: "#ff977d", onAccent: "#ffffff" },
-      },
-      cobalt: {
-        light: { accent: "#006fca", ink: "#1d5796", onAccent: "#ffffff" },
-        dark: { accent: "#0068c0", ink: "#70b8ff", onAccent: "#ffffff" },
-      },
-      forest: {
-        light: { accent: "#1a7e64", ink: "#156f57", onAccent: "#ffffff" },
-        dark: { accent: "#17785e", ink: "#1fd8a4", onAccent: "#ffffff" },
-      },
-      indigo: {
-        light: { accent: "#5b5bd6", ink: "#5753c6", onAccent: "#ffffff" },
-        dark: { accent: "#5b5bd6", ink: "#b1a9ff", onAccent: "#ffffff" },
-      },
-      crimson: {
-        light: { accent: "#ce2d32", ink: "#bf2328", onAccent: "#ffffff" },
-        dark: { accent: "#c6292e", ink: "#ff9592", onAccent: "#ffffff" },
-      },
+    // Tuple: [lightAccent, lightInk, darkAccent, darkInk] (onAccent="#ffffff")
+    const ACCENT_HINTS = toNullMap({
+      terracotta: ["#cc3a1d", "#b92c11", "#c43519", "#ff977d"],
+      cobalt: ["#006fca", "#1d5796", "#0068c0", "#70b8ff"],
+      forest: ["#1a7e64", "#156f57", "#17785e", "#1fd8a4"],
+      indigo: ["#5b5bd6", "#5753c6", "#5b5bd6", "#b1a9ff"],
+      crimson: ["#ce2d32", "#bf2328", "#c6292e", "#ff9592"],
     });
 
-    // Font preset stacks synced with TONE_FONT_PRESETS in packages/core/src/theme-engine.ts.
-    const LATIN_SANS_CORE = '"Tone Sans", "InterVariable", "Inter Variable", "Inter"';
-    const LATIN_DISPLAY_CORE =
-      '"Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter"';
-    const OS_CJK_FALLBACK =
+    // Font preset metadata synced with TONE_FONT_PRESETS in packages/core/src/theme-engine.ts.
+    const LATIN_SANS = '"Tone Sans", "InterVariable", "Inter Variable", "Inter"';
+    const LATIN_DISPLAY = `"Tone Display", "Instrument Sans Variable", "Instrument Sans", ${LATIN_SANS}`;
+    const OS_CJK =
       '-apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif';
-    const FONT_PRESETS = createNullMap({
-      harmony: {
-        cssHref: "/fonts/tone-fonts-cjk-harmony.css",
-        zhSans: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-        zhDisplay: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-        enSans: `"Tone CJK Harmony", ${LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-        enDisplay: `"Tone CJK Harmony", ${LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-      },
-      oppo: {
-        cssHref: "/fonts/tone-fonts-cjk-oppo.css",
-        zhSans: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-        zhDisplay: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-        enSans: `"Tone CJK OPPO", ${LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-        enDisplay: `"Tone CJK OPPO", ${LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
-      },
-      system: {
-        cssHref: null,
-        zhSans: `${LATIN_SANS_CORE}, ${OS_CJK_FALLBACK}`,
-        zhDisplay: `${LATIN_DISPLAY_CORE}, ${OS_CJK_FALLBACK}`,
-        enSans: `${LATIN_SANS_CORE}, ${OS_CJK_FALLBACK}`,
-        enDisplay: `${LATIN_DISPLAY_CORE}, ${OS_CJK_FALLBACK}`,
-      },
+    const FONT_PRESETS = toNullMap({
+      harmony: [
+        "/fonts/tone-fonts-cjk-harmony.css",
+        "Harmony",
+        '"HarmonyOS Sans", "HarmonyOS Sans SC"',
+      ],
+      oppo: ["/fonts/tone-fonts-cjk-oppo.css", "OPPO", '"OPPO Sans 4.0", "OPPO Sans"'],
+      system: [null, null, null],
     });
 
     const activeCanvas = hasOwn(CANVASES, canvas) ? CANVASES[canvas] : CANVASES.neutral;
-    const themeColor = mode === "dark" ? activeCanvas.dark.bg : activeCanvas.light.bg;
+    const themeColor = mode === "dark" ? activeCanvas[1][0] : activeCanvas[0][0];
 
-    const isCustom = accent !== "obsidian" || canvas !== "neutral" || font !== "misans";
-    if (isCustom) {
+    if (accent !== "obsidian" || canvas !== "neutral" || font !== "misans") {
       const lightDecls = [];
       const darkDecls = [];
       let fontCss = "";
 
       if (canvas !== "neutral") {
-        lightDecls.push(
-          `--tone-bg:${activeCanvas.light.bg};`,
-          `--tone-canvas-base:${activeCanvas.light.bg};`,
-          `--tone-bg-subtle:${activeCanvas.light.subtle};`,
-          `--tone-bg-surface:${activeCanvas.light.surface};`,
-          `--tone-bg-card:${activeCanvas.light.surface};`,
-          `--tone-bg-stage:${activeCanvas.light.stage};`,
-          `--tone-glass-bar-bg:${activeCanvas.light.bar};`,
-          `--tone-ink:${activeCanvas.light.ink};`
-        );
-        darkDecls.push(
-          `--tone-bg:${activeCanvas.dark.bg};`,
-          `--tone-canvas-base:${activeCanvas.dark.bg};`,
-          `--tone-bg-subtle:${activeCanvas.dark.subtle};`,
-          `--tone-bg-surface:${activeCanvas.dark.surface};`,
-          `--tone-bg-card:${activeCanvas.dark.surface};`,
-          `--tone-bg-stage:${activeCanvas.dark.stage};`,
-          `--tone-glass-bar-bg:${activeCanvas.dark.bar};`,
-          `--tone-ink:${activeCanvas.dark.ink};`
-        );
+        pushCanvas(lightDecls, activeCanvas[0], "0.84");
+        pushCanvas(darkDecls, activeCanvas[1], "0.82");
       }
 
       const lowerAccent = (accent || "").trim().toLowerCase();
       if (hasOwn(ACCENT_HINTS, lowerAccent)) {
-        const hint = ACCENT_HINTS[lowerAccent];
+        const h = ACCENT_HINTS[lowerAccent];
         lightDecls.push(
-          `--tone-accent:${hint.light.accent};`,
-          `--tone-accent-solid:${hint.light.accent};`,
-          `--tone-accent-ink:${hint.light.ink};`,
-          `--tone-ink-on-accent:${hint.light.onAccent};`
+          `--tone-accent:${h[0]};--tone-accent-solid:${h[0]};--tone-accent-ink:${h[1]};--tone-ink-on-accent:#ffffff;`
         );
         darkDecls.push(
-          `--tone-accent:${hint.dark.accent};`,
-          `--tone-accent-solid:${hint.dark.accent};`,
-          `--tone-accent-ink:${hint.dark.ink};`,
-          `--tone-ink-on-accent:${hint.dark.onAccent};`
+          `--tone-accent:${h[2]};--tone-accent-solid:${h[2]};--tone-accent-ink:${h[3]};--tone-ink-on-accent:#ffffff;`
         );
       } else if (/^#[0-9a-f]{6}$/i.test(lowerAccent)) {
-        lightDecls.push(`--tone-accent:${lowerAccent};`, `--tone-accent-solid:${lowerAccent};`);
-        darkDecls.push(`--tone-accent:${lowerAccent};`, `--tone-accent-solid:${lowerAccent};`);
+        const decl = `--tone-accent:${lowerAccent};--tone-accent-solid:${lowerAccent};`;
+        lightDecls.push(decl);
+        darkDecls.push(decl);
       }
 
       if (font !== "misans" && hasOwn(FONT_PRESETS, font)) {
-        const fontPreset = FONT_PRESETS[font];
+        const [cssHref, tag, osFamily] = FONT_PRESETS[font];
+        const buildStack = (latin, isZh) => {
+          if (!tag) return `${latin}, ${OS_CJK}`;
+          const prefix = isZh
+            ? `"Tone CJK Punct ${tag}", "Tone CJK Punct", "Tone CJK ${tag}", `
+            : `"Tone CJK ${tag}", `;
+          return `${prefix}${latin}, ${osFamily}, "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK}`;
+        };
         const pathname =
           window.location && window.location.pathname ? window.location.pathname : "";
         const urlLang = params ? (params.get("lang") || "").trim().toLowerCase() : "";
-        const isSimplifiedChineseRoute =
-          urlLang === "zh" || (!urlLang && /^\/zh(?:\/|$)/i.test(pathname));
-        // Scope CJK sans/display overrides strictly to Simplified Chinese & English so /ja/* never hits Han-unification drift.
+        const isZhRoute = urlLang === "zh" || (!urlLang && /^\/zh(?:\/|$)/i.test(pathname));
+        // Scope CJK overrides strictly to zh/en so /ja/* never hits Han-unification drift.
         fontCss =
-          `:root:lang(zh),[lang^="zh"]{--tone-font-sans:${fontPreset.zhSans};--tone-font-display:${fontPreset.zhDisplay};}` +
-          `[lang^="en"]{--tone-font-sans:${fontPreset.enSans};--tone-font-display:${fontPreset.enDisplay};}`;
-        // Mirror GalleryProvider: only preload Simplified Chinese CJK font CSS on /zh/* routes (0 KB on /en, /ja, etc.).
-        if (isSimplifiedChineseRoute && fontPreset.cssHref && document.head) {
-          const fontLinkId = `tone-cjk-webfont-${font}`;
-          if (!document.getElementById(fontLinkId)) {
-            const fontLink = document.createElement("link");
-            fontLink.id = fontLinkId;
-            fontLink.rel = "stylesheet";
-            fontLink.href = fontPreset.cssHref;
-            document.head.appendChild(fontLink);
+          `:root:lang(zh),[lang^="zh"]{--tone-font-sans:${buildStack(LATIN_SANS, true)};--tone-font-display:${buildStack(LATIN_DISPLAY, true)};}` +
+          `[lang^="en"]{--tone-font-sans:${buildStack(LATIN_SANS, false)};--tone-font-display:${buildStack(LATIN_DISPLAY, false)};}`;
+        if (isZhRoute && cssHref && document.head) {
+          const id = `tone-cjk-webfont-${font}`;
+          if (!document.getElementById(id)) {
+            const link = document.createElement("link");
+            link.id = id;
+            link.rel = "stylesheet";
+            link.href = cssHref;
+            document.head.appendChild(link);
           }
         }
       }
@@ -412,9 +261,7 @@
     }
 
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute("content", themeColor);
-    }
+    if (meta) meta.setAttribute("content", themeColor);
   } catch {
     // Ignore storage, URL, or matchMedia access errors during theme bootstrap.
   }

@@ -26,6 +26,8 @@ export {
   type ToneDevtoolsApprovalMode,
   type ToneDevtoolsCatalog,
   type ToneDevtoolsCatalogComponentMeta,
+  type ToneDevtoolsLabels,
+  type ToneDevtoolsLocale,
   type ToneDevtoolsPreset,
   type ToneDevtoolsRenderPreviewProps,
   type ToneDevtoolsTab,

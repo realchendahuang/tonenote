@@ -523,7 +523,7 @@ export function ToneSplitPane({
         />
         <span
           className={[
-            "pointer-events-none relative z-10 flex items-center justify-center rounded-[var(--tone-radius-pill)] [corner-shape:round] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] transition-colors group-hover:border-[var(--tone-border-hover)] group-hover:text-[var(--tone-ink)] group-data-[separator=active]:border-[var(--tone-accent)] group-data-[separator=active]:text-[var(--tone-accent-ink)]",
+            "pointer-events-none relative z-10 flex items-center justify-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)] transition-colors group-hover:border-[var(--tone-border-hover)] group-hover:text-[var(--tone-ink)] group-data-[separator=active]:border-[var(--tone-accent)] group-data-[separator=active]:text-[var(--tone-accent-ink)]",
             isHoriz ? "h-7 w-3.5" : "h-3.5 w-7",
           ].join(" ")}
         >
@@ -664,8 +664,8 @@ export function ToneSplitPane({
             "pointer-events-none absolute z-30",
             isHoriz
               ? collapsed === "first"
-                ? "top-3 left-3"
-                : "top-3 right-3"
+                ? "top-3 start-3"
+                : "top-3 end-3"
               : collapsed === "first"
                 ? "top-3 left-1/2 -translate-x-1/2"
                 : "bottom-3 left-1/2 -translate-x-1/2"
@@ -673,7 +673,7 @@ export function ToneSplitPane({
         >
           <ToneGlass
             tier="floating"
-            rounded="md"
+            rounded="pill"
             interactive
             className="pointer-events-auto inline-flex items-center"
           >
@@ -681,7 +681,7 @@ export function ToneSplitPane({
               type="button"
               onClick={() => setCollapsed(null)}
               style={{ fontSize: "var(--tone-text-sm)" }}
-              className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
             >
               {collapsed === "first" ? (
                 <PanelLeftOpen size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1068,9 +1068,9 @@ export function ToneDateRangePicker({
                         isStart && isEnd
                           ? "rounded-[var(--tone-radius-sm)]"
                           : isStart
-                            ? "rounded-l-[var(--tone-radius-sm)]"
+                            ? "rounded-s-[var(--tone-radius-sm)]"
                             : isEnd
-                              ? "rounded-r-[var(--tone-radius-sm)]"
+                              ? "rounded-e-[var(--tone-radius-sm)]"
                               : inRange
                                 ? "rounded-none"
                                 : disabled
@@ -1237,7 +1237,7 @@ export function ToneDateRangePicker({
     >
       <div ref={calendarHostRef} className="flex flex-col sm:flex-row">
         {/* Preset Rail */}
-        <div className="flex flex-row gap-1 overflow-x-auto border-b border-[var(--tone-border)] p-2.5 sm:w-32 sm:flex-col sm:border-r sm:border-b-0">
+        <div className="flex flex-row gap-1 overflow-x-auto border-b border-[var(--tone-border)] p-2.5 sm:w-32 sm:flex-col sm:border-e sm:border-b-0">
           {presets.map((p) => {
             const active = range.from === p.range.from && range.to === p.range.to && !draftStart;
             return (
@@ -1251,7 +1251,7 @@ export function ToneDateRangePicker({
                 }}
                 style={{ fontSize: "var(--tone-text-sm)" }}
                 className={toneCn(
-                  "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left font-medium transition-colors",
+                  "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start font-medium transition-colors [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                   active
                     ? "tone-nav-item-active"
                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -1632,7 +1632,7 @@ export function ToneFilterBar({
         <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
           <span
             style={{ fontSize: "var(--tone-text-sm)" }}
-            className="shrink-0 pr-1 text-[var(--tone-ink-muted)]"
+            className="shrink-0 pe-1 text-[var(--tone-ink-muted)]"
           >
             {isZh ? "视图" : "Views"}
           </span>
@@ -1680,7 +1680,7 @@ export function ToneFilterBar({
                 isZh ? `删除视图 ${activeSavedView.label}` : `Delete view ${activeSavedView.label}`
               }
               onClick={() => handleDeleteView(activeSavedView)}
-              className="shrink-0"
+              className="tone-touch-target shrink-0"
             >
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </ToneButton>
@@ -1696,7 +1696,7 @@ export function ToneFilterBar({
                 <ToneButton
                   variant="ghost"
                   size="sm"
-                  className="h-7 shrink-0 px-2 text-[length:var(--tone-text-sm)]"
+                  className="tone-touch-target h-7 shrink-0 px-2 text-[length:var(--tone-text-sm)]"
                 >
                   <Save size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "保存当前视图" : "Save view"}</span>
@@ -1752,7 +1752,7 @@ export function ToneFilterBar({
               onLogicChange?.(next);
             }}
             style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
-            className="tone-focus inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-touch-target inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
             title={isZh ? "切换匹配逻辑（且 / 或）" : "Toggle match logic (AND / OR)"}
           >
             {logic === "and" ? (isZh ? "且 AND" : "AND") : isZh ? "或 OR" : "OR"}
@@ -1789,14 +1789,14 @@ export function ToneFilterBar({
                 style={{ fontSize: "var(--tone-text-sm)" }}
                 className="inline-flex h-7 items-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
               >
-                <span className="border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-medium text-[var(--tone-ink-secondary)]">
+                <span className="border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-medium text-[var(--tone-ink-secondary)]">
                   {field?.label ?? rule.fieldId}
                 </span>
                 <button
                   type="button"
                   onClick={() => cycleRuleOperator(rule)}
                   title={isZh ? "点击切换运算符" : "Click to cycle operator"}
-                  className="tone-focus cursor-pointer border-r border-[var(--tone-border-subtle)] px-2 py-1 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target cursor-pointer border-e border-[var(--tone-border-subtle)] px-2 py-1 text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   {isZh ? OPERATOR_LABELS[rule.operator].zh : OPERATOR_LABELS[rule.operator].en}
                 </button>
@@ -1823,7 +1823,7 @@ export function ToneFilterBar({
                     trigger={
                       <button
                         type="button"
-                        className="tone-focus inline-flex max-w-[180px] cursor-pointer items-center gap-1.5 px-2 py-1 font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus tone-touch-target inline-flex max-w-[180px] cursor-pointer items-center gap-1.5 px-2 py-1 font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                       >
                         {opt?.dotColor && (
                           <span
@@ -1850,7 +1850,7 @@ export function ToneFilterBar({
                                 const joined = encodeFilterMulti([...next]);
                                 if (joined) updateRuleValue(rule.id, joined);
                               }}
-                              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                             >
                               <span className="inline-flex items-center gap-1.5">
                                 {o.dotColor && (
@@ -1882,7 +1882,7 @@ export function ToneFilterBar({
                               updateRuleValue(rule.id, o.value);
                               setEditingRuleId(null);
                             }}
-                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                           >
                             <span className="inline-flex items-center gap-1.5">
                               {o.dotColor && (
@@ -1984,7 +1984,7 @@ export function ToneFilterBar({
                   type="button"
                   aria-label={isZh ? "移除筛选条件" : "Remove filter"}
                   onClick={() => removeRule(rule.id)}
-                  className="tone-focus tone-touch-target flex h-full cursor-pointer items-center border-l border-[var(--tone-border-subtle)] px-1.5 text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target flex h-full cursor-pointer items-center border-s border-[var(--tone-border-subtle)] px-1.5 text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -2030,7 +2030,7 @@ export function ToneFilterBar({
                       onClick={() => handleSelectField(f.id)}
                       style={{ fontSize: "var(--tone-text-sm)" }}
                       className={toneCn(
-                        "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-1 font-medium transition-colors",
+                        "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-1 font-medium transition-colors [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                         active
                           ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                           : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -2061,7 +2061,7 @@ export function ToneFilterBar({
                       onClick={() => setDraftOp(op)}
                       style={{ fontSize: "var(--tone-text-sm)" }}
                       className={toneCn(
-                        "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-1 font-medium transition-colors",
+                        "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2 py-1 font-medium transition-colors [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                         active
                           ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                           : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -2149,7 +2149,7 @@ export function ToneFilterBar({
                                   : [...prev, opt.value]
                               )
                             }
-                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                           >
                             <span className="inline-flex items-center gap-2">
                               {opt.dotColor && (
@@ -2184,7 +2184,7 @@ export function ToneFilterBar({
                         key={opt.value}
                         type="button"
                         onClick={() => commitDraftRule(opt.value)}
-                        className="tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                       >
                         {opt.dotColor && (
                           <span
@@ -2600,7 +2600,7 @@ export function ToneShortcutSheet({
           placeholder={isZh ? "搜索快捷键或动作..." : "Filter shortcuts..."}
         />
 
-        <div className="tone-scrollbar max-h-[340px] space-y-4 overflow-y-auto pr-1">
+        <div className="tone-scrollbar max-h-[340px] space-y-4 overflow-y-auto pe-1">
           {grouped.length === 0 ? (
             <div
               style={{ fontSize: "var(--tone-text-sm)" }}
@@ -2617,7 +2617,7 @@ export function ToneShortcutSheet({
                 >
                   {group}
                 </div>
-                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
                   {items.map((item) => {
                     const tokens = formatToneShortcutTokens(item.keys, isMac);
                     return (
@@ -2806,7 +2806,7 @@ export function ToneShortcutRecorder({
             setRecording((prev) => !prev);
             triggerToneHaptic("selection");
           }}
-          className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+          className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-start"
         >
           <Keyboard
             size={14}
@@ -2860,7 +2860,7 @@ export function ToneShortcutRecorder({
               setConflict(null);
               setRecording(false);
             }}
-            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-touch-target inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -3023,7 +3023,7 @@ export function TonePropertyInspector({
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => toggleSection(section.id)}
-                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-start transition-colors hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
               >
                 <span
                   style={{ fontSize: "var(--tone-text-sm)" }}
@@ -3092,7 +3092,7 @@ export function TonePropertyInspector({
                                 <button
                                   type="button"
                                   style={{ fontSize: "var(--tone-text-caption)" }}
-                                  className="tone-focus flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-left font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                                  className="tone-focus flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-start font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                                 >
                                   {(() => {
                                     const matched = field.options.find((o) => o.value === strVal);
@@ -3128,7 +3128,7 @@ export function TonePropertyInspector({
                                       onChange?.(field.id, opt.value);
                                       triggerToneHaptic("selection");
                                     }}
-                                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                                   >
                                     <span className="inline-flex items-center gap-1.5">
                                       {opt.dotColor && (
@@ -3169,7 +3169,7 @@ export function TonePropertyInspector({
                                           tags.filter((t) => t !== tag)
                                         )
                                       }
-                                      className="cursor-pointer text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
+                                      className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
                                     >
                                       <X
                                         size={9}
@@ -3188,7 +3188,7 @@ export function TonePropertyInspector({
                                     <button
                                       type="button"
                                       aria-label={isZh ? "添加标签" : "Add tag"}
-                                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-border-strong)] text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-border-strong)] text-[var(--tone-ink-faint)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                                     >
                                       <Plus
                                         size={10}
@@ -3269,7 +3269,7 @@ export function TonePropertyInspector({
                                 fontSize: "var(--tone-text-caption)",
                                 fontFamily: field.mono ? "var(--tone-font-mono)" : undefined,
                               }}
-                              className="tone-focus tone-tabular flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-left font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                              className="tone-focus tone-tabular flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-start font-medium text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                             >
                               <span className="truncate">
                                 {strVal
@@ -3375,7 +3375,7 @@ export function ToneMasterDetail({
   React.useEffect(() => {
     if (!enableKeyboardNav || !onSelectId || itemIds.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isImeComposing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableElement(e.target)) return;
       const container = containerRef.current;
       const active = document.activeElement;
@@ -3525,7 +3525,7 @@ export function ToneNotificationCenter({
         isZh ? `通知中心 (${unreadCount} 条未读)` : `Notifications (${unreadCount} unread)`
       }
       className={toneCn(
-        "tone-focus tone-pressable tone-press-icon relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+        "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
         className
       )}
     >
@@ -3537,7 +3537,7 @@ export function ToneNotificationCenter({
       {unreadCount > 0 && !quietHours && (
         <span
           style={{ fontSize: "var(--tone-text-xs)" }}
-          className="tone-tabular absolute -top-1 -right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--tone-accent-solid)] px-1 font-semibold text-[var(--tone-ink-on-accent)]"
+          className="tone-tabular absolute -end-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-solid)] px-1 font-semibold text-[var(--tone-ink-on-accent)]"
         >
           {unreadCount > 99 ? "99+" : unreadCount}
         </span>
@@ -3589,7 +3589,7 @@ export function ToneNotificationCenter({
                 triggerToneSound("confirm");
               }}
               style={{ fontSize: "var(--tone-text-sm)" }}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
             >
               {isZh ? "全部已读" : "Mark all read"}
             </button>
@@ -3638,14 +3638,14 @@ export function ToneNotificationCenter({
                   {item.actor ? (
                     <ToneAvatar name={item.actor} size="xs" />
                   ) : (
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
                       <Cpu size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </span>
                   )}
                   {!item.read && (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--tone-accent)] ring-2 ring-[var(--tone-bg-surface)]"
+                      className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--tone-accent)] ring-2 ring-[var(--tone-bg-surface)]"
                     />
                   )}
                 </div>
@@ -3654,7 +3654,7 @@ export function ToneNotificationCenter({
                   <button
                     type="button"
                     onClick={handleActivate}
-                    className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] text-left"
+                    className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] text-start"
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span
@@ -3894,7 +3894,7 @@ export function ToneActivityFeed({
                               aria-expanded={isOpen}
                               onClick={() => toggleExpand(item.id)}
                               style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                             >
                               <span>
                                 {isZh ? (isOpen ? "收起" : "详情") : isOpen ? "Hide" : "Diff"}
@@ -3915,7 +3915,7 @@ export function ToneActivityFeed({
 
                       {hasDetails && (
                         <ToneCollapse open={isOpen} unmountOnExit>
-                          <div className="mt-2.5 ml-8 space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+                          <div className="ms-8 mt-2.5 space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
                             {item.changes && item.changes.length > 0 && (
                               <div className="space-y-1.5">
                                 {item.changes.map((c, idx) => (
@@ -4107,7 +4107,7 @@ function KanbanDraggableCard({
         }
       }}
       className={toneCn(
-        "group tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] text-left transition-colors",
+        "group tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] text-start transition-colors",
         density === "compact" ? "space-y-1.5 p-2.5" : "space-y-2.5 p-3",
         isDragging
           ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-lg)] ring-2 ring-[var(--tone-ring)]"
@@ -4143,7 +4143,7 @@ function KanbanDraggableCard({
                   type="button"
                   aria-label={isZh ? "移至上一列" : "Move to previous column"}
                   onClick={() => onMoveByDelta(card, -1)}
-                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                 >
                   <ChevronLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -4153,7 +4153,7 @@ function KanbanDraggableCard({
                   type="button"
                   aria-label={isZh ? "移至下一列" : "Move to next column"}
                   onClick={() => onMoveByDelta(card, 1)}
-                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                 >
                   <ChevronRight size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -4186,7 +4186,7 @@ function KanbanDraggableCard({
               <span
                 key={tag}
                 style={{ fontSize: "var(--tone-text-sm)" }}
-                className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
+                className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
               >
                 {tag}
               </span>
@@ -4358,7 +4358,7 @@ export function ToneKanbanBoard({
                           size={12}
                           strokeWidth={TONE_ICON_STROKE}
                           absoluteStrokeWidth
-                          className="mr-1 text-[var(--tone-warning-ink)]"
+                          className="me-1 text-[var(--tone-warning-ink)]"
                         />
                       )}
                       {onAddCard && (
@@ -4369,7 +4369,7 @@ export function ToneKanbanBoard({
                             setAddingColId(addingColId === col.id ? null : col.id);
                             setNewCardTitle("");
                           }}
-                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                         >
                           <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                         </button>
@@ -4378,7 +4378,7 @@ export function ToneKanbanBoard({
                         type="button"
                         aria-label={isZh ? "折叠列" : "Collapse column"}
                         onClick={() => toggleCol(col.id)}
-                        className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+                        className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                       >
                         <PanelLeftClose
                           size={12}
@@ -4574,12 +4574,12 @@ export function TonePermissionMatrix({
   return (
     <div className={toneCn("space-y-3", className)}>
       <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <table className="w-full border-collapse text-left">
+        <table className="w-full border-collapse text-start">
           <thead>
             <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
               <th
                 style={{ fontSize: "var(--tone-text-sm)" }}
-                className="sticky left-0 z-10 min-w-[200px] border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 font-semibold text-[var(--tone-ink-secondary)]"
+                className="sticky start-0 z-10 min-w-[200px] border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 font-semibold text-[var(--tone-ink-secondary)]"
               >
                 {isZh ? "资源与权限项" : "Resource / Capability"}
               </th>
@@ -4613,7 +4613,7 @@ export function TonePermissionMatrix({
           <tbody className="divide-y divide-[var(--tone-border-subtle)]">
             {resources.map((res) => (
               <tr key={res.id} className="transition-colors hover:bg-[var(--tone-bg-hover)]">
-                <td className="sticky left-0 z-10 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
+                <td className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
                   <div
                     style={{ fontSize: "var(--tone-text-caption)" }}
                     className="font-medium text-[var(--tone-ink)]"
@@ -4650,7 +4650,7 @@ export function TonePermissionMatrix({
                             title={
                               isZh ? "继承自组织策略，不可局部修改" : "Inherited from org policy"
                             }
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-faint)]"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-faint)]"
                           >
                             <Lock size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           </span>
@@ -4780,6 +4780,11 @@ export function ToneApiKeyList({
             <ToneInput
               value={name}
               onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (isImeComposing(e) && e.key === "Enter") {
+                  e.preventDefault();
+                }
+              }}
               leadingIcon={
                 <KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               }
@@ -4854,11 +4859,11 @@ export function ToneApiKeyList({
                 key={item.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="min-w-[min(100%,14rem)] flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       style={{ fontSize: "var(--tone-text-caption)" }}
-                      className="truncate font-medium text-[var(--tone-ink)]"
+                      className="min-w-0 font-medium break-words text-[var(--tone-ink)]"
                     >
                       {item.name}
                     </span>
@@ -4874,7 +4879,7 @@ export function ToneApiKeyList({
                     style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                     className="flex flex-wrap items-center gap-2 text-[var(--tone-ink-muted)]"
                   >
-                    <span className="truncate">
+                    <span className="min-w-0 break-all">
                       {revealed ? item.secret : `${item.prefix}••••••••••••`}
                     </span>
                     {item.lastUsed && (
@@ -4892,7 +4897,7 @@ export function ToneApiKeyList({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex max-w-full shrink-0 flex-wrap items-center gap-1.5">
                   <ToneButton
                     variant="ghost"
                     size="icon"
@@ -4935,6 +4940,13 @@ export function ToneApiKeyList({
                           className="inline-flex items-center gap-1"
                         >
                           <ToneButton
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setConfirmRevokeId(null)}
+                          >
+                            {isZh ? "取消" : "Cancel"}
+                          </ToneButton>
+                          <ToneButton
                             variant="destructive"
                             size="sm"
                             onClick={() => {
@@ -4943,13 +4955,6 @@ export function ToneApiKeyList({
                             }}
                           >
                             {isZh ? "确认吊销" : "Confirm"}
-                          </ToneButton>
-                          <ToneButton
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setConfirmRevokeId(null)}
-                          >
-                            {isZh ? "取消" : "Cancel"}
                           </ToneButton>
                         </motion.div>
                       ) : (
@@ -5165,12 +5170,12 @@ export function TonePricingTable({
 
       {comparisonRows && comparisonRows.length > 0 && (
         <div data-slot="card" className="tone-card tone-scrollbar overflow-x-auto">
-          <table className="w-full border-collapse text-left">
+          <table className="w-full border-collapse text-start">
             <thead>
               <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                 <th
                   style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="sticky left-0 z-10 min-w-[180px] border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 font-semibold text-[var(--tone-ink-secondary)]"
+                  className="sticky start-0 z-10 min-w-[180px] border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 font-semibold text-[var(--tone-ink-secondary)]"
                 >
                   {isZh ? "功能对比" : "Feature Comparison"}
                 </th>
@@ -5190,7 +5195,7 @@ export function TonePricingTable({
                 <tr key={row.id} className="hover:bg-[var(--tone-bg-hover)]">
                   <td
                     style={{ fontSize: "var(--tone-text-caption)" }}
-                    className="sticky left-0 z-10 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5 font-medium text-[var(--tone-ink)]"
+                    className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5 font-medium text-[var(--tone-ink)]"
                   >
                     {row.label}
                   </td>
@@ -5256,7 +5261,7 @@ function resolveHeatmapCellInk(
   // Default sequential palette (--tone-chart-seq-1..5):
   // Steps 0..2 guarantee >=5.2:1 against --tone-ink in both light & dark modes;
   // Step 3 (--tone-chart-seq-4, #e54d2e in both modes) uses dark ink (--tone-ink-on-warning:
-  // #1a1a17 Light 4.51:1 / #111110 Dark 4.89:1) so dark mode stays >=4.5:1 AA;
+  // #09090b Light 5.15:1 / #0a0a0b Dark 5.12:1) so dark mode stays >=4.5:1 AA;
   // Step 4 (--tone-chart-seq-5) pairs with --tone-ink-on-primary (Light 4.90:1 / Dark 8.97:1).
   if (!colorVar) {
     if (seqBucket >= 4) return "var(--tone-ink-on-primary)";
@@ -5719,7 +5724,7 @@ function ChartFrame({
           .map((s) => `${s.label} ${valueFormatter(s.data[c.hoverIdx!])}`)
           .join(", ")}`
       : "";
-  const dot = c.bar ? "rounded-[2px]" : "rounded-full";
+  const dot = c.bar ? "rounded-[calc(var(--tone-radius-sm)*0.35)]" : "rounded-full";
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     pointerDownRef.current = true;
@@ -5834,7 +5839,7 @@ function ChartFrame({
               type="button"
               aria-pressed={!c.hiddenIds.has(s.id)}
               onClick={() => c.toggle(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: c.hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className={`h-2 w-2 ${dot}`} style={{ backgroundColor: s.color }} />
@@ -6907,7 +6912,7 @@ export function ToneSparkline({
             className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 overflow-hidden rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight text-ellipsis whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
-              <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
+              <span className="me-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
             )}
             <span className="font-semibold">{activeValueText}</span>
           </motion.span>
@@ -7114,7 +7119,7 @@ export function ToneDonutChart({
               style={{
                 backgroundColor: hoveredId === a.id ? "var(--tone-bg-hover)" : "transparent",
               }}
-              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors"
+              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]"
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <span
@@ -7127,7 +7132,7 @@ export function ToneDonutChart({
                 <span className="font-semibold text-[var(--tone-ink)]">
                   {valueFormatter(a.value)}
                 </span>
-                <span className="w-10 text-right text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                <span className="w-10 text-end text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {Math.round(a.share * 100)}%
                 </span>
               </span>
@@ -7257,7 +7262,7 @@ export function ToneHeatmapGrid({
           {HEATMAP_OPACITIES.map((op, lvl) => (
             <span
               key={lvl}
-              className="relative h-2.5 w-2.5 overflow-hidden rounded-[2px] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
+              className="relative h-2.5 w-2.5 overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.35)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
             >
               {op > 0 && (
                 <span
@@ -7313,7 +7318,7 @@ export function ToneHeatmapGrid({
                     }}
                     onBlur={() => setHovered(null)}
                     onKeyDown={(e) => {
-                      if (data.length === 0) return;
+                      if (isImeComposing(e) || data.length === 0) return;
                       let targetIdx: number | null = null;
                       if (e.key === "ArrowDown") targetIdx = Math.min(data.length - 1, cellIdx + 1);
                       else if (e.key === "ArrowUp") targetIdx = Math.max(0, cellIdx - 1);
@@ -7327,7 +7332,7 @@ export function ToneHeatmapGrid({
                         focusHeatmapCell(targetIdx);
                       }
                     }}
-                    className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
+                    className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.5)] border bg-[var(--tone-bg-muted)] ${
                       reduced ? "" : "transition-transform duration-[var(--tone-dur-micro)]"
                     } ${active ? "z-10" : ""}`}
                     style={{
@@ -7907,6 +7912,7 @@ export function ToneBreakdownBar({
   };
 
   const handleSegmentKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    if (isImeComposing(e)) return;
     const n = interactiveSegments.length;
     if (!n) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
@@ -8039,9 +8045,8 @@ export function ToneBreakdownBar({
               style={{
                 width: `${widthPct}%`,
                 backgroundColor: seg.color,
-                transformOrigin: "left center",
               }}
-              className="tone-focus h-full min-w-[4px] shrink-0 cursor-pointer border-0 p-0 first:rounded-l-[var(--tone-radius-pill)] last:rounded-r-[var(--tone-radius-pill)]"
+              className="tone-focus h-full min-w-[4px] shrink-0 origin-left cursor-pointer border-0 p-0 first:rounded-s-[var(--tone-radius-pill)] last:rounded-e-[var(--tone-radius-pill)] rtl:origin-right"
             />
           );
         })}
@@ -8065,7 +8070,7 @@ export function ToneBreakdownBar({
                 onBlur={() => setHoveredId((cur) => (cur === seg.id ? null : cur))}
                 onClick={() => handleSegmentClick(seg)}
                 style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-sans)" }}
-                className={`tone-focus tone-tap-highlight-none inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 py-1 transition-colors ${
+                className={`tone-focus tone-tap-highlight-none tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 py-1 transition-colors duration-[var(--tone-dur-micro)] ${
                   isSelected
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -8418,10 +8423,13 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
-              <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: s.color }} />
+              <span
+                className="h-2 w-2 rounded-[calc(var(--tone-radius-sm)*0.35)]"
+                style={{ backgroundColor: s.color }}
+              />
               <span className="font-medium text-[var(--tone-ink-secondary)]">{s.label}</span>
             </button>
           ))}
@@ -8431,11 +8439,14 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className="inline-flex items-center">
-                <span className="h-[2px] w-3 rounded-full" style={{ backgroundColor: s.color }} />
+                <span
+                  className="h-[2px] w-3 rounded-[var(--tone-radius-pill)]"
+                  style={{ backgroundColor: s.color }}
+                />
               </span>
               <span className="font-medium text-[var(--tone-ink-secondary)]">{s.label}</span>
             </button>
@@ -8867,7 +8878,7 @@ export function ToneComboChart({
                       <div key={s.id} className="flex items-center justify-between gap-2">
                         <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-[2px]"
+                            className="h-1.5 w-1.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.35)]"
                             style={{ backgroundColor: s.color }}
                           />
                           <span className="truncate">{s.label}</span>
@@ -9039,7 +9050,7 @@ export function ToneMatrixHeatmap({
           {HEATMAP_OPACITIES.map((op, lvl) => (
             <span
               key={lvl}
-              className="relative h-2.5 w-3.5 overflow-hidden rounded-[2px] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
+              className="relative h-2.5 w-3.5 overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.35)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
             >
               {colorVar ? (
                 op > 0 && (
@@ -9104,7 +9115,7 @@ export function ToneMatrixHeatmap({
               >
                 <div
                   role="rowheader"
-                  className={`truncate pr-2 text-right text-[length:var(--tone-text-sm)] transition-colors ${
+                  className={`truncate pe-2 text-end text-[length:var(--tone-text-sm)] transition-colors ${
                     rowActive
                       ? "font-semibold text-[var(--tone-ink)]"
                       : "font-medium text-[var(--tone-ink-muted)]"
@@ -9143,6 +9154,7 @@ export function ToneMatrixHeatmap({
                       }}
                       onBlur={() => setHovered(null)}
                       onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
                         let nx = xIdx;
                         let ny = yIdx;
                         if (e.key === "ArrowRight") nx = Math.min(xLabels.length - 1, xIdx + 1);
@@ -9302,7 +9314,7 @@ export function ToneFunnelChart({
         <div className="flex flex-wrap items-center gap-4 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-2 w-2 rounded-[2px]"
+              className="h-2 w-2 rounded-[calc(var(--tone-radius-sm)*0.35)]"
               style={{ backgroundColor: "var(--tone-chart-1)" }}
             />
             <span className="font-medium text-[var(--tone-ink-secondary)]">
@@ -9311,7 +9323,7 @@ export function ToneFunnelChart({
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-2 w-2 rounded-[2px]"
+              className="h-2 w-2 rounded-[calc(var(--tone-radius-sm)*0.35)]"
               style={{ backgroundColor: "var(--tone-chart-3)" }}
             />
             <span className="font-medium text-[var(--tone-ink-secondary)]">
@@ -9346,7 +9358,7 @@ export function ToneFunnelChart({
           const isDimmed = hoveredId !== null && hoveredId !== stage.id;
 
           const inner = (
-            <div className="w-full space-y-1.5 text-left">
+            <div className="w-full space-y-1.5 text-start">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -9398,9 +9410,8 @@ export function ToneFunnelChart({
                     style={{
                       width: `${widthPct}%`,
                       backgroundColor: barColor,
-                      transformOrigin: "left center",
                     }}
-                    className="h-full rounded-[var(--tone-radius-md)]"
+                    className="h-full origin-left rounded-[var(--tone-radius-md)] rtl:origin-right"
                   />
                 </div>
                 {comparePct !== null && (
@@ -9424,9 +9435,8 @@ export function ToneFunnelChart({
                       style={{
                         width: `${comparePct}%`,
                         backgroundColor: "var(--tone-chart-3)",
-                        transformOrigin: "left center",
                       }}
-                      className="h-full rounded-[var(--tone-radius-pill)]"
+                      className="h-full origin-left rounded-[var(--tone-radius-pill)] rtl:origin-right"
                     />
                   </div>
                 )}
@@ -9437,7 +9447,7 @@ export function ToneFunnelChart({
           return (
             <div key={stage.id} className="space-y-1.5">
               {showStepRates && idx > 0 && (
-                <div className="tone-tabular flex items-center gap-1.5 pl-6 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                <div className="tone-tabular flex items-center gap-1.5 ps-6 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   <svg
                     width="10"
                     height="10"
@@ -9781,7 +9791,7 @@ export function ToneChartCard({
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-[min(100%,11rem)] flex-1 space-y-1">
           <h3 className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
             {title}
           </h3>
@@ -9812,7 +9822,7 @@ export function ToneChartCard({
         </div>
 
         {(controls || canToggleTable || onExportCsv) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
             {controls}
             {canToggleTable && (
               <ToneSegmentedControl<"chart" | "table">
@@ -9937,8 +9947,8 @@ export function ToneChartCard({
             className="min-h-[180px]"
           />
         ) : activeView === "table" && tableData ? (
-          <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-            <table className="w-full border-collapse text-left text-[length:var(--tone-text-sm)]">
+          <div className="tone-scrollbar overflow-x-auto border-y border-[var(--tone-border-subtle)]">
+            <table className="w-full border-collapse text-start text-[length:var(--tone-text-sm)]">
               <thead>
                 <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                   {tableData.headers.map((h, idx) => (
@@ -9946,7 +9956,7 @@ export function ToneChartCard({
                       key={`${h}-${idx}`}
                       scope="col"
                       className={`px-3 py-2 font-medium text-[var(--tone-ink-secondary)] ${
-                        idx > 0 ? "text-right" : "text-left"
+                        idx > 0 ? "text-end" : "text-start"
                       }`}
                     >
                       {h}
@@ -9965,7 +9975,7 @@ export function ToneChartCard({
                         key={cIdx}
                         className={`tone-tabular px-3 py-2 ${
                           cIdx > 0
-                            ? "text-right text-[var(--tone-ink)]"
+                            ? "text-end text-[var(--tone-ink)]"
                             : "font-medium text-[var(--tone-ink)]"
                         }`}
                       >
@@ -10136,7 +10146,7 @@ export function ToneReasoningPanel({
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left"
+        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
       >
         <div className="flex min-w-0 items-center gap-2">
           {status === "thinking" ? (
@@ -10170,7 +10180,7 @@ export function ToneReasoningPanel({
       <ToneCollapse open={isOpen} unmountOnExit>
         <div className="border-t border-[var(--tone-border-subtle)]">
           <div className="tone-scrollbar max-h-[360px] overflow-y-auto px-4 py-3">
-            <div className="space-y-2 border-l-2 border-[var(--tone-border)] pl-3.5">
+            <div className="space-y-2 border-s-2 border-[var(--tone-border)] ps-3.5">
               {steps && steps.length > 0 && (
                 <ol className="space-y-1.5">
                   {steps.map((step, idx) => (
@@ -10179,7 +10189,7 @@ export function ToneReasoningPanel({
                       style={{ fontSize: "var(--tone-text-caption)" }}
                       className="leading-relaxed text-[var(--tone-ink-muted)]"
                     >
-                      <span className="tone-tabular mr-1.5 text-[var(--tone-ink-faint)]">
+                      <span className="tone-tabular me-1.5 text-[var(--tone-ink-faint)]">
                         {String(idx + 1).padStart(2, "0")}.
                       </span>
                       <span>{step}</span>
@@ -10244,7 +10254,7 @@ export function ToneCitationChip({
           onClick={() => onSelect?.(source)}
           style={{ fontSize: "var(--tone-text-sm)" }}
           className={toneCn(
-            "tone-focus tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+            "tone-focus tone-touch-target tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
             className
           )}
         >
@@ -10276,7 +10286,7 @@ export function ToneCitationChip({
               target="_blank"
               rel="noreferrer noopener"
               aria-label={source.title}
-              className="tone-focus shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <ArrowUpRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </a>
@@ -10284,7 +10294,7 @@ export function ToneCitationChip({
         </div>
         <p
           style={{ fontSize: "var(--tone-text-caption)" }}
-          className="line-clamp-3 border-l-2 border-[var(--tone-border)] pl-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
+          className="line-clamp-3 border-s-2 border-[var(--tone-border)] ps-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
         >
           {source.excerpt}
         </p>
@@ -10338,7 +10348,7 @@ export function ToneSourcesBar({
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2 text-left"
+        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2 text-start [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
       >
         <div className="flex min-w-0 items-center gap-2">
           <BookOpen
@@ -10382,7 +10392,7 @@ export function ToneSourcesBar({
                 key={src.id}
                 type="button"
                 onClick={() => onSelectSource?.(src)}
-                className="group tone-focus tone-hover-card flex cursor-pointer flex-col items-start gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5 text-left"
+                className="group tone-focus flex cursor-pointer flex-col items-start gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <span
@@ -10724,7 +10734,7 @@ function renderDiffLineContent(
               : "color-mix(in srgb, var(--tone-danger) 24%, transparent)",
           color: kind === "add" ? "var(--tone-success-ink)" : "var(--tone-danger-ink)",
         }}
-        className="rounded-[2px] px-0.5 text-inherit"
+        className="rounded-[var(--tone-radius-sm)] px-0.5 text-inherit"
       >
         {seg.text}
       </mark>
@@ -11030,7 +11040,7 @@ export function ToneDiffViewer({
                             type="button"
                             onClick={() => expandContextBlock(entry.collapseKey)}
                             style={{ fontSize: "var(--tone-text-sm)" }}
-                            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 font-sans text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 font-sans text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                           >
                             <UnfoldVertical
                               size={12}
@@ -11058,7 +11068,7 @@ export function ToneDiffViewer({
                               : isDel
                                 ? "var(--tone-danger-soft)"
                                 : "transparent",
-                            borderLeft: isAdd
+                            borderInlineStart: isAdd
                               ? "2px solid var(--tone-success)"
                               : isDel
                                 ? "2px solid var(--tone-danger)"
@@ -11066,10 +11076,10 @@ export function ToneDiffViewer({
                           }}
                           className="grid grid-cols-[40px_40px_18px_minmax(0,1fr)] items-baseline px-2 py-0.5 leading-5"
                         >
-                          <span className="tone-tabular pr-2 text-right text-[var(--tone-ink-faint)] select-none">
+                          <span className="tone-tabular pe-2 text-end text-[var(--tone-ink-faint)] select-none">
                             {line.oldLine ?? ""}
                           </span>
-                          <span className="tone-tabular pr-2 text-right text-[var(--tone-ink-faint)] select-none">
+                          <span className="tone-tabular pe-2 text-end text-[var(--tone-ink-faint)] select-none">
                             {line.newLine ?? ""}
                           </span>
                           <span
@@ -11101,7 +11111,7 @@ export function ToneDiffViewer({
                             type="button"
                             onClick={() => expandContextBlock(row.collapseKey)}
                             style={{ fontSize: "var(--tone-text-sm)" }}
-                            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 font-sans text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1 font-sans text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                           >
                             <UnfoldVertical
                               size={12}
@@ -11132,7 +11142,7 @@ export function ToneDiffViewer({
                             }}
                             className="grid grid-cols-[36px_16px_minmax(0,1fr)] items-baseline px-2 py-0.5"
                           >
-                            <span className="tone-tabular pr-2 text-right text-[var(--tone-ink-faint)] select-none">
+                            <span className="tone-tabular pe-2 text-end text-[var(--tone-ink-faint)] select-none">
                               {row.left?.oldLine ?? ""}
                             </span>
                             <span
@@ -11167,7 +11177,7 @@ export function ToneDiffViewer({
                             }}
                             className="grid grid-cols-[36px_16px_minmax(0,1fr)] items-baseline px-2 py-0.5"
                           >
-                            <span className="tone-tabular pr-2 text-right text-[var(--tone-ink-faint)] select-none">
+                            <span className="tone-tabular pe-2 text-end text-[var(--tone-ink-faint)] select-none">
                               {row.right?.newLine ?? ""}
                             </span>
                             <span
@@ -11344,7 +11354,7 @@ export function ToneAgentTree({
           {/* Left Tree Node */}
           <div
             className="flex min-w-0 flex-1 items-center gap-1.5"
-            style={{ paddingLeft: `${depth * 18}px` }}
+            style={{ paddingInlineStart: `${depth * 18}px` }}
           >
             {hasChildren ? (
               <button
@@ -11367,7 +11377,7 @@ export function ToneAgentTree({
             <button
               type="button"
               onClick={() => handleSelect(node)}
-              className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+              className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-start"
             >
               {renderTreeStatusIcon(node.status)}
               <span
@@ -11401,7 +11411,7 @@ export function ToneAgentTree({
             onClick={() => handleSelect(node)}
             className="tone-focus flex w-full shrink-0 cursor-pointer items-center gap-2.5 sm:w-52"
           >
-            <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+            <div className="relative h-2 flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
               <motion.span
                 initial={reduced ? { scaleX: 1 } : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -11423,12 +11433,12 @@ export function ToneAgentTree({
                           ? "var(--tone-chart-1)"
                           : "var(--tone-chart-2)",
                 }}
-                className="absolute inset-y-0 rounded-full"
+                className="absolute inset-y-0 rounded-[var(--tone-radius-pill)]"
               />
             </div>
             <span
               style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-              className="tone-tabular w-12 shrink-0 text-right text-[var(--tone-ink-muted)]"
+              className="tone-tabular w-12 shrink-0 text-end text-[var(--tone-ink-muted)]"
             >
               {node.durationMs >= 1000
                 ? `${(node.durationMs / 1000).toFixed(1)}s`
@@ -11440,8 +11450,8 @@ export function ToneAgentTree({
         {/* Inline Input / Output JSON Inspector (lazily serialized only when expanded) */}
         <ToneCollapse open={isSelected && hasPayload} unmountOnExit>
           {isSelected && hasPayload && (
-            <div style={{ paddingLeft: `${Math.min(48, depth * 18 + 24)}px` }}>
-              <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
+            <div style={{ paddingInlineStart: `${Math.min(48, depth * 18 + 24)}px` }}>
+              <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -11474,7 +11484,7 @@ export function ToneAgentTree({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-sm)",
                         }}
-                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
                         {safeAiJsonStringify(node.input)}
                       </pre>
@@ -11493,7 +11503,7 @@ export function ToneAgentTree({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-sm)",
                         }}
-                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
                         {safeAiJsonStringify(node.output)}
                       </pre>
@@ -11650,7 +11660,7 @@ export function ToneTokenMeter({
         <button
           type="button"
           className={toneCn(
-            "tone-focus tone-pressable tone-tabular inline-flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
+            "tone-focus tone-pressable tone-touch-target tone-tabular inline-flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
             className
           )}
           style={{ fontSize: "var(--tone-text-sm)" }}
@@ -11688,7 +11698,7 @@ export function ToneTokenMeter({
             {formatCompactTokens(usedTokens)} / {formatCompactTokens(maxTokens)}
           </span>
           {estimatedCostUsd !== undefined && (
-            <span className="hidden border-l border-[var(--tone-border)] pl-2 text-[var(--tone-ink-faint)] sm:inline">
+            <span className="hidden border-s border-[var(--tone-border)] ps-2 text-[var(--tone-ink-faint)] sm:inline">
               ${estimatedCostUsd.toFixed(3)}
             </span>
           )}
@@ -11714,7 +11724,7 @@ export function ToneTokenMeter({
         </div>
 
         {/* Segmented Proportion Bar (GPU-composited cumulative scaleX layers) */}
-        <div className="relative h-2 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+        <div className="relative h-2 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
           {(() => {
             let acc = 0;
             const layers = segs.map((s) => {
@@ -11911,9 +11921,9 @@ export function ToneAgentPlanCard({
           </span>
         </div>
 
-        <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+        <div className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
           <motion.div
-            className="h-full w-full rounded-full bg-[var(--tone-primary)]"
+            className="h-full w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
             style={{ transformOrigin: "left center" }}
             initial={false}
             animate={{ scaleX: pct / 100 }}
@@ -11958,7 +11968,7 @@ export function ToneAgentPlanCard({
                 <button
                   type="button"
                   onClick={() => onToggleStep?.(step.id)}
-                  className="tone-focus flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-left"
+                  className="tone-focus flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-start"
                 >
                   {/* Status Indicator */}
                   <span
@@ -12330,9 +12340,9 @@ export function ToneArtifactCanvas({
   );
 
   const toolbarContent = (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-3.5">
       {/* Left: Title + Type Badge + Streaming Indicator */}
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex max-w-full min-w-0 items-center gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h3
@@ -12341,7 +12351,7 @@ export function ToneArtifactCanvas({
             >
               {title}
             </h3>
-            {typeLabel && <ToneBadge tone="ai">{typeLabel}</ToneBadge>}
+            {typeLabel && <ToneBadge tone="neutral">{typeLabel}</ToneBadge>}
             {streaming && (
               <span
                 style={{ fontSize: "var(--tone-text-sm)" }}
@@ -12369,7 +12379,7 @@ export function ToneArtifactCanvas({
       </div>
 
       {/* Right: Version Picker + View Switcher + Viewport + Utility Actions */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
         {versionOptions.length > 0 && activeVersion && (
           <ToneSelect
             size="sm"
@@ -12377,7 +12387,7 @@ export function ToneArtifactCanvas({
             onValueChange={setVersionId}
             options={versionOptions}
             ariaLabel={isZh ? "选择版本" : "Select version"}
-            className="w-auto min-w-[104px]"
+            className="w-auto max-w-full min-w-[104px]"
           />
         )}
 
@@ -12411,7 +12421,7 @@ export function ToneArtifactCanvas({
           />
         )}
 
-        <div className="flex items-center gap-1 border-l border-[var(--tone-border-subtle)] pl-1.5">
+        <div className="flex items-center gap-1 border-s border-[var(--tone-border-subtle)] ps-1.5">
           {effectiveCode && (
             <ToneCopyButton
               value={effectiveCode}
@@ -12428,7 +12438,7 @@ export function ToneArtifactCanvas({
                 type="button"
                 onClick={handleDownload}
                 aria-label={isZh ? "下载 Artifact" : "Download artifact"}
-                className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
               >
                 <Download size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -12452,7 +12462,7 @@ export function ToneArtifactCanvas({
                     ? "全屏查看"
                     : "Enter fullscreen"
               }
-              className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
             >
               {isFullscreen ? (
                 <Minimize2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -12471,7 +12481,7 @@ export function ToneArtifactCanvas({
                   onClose();
                 }}
                 aria-label={isZh ? "关闭画布" : "Close canvas"}
-                className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
               >
                 <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -12570,7 +12580,7 @@ export function ToneArtifactCanvas({
                       </span>
                       <span
                         aria-hidden="true"
-                        className="h-1.5 w-14 rounded-full bg-[var(--tone-border-strong)]"
+                        className="h-1.5 w-14 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
                       />
                       <span
                         style={{
@@ -12641,8 +12651,8 @@ export function ToneArtifactCanvas({
                             triggerToneSound("tick");
                             onSelectOutline?.(item);
                           }}
-                          style={{ paddingLeft: `${10 + indent}px` }}
-                          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                          style={{ paddingInlineStart: `${10 + indent}px` }}
+                          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                         >
                           <span
                             style={{ fontSize: "var(--tone-text-caption)" }}
@@ -12999,7 +13009,7 @@ export function ToneChatThread({
                     <div
                       className={toneCn(
                         isUser
-                          ? "max-w-[85%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 text-[var(--tone-ink)]"
+                          ? "max-w-[85%] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 text-[var(--tone-ink)]"
                           : "w-full text-[var(--tone-ink)]"
                       )}
                       style={{ fontSize: "var(--tone-text-base)" }}
@@ -13052,7 +13062,7 @@ export function ToneChatThread({
                                   onStop();
                                 }}
                                 style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus tone-pressable tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                               >
                                 <Square size={9} fill="currentColor" strokeWidth={0} />
                                 <span>{resolvedStopLabel}</span>
@@ -13094,7 +13104,7 @@ export function ToneChatThread({
                                   msg.branch.onPrev?.();
                                   msg.branch.onChange?.(msg.branch.current - 1);
                                 }}
-                                className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                                className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
                               >
                                 <ChevronLeft
                                   size={12}
@@ -13122,7 +13132,7 @@ export function ToneChatThread({
                                   msg.branch.onNext?.();
                                   msg.branch.onChange?.(msg.branch.current + 1);
                                 }}
-                                className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+                                className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
                               >
                                 <ChevronRight
                                   size={12}
@@ -13151,7 +13161,7 @@ export function ToneChatThread({
                                 aria-label={isZh ? "有帮助" : "Helpful"}
                                 onClick={() => handleFeedbackToggle(msg, "up")}
                                 className={toneCn(
-                                  "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
+                                  "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11",
                                   fb === "up"
                                     ? "bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]"
                                     : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -13170,7 +13180,7 @@ export function ToneChatThread({
                                 aria-label={isZh ? "无帮助" : "Not helpful"}
                                 onClick={() => handleFeedbackToggle(msg, "down")}
                                 className={toneCn(
-                                  "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)]",
+                                  "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11",
                                   fb === "down"
                                     ? "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
                                     : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -13193,7 +13203,7 @@ export function ToneChatThread({
                                     onRegenerate?.(msg.id);
                                   }}
                                   style={{ fontSize: "var(--tone-text-sm)" }}
-                                  className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                  className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-2 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                                 >
                                   <RotateCcw
                                     size={12}
@@ -13261,7 +13271,7 @@ export function ToneChatThread({
                   scrollToBottom(true);
                 }}
                 style={{ fontSize: "var(--tone-text-sm)" }}
-                className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3.5 py-1.5 font-medium text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3.5 py-1.5 font-medium text-[var(--tone-ink)]"
               >
                 {streaming && (
                   <ToneSpinner
@@ -13507,7 +13517,7 @@ export function ToneToolCallCard({
           triggerToneSound("tick");
           setExpanded(!isExpanded);
         }}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
       >
         <div className="flex min-w-0 items-center gap-2">
           {renderToolCallStatusIcon(status)}
@@ -13576,7 +13586,7 @@ export function ToneToolCallCard({
                     }}
                     className="truncate text-[var(--tone-ink)]"
                   >
-                    <span className="mr-1.5 text-[var(--tone-ink-faint)] select-none">$</span>
+                    <span className="me-1.5 text-[var(--tone-ink-faint)] select-none">$</span>
                     {command ?? toolName}
                   </code>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -13651,7 +13661,7 @@ export function ToneToolCallCard({
                 {sqlResult && sqlResult.columns.length > 0 && (
                   <div className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
                     <div className="tone-scrollbar max-h-52 overflow-auto">
-                      <table className="w-full border-collapse text-left">
+                      <table className="w-full border-collapse text-start">
                         <thead>
                           <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                             {sqlResult.columns.map((col, idx) => (
@@ -13712,7 +13722,7 @@ export function ToneToolCallCard({
             {kind === "search" && (
               <div className="space-y-2">
                 {searchQuery && (
-                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
                     <span
                       style={{ fontSize: "var(--tone-text-caption)" }}
                       className="truncate font-medium text-[var(--tone-ink)]"
@@ -13834,7 +13844,7 @@ export function ToneToolCallCard({
                         target="_blank"
                         rel="noreferrer noopener"
                         aria-label={isZh ? "新窗口打开" : "Open URL"}
-                        className="tone-focus rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus tone-touch-target rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
                         <ArrowUpRight
                           size={12}
@@ -13908,14 +13918,14 @@ export function ToneToolCallCard({
 
             {/* Collapsible Structured Input / Output Payload (Lazy Serialization) */}
             {hasStructuredIO && (
-              <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
+              <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
                 <div className="flex items-center justify-between px-3 py-1.5">
                   <button
                     type="button"
                     aria-expanded={ioOpen}
                     onClick={() => setIoOpen((v) => !v)}
                     style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="tone-focus flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                   >
                     <ChevronRight
                       size={12}
@@ -13954,7 +13964,7 @@ export function ToneToolCallCard({
                               fontFamily: "var(--tone-font-mono)",
                               fontSize: "var(--tone-text-sm)",
                             }}
-                            className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                            className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                           >
                             {serializedIO.inputStr}
                           </pre>
@@ -13973,7 +13983,7 @@ export function ToneToolCallCard({
                               fontFamily: "var(--tone-font-mono)",
                               fontSize: "var(--tone-text-sm)",
                             }}
-                            className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                            className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                           >
                             {serializedIO.outputStr}
                           </pre>
@@ -14119,7 +14129,7 @@ export function ToneContextTray({
         </div>
 
         {/* Multi-Category Segmented Proportion Bar (GPU-composited cumulative scaleX layers) */}
-        <div className="relative h-2 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+        <div className="relative h-2 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
           {(() => {
             let acc = 0;
             const layers = categories.map((cat) => {
@@ -14263,14 +14273,14 @@ export function ToneContextTray({
                         {item.detail}
                       </div>
                     )}
-                    <div className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+                    <div className="mt-1.5 h-1 w-24 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
                       <div
                         style={{
                           transform: `scaleX(${sharePct / 100})`,
                           transformOrigin: "left center",
                           backgroundColor: CONTEXT_CATEGORY_COLORS[item.category],
                         }}
-                        className="h-full w-full rounded-full transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
+                        className="h-full w-full rounded-[var(--tone-radius-pill)] transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
                       />
                     </div>
                   </div>
@@ -14588,6 +14598,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
       <Handle
         type="target"
         position={Position.Left}
+        className="rounded-full"
         style={{
           width: 7,
           height: 7,
@@ -14608,7 +14619,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
               : "var(--tone-border)",
         }}
         className={toneCn(
-          "tone-focus flex cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)]",
+          "tone-focus flex cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] px-3 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)]",
           isSelected ? "shadow-[var(--tone-shadow-sm)]" : "shadow-[var(--tone-shadow-xs)]"
         )}
       >
@@ -14651,6 +14662,7 @@ function ToneAgentFlowNodeCard({ data }: FlowNodeProps<ToneAgentFlowNodeType>) {
       <Handle
         type="source"
         position={Position.Right}
+        className="rounded-full"
         style={{
           width: 7,
           height: 7,
@@ -14862,7 +14874,7 @@ export function ToneAgentGraph({
             onClick={() => adjustZoom(-0.15)}
             disabled={zoom <= 0.6}
             aria-label={isZh ? "缩小" : "Zoom out"}
-            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
           >
             <Minus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -14870,7 +14882,7 @@ export function ToneAgentGraph({
             type="button"
             onClick={resetZoom}
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-            className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9"
+            className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -14879,7 +14891,7 @@ export function ToneAgentGraph({
             onClick={() => adjustZoom(0.15)}
             disabled={zoom >= 1.4}
             aria-label={isZh ? "放大" : "Zoom in"}
-            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
           >
             <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -14973,7 +14985,7 @@ export function ToneAgentGraph({
                     type="button"
                     aria-label={isZh ? "关闭检查器" : "Close inspector"}
                     onClick={() => handleSelect(selectedNode)}
-                    className="tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -14995,7 +15007,7 @@ export function ToneAgentGraph({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-sm)",
                         }}
-                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
                         {safeAiJsonStringify(selectedNode.input)}
                       </pre>
@@ -15014,7 +15026,7 @@ export function ToneAgentGraph({
                           fontFamily: "var(--tone-font-mono)",
                           fontSize: "var(--tone-text-sm)",
                         }}
-                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
                       >
                         {safeAiJsonStringify(selectedNode.output)}
                       </pre>
@@ -15120,7 +15132,12 @@ export function ToneMobileHeader({
         aria-label={resolvedBackLabel}
         className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-start gap-0.5 rounded-[var(--tone-radius-md)] px-1 text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
       >
-        <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        <ChevronLeft
+          size={18}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          className="tone-rtl-flip"
+        />
       </button>
     ) : null);
 
@@ -15153,7 +15170,7 @@ export function ToneMobileHeader({
           onClick={onTitleClick}
           className={[
             "tone-focus tone-tap-highlight-none tone-pressable inline-flex min-h-[44px] max-w-full cursor-pointer flex-col justify-center rounded-[var(--tone-radius-md)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)]",
-            centered ? "mx-auto items-center text-center" : "items-start text-left",
+            centered ? "mx-auto items-center text-center" : "items-start text-start",
           ].join(" ")}
         >
           {body}
@@ -15352,7 +15369,7 @@ export function ToneBottomTabBar({
                       {item.icon}
                       {item.badge === true && (
                         <span
-                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                          className="absolute -end-1 -top-0.5 h-1.5 w-1.5 rounded-full"
                           style={{ backgroundColor: "var(--tone-accent)" }}
                           aria-hidden="true"
                         />
@@ -15364,7 +15381,7 @@ export function ToneBottomTabBar({
                             color: "var(--tone-ink-on-accent)",
                             fontSize: "var(--tone-text-xs)",
                           }}
-                          className="tone-tabular absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                          className="tone-tabular absolute -end-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--tone-radius-pill)] px-1 leading-none font-semibold"
                         >
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
@@ -16201,7 +16218,7 @@ export function ToneDesktopTitlebar({
             ) : (
               <div
                 style={{ width: "var(--tone-traffic-lights-w)", ...DESKTOP_NO_DRAG_STYLE }}
-                className="flex shrink-0 items-center gap-2 pl-1"
+                className="flex shrink-0 items-center gap-2 ps-1"
                 data-simulated-traffic-lights="true"
                 aria-hidden="true"
               >
@@ -16277,7 +16294,7 @@ export function ToneDesktopTitlebar({
         <div style={DESKTOP_NO_DRAG_STYLE} className="flex shrink-0 items-center gap-1.5">
           {right}
           {platform === "windows" && (
-            <div className="ml-1 flex items-center border-l border-[var(--tone-border-subtle)] pl-1.5 text-[var(--tone-ink-muted)]">
+            <div className="ms-1 flex items-center border-s border-[var(--tone-border-subtle)] ps-1.5 text-[var(--tone-ink-muted)]">
               <button
                 type="button"
                 onClick={onMinimize}
@@ -16527,7 +16544,7 @@ export function ToneFloatingDock({
                       if (scrub.shouldSuppressClick()) return;
                       selectItem(item.id);
                     }}
-                    className={`tone-focus tone-tap-highlight-none relative inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`tone-focus tone-touch-target tone-tap-highlight-none relative inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       showLabels
                         ? "min-w-[44px] px-3"
                         : "min-w-[38px] px-1.5 sm:min-w-[44px] sm:px-3"
@@ -16564,7 +16581,7 @@ export function ToneFloatingDock({
                       {item.icon}
                       {item.badge === true && (
                         <span
-                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                          className="absolute -end-1 -top-0.5 h-1.5 w-1.5 rounded-full"
                           style={{ backgroundColor: "var(--tone-accent)" }}
                           aria-hidden="true"
                         />
@@ -16576,7 +16593,7 @@ export function ToneFloatingDock({
                             color: "var(--tone-ink-on-accent)",
                             fontSize: "var(--tone-text-xs)",
                           }}
-                          className="tone-tabular absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                          className="tone-tabular absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--tone-radius-pill)] px-1 leading-none font-semibold"
                         >
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
@@ -16610,14 +16627,21 @@ export function ToneFloatingDock({
           <div
             data-tone-glass-host=""
             data-tone-glass-surface="true"
-            className="tone-glass-floating relative inline-flex min-h-[56px] max-w-full items-center overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
+            data-tone-glass-radius={searchOpen ? "pill" : undefined}
+            className={toneCn(
+              "tone-glass-floating relative inline-flex min-h-[56px] max-w-full items-center overflow-visible border p-1.5",
+              searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+            )}
           >
             <ToneGlassSurfaceProvider tier="floating">
               <motion.div
                 initial={false}
                 animate={{ width: searchOpen ? 220 : 44 }}
                 transition={dockGentleTx}
-                className="relative z-10 flex h-11 max-w-full items-center overflow-hidden rounded-[var(--tone-radius-pill)]"
+                className={toneCn(
+                  "relative z-10 flex h-11 max-w-full items-center overflow-hidden",
+                  searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                )}
               >
                 <motion.button
                   type="button"
@@ -16633,7 +16657,10 @@ export function ToneFloatingDock({
                       inputRef.current?.focus();
                     }
                   }}
-                  className="tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                  className={toneCn(
+                    "tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]",
+                    searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                  )}
                 >
                   <Search
                     size={16}
@@ -16659,7 +16686,7 @@ export function ToneFloatingDock({
                           : { opacity: 0, x: -6, transition: dockFadeTx }
                       }
                       transition={dockGentleTx}
-                      className="flex min-w-[186px] flex-1 items-center gap-1 pr-0.5"
+                      className="flex min-w-[186px] flex-1 items-center gap-1 pe-0.5"
                     >
                       <input
                         ref={inputRef}
@@ -16667,7 +16694,7 @@ export function ToneFloatingDock({
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                          if (isImeComposing(e)) return;
                           if (e.key === "Escape") {
                             setQuery("");
                             setSearchOpen(false);
@@ -16683,7 +16710,7 @@ export function ToneFloatingDock({
                           setQuery("");
                           setSearchOpen(false);
                         }}
-                        className="tone-focus tone-pressable tone-press-icon inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus tone-pressable tone-press-icon inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
                         <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </button>
@@ -16769,6 +16796,8 @@ export interface ToneAppShellProps {
   onMobileTabChange?: (id: string) => void;
   /** Optional explicit id for `<main>` landmark (used by built-in Skip-to-Content link) */
   mainId?: string;
+  /** Semantic element rendered for the main content well (default `"main"`; pass `"div"` in embedded previews) */
+  mainAs?: "main" | "div";
   /** Main content container max-width constraint (default `"xl"` via `--tone-container-xl`) */
   maxWidth?: "sm" | "md" | "lg" | "xl" | "full";
   /** Apply default page padding tokens to the main content well (default `true`) */
@@ -16810,6 +16839,7 @@ export function ToneAppShell({
   activeMobileTabId,
   onMobileTabChange,
   mainId: mainIdProp,
+  mainAs = "main",
   maxWidth = "xl",
   padded = true,
   forceMobile,
@@ -16899,16 +16929,18 @@ export function ToneAppShell({
       <ToneScrollHeader
         scrollTargetRef={contained ? scrollRef : undefined}
         progressiveBlur
+        borderedAtRest
         className={vtHeaderClass}
       >
-        {sheetInspectorTrigger ? (
-          <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
-            <div className="min-w-0 flex-1">{header}</div>
-            {sheetInspectorTrigger}
-          </div>
-        ) : (
-          header
-        )}
+        <div
+          className={[
+            "flex min-h-12 w-full min-w-0 items-center justify-between gap-2 py-1.5",
+            sheetInspectorTrigger ? "ps-4 pe-2 sm:ps-5" : "px-4 sm:px-5",
+          ].join(" ")}
+        >
+          <div className="min-w-0 flex-1">{header}</div>
+          {sheetInspectorTrigger}
+        </div>
       </ToneScrollHeader>
     ) : null;
 
@@ -16938,9 +16970,16 @@ export function ToneAppShell({
       <ToneScrollHeader
         scrollTargetRef={contained ? scrollRef : undefined}
         progressiveBlur
+        borderedAtRest
         className={vtHeaderClass}
       >
-        <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
+        <div
+          className={[
+            "flex min-h-12 w-full min-w-0 items-center justify-between gap-2 py-1",
+            mobileMenuTrigger ? "ps-2" : "ps-4",
+            sheetInspectorTrigger ? "pe-2" : "pe-4",
+          ].join(" ")}
+        >
           {mobileMenuTrigger}
           <div className="min-w-0 flex-1">{header}</div>
           {sheetInspectorTrigger}
@@ -16951,6 +16990,7 @@ export function ToneAppShell({
     );
 
   const activeHeaderNode = isMobile ? mobileHeaderNode : desktopHeaderNode;
+  const MainTag = mainAs;
 
   return (
     <div
@@ -16969,7 +17009,7 @@ export function ToneAppShell({
       {/* Accessible Skip-to-Content Landmark Link */}
       <a
         href={`#${resolvedMainId}`}
-        className="tone-focus sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[var(--tone-z-toast)] focus:rounded-[var(--tone-radius-md)] focus:bg-[var(--tone-primary)] focus:px-3 focus:py-1.5 focus:text-[length:var(--tone-text-sm)] focus:font-medium focus:text-[var(--tone-ink-on-primary)] focus:shadow-[var(--tone-shadow-md)]"
+        className="tone-focus sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[var(--tone-z-toast)] focus:rounded-[var(--tone-radius-md)] focus:bg-[var(--tone-primary)] focus:px-3 focus:py-1.5 focus:text-[length:var(--tone-text-sm)] focus:font-medium focus:text-[var(--tone-ink-on-primary)] focus:shadow-[var(--tone-shadow-md)]"
       >
         {isZh ? "跳至主内容" : "Skip to main content"}
       </a>
@@ -16984,17 +17024,14 @@ export function ToneAppShell({
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
             enableViewTransition ? "tone-vt-persist-sidebar" : "",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-r border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
           ]
             .filter(Boolean)
             .join(" ")}
         >
           {sidebarHeader && (
-            <div
-              style={{ padding: "var(--tone-space-3)" }}
-              className="shrink-0 border-b border-[var(--tone-border-subtle)]"
-            >
-              {sidebarHeader}
+            <div className="flex min-h-12 shrink-0 items-center border-b border-[var(--tone-border-subtle)] px-4 py-1.5">
+              <div className="min-w-0 flex-1">{sidebarHeader}</div>
             </div>
           )}
           <div
@@ -17023,7 +17060,7 @@ export function ToneAppShell({
       >
         {activeHeaderNode}
 
-        <main
+        <MainTag
           id={resolvedMainId}
           tabIndex={-1}
           style={{
@@ -17060,7 +17097,7 @@ export function ToneAppShell({
             .join(" ")}
         >
           {children}
-        </main>
+        </MainTag>
 
         {showMobileBar && mobileTabs && onMobileTabChange && (
           <ToneBottomTabBar
@@ -17091,13 +17128,13 @@ export function ToneAppShell({
             contained ? "h-full" : "sticky top-0 h-dvh",
             "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             desktopInspectorExpanded
-              ? "border-l border-[var(--tone-rail)] opacity-100"
-              : "pointer-events-none border-l-0 opacity-0",
+              ? "border-s border-[var(--tone-rail)] opacity-100"
+              : "pointer-events-none border-s-0 opacity-0",
           ].join(" ")}
         >
           <div style={{ width: inspectorWidth }} className="flex h-full min-h-0 flex-col">
             {(inspectorTitle || onInspectorClose) && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
+              <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-1.5">
                 <span className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
                   {inspectorTitle}
                 </span>
@@ -17106,7 +17143,7 @@ export function ToneAppShell({
                     type="button"
                     aria-label={isZh ? "关闭检查器" : "Close inspector"}
                     onClick={onInspectorClose}
-                    className="tone-focus tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -17173,6 +17210,8 @@ export interface TonePageHeaderProps {
   breadcrumb?: React.ReactNode;
   /** Primary page heading styled with `.tone-display-heading` */
   title: React.ReactNode;
+  /** Semantic heading level for the title (default `"h1"`; pass `"h2"` or `"h3"` in embedded previews) */
+  headingAs?: "h1" | "h2" | "h3";
   /** Optional concise status indicator or badge rendered next to the title */
   status?: React.ReactNode;
   /** Optional concise business metadata (counts, environment, timestamps) */
@@ -17187,12 +17226,14 @@ export interface TonePageHeaderProps {
 export function TonePageHeader({
   breadcrumb,
   title,
+  headingAs = "h1",
   status,
   meta,
   actions,
   bordered = true,
   className = "",
 }: TonePageHeaderProps) {
+  const HeadingTag = headingAs;
   return (
     <div
       style={{
@@ -17213,12 +17254,12 @@ export function TonePageHeader({
       >
         <div style={{ gap: "var(--tone-space-1)" }} className="flex min-w-0 flex-1 flex-col">
           <div style={{ gap: "var(--tone-gap-inline)" }} className="flex flex-wrap items-center">
-            <h1
+            <HeadingTag
               style={{ fontSize: "var(--tone-text-2xl)" }}
               className="tone-display-heading min-w-0 text-[var(--tone-ink)]"
             >
               {title}
-            </h1>
+            </HeadingTag>
             {status && <span className="shrink-0">{status}</span>}
           </div>
           {meta && (
@@ -17340,6 +17381,13 @@ export function ToneSettingsSection({
 
 const useFluidLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+const TRAY_CONCENTRIC_STYLE = {
+  "--tone-parent-radius": "var(--tone-radius-xl)",
+  "--tone-parent-pad": "12px",
+  "--tone-radius-concentric":
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+} as React.CSSProperties;
 
 /* --- 1. ToneFluidTray (Family-style Single-Surface Height-Morphing Tray) --- */
 
@@ -17548,7 +17596,7 @@ export function ToneFluidTray({
                   width: "var(--tone-sheet-handle-w, 36px)",
                   height: "var(--tone-sheet-handle-h, 4px)",
                 }}
-                className="rounded-full bg-[var(--tone-border-strong)]"
+                className="tone-drawer-handle rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
               />
             </div>
           )}
@@ -17562,7 +17610,12 @@ export function ToneFluidTray({
                     aria-label={backLabel ?? (isZh ? "返回" : "Back")}
                     className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <ChevronLeft
+                      size={15}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      className="tone-rtl-flip"
+                    />
                   </button>
                 )}
                 {(title || subtitle) && (
@@ -17622,12 +17675,18 @@ export function ToneFluidTray({
 
   const surfaceShell =
     effectiveSurface === "glass" ? (
-      <ToneGlass tier="floating" rounded="xl" className={toneCn("w-full", className)}>
+      <ToneGlass
+        tier="floating"
+        rounded="xl"
+        style={TRAY_CONCENTRIC_STYLE}
+        className={toneCn("w-full", className)}
+      >
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)]">{innerBody}</div>
       </ToneGlass>
     ) : (
       <div
         data-tone-surface="solid"
+        style={TRAY_CONCENTRIC_STYLE}
         className={toneCn(
           "tone-card w-full overflow-hidden rounded-[var(--tone-radius-xl)] shadow-[var(--tone-shadow-lg)]",
           className
@@ -18049,7 +18108,6 @@ export function ToneDynamicPill({
             scale: 1,
             y: 0,
             width: isExpanded ? 360 : "auto",
-            borderRadius: isExpanded ? 22 : 16,
           }}
           exit={
             reduced
@@ -18064,9 +18122,18 @@ export function ToneDynamicPill({
           transition={pillMorphTransition}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className={toneCn("inline-block max-w-full", className)}
+          className={toneCn(
+            "inline-block max-w-full transition-[border-radius] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            isExpanded ? "rounded-[var(--tone-radius-xl)]" : "rounded-[var(--tone-radius-pill)]",
+            className
+          )}
         >
-          <ToneGlass tier="floating" interactive={!reduced} className="relative rounded-[inherit]">
+          <ToneGlass
+            tier="floating"
+            rounded={isExpanded ? "xl" : "pill"}
+            interactive={!reduced}
+            className="relative"
+          >
             <div className="overflow-hidden rounded-[inherit]">
               <div role="status" aria-live="polite" className="flex items-center gap-2 px-4 py-2.5">
                 <button
@@ -18086,7 +18153,7 @@ export function ToneDynamicPill({
                   }
                   onClick={toggleExpand}
                   className={toneCn(
-                    "tone-focus flex min-w-0 flex-1 items-center gap-2 text-left",
+                    "tone-focus flex min-w-0 flex-1 items-center gap-2 text-start",
                     canExpand ? "cursor-pointer" : "cursor-default"
                   )}
                 >
@@ -18141,7 +18208,7 @@ export function ToneDynamicPill({
                       initial={false}
                       animate={{ rotate: isExpanded ? 180 : 0 }}
                       transition={pillSnappyTransition}
-                      className="ml-auto inline-flex shrink-0 text-[var(--tone-ink-faint)]"
+                      className="ms-auto inline-flex shrink-0 text-[var(--tone-ink-faint)]"
                     >
                       <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </motion.span>
@@ -18150,7 +18217,7 @@ export function ToneDynamicPill({
 
                 {hasQueue && queueLength > 1 && (
                   <div
-                    className="flex shrink-0 items-center gap-1 border-l border-[var(--tone-border-subtle)] pl-1.5"
+                    className="flex shrink-0 items-center gap-1 border-s border-[var(--tone-border-subtle)] ps-1.5"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <span
@@ -18166,7 +18233,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex - 1)}
                       aria-label={isZh ? "上一个任务" : "Previous task"}
-                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -18174,7 +18241,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex + 1)}
                       aria-label={isZh ? "下一个任务" : "Next task"}
-                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -18230,7 +18297,7 @@ export function ToneDynamicPill({
                               fontFamily: "var(--tone-font-mono)",
                               fontSize: "var(--tone-text-sm)",
                             }}
-                            className="tone-tabular ml-auto shrink-0 font-medium text-[var(--tone-ink-secondary)]"
+                            className="tone-tabular ms-auto shrink-0 font-medium text-[var(--tone-ink-secondary)]"
                           >
                             {clampedProgress}%
                           </span>
@@ -18242,7 +18309,7 @@ export function ToneDynamicPill({
                           aria-valuenow={clampedProgress}
                           aria-valuemin={0}
                           aria-valuemax={100}
-                          className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--tone-border-subtle)]"
+                          className="h-[2px] w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-subtle)]"
                         >
                           <motion.div
                             initial={false}
@@ -18252,7 +18319,7 @@ export function ToneDynamicPill({
                               backgroundColor: progressColor,
                               transformOrigin: "left center",
                             }}
-                            className="h-full w-full rounded-full"
+                            className="h-full w-full rounded-[var(--tone-radius-pill)]"
                           />
                         </div>
                       )}
@@ -18276,7 +18343,7 @@ export function ToneDynamicPill({
                       >
                         {isZh ? `任务队列 (${queue.length})` : `Task Queue (${queue.length})`}
                       </div>
-                      <div className="tone-scrollbar max-h-44 space-y-1 overflow-y-auto pr-0.5">
+                      <div className="tone-scrollbar max-h-44 space-y-1 overflow-y-auto pe-0.5">
                         {queue.map((item, idx) => {
                           const isCurrent = idx === activeQueueIndex;
                           const itemPct =
@@ -18289,7 +18356,7 @@ export function ToneDynamicPill({
                               type="button"
                               onClick={() => selectQueueIndex(idx)}
                               className={toneCn(
-                                "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)]",
+                                "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)]",
                                 isCurrent
                                   ? "border-[var(--tone-border)] bg-[var(--tone-bg-selected)]"
                                   : "border-transparent hover:bg-[var(--tone-bg-hover)]"
@@ -18440,6 +18507,7 @@ export function ToneSelectionToolbar({
   const internalRef = React.useRef<HTMLDivElement | null>(null);
   const toolbarRef = React.useRef<HTMLDivElement | null>(null);
   const inlineInputRef = React.useRef<HTMLInputElement | null>(null);
+  const composingRef = React.useRef(false);
   const [coords, setCoords] = React.useState<SelectionCoords | null>(null);
   const [portalActive, setPortalActive] = React.useState(false);
   const [activeInputAction, setActiveInputAction] = React.useState<ToneSelectionAction | null>(
@@ -18691,7 +18759,7 @@ export function ToneSelectionToolbar({
                           : { opacity: 0, scale: 0.96, transition: toolbarInnerExitTransition }
                       }
                       transition={toolbarSnappyTransition}
-                      className="flex items-center gap-1.5 pr-0.5"
+                      className="flex items-center gap-1.5 pe-0.5"
                     >
                       <button
                         type="button"
@@ -18703,7 +18771,12 @@ export function ToneSelectionToolbar({
                         aria-label={isZh ? "返回操作条" : "Back to actions"}
                         className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
-                        <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <ArrowLeft
+                          size={13}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="tone-rtl-flip"
+                        />
                       </button>
 
                       {activeInputAction.icon && (
@@ -18716,9 +18789,15 @@ export function ToneSelectionToolbar({
                         ref={inlineInputRef}
                         type="text"
                         value={inputValue}
+                        onCompositionStart={() => {
+                          composingRef.current = true;
+                        }}
+                        onCompositionEnd={() => {
+                          composingRef.current = false;
+                        }}
                         onChange={(e) => setInputValue(e.target.value)}
                         onKeyDown={(e) => {
-                          if (isImeComposing(e)) return;
+                          if (isImeComposing(e) || composingRef.current) return;
                           if (e.key === "Enter") {
                             e.preventDefault();
                             handleSubmitInlineInput();
@@ -18805,7 +18884,7 @@ export function ToneSelectionToolbar({
                             }}
                             style={{ fontSize: "var(--tone-text-sm)" }}
                             className={toneCn(
-                              "tone-focus inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                              "tone-focus tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                               action.destructive
                                 ? "text-[var(--tone-danger-ink)] hover:bg-[var(--tone-danger-soft)]"
                                 : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
@@ -18815,7 +18894,7 @@ export function ToneSelectionToolbar({
                             {action.icon && <span className="shrink-0">{action.icon}</span>}
                             <span>{action.label}</span>
                             {action.shortcut && (
-                              <ToneKbd className="ml-0.5">{action.shortcut}</ToneKbd>
+                              <ToneKbd className="ms-0.5">{action.shortcut}</ToneKbd>
                             )}
                           </button>
                         </React.Fragment>
@@ -18871,6 +18950,8 @@ export interface ToneEditorialHeroProps {
   eyebrow?: React.ReactNode;
   /** Primary display headline rendered with fluid `--tone-text-display-*` scale */
   title: React.ReactNode;
+  /** Semantic heading level for the display headline (default `"h1"`; pass `"h2"` or `"h3"` in embedded previews) */
+  headingAs?: "h1" | "h2" | "h3";
   /** Concise single-paragraph lead copy below the title */
   lead?: React.ReactNode;
   /** Action controls row (e.g. primary CTA + secondary/glass trigger) */
@@ -18898,6 +18979,7 @@ export interface ToneEditorialHeroProps {
 export function ToneEditorialHero({
   eyebrow,
   title,
+  headingAs = "h1",
   lead,
   actions,
   meta,
@@ -18914,6 +18996,7 @@ export function ToneEditorialHero({
   const activeLocale = useToneLocale(locale);
   const isCentered = align === "center" && layout === "stacked";
   const isSplit = layout === "split" && Boolean(media);
+  const HeadingTag = headingAs;
 
   return (
     <section
@@ -18952,13 +19035,13 @@ export function ToneEditorialHero({
               </div>
             )}
 
-            <h1
+            <HeadingTag
               lang={activeLocale}
               style={{ fontSize: DISPLAY_SIZE_VARS[size] }}
               className={toneCn("tone-display-title", isCentered ? "max-w-4xl" : "max-w-4xl")}
             >
               {title}
-            </h1>
+            </HeadingTag>
 
             {lead && (
               <p
@@ -19327,7 +19410,7 @@ export function ToneIndexedList({
             </div>
 
             {(item.meta || item.action || (interactive && !hasDedicatedAction)) && (
-              <div className="flex shrink-0 items-center justify-between gap-3 pl-10 sm:justify-end sm:pl-0">
+              <div className="flex shrink-0 items-center justify-between gap-3 ps-10 sm:justify-end sm:ps-0">
                 {item.meta && (
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -19353,7 +19436,7 @@ export function ToneIndexedList({
         );
 
         const baseRowClass = toneCn(
-          "group flex min-h-[44px] w-full items-center text-left",
+          "group flex min-h-[44px] w-full items-center text-start",
           rowPad,
           item.active && "bg-[var(--tone-bg-selected)]",
           !item.active && interactive && "tone-editorial-row",
@@ -19534,7 +19617,7 @@ export function ToneFeatureStage({
             onClick={() => selectIndex(idx, false)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={toneCn(
-              "tone-focus tone-tap-highlight-none relative flex min-h-[52px] w-full cursor-pointer items-start gap-4 rounded-[var(--tone-radius-md)] px-4 py-3.5 text-left transition-colors",
+              "tone-focus tone-tap-highlight-none relative flex min-h-[52px] w-full cursor-pointer items-start gap-4 rounded-[var(--tone-radius-md)] px-4 py-3.5 text-start transition-colors",
               isActive
                 ? "tone-nav-item-active text-[var(--tone-ink)]"
                 : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -19771,8 +19854,8 @@ export function ToneDirectoryHeader({
                 key={stat.id}
                 className={toneCn(
                   "min-w-0",
-                  idx > 0 ? "sm:pl-6" : "",
-                  idx < stats.length - 1 ? "sm:pr-6" : ""
+                  idx > 0 ? "sm:ps-6" : "",
+                  idx < stats.length - 1 ? "sm:pe-6" : ""
                 )}
               >
                 <dt
@@ -19858,7 +19941,7 @@ export function ToneDirectoryBar({
         className
       )}
     >
-      <div className="tone-no-scrollbar min-w-0 overflow-x-auto py-0.5">
+      <div className="tone-no-scrollbar -mx-3 -my-3 min-w-0 overflow-x-auto px-3 py-3">
         <ToneSegmentedControl<string>
           ariaLabel={ariaLabel ?? (isZh ? "分类筛选" : "Category filters")}
           size="sm"
@@ -19891,7 +19974,7 @@ export function ToneDirectoryBar({
                 value={query ?? ""}
                 onChange={(e) => onQueryChange?.(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                  if (isImeComposing(e)) return;
                   if (e.key === "Escape" && query) {
                     onQueryChange?.("");
                   }
@@ -20032,7 +20115,7 @@ export function ToneShowcaseCard({
   );
 
   const cardClass = toneCn(
-    "group tone-card flex h-full flex-col overflow-hidden text-left",
+    "group tone-card flex h-full flex-col overflow-hidden text-start",
     interactive && "tone-hover-card tone-focus tone-tap-highlight-none cursor-pointer",
     className
   );
@@ -20146,10 +20229,10 @@ export function ToneActionTile({
         {icon && (
           <span
             className={toneCn(
-              "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border",
+              "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)]",
               isPrimary
-                ? "tone-tactile-bevel border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"
+                ? "tone-tactile-bevel bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"
             )}
           >
             {icon}
@@ -20181,7 +20264,7 @@ export function ToneActionTile({
   );
 
   const sharedClass = toneCn(
-    "group flex min-h-[124px] w-full p-5 text-left transition-colors",
+    "group flex min-h-[124px] w-full p-5 text-start transition-colors",
     surfaceClass,
     interactive && "tone-focus tone-pressable tone-tap-highlight-none cursor-pointer",
     disabled && "cursor-not-allowed opacity-[var(--tone-opacity-disabled)]",
@@ -20307,7 +20390,7 @@ export function ToneMarquee({
       className={toneCn("tone-marquee", fadeEdges && "tone-marquee-fade", className)}
     >
       <div style={trackStyle} className="tone-marquee-track">
-        <div className="flex shrink-0 items-center gap-3 pr-3">
+        <div className="flex shrink-0 items-center gap-3 pe-3">
           {items.map((item) => (
             <div key={item.id} className="flex shrink-0 items-center">
               {item.content}
@@ -20318,7 +20401,7 @@ export function ToneMarquee({
           aria-hidden="true"
           inert={true}
           data-tone-marquee-clone="true"
-          className="flex shrink-0 items-center gap-3 pr-3"
+          className="flex shrink-0 items-center gap-3 pe-3"
         >
           {items.map((item) => (
             <div key={`${item.id}-clone`} className="flex shrink-0 items-center">
@@ -20359,7 +20442,7 @@ export interface ToneSlashMenuProps {
   query?: string;
   onQueryChange?: (query: string) => void;
   onSelect?: (item: ToneSlashCommandItem) => void;
-  /** Render inside elevated overlay glass chrome (default `"glass"`) or solid card */
+  /** Render inside elevated overlay glass chrome or solid card (default `"solid"`) */
   surface?: "glass" | "solid";
   /** Show built-in `/ ...` filter header (default `true`) */
   showSearch?: boolean;
@@ -20378,7 +20461,7 @@ export function ToneSlashMenu({
   query: controlledQuery,
   onQueryChange,
   onSelect,
-  surface = "glass",
+  surface = "solid",
   showSearch = true,
   showPreview = false,
   placeholder,
@@ -20615,7 +20698,7 @@ export function ToneSlashMenu({
                         }}
                         onClick={() => triggerSelect(item)}
                         className={toneCn(
-                          "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors",
+                          "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start transition-colors [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                           isActive
                             ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -20624,7 +20707,7 @@ export function ToneSlashMenu({
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           {item.icon && (
-                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]">
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
                               {item.icon}
                             </span>
                           )}
@@ -20659,7 +20742,7 @@ export function ToneSlashMenu({
         </div>
 
         {showPreview && activeItem && (
-          <div className="hidden flex-col justify-between border-l border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 sm:flex">
+          <div className="hidden flex-col justify-between border-s border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 sm:flex">
             <div className="space-y-1.5">
               <div
                 style={{ fontSize: "var(--tone-text-sm)" }}
@@ -20811,17 +20894,17 @@ export function ToneAnnotationThread({
   return (
     <div data-slot="card" className={toneCn("tone-card flex flex-col overflow-hidden", className)}>
       {/* Header + Open/Resolved Switch */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <MessageSquare
             size={13}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className="text-[var(--tone-ink-muted)]"
+            className="shrink-0 text-[var(--tone-ink-muted)]"
           />
           <span
             style={{ fontSize: "var(--tone-text-caption)" }}
-            className="font-semibold text-[var(--tone-ink)]"
+            className="font-semibold whitespace-nowrap text-[var(--tone-ink)]"
           >
             {isZh ? "批注" : "Annotations"}
           </span>
@@ -20909,7 +20992,7 @@ export function ToneAnnotationThread({
                 <div className="flex items-start justify-between gap-2">
                   <blockquote
                     style={{ fontSize: "var(--tone-text-caption)" }}
-                    className="line-clamp-2 min-w-0 flex-1 border-l-2 border-[var(--tone-accent)] pl-2.5 text-[var(--tone-ink-secondary)]"
+                    className="line-clamp-2 min-w-0 flex-1 border-s-2 border-[var(--tone-accent)] ps-2.5 text-[var(--tone-ink-secondary)]"
                   >
                     {thread.quote}
                   </blockquote>
@@ -20947,7 +21030,7 @@ export function ToneAnnotationThread({
 
                 {/* Optional Inline Suggestion Block */}
                 {thread.suggestion && (
-                  <div className="space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5">
+                  <div className="space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span
                         style={{ fontSize: "var(--tone-text-sm)" }}
@@ -20991,7 +21074,7 @@ export function ToneAnnotationThread({
                             className="inline-flex items-center gap-1.5 font-semibold text-[var(--tone-ink)]"
                           >
                             <span>{c.author}</span>
-                            {c.isAi && <ToneBadge tone="ai">AI</ToneBadge>}
+                            {c.isAi && <ToneBadge tone="neutral">AI</ToneBadge>}
                           </span>
                           <span
                             style={{ fontSize: "var(--tone-text-sm)" }}
@@ -21057,6 +21140,8 @@ export type ToneDocumentStatus = "draft" | "review" | "published" | "verified";
 
 export interface ToneDocumentHeaderProps {
   title: string;
+  /** Semantic heading level for the document title (default `"h1"`; pass `"h2"` or `"h3"` in embedded previews) */
+  headingAs?: "h1" | "h2" | "h3";
   onTitleChange?: (nextTitle: string) => void;
   subtitle?: string;
   eyebrow?: React.ReactNode;
@@ -21085,6 +21170,7 @@ const DOC_STATUS_META: Record<
 
 export function ToneDocumentHeader({
   title,
+  headingAs = "h1",
   onTitleChange,
   subtitle,
   eyebrow,
@@ -21101,6 +21187,7 @@ export function ToneDocumentHeader({
 }: ToneDocumentHeaderProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
+  const HeadingTag = headingAs;
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(title);
 
@@ -21131,7 +21218,7 @@ export function ToneDocumentHeader({
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="min-w-[min(100%,16rem)] flex-1 space-y-2.5">
           {(eyebrow || statusMeta) && (
             <div className="flex flex-wrap items-center gap-2">
               {eyebrow && (
@@ -21145,9 +21232,9 @@ export function ToneDocumentHeader({
             </div>
           )}
 
-          <div className="flex items-start gap-3">
+          <div className="flex min-w-0 items-start gap-3">
             {icon && (
-              <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
+              <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
                 {icon}
               </span>
             )}
@@ -21172,10 +21259,10 @@ export function ToneDocumentHeader({
                   className="tone-display-heading tone-focus w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 py-0.5 text-[var(--tone-ink)] outline-none"
                 />
               ) : onTitleChange ? (
-                <h1
+                <HeadingTag
                   lang={activeLocale}
                   style={{ fontSize: "var(--tone-text-2xl)" }}
-                  className="tone-display-heading text-[var(--tone-ink)]"
+                  className="tone-display-heading break-words text-[var(--tone-ink)]"
                 >
                   <button
                     type="button"
@@ -21183,9 +21270,9 @@ export function ToneDocumentHeader({
                       setDraft(title);
                       setEditing(true);
                     }}
-                    className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-left"
+                    className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-start"
                   >
-                    <span>{title}</span>
+                    <span className="min-w-0 break-words">{title}</span>
                     <Pencil
                       size={13}
                       strokeWidth={TONE_ICON_STROKE}
@@ -21194,21 +21281,21 @@ export function ToneDocumentHeader({
                       className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
                     />
                   </button>
-                </h1>
+                </HeadingTag>
               ) : (
-                <h1
+                <HeadingTag
                   lang={activeLocale}
                   style={{ fontSize: "var(--tone-text-2xl)" }}
-                  className="tone-display-heading text-[var(--tone-ink)]"
+                  className="tone-display-heading break-words text-[var(--tone-ink)]"
                 >
                   {title}
-                </h1>
+                </HeadingTag>
               )}
 
               {subtitle && (
                 <p
                   style={{ fontSize: "var(--tone-text-base)" }}
-                  className="tone-wrap-phrase mt-1.5 text-[var(--tone-ink-muted)]"
+                  className="tone-wrap-phrase mt-1.5 break-words text-[var(--tone-ink-muted)]"
                 >
                   {subtitle}
                 </p>
@@ -21217,7 +21304,9 @@ export function ToneDocumentHeader({
           </div>
         </div>
 
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        )}
       </div>
 
       {/* Metadata Strip */}
@@ -21369,7 +21458,7 @@ export function ToneBookmarkCard({
       {hasMedia && (
         <div
           className={toneCn(
-            "hidden shrink-0 overflow-hidden border-l border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] sm:flex sm:items-center sm:justify-center",
+            "hidden shrink-0 overflow-hidden border-s border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] sm:flex sm:items-center sm:justify-center",
             compact ? "w-28" : "w-40"
           )}
         >
@@ -21387,7 +21476,7 @@ export function ToneBookmarkCard({
   );
 
   const sharedClass = toneCn(
-    "group tone-card tone-hover-card tone-focus flex w-full overflow-hidden rounded-[var(--tone-radius-xl)] text-left transition-colors",
+    "group tone-card tone-hover-card tone-focus flex w-full overflow-hidden rounded-[var(--tone-radius-xl)] text-start transition-colors",
     className
   );
 
@@ -21405,7 +21494,7 @@ export function ToneBookmarkCard({
     return (
       <div
         className={toneCn(
-          "group tone-card flex w-full overflow-hidden rounded-[var(--tone-radius-xl)] text-left",
+          "group tone-card flex w-full overflow-hidden rounded-[var(--tone-radius-xl)] text-start",
           className
         )}
       >

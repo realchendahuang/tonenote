@@ -1,7 +1,12 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
-import { Check, Link2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Link2 } from "lucide-react";
 import * as React from "react";
+import {
+  CONTENT_DETAIL_COL,
+  ContentDetailHeader,
+  ContentPrevNextNav,
+} from "@/components/site/content-shell";
 import { PlainLink } from "@/components/site/plain-link";
 import { SystemOverview } from "@/components/system/system-overview";
 import { SystemShell } from "@/components/system/system-shell";
@@ -18,13 +23,26 @@ import {
 } from "@/components/system/system-topics";
 import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
-import { getLocalizedComponentsRoute, getLocalizedSystemRoute } from "@/lib/locale-url";
+import {
+  getLocalizedComponentsRoute,
+  getLocalizedSystemRoute,
+  getLocalizedSystemTopicRoute,
+} from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
+
+const SHOWCASE_AFTER_BODY = new Set<string>([
+  "settings",
+  "modality",
+  "platforms",
+  "motion",
+  "feedback",
+]);
 
 type SystemTopicComponent = React.ComponentType<{
   slug: string;
   locale: Locale;
   embedded?: boolean;
+  children?: React.ReactNode;
 }>;
 type SystemChunkId = SystemTopic["chunk"];
 
@@ -173,16 +191,16 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
     if (!topic.extraSections?.length) {
       return <ResolvedComponent slug={topic.slug} locale={locale} />;
     }
+    const extraNodes = topic.extraSections.map((sec) => {
+      const ExtraComp = resolvedSystemChunks.get(sec.chunk);
+      return ExtraComp ? (
+        <ExtraComp key={`${sec.chunk}:${sec.slug}`} slug={sec.slug} locale={locale} embedded />
+      ) : null;
+    });
     return (
-      <div className="space-y-12">
-        <ResolvedComponent slug={topic.slug} locale={locale} />
-        {topic.extraSections.map((sec) => {
-          const ExtraComp = resolvedSystemChunks.get(sec.chunk);
-          return ExtraComp ? (
-            <ExtraComp key={`${sec.chunk}:${sec.slug}`} slug={sec.slug} locale={locale} embedded />
-          ) : null;
-        })}
-      </div>
+      <ResolvedComponent slug={topic.slug} locale={locale}>
+        {extraNodes}
+      </ResolvedComponent>
     );
   }
 
@@ -246,6 +264,27 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
   );
 }
 
+function toRouteTitleKey(raw: string): string {
+  const url = new URL(raw, window.location.origin);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  return `${path}|${url.searchParams.get("lang") ?? ""}`;
+}
+
+function shouldSyncDocumentTitle(): boolean {
+  if (typeof window === "undefined") return false;
+  const win = window as Window & { __toneClientNavigated?: boolean };
+  if (win.__toneClientNavigated) return true;
+  try {
+    const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0];
+    if (!navEntry?.name) return true;
+    if (toRouteTitleKey(window.location.href) === toRouteTitleKey(navEntry.name)) return false;
+    win.__toneClientNavigated = true;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactElement {
   const { locale } = useGallery();
   const t = useLocaleCopy("system-meta", locale);
@@ -259,6 +298,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   const group = topic ? getSystemGroup(topic.group) : undefined;
 
   React.useEffect(() => {
+    if (!shouldSyncDocumentTitle()) return;
     if (!topicSlug) {
       document.title = t("设计系统 ｜ Tone UI", "Design System — Tone UI");
       return;
@@ -280,12 +320,16 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
     }
   }, [topicSlug]);
 
+  const adjacent = React.useMemo(
+    () => (topic ? getAdjacentTopics(topic.slug) : { prev: null, next: null }),
+    [topic]
+  );
+
   React.useEffect(() => {
     if (!topic) return;
-    const { prev, next } = getAdjacentTopics(topic.slug);
-    if (prev) preloadSystemTopic(prev);
-    if (next) preloadSystemTopic(next);
-  }, [topic]);
+    if (adjacent.prev) preloadSystemTopic(adjacent.prev);
+    if (adjacent.next) preloadSystemTopic(adjacent.next);
+  }, [adjacent, topic]);
 
   if (!topicSlug) {
     return (
@@ -298,63 +342,170 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   if (!topic) {
     return (
       <SystemShell onPreloadTopic={preloadSystemTopic}>
-        <UnknownSystemTopic slug={topicSlug} locale={locale} />
+        <div className={CONTENT_DETAIL_COL()}>
+          <UnknownSystemTopic slug={topicSlug} locale={locale} />
+        </div>
       </SystemShell>
     );
   }
 
+  const systemRoute = getLocalizedSystemRoute(locale);
+  const topicRoute = getLocalizedSystemTopicRoute(locale);
+  const prevTopic = adjacent.prev;
+  const nextTopic = adjacent.next;
+  const fallbackCardCls =
+    "tone-focus tone-hover-card group flex min-h-[44px] min-w-0 flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]";
+
   return (
     <SystemShell activeTopic={topic} onPreloadTopic={preloadSystemTopic}>
-      <article className="min-w-0 space-y-10">
-        <header className="space-y-2.5">
-          <PlainLink
-            to={getLocalizedSystemRoute(locale)}
-            hash={`group-${topic.group}`}
-            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-          >
-            {group ? t(group.titleZh, group.titleEn) : topic.group}
-          </PlainLink>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="tone-display-heading text-[length:calc(32px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(40px*var(--tone-font-scale,1))]">
-              {t(topic.titleZh, topic.titleEn)}
-            </h1>
-            <ToneButton
-              variant="secondary"
-              size="sm"
-              onClick={() => copySectionLink(undefined, { key: topic.slug })}
-              data-topic-permalink={topic.slug}
-              aria-label={t("复制本页直达链接", "Copy direct link to this spec")}
-              className="tone-touch-target shrink-0 gap-1.5"
-            >
-              <span
-                aria-hidden="true"
-                className="icon-swap inline-grid size-3.5 place-items-center"
+      <div className={CONTENT_DETAIL_COL(true)}>
+        <article className="min-w-0 space-y-10">
+          <ContentDetailHeader
+            breadcrumb={
+              <PlainLink
+                to={systemRoute}
+                search={{ cat: topic.group } as never}
+                className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
               >
-                <Link2
-                  className="size-3.5"
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="tone-rtl-flip size-3.5"
                   strokeWidth={1.5}
                   absoluteStrokeWidth
-                  data-shown={copiedId !== topic.slug}
                 />
-                <Check
-                  className="size-3.5 text-[var(--tone-accent)]"
+                <span>{group ? t(group.titleZh, group.titleEn) : topic.group}</span>
+              </PlainLink>
+            }
+            title={t(topic.titleZh, topic.titleEn)}
+            actions={
+              <ToneButton
+                variant="ghost"
+                size="sm"
+                onClick={() => copySectionLink(undefined, { key: topic.slug })}
+                data-topic-permalink={topic.slug}
+                aria-label={t("复制本页直达链接", "Copy direct link to this spec")}
+                className="tone-touch-target shrink-0 gap-1.5 px-2 sm:px-2.5"
+              >
+                <span
+                  aria-hidden="true"
+                  className="icon-swap inline-grid size-3.5 place-items-center"
+                >
+                  <Link2
+                    className="size-3.5"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={copiedId !== topic.slug}
+                  />
+                  <Check
+                    className="size-3.5 text-[var(--tone-accent)]"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={copiedId === topic.slug}
+                  />
+                </span>
+                <span className="hidden text-start sm:inline-grid">
+                  <span
+                    aria-hidden={copiedId === topic.slug || undefined}
+                    className={
+                      copiedId === topic.slug
+                        ? "invisible col-start-1 row-start-1"
+                        : "col-start-1 row-start-1"
+                    }
+                  >
+                    {t("复制链接", "Copy link")}
+                  </span>
+                  <span
+                    aria-hidden={copiedId !== topic.slug || undefined}
+                    className={
+                      copiedId === topic.slug
+                        ? "col-start-1 row-start-1"
+                        : "invisible col-start-1 row-start-1"
+                    }
+                  >
+                    {t("已复制", "Copied")}
+                  </span>
+                </span>
+              </ToneButton>
+            }
+          />
+
+          {SHOWCASE_AFTER_BODY.has(topic.slug) ? (
+            <>
+              <TopicBody topic={topic} locale={locale} />
+              <SystemTopicShowcase
+                topicSlug={topic.slug}
+                locale={locale}
+                className="border-t border-[var(--tone-border-subtle)] pt-10"
+              />
+            </>
+          ) : (
+            <>
+              <SystemTopicShowcase topicSlug={topic.slug} locale={locale} />
+              <TopicBody topic={topic} locale={locale} />
+            </>
+          )}
+        </article>
+
+        <ContentPrevNextNav
+          ariaLabel={t("上下翻页", "Pagination")}
+          prev={
+            prevTopic
+              ? {
+                  label: t("上一篇", "Previous"),
+                  title: t(prevTopic.titleZh, prevTopic.titleEn),
+                  to: topicRoute,
+                  params: { topic: prevTopic.slug },
+                  onPointerEnter: () => preloadSystemTopic(prevTopic),
+                  onFocus: () => preloadSystemTopic(prevTopic),
+                }
+              : undefined
+          }
+          next={
+            nextTopic
+              ? {
+                  label: t("下一篇", "Next"),
+                  title: t(nextTopic.titleZh, nextTopic.titleEn),
+                  to: topicRoute,
+                  params: { topic: nextTopic.slug },
+                  onPointerEnter: () => preloadSystemTopic(nextTopic),
+                  onFocus: () => preloadSystemTopic(nextTopic),
+                }
+              : undefined
+          }
+          prevFallback={
+            <PlainLink to={systemRoute} className={`${fallbackCardCls} items-start text-start`}>
+              <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
                   strokeWidth={1.5}
                   absoluteStrokeWidth
-                  data-shown={copiedId === topic.slug}
+                />
+                <span>{t("返回", "Back")}</span>
+              </span>
+              <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                {t("总览", "Overview")}
+              </span>
+            </PlainLink>
+          }
+          nextFallback={
+            <PlainLink to={systemRoute} className={`${fallbackCardCls} items-end text-end`}>
+              <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+                <span>{t("完成", "Done")}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
                 />
               </span>
-              <span>
-                {copiedId === topic.slug ? t("已复制", "Copied") : t("复制链接", "Copy link")}
+              <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                {t("返回总览", "Overview")}
               </span>
-            </ToneButton>
-          </div>
-        </header>
-
-        <SystemTopicShowcase topicSlug={topic.slug} locale={locale} />
-
-        <TopicBody topic={topic} locale={locale} />
-      </article>
+            </PlainLink>
+          }
+        />
+      </div>
     </SystemShell>
   );
 }

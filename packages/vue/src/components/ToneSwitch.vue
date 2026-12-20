@@ -31,7 +31,7 @@ function toggle() {
   <button
     type="button"
     role="switch"
-    class="tone-switch"
+    class="tone-switch tone-touch-target"
     :disabled="disabled"
     :aria-checked="modelValue ? 'true' : 'false'"
     :aria-label="label"

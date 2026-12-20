@@ -5,7 +5,6 @@ import {
   type ToneDynamicPillStatus,
 } from "@registry/systems/brands/tone/modules/fluid";
 import {
-  resolveToneGlassOptics,
   ToneGlass,
   ToneGlassPill,
   ToneProgressiveBlur,
@@ -31,7 +30,6 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneIndexBar } from "@registry/systems/brands/tone/modules/ui/index-bar";
 import { ToneInfiniteScroll } from "@registry/systems/brands/tone/modules/ui/infinite-scroll";
-import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneListCell, ToneListGroup } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import {
   ToneMobileNavStack,
@@ -77,54 +75,46 @@ import {
   Trash2,
   User,
   Wifi,
+  X,
 } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
-import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 import {
-  AppleGlassSlider,
   ArchitecturalOpticalBackdrop,
   OpticalDemoStage,
   useHostDarkMode,
-  type OpticalPlaneMode,
 } from "../optical-demo-stage";
 import type { ComponentDocEntry } from "./types";
 
+type GlassMediaStop = "clear" | "regular" | "frosted" | "solid";
+
+const GLASS_MEDIA_STOP_BLUR: Record<GlassMediaStop, number> = {
+  clear: 8,
+  regular: 16,
+  frosted: 22,
+  solid: 0,
+};
+
 function GlassShowcaseDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [frost, setFrost] = React.useState(35);
-  const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(null);
+  const [stop, setStop] = React.useState<GlassMediaStop>("regular");
   const dragBoxRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(dragBoxRef);
-  const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
-  const planeMode: OpticalPlaneMode =
-    planeModeOverride ?? (isHostDark ? "obsidian" : "architectural");
-  const isObsidian = planeMode === "obsidian";
+  const actualBlurPx = GLASS_MEDIA_STOP_BLUR[stop];
 
   return (
     <div className="w-full max-w-xl min-w-0 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneSegmentedControl<OpticalPlaneMode>
-          size="sm"
-          locale={locale}
-          ariaLabel={t("舞台背景模式", "Stage polarity")}
-          value={planeMode}
-          onChange={setPlaneModeOverride}
-          options={[
-            { value: "architectural", label: t("浅色背景", "Light") },
-            { value: "obsidian", label: t("深色背景", "Dark") },
-          ]}
-        />
-
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <span
           style={{ fontFamily: "var(--tone-font-mono)" }}
           className="tone-tabular inline-flex items-baseline gap-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
         >
-          <span>{optics.clarity}</span>
+          <span>{stop === "solid" ? "solid" : `media · ${stop}`}</span>
           <span>·</span>
           <ToneRollingNumber
             locale={locale}
-            value={optics.blurPx}
+            value={actualBlurPx}
             decimals={0}
             suffix="px"
             stagger={false}
@@ -134,134 +124,99 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
 
       <div
         ref={dragBoxRef}
-        data-tone-mode={isObsidian ? "dark" : undefined}
-        data-tone-glass-clarity={optics.clarity === "regular" ? undefined : optics.clarity}
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
+        data-tone-mode={isHostDark ? "dark" : "light"}
+        data-tone-surface={stop === "solid" ? "solid" : undefined}
+        data-tone-glass-clarity={stop === "clear" || stop === "frosted" ? stop : undefined}
         className={[
-          isObsidian ? "dark" : "",
+          isHostDark ? "dark" : "",
           "relative h-[280px] w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] text-[var(--tone-ink)]",
         ]
           .filter(Boolean)
           .join(" ")}
       >
-        <div
-          aria-hidden="true"
-          className="tone-optical-grid pointer-events-none absolute inset-0"
+        <img
+          src="/images/principles/kyoto-lane.webp"
+          alt={t("午后的京都东山石坂小径", "Quiet stone lane in Higashiyama, Kyoto")}
+          width={960}
+          height={540}
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_58%]"
         />
 
-        {/* Primitive 1: Sticky Chrome Bar (.tone-glass-bar) */}
+        {/* Default solid bar (zero blur) */}
         <ToneGlass
           as="header"
           tier="bar"
           rounded="none"
-          className="absolute inset-x-0 top-0 z-[var(--tone-z-sticky)] flex items-center justify-between border-0 border-b border-[var(--tone-border-subtle)] px-4 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
+          className="absolute inset-x-0 top-0 z-[var(--tone-z-sticky)] flex items-center justify-between border-0 border-b border-[var(--tone-rail)] px-4 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
         >
           <span className="font-mono font-medium text-[var(--tone-ink)]">tier="bar"</span>
-          <span className="font-mono text-[var(--tone-ink-secondary)]">
-            {t("吸顶导航栏", "Sticky Chrome Bar")}
-          </span>
+          <span className="font-mono text-[var(--tone-ink-secondary)]">bar · solid</span>
         </ToneGlass>
 
-        <div className="relative z-10 flex h-full flex-col justify-between p-5 pt-12">
-          <div className="flex items-baseline justify-between">
-            <div>
-              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                {t("实时预览", "Live Preview")}
-              </div>
-              <div className="tone-tabular mt-1 text-3xl font-semibold tracking-[-0.035em]">
-                148,920
-              </div>
-            </div>
-            <div className="flex items-end gap-1.5">
-              {[36, 56, 44, 72, 52, 64].map((h, i) => (
-                <span
-                  key={i}
-                  style={{ height: `${Math.round(h * 0.52)}px` }}
-                  className={[
-                    "w-2.5 rounded-t-[3px]",
-                    i === 3
-                      ? "bg-[var(--tone-accent)]"
-                      : i % 2 === 0
-                        ? "bg-[var(--tone-ink)]"
-                        : "bg-[var(--tone-border-strong)]",
-                  ].join(" ")}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="relative flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className="h-7 w-7 rounded-[var(--tone-radius-md)] bg-[var(--tone-accent)]" />
-              <span className="h-7 w-14 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)]" />
-              <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                bar · floating · pill
+        {/* Optional media-only frosted pill directly over photography */}
+        <div className="pointer-events-none absolute inset-x-0 top-[118px] z-[var(--tone-z-sticky)] flex justify-center">
+          <motion.div
+            drag
+            dragConstraints={dragBoxRef}
+            dragElastic={0.08}
+            dragMomentum={false}
+            data-tone-interactive
+            className="pointer-events-auto cursor-grab active:cursor-grabbing"
+          >
+            <ToneGlass
+              tier="floating"
+              media={stop !== "solid"}
+              rounded="pill"
+              interactive
+              className={[
+                "flex items-center gap-2.5 px-5 py-2.5 select-none",
+                stop !== "solid" ? "border-[var(--tone-glass-media-border)]" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <Layers className="h-3.5 w-3.5 text-[var(--tone-ink)]" strokeWidth={1.5} />
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
+                {stop === "solid" ? t("实底浮层", "Solid Overlay") : t("媒体磨砂", "Media Glass")}
               </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-2.5 w-10 rounded-full bg-[var(--tone-accent)]" />
-              <span className="h-2.5 w-6 rounded-full bg-[var(--tone-primary)]" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] p-3 text-[var(--tone-ink-on-primary)]">
-              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] opacity-80">
-                {t("模式", "Mode")}
-              </div>
-              <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-                {isObsidian ? t("深色", "Dark") : t("浅色", "Light")}
-              </div>
-            </div>
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent-soft)] p-3 text-[var(--tone-accent-ink)]">
-              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] opacity-85">
-                {t("模糊", "Blur")}
-              </div>
-              <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-                {optics.blurPx}px
-              </div>
-            </div>
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3 text-[var(--tone-ink)]">
-              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t("档位", "Clarity")}
-              </div>
-              <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-                {optics.clarity}
-              </div>
-            </div>
-          </div>
+              <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                {actualBlurPx}px
+              </span>
+            </ToneGlass>
+          </motion.div>
         </div>
 
-        {/* Primitive 2: Floating Overlay Chrome (.tone-glass-floating) */}
-        <motion.div
-          drag
-          dragConstraints={dragBoxRef}
-          dragElastic={0.08}
-          dragMomentum={false}
-          className="absolute top-[118px] left-1/2 z-[var(--tone-z-sticky)] -translate-x-1/2 cursor-grab active:cursor-grabbing"
+        {/* Default solid floating surface */}
+        <ToneGlass
+          tier="floating"
+          rounded="md"
+          className="absolute end-3 bottom-3 z-[var(--tone-z-sticky)] flex items-center gap-2 border-[var(--tone-border)] px-3 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))]"
         >
-          <ToneGlass
-            tier="floating"
-            rounded="pill"
-            interactive
-            className="flex items-center gap-2.5 px-5 py-2.5 select-none"
-          >
-            <Layers className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-              {t("浮层玻璃", "Overlay Glass")}
-            </span>
-            <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-              floating
-            </span>
-          </ToneGlass>
-        </motion.div>
+          <span className="font-mono font-medium text-[var(--tone-ink)]">tier="floating"</span>
+          <span className="font-mono text-[var(--tone-ink-muted)]">floating · solid</span>
+        </ToneGlass>
       </div>
 
-      <AppleGlassSlider value={frost} onChange={setFrost} locale={locale} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ToneSegmentedControl<GlassMediaStop>
+          size="sm"
+          locale={locale}
+          ariaLabel={t("媒体磨砂档位", "Media glass stop")}
+          value={stop}
+          onChange={setStop}
+          options={[
+            { value: "clear", label: t("清透", "Clear") },
+            { value: "regular", label: t("标准", "Regular") },
+            { value: "frosted", label: t("柔雾", "Frosted") },
+            { value: "solid", label: t("实底", "Solid") },
+          ]}
+        />
+        <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {t("可拖动胶囊观察照片透景", "Drag the pill over the photo")}
+        </span>
+      </div>
     </div>
   );
 }
@@ -287,7 +242,6 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 interactive
                 onClick={() => setSelected("optics")}
                 icon={<Layers className="h-3.5 w-3.5" />}
-                badge={<ToneKbd>New</ToneKbd>}
                 className={selected === "optics" ? "ring-1 ring-[var(--tone-accent)]" : ""}
               >
                 {t("光学图层", "Optics Layer")}
@@ -431,9 +385,8 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
         className="tone-stage-canvas tone-no-scrollbar relative h-[280px] w-full overflow-y-auto rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]"
       >
         <ToneScrollHeader scrollTargetRef={scrollRef} threshold={12}>
-          <div className="flex w-full items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))]">
+          <div className="flex w-full items-center justify-between px-4 text-[length:calc(14px*var(--tone-font-scale,1))]">
             <span className="font-semibold text-[var(--tone-ink)]">Tone Studio</span>
-            <ToneBadge tone="accent">{t("滚动吸顶", "Scroll Aware")}</ToneBadge>
           </div>
         </ToneScrollHeader>
         <div className="relative h-[132px] overflow-hidden border-b border-[var(--tone-border)]">
@@ -703,24 +656,24 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
                 status={status}
                 label={
                   status === "idle"
-                    ? t("遥测网关待命", "Gateway standby")
+                    ? t("同步服务待命", "Sync standby")
                     : status === "loading"
-                      ? t("正在同步 46 座场站...", "Syncing 46 stations...")
+                      ? t("正在同步 46 个工作区...", "Syncing 46 workspaces...")
                       : status === "success"
-                        ? t("场站遥测已同步", "Fleet telemetry synced")
-                        : t("固件校验未通过", "Checksum failed")
+                        ? t("工作区已同步", "Workspaces synced")
+                        : t("索引校验未通过", "Index check failed")
                 }
                 detail={status === "error" ? "1 fault" : "37 ms"}
                 expandedContent={
                   <div className="space-y-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     <div className="flex justify-between">
-                      <span>{t("并网场站", "Active Sites")}</span>
+                      <span>{t("活跃工作区", "Workspaces")}</span>
                       <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                         46 / 46
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>{t("固件校验", "Firmware Hash")}</span>
+                      <span>{t("同步版本", "Sync Hash")}</span>
                       <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                         7d3c9b4a
                       </span>
@@ -801,6 +754,7 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
 
 function TransitionPanelDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
+  const tNav = useLocaleCopy("components-nav", locale);
   const [idx, setIdx] = React.useState(0);
   const [dir, setDir] = React.useState<1 | -1>(1);
   const items = [
@@ -850,24 +804,32 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
             size="sm"
             variant="secondary"
             disabled={idx === 0}
+            aria-label={tNav("上一步", "Previous")}
             onClick={() => select(Math.max(0, idx - 1))}
           >
-            ←
+            <span className="tone-rtl-flip inline-block" aria-hidden="true">
+              ←
+            </span>
           </ToneButton>
           <ToneButton
             size="sm"
             variant="secondary"
             disabled={idx === items.length - 1}
+            aria-label={tNav("下一步", "Next")}
             onClick={() => select(Math.min(items.length - 1, idx + 1))}
           >
-            →
+            <span className="tone-rtl-flip inline-block" aria-hidden="true">
+              →
+            </span>
           </ToneButton>
         </div>
       </div>
       <ToneTransitionPanel activeKey={idx} direction={dir} className="tone-card p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-[var(--tone-ink)]">{items[idx].title}</span>
-          <ToneBadge tone="neutral">{items[idx].meta}</ToneBadge>
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {items[idx].meta}
+          </span>
         </div>
       </ToneTransitionPanel>
 
@@ -877,11 +839,11 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
           type="button"
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((prev) => !prev)}
-          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
         >
           <span>{t("ToneCollapse 零重排展开", "ToneCollapse zero-reflow disclosure")}</span>
           <ChevronRight
-            className={`size-3.5 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)] ${
+            className={`tone-rtl-flip size-3.5 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)] ${
               detailsOpen ? "rotate-90" : ""
             }`}
             strokeWidth={1.5}
@@ -1004,7 +966,7 @@ function AnimatedListDemo({ locale }: { locale: Locale }) {
                 type="button"
                 onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
                 aria-label="Remove"
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-danger)]"
+                className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-danger-ink)]"
               >
                 ×
               </button>
@@ -1029,18 +991,18 @@ function SpatialStageDemo({ locale }: { locale: Locale }) {
       >
         <div className="h-28 w-28 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-soft)]" />
         <ToneSpatialPin x="50%" y="14%" active>
-          {t("卷帘 65%", "Shades 65%")}
+          {t("主内容区 · 180 ms", "Content well · 180 ms")}
         </ToneSpatialPin>
         <ToneSpatialPin x="18%" y="54%" active={warm} onClick={() => setWarm((v) => !v)}>
-          {warm ? "3800K" : "5200K"}
+          {t("导航栏 · 锚定", "Nav · pinned")}
         </ToneSpatialPin>
         <ToneSpatialPin x="82%" y="82%" icon={null}>
-          22.5°
+          {t("检视器 · 按需", "Inspector · on demand")}
         </ToneSpatialPin>
       </ToneSpatialStage>
       <div className="flex justify-center">
         <ToneButton variant="secondary" size="sm" onClick={() => setWarm((v) => !v)}>
-          {t("切换色温补光", "Toggle Ambient Tone")}
+          {t("切换光晕色调", "Toggle Ambient Tone")}
         </ToneButton>
       </div>
     </div>
@@ -1074,9 +1036,9 @@ function MobileHeaderDemo({ locale }: { locale: Locale }) {
               <div className="tone-tabular mt-1 text-xl font-semibold">148.9k req/s</div>
             </div>
             {[
-              { name: "HKG-01 · edge-router", ms: "18 ms" },
-              { name: "NRT-04 · optical-cdn", ms: "24 ms" },
-              { name: "SIN-02 · auth-gateway", ms: "29 ms" },
+              { name: "Hong Kong · docs-sync", ms: "18 ms" },
+              { name: "Tokyo · search-index", ms: "24 ms" },
+              { name: "Singapore · auth-service", ms: "29 ms" },
             ].map((row) => (
               <div
                 key={row.name}
@@ -1335,37 +1297,48 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
           </ToneButton>
         </div>
       ) : (
-        rows.map((r) => (
-          <ToneSwipeRow
-            key={r.id}
-            actions={[
-              {
-                id: "archive",
-                label: t("归档", "Archive"),
-                icon: <Archive className="h-4 w-4" />,
-                tone: "accent",
-                onClick: () => setRows((prev) => prev.filter((item) => item.id !== r.id)),
-              },
-              {
-                id: "delete",
-                label: t("删除", "Delete"),
-                icon: <Trash2 className="h-4 w-4" />,
-                tone: "destructive",
-                onClick: () => setRows((prev) => prev.filter((item) => item.id !== r.id)),
-              },
-            ]}
-          >
-            <div className="flex items-center justify-between bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
-              <div>
-                <div className="font-medium text-[var(--tone-ink)]">{r.title}</div>
-                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {r.desc}
+        <>
+          {rows.map((r) => (
+            <ToneSwipeRow
+              key={r.id}
+              actions={[
+                {
+                  id: "archive",
+                  label: t("归档", "Archive"),
+                  icon: <Archive className="h-4 w-4" />,
+                  tone: "accent",
+                  onClick: () => setRows((prev) => prev.filter((item) => item.id !== r.id)),
+                },
+                {
+                  id: "delete",
+                  label: t("删除", "Delete"),
+                  icon: <Trash2 className="h-4 w-4" />,
+                  tone: "destructive",
+                  onClick: () => setRows((prev) => prev.filter((item) => item.id !== r.id)),
+                },
+              ]}
+            >
+              <div className="flex items-center justify-between bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
+                <div>
+                  <div className="font-medium text-[var(--tone-ink)]">{r.title}</div>
+                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {r.desc}
+                  </div>
                 </div>
+                <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {r.time}
+                </span>
               </div>
-              <ToneBadge tone="neutral">{r.time}</ToneBadge>
+            </ToneSwipeRow>
+          ))}
+          {rows.length < initial.length ? (
+            <div className="flex justify-end">
+              <ToneButton size="xs" variant="ghost" onClick={() => setRows(initial)}>
+                {t("恢复", "Restore")}
+              </ToneButton>
             </div>
-          </ToneSwipeRow>
-        ))
+          ) : null}
+        </>
       )}
     </div>
   );
@@ -1374,9 +1347,9 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
 function PullRefreshDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [items, setItems] = React.useState([
-    { id: 1, title: "edge-router · HKG-01", meta: "18 ms", time: "14:20" },
-    { id: 2, title: "optical-cdn · NRT-04", meta: "24 ms", time: "14:16" },
-    { id: 3, title: "sync-worker · SIN-02", meta: "29 ms", time: "13:58" },
+    { id: 1, title: "docs-sync · HKG", meta: "18 ms", time: "14:20" },
+    { id: 2, title: "search-index · NRT", meta: "24 ms", time: "14:16" },
+    { id: 3, title: "collab-worker · SIN", meta: "29 ms", time: "13:58" },
   ]);
   const [refreshing, setRefreshing] = React.useState(false);
   const mountedRef = React.useRef(true);
@@ -1407,7 +1380,7 @@ function PullRefreshDemo({ locale }: { locale: Locale }) {
     setItems((prev) => [
       {
         id: prev.length + 1,
-        title: `sync-#${prev.length + 1} · 312 PoPs`,
+        title: `sync-#${prev.length + 1} · 46 workspaces`,
         meta: "16 ms",
         time: "now",
       },
@@ -1420,7 +1393,7 @@ function PullRefreshDemo({ locale }: { locale: Locale }) {
     <div className="tone-card w-full max-w-sm overflow-hidden">
       <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
         <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("节点遥测流", "Node Telemetry")}
+          {t("工作区同步流", "Workspace Sync")}
         </span>
         <ToneButton
           size="sm"
@@ -1467,11 +1440,11 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
         onSearchClick={() => setSearched((v) => !v)}
       />
       <div className="grid grid-cols-12 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]">
-        <div className="col-span-4 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <div className="col-span-4 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <div className="text-[var(--tone-ink)]">▾ modules/</div>
-          <div className="pl-3 text-[var(--tone-accent-ink)]">glass.tsx</div>
-          <div className="pl-3">fluid.tsx</div>
-          <div className="pl-3">mobile.tsx</div>
+          <div className="ps-3 text-[var(--tone-accent-ink)]">glass.tsx</div>
+          <div className="ps-3">fluid.tsx</div>
+          <div className="ps-3">mobile.tsx</div>
         </div>
         <div className="col-span-8 flex flex-col justify-between p-4 text-[length:calc(13px*var(--tone-font-scale,1))]">
           <div className="font-mono text-[var(--tone-ink-secondary)]">
@@ -1994,6 +1967,7 @@ function StickyActionBarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [liked, setLiked] = React.useState(false);
   const [cartCount, setCartCount] = React.useState(2);
+  const [feedback, setFeedback] = React.useState<string | null>(null);
 
   return (
     <div className="w-full max-w-md space-y-3">
@@ -2005,34 +1979,1249 @@ function StickyActionBarDemo({ locale }: { locale: Locale }) {
               id: "support",
               label: t("客服", "Chat"),
               icon: <Headphones size={17} strokeWidth={1.5} absoluteStrokeWidth />,
-              onClick: () => {},
+              onClick: () => setFeedback(t("已打开客服会话", "Support chat opened")),
             },
             {
               id: "fav",
               label: t("收藏", "Save"),
               icon: <Heart size={17} strokeWidth={1.5} absoluteStrokeWidth />,
               active: liked,
-              onClick: () => setLiked((v) => !v),
+              onClick: () => {
+                setLiked((v) => {
+                  const next = !v;
+                  setFeedback(
+                    next
+                      ? t("已加入收藏", "Saved to favorites")
+                      : t("已取消收藏", "Removed from favorites")
+                  );
+                  return next;
+                });
+              },
             },
             {
               id: "cart",
               label: t("购物袋", "Bag"),
               icon: <ShoppingBag size={17} strokeWidth={1.5} absoluteStrokeWidth />,
               badge: cartCount,
-              onClick: () => {},
+              onClick: () =>
+                setFeedback(
+                  t("购物袋共 {cartCount} 件商品", "{cartCount} items in bag", { cartCount })
+                ),
             },
           ]}
           secondaryAction={{
             label: t("加入购物袋", "Add to Bag"),
-            onClick: () => setCartCount((c) => c + 1),
+            onClick: () =>
+              setCartCount((c) => {
+                const next = c + 1;
+                setFeedback(t("已加入购物袋（共 {next} 件）", "Added to bag ({next})", { next }));
+                return next;
+              }),
           }}
           primaryAction={{
             label: t("立即购买", "Buy Now"),
-            onClick: () => {},
+            onClick: () =>
+              setFeedback(
+                t("已进入结算（{cartCount} 件）", "Checkout started ({cartCount} items)", {
+                  cartCount,
+                })
+              ),
           }}
           locale={locale}
         />
       </div>
+      {feedback ? (
+        <p className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {feedback}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+// ── Interactive Thumbnails (all 26 /components entries) ──
+
+function GlassThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const stops: readonly GlassMediaStop[] = ["clear", "regular", "frosted", "solid"];
+  const [stopIdx, setStopIdx] = React.useState(1);
+  const stop = stops[stopIdx];
+
+  return (
+    <div
+      data-tone-interactive
+      data-tone-surface={stop === "solid" ? "solid" : undefined}
+      data-tone-glass-clarity={stop === "clear" || stop === "frosted" ? stop : undefined}
+      className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+    >
+      <img
+        src="/images/principles/kyoto-lane.webp"
+        alt=""
+        aria-hidden="true"
+        width={384}
+        height={192}
+        loading="lazy"
+        decoding="async"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_58%]"
+      />
+      <button
+        type="button"
+        onClick={() => setStopIdx((i) => (i + 1) % stops.length)}
+        className="tone-focus relative z-10 cursor-pointer rounded-[var(--tone-radius-pill)]"
+      >
+        <ToneGlass
+          media={stop !== "solid"}
+          rounded="pill"
+          className={[
+            "flex items-center gap-1.5 px-3.5 py-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold",
+            stop !== "solid" ? "border-[var(--tone-glass-media-border)]" : "",
+          ].join(" ")}
+        >
+          <span>{stop === "solid" ? t("实底", "Solid") : t("媒体磨砂", "Media")}</span>
+          <span className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+            {GLASS_MEDIA_STOP_BLUR[stop]}px
+          </span>
+        </ToneGlass>
+      </button>
+    </div>
+  );
+}
+
+function GlassPillThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [active, setActive] = React.useState(false);
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+    >
+      <ArchitecturalOpticalBackdrop />
+      <div className="relative z-10">
+        <ToneGlassPill
+          interactive
+          onClick={() => setActive((v) => !v)}
+          icon={<Layers className="h-3 w-3" />}
+          badge={active ? "✓" : t("新", "New")}
+          className={active ? "ring-1 ring-[var(--tone-accent)]" : ""}
+        >
+          {active ? t("已启用", "Active") : t("玻璃胶囊", "Glass Pill")}
+        </ToneGlassPill>
+      </div>
+    </div>
+  );
+}
+
+function ProgressiveBlurThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [edge, setEdge] = React.useState<"bottom" | "top" | "both">("bottom");
+
+  return (
+    <div data-tone-interactive className="tone-card relative h-24 w-48 overflow-hidden p-2">
+      <div className="tone-no-scrollbar h-full space-y-1.5 overflow-y-auto font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
+        {["edge-1 · 24ms", "edge-2 · 28ms", "edge-3 · 32ms", "edge-4 · 36ms"].map((row, idx) => (
+          <div
+            key={row}
+            className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink)]"
+          >
+            <span>{row.split(" · ")[0]}</span>
+            <span
+              className={
+                idx === 1 ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]"
+              }
+            >
+              {row.split(" · ")[1]}
+            </span>
+          </div>
+        ))}
+      </div>
+      {edge === "top" || edge === "both" ? (
+        <ToneProgressiveBlur edge="top" height={32} intensity="strong" />
+      ) : null}
+      {edge === "bottom" || edge === "both" ? (
+        <ToneProgressiveBlur edge="bottom" height={34} intensity="strong" />
+      ) : null}
+      <button
+        type="button"
+        onClick={() => setEdge((e) => (e === "bottom" ? "top" : e === "top" ? "both" : "bottom"))}
+        className="tone-focus absolute end-1.5 top-1.5 z-[var(--tone-z-sticky)] cursor-pointer rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--tone-ink-secondary)]"
+      >
+        {edge === "both" ? t("双边", "Both") : edge === "top" ? t("顶", "Top") : t("底", "Bot")}
+      </button>
+    </div>
+  );
+}
+
+function ScrollHeaderThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const scrollRef = React.useRef<HTMLDivElement | null>(null);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  const toggle = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const next = el.scrollTop < 24 ? 56 : 0;
+    el.scrollTo({ top: next, behavior: "auto" });
+  };
+
+  return (
+    <div
+      data-tone-interactive
+      ref={scrollRef}
+      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 10)}
+      className="tone-no-scrollbar relative h-24 w-48 overflow-y-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
+    >
+      <div
+        className={[
+          "sticky top-0 z-10 flex items-center justify-between px-2.5 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-semibold",
+          scrolled
+            ? "border-b border-[var(--tone-border)] bg-[var(--tone-bg-elevated)]"
+            : "bg-transparent",
+        ].join(" ")}
+      >
+        <span>{t("ToneNote", "ToneNote")}</span>
+        <button
+          type="button"
+          onClick={toggle}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] font-mono text-[12px] font-medium text-[var(--tone-accent-ink)]"
+        >
+          {scrolled ? t("回顶", "Top") : t("滚动", "Scroll")}
+        </button>
+      </div>
+      <div className="space-y-1.5 p-2 pt-1 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
+          v2.4 · HKG
+        </div>
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
+          Ready · NRT
+        </div>
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
+          Auto · SIN
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FluidTrayThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [view, setView] = React.useState<"root" | "keys">("root");
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+    >
+      <ArchitecturalOpticalBackdrop dark />
+      <ToneGlass
+        tier="floating"
+        data-tone-mode="dark"
+        rounded="xl"
+        className="relative z-10 w-40 px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))]"
+      >
+        <div className="flex items-center justify-between font-semibold">
+          <span>{view === "root" ? t("安全设置", "Security") : t("访问密钥", "API Keys")}</span>
+          {view === "keys" ? (
+            <button
+              type="button"
+              onClick={() => setView("root")}
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] font-mono text-[12px] opacity-80"
+            >
+              ‹
+            </button>
+          ) : null}
+        </div>
+        {view === "root" ? (
+          <button
+            type="button"
+            onClick={() => setView("keys")}
+            className="tone-focus mt-1.5 flex w-full cursor-pointer justify-between rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] opacity-90 hover:opacity-100"
+          >
+            <span>{t("管理密钥 (2)", "Manage keys")}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <div className="mt-1.5 flex items-center justify-between font-mono text-[12px] opacity-85">
+            <span>sk_live_94••a8c</span>
+            <span className="text-[var(--tone-success-ink)]">Active</span>
+          </div>
+        )}
+      </ToneGlass>
+    </div>
+  );
+}
+
+function DynamicPillThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const statuses: readonly ToneDynamicPillStatus[] = ["loading", "success", "error"];
+  const [idx, setIdx] = React.useState(1);
+  const [expanded, setExpanded] = React.useState(false);
+  const status = statuses[idx];
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-24 w-48 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+    >
+      <ArchitecturalOpticalBackdrop />
+      <ToneGlass
+        tier="floating"
+        rounded="pill"
+        className="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium"
+      >
+        <button
+          type="button"
+          onClick={() => setIdx((i) => (i + 1) % statuses.length)}
+          aria-label={t("切换状态", "Cycle status")}
+          className="tone-focus flex h-4 w-4 cursor-pointer items-center justify-center rounded-full"
+        >
+          <span
+            className={[
+              "h-2 w-2 rounded-full",
+              status === "success"
+                ? "bg-[var(--tone-success)]"
+                : status === "error"
+                  ? "bg-[var(--tone-danger)]"
+                  : "bg-[var(--tone-warning)]",
+            ].join(" ")}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)]"
+        >
+          {status === "loading"
+            ? t("同步中…", "Syncing…")
+            : status === "error"
+              ? t("1 项失败", "1 fault")
+              : t("已同步 · 37ms", "Synced · 37ms")}
+        </button>
+      </ToneGlass>
+      {expanded ? (
+        <span className="tone-tabular relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+          {status === "error" ? "checksum mismatch" : "46 / 46 nodes"}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function SelectionToolbarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [marked, setMarked] = React.useState(true);
+  const [action, setAction] = React.useState<string | null>(null);
+
+  return (
+    <div data-tone-interactive className="flex flex-col items-center gap-2">
+      <ToneGlass
+        tier="floating"
+        rounded="pill"
+        className="inline-flex items-center gap-1 px-2 py-0.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium"
+      >
+        <button
+          type="button"
+          onClick={() => setAction(t("已复制", "Copied"))}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)]"
+        >
+          {t("复制", "Copy")}
+        </button>
+        <span className="opacity-30">|</span>
+        <button
+          type="button"
+          onClick={() => {
+            setMarked((v) => !v);
+            setAction(t("已切换标注", "Toggled mark"));
+          }}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-1.5 py-0.5 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {t("标注", "Mark")}
+        </button>
+      </ToneGlass>
+      <div className="tone-card px-3 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <span
+          className={
+            marked
+              ? "rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1 text-[var(--tone-accent-ink)]"
+              : "text-[var(--tone-ink)]"
+          }
+        >
+          {t("选中", "Selected")}
+        </span>{" "}
+        {action ?? t("文字", "text")}
+      </div>
+    </div>
+  );
+}
+
+function TransitionPanelThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [step, setStep] = React.useState(1);
+  const labels = [
+    t("准备内容", "Prepare content"),
+    t("预览检查", "84 / 84 passed"),
+    t("发布上线", "Live worldwide"),
+  ];
+
+  return (
+    <div data-tone-interactive className="w-48 space-y-1.5">
+      <div className="inline-flex gap-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
+        {[0, 1, 2].map((i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => setStep(i)}
+            className={[
+              "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2 py-0.5",
+              step === i
+                ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+            ].join(" ")}
+          >
+            0{i + 1}
+          </button>
+        ))}
+      </div>
+      <div className="tone-card px-2.5 py-1.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))]">
+        <div className="font-semibold text-[var(--tone-ink)]">
+          {t("步骤", "Step")} 0{step + 1}
+        </div>
+        <div className="text-[var(--tone-ink-muted)]">{labels[step]}</div>
+      </div>
+    </div>
+  );
+}
+
+function PageTransitionThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [page, setPage] = React.useState<"list" | "detail">("list");
+
+  return (
+    <div data-tone-interactive className="w-48 space-y-1.5">
+      <div className="flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
+        <button
+          type="button"
+          onClick={() => setPage("list")}
+          className={[
+            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1",
+            page === "list"
+              ? "font-semibold text-[var(--tone-ink)]"
+              : "text-[var(--tone-ink-muted)]",
+          ].join(" ")}
+        >
+          /list
+        </button>
+        <span className="tone-rtl-flip text-[var(--tone-ink-faint)]">→</span>
+        <button
+          type="button"
+          onClick={() => setPage("detail")}
+          className={[
+            "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1",
+            page === "detail"
+              ? "font-semibold text-[var(--tone-ink)]"
+              : "text-[var(--tone-ink-muted)]",
+          ].join(" ")}
+        >
+          /detail
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => setPage((p) => (p === "list" ? "detail" : "list"))}
+        className="tone-focus tone-card flex w-full cursor-pointer items-center justify-between px-2.5 py-1.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))]"
+      >
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {page === "list" ? t("项目列表", "Projects") : t("项目详情", "Detail")}
+        </span>
+        <span className="font-mono text-[12px] text-[var(--tone-accent-ink)]">
+          {page === "list" ? "180ms →" : "← 120ms"}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function AnimatedListThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [items, setItems] = React.useState(["glass.tsx", "tabs.tsx"]);
+  const [seq, setSeq] = React.useState(1);
+
+  return (
+    <div
+      data-tone-interactive
+      className="w-48 space-y-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]"
+    >
+      <div className="flex items-center justify-between px-0.5 text-[var(--tone-ink-muted)]">
+        <span>
+          {items.length} {t("项", "items")}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setItems((prev) => [`item-${seq}.tsx`, ...prev.slice(0, 2)]);
+            setSeq((n) => n + 1);
+          }}
+          className="tone-focus inline-flex cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)]"
+        >
+          <Plus className="h-3 w-3" />
+          <span>{t("添加", "Add")}</span>
+        </button>
+      </div>
+      {items.map((name) => (
+        <div
+          key={name}
+          className="tone-card flex items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[var(--tone-ink)]"
+        >
+          <span className="truncate">{name}</span>
+          <button
+            type="button"
+            onClick={() => setItems((prev) => prev.filter((x) => x !== name))}
+            aria-label={t("移除", "Remove")}
+            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 text-[var(--tone-ink-muted)] hover:text-[var(--tone-danger-ink)]"
+          >
+            ×
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SlideToConfirmThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [progress, setProgress] = React.useState(0);
+  const [confirmed, setConfirmed] = React.useState(false);
+
+  if (confirmed) {
+    return (
+      <button
+        type="button"
+        data-tone-interactive
+        onClick={() => {
+          setConfirmed(false);
+          setProgress(0);
+        }}
+        className="tone-focus flex h-10 w-48 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-success)] bg-[var(--tone-success-soft)] px-3 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-success-ink)]"
+      >
+        <Check className="h-3.5 w-3.5" strokeWidth={2} />
+        <span>{t("已确认 · 重置", "Confirmed · Reset")}</span>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-10 w-48 items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
+    >
+      <div
+        className="pointer-events-none absolute inset-y-1 start-1 rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-soft)]"
+        style={{ width: `calc(${progress}% * 0.8 + 32px)` }}
+      />
+      <span className="pointer-events-none flex-1 ps-8 text-center text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+        {t("向右滑动", "Slide to confirm")}
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={progress}
+        aria-label={t("向右滑动确认", "Slide to confirm")}
+        onChange={(e) => {
+          const val = Number(e.currentTarget.value);
+          setProgress(val);
+          if (val >= 90) setConfirmed(true);
+        }}
+        onPointerUp={() => {
+          if (progress < 90) setProgress(0);
+        }}
+        className="tone-focus absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute start-1 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--tone-bg-surface)] text-[13px] font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+        style={{ insetInlineStart: `calc(4px + ${progress}% * 0.78)` }}
+      >
+        <span className="tone-rtl-flip inline-block">→</span>
+      </span>
+    </div>
+  );
+}
+
+function MobileHeaderThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [saved, setSaved] = React.useState(false);
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative h-24 w-48 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+    >
+      <ArchitecturalOpticalBackdrop />
+      <ToneGlass
+        tier="bar"
+        rounded="none"
+        className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-0 border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
+      >
+        <button
+          type="button"
+          onClick={() => setSaved(false)}
+          aria-label={t("返回", "Back")}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1"
+        >
+          ‹
+        </button>
+        <span className="font-semibold">{t("节点", "Nodes")}</span>
+        <button
+          type="button"
+          onClick={() => setSaved((v) => !v)}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 font-medium text-[var(--tone-accent-ink)]"
+        >
+          {saved ? t("已存", "Saved") : t("完成", "Done")}
+        </button>
+      </ToneGlass>
+    </div>
+  );
+}
+
+function BottomTabBarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [active, setActive] = React.useState("home");
+  const tabs = [
+    { id: "home", label: t("首页", "Home"), Icon: Home },
+    { id: "explore", label: t("发现", "Explore"), Icon: Compass },
+    { id: "inbox", label: t("消息", "Inbox"), Icon: MessageSquare },
+    { id: "me", label: t("我的", "Me"), Icon: User },
+  ];
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-24 w-48 flex-col items-center justify-end gap-2 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] pb-2"
+    >
+      <ArchitecturalOpticalBackdrop />
+      <span className="relative z-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[12px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+        {tabs.find((x) => x.id === active)?.label}
+      </span>
+      <ToneGlass
+        tier="floating"
+        rounded="pill"
+        className="relative z-10 flex w-40 items-center justify-around px-1.5 py-1"
+      >
+        {tabs.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setActive(id)}
+            aria-label={label}
+            aria-pressed={active === id}
+            className="tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-full"
+          >
+            <Icon
+              className={
+                active === id ? "h-3.5 w-3.5 text-[var(--tone-accent)]" : "h-3.5 w-3.5 opacity-60"
+              }
+            />
+          </button>
+        ))}
+      </ToneGlass>
+    </div>
+  );
+}
+
+function FloatingDockThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [active, setActive] = React.useState<"home" | "explore">("home");
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const composingRef = React.useRef(false);
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-24 w-48 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+    >
+      <ArchitecturalOpticalBackdrop dark />
+      {searchOpen ? (
+        <input
+          type="text"
+          value={query}
+          onCompositionStart={() => {
+            composingRef.current = true;
+          }}
+          onCompositionEnd={(e) => {
+            composingRef.current = false;
+            setQuery(e.currentTarget.value);
+          }}
+          onChange={(e) => setQuery(e.currentTarget.value)}
+          placeholder={t("搜索…", "Search…")}
+          aria-label={t("搜索", "Search")}
+          className="tone-focus relative z-10 w-36 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[16px] text-[var(--tone-ink)] sm:text-[12px]"
+        />
+      ) : null}
+      <ToneGlass
+        tier="floating"
+        rounded="pill"
+        data-tone-mode="dark"
+        className="relative z-10 inline-flex items-center gap-2 px-3 py-1"
+      >
+        <button
+          type="button"
+          onClick={() => setActive("home")}
+          aria-label={t("首页", "Home")}
+          className="tone-focus cursor-pointer rounded-full p-0.5"
+        >
+          <Home
+            className={
+              active === "home" ? "h-3.5 w-3.5 text-[var(--tone-accent)]" : "h-3.5 w-3.5 opacity-65"
+            }
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => setActive("explore")}
+          aria-label={t("发现", "Explore")}
+          className="tone-focus cursor-pointer rounded-full p-0.5"
+        >
+          <Compass
+            className={
+              active === "explore"
+                ? "h-3.5 w-3.5 text-[var(--tone-accent)]"
+                : "h-3.5 w-3.5 opacity-65"
+            }
+          />
+        </button>
+        <span className="h-3 w-px bg-[var(--tone-border-strong)]" />
+        <button
+          type="button"
+          onClick={() => setSearchOpen((v) => !v)}
+          aria-label={t("搜索", "Search")}
+          className="tone-focus cursor-pointer rounded-full p-0.5"
+        >
+          <Search className="h-3.5 w-3.5 opacity-80" />
+        </button>
+      </ToneGlass>
+    </div>
+  );
+}
+
+function ActionSheetThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [picked, setPicked] = React.useState<string | null>(null);
+
+  return (
+    <div
+      data-tone-interactive
+      className="w-48 space-y-1 text-center text-[length:calc(12.5px*var(--tone-font-scale,1))]"
+    >
+      <div className="tone-card divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-md)]">
+        <button
+          type="button"
+          onClick={() => setPicked(t("已复制链接", "Link copied"))}
+          className="tone-focus block w-full cursor-pointer py-1 font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {t("复制下载链接", "Copy link")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setPicked(t("已删除", "Deleted"))}
+          className="tone-focus block w-full cursor-pointer py-1 font-medium text-[var(--tone-danger-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {t("删除", "Delete")}
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => setPicked(null)}
+        className="tone-focus tone-card block w-full cursor-pointer rounded-[var(--tone-radius-md)] py-1 font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]"
+      >
+        {picked ? `${picked} · ${t("重置", "Reset")}` : t("取消", "Cancel")}
+      </button>
+    </div>
+  );
+}
+
+function SwipeRowThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [open, setOpen] = React.useState(true);
+  const [status, setStatus] = React.useState<string | null>(null);
+
+  return (
+    <div
+      data-tone-interactive
+      className="flex h-11 w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[length:calc(12.5px*var(--tone-font-scale,1))] shadow-[var(--tone-shadow-xs)]"
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setStatus(null);
+          setOpen((v) => !v);
+        }}
+        className="tone-focus flex flex-1 cursor-pointer items-center justify-between truncate bg-[var(--tone-bg-surface)] px-2.5 text-start font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      >
+        <span className="truncate">{status ?? "Release v1.0"}</span>
+        {!open ? (
+          <span className="text-[12px] text-[var(--tone-ink-muted)]">{t("展开", "Swipe")}</span>
+        ) : null}
+      </button>
+      {open ? (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus(t("已归档", "Archived"));
+              setOpen(false);
+            }}
+            className="tone-focus flex cursor-pointer items-center bg-[var(--tone-accent)] px-2 font-medium text-[var(--tone-ink-on-accent)]"
+          >
+            {t("归档", "Arc")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus(t("已删除", "Deleted"));
+              setOpen(false);
+            }}
+            className="tone-focus flex cursor-pointer items-center bg-[var(--tone-danger)] px-2 font-medium text-[var(--tone-ink-on-danger)]"
+          >
+            {t("删除", "Del")}
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function PullRefreshThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [syncing, setSyncing] = React.useState(false);
+  const [count, setCount] = React.useState(18);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const trigger = () => {
+    if (syncing) return;
+    setSyncing(true);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setCount((c) => (c <= 12 ? 18 : c - 2));
+      setSyncing(false);
+    }, 450);
+  };
+
+  return (
+    <div
+      data-tone-interactive
+      className="tone-card w-48 overflow-hidden rounded-[var(--tone-radius-md)] text-[length:calc(12.5px*var(--tone-font-scale,1))]"
+    >
+      <button
+        type="button"
+        onClick={trigger}
+        className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+      >
+        <RefreshCw
+          className={`h-3.5 w-3.5 ${syncing ? "animate-spin motion-reduce:animate-none" : ""}`}
+        />
+        <span className="font-medium">
+          {syncing ? t("同步中…", "Syncing…") : t("点击刷新", "Refresh")}
+        </span>
+      </button>
+      <div className="tone-tabular flex justify-between px-2.5 py-1.5 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+        <span>HKG</span>
+        <span>{count} ms</span>
+      </div>
+    </div>
+  );
+}
+
+function DesktopTitlebarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [file, setFile] = React.useState<"index.tsx" | "glass.tsx">("index.tsx");
+  const [searchOpen, setSearchOpen] = React.useState(false);
+
+  return (
+    <div data-tone-interactive className="tone-card w-48 overflow-hidden">
+      <div className="flex h-7 items-center justify-between border-b border-[var(--tone-border-subtle)] px-2">
+        <div className="flex gap-1" aria-hidden="true">
+          <span className="h-2 w-2 rounded-full bg-[var(--tone-danger)]/70" />
+          <span className="h-2 w-2 rounded-full bg-[var(--tone-warning)]/70" />
+          <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]/70" />
+        </div>
+        <button
+          type="button"
+          onClick={() => setSearchOpen((v) => !v)}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[12px] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+        >
+          {searchOpen ? t("搜索中", "Open") : "⌘P"}
+        </button>
+      </div>
+      <div className="flex items-center gap-1 px-2 py-1.5 font-mono text-[12px]">
+        {(["index.tsx", "glass.tsx"] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => setFile(name)}
+            className={[
+              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5",
+              file === name
+                ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                : "text-[var(--tone-ink-muted)]",
+            ].join(" ")}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WheelPickerThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const slots = ["10:00", "12:00", "14:00", "16:30", "19:00"];
+  const [idx, setIdx] = React.useState(2);
+  const prev = slots[(idx - 1 + slots.length) % slots.length];
+  const curr = slots[idx];
+  const next = slots[(idx + 1) % slots.length];
+
+  return (
+    <div
+      data-tone-interactive
+      role="listbox"
+      aria-label={t("选择时段", "Pick time")}
+      className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-center font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]"
+    >
+      <button
+        type="button"
+        onClick={() => setIdx((i) => (i - 1 + slots.length) % slots.length)}
+        className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+      >
+        {prev}
+      </button>
+      <div className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-0.5 font-semibold text-[var(--tone-ink)]">
+        {curr}
+      </div>
+      <button
+        type="button"
+        onClick={() => setIdx((i) => (i + 1) % slots.length)}
+        className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+      >
+        {next}
+      </button>
+    </div>
+  );
+}
+
+function MobileNavStackThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [depth, setDepth] = React.useState<1 | 2 | 3>(2);
+  const titles = [t("发现", "Explore"), t("详情视图", "Detail View"), t("确认预约", "Confirm")];
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative h-16 w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+    >
+      <button
+        type="button"
+        onClick={() => setDepth((d) => (d > 1 ? ((d - 1) as 1 | 2 | 3) : 1))}
+        disabled={depth === 1}
+        aria-label={t("返回上一级", "Pop screen")}
+        className="tone-focus absolute inset-y-0 start-0 flex w-9 cursor-pointer items-center justify-center bg-[var(--tone-bg-stage)] text-xs text-[var(--tone-ink-muted)] disabled:opacity-35"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        onClick={() => setDepth((d) => (d < 3 ? ((d + 1) as 1 | 2 | 3) : 1))}
+        className="tone-focus absolute inset-y-0 start-8 end-0 flex cursor-pointer flex-col justify-between border-s border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-start shadow-[var(--tone-shadow-sm)]"
+      >
+        <span className="flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          <span>{titles[depth - 1]}</span>
+          <span className="font-mono text-[12px] text-[var(--tone-accent-ink)]">{depth}/3</span>
+        </span>
+        <span className="text-[12px] text-[var(--tone-ink-muted)]">
+          {depth < 3 ? t("点击推入下一页 →", "Tap to push →") : t("点击回到根页", "Tap to reset")}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function MobileSearchBarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [query, setQuery] = React.useState("");
+  const composingRef = React.useRef(false);
+
+  return (
+    <div data-tone-interactive className="w-52 space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <div className="flex h-8 flex-1 items-center gap-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-border)]">
+          <Search className="h-3.5 w-3.5 shrink-0" />
+          <input
+            type="text"
+            value={query}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={(e) => {
+              composingRef.current = false;
+              setQuery(e.currentTarget.value);
+            }}
+            onChange={(e) => setQuery(e.currentTarget.value)}
+            placeholder={t("搜索…", "Search…")}
+            aria-label={t("搜索", "Search")}
+            className="tone-input-focus w-full min-w-0 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-muted)] sm:text-[12.5px]"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={t("清空", "Clear")}
+              className="tone-focus cursor-pointer rounded-full text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          onClick={() => setQuery("")}
+          className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]"
+        >
+          {t("取消", "Cancel")}
+        </button>
+      </div>
+      {query ? (
+        <div className="truncate px-2 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+          → {query}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function IndexBarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const groups = [
+    { key: "B", city: t("北京", "Beijing") },
+    { key: "H", city: t("杭州", "Hangzhou") },
+    { key: "S", city: t("上海", "Shanghai") },
+  ];
+  const [idx, setIdx] = React.useState(2);
+  const active = groups[idx];
+
+  return (
+    <div
+      data-tone-interactive
+      className="relative flex h-[72px] w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(13px*var(--tone-font-scale,1))]"
+    >
+      <div className="flex-1 text-start">
+        <div className="bg-[var(--tone-bg-subtle)] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--tone-ink-muted)]">
+          {active.key}
+        </div>
+        <div className="px-2.5 py-2 font-medium text-[var(--tone-ink)]">{active.city}</div>
+      </div>
+      <div className="flex flex-col items-center justify-center gap-0.5 border-s border-[var(--tone-border-subtle)] px-1.5">
+        {groups.map((g, i) => (
+          <button
+            key={g.key}
+            type="button"
+            onClick={() => setIdx(i)}
+            aria-label={g.city}
+            className={[
+              "tone-focus flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full font-mono text-[12px] leading-none",
+              idx === i
+                ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
+                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+            ].join(" ")}
+          >
+            {g.key}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function InfiniteScrollThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [count, setCount] = React.useState(2);
+  const max = 4;
+
+  return (
+    <div
+      data-tone-interactive
+      className="flex w-48 flex-col gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-[length:calc(12px*var(--tone-font-scale,1))]"
+    >
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[12px] text-[var(--tone-ink-secondary)]"
+        >
+          <span>#{i + 1}</span>
+          <span>{i + 1}m</span>
+        </div>
+      ))}
+      <div className="mt-0.5 flex items-center justify-center gap-2 text-[var(--tone-ink-muted)]">
+        <span className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
+        <button
+          type="button"
+          onClick={() => setCount((c) => (c < max ? c + 1 : 2))}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-accent-ink)]"
+        >
+          {count < max ? t("加载更多", "Load more") : t("已到底 · 重置", "End · Reset")}
+        </button>
+        <span className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
+      </div>
+    </div>
+  );
+}
+
+function NumberKeyboardThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [val, setVal] = React.useState("12");
+  const [paid, setPaid] = React.useState(false);
+
+  const press = (k: string) => {
+    setPaid(false);
+    setVal((prev) => (prev.length >= 6 ? prev : `${prev}${k}`));
+  };
+
+  return (
+    <div data-tone-interactive className="w-48 space-y-1.5">
+      <div className="tone-tabular flex items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[12.5px]">
+        <span
+          className={
+            paid
+              ? "font-semibold text-[var(--tone-success-ink)]"
+              : "font-semibold text-[var(--tone-ink)]"
+          }
+        >
+          ¥{val || "0"}
+          {paid ? " ✓" : ""}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setPaid(false);
+            setVal((v) => v.slice(0, -1));
+          }}
+          aria-label={t("退格", "Backspace")}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+        >
+          ⌫
+        </button>
+      </div>
+      <div className="grid grid-cols-4 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1 text-center font-mono text-[12px]">
+        <div className="col-span-3 grid grid-cols-3 gap-1">
+          {["1", "2", "3", "4", "5", "6"].map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => press(n)}
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] py-0.5 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)]"
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPaid(true)}
+          className="tone-focus col-span-1 flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] font-sans text-[12px] font-medium text-[var(--tone-ink-on-primary)]"
+        >
+          {t("支付", "Pay")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ListCellThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [wifiOn, setWifiOn] = React.useState(true);
+  const [privacyMode, setPrivacyMode] = React.useState<"Face ID" | "Passcode">("Face ID");
+
+  return (
+    <div
+      data-tone-interactive
+      className="w-48 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[length:calc(12.5px*var(--tone-font-scale,1))] shadow-[var(--tone-shadow-border)]"
+    >
+      <div className="flex items-center justify-between px-2.5 py-1.5">
+        <span className="font-medium text-[var(--tone-ink)]">{t("无线局域网", "Wi-Fi")}</span>
+        <ToneSwitch
+          checked={wifiOn}
+          onCheckedChange={setWifiOn}
+          aria-label={t("无线局域网", "Wi-Fi")}
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => setPrivacyMode((m) => (m === "Face ID" ? "Passcode" : "Face ID"))}
+        className="tone-focus flex w-full cursor-pointer items-center justify-between px-2.5 py-1.5 text-start hover:bg-[var(--tone-bg-hover)]"
+      >
+        <span className="font-medium text-[var(--tone-ink)]">{t("隐私与安全", "Privacy")}</span>
+        <span className="inline-flex items-center gap-0.5 text-[var(--tone-ink-muted)]">
+          <span>{privacyMode}</span>
+          <ChevronRight className="tone-rtl-flip h-3.5 w-3.5" />
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function StickyActionBarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [liked, setLiked] = React.useState(false);
+  const [bag, setBag] = React.useState(2);
+  const [bought, setBought] = React.useState(false);
+
+  return (
+    <div
+      data-tone-interactive
+      className="flex w-48 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1.5"
+    >
+      <button
+        type="button"
+        onClick={() => setLiked((v) => !v)}
+        aria-label={t("收藏", "Save")}
+        aria-pressed={liked}
+        className="tone-focus flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
+      >
+        <Heart
+          className={
+            liked
+              ? "h-3.5 w-3.5 text-[var(--tone-danger)]"
+              : "h-3.5 w-3.5 text-[var(--tone-ink-muted)]"
+          }
+          fill={liked ? "currentColor" : "none"}
+        />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setBought(false);
+          setBag((c) => c + 1);
+        }}
+        aria-label={t("加入购物袋", "Add to bag")}
+        className="tone-focus inline-flex h-7 cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-pill)] px-1.5 font-mono text-[12px] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]"
+      >
+        <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+        <span className="tone-tabular">{bag}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setBought((v) => !v)}
+        className="tone-focus ms-auto cursor-pointer rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)]"
+      >
+        {bought ? `${t("已购", "Done")} ✓` : t("购买", "Buy")}
+      </button>
     </div>
   );
 }
@@ -2062,9 +3251,12 @@ export const FLUID_MOBILE_ENTRIES: readonly ComponentDocEntry[] = [
 
 export function Example() {
   return (
-    <ToneGlass tier="floating" rounded="pill" interactive className="px-5 py-2.5">
-      Overlay Glass
-    </ToneGlass>
+    <div className="relative overflow-hidden rounded-[var(--tone-radius-lg)]">
+      <img src="/cover.webp" alt="" className="h-48 w-full object-cover" />
+      <ToneGlass media rounded="pill" className="absolute bottom-3 start-3 px-3.5 py-1.5">
+        Media Overlay
+      </ToneGlass>
+    </div>
   );
 }`,
     props: [
@@ -2072,8 +3264,15 @@ export function Example() {
         name: "tier",
         type: '"floating" | "bar"',
         defaultValue: '"floating"',
-        descriptionZh: "浮层玻璃层级：吸顶导航栏（bar）或悬浮浮层（floating）。",
-        descriptionEn: "Overlay-only glass tier: sticky chrome bar or floating overlay.",
+        descriptionZh: "默认实底浮层语义：吸顶导航栏（bar）或悬浮浮层（floating）。",
+        descriptionEn: "Solid-first overlay tier: sticky chrome bar or floating overlay.",
+      },
+      {
+        name: "media",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "仅在压于照片、地图或视频之上时开启低透明磨砂（.tone-glass-media）。",
+        descriptionEn: "Opt in to translucent frost strictly over photography, maps, or video.",
       },
       {
         name: "rounded",
@@ -2098,18 +3297,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <GlassShowcaseDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop />
-        <ToneGlass
-          tier="floating"
-          rounded="pill"
-          className="relative z-10 px-3.5 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold"
-        >
-          {resolveLocaleCopy(locale, "components-blocks", "浮层玻璃", "Overlay Glass")}
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <GlassThumb locale={locale} />,
   },
   {
     slug: "glass-pill",
@@ -2152,19 +3340,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <GlassPillDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop />
-        <div className="relative z-10">
-          <ToneGlassPill
-            icon={<Layers className="h-3 w-3" />}
-            badge={resolveLocaleCopy(locale, "components-blocks", "新", "New")}
-          >
-            {resolveLocaleCopy(locale, "components-blocks", "玻璃胶囊", "Glass Pill")}
-          </ToneGlassPill>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <GlassPillThumb locale={locale} />,
   },
   {
     slug: "progressive-blur",
@@ -2215,25 +3391,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ProgressiveBlurDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="tone-card relative h-24 w-48 overflow-hidden p-2">
-        <div className="space-y-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink)]">
-            <span>edge-1</span>
-            <span className="text-[var(--tone-ink-muted)]">24ms</span>
-          </div>
-          <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink)]">
-            <span>edge-2</span>
-            <span className="text-[var(--tone-accent-ink)]">28ms</span>
-          </div>
-          <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink)]">
-            <span>edge-3</span>
-            <span className="text-[var(--tone-ink-muted)]">32ms</span>
-          </div>
-        </div>
-        <ToneProgressiveBlur edge="bottom" height={40} intensity="strong" />
-      </div>
-    ),
+    renderThumbnail: (locale) => <ProgressiveBlurThumb locale={locale} />,
   },
   {
     slug: "scroll-header",
@@ -2255,7 +3413,7 @@ export function Example() {
       className="tone-scrollbar h-64 overflow-y-auto rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
     >
       <ToneScrollHeader scrollTargetRef={scrollRef} threshold={12}>
-        <div className="flex w-full justify-between text-[14px] font-semibold">
+        <div className="flex w-full justify-between px-4 text-[14px] font-semibold">
           <span>Tone Studio</span>
           <span>Live</span>
         </div>
@@ -2280,19 +3438,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ScrollHeaderDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="relative h-24 w-48 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop />
-        <ToneGlass
-          tier="bar"
-          rounded="none"
-          className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-0 border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold"
-        >
-          <span>{resolveLocaleCopy(locale, "components-blocks", "ToneNote", "ToneNote")}</span>
-          <Activity className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ScrollHeaderThumb locale={locale} />,
   },
   {
     slug: "fluid-tray",
@@ -2345,25 +3491,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FluidTrayDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop dark />
-        <ToneGlass
-          tier="floating"
-          data-tone-mode="dark"
-          rounded="xl"
-          className="relative z-10 w-36 px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]"
-        >
-          <div className="font-semibold">
-            {resolveLocaleCopy(locale, "components-blocks", "安全设置", "Security")}
-          </div>
-          <div className="mt-1 flex justify-between opacity-75">
-            <span>{resolveLocaleCopy(locale, "components-blocks", "访问密钥", "API Keys")}</span>
-            <span>→</span>
-          </div>
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <FluidTrayThumb locale={locale} />,
   },
   {
     slug: "dynamic-pill",
@@ -2381,9 +3509,9 @@ export function Example() {
     <ToneDynamicPill
       position="inline"
       status="loading"
-      label="Syncing 46 stations..."
+      label="Syncing 46 workspaces..."
       detail="37 ms"
-      expandedContent={<div className="text-[14px]">1,482 inverters reporting</div>}
+      expandedContent={<div className="text-[14px]">1,482 active docs synced</div>}
     />
   );
 }`,
@@ -2402,21 +3530,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DynamicPillDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop />
-        <ToneGlass
-          tier="floating"
-          rounded="pill"
-          className="relative z-10 inline-flex items-center gap-2 px-3 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium"
-        >
-          <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
-          <span>
-            {resolveLocaleCopy(locale, "components-blocks", "已同步 · 37ms", "Synced · 37ms")}
-          </span>
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <DynamicPillThumb locale={locale} />,
   },
   {
     slug: "selection-toolbar",
@@ -2435,7 +3549,7 @@ export function Example() {
         { id: "copy", label: "Copy" },
         { id: "highlight", label: "Highlight" },
       ]}
-      onAction={(id, text) => console.log(id, text)}
+      onAction={(id, text) => handleAction(id, text)}
     >
       <p className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-[14px]">
         Select any phrase to reveal actions.
@@ -2458,25 +3572,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SelectionToolbarDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex flex-col items-center gap-2">
-        <ToneGlass
-          tier="floating"
-          rounded="pill"
-          className="inline-flex items-center gap-2 px-3 py-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium"
-        >
-          <span>{resolveLocaleCopy(locale, "components-blocks", "复制", "Copy")}</span>
-          <span className="opacity-35">|</span>
-          <span className="text-[var(--tone-accent-ink)]">AI</span>
-        </ToneGlass>
-        <div className="tone-card px-3 py-1 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1 text-[var(--tone-accent-ink)]">
-            {resolveLocaleCopy(locale, "components-blocks", "选中", "Selected")}
-          </span>{" "}
-          {resolveLocaleCopy(locale, "components-blocks", "文字", "text")}
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SelectionToolbarThumb locale={locale} />,
   },
   {
     slug: "transition-panel",
@@ -2529,25 +3625,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TransitionPanelDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="w-44 space-y-1.5">
-        <div className="inline-flex gap-1 bg-transparent py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <span className="px-1.5 py-0.5 text-[var(--tone-ink-muted)]">01</span>
-          <span className="tone-glass-pill-active rounded-[var(--tone-radius-pill)] px-2 py-0.5 font-medium text-[var(--tone-ink)]">
-            02
-          </span>
-          <span className="px-1.5 py-0.5 text-[var(--tone-ink-muted)]">03</span>
-        </div>
-        <div className="tone-card px-2.5 py-1.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-          <div className="font-semibold text-[var(--tone-ink)]">
-            {resolveLocaleCopy(locale, "components-blocks", "步骤 02", "Step 02")}
-          </div>
-          <div className="text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-blocks", "84 / 84 已通过", "84 / 84 passed")}
-          </div>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <TransitionPanelThumb locale={locale} />,
   },
   {
     slug: "page-transition",
@@ -2591,18 +3669,7 @@ export function Example({ pathname }: { pathname: string }) {
       },
     ],
     renderDemo: (locale) => <PageTransitionDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-44 space-y-1.5">
-        <div className="flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>/list</span>
-          <span>→</span>
-          <span className="font-medium text-[var(--tone-ink)]">/detail</span>
-        </div>
-        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-          <div className="font-semibold text-[var(--tone-ink)]">180ms · 14px</div>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <PageTransitionThumb locale={locale} />,
   },
   {
     slug: "animated-list",
@@ -2637,18 +3704,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AnimatedListDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-44 space-y-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="tone-card flex justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[var(--tone-ink)]">
-          <span>glass.tsx</span>
-          <span className="text-[var(--tone-accent-ink)]">+</span>
-        </div>
-        <div className="tone-card flex justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[var(--tone-ink-muted)]">
-          <span>tabs.tsx</span>
-          <span>×</span>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <AnimatedListThumb locale={locale} />,
   },
 
   // ── Spatial Stage (L2) ──
@@ -2665,9 +3721,9 @@ export function Example() {
 export function Example() {
   return (
     <ToneSpatialStage frameMarks ambient="warm" ambientIntensity={0.75} className="h-52 w-64">
-      <ToneSpatialPin x="50%" y="14%">Shades 65%</ToneSpatialPin>
-      <ToneSpatialPin x="18%" y="52%">3800K</ToneSpatialPin>
-      <ToneSpatialPin x="82%" y="84%">22.5°</ToneSpatialPin>
+      <ToneSpatialPin x="50%" y="14%">Content · 180 ms</ToneSpatialPin>
+      <ToneSpatialPin x="18%" y="52%">Nav · pinned</ToneSpatialPin>
+      <ToneSpatialPin x="82%" y="84%">Inspector</ToneSpatialPin>
     </ToneSpatialStage>
   );
 }`,
@@ -2700,14 +3756,14 @@ export function Example() {
         frameMarks
         ambient="warm"
         ambientIntensity={0.65}
-        className="h-24 w-44 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]"
+        className="flex h-24 w-48 items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)]"
       >
-        <div className="h-12 w-12 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-elevated)]" />
-        <ToneSpatialPin x="50%" y="18%" active>
-          65%
+        <div className="h-11 w-16 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]" />
+        <ToneSpatialPin x="36%" y="24%" active>
+          01
         </ToneSpatialPin>
-        <ToneSpatialPin x="78%" y="80%" icon={null}>
-          22.5°
+        <ToneSpatialPin x="72%" y="76%" icon={null}>
+          02
         </ToneSpatialPin>
       </ToneSpatialStage>
     ),
@@ -2756,16 +3812,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SlideToConfirmDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="relative flex h-10 w-44 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1">
-        <div className="flex h-8 w-10 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
-          →
-        </div>
-        <span className="flex-1 pr-2 text-center text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {resolveLocaleCopy(locale, "components-blocks", "向右滑动", "Slide")}
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SlideToConfirmThumb locale={locale} />,
   },
 
   // ── Mobile & Desktop (7) ──
@@ -2817,20 +3864,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MobileHeaderDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="relative h-24 w-48 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop />
-        <ToneGlass
-          tier="bar"
-          rounded="none"
-          className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-0 border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))]"
-        >
-          <span>‹</span>
-          <span className="font-semibold">Nodes</span>
-          <span className="text-[var(--tone-accent-ink)]">Done</span>
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <MobileHeaderThumb locale={locale} />,
   },
   {
     slug: "bottom-tab-bar",
@@ -2875,21 +3909,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BottomTabBarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="relative flex h-24 w-48 items-end justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] pb-2">
-        <ArchitecturalOpticalBackdrop />
-        <ToneGlass
-          tier="floating"
-          rounded="pill"
-          className="relative z-10 flex w-40 items-center justify-around px-2 py-1.5"
-        >
-          <Home className="h-3.5 w-3.5 text-[var(--tone-accent)]" />
-          <Compass className="h-3.5 w-3.5 opacity-60" />
-          <MessageSquare className="h-3.5 w-3.5 opacity-60" />
-          <User className="h-3.5 w-3.5 opacity-60" />
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <BottomTabBarThumb locale={locale} />,
   },
   {
     slug: "floating-dock",
@@ -2936,22 +3956,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FloatingDockDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="relative flex h-24 w-48 items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-        <ArchitecturalOpticalBackdrop dark />
-        <ToneGlass
-          tier="floating"
-          rounded="pill"
-          data-tone-mode="dark"
-          className="relative z-10 inline-flex items-center gap-2.5 px-3.5 py-1.5"
-        >
-          <Home className="h-3.5 w-3.5" />
-          <Compass className="h-3.5 w-3.5 opacity-70" />
-          <span className="h-3 w-px bg-[var(--tone-border-strong)]" />
-          <Search className="h-3.5 w-3.5 opacity-70" />
-        </ToneGlass>
-      </div>
-    ),
+    renderThumbnail: (locale) => <FloatingDockThumb locale={locale} />,
   },
   {
     slug: "action-sheet",
@@ -2997,17 +4002,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ActionSheetDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-44 space-y-1 text-center text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="tone-card divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)]">
-          <div className="py-1 font-medium text-[var(--tone-ink)]">Copy link</div>
-          <div className="py-1 font-medium text-[var(--tone-danger)]">Delete</div>
-        </div>
-        <div className="tone-card rounded-[var(--tone-radius-md)] py-1 font-medium text-[var(--tone-ink-muted)]">
-          Cancel
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ActionSheetThumb locale={locale} />,
   },
   {
     slug: "swipe-row",
@@ -3023,8 +4018,8 @@ export function Example() {
   return (
     <ToneSwipeRow
       actions={[
-        { id: "archive", label: "Archive", tone: "accent", onClick: () => {} },
-        { id: "delete", label: "Delete", tone: "destructive", onClick: () => {} },
+        { id: "archive", label: "Archive", tone: "accent", onClick: () => onArchive(id) },
+        { id: "delete", label: "Delete", tone: "destructive", onClick: () => onDelete(id) },
       ]}
     >
       <div className="p-3 text-[14px]">Swipe left to reveal actions</div>
@@ -3047,19 +4042,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SwipeRowDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex h-11 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[length:calc(14px*var(--tone-font-scale,1))] shadow-[var(--tone-shadow-xs)]">
-        <div className="flex flex-1 items-center truncate bg-[var(--tone-bg-surface)] px-2.5 font-medium text-[var(--tone-ink)]">
-          v1.0
-        </div>
-        <div className="flex items-center bg-[var(--tone-accent)] px-2 font-medium text-[var(--tone-ink-on-accent)]">
-          Arc
-        </div>
-        <div className="flex items-center bg-[var(--tone-danger)] px-2 font-medium text-[var(--tone-ink-on-danger)]">
-          Del
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SwipeRowThumb locale={locale} />,
   },
   {
     slug: "pull-refresh",
@@ -3094,18 +4077,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PullRefreshDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="tone-card w-44 overflow-hidden rounded-[var(--tone-radius-md)] text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-accent-ink)]">
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span className="font-medium">Syncing…</span>
-        </div>
-        <div className="flex justify-between px-2.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>HKG-01</span>
-          <span>18 ms</span>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <PullRefreshThumb locale={locale} />,
   },
   {
     slug: "desktop-titlebar",
@@ -3149,23 +4121,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DesktopTitlebarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="tone-card w-44 overflow-hidden">
-        <div className="flex h-7 items-center justify-between border-b border-[var(--tone-border-subtle)] px-2">
-          <div className="flex gap-1">
-            <span className="h-2 w-2 rounded-full bg-[var(--tone-danger)]/70" />
-            <span className="h-2 w-2 rounded-full bg-[var(--tone-warning)]/70" />
-            <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]/70" />
-          </div>
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            ⌘P
-          </span>
-        </div>
-        <div className="px-2.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          index.tsx
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <DesktopTitlebarThumb locale={locale} />,
   },
   // ── Native Mobile App / H5 Primitives (8) ──
   {
@@ -3234,15 +4190,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <WheelPickerDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1 text-center font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="text-[var(--tone-ink-muted)]">12:00</div>
-        <div className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-0.5 font-medium text-[var(--tone-ink)]">
-          14:00
-        </div>
-        <div className="text-[var(--tone-ink-muted)]">16:30</div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <WheelPickerThumb locale={locale} />,
   },
   {
     slug: "mobile-nav-stack",
@@ -3292,17 +4240,7 @@ export function Example({
       },
     ],
     renderDemo: (locale) => <MobileNavStackDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="relative h-14 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-        <div className="absolute inset-y-0 left-0 w-10 bg-[var(--tone-bg-stage)]" />
-        <div className="absolute inset-y-0 right-0 left-7 flex flex-col justify-between border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 shadow-[var(--tone-shadow-sm)]">
-          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            Detail View
-          </span>
-          <span className="h-1.5 w-14 rounded-full bg-[var(--tone-bg-subtle)]" />
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <MobileNavStackThumb locale={locale} />,
   },
   {
     slug: "mobile-search-bar",
@@ -3320,7 +4258,7 @@ export function Example() {
       placeholder="Search…"
       recentSearches={["Coffee", "Headphones"]}
       hotSearches={["Camping", "Film camera"]}
-      onSubmit={(q) => console.log(q)}
+      onSubmit={(q) => handleSearch(q)}
     />
   );
 }`,
@@ -3352,17 +4290,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MobileSearchBarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-48 items-center gap-1.5">
-        <div className="flex h-7 flex-1 items-center gap-1.5 rounded-full bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-border)]">
-          <Search className="h-3.5 w-3.5 shrink-0" />
-          <span>Search…</span>
-        </div>
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-          Cancel
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <MobileSearchBarThumb locale={locale} />,
   },
   {
     slug: "index-bar",
@@ -3382,7 +4310,7 @@ export function Example() {
         { index: "B", items: [{ id: "bj", label: "Beijing", meta: "+86 10" }] },
         { index: "S", items: [{ id: "sh", label: "Shanghai", meta: "+86 21" }] },
       ]}
-      onItemClick={(item) => console.log(item.label)}
+      onItemClick={(item) => setSelectedCity(item.label)}
     />
   );
 }`,
@@ -3415,23 +4343,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <IndexBarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="relative flex h-16 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="flex-1">
-          <div className="bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink-muted)]">
-            S
-          </div>
-          <div className="px-2 py-1 text-[var(--tone-ink)]">Shanghai</div>
-        </div>
-        <div className="flex flex-col items-center justify-center gap-1 border-l border-[var(--tone-border-subtle)] px-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--tone-accent)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-on-accent)]">
-            S
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <IndexBarThumb locale={locale} />,
   },
   {
     slug: "infinite-scroll",
@@ -3480,17 +4392,7 @@ export function Example({
       },
     ],
     renderDemo: (locale) => <InfiniteScrollDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-44 flex-col gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="h-2 w-24 rounded-full bg-[var(--tone-bg-subtle)]" />
-        <div className="h-2 w-16 rounded-full bg-[var(--tone-bg-subtle)]" />
-        <div className="mt-1 flex items-center gap-2 text-[var(--tone-ink-muted)]">
-          <span className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
-          <span>End</span>
-          <span className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <InfiniteScrollThumb locale={locale} />,
   },
   {
     slug: "number-keyboard",
@@ -3561,23 +4463,7 @@ export function Example({
       },
     ],
     renderDemo: (locale) => <NumberKeyboardDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-4 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-center font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="col-span-3 grid grid-cols-3 gap-1">
-          {["1", "2", "3", "4", "5", "6"].map((n) => (
-            <span
-              key={n}
-              className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] py-0.5 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-            >
-              {n}
-            </span>
-          ))}
-        </div>
-        <div className="col-span-1 flex items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] font-sans text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)]">
-          Pay
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <NumberKeyboardThumb locale={locale} />,
   },
   {
     slug: "list-cell",
@@ -3589,11 +4475,11 @@ export function Example({
     keywords: ["list", "cell", "group", "ios", "settings", "mobile", "h5", "分组列表", "设置项"],
     code: `import { ToneListCell, ToneListGroup } from "@/components/ui/list-cell";
 
-export function Example() {
+export function Example({ onSelect }: { onSelect: (section: string) => void }) {
   return (
     <ToneListGroup title="General">
-      <ToneListCell title="Language" value="English" onClick={() => {}} />
-      <ToneListCell title="Privacy" value="Face ID" onClick={() => {}} />
+      <ToneListCell title="Language" value="English" onClick={() => onSelect("language")} />
+      <ToneListCell title="Privacy" value="Face ID" onClick={() => onSelect("privacy")} />
     </ToneListGroup>
   );
 }`,
@@ -3624,18 +4510,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ListCellDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-44 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))] shadow-[var(--tone-shadow-border)]">
-        <div className="flex items-center justify-between px-2.5 py-1.5">
-          <span className="font-medium text-[var(--tone-ink)]">Wi-Fi</span>
-          <span className="text-[var(--tone-ink-muted)]">On</span>
-        </div>
-        <div className="flex items-center justify-between px-2.5 py-1.5">
-          <span className="font-medium text-[var(--tone-ink)]">Privacy</span>
-          <ChevronRight className="h-3.5 w-3.5 text-[var(--tone-ink-muted)]" />
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ListCellThumb locale={locale} />,
   },
   {
     slug: "sticky-action-bar",
@@ -3647,12 +4522,18 @@ export function Example() {
     keywords: ["sticky", "action", "bar", "cart", "buy", "cta", "mobile", "h5", "吸底栏", "下单栏"],
     code: `import { ToneStickyActionBar } from "@/components/ui/sticky-action-bar";
 
-export function Example() {
+export function Example({
+  onAddToBag,
+  onBuyNow,
+}: {
+  onAddToBag: () => void;
+  onBuyNow: () => void;
+}) {
   return (
     <ToneStickyActionBar
       position="static"
-      secondaryAction={{ label: "Add to Bag", onClick: () => {} }}
-      primaryAction={{ label: "Buy Now", onClick: () => {} }}
+      secondaryAction={{ label: "Add to Bag", onClick: onAddToBag }}
+      primaryAction={{ label: "Buy Now", onClick: onBuyNow }}
     />
   );
 }`,
@@ -3684,14 +4565,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <StickyActionBarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-44 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1.5">
-        <Heart className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
-        <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
-        <span className="ml-auto rounded-full bg-[var(--tone-primary)] px-2.5 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)]">
-          Buy
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <StickyActionBarThumb locale={locale} />,
   },
 ];

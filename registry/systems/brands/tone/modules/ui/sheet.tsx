@@ -157,6 +157,13 @@ function releaseToneScaleBackground() {
   }
 }
 
+const SHEET_CONCENTRIC_STYLE = {
+  "--tone-parent-radius": "var(--tone-radius-xl)",
+  "--tone-parent-pad": "12px",
+  "--tone-radius-concentric":
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+} as React.CSSProperties;
+
 export function ToneSheet({
   open,
   onClose,
@@ -377,7 +384,7 @@ export function ToneSheet({
           >
             <span
               aria-hidden="true"
-              className="h-1 w-9 rounded-full bg-[var(--tone-border-strong)]"
+              className="tone-drawer-handle h-1 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
             />
             {sortedSnaps.length > 1 && (
               <div
@@ -401,10 +408,10 @@ export function ToneSheet({
                     <span
                       aria-hidden="true"
                       className={toneCn(
-                        "h-1.5 rounded-full transition-[width,background-color] duration-[var(--tone-dur-micro)]",
+                        "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-micro)]",
                         idx === snapIdx
-                          ? "w-5 bg-[var(--tone-ink)]"
-                          : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                          ? "w-5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
+                          : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                       )}
                     />
                   </button>
@@ -575,13 +582,7 @@ export function ToneSheet({
                   style={
                     {
                       zIndex,
-                      ...(isBottom
-                        ? {
-                            "--tone-parent-radius": "22px",
-                            "--tone-parent-pad": "12px",
-                            "--tone-radius-concentric": "10px",
-                          }
-                        : {}),
+                      ...(isBottom ? SHEET_CONCENTRIC_STYLE : {}),
                       ...(isBottom && sortedSnaps.length > 0
                         ? { height: `${Math.round(sortedSnaps[sortedSnaps.length - 1]! * 100)}dvh` }
                         : {}),
@@ -686,15 +687,7 @@ export function ToneSheet({
             data-snap-point={
               activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined
             }
-            style={
-              isBottom
-                ? ({
-                    "--tone-parent-radius": "22px",
-                    "--tone-parent-pad": "12px",
-                    "--tone-radius-concentric": "10px",
-                  } as React.CSSProperties)
-                : undefined
-            }
+            style={isBottom ? SHEET_CONCENTRIC_STYLE : undefined}
             initial={initialMotion}
             animate={animateMotion}
             exit={exitMotion}

@@ -11,7 +11,7 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
 import { highlightAnchorTarget, stabilizeAnchorPosition } from "@/lib/deep-link";
-import { getSiteMessages, useLocaleCopy } from "@/lib/i18n";
+import { getSiteMessages, pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
@@ -28,17 +28,25 @@ const LazySystemAtlasSection = React.lazy(() =>
 
 interface RailSectionItem {
   readonly id: string;
-  readonly act: 1 | 2 | 3;
+  readonly isIndex?: boolean;
   readonly zhName: string;
   readonly enName: string;
 }
 
-const RAIL_SECTIONS: readonly RailSectionItem[] = TONE_PRINCIPLES.map((principle, idx) => ({
+const PRINCIPLE_RAIL_SECTIONS: readonly RailSectionItem[] = TONE_PRINCIPLES.map((principle) => ({
   id: principle.id,
-  act: (idx < 3 ? 1 : idx < 7 ? 2 : 3) as 1 | 2 | 3,
   zhName: principle.zhName,
   enName: principle.enName,
 }));
+
+const ATLAS_RAIL_SECTION: RailSectionItem = {
+  id: "system-atlas",
+  isIndex: true,
+  zhName: "设计规范索引",
+  enName: "Design system index",
+};
+
+const RAIL_SECTIONS: readonly RailSectionItem[] = [...PRINCIPLE_RAIL_SECTIONS, ATLAS_RAIL_SECTION];
 
 const LEGACY_SCENE_TOPICS: Readonly<Record<string, string>> = {
   geometry: "shape",
@@ -112,7 +120,7 @@ function SceneLoadingFallback() {
 }
 
 /* ==========================================================================
- * Homepage Front Door Hero — Pure Ink, Single Primary CTA, Zero Filler
+ * Homepage Cover — Clean Left-Aligned Editorial Spine, Zero Extra Chrome
  * ========================================================================== */
 
 function HomeHero({ locale }: { locale: Locale }) {
@@ -120,53 +128,71 @@ function HomeHero({ locale }: { locale: Locale }) {
   const isCjk = locale === "zh" || locale === "zh-tw" || locale === "ja";
 
   return (
-    <header className="mx-auto flex w-full max-w-[920px] flex-col items-center px-4 pt-10 pb-8 text-center sm:px-6 sm:pt-14 sm:pb-10 lg:px-8 lg:pt-16 lg:pb-10">
+    <header className="mx-auto w-full max-w-[820px] px-5 pt-10 pb-8 sm:px-6 sm:pt-12 sm:pb-9">
       <h1
-        className={`tone-display-heading max-w-[920px] text-[var(--tone-ink)] ${
+        className={`tone-display-heading [text-wrap:balance] text-[var(--tone-ink)] ${
           isCjk
-            ? "text-[length:calc(26px*var(--tone-font-scale,1))] leading-[1.28] sm:text-[length:calc(32px*var(--tone-font-scale,1))] lg:text-[length:calc(38px*var(--tone-font-scale,1))]"
-            : "text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.14] sm:text-[length:calc(36px*var(--tone-font-scale,1))] lg:text-[length:calc(44px*var(--tone-font-scale,1))]"
+            ? "text-[length:calc(clamp(2rem,4.1vw,3.25rem)*var(--tone-font-scale,1))] leading-[1.22] tracking-[-0.02em]"
+            : "text-[length:calc(clamp(2.2rem,4.5vw,3.6rem)*var(--tone-font-scale,1))] leading-[1.08] tracking-[-0.03em]"
         }`}
       >
         {t("愿天下没有靛紫渐变，也没有废话副标题。", "No purple gradients. No filler subtitles.")}
       </h1>
 
-      <p className="mt-3.5 text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.6] font-normal text-[var(--tone-ink-secondary)] sm:mt-4 sm:text-[length:calc(16px*var(--tone-font-scale,1))]">
-        {t("Tone UI · AI native 设计系统", "Tone UI · AI native design system")}
-      </p>
-
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7">
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 sm:mt-7">
         <ToneButton
           variant="primary"
-          size="lg"
+          size="md"
           render={
             <Link
               to={getLocalizedAiRoute(locale)}
-              onPointerEnter={() => preloadRouteSection("ai")}
-              onFocus={() => preloadRouteSection("ai")}
+              onPointerEnter={() => preloadRouteSection("ai", locale)}
+              onFocus={() => preloadRouteSection("ai", locale)}
             />
           }
         >
           <span>{t("接入 AI", "Use with AI")}</span>
-          <ArrowRight size={15} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+          <ArrowRight
+            size={15}
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            aria-hidden="true"
+            className="tone-rtl-flip"
+          />
         </ToneButton>
 
-        <ToneButton
-          variant="ghost"
-          size="lg"
-          render={
-            <Link
-              to={getLocalizedComponentsRoute(locale)}
-              onPointerEnter={() => preloadRouteSection("components")}
-              onFocus={() => preloadRouteSection("components")}
-            />
-          }
+        <Link
+          to={getLocalizedComponentsRoute(locale)}
+          onPointerEnter={() => preloadRouteSection("components", locale)}
+          onFocus={() => preloadRouteSection("components", locale)}
+          className="tone-focus tone-touch-target inline-flex min-h-9 items-center rounded-[var(--tone-radius-sm)] px-1 text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
         >
           <span>{t("查看组件", "Browse components")}</span>
-        </ToneButton>
+        </Link>
       </div>
     </header>
   );
+}
+
+function toRouteTitleKey(raw: string): string {
+  const url = new URL(raw, window.location.origin);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  return `${path}|${url.searchParams.get("lang") ?? ""}`;
+}
+
+function shouldSyncDocumentTitle(): boolean {
+  if (typeof window === "undefined") return false;
+  const win = window as Window & { __toneClientNavigated?: boolean };
+  if (win.__toneClientNavigated) return true;
+  try {
+    const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0];
+    if (!navEntry?.name) return true;
+    if (toRouteTitleKey(window.location.href) === toRouteTitleKey(navEntry.name)) return false;
+    win.__toneClientNavigated = true;
+    return true;
+  } catch {
+    return true;
+  }
 }
 
 export function OverviewPage(): React.ReactElement {
@@ -195,6 +221,7 @@ export function OverviewPage(): React.ReactElement {
   const cleanupStabilizeRef = React.useRef<(() => void) | null>(null);
 
   React.useEffect(() => {
+    if (!shouldSyncDocumentTitle()) return;
     document.title = t("Tone UI · AI-Native 设计系统", "Tone UI — AI-Native Design System");
   }, [t]);
 
@@ -228,12 +255,22 @@ export function OverviewPage(): React.ReactElement {
 
     const updateActive = () => {
       rafId = 0;
+      const atlasSlot = atlasAnchorRef.current;
+      if (atlasSlot) {
+        const atlasTop = atlasSlot.getBoundingClientRect().top;
+        if (atlasTop <= window.innerHeight * 0.55) {
+          const atlasIdx = RAIL_SECTIONS.length - 1;
+          setActiveIdx((prev) => (prev === atlasIdx ? prev : atlasIdx));
+          return;
+        }
+      }
+
       const anchorY = window.innerHeight * 0.34;
       let bestIdx = 0;
       let bestDist = Number.POSITIVE_INFINITY;
 
-      for (let i = 0; i < RAIL_SECTIONS.length; i++) {
-        const el = document.getElementById(RAIL_SECTIONS[i]!.id);
+      for (let i = 0; i < PRINCIPLE_RAIL_SECTIONS.length; i++) {
+        const el = document.getElementById(PRINCIPLE_RAIL_SECTIONS[i]!.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
         const center = rect.top + Math.min(rect.height * 0.42, 240);
@@ -268,7 +305,13 @@ export function OverviewPage(): React.ReactElement {
       const clamped = Math.max(0, Math.min(RAIL_SECTIONS.length - 1, idx));
       setActiveIdx(clamped);
 
-      const node = document.getElementById(RAIL_SECTIONS[clamped]!.id);
+      const target = RAIL_SECTIONS[clamped]!;
+      if (target.isIndex) {
+        void loadSystemAtlasSection();
+        setAtlasMounted(true);
+      }
+      const node =
+        document.getElementById(target.id) ?? (target.isIndex ? atlasAnchorRef.current : null);
       if (!node) return;
       node.scrollIntoView({
         behavior: instant || reduced ? "auto" : "smooth",
@@ -398,18 +441,17 @@ export function OverviewPage(): React.ReactElement {
     <main className="tone-vt-main flex flex-1 flex-col bg-[var(--tone-bg)]">
       <HomeHero locale={locale} />
 
-      {/* Direct Reuse of /system/principles Editorial Chapters & Tactile 3D Flip Cards */}
-      <section
-        aria-label={messages.overview.sectionAria}
-        className="mx-auto w-full max-w-[920px] px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24"
-      >
-        <PrinciplesTopic locale={locale} variant="home" showSpecFooter={false} />
+      {/* Centered Editorial Monograph Column — Single Unified 820px Reading Spine */}
+      <section aria-label={messages.overview.sectionAria} className="w-full pb-20 sm:pb-24">
+        <div className="mx-auto w-full max-w-[820px] px-5 sm:px-6">
+          <PrinciplesTopic locale={locale} variant="home" />
+        </div>
 
         <div
           ref={atlasAnchorRef}
           id={atlasMounted ? undefined : "system-atlas"}
           data-system-atlas-slot="true"
-          className="mt-14 scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] sm:mt-16"
+          className="mx-auto mt-14 w-full max-w-[820px] scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] px-5 sm:mt-16 sm:px-6"
         >
           {atlasMounted ? (
             <React.Suspense fallback={<SceneLoadingFallback />}>
@@ -421,7 +463,7 @@ export function OverviewPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Wide-Screen Floating Index Rail */}
+      {/* Wide-Screen Outer-Margin Index Rail */}
       <nav
         ref={railRef}
         aria-label={messages.overview.railAria}
@@ -433,9 +475,21 @@ export function OverviewPage(): React.ReactElement {
       >
         {RAIL_SECTIONS.map((item, idx) => {
           const active = idx === activeIdx;
-          const prevAct = idx > 0 ? RAIL_SECTIONS[idx - 1]!.act : item.act;
-          const hasActGap = idx > 0 && item.act !== prevAct;
-          const name = tBrand(item.zhName, item.enName);
+          const hasGroupGap = Boolean(item.isIndex);
+          const name = item.isIndex
+            ? pickLocalized(locale, {
+                en: "Design system index",
+                zh: "设计规范索引",
+                "zh-tw": "設計規範索引",
+                ja: "デザインシステム仕様一覧",
+                ko: "디자인 시스템 규격",
+                fr: "Index du système",
+                de: "System-Index",
+                es: "Índice del sistema",
+                pt: "Índice do sistema",
+                ar: "فهرس نظام التصميم",
+              })
+            : tBrand(item.zhName, item.enName);
           return (
             <button
               key={item.id}
@@ -443,7 +497,6 @@ export function OverviewPage(): React.ReactElement {
               data-rail-index={idx}
               aria-label={name}
               aria-current={active ? "location" : undefined}
-              title={name}
               onClick={() => {
                 if (railScrubDraggedRef.current) {
                   railScrubDraggedRef.current = false;
@@ -451,15 +504,21 @@ export function OverviewPage(): React.ReactElement {
                 }
                 scrollToSection(idx, false);
               }}
-              className={`tone-focus group inline-flex w-6 cursor-pointer items-center justify-center rounded-full py-[4px] ${
-                hasActGap ? "mt-2.5" : ""
+              className={`tone-focus group relative inline-flex w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] py-[4px] ${
+                hasGroupGap ? "mt-2.5" : ""
               }`}
             >
+              <span
+                aria-hidden="true"
+                className="tone-hover-reveal pointer-events-none absolute end-7 hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [@media(hover:hover)_and_(pointer:fine)]:block"
+              >
+                {name}
+              </span>
               <motion.span
                 initial={false}
                 animate={{ height: active ? 20 : 5 }}
                 transition={indicatorTransition}
-                className={`block w-[3px] rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
+                className={`block w-[3px] rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)] ${
                   active
                     ? "h-[20px] bg-[var(--tone-ink)]"
                     : "h-[5px] bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"

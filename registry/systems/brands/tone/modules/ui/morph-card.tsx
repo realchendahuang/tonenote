@@ -182,9 +182,8 @@ export function ToneMorphCard({
           <div
             aria-hidden="true"
             data-slot="card"
-            style={{ borderRadius: 16 }}
             className={toneCn(
-              "tone-card pointer-events-none invisible p-[var(--tone-card-p)] text-left",
+              "tone-card pointer-events-none invisible rounded-[var(--tone-radius-lg)] p-[var(--tone-card-p)] text-start",
               className
             )}
           >
@@ -209,9 +208,9 @@ export function ToneMorphCard({
             }}
             whileTap={reduced ? undefined : { scale: TONE_PRESS.card }}
             transition={cardTransition}
-            style={{ borderRadius: 16 }}
+            style={{ borderRadius: "var(--tone-radius-lg)" }}
             className={toneCn(
-              "tone-card tone-hover-card tone-focus cursor-pointer p-[var(--tone-card-p)] text-left",
+              "tone-card tone-hover-card tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] p-[var(--tone-card-p)] text-start",
               className
             )}
           >
@@ -291,7 +290,15 @@ export function ToneMorphCard({
                           mode
                         )
                   }
-                  style={{ borderRadius: 22 }}
+                  style={
+                    {
+                      borderRadius: "var(--tone-radius-xl)",
+                      "--tone-parent-radius": "var(--tone-radius-xl)",
+                      "--tone-parent-pad": "12px",
+                      "--tone-radius-concentric":
+                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+                    } as React.CSSProperties
+                  }
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]`}
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">

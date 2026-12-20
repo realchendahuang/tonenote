@@ -69,7 +69,7 @@ export function ToneChatMessage({
                 { duration: TONE_DURATIONS.pageExit, ease: TONE_EASE_OUT },
                 motionMode
               )}
-              className="tone-stream-caret ml-1"
+              className="tone-stream-caret ms-1"
             />
           )}
         </AnimatePresence>
@@ -90,7 +90,7 @@ export function ToneChatMessage({
             {copyText && <ToneCopyButton value={copyText} variant="ghost" size="sm" />}
             {actions}
             {timestamp && (
-              <span className="tone-tabular ml-auto text-[length:var(--tone-text-sm)]">
+              <span className="tone-tabular ms-auto text-[length:var(--tone-text-sm)]">
                 {timestamp}
               </span>
             )}

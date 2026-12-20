@@ -146,6 +146,7 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     const stubPages: AppRoutePages = {
       OverviewPage: Noop,
       ComponentsPage: Noop,
+      PatternsPage: Noop,
       SystemPage: Noop,
       AboutPage: LocaleProbe,
       AiPage: Noop,
@@ -216,6 +217,7 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
       for (const bucket of [
         "home",
         "components",
+        "patterns",
         "system",
         "ai",
         "showcase",
@@ -233,6 +235,7 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     const stubPages: AppRoutePages = {
       OverviewPage: Noop,
       ComponentsPage: Noop,
+      PatternsPage: Noop,
       SystemPage: Noop,
       AboutPage: Noop,
       AiPage: Noop,

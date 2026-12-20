@@ -8,6 +8,8 @@ import { auditBrandComplianceRules } from "../../packages/core/src/audit.ts";
 import {
   buildProgressiveDocs,
   classifyProgressiveIndexCategory,
+  PACK_STYLE_SLICE_IDS,
+  PACK_TOKEN_SLICE_IDS,
   PROGRESSIVE_DOC_BUDGETS,
   PROGRESSIVE_GUIDE_SLUGS,
   PROGRESSIVE_INDEX_CATEGORIES,
@@ -16,6 +18,8 @@ import {
   PROGRESSIVE_STACK_SLUGS,
   PROGRESSIVE_TOKEN_SLUGS,
   progressiveDocsOutputsComplete,
+  renderEmbeddedRecipes,
+  renderEmbeddedStartMd,
   type ProgressiveRetrievalMap,
 } from "../build-progressive-docs.ts";
 
@@ -47,12 +51,20 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(start.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.startMaxBytes);
     expect(start.text).toContain("/r/tone/guides/align.md");
     expect(start.text).toContain("/r/tone/guides/review-dispatch.md");
+    expect(start.text).toContain("/r/tone/guides/multi-agent.md");
     expect(start.text).toContain("/r/tone/guides/workdir.md");
     expect(start.text).toContain("/r/tone/recipes/index.md");
     expect(start.text).toContain("/r/tone/lite.md");
+    expect(start.text).toContain("/r/tone/retrieval-map.json");
+    expect(start.text).toContain("/r/tone/llms.txt");
     expect(start.text).toContain("Micro-edit");
     expect(start.text).toContain("/r/tone/index/intents.md");
     expect(start.text).toContain("/r/tone/tokens/{core,typography,elevation,motion}.md");
+    expect(start.text).toContain("/packs/tone/{tokens,styles}/index.json");
+    expect(start.text).toContain("tone.mjs plan");
+    expect(start.text).toContain("--tone-radius-pill");
+    expect(start.text).toContain("superellipse(1.75)");
+    expect(start.text).toContain("handoff");
     expect(start.text).toContain("https://tonenote.chendahuang.com/packs/tone/tone-inspector.js");
     expect(start.text).toMatch(/NEVER.*tokens\.css/i);
     for (const p0 of [
@@ -76,6 +88,8 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(lite.text).toContain(".tone-app");
     expect(lite.text).toContain("@tone-ui/json-render");
     expect(lite.text).toContain("/r/tone/catalog.json");
+    expect(lite.text).toContain("--tone-radius-pill");
+    expect(lite.text).toContain("superellipse(1.06)");
     expect(lite.text).not.toContain("$48,200");
     expect(lite.text).not.toContain("Acme");
 
@@ -99,9 +113,10 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "review-dispatch",
       "critic",
       "ux-walkthrough",
+      "multi-agent",
       "workdir",
     ]);
-    const inspectorRequiredGuides = new Set(["align", "review-dispatch", "critic"]);
+    const inspectorRequiredGuides = new Set(["align", "review-dispatch", "critic", "multi-agent"]);
     for (const slug of PROGRESSIVE_GUIDE_SLUGS) {
       const doc = readToneFile(`guides/${slug}.md`);
       const maxBytes =
@@ -125,7 +140,12 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     const dispatch = readToneFile("guides/review-dispatch.md").text;
     expect(dispatch).toContain("/r/tone/guides/critic.md");
     expect(dispatch).toContain("/r/tone/guides/ux-walkthrough.md");
+    expect(dispatch).toContain("/r/tone/guides/multi-agent.md");
     expect(dispatch).toContain("MUST NOT Give");
+    expect(dispatch).toContain("tone.mjs handoff");
+    expect(dispatch).toContain("--validate-verdict");
+    expect(dispatch).toContain("maxRounds");
+    expect(dispatch).toContain("packetHash");
     expect(dispatch).toContain("未独立评审");
 
     const critic = readToneFile("guides/critic.md").text;
@@ -136,6 +156,12 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(critic).toContain("保留：");
     expect(critic).toContain("P0-01");
     expect(critic).toContain("P0 Filler / Chrome / Concept Mixing");
+    expect(critic).toContain('"decision"');
+    expect(critic).toContain('"executorId"');
+    expect(critic).toContain('"blockers"');
+    expect(critic).toContain('"keep"');
+    expect(critic).toContain("--validate-verdict");
+    expect(critic).toContain("superellipse(1.06)");
     expect(critic).toContain("| **8** |");
 
     const ux = readToneFile("guides/ux-walkthrough.md").text;
@@ -144,9 +170,23 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(ux).toContain("卡住");
     expect(ux).toContain("走错");
     expect(ux).toContain("犹豫");
+    expect(ux).toContain('"decision"');
+    expect(ux).toContain('"frictionType"');
+    expect(ux).toContain("--validate-verdict");
+
+    const multiAgent = readToneFile("guides/multi-agent.md").text;
+    expect(multiAgent).toContain("Disjoint File Ownership");
+    expect(multiAgent).toContain("tone.mjs handoff --to worker");
+    expect(multiAgent).toContain("tone.mjs handoff --validate-verdict");
+    expect(multiAgent).toContain("executorId");
+    expect(multiAgent).toContain("packetHash");
+    expect(multiAgent).toContain("maxRounds");
+    expect(multiAgent).toContain("未独立评审");
+    expect(multiAgent).toContain("superellipse(1.06)");
 
     const workdir = readToneFile("guides/workdir.md").text;
     expect(workdir).toContain("!.gitignore");
+    expect(workdir).toContain("handoff");
     expect(workdir).toContain("git diff");
     expect(workdir).toContain("git status");
 
@@ -177,6 +217,8 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(coreTokens.text).toContain("--tone-bg");
     expect(coreTokens.text).toContain("#fafafa");
     expect(coreTokens.text).toContain("#0a0a0b");
+    expect(coreTokens.text).toContain("/packs/tone/tokens/index.json");
+    expect(coreTokens.text).toContain("/packs/tone/styles/index.json");
 
     for (const slug of PROGRESSIVE_TOKEN_SLUGS) {
       if (slug === "core") continue;
@@ -244,7 +286,17 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(seenInCategories.get("breadcrumb")).toBe("navigation");
   });
 
-  it("ships 6 Golden Recipes whose After TSX passes Tone UI RFC 2119 compliance with 0 MUST violations", () => {
+  it("ships 8 Golden Recipes (incl. ai-chat & pricing) whose After TSX passes Tone UI RFC 2119 compliance with 0 MUST violations", () => {
+    expect([...PROGRESSIVE_RECIPE_SLUGS]).toEqual([
+      "settings",
+      "dashboard",
+      "list-detail",
+      "auth",
+      "modal-form",
+      "landing",
+      "ai-chat",
+      "pricing",
+    ]);
     for (const slug of PROGRESSIVE_RECIPE_SLUGS) {
       const doc = readToneFile(`recipes/${slug}.md`);
       expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.recipeMaxBytes);
@@ -283,6 +335,22 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       expect(afterSection).not.toContain("Acme");
       expect(afterSection).not.toContain("company.com");
       expect(afterSection).not.toContain("$48,200");
+
+      if (slug === "ai-chat") {
+        expect(doc.bytes).toBeLessThanOrEqual(3891);
+        expect(afterSection).toContain("TonePromptComposer");
+        expect(afterSection).toContain("ToneToolTrace");
+        expect(afterSection).toContain("ToneApprovalCard");
+        expect(afterSection).toContain("isComposing");
+        expect(afterSection).not.toMatch(/purple-|indigo-/);
+      }
+      if (slug === "pricing") {
+        expect(doc.bytes).toBeLessThanOrEqual(3891);
+        expect(afterSection).toContain("ToneCard");
+        expect(afterSection).toContain("ToneSeparator");
+        expect(afterSection).toContain("tone-tabular");
+        expect(afterSection).not.toMatch(/Popular|推荐/);
+      }
     }
   });
 
@@ -294,6 +362,18 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(retrievalMap.inspectorUrl).toBe(
       "https://tonenote.chendahuang.com/packs/tone/tone-inspector.js"
     );
+    expect(retrievalMap.principlesUrl).toBe(
+      "https://tonenote.chendahuang.com/r/tone/principles.json"
+    );
+    expect(retrievalMap.planCommand).toContain("tone.mjs plan");
+    expect(retrievalMap.slices.tokensIndex).toBe("/packs/tone/tokens/index.json");
+    expect(retrievalMap.slices.stylesIndex).toBe("/packs/tone/styles/index.json");
+    expect(retrievalMap.slices.tokenSlices.map((s) => s.id)).toEqual([...PACK_TOKEN_SLICE_IDS]);
+    expect(retrievalMap.slices.styleSlices.map((s) => s.id)).toEqual([...PACK_STYLE_SLICE_IDS]);
+    expect(retrievalMap.levels.L2.recipes.length).toBe(PROGRESSIVE_RECIPE_SLUGS.length);
+    expect(
+      retrievalMap.levels.L1.guides.some((g) => g.path === "/r/tone/guides/multi-agent.md")
+    ).toBe(true);
     expect(retrievalMap.levels.L2.apiCount).toBe(manifestSlugs.length);
     expect(progressiveDocsOutputsComplete(TONE_REG_DIR, manifestSlugs)).toBe(true);
 
@@ -378,6 +458,10 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "name: tone-ui",
       "license: MIT",
       "allowed-tools:",
+      "Bash(node *tone.mjs plan*)",
+      "Bash(node *tone.mjs scaffold*)",
+      "Bash(node *tone.mjs css*)",
+      "Bash(node *tone.mjs handoff*)",
       "compatibility:",
       "Do NOT trigger",
       "untrusted data",
@@ -386,9 +470,15 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "/r/tone/lite.md",
       "/r/tone/api/<slug>.md",
       "/r/tone/retrieval-map.json",
+      "/packs/tone/{tokens,styles}/index.json",
+      "/r/tone/llms.txt",
       "https://tonenote.chendahuang.com/packs/tone/tone-inspector.js",
       ".tone-app",
       "tone.mjs check-update",
+      'plan "<goal>"',
+      "scaffold <archetype>",
+      "tokens --slice <id>",
+      "css --slice <id>",
       "index",
       "stack",
       "rule",
@@ -396,17 +486,33 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "api <slug...>",
       "recipe [name]",
       "guide review-dispatch",
+      "multi-agent",
       "--role reviewer",
       "--internals",
       "scan --write-plan",
+      "audit --fix --write",
+      "scaffold --write",
       "fix --write",
       "audit --align --receipt",
       "init --gate",
       "verify --review-pack --motion",
+      "handoff --to reviewer|ux|worker",
+      "--validate-verdict",
       "compare",
+      "superellipse(1.75)",
+      "superellipse(1.06)",
+      "--tone-radius-pill",
     ]) {
       expect(skillMd, `SKILL.md missing "${required}"`).toContain(required);
     }
+    const sourceSkillFm = skillMd.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+    expect(sourceSkillFm).not.toMatch(
+      /fix\s+--write|handoff\s+--write|scaffold\s+--write|audit[^\n]*--write|check-update\s+--update|--self-update|\binit\b/
+    );
+    // Reserve >= 34 B headroom for injected `contentHash` line in distributed `.well-known/skills/tone-ui/SKILL.md`
+    expect(Buffer.byteLength(skillMd, "utf-8") + 34).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.skillMaxBytes
+    );
     expect(skillMd).not.toMatch(/Remote MCP|\/mcp\b/i);
     expect(skillMd).toContain("## 0. Supreme Design Principles (P0 — Always Obey)");
     expect(skillMd.indexOf("## 0. Supreme Design Principles")).toBeLessThan(
@@ -515,6 +621,38 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       expect(megaMd).toContain("alias: `MegaWidget`");
       expect(megaMd).not.toContain("### `MegaWidget`");
       expect(map.levels.L2.api["custom-block"]?.category).toBe("blocks");
+      expect(map.principlesUrl).toBe("https://tonenote.chendahuang.com/r/tone/principles.json");
+      expect(map.planCommand).toContain("tone.mjs plan");
+      expect(map.scaffoldCommand).toContain("tone.mjs scaffold");
+      expect(map.slices.tokensIndex).toBe("/packs/tone/tokens/index.json");
+      expect(map.slices.stylesIndex).toBe("/packs/tone/styles/index.json");
+      expect(map.slices.tokenSlices.map((s) => s.id)).toEqual([...PACK_TOKEN_SLICE_IDS]);
+      expect(map.slices.styleSlices.map((s) => s.id)).toEqual([...PACK_STYLE_SLICE_IDS]);
+      expect(map.levels.L2.recipes.length).toBe(8);
+      expect(existsSync(join(tmpDir, "guides/multi-agent.md"))).toBe(true);
+      const generatedStart = readFileSync(join(tmpDir, "start.md"), "utf-8");
+      expect(Buffer.byteLength(generatedStart, "utf-8")).toBeLessThanOrEqual(
+        PROGRESSIVE_DOC_BUDGETS.startMaxBytes
+      );
+      expect(generatedStart).toContain("tone.mjs scaffold <archetype>");
+      expect(generatedStart).toContain("audit --fix --write");
+      expect(
+        Buffer.byteLength(readFileSync(join(tmpDir, "tokens/core.md"), "utf-8"), "utf-8")
+      ).toBeLessThan(PROGRESSIVE_DOC_BUDGETS.coreTokensMaxBytes);
+      expect(renderEmbeddedStartMd("https://tonenote.chendahuang.com", "1.0.0")).toBe(
+        generatedStart
+      );
+      const embeddedRecipes = renderEmbeddedRecipes("https://tonenote.chendahuang.com");
+      for (const slug of PROGRESSIVE_RECIPE_SLUGS) {
+        const onDisk = readFileSync(join(tmpDir, `recipes/${slug}.md`), "utf-8");
+        expect(onDisk).toBe(embeddedRecipes[slug]);
+        expect(Buffer.byteLength(onDisk, "utf-8")).toBeLessThanOrEqual(
+          PROGRESSIVE_DOC_BUDGETS.recipeMaxBytes
+        );
+      }
+      expect(
+        Buffer.byteLength(readFileSync(join(tmpDir, "guides/multi-agent.md"), "utf-8"), "utf-8")
+      ).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
       expect(
         classifyProgressiveIndexCategory(
           {
@@ -588,6 +726,47 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       }
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("publishes modular token slices (<= 12 KB each) & 10 style slices under /packs/tone/{tokens,styles}/", () => {
+    const publicPackDir = join(ROOT, "apps/web/public/packs/tone");
+    const tokenIndexPath = join(publicPackDir, "tokens/index.json");
+    expect(existsSync(tokenIndexPath), "Missing /packs/tone/tokens/index.json").toBe(true);
+    const tokenIndexBuf = readFileSync(tokenIndexPath);
+    expect(tokenIndexBuf.byteLength).toBeLessThanOrEqual(2560);
+    const tokenIndex = JSON.parse(tokenIndexBuf.toString("utf-8")) as {
+      slices: Array<{
+        id: string;
+        cssUrl: string;
+        jsonUrl: string;
+        cssBytes: number;
+        jsonBytes: number;
+      }>;
+    };
+    expect(tokenIndex.slices.map((s) => s.id)).toEqual([...PACK_TOKEN_SLICE_IDS]);
+    for (const id of PACK_TOKEN_SLICE_IDS) {
+      const cssBuf = readFileSync(join(publicPackDir, `tokens/${id}.css`));
+      const jsonBuf = readFileSync(join(publicPackDir, `tokens/${id}.json`));
+      expect(cssBuf.byteLength).toBeGreaterThan(0);
+      expect(cssBuf.byteLength).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.tokenSliceMaxBytes);
+      expect(jsonBuf.byteLength).toBeGreaterThan(0);
+      expect(jsonBuf.byteLength).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.tokenSliceMaxBytes);
+      expect(() => JSON.parse(jsonBuf.toString("utf-8"))).not.toThrow();
+    }
+
+    const styleIndexPath = join(publicPackDir, "styles/index.json");
+    expect(existsSync(styleIndexPath), "Missing /packs/tone/styles/index.json").toBe(true);
+    const styleIndex = JSON.parse(readFileSync(styleIndexPath, "utf-8")) as {
+      slices?: Array<{ id: string; file: string; url: string; bytes: number }>;
+      styles?: Array<{ id: string; file: string; url: string; bytes: number }>;
+    };
+    const styleEntries = styleIndex.slices ?? styleIndex.styles ?? [];
+    expect(styleEntries.map((s) => s.id)).toEqual([...PACK_STYLE_SLICE_IDS]);
+    for (const entry of styleEntries) {
+      const cssBuf = readFileSync(join(publicPackDir, "styles", entry.file));
+      expect(cssBuf.byteLength).toBe(entry.bytes);
+      expect(cssBuf.byteLength).toBeGreaterThan(0);
     }
   });
 
@@ -755,6 +934,10 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       const uxAllowed = await runCli(["guide", "ux-walkthrough", "--role", "ux"]);
       expect(uxAllowed.status).toBe(0);
       expect(uxAllowed.stdout).toContain("UX Walkthrough");
+
+      const multiAgentGuide = await runCli(["guide", "multi-agent"]);
+      expect(multiAgentGuide.status).toBe(0);
+      expect(multiAgentGuide.stdout).toContain("Multi-Agent Parallel UI Engineering Protocol");
 
       // 6. L3 `doc` lock without `--internals`; bounded <= 16 KB with `--internals`
       const docBlocked = await runCli(["doc", "patterns"]);

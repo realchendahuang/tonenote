@@ -163,6 +163,8 @@ export interface ToggleAuditItem extends DiscoveredComponent {
   endMs: number;
   pressFeedback: boolean | null;
   layout: string[];
+  /** Absolute vertical shift (px) of the clicked trigger's document top across state switch (P1-09). */
+  triggerTopShiftPx?: number | null;
   sheet?: string | null;
 }
 
@@ -698,6 +700,24 @@ export function judgeMotionReport(raw: MotionAuditRawData): MotionAuditReport {
         "accordion-no-motion",
         "Accordion / disclosure toggled height abruptly with zero transition.",
         deadAccordions.map((x) => x.label || x.selector)
+      );
+    }
+
+    const shiftedTriggers = raw.audit.items.filter(
+      (x): x is ToggleAuditItem =>
+        (x.kind === "tabs" || x.kind === "accordion") &&
+        typeof x.triggerTopShiftPx === "number" &&
+        x.triggerTopShiftPx > 1
+    );
+    if (shiftedTriggers.length > 0) {
+      push(
+        "TONE-MOT-009",
+        "error",
+        "trigger-vertical-jump",
+        "Clicking tab/disclosure trigger shifted its vertical anchor by > 1px (P1-09: avoid vertical-centering containers like my-auto / justify-center around tabbed or collapsible content).",
+        shiftedTriggers.map(
+          (x) => `${x.label || x.selector} (Δtop=${x.triggerTopShiftPx?.toFixed(1)}px)`
+        )
       );
     }
 

@@ -314,7 +314,7 @@ function TimePickerWheelColumn({
                 className={toneCn(
                   "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] border font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                   touch
-                    ? "h-10 text-[length:var(--tone-text-base)]"
+                    ? "h-11 text-[length:var(--tone-text-base)]"
                     : "h-7 text-[length:var(--tone-text-sm)]",
                   active
                     ? "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
@@ -493,7 +493,8 @@ function TimePickerPanelBody({
                   onUpdate(parsed);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                  "tone-tabular tone-focus tone-touch-target rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                  touch && "min-h-[36px] px-3",
                   active
                     ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                     : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
@@ -564,7 +565,7 @@ function TimePickerPanelBody({
                   triggerToneSound("tick");
                   onUpdate(nowParts);
                 }}
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)]"
+                className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)]"
               >
                 {isZh ? "此刻" : "Now"}
               </button>
@@ -699,7 +700,8 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             : undefined
         }
         className={toneCn(
-          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal outline-none select-none",
+          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] text-start font-normal outline-none select-none",
+          size === "sm" ? "ps-3 pe-2.5" : "ps-3.5 pe-3",
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
@@ -751,7 +753,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing pr-2 pl-0.5"
+            className="tone-field-trigger-trailing ps-0.5 pe-2"
           >
             <button
               type="button"
@@ -993,7 +995,8 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             : undefined
         }
         className={toneCn(
-          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal outline-none select-none",
+          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] text-start font-normal outline-none select-none",
+          size === "sm" ? "ps-3 pe-2.5" : "ps-3.5 pe-3",
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
@@ -1045,7 +1048,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing pr-2 pl-0.5"
+            className="tone-field-trigger-trailing ps-0.5 pe-2"
           >
             <button
               type="button"
@@ -1141,7 +1144,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                 setMobileTab("date");
               }}
               className={toneCn(
-                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-focus tone-tabular relative flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 mobileTab === "date"
                   ? "font-semibold text-[var(--tone-ink)]"
                   : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -1176,7 +1179,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                 setMobileTab("time");
               }}
               className={toneCn(
-                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-focus tone-tabular relative flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 mobileTab === "time"
                   ? "font-semibold text-[var(--tone-ink)]"
                   : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"

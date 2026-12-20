@@ -296,7 +296,10 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
     );
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      if (isImeComposing(e)) return;
+      if (isImeComposing(e)) {
+        if (e.key === "Enter") e.preventDefault();
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         cancelEditing();
@@ -457,7 +460,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
             aria-describedby={describedBy}
             onClick={startEditing}
             className={toneCn(
-              "tone-focus group relative inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent text-left transition-colors duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
+              "tone-focus group relative inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-transparent text-start transition-colors duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
               savedFlash ? "bg-[var(--tone-success-soft)]" : "bg-transparent",
               multiline && "block w-full whitespace-pre-wrap",
               disabled
@@ -486,7 +489,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 aria-hidden="true"
                 className={toneCn(
                   "pointer-events-none shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none),(pointer:coarse)]:opacity-100",
-                  multiline && "absolute top-1.5 right-1.5"
+                  multiline && "absolute top-1.5 end-1.5"
                 )}
               />
             )}
@@ -507,7 +510,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
               transition={barEnterTx}
               className={toneCn(
                 "pointer-events-none absolute top-full z-20 mt-1.5 flex items-center gap-2",
-                multiline ? "inset-x-0 justify-between" : "right-0 justify-end"
+                multiline ? "inset-x-0 justify-between" : "end-0 justify-end"
               )}
             >
               {errorMessage ? (
@@ -526,6 +529,12 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                 <div
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
+                  style={
+                    {
+                      "--tone-parent-radius": "var(--tone-radius-md)",
+                      "--tone-parent-pad": "4px",
+                    } as React.CSSProperties
+                  }
                   className="tone-glass-floating pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border p-1 [@media(hover:none),(pointer:coarse)]:gap-1.5"
                 >
                   <ToneGlassSurfaceProvider tier="floating">
@@ -543,10 +552,20 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     <button
                       type="button"
                       disabled={saving}
+                      aria-label={isZh ? "取消" : "Cancel"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={cancelEditing}
+                      className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-concentric)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+                    >
+                      <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
                       aria-label={isZh ? "保存" : "Save"}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => void commitEditing()}
-                      className="tone-pressable tone-press-icon tone-bevel-cta tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
+                      className="tone-pressable tone-press-icon tone-bevel-cta tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-concentric)] border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                     >
                       {saving ? (
                         <ToneSpinner
@@ -558,16 +577,6 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                       ) : (
                         <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      aria-label={isZh ? "取消" : "Cancel"}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={cancelEditing}
-                      className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
-                    >
-                      <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
                   </ToneGlassSurfaceProvider>
                 </div>

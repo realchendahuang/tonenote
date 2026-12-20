@@ -150,7 +150,7 @@
 .tone-prose :is(ul, ol) {
   margin-top: 0;
   margin-bottom: var(--tone-space-3);
-  padding-left: var(--tone-space-5);
+  padding-inline-start: var(--tone-space-5);
 }
 
 .tone-prose ul {
@@ -163,7 +163,7 @@
 
 .tone-prose li {
   margin-bottom: var(--tone-space-1-5);
-  padding-left: var(--tone-space-0-5);
+  padding-inline-start: var(--tone-space-0-5);
 }
 
 .tone-prose li::marker {
@@ -178,9 +178,12 @@
 .tone-prose blockquote {
   margin: var(--tone-space-4) 0;
   padding: var(--tone-space-2) var(--tone-space-4);
-  border-left: 2px solid var(--tone-border-strong);
+  border-inline-start: 2px solid var(--tone-border-strong);
   background-color: var(--tone-bg-recessed);
-  border-radius: 0 var(--tone-radius-md) var(--tone-radius-md) 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--tone-radius-md);
+  border-end-end-radius: var(--tone-radius-md);
   color: var(--tone-ink-secondary);
 }
 
@@ -253,7 +256,7 @@
 .tone-prose mark {
   background-color: var(--tone-warning-soft);
   color: var(--tone-ink);
-  border-radius: 3px;
+  border-radius: min(var(--tone-radius-sm), 3px);
   padding: 0.05em 0.25em;
 }
 
@@ -301,7 +304,7 @@
 .tone-prose th,
 .tone-prose td {
   padding: var(--tone-space-2) var(--tone-space-3);
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--tone-border);
   vertical-align: top;
 }

@@ -88,7 +88,7 @@ export function ToneSidebarNav({
                     className={toneCn(
                       "tone-focus relative flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       collapsed
-                        ? "h-[calc(var(--tone-control-h)-4px)] justify-center px-0"
+                        ? "tone-touch-target h-[calc(var(--tone-control-h)-4px)] justify-center px-0"
                         : "justify-between gap-2 px-2.5 py-[calc(var(--tone-row-py)*0.65)]",
                       isActive
                         ? "text-[var(--tone-ink)]"
@@ -136,6 +136,7 @@ export function ToneSidebarNav({
                               size={13}
                               strokeWidth={TONE_ICON_STROKE}
                               absoluteStrokeWidth
+                              className="tone-rtl-flip"
                             />
                           </motion.span>
                         )}
@@ -173,7 +174,7 @@ export function ToneSidebarNav({
                                     setFlyoutId(null);
                                   }}
                                   className={toneCn(
-                                    "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                    "tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                                     subActive
                                       ? "tone-nav-item-active"
                                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -201,7 +202,7 @@ export function ToneSidebarNav({
 
                     {hasChildren && !collapsed && (
                       <ToneCollapse open={isOpen} unmountOnExit>
-                        <div className="mt-0.5 ml-4 space-y-0.5 border-l border-[var(--tone-border)] pl-2.5">
+                        <div className="ms-4 mt-0.5 space-y-0.5 border-s border-[var(--tone-border)] ps-2.5">
                           {item.children!.map((sub) => {
                             const subActive = sub.id === activeId;
                             return (
@@ -211,7 +212,7 @@ export function ToneSidebarNav({
                                 data-slot="sidebar-nav-item"
                                 onClick={() => onSelect(sub.id)}
                                 className={toneCn(
-                                  "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-left text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                  "tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                                   subActive
                                     ? "tone-nav-item-active"
                                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"

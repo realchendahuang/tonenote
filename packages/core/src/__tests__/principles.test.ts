@@ -154,6 +154,105 @@ describe("@tonenote/core design principles SSOT", () => {
     });
     expect(blockingDialogHit.violations.some((v) => v.ruleId === "TONE-019")).toBe(true);
 
+    // P1-10: Bare alert() / confirm() / prompt() in UI files (both standard SHOULD & align MUST)
+    const bareDialogStd = auditBrandComplianceRules({
+      slug: "tone",
+      filePath: "src/Actions.tsx",
+      code: `export function Actions() { return <button onClick={() => confirm("Archive?")}>Archive</button>; }`,
+    });
+    expect(bareDialogStd.violations.find((v) => v.ruleId === "TONE-019")?.level).toBe("SHOULD");
+    expect(bareDialogStd.violations.find((v) => v.ruleId === "TONE-019")?.message).toContain(
+      "ToneToaster"
+    );
+
+    const bareAlertAlign = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Notice.vue",
+      code: `<template><button @click="alert('Saved')">Save</button></template>`,
+    });
+    expect(bareAlertAlign.violations.find((v) => v.ruleId === "TONE-019")?.level).toBe("MUST");
+
+    // Zero false positives on strings, member calls, or local hook bindings
+    const safeDialogLookalikes = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Safe.tsx",
+      code: `
+        export function Safe({ onRun }: { onRun: () => void }) {
+          const { confirm } = useConfirmDialog();
+          const note = "Compact TS prompt (-68% input) and alert(1)";
+          return <ToneButton onClick={() => { confirm("Archive?"); onRun(); }}>{note}</ToneButton>;
+        }
+      `,
+    });
+    expect(safeDialogLookalikes.violations.filter((v) => v.ruleId === "TONE-019")).toEqual([]);
+
+    // P1-09: Vertical-centering jump hazards around Tabs / Collapsible / Accordion / Collapse / role="tablist"
+    for (const bad of [
+      {
+        label: "my-auto wrapping ToneTabs",
+        code: `<div className="my-auto"><ToneTabs items={items} /></div>`,
+      },
+      {
+        label: "place-items-center wrapping ToneCollapsible",
+        code: `<div className="grid place-items-center"><ToneCollapsible open={open}>Body</ToneCollapsible></div>`,
+      },
+      {
+        label: "flex-col justify-center wrapping ToneAccordion",
+        code: `<div className="flex flex-col justify-center"><ToneAccordion items={items} /></div>`,
+      },
+      {
+        label: "flex items-center wrapping ToneCollapse",
+        code: `<div className="flex items-center"><ToneCollapse open={open}>Detail</ToneCollapse></div>`,
+      },
+      {
+        label: "items-center justify-center wrapping role=tablist",
+        code: `<div className="flex items-center justify-center"><div role="tablist"><button role="tab">A</button></div></div>`,
+      },
+    ]) {
+      const stdJump = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: "src/Panel.tsx",
+        code: bad.code,
+      });
+      expect(
+        stdJump.violations.find((v) => v.ruleId === "TONE-020")?.level,
+        `expected standard SHOULD TONE-020 for ${bad.label}`
+      ).toBe("SHOULD");
+
+      const alignJump = auditBrandComplianceRules({
+        slug: "tone",
+        mode: "align",
+        filePath: "src/Panel.tsx",
+        code: bad.code,
+      });
+      expect(
+        alignJump.violations.find((v) => v.ruleId === "TONE-020")?.level,
+        `expected align MUST TONE-020 for ${bad.label}`
+      ).toBe("MUST");
+    }
+
+    // Top-anchored or horizontal toolbar header row with justify-between must stay clean
+    const safeAnchoredTabs = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Anchored.tsx",
+      code: `
+        export function Anchored() {
+          return (
+            <div className="flex flex-col items-start mb-auto">
+              <div className="flex items-center justify-between gap-2">
+                <ToneTabs items={[]} />
+              </div>
+              <ToneAccordion items={[]} />
+            </div>
+          );
+        }
+      `,
+    });
+    expect(safeAnchoredTabs.violations.filter((v) => v.ruleId === "TONE-020")).toEqual([]);
+
     const imeUnsafeHit = auditBrandComplianceRules({
       slug: "tone",
       mode: "align",

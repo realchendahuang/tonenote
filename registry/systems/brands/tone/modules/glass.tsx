@@ -253,8 +253,10 @@ export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
   as?: "div" | "section" | "aside" | "header" | "nav" | "footer" | "article" | "button";
   /** Optional button type when `as="button"`. */
   type?: "button" | "submit" | "reset";
-  /** Strict overlay-only glass tier: sticky chrome bar (`"bar"`) or floating overlay (`"floating"`, default). */
+  /** Strict overlay-only tier: sticky chrome bar (`"bar"`) or floating overlay (`"floating"`, default). */
   tier?: ToneGlassTier;
+  /** Opt in to translucent frosted glass strictly when placed directly over photography, maps, or video. */
+  media?: boolean;
   rounded?: ToneGlassRadius;
   interactive?: boolean;
   glintMode?: ToneGlassGlintMode;
@@ -269,10 +271,17 @@ const RADIUS_CLASS: Record<ToneGlassRadius, string> = {
   pill: "rounded-[var(--tone-radius-pill)]",
 };
 
+const GLASS_PARENT_RADIUS: Partial<Record<ToneGlassRadius, string>> = {
+  md: "var(--tone-radius-md)",
+  lg: "var(--tone-radius-lg)",
+  xl: "var(--tone-radius-xl)",
+};
+
 export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function ToneGlass(
   {
     as = "div",
     tier = "floating",
+    media = false,
     rounded = "xl",
     interactive = false,
     glintMode = "press",
@@ -294,7 +303,11 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
 ) {
   const resolvedTier: ToneGlassTier = tier === "bar" ? "bar" : "floating";
   const glint = useToneGlassGlint(interactive, { mode: glintMode });
-  const tierClass = resolvedTier === "bar" ? "tone-glass-bar" : "tone-glass-floating";
+  const tierClass = media
+    ? "tone-glass-media"
+    : resolvedTier === "bar"
+      ? "tone-glass-bar"
+      : "tone-glass-floating";
 
   const interactiveHandlers = interactive
     ? {
@@ -349,13 +362,23 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
 
   const Component = as as React.ElementType;
 
+  const parentRadiusVar = GLASS_PARENT_RADIUS[rounded];
+  const resolvedStyle = parentRadiusVar
+    ? ({
+        "--tone-parent-radius": parentRadiusVar,
+        ...style,
+      } as React.CSSProperties)
+    : style;
+
   return (
     <ToneGlassSurfaceProvider tier={resolvedTier}>
       <Component
         ref={forwardedRef}
         data-tone-glass-surface="true"
+        data-tone-glass-mode={media ? "media" : undefined}
         data-tone-glass-edge={resolvedTier === "bar" ? "bar" : undefined}
-        style={style}
+        data-tone-glass-radius={rounded}
+        style={resolvedStyle}
         {...interactiveHandlers}
         className={toneCn(
           "relative overflow-hidden border text-[var(--tone-ink)]",
@@ -399,8 +422,16 @@ export function ToneGlassPill({
       {...rest}
     >
       {icon}
-      {children}
-      {badge}
+      {children != null ? <span>{children}</span> : null}
+      {badge != null ? (
+        typeof badge === "string" || typeof badge === "number" ? (
+          <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium text-[var(--tone-accent-ink)]">
+            {badge}
+          </span>
+        ) : (
+          badge
+        )
+      ) : null}
     </ToneGlass>
   );
 }
@@ -491,6 +522,8 @@ export interface ToneScrollHeaderProps extends React.HTMLAttributes<HTMLElement>
   threshold?: number;
   blur?: boolean;
   progressiveBlur?: boolean;
+  /** Keep a subtle bottom divider visible before the user scrolls (e.g. inside `ToneAppShell`). */
+  borderedAtRest?: boolean;
   children?: React.ReactNode;
 }
 
@@ -501,6 +534,7 @@ export function ToneScrollHeader({
   threshold = 8,
   blur = true,
   progressiveBlur = false,
+  borderedAtRest = false,
   className = "",
   children,
   ...rest
@@ -526,12 +560,14 @@ export function ToneScrollHeader({
       className={toneCn(
         "tone-scroll-header",
         sticky ? "sticky top-0 z-[var(--tone-z-header)]" : "relative",
-        "flex w-full items-center transition-[background-color,border-color,box-shadow] duration-[var(--tone-dur-surface)]",
+        "flex min-h-12 w-full shrink-0 items-center transition-[background-color,border-color,box-shadow] duration-[var(--tone-dur-surface)]",
         scrolled
           ? blur
-            ? "tone-glass-bar border-b border-[var(--tone-border)]"
+            ? "tone-glass-bar border-b border-[var(--tone-rail)]"
             : "border-b border-[var(--tone-border)] bg-[var(--tone-bg)]"
-          : "border-b border-transparent bg-transparent",
+          : borderedAtRest
+            ? "border-b border-[var(--tone-border-subtle)] bg-transparent"
+            : "border-b border-transparent bg-transparent",
         className
       )}
       {...rest}
@@ -639,7 +675,7 @@ export function ToneSpatialPin({
       aria-label={ariaLabel}
       style={{ left, top }}
       className={toneCn(
-        "tone-focus tone-pressable tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]",
+        "tone-focus tone-pressable tone-touch-target tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]",
         active && "border-[var(--tone-accent)] ring-2 ring-[var(--tone-ring)]",
         className
       )}
@@ -1072,7 +1108,7 @@ export function ToneSlideToConfirm({
       onKeyDown={handleKeyDown}
       style={{ height: dims.trackH }}
       className={toneCn(
-        "tone-focus relative flex w-full max-w-[340px] touch-none items-center overflow-hidden rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] select-none",
+        "tone-focus relative flex w-full max-w-[340px] touch-none items-center overflow-hidden rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] select-none",
         armed && "border-[var(--tone-border-strong)]",
         disabled ? "cursor-not-allowed opacity-50" : "cursor-default",
         className
@@ -1085,7 +1121,7 @@ export function ToneSlideToConfirm({
           style={{
             transform: `translate3d(calc(${dims.thumb + dims.pad * 2}px - 100%), 0, 0)`,
           }}
-          className="pointer-events-none absolute inset-y-0 left-0 w-full rounded-full bg-[var(--tone-accent-soft)] will-change-transform"
+          className="pointer-events-none absolute inset-y-0 left-0 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent-soft)] will-change-transform"
         />
       )}
 
@@ -1148,7 +1184,7 @@ export function ToneSlideToConfirm({
             viewBox="0 0 16 16"
             fill="none"
             aria-hidden="true"
-            className="pointer-events-none"
+            className="tone-rtl-flip pointer-events-none"
           >
             <path
               d="M6 3.5L10.5 8L6 12.5"

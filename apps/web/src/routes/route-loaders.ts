@@ -19,6 +19,7 @@ import { normalizePathname, resolveLocaleFromLocation } from "@/lib/locale-url";
 export interface ResolvedRoutePageCache {
   OverviewPage?: React.ComponentType;
   ComponentsPage?: React.ComponentType<{ initialComponent?: string }>;
+  PatternsPage?: React.ComponentType<{ initialPattern?: string }>;
   SystemPage?: React.ComponentType<{ topicSlug?: string }>;
   AboutPage?: React.ComponentType;
   AiPage?: React.ComponentType;
@@ -44,6 +45,12 @@ export const loadComponentsPage = () =>
   import("@/routes/components-page").then((m) => {
     RESOLVED_ROUTE_PAGES.ComponentsPage = m.ComponentsPage;
     return { default: m.ComponentsPage };
+  });
+
+export const loadPatternsPage = () =>
+  import("@/routes/patterns-page").then((m) => {
+    RESOLVED_ROUTE_PAGES.PatternsPage = m.PatternsPage;
+    return { default: m.PatternsPage };
   });
 
 export const loadSystemPage = () =>
@@ -79,6 +86,7 @@ export const loadComparisonsPage = () =>
 export type PreloadableSection =
   | "home"
   | "components"
+  | "patterns"
   | "system"
   | "ai"
   | "showcase"
@@ -102,6 +110,7 @@ const PRELOAD_SECTION_CONTENT_MAP: Readonly<Partial<Record<PreloadableSection, C
   {
     home: "home",
     components: "components-meta",
+    patterns: "components-meta",
     system: "system-meta",
     ai: "ai",
     comparisons: "comparisons",
@@ -165,13 +174,13 @@ export async function ensureRouteContentLocales(locale: Locale, pathname: string
     ]);
     return;
   }
-  if (stripped === "/components") {
+  if (stripped === "/components" || stripped === "/patterns") {
     await ensureContentLocale(locale, "components-meta");
     return;
   }
-  if (stripped.startsWith("/components/")) {
-    const compMatch = stripped.match(/^\/components\/([^/]+)$/);
-    const slug = compMatch?.[1];
+  if (stripped.startsWith("/components/") || stripped.startsWith("/patterns/")) {
+    const detailMatch = stripped.match(/^\/(?:components|patterns)\/([^/]+)$/);
+    const slug = detailMatch?.[1];
     await Promise.all([
       ensureContentLocale(locale, "components-meta"),
       slug
@@ -201,6 +210,9 @@ export function preloadRouteSection(section: PreloadableSection, locale?: Locale
       break;
     case "components":
       void loadComponentsPage();
+      break;
+    case "patterns":
+      void loadPatternsPage();
       break;
     case "system":
       void loadSystemPage();
@@ -243,6 +255,14 @@ export async function preloadInitialRoute(pathname: string, searchStr = ""): Pro
       tasks.push(loadComparisonsPage());
     } else if (stripped === "/about") {
       tasks.push(loadAboutPage());
+    } else if (stripped === "/patterns" || stripped.startsWith("/patterns/")) {
+      tasks.push(
+        import("@/routes/patterns-page").then(async (mod) => {
+          RESOLVED_ROUTE_PAGES.PatternsPage = mod.PatternsPage;
+          const patMatch = stripped.match(/^\/patterns\/([^/]+)$/);
+          await mod.preloadPatternsPrerenderData(patMatch?.[1]);
+        })
+      );
     } else if (stripped === "/components" || stripped.startsWith("/components/")) {
       tasks.push(
         import("@/routes/components-page").then(async (mod) => {

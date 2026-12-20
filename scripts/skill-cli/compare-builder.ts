@@ -24,6 +24,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { deriveToneOklchTheme, type ToneCanvasId } from "../../packages/core/src/theme-engine.ts";
+import { decodeInlinePayload } from "./token-slices.ts";
 import {
   atomicWriteFile,
   ensureToneWorkdirForPath,
@@ -144,10 +145,15 @@ export interface BuildCompareResult {
   warnings: string[];
 }
 
+let cachedCompareTemplate: string | null = null;
+
 function getCompareTemplate(override?: string): string {
   if (override) return override;
   if (typeof __TONE_COMPARE_TEMPLATE__ === "string" && __TONE_COMPARE_TEMPLATE__.length > 0) {
-    return __TONE_COMPARE_TEMPLATE__;
+    if (cachedCompareTemplate === null) {
+      cachedCompareTemplate = decodeInlinePayload(__TONE_COMPARE_TEMPLATE__);
+    }
+    return cachedCompareTemplate;
   }
   const diskPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "compare-template.html");
   return readFileSync(diskPath, "utf8");

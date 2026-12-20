@@ -178,8 +178,13 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       onDeleteRef.current();
     };
 
-    const keyCls =
-      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[length:var(--tone-text-xl)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none active:bg-[var(--tone-bg-active)]";
+    const keyRadiusCls = inline
+      ? "rounded-[var(--tone-radius-concentric)]"
+      : "rounded-[var(--tone-radius-md)]";
+    const keyCls = toneCn(
+      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center bg-[var(--tone-bg-surface)] text-[length:var(--tone-text-xl)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none active:bg-[var(--tone-bg-active)]",
+      keyRadiusCls
+    );
 
     const resolvedConfirm = confirmLabel ?? (isZh ? "完成" : "Done");
     const firstNine = digits.slice(0, 9);
@@ -191,7 +196,17 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
         role="group"
         aria-label={title ?? (isZh ? "数字键盘" : "Number keyboard")}
         data-tone-number-keyboard="true"
-        style={{ fontFamily: "var(--tone-font-sans)" }}
+        style={
+          {
+            fontFamily: "var(--tone-font-sans)",
+            ...(inline
+              ? {
+                  "--tone-parent-radius": "var(--tone-radius-xl)",
+                  "--tone-parent-pad": "8px",
+                }
+              : {}),
+          } as React.CSSProperties
+        }
         className={toneCn(
           "w-full border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] pt-2 select-none",
           inline
@@ -297,7 +312,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                     onConfirm?.();
                   }}
                   className={toneCn(
-                    "tone-focus tone-tap-highlight-none tone-pressable tone-bevel-cta flex flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
+                    "tone-focus tone-tap-highlight-none tone-pressable tone-bevel-cta flex flex-1 cursor-pointer items-center justify-center border border-transparent bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
+                    keyRadiusCls,
                     confirmDisabled && "cursor-not-allowed opacity-45"
                   )}
                 >

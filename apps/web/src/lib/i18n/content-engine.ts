@@ -251,6 +251,60 @@ function resolveLocaleCopyWithDict(
   return interpolateCopy(isChineseScriptLocale(locale) ? zh : en, vars);
 }
 
+export interface KeyedCopyPair {
+  readonly zh: string;
+  readonly en: string;
+}
+
+function resolveLocaleKeyWithDict(
+  locale: Locale | (string & {}),
+  dict: ContentDictionary | undefined,
+  key: string,
+  zh: string,
+  en: string,
+  vars?: CopyVars
+): string {
+  if (locale === "en") return interpolateCopy(en, vars);
+  if (locale === "zh") return interpolateCopy(zh, vars);
+
+  if (dict) {
+    if (hasOwn(dict, key)) {
+      return interpolateCopy(dict[key]!, vars);
+    }
+    const disambiguated = makeDisambiguatedKey(en, zh);
+    if (hasOwn(dict, disambiguated)) {
+      return interpolateCopy(dict[disambiguated]!, vars);
+    }
+    if (hasOwn(dict, en)) {
+      return interpolateCopy(dict[en]!, vars);
+    }
+  }
+
+  return interpolateCopy(isChineseScriptLocale(locale) ? zh : en, vars);
+}
+
+/**
+ * Pure non-hook lookup helper for short-ID schema sections (such as `comparisons`).
+ *
+ * Lookup order for the 8 extra locales:
+ * 1. `key` (compact short ID)
+ * 2. `${en}\u0000${zh}` / `en` (legacy fallback)
+ * 3. `isChineseScriptLocale(locale) ? zh : en`
+ */
+export function resolveLocaleKey(
+  locale: Locale | (string & {}),
+  section: ContentSectionId,
+  key: string,
+  zh: string,
+  en: string,
+  vars?: CopyVars
+): string {
+  if (locale === "en") return interpolateCopy(en, vars);
+  if (locale === "zh") return interpolateCopy(zh, vars);
+  const dict = getLoadedContentDictionary(locale, section);
+  return resolveLocaleKeyWithDict(locale, dict, key, zh, en, vars);
+}
+
 /**
  * Pure non-hook lookup helper for data layers, utilities, and module-level formatters.
  *
@@ -290,6 +344,47 @@ export function ContentLocaleProvider({
 }
 
 export type LocaleCopyFn = (zh: string, en: string, vars?: CopyVars) => string;
+export type LocaleKeyCopyFn<K extends string> = (id: K, vars?: CopyVars) => string;
+
+/**
+ * Subscribes a React component to a lazy short-ID content dictionary for `section`,
+ * resolving `en` and `zh` straight from `base` with 0 KB chunk overhead and looking up
+ * compact short IDs in the 8 secondary locale dictionaries.
+ */
+export function useLocaleKeyCopy<T extends Readonly<Record<string, KeyedCopyPair>>>(
+  section: ContentSectionId,
+  base: T,
+  explicitLocale?: Locale
+): LocaleKeyCopyFn<Extract<keyof T, string>> {
+  const contextLocale = React.useContext(ContentLocaleContext);
+  const activeLocale = explicitLocale ?? contextLocale;
+
+  const version = React.useSyncExternalStore(
+    subscribeContentDictionaries,
+    getContentVersion,
+    getContentVersion
+  );
+  void version;
+
+  const dict = getLoadedContentDictionary(activeLocale, section);
+
+  React.useEffect(() => {
+    if (needsContentLocale(activeLocale) && !hasLoadedContentDictionary(activeLocale, section)) {
+      void ensureContentLocale(activeLocale, section);
+    }
+  }, [activeLocale, section]);
+
+  return React.useCallback<LocaleKeyCopyFn<Extract<keyof T, string>>>(
+    (id, vars) => {
+      const pair = base[id];
+      if (!pair) return id;
+      return dict
+        ? resolveLocaleKeyWithDict(activeLocale, dict, id, pair.zh, pair.en, vars)
+        : resolveLocaleKey(activeLocale, section, id, pair.zh, pair.en, vars);
+    },
+    [activeLocale, base, dict, section]
+  );
+}
 
 /**
  * Subscribes a React component to the lazy content dictionary for `section` and returns a

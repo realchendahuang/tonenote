@@ -37,7 +37,7 @@ export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleP
         }}
         className={toneCn(className)}
       >
-        <BaseCollapsible.Trigger className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]">
+        <BaseCollapsible.Trigger className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]">
           <span className="min-w-0 flex-1">{trigger}</span>
           <motion.span
             animate={{ rotate: isOpen ? 180 : 0 }}

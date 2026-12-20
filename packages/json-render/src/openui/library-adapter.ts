@@ -1,7 +1,7 @@
 /**
  * Layer 1 — Zero-dependency OpenUI Library Adapter for Tone UI (`TN-BRAND-111`).
  *
- * Bridges all 58 standard Tone UI React components and 37+ Vue 3 SFCs into any
+ * Bridges all 59 standard Tone UI React components and 38 Vue 3 SFCs into any
  * `@openuidev/react-lang` or `@openuidev/vue-lang` library via dependency injection,
  * with zero `@openuidev/*` runtime dependencies, zero-drift schemas sourced directly
  * from `toneCatalog`, real topological `.ref` unions for container slots, and
@@ -38,7 +38,7 @@ import type {
   ToneOpenUIPositionalParam,
 } from "./types.ts";
 
-// ── Canonical 58-Component Groups & Rules (Zero-Drift with toneCatalog) ─────
+// ── Canonical 59-Component Groups & Rules (Zero-Drift with toneCatalog) ─────
 
 export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
   {
@@ -585,7 +585,7 @@ function buildComponentSchemaFromCatalog(
   return z.object(nextShape);
 }
 
-// ── Framework Bridges (React 58 + Vue 37+) ───────────────────────────────────
+// ── Framework Bridges (React 59 + Vue 38) ────────────────────────────────────
 
 export type ToneOpenUIFramework = "react" | "vue";
 
@@ -627,7 +627,7 @@ export type ToneOpenUIComponentAdapter = (
 ) => ToneOpenUIComponentAdapterResult;
 
 export interface CreateToneOpenUILibraryOptions {
-  /** Target UI framework bridge (`"react"` default for 58 components, `"vue"` for 37+ SFCs). */
+  /** Target UI framework bridge (`"react"` default for 59 components, `"vue"` for 38 SFCs). */
   readonly framework?: ToneOpenUIFramework;
   /** Optional ToneCatalog to inherit/merge custom Zod schemas and actions from (defaults to `toneCatalog`). */
   readonly catalog?: ToneCatalog;
@@ -1265,7 +1265,7 @@ function collectCandidateNames(
 }
 
 /**
- * Registers Tone UI's 58 standard components (React) or 37+ Vue 3 SFCs into an
+ * Registers Tone UI's 59 standard components (React) or 38 Vue 3 SFCs into an
  * OpenUI `Library` using dependency injection (`@openuidev/react-lang` or `@openuidev/vue-lang`).
  *
  * Uses `toneCatalog` as the single source of truth (zero schema drift) and builds
@@ -1529,8 +1529,8 @@ export interface ExportToneOpenUIManifestOptions {
 
 /**
  * Generates a pure-static, JSON-serializable `openui-library.json` manifest
- * covering all 58 Tone UI components (plus any custom components/actions from `catalog`)
- * with 0/58 drift against `toneCatalog`.
+ * covering all 59 Tone UI components (plus any custom components/actions from `catalog`)
+ * with 0/59 drift against `toneCatalog`.
  */
 export function exportToneOpenUILibraryManifest(
   catalog?: ToneCatalog,

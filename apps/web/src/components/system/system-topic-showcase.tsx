@@ -130,12 +130,22 @@ export async function preloadSystemTopicScenes(topicSlug: string): Promise<void>
   await Promise.all(keys.map((key) => loadSceneChunk(key)));
 }
 
+function stripScenePrefix(label: string): string {
+  return label
+    .replace(/^第\s*\d+\s*景\s*·\s*/, "")
+    .replace(/^Scene\s*\d+\s*·\s*/i, "")
+    .replace(/^シーン\s*\d+\s*·\s*/, "")
+    .trim();
+}
+
 export function SystemTopicShowcase({
   topicSlug,
   locale,
+  className,
 }: {
   topicSlug: string;
   locale: Locale;
+  className?: string;
 }): React.ReactElement | null {
   const t = useLocaleCopy("system-meta", locale);
   const scenes = React.useMemo(() => getSystemTopicScenes(topicSlug), [topicSlug]);
@@ -170,23 +180,28 @@ export function SystemTopicShowcase({
   if (scenes.length === 0) return null;
 
   return (
-    <div className="space-y-6">
+    <div className={["space-y-10", className ?? ""].filter(Boolean).join(" ")}>
       {scenes.map((scene) => {
         const SceneComp = resolvedSceneComponents.get(scene.id);
+        const sceneTitle = stripScenePrefix(t(scene.labelZh, scene.labelEn));
         return (
           <section
             key={scene.id}
             id={scene.id}
             data-scene-card={scene.id}
-            aria-label={t(scene.labelZh, scene.labelEn)}
-            className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
+            data-system-toc={sceneTitle}
+            aria-label={sceneTitle}
+            className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-3 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
           >
+            <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              {sceneTitle}
+            </h2>
             {SceneComp ? (
               <SceneComp locale={locale} beat={0} direction={1} />
             ) : loadError ? (
               <div
                 role="alert"
-                className="flex h-[240px] w-full flex-col items-center justify-center gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-6 text-center"
+                className="flex h-[240px] w-full flex-col items-center justify-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-6 text-center"
               >
                 <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {t("交互舞台加载失败，请重试。", "Failed to load interactive stage.")}

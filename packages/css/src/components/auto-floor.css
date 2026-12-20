@@ -45,6 +45,7 @@
   .tone-app::-webkit-scrollbar-thumb {
     background-color: var(--tone-border-strong);
     border-radius: var(--tone-radius-pill, 9999px);
+    corner-shape: superellipse(1.06);
     border: 1px solid transparent;
     background-clip: content-box;
   }
@@ -122,19 +123,25 @@
     color: var(--tone-ink-muted);
   }
 
+  /* Bare links stay clean for app chrome/cards/buttons; prose underlines live on .tone-prose a and .tone-link */
   :where(.tone-app a) {
-    color: var(--tone-accent-ink, var(--tone-ink));
-    text-decoration-line: underline;
-    text-underline-offset: 0.22em;
-    text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, currentColor 36%, transparent);
+    color: inherit;
+    text-decoration-line: none;
     transition:
       color var(--tone-dur-micro, 110ms) var(--tone-ease-out, ease-out),
       text-decoration-color var(--tone-dur-micro, 110ms) var(--tone-ease-out, ease-out);
   }
 
+  :where(.tone-app .tone-prose a) {
+    color: var(--tone-accent-ink, var(--tone-ink));
+    text-decoration-line: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 36%, transparent);
+  }
+
   @media (hover: hover) {
-    :where(.tone-app a:hover) {
+    :where(.tone-app .tone-prose a:hover) {
       text-decoration-color: currentColor;
     }
   }
@@ -489,6 +496,7 @@
     padding: 0.125rem 0.375rem;
     border: 1px solid var(--tone-border-subtle);
     border-radius: var(--tone-radius-sm, 6px);
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
     background-color: var(--tone-bg-subtle);
     color: var(--tone-ink);
     font-family: var(--tone-font-mono);
@@ -531,6 +539,7 @@
     padding: 0.0625rem 0.375rem;
     border: 1px solid var(--tone-border-strong);
     border-radius: var(--tone-radius-sm, 6px);
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
     background-image: linear-gradient(
       180deg,
       var(--tone-bg-surface) 0%,
@@ -560,6 +569,22 @@
       var(--tone-bg-elevated) 0%,
       var(--tone-bg-surface) 100%
     );
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    :where(
+      .tone-app button,
+      .tone-app input[type="button"],
+      .tone-app input[type="submit"],
+      .tone-app input[type="reset"],
+      .tone-app
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+          [type="hidden"]
+        ):not([type="color"]):not([type="file"]),
+      .tone-app select
+    ) {
+      min-height: 2.75rem;
+    }
   }
 }
 

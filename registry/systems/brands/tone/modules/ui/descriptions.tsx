@@ -104,7 +104,7 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
                   style={item.mono ? { fontFamily: "var(--tone-font-mono)" } : undefined}
                   className={toneCn(
                     "tone-tabular m-0 min-w-0 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]",
-                    layout === "horizontal" && "text-right"
+                    layout === "horizontal" && "text-end"
                   )}
                 >
                   {item.value}

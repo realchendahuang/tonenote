@@ -233,6 +233,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
 
   const mergedClassName = toneCn(
     "tone-focus relative inline-flex items-center justify-center border font-medium whitespace-nowrap select-none [&_svg]:shrink-0",
+    variant !== "link" && "tone-touch-target",
     isIconSize && variant !== "link" && "tone-press-icon",
     !isIconSize && variant !== "link" && "tone-btn-optical",
     isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
@@ -254,7 +255,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
     <>
       {showGroupHover && groupCtx?.groupId && (
         <motion.span
-          layoutId={`${groupCtx.groupId}-hover`}
+          layoutId={motionMode === "normal" ? `${groupCtx.groupId}-hover` : undefined}
           layoutDependency={groupCtx.hoveredId}
           transition={springTx}
           aria-hidden="true"
@@ -266,11 +267,11 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       )}
       {showGroupThumb && groupCtx?.groupId && (
         <motion.span
-          layoutId={`${groupCtx.groupId}-active`}
+          layoutId={motionMode === "normal" ? `${groupCtx.groupId}-active` : undefined}
           transition={springTx}
           aria-hidden="true"
           className={toneCn(
-            "tone-glass-pill-active pointer-events-none absolute inset-0",
+            "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
             groupRadiusClass
           )}
         />

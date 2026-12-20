@@ -56,7 +56,11 @@ export function EditorialPortalBlockHeavyDemo({ locale }: { locale: Locale }) {
   const tMeta = useLocaleCopy("components-meta", locale);
   return (
     <div className="w-full min-w-0">
-      <ToneEditorialPortalBlock brandName={tMeta(ALDER_BRAND.zh, ALDER_BRAND.en)} locale={locale} />
+      <ToneEditorialPortalBlock
+        brandName={tMeta(ALDER_BRAND.zh, ALDER_BRAND.en)}
+        headingAs="h2"
+        locale={locale}
+      />
     </div>
   );
 }
@@ -96,7 +100,7 @@ export function OnboardingWizardBlockHeavyDemo({ locale }: { locale: Locale }) {
 export function KnowledgeDocsBlockHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full min-w-0">
-      <ToneKnowledgeDocsBlock locale={locale} />
+      <ToneKnowledgeDocsBlock headingAs="h2" locale={locale} />
     </div>
   );
 }

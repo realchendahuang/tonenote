@@ -50,4 +50,44 @@ describe("@tone-ui/css pure CSS recipes", () => {
       expect(indexCss, `index.css missing @import for ${file}`).toContain(file);
     }
   });
+
+  it("enforces Apple G2 superellipse(1.06) capsule parity, 1:1 circular round rules, and 32/36/42px control geometry", () => {
+    for (const file of componentFiles) {
+      const css = readFileSync(resolve(COMPONENTS_DIR, file), "utf-8");
+      expect(css, `${file} must not retain legacy superellipse(1.35)`).not.toContain(
+        "superellipse(1.35)"
+      );
+    }
+
+    const stylesDir = resolve(CSS_SRC_DIR, "../../../registry/systems/brands/tone/styles");
+    for (const styleFile of [
+      "02-base-typography.css",
+      "02b-prose.css",
+      "02c-layout-utilities.css",
+      "03-surfaces-glass.css",
+      "04-controls-tactile.css",
+      "05-motion-transitions.css",
+      "06-prose-code.css",
+      "07-a11y-print.css",
+    ]) {
+      const css = readFileSync(resolve(stylesDir, styleFile), "utf-8");
+      expect(css, `${styleFile} must align capsules to superellipse(1.06)`).not.toContain(
+        "superellipse(1.35)"
+      );
+    }
+
+    const colorPickerCss = readFileSync(resolve(COMPONENTS_DIR, "color-picker.css"), "utf-8");
+    expect(colorPickerCss).toContain("var(--tone-control-h-sm, 32px)");
+    expect(colorPickerCss).toContain("var(--tone-control-h-md, 36px)");
+    expect(colorPickerCss).toContain("var(--tone-control-h-lg, 42px)");
+
+    const typographyCss = readFileSync(resolve(COMPONENTS_DIR, "typography.css"), "utf-8");
+    expect(typographyCss).toContain(".tone-kbd {");
+    expect(typographyCss).toContain(".tone-avatar {");
+    expect(typographyCss).toContain('.tone-avatar[data-shape="squircle"]');
+    expect(typographyCss).toContain('.tone-segmented[data-tone-indicator="ready"]::before');
+    expect(typographyCss).toContain(
+      '.tone-segmented[data-tone-indicator="ready"][data-tone-indicator-animated="true"]::before'
+    );
+  });
 });

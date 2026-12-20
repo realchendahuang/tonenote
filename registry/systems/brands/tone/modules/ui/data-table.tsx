@@ -162,6 +162,9 @@ export function ToneDataTable<T extends RowData>({
 
   const isSearchControlled = controlledSearchValue !== undefined;
   const query = isSearchControlled ? controlledSearchValue : internalQuery;
+  const [searchDraft, setSearchDraft] = React.useState<string | null>(null);
+  const searchComposingRef = React.useRef(false);
+  const displayedQuery = searchDraft ?? query;
 
   const isFacetsControlled = controlledFacetValues !== undefined;
   const facetValues = isFacetsControlled ? controlledFacetValues : internalFacetValues;
@@ -406,10 +409,38 @@ export function ToneDataTable<T extends RowData>({
           {showSearch && (
             <ToneInput
               size="sm"
-              value={query}
-              onChange={(e) => handleQueryChange(e.target.value)}
+              value={displayedQuery}
+              onCompositionStart={() => {
+                searchComposingRef.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                searchComposingRef.current = false;
+                setSearchDraft(null);
+                handleQueryChange(e.currentTarget.value);
+              }}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                if (searchComposingRef.current || (e.nativeEvent as InputEvent).isComposing) {
+                  setSearchDraft(nextVal);
+                  return;
+                }
+                setSearchDraft(null);
+                handleQueryChange(nextVal);
+              }}
+              onKeyDown={(e) => {
+                if (isImeComposing(e) || searchComposingRef.current) return;
+                if (e.key === "Escape" && displayedQuery) {
+                  e.preventDefault();
+                  setSearchDraft(null);
+                  handleQueryChange("");
+                }
+              }}
               clearable
-              onClear={() => handleQueryChange("")}
+              onClear={() => {
+                searchComposingRef.current = false;
+                setSearchDraft(null);
+                handleQueryChange("");
+              }}
               locale={locale}
               leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
               placeholder={searchPlaceholder ?? (isZh ? "筛选..." : "Filter...")}
@@ -482,7 +513,7 @@ export function ToneDataTable<T extends RowData>({
                     <button
                       type="button"
                       onClick={() => setHiddenColIds({})}
-                      className="tone-focus cursor-pointer text-[var(--tone-ink)] hover:underline"
+                      className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] hover:underline"
                     >
                       {isZh ? "重置" : "Reset"}
                     </button>
@@ -672,7 +703,7 @@ export function ToneDataTable<T extends RowData>({
                           className="flex items-center justify-between gap-3 py-1.5 text-[length:var(--tone-text-sm)]"
                         >
                           <dt className="shrink-0 text-[var(--tone-ink-muted)]">{col.header}</dt>
-                          <dd className="min-w-0 truncate text-right font-medium text-[var(--tone-ink)]">
+                          <dd className="min-w-0 truncate text-end font-medium text-[var(--tone-ink)]">
                             {col.cell(row)}
                           </dd>
                         </div>
@@ -686,7 +717,7 @@ export function ToneDataTable<T extends RowData>({
         </div>
       ) : (
         <div data-slot="card" className="tone-card tone-scrollbar overflow-x-auto">
-          <table className="tone-tabular w-full border-collapse text-left text-[length:var(--tone-text-caption)]">
+          <table className="tone-tabular w-full border-collapse text-start text-[length:var(--tone-text-caption)]">
             <thead>
               <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                 {selectable && (
@@ -724,7 +755,7 @@ export function ToneDataTable<T extends RowData>({
                       aria-sort={ariaSort}
                       className={[
                         "px-3 font-medium whitespace-nowrap",
-                        col.align === "right" ? "text-right" : "text-left",
+                        col.align === "right" ? "text-end" : "text-start",
                         col.hideBelowMd ? "hidden md:table-cell" : "",
                       ].join(" ")}
                     >
@@ -732,7 +763,7 @@ export function ToneDataTable<T extends RowData>({
                         <button
                           type="button"
                           onClick={() => toggleSort(col.id)}
-                          className={`tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
+                          className={`tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] ${
                             col.align === "right" ? "flex-row-reverse" : ""
                           }`}
                         >
@@ -791,14 +822,14 @@ export function ToneDataTable<T extends RowData>({
                         }}
                         className={[
                           "px-3 whitespace-nowrap",
-                          col.align === "right" ? "text-right" : "text-left",
+                          col.align === "right" ? "text-end" : "text-start",
                           col.hideBelowMd ? "hidden md:table-cell" : "",
                         ].join(" ")}
                       >
                         <ToneSkeleton
                           className={toneCn(
                             "h-4",
-                            colIdx === 0 ? "w-32" : col.align === "right" ? "ml-auto w-16" : "w-24"
+                            colIdx === 0 ? "w-32" : col.align === "right" ? "ms-auto w-16" : "w-24"
                           )}
                         />
                       </td>
@@ -808,7 +839,10 @@ export function ToneDataTable<T extends RowData>({
               ) : pageRows.length === 0 ? (
                 <tr>
                   <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-6">
-                    <ToneEmptyState title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")} />
+                    <ToneEmptyState
+                      title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+                      className="bg-transparent"
+                    />
                   </td>
                 </tr>
               ) : (
@@ -890,7 +924,7 @@ export function ToneDataTable<T extends RowData>({
                           }}
                           className={[
                             "px-3 whitespace-nowrap",
-                            col.align === "right" ? "text-right" : "text-left",
+                            col.align === "right" ? "text-end" : "text-start",
                             col.hideBelowMd ? "hidden md:table-cell" : "",
                           ].join(" ")}
                         >

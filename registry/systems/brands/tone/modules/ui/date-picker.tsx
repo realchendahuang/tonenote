@@ -175,7 +175,8 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             : undefined
         }
         className={toneCn(
-          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal outline-none select-none",
+          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] text-start font-normal outline-none select-none",
+          size === "sm" ? "ps-3 pe-2.5" : "ps-3.5 pe-3",
           effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
@@ -224,7 +225,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             animate={{ opacity: 1, scale: 1 }}
             exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
             transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-            className="tone-field-trigger-trailing pr-2 pl-0.5"
+            className="tone-field-trigger-trailing ps-0.5 pe-2"
           >
             <button
               type="button"

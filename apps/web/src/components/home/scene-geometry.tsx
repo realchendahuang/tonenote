@@ -532,7 +532,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                   : t("自动演示圆角对比", "Play corner demo")
               }
               data-stage-demo-toggle="geometry"
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
             >
               {autoplay.playing ? (
                 <Pause
@@ -543,7 +543,28 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               ) : (
                 <Play className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
               )}
-              <span>{autoplay.playing ? t("暂停", "Pause") : t("演示", "Demo")}</span>
+              <span className="inline-grid text-start">
+                <span
+                  aria-hidden={!autoplay.playing || undefined}
+                  className={
+                    autoplay.playing
+                      ? "col-start-1 row-start-1"
+                      : "invisible col-start-1 row-start-1"
+                  }
+                >
+                  {t("暂停", "Pause")}
+                </span>
+                <span
+                  aria-hidden={autoplay.playing || undefined}
+                  className={
+                    autoplay.playing
+                      ? "invisible col-start-1 row-start-1"
+                      : "col-start-1 row-start-1"
+                  }
+                >
+                  {t("演示", "Demo")}
+                </span>
+              </span>
             </button>
           ) : null}
         </div>

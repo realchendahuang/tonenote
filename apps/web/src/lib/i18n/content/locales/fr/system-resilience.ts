@@ -9,16 +9,13 @@ const dict: ContentDictionary = {
     "Tokens contraste élevé du système et bordures explicites",
   "Polite for sync, alert for critical errors":
     "Polite pour la synchro, alert pour les erreurs critiques",
-  "Less motion": "Mouvement réduit",
-  "Solid backgrounds": "Fonds opaques",
+  Preferences: "Préférences",
   "High contrast": "Contraste élevé",
   "Follow system colors": "Suivre les couleurs système",
   Reset: "Réinitialiser",
-  Preferences: "Préférences",
   "Production release": "Version de production",
-  "WCAG AA Pass": "WCAG AA conforme",
-  "Saving...": "Enregistrement…",
   "Save settings": "Enregistrer les réglages",
+  "Saving...": "Enregistrement…",
   "Notification URL": "URL de notification",
   "Auto check": "Vérification auto",
   "ARIA live announcements": "Annonces ARIA en direct",
@@ -27,6 +24,18 @@ const dict: ContentDictionary = {
   "Settings saved (#{liveCount})": "Paramètres enregistrés (#{liveCount})",
   "Signing key expired (#{liveCount})": "Clé de signature expirée (#{liveCount})",
   "Reference Tokens": "Tokens de référence",
+  Back: "Retour",
+  "Workspace Settings": "Paramètres de l'espace",
+  "Design tokens": "Tokens de design",
+  Reviewed: "Vérifié",
+  "Token updates are reviewed and ready to ship":
+    "Les mises à jour de tokens sont vérifiées et prêtes à être publiées",
+  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
+    "Les tokens de couleur et d'espacement de cette version ont passé les contrôles de contraste et sont prêts à être synchronisés sur les dépôts Web et natifs.",
+  "Contrast checked": "Contraste vérifié",
+  "Approve & Publish": "Approuver et publier",
+  "See changes": "Voir les changements",
+  "Keep reviewing": "Continuer la revue",
   "Mirrors directional arrows & chevrons only":
     "Inverse uniquement les flèches et chevrons directionnels",
   "Replaces physical left/right spacing": "Remplace les marges physiques gauche et droite",
@@ -37,6 +46,7 @@ const dict: ContentDictionary = {
   "Arabic (RTL)": "Arabe (RTL)",
   "Long copy (DE)": "Texte long (DE)",
   "Bidi layout": "Mise en page bidirectionnelle",
+  "RTL & I18n Tokens": "Variables RTL & i18n",
   "Component reuses": "Réutilisations de composants",
   "Accessibility checks passed": "Contrôles d'accessibilité réussis",
   "Median response (ms)": "Temps de réponse médian (ms)",
@@ -56,24 +66,24 @@ const dict: ContentDictionary = {
   "Offline\u0000断网": "Hors ligne",
   Report: "Rapport",
   "Offline\u0000离线只读": "Hors ligne (lecture seule)",
-  Live: "En ligne",
-  "{queuedEdits} queued": "{queuedEdits} en attente",
+  "Real-time": "Temps réel",
   "Queue note (+1)": "Ajouter une note locale (+1)",
   "Publish (online only)": "Publier (en ligne uniquement)",
   "Print\u0000打印预览": "Aperçu avant impression",
   Export: "Exporter",
+  Exported: "Exporté",
   "You are offline · Showing cached snapshot": "Vous êtes hors ligne · Instantané en cache affiché",
   Retry: "Réessayer",
   "Reconnect & Sync": "Reconnecter et synchroniser",
   "{queuedEdits} locally queued edits will sync automatically once online{v1}.":
     "{queuedEdits} modifications locales en attente seront synchronisées dès le retour en ligne{v1}.",
+  " (retried {retryAttempts}×)": " ({retryAttempts}× tentatives)",
   "Tone UI Quality Report · Nov 2026": "Rapport qualité Tone UI · Nov. 2026",
   "Page 1 of 1": "Page 1 sur 1",
   "Q4 Design System Quality Report": "Rapport qualité du Design System T4",
   "Period: 2026-11-01 — 2026-11-30": "Période : 2026-11-01 — 2026-11-30",
   "Status: Passed": "Statut : Conforme",
   "Cached 3m ago": "Mis en cache il y a 3 min",
-  "Real-time": "Temps réel",
   Metric: "Indicateur",
   "This month": "Ce mois-ci",
   Change: "Évolution",
@@ -85,25 +95,23 @@ const dict: ContentDictionary = {
   "Telemetry & AI grants revocable anytime":
     "Autorisations télémétrie et IA révocables à tout moment",
   "Turn off all sharing": "Désactiver tout partage",
-  "Ask again": "Redemander",
+  Undo: "Annuler",
   enabled: "activées",
   Privacy: "Confidentialité",
   "Keys stay hidden by default": "Les clés restent masquées par défaut",
   "Auto-mask in {remaskLeft}s": "Masquage auto dans {remaskLeft} s",
-  Masked: "Masqué",
   "Production key · Read-only": "Clé de production · Lecture seule",
   "Hide API key": "Masquer la clé API",
   "Reveal API key": "Afficher la clé API",
-  Hide: "Masquer",
   Reveal: "Afficher",
-  Copied: "Copié",
+  Hide: "Masquer",
   "Copy\u0000复制": "Copier",
+  Copied: "Copié",
   "Recovery phone": "Téléphone de secours",
   "Hold to reveal": "Maintenir pour afficher",
   "Clipboard on paste": "Presse-papiers au collage",
   Granted: "Autorisé",
   Declined: "Refusé",
-  Pending: "En attente",
   "Once allowed, pasted color values are recognized on your device. Turn it off anytime.":
     "Une fois autorisé, les valeurs de couleur collées sont reconnues localement. Désactivable à tout moment.",
   "No problem — you can type color values by hand, nothing is limited.":
@@ -123,23 +131,63 @@ const dict: ContentDictionary = {
   "Sync changes to your own service": "Synchroniser les changements vers votre service",
   "On · Pushes on change": "Activé · Envoi à chaque changement",
   "Off · No external calls": "Désactivé · Aucun appel externe",
+  "base.json installs Sand tokens, 3-tier density & G² radii":
+    "base.json installe les tokens Sand, la densité sur 3 niveaux et les rayons G²",
+  "L1–L4 copy clean source directly into src/components/ui/":
+    "L1–L4 copient un code source propre directement dans src/components/ui/",
+  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
+    "Les thèmes statiques themes/<preset>.json ou tone.mjs theme hors ligne dérivent des paires AA",
+  "Built on @base-ui/react with keyboard & ARIA semantics":
+    "Bâti sur @base-ui/react avec navigation clavier et sémantique ARIA",
   "Registry Index": "Index du registre",
   "Base Tokens": "Tokens de base",
   "Theme Preset": "Préréglage de thème",
+  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
+    "Les traits dynamiques UIColor/NSColor basculent le sRGB clair/sombre",
+  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
+    "Les surfaces utilisent des coins .continuous ; les éléments flottants s'appuient sur .glassEffect()",
+  "Standalone SwiftPM GenUI package (packages/native-swift) ships 59 SwiftUI components & Flat Element Map renderer":
+    "Le paquet GenUI SwiftPM autonome (packages/native-swift) embarque 59 composants SwiftUI et le moteur Flat Element Map",
+  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
+    "Les signaux acoustiques correspondent 1:1 à UIFeedbackGenerator avec une parité totale des tokens Web",
   "SwiftUI Tokens": "Tokens SwiftUI",
-  "58-Comp SwiftPM Package": "Paquet SwiftPM (58 comp.)",
+  "SwiftPM GenUI Package": "Paquet GenUI SwiftPM",
+  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
+    "Exporte les schémas ColorScheme clair/sombre Material 3 et l'assistant concentricRadius()",
+  "RenderEffect blur on API 31+; solid opaque fallback below":
+    "Flou RenderEffect dès l'API 31+ ; repli opaque en dessous",
+  "Standalone Gradle Compose GenUI package (packages/native-kotlin) verified under Light/Dark Skiko rendering":
+    "Le paquet GenUI Gradle Compose autonome (packages/native-kotlin) est vérifié en rendu Skiko clair/sombre",
+  "Tactile cues map directly to Compose HapticFeedbackType":
+    "Les retours tactiles se mappent directement sur Compose HapticFeedbackType",
   "Compose Theme": "Thème Compose",
-  "58-Comp Compose Package": "Paquet Compose (58 comp.)",
+  "Compose GenUI Package": "Paquet GenUI Compose",
   "WeChat Mini Program": "Mini-programme WeChat",
+  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
+    "Déclare --tone-* sur page avec media query sombre et bascule .tone-dark",
+  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
+    "Fournit .tone-card, .tone-optical-grid et les tokens de zone sûre via un seul @import",
+  "Standalone Mini Program GenUI package (packages/native-miniprogram) with native components & state binding":
+    "Le paquet GenUI Mini-programme autonome (packages/native-miniprogram) offre des composants natifs et la liaison d'état",
+  "Zero build plugin required; renders the same declarative ToneSpec JSON":
+    "Aucun plugin de build requis ; rend directement le même ToneSpec JSON déclaratif",
   "WXSS Styles": "Styles WXSS",
-  "58-Comp MiniProgram Package": "Paquet Mini-programme (58 comp.)",
+  "MiniProgram GenUI Package": "Paquet GenUI Mini-programme",
+  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
+    "Exporte W3C DTCG 2025.10 et les Figma Variables clair/sombre pour les pipelines Style Dictionary",
+  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
+    "Publie en statique la bibliothèque OpenUI (openui-library.json), le catalogue Google A2UI 1.0 (a2ui-catalog.json) et le guide GenUI L2",
+  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
+    "Inclut le moteur de compilation Anti-LCD 8 canaux IM/e-mail (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)",
+  "Zero-server llms.txt + static/visual/motion CLI (zero-Playwright CDP) + W3C WebMCP bridge":
+    "llms.txt sans serveur + CLI statique/visuel/mouvement (CDP sans Playwright) + pont W3C WebMCP",
   "GenUI Guide": "Guide GenUI",
   "OpenUI Library": "Bibliothèque OpenUI",
   "A2UI 1.0 Catalog": "Catalogue A2UI 1.0",
   "8 IM/Email Channels": "8 canaux IM / e-mail",
   "W3C DTCG JSON": "JSON W3C DTCG",
   "Figma Variables": "Variables Figma",
-  "52-Rule Catalog": "Catalogue de 52 règles",
+  "Audit Rule Catalog": "Catalogue des règles d'audit",
   "packages/native-swift + adaptive sRGB / .continuous / .glassEffect":
     "packages/native-swift + sRGB adaptatif / .continuous / .glassEffect",
   "packages/native-kotlin + M3 ColorScheme + concentricRadius":
@@ -150,8 +198,8 @@ const dict: ContentDictionary = {
     "Ponts CSS sémantiques sans HEX pour VitePress, Starlight et Fumadocs",
   "packages/native-miniprogram + page vars & .tone-dark":
     "packages/native-miniprogram + variables de page et .tone-dark",
-  "Single-source 58-comp OpenUI & Google A2UI 1.0 manifests":
-    "Manifestes source unique 58 composants OpenUI et Google A2UI 1.0",
+  "Single-source OpenUI & Google A2UI 1.0 manifests":
+    "Manifestes OpenUI et Google A2UI 1.0 à source unique",
   "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email":
     "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram et e-mail",
   "2025.10 exchange standard + Light/Dark modes & codeSyntax":
@@ -174,8 +222,8 @@ const dict: ContentDictionary = {
   "Compound sub-part hierarchy, semantic data-slot map, and minimal JSX skeleton.":
     "Hiérarchie des sous-parties composées, carte sémantique data-slot et squelette JSX minimal.",
   "Props & Types": "Props et types",
-  "Auto-extracted from TypeScript AST and JSDoc comments with zero manual drift.":
-    "Extraits automatiquement de l'AST TypeScript et des commentaires JSDoc, sans dérive manuelle.",
+  "Auto-extracted from TypeScript AST and JSDoc.":
+    "Extrait automatiquement depuis l'AST TypeScript et JSDoc.",
   Accessibility: "Accessibilité",
   "Documents ARIA roles, keyboard maps, focus recovery, and CJK IME safety.":
     "Documente les rôles ARIA, raccourcis clavier, restauration du focus et protection IME CJK.",
@@ -195,12 +243,16 @@ const dict: ContentDictionary = {
   "Cross-framework class & data-* contract": "Contrat de classes et data-* multi-frameworks",
   "AST-generated component docs & props": "Documentation et props générés depuis l'AST",
   "Composition over Prop Soup": "Composition avant multiplication des props",
+  Badge: "Badge",
+  Action: "Action",
+  Footer: "Pied de page",
   "Release · v1.0": "Version · v1.0",
   Ready: "Prêt",
   Edit: "Modifier",
   "Each sub-part composes independently—adding or removing slots requires zero new boolean props.":
     "Chaque sous-partie se compose indépendamment : ajouter ou retirer un slot n'ajoute aucune prop booléenne.",
   Publish: "Publier",
+  Published: "Publié",
   "Headless behavior & ARIA": "Comportement headless et ARIA",
   "Styled + data-slot unit": "Unité stylée + data-slot",
   "Composed domain pattern": "Patron métier composé",
@@ -260,63 +312,6 @@ const dict: ContentDictionary = {
   "Component Docs Anatomy": "Anatomie de la doc composant",
   "Component docs sections": "Sections de la doc composant",
   "Reference Contracts": "Contrats de référence",
-  Back: "Retour",
-  "Workspace Settings": "Paramètres de l'espace",
-  "Design tokens": "Tokens de design",
-  Reviewed: "Vérifié",
-  "Token updates are reviewed and ready to ship":
-    "Les mises à jour de tokens sont vérifiées et prêtes à être publiées",
-  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
-    "Les tokens de couleur et d'espacement de cette version ont passé les contrôles de contraste et sont prêts à être synchronisés sur les dépôts Web et natifs.",
-  "Contrast checked": "Contraste vérifié",
-  "Approve & Publish": "Approuver et publier",
-  "See changes": "Voir les changements",
-  "Keep reviewing": "Continuer la revue",
-  " (retried {retryAttempts}×)": " ({retryAttempts}× tentatives)",
-  "base.json installs Sand tokens, 3-tier density & G² radii":
-    "base.json installe les tokens Sand, la densité sur 3 niveaux et les rayons G²",
-  "L1–L4 copy clean source directly into src/components/ui/":
-    "L1–L4 copient un code source propre directement dans src/components/ui/",
-  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
-    "Les thèmes statiques themes/<preset>.json ou tone.mjs theme hors ligne dérivent des paires AA",
-  "Built on @base-ui/react with keyboard & ARIA semantics":
-    "Bâti sur @base-ui/react avec navigation clavier et sémantique ARIA",
-  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
-    "Les traits dynamiques UIColor/NSColor basculent le sRGB clair/sombre",
-  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
-    "Les surfaces utilisent des coins .continuous ; les éléments flottants s'appuient sur .glassEffect()",
-  "Standalone SwiftPM GenUI package (packages/native-swift) ships 58 SwiftUI components & Flat Element Map renderer":
-    "Le paquet GenUI SwiftPM autonome (packages/native-swift) inclut 58 composants SwiftUI et le moteur Flat Element Map",
-  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
-    "Les signaux acoustiques correspondent 1:1 à UIFeedbackGenerator avec une parité totale des tokens Web",
-  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
-    "Exporte les schémas ColorScheme clair/sombre Material 3 et l'assistant concentricRadius()",
-  "RenderEffect blur on API 31+; solid opaque fallback below":
-    "Flou RenderEffect dès l'API 31+ ; repli opaque en dessous",
-  "Standalone Gradle Compose GenUI package (packages/native-kotlin) ships 58 components verified under Light/Dark Skiko rendering":
-    "Le paquet GenUI Gradle Compose autonome (packages/native-kotlin) fournit 58 composants vérifiés en rendu Skiko clair/sombre",
-  "Tactile cues map directly to Compose HapticFeedbackType":
-    "Les retours tactiles se mappent directement sur Compose HapticFeedbackType",
-  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
-    "Déclare --tone-* sur page avec media query sombre et bascule .tone-dark",
-  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
-    "Fournit .tone-card, .tone-optical-grid et les tokens de zone sûre via un seul @import",
-  "Standalone Mini Program GenUI package (packages/native-miniprogram) covers 58 native components & state binding":
-    "Le paquet GenUI Mini-programme autonome (packages/native-miniprogram) couvre 58 composants natifs et la liaison d'état",
-  "Zero build plugin required; renders the same declarative ToneSpec JSON":
-    "Aucun plugin de build requis ; rend directement le même ToneSpec JSON déclaratif",
-  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
-    "Exporte W3C DTCG 2025.10 et les Figma Variables clair/sombre pour les pipelines Style Dictionary",
-  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
-    "Publie en statique la bibliothèque OpenUI (openui-library.json), le catalogue Google A2UI 1.0 (a2ui-catalog.json) et le guide GenUI L2",
-  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
-    "Inclut le moteur de compilation Anti-LCD 8 canaux IM/e-mail (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)",
-  "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
-    "llms.txt sans serveur + CLI 3 couches à 52 règles (24 statiques + 16 visuels + 12 mouvement via CDP sans Playwright) + pont W3C WebMCP",
-  "Auto-extracted from TypeScript AST and JSDoc.":
-    "Extrait automatiquement depuis l'AST TypeScript et JSDoc.",
-  "RTL & I18n Tokens": "Variables RTL & i18n",
-  "Privacy & Trust Tokens": "Variables de confidentialité & de confiance",
 };
 
 export default dict;

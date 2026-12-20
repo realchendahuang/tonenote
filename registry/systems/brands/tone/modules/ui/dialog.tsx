@@ -124,9 +124,10 @@ export function ToneDialogFooter({
 }
 
 const DIALOG_CONCENTRIC_STYLE = {
-  "--tone-parent-radius": "22px",
+  "--tone-parent-radius": "var(--tone-radius-xl)",
   "--tone-parent-pad": "12px",
-  "--tone-radius-concentric": "10px",
+  "--tone-radius-concentric":
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 export function ToneDialog({

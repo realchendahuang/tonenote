@@ -20,6 +20,7 @@ export interface SiteMessages {
     readonly mobileAria: string;
     readonly home: string;
     readonly components: string;
+    readonly patterns: string;
     readonly system: string;
     readonly ai: string;
     readonly showcase: string;
@@ -80,8 +81,9 @@ export interface SiteMessages {
     readonly pagesGroup: string;
     readonly actionsGroup: string;
     readonly languagesGroup: string;
-    readonly allComponents: (count: number) => string;
-    readonly designSystem: (count: number) => string;
+    readonly allComponents: string;
+    readonly patterns: string;
+    readonly designSystem: string;
     readonly forAi: string;
     readonly showcase: string;
     readonly comparisons: string;

@@ -65,6 +65,7 @@ function isRtlContext(el: HTMLElement | null): boolean {
 }
 
 function handleKeyDown(e: KeyboardEvent, idx: number) {
+  if (e.isComposing || e.keyCode === 229) return;
   const enabledIndices = props.items
     .map((item, i) => (item.disabled ? -1 : i))
     .filter((i) => i >= 0);
@@ -106,7 +107,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
         "
         type="button"
         role="tab"
-        class="tone-tabs-trigger"
+        class="tone-tabs-trigger tone-touch-target"
         :disabled="item.disabled"
         :aria-selected="modelValue === item.value ? 'true' : 'false'"
         :aria-controls="`${baseId}-panel-${item.value}`"

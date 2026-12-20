@@ -229,7 +229,7 @@ export function ToneApprovalCard({
                   {param.key}
                 </span>
                 {param.description && (
-                  <span className="ml-1.5 text-[var(--tone-ink-muted)]">{param.description}</span>
+                  <span className="ms-1.5 text-[var(--tone-ink-muted)]">{param.description}</span>
                 )}
               </div>
               {param.editable && status === "pending" && onParameterChange ? (
@@ -241,7 +241,7 @@ export function ToneApprovalCard({
                   onChange={(e) => onParameterChange(param.key, e.target.value)}
                   wrapperClassName="min-w-[140px] flex-1 sm:max-w-[240px]"
                   style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="text-right"
+                  className="text-end"
                 />
               ) : (
                 <span
@@ -294,7 +294,17 @@ export function ToneApprovalCard({
               }
               wrapperClassName="min-w-0 flex-1"
             />
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center justify-end gap-1.5">
+              <ToneButton
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setRejecting(false);
+                  setRejectReason("");
+                }}
+              >
+                {isZh ? "取消" : "Cancel"}
+              </ToneButton>
               <ToneButton
                 variant="destructive"
                 size="sm"
@@ -306,34 +316,13 @@ export function ToneApprovalCard({
               >
                 {isZh ? "确认暂缓" : "Confirm"}
               </ToneButton>
-              <ToneButton
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setRejecting(false);
-                  setRejectReason("");
-                }}
-              >
-                {isZh ? "取消" : "Cancel"}
-              </ToneButton>
             </div>
           </div>
         </div>
       </ToneCollapse>
 
       <ToneCollapse open={status === "pending" && !rejecting} unmountOnExit>
-        <div className="flex flex-wrap items-center gap-2 pt-3.5">
-          <ToneButton
-            variant={riskLevel === "critical" ? "destructive" : "primary"}
-            size="sm"
-            onClick={() => {
-              if (alwaysSession && onApproveAlways) onApproveAlways();
-              else onApprove?.();
-            }}
-          >
-            <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{approveLabel ?? (isZh ? "允许执行" : "Approve")}</span>
-          </ToneButton>
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-3.5">
           <ToneButton
             variant="secondary"
             size="sm"
@@ -347,27 +336,17 @@ export function ToneApprovalCard({
           >
             <span>{rejectLabel ?? (isZh ? "暂缓" : "Decline")}</span>
           </ToneButton>
-        </div>
-      </ToneCollapse>
-
-      <ToneCollapse open={status !== "pending"} unmountOnExit>
-        <div className="flex items-center gap-1.5 pt-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          <span
-            aria-hidden="true"
-            className={toneCn(
-              "h-1.5 w-1.5 rounded-full",
-              status === "approved" ? "bg-[var(--tone-success)]" : "bg-[var(--tone-ink-muted)]"
-            )}
-          />
-          <span>
-            {status === "approved"
-              ? isZh
-                ? "已确认并放行该操作"
-                : "Action approved and recorded"
-              : isZh
-                ? "已暂缓该操作，未产生变更"
-                : "Action declined — no changes applied"}
-          </span>
+          <ToneButton
+            variant={riskLevel === "critical" ? "destructive" : "primary"}
+            size="sm"
+            onClick={() => {
+              if (alwaysSession && onApproveAlways) onApproveAlways();
+              else onApprove?.();
+            }}
+          >
+            <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{approveLabel ?? (isZh ? "允许执行" : "Approve")}</span>
+          </ToneButton>
         </div>
       </ToneCollapse>
     </ToneCard>

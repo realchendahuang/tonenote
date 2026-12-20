@@ -483,7 +483,10 @@ export const ToneMentionInput = React.forwardRef<
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
-    if (isImeComposing(e) || composingRef.current) return;
+    if (isImeComposing(e) || composingRef.current) {
+      if (e.key === "Enter" && !multiline) e.preventDefault();
+      return;
+    }
 
     if (popupOpen && suggestions.length > 0) {
       if (e.key === "ArrowDown") {
@@ -594,7 +597,7 @@ export const ToneMentionInput = React.forwardRef<
     multiline
       ? "tone-scrollbar tone-field-autosize resize-none px-3 py-2 leading-relaxed"
       : size === "sm"
-        ? "h-[var(--tone-control-h-sm)] px-3.5"
+        ? "h-[var(--tone-control-h-sm)] px-3"
         : size === "lg"
           ? "h-[var(--tone-control-h-lg)] px-3.5"
           : "h-[var(--tone-control-h-md)] px-3.5",
@@ -714,7 +717,7 @@ export const ToneMentionInput = React.forwardRef<
                                 }}
                                 onClick={() => applyMention(item)}
                                 className={toneCn(
-                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)]",
+                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                                   highlighted
                                     ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
                                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Tone UI — Simple, Not Simplistic</title>
+    <title>Tone UI — React 19, Base UI &amp; Tailwind v4 Design System</title>
     <meta
       name="description"
-      content="Tone UI — Simple, not simplistic; restrained, not loud. Open-source Brand House Design System on React 19, Tailwind CSS v4, and Base UI."
+      content="Tone UI is an MIT open-source React 19, Base UI &amp; Tailwind v4 design system with #ffffff/#0a0a0b neutral tokens, Apple G² radii, OKLCH themes &amp; AI gates."
     />
     <meta
       name="keywords"
@@ -41,10 +41,13 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tonenote.chendahuang.com/en" />
-    <meta property="og:title" content="Tone UI — Simple, Not Simplistic" />
+    <meta
+      property="og:title"
+      content="Tone UI — React 19, Base UI &amp; Tailwind v4 Design System"
+    />
     <meta
       property="og:description"
-      content="Open-source Brand House Design System: crisp architectural neutral surfaces, OKLCH 90/9/1 accents, pure CSS overlay glass, and real-time OKLCH theming."
+      content="Tone UI is an MIT open-source React 19, Base UI &amp; Tailwind v4 design system with #ffffff/#0a0a0b neutral tokens, Apple G² radii, OKLCH themes &amp; AI gates."
     />
     <meta property="og:image" content="https://tonenote.chendahuang.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -53,12 +56,16 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Tone UI — Simple, Not Simplistic" />
+    <meta
+      name="twitter:title"
+      content="Tone UI — React 19, Base UI &amp; Tailwind v4 Design System"
+    />
     <meta
       name="twitter:description"
-      content="Open-source Brand House Design System: crisp architectural neutral surfaces, OKLCH 90/9/1 accents, pure CSS overlay glass, and real-time OKLCH theming."
+      content="Tone UI is an MIT open-source React 19, Base UI &amp; Tailwind v4 design system with #ffffff/#0a0a0b neutral tokens, Apple G² radii, OKLCH themes &amp; AI gates."
     />
     <meta name="twitter:image" content="https://tonenote.chendahuang.com/og-image.png" />
+    <meta name="twitter:image:alt" content="Tone UI" />
 
     <!-- Self-Hosted Built-in Fonts (SIL OFL 1.1: Instrument Sans Display + Inter v4.1 opsz + IBM Plex Mono; CJK slices via /fonts/tone-fonts-cjk.css) -->
     <link
@@ -87,12 +94,25 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Tone UI",
-        "url": "https://tonenote.chendahuang.com/en",
-        "inLanguage": "en",
-        "description": "Tone UI open-source Brand House Design System: simple, not simplistic; restrained, not loud.",
-        "license": "https://opensource.org/licenses/MIT"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://tonenote.chendahuang.com/#org",
+            "name": "Tone UI",
+            "url": "https://tonenote.chendahuang.com/",
+            "logo": "https://tonenote.chendahuang.com/icon-512.png",
+            "sameAs": ["https://github.com/realchendahuang/tonenote", "https://chendahuang.com"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://tonenote.chendahuang.com/#website",
+            "name": "Tone UI",
+            "url": "https://tonenote.chendahuang.com/",
+            "description": "Tone UI is an MIT open-source React 19, Base UI & Tailwind v4 design system with #ffffff/#0a0a0b neutral tokens, Apple G² radii, OKLCH themes & AI gates.",
+            "publisher": { "@id": "https://tonenote.chendahuang.com/#org" },
+            "license": "https://opensource.org/licenses/MIT"
+          }
+        ]
       }
     </script>
   </head>

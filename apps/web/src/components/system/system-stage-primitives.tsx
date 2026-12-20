@@ -2,35 +2,11 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { AlertCircle, Check, ChevronDown, Copy, Link2 } from "lucide-react";
 import * as React from "react";
+import { copyTextWithFallback } from "@/lib/clipboard";
 import { useCopySectionLink } from "@/lib/deep-link";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 
-export async function copyTextWithFallback(value: string): Promise<boolean> {
-  try {
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(value);
-      return true;
-    }
-  } catch {
-    // Fall through to legacy execCommand fallback.
-  }
-  if (typeof document === "undefined") return false;
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = value;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
+export { copyTextWithFallback };
 
 export function useCopyToken(): {
   copiedKey: string | null;
@@ -129,7 +105,7 @@ export function SystemStageFrame({
                 }
                 data-section-permalink={resolvedId}
                 className={[
-                  "size-6 shrink-0 rounded-[var(--tone-radius-sm)]",
+                  "tone-touch-target size-6 shrink-0 rounded-[var(--tone-radius-sm)]",
                   isCopied
                     ? "text-[var(--tone-accent)]"
                     : "tone-hover-reveal text-[var(--tone-ink-faint)]",
@@ -202,6 +178,11 @@ export interface SystemTokenItem {
   value: string;
   note?: string;
   swatch?: string;
+  copyable?: boolean;
+}
+
+function isCssVariableToken(token: string): boolean {
+  return /^--[a-z0-9-]+$/i.test(token.trim());
 }
 
 export function SystemTokenGrid({
@@ -235,25 +216,37 @@ export function SystemTokenGrid({
     return () => window.removeEventListener("hashchange", checkHash);
   }, [id]);
 
+  const liveStatusMessage = React.useMemo(() => {
+    if (copiedKey) {
+      const hit = items.find((item, idx) => `${item.token}-${idx}` === copiedKey);
+      return hit
+        ? t("已复制变量名 {token}", "Copied variable name {token}", { token: hit.token })
+        : "";
+    }
+    if (copyErrorKey) {
+      const hit = items.find((item, idx) => `${item.token}-${idx}` === copyErrorKey);
+      return hit ? t("复制失败：{token}", "Copy failed: {token}", { token: hit.token }) : "";
+    }
+    return "";
+  }, [copiedKey, copyErrorKey, items, t]);
+
   return (
     <section
       id={id}
       data-system-toc={title}
       className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] border-t border-[var(--tone-border-subtle)] pt-5 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
     >
+      <span className="sr-only" aria-live="polite">
+        {liveStatusMessage}
+      </span>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="tone-focus group flex w-full cursor-pointer items-center justify-between gap-3 py-1 text-left"
+        className="tone-focus tone-touch-target group flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] py-1.5 text-start"
       >
-        <span className="flex items-center gap-2">
-          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
-            {title}
-          </span>
-          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {items.length}
-          </span>
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
+          {title}
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -270,8 +263,80 @@ export function SystemTokenGrid({
         <div className="divide-y divide-[var(--tone-border-subtle)]">
           {items.map((item, idx) => {
             const itemKey = `${item.token}-${idx}`;
+            const canCopy = item.copyable ?? isCssVariableToken(item.token);
             const copied = copiedKey === itemKey;
             const copyFailed = copyErrorKey === itemKey;
+            const rowContent = (
+              <>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {item.swatch ? (
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: item.swatch }}
+                      className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                    />
+                  ) : null}
+                  <span className="min-w-0">
+                    <code className="block truncate font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                      {item.token}
+                    </code>
+                    {item.note ? (
+                      <span className="block truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {item.note}
+                      </span>
+                    ) : null}
+                  </span>
+                </span>
+
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="tone-tabular max-w-[170px] truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] sm:max-w-[240px]">
+                    {copyFailed ? t("复制失败", "Failed") : item.value}
+                  </span>
+                  {canCopy ? (
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        "icon-swap inline-grid size-5 place-items-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
+                        copyFailed
+                          ? "text-[var(--tone-danger-ink)]"
+                          : copied
+                            ? "text-[var(--tone-accent)]"
+                            : "tone-hover-reveal text-[var(--tone-ink-faint)]",
+                      ].join(" ")}
+                    >
+                      <Copy
+                        className="size-3"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={!copied && !copyFailed}
+                      />
+                      <Check
+                        className="size-3.5"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copied}
+                      />
+                      <AlertCircle
+                        className="size-3.5"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copyFailed}
+                      />
+                    </span>
+                  ) : null}
+                </span>
+              </>
+            );
+            if (!canCopy) {
+              return (
+                <div
+                  key={itemKey}
+                  className="flex min-h-[44px] w-full min-w-0 items-center justify-between gap-4 px-2 py-2.5 text-start"
+                >
+                  {rowContent}
+                </div>
+              );
+            }
             const buttonLabel = copyFailed
               ? t("复制失败：{token}", "Copy failed: {token}", { token: item.token })
               : copied
@@ -291,63 +356,9 @@ export function SystemTokenGrid({
                 onClick={() => copy(itemKey, item.token)}
                 aria-label={buttonLabel}
                 title={buttonLabel}
-                className="tone-focus group flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus group flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
               >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  {item.swatch ? (
-                    <span
-                      aria-hidden="true"
-                      style={{ backgroundColor: item.swatch }}
-                      className="size-3.5 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
-                    />
-                  ) : null}
-                  <span className="min-w-0">
-                    <code className="block truncate font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                      {item.token}
-                    </code>
-                    {item.note ? (
-                      <span className="block truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {item.note}
-                      </span>
-                    ) : null}
-                  </span>
-                </span>
-
-                <span className="flex shrink-0 items-center gap-2">
-                  <span className="tone-tabular max-w-[170px] truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] sm:max-w-[240px]">
-                    {copyFailed ? t("复制失败", "Failed") : item.value}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={[
-                      "icon-swap inline-grid size-5 place-items-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
-                      copyFailed
-                        ? "text-[var(--tone-danger-ink)]"
-                        : copied
-                          ? "text-[var(--tone-accent)]"
-                          : "tone-hover-reveal text-[var(--tone-ink-faint)]",
-                    ].join(" ")}
-                  >
-                    <Copy
-                      className="size-3"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={!copied && !copyFailed}
-                    />
-                    <Check
-                      className="size-3.5"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copied}
-                    />
-                    <AlertCircle
-                      className="size-3.5"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copyFailed}
-                    />
-                  </span>
-                </span>
+                {rowContent}
               </button>
             );
           })}

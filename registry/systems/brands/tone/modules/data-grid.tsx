@@ -288,6 +288,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
   const [sorting, setSorting] = React.useState<SortingState>(() => initialSorting ?? []);
   const [globalFilter, setGlobalFilter] = React.useState("");
+  const [globalFilterDraft, setGlobalFilterDraft] = React.useState<string | null>(null);
+  const globalComposingRef = React.useRef(false);
+  const displayedGlobalFilter = globalFilterDraft ?? globalFilter;
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const deferredSorting = React.useDeferredValue(sorting);
   const deferredGlobalFilter = React.useDeferredValue(globalFilter);
@@ -761,10 +764,38 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
             {enableFiltering && (
               <ToneInput
                 size="sm"
-                value={globalFilter}
-                onChange={(e) => setGlobalFilter(e.target.value)}
+                value={displayedGlobalFilter}
+                onCompositionStart={() => {
+                  globalComposingRef.current = true;
+                }}
+                onCompositionEnd={(e) => {
+                  globalComposingRef.current = false;
+                  setGlobalFilterDraft(null);
+                  setGlobalFilter(e.currentTarget.value);
+                }}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  if (globalComposingRef.current || (e.nativeEvent as InputEvent).isComposing) {
+                    setGlobalFilterDraft(nextVal);
+                    return;
+                  }
+                  setGlobalFilterDraft(null);
+                  setGlobalFilter(nextVal);
+                }}
+                onKeyDown={(e) => {
+                  if (isImeComposing(e) || globalComposingRef.current) return;
+                  if (e.key === "Escape" && displayedGlobalFilter) {
+                    e.preventDefault();
+                    setGlobalFilterDraft(null);
+                    setGlobalFilter("");
+                  }
+                }}
                 clearable
-                onClear={() => setGlobalFilter("")}
+                onClear={() => {
+                  globalComposingRef.current = false;
+                  setGlobalFilterDraft(null);
+                  setGlobalFilter("");
+                }}
                 locale={activeLocale}
                 leadingIcon={
                   <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -805,13 +836,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       <button
                         type="button"
                         onClick={() => setColumnFilters([])}
-                        className="tone-focus cursor-pointer text-[var(--tone-accent-ink)] hover:underline"
+                        className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)] hover:underline"
                       >
                         {isZh ? "重置" : "Reset"}
                       </button>
                     )}
                   </div>
-                  <div className="max-h-64 space-y-2.5 overflow-y-auto pr-0.5">
+                  <div className="max-h-64 space-y-2.5 overflow-y-auto pe-0.5">
                     {filterableColumns.map((col) => {
                       const tableCol = table.getColumn(col.id);
                       if (!tableCol) return null;
@@ -851,6 +882,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               size="sm"
                               value={typeof rawVal === "string" ? rawVal : ""}
                               onChange={(e) => tableCol.setFilterValue(e.target.value || undefined)}
+                              onKeyDown={(e) => {
+                                if (isImeComposing(e)) e.stopPropagation();
+                              }}
                               placeholder={isZh ? `筛选 ${label}...` : `Filter ${label}...`}
                             />
                           )}
@@ -916,7 +950,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       <button
                         type="button"
                         onClick={() => setColumnVisibility({})}
-                        className="tone-focus cursor-pointer text-[var(--tone-accent-ink)] hover:underline"
+                        className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)] hover:underline"
                       >
                         {isZh ? "重置" : "Reset"}
                       </button>
@@ -976,7 +1010,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                   className="inline-flex"
                 >
-                  <ToneBadge tone="neutral" className="gap-1 pr-1">
+                  <ToneBadge tone="neutral" className="gap-1 pe-1">
                     <span className="text-[var(--tone-ink-muted)]">{colLabel}:</span>
                     <span className="max-w-[140px] truncate text-[var(--tone-ink)]">{summary}</span>
                     <button
@@ -1164,12 +1198,15 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   : "Try a different keyword or clear active filters."
                 : undefined)
             }
+            className="bg-transparent"
           />
           {hasAnyFilter && (
             <ToneButton
               variant="secondary"
               size="sm"
               onClick={() => {
+                globalComposingRef.current = false;
+                setGlobalFilterDraft(null);
                 setGlobalFilter("");
                 setColumnFilters([]);
               }}
@@ -1295,7 +1332,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   e.stopPropagation();
                                   toggleRowExpanded(row.id);
                                 }}
-                                className="tone-focus tone-tap-highlight-none -my-2 -mr-1.5 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus tone-tap-highlight-none -my-2 -me-1.5 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
                                 <ChevronRight
                                   size={14}
@@ -1304,7 +1341,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   className={toneCn(
                                     !reduced &&
                                       "transition-transform duration-[var(--tone-dur-micro)]",
-                                    isExpanded && "rotate-90"
+                                    isExpanded ? "rotate-90" : "tone-rtl-flip"
                                   )}
                                 />
                               </button>
@@ -1488,7 +1525,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           onClick={canSort ? col.getToggleSortingHandler() : undefined}
                           style={{ fontSize: "var(--tone-text-sm)" }}
                           className={toneCn(
-                            "tone-focus flex min-w-0 flex-1 items-center gap-1 font-medium text-[var(--tone-ink-secondary)]",
+                            "tone-focus flex min-w-0 flex-1 items-center gap-1 rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-ink-secondary)]",
                             canSort
                               ? "cursor-pointer hover:text-[var(--tone-ink)]"
                               : "cursor-default",
@@ -1561,7 +1598,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   <button
                                     type="button"
                                     onClick={() => col.setFilterValue(undefined)}
-                                    className="tone-focus shrink-0 cursor-pointer text-[var(--tone-accent-ink)] hover:underline"
+                                    className="tone-focus tone-touch-target shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)] hover:underline"
                                   >
                                     {isZh ? "清除" : "Clear"}
                                   </button>
@@ -1599,6 +1636,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   autoFocus
                                   value={typeof rawFilterVal === "string" ? rawFilterVal : ""}
                                   onChange={(e) => col.setFilterValue(e.target.value || undefined)}
+                                  onKeyDown={(e) => {
+                                    if (isImeComposing(e)) e.stopPropagation();
+                                  }}
                                   placeholder={
                                     isZh ? `筛选 ${colTextLabel}...` : `Filter ${colTextLabel}...`
                                   }
@@ -1671,6 +1711,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             onTouchStart={header.getResizeHandler()}
                             onDoubleClick={() => col.resetSize()}
                             onKeyDown={(e) => {
+                              if (isImeComposing(e)) return;
                               const minS = col.columnDef.minSize ?? 84;
                               const maxS = col.columnDef.maxSize ?? 520;
                               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -1689,7 +1730,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             }}
                             className={toneCn(
                               "tone-focus absolute top-0 right-0 h-full w-2 cursor-col-resize touch-none select-none",
-                              "after:absolute after:inset-y-1.5 after:right-0 after:w-[2px] after:rounded-full after:transition-colors after:duration-[var(--tone-dur-micro)]",
+                              "after:absolute after:inset-y-1.5 after:right-0 after:w-[2px] after:rounded-[var(--tone-radius-pill)] after:transition-colors after:duration-[var(--tone-dur-micro)]",
                               col.getIsResizing()
                                 ? "after:bg-[var(--tone-accent)]"
                                 : "after:bg-transparent hover:after:bg-[var(--tone-border-strong)]"
@@ -1793,7 +1834,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             absoluteStrokeWidth
                             className={toneCn(
                               !reduced && "transition-transform duration-[var(--tone-dur-micro)]",
-                              isExpanded && "rotate-90 text-[var(--tone-ink)]"
+                              isExpanded ? "rotate-90 text-[var(--tone-ink)]" : "tone-rtl-flip"
                             )}
                           />
                         </button>
@@ -1818,7 +1859,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         "flex items-center overflow-hidden px-3 text-[var(--tone-ink)]",
                         pinnedBgClass,
                         meta?.numeric && "tone-tabular font-sans",
-                        meta?.align === "right" && "justify-end text-right",
+                        meta?.align === "right" && "justify-end text-end",
                         meta?.align === "center" && "justify-center text-center",
                         isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                         isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
@@ -1971,7 +2012,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           "flex items-center overflow-hidden bg-[var(--tone-bg-subtle)] px-3 font-semibold text-[var(--tone-ink)]",
                           isUtilityColId(col.id) && "justify-center px-0",
                           meta?.numeric && "tone-tabular font-sans",
-                          meta?.align === "right" && "justify-end text-right",
+                          meta?.align === "right" && "justify-end text-end",
                           meta?.align === "center" && "justify-center text-center",
                           isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                           isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"

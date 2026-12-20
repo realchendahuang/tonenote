@@ -444,7 +444,7 @@ function renderChartFallback(node: ToneResolvedNode): VNode {
                   width: 220,
                   height: 16,
                   rx: 8,
-                  fill: "var(--tone-bg-subtle, rgba(0,0,0,0.08))",
+                  fill: "var(--tone-bg-stage, var(--tone-bg-muted))",
                 }),
                 h("rect", {
                   x: 10,
@@ -701,7 +701,12 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
 
     Skeleton: ({ node }) =>
       h(ToneSkeleton, {
-        variant: node.props.variant === "circle" ? "circle" : "default",
+        variant:
+          node.props.variant === "circle"
+            ? "circle"
+            : node.props.variant === "pill"
+              ? "pill"
+              : "default",
         width: typeof node.props.width === "string" ? node.props.width : undefined,
         height: typeof node.props.height === "string" ? node.props.height : undefined,
         "data-spec-key": node.elementKey,
@@ -939,12 +944,16 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
     Select: ({ node }) => {
       const p = node.props;
       const options = asArray<{ value: string; label: string; disabled?: boolean }>(p.options);
-      return wrapWithFieldIfNeeded(node, () =>
+      const size = p.size === "sm" || p.size === "lg" ? p.size : "md";
+      return wrapWithFieldIfNeeded(node, ({ id, invalid }) =>
         h(ToneSelect, {
+          id,
           modelValue: typeof p.value === "string" ? p.value : undefined,
           options,
           placeholder: typeof p.placeholder === "string" ? p.placeholder : undefined,
+          size,
           disabled: asBoolean(p.disabled),
+          invalid,
           "data-spec-key": node.elementKey,
           "onUpdate:modelValue": (nextVal: string) => {
             node.bindings.value?.(nextVal);
@@ -1303,7 +1312,7 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
                       {
                         key: col.key,
                         style: {
-                          textAlign: "left",
+                          textAlign: "start",
                           padding: "var(--tone-space-2, 0.5rem)",
                           borderBottom: "1px solid var(--tone-border)",
                         },
@@ -1391,8 +1400,8 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
             {
               key: i,
               style: {
-                paddingLeft: "var(--tone-space-3, 0.75rem)",
-                borderLeft: "1px solid var(--tone-border)",
+                paddingInlineStart: "var(--tone-space-3, 0.75rem)",
+                borderInlineStart: "1px solid var(--tone-border)",
                 marginBottom: "var(--tone-space-2, 0.5rem)",
               },
             },
@@ -1401,7 +1410,7 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
               item.timestamp
                 ? h(
                     "span",
-                    { style: { color: "var(--tone-ink-muted)", marginLeft: "0.5rem" } },
+                    { style: { color: "var(--tone-ink-muted)", marginInlineStart: "0.5rem" } },
                     item.timestamp
                   )
                 : null,
@@ -1662,7 +1671,7 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
 
 /**
  * Creates a Vue 3 GenUI registry backed by all 38 real Vue 3 SFCs plus semantic
- * Tone CSS renderers for the full 58-component Catalog, with optional per-component overrides.
+ * Tone CSS renderers for the full 59-component Catalog, with optional per-component overrides.
  */
 export function createToneVueRegistry(
   overrides?: Readonly<Record<string, ToneVueComponentRenderer>>

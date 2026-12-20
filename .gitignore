@@ -26,6 +26,7 @@ apps/web/public/llms.txt
 apps/web/public/llms-full.txt
 apps/web/public/robots.txt
 apps/web/public/sitemap.xml
+apps/web/public/sitemaps/
 apps/web/public/_redirects
 
 # Environment & Local secrets

@@ -83,7 +83,7 @@ function handlePointerEnd(event: PointerEvent) {
         width: 100%;
         height: 0.375rem;
         border-radius: var(--tone-radius-pill);
-        corner-shape: round;
+        corner-shape: superellipse(1.06);
         background-color: var(--tone-control-track);
         overflow: hidden;
         pointer-events: none;
@@ -91,11 +91,14 @@ function handlePointerEnd(event: PointerEvent) {
     >
       <div
         class="tone-slider-range"
+        style="
+          height: 100%;
+          border-radius: inherit;
+          corner-shape: inherit;
+          background-color: var(--tone-control-accent);
+        "
         :style="{
           width: `${pct}%`,
-          height: '100%',
-          borderRadius: 'inherit',
-          backgroundColor: 'var(--tone-control-accent)',
         }"
       />
     </div>
@@ -106,13 +109,14 @@ function handlePointerEnd(event: PointerEvent) {
       :data-focused="focused ? 'true' : undefined"
       :style="{
         position: 'absolute',
-        left: `${pct}%`,
+        insetInlineStart: `${pct}%`,
         top: '50%',
         width: '1.125rem',
         height: '1.125rem',
-        marginLeft: '-0.5625rem',
+        marginInlineStart: '-0.5625rem',
         marginTop: '-0.5625rem',
         borderRadius: 'var(--tone-radius-pill)',
+        cornerShape: 'round',
         pointerEvents: 'none',
         borderColor: focused ? 'var(--tone-control-accent)' : undefined,
         boxShadow: focused ? 'var(--tone-shadow-focus)' : undefined,

@@ -219,7 +219,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
             {resolvedAriaLabel}
           </label>
         )}
-        <div ref={shakeScope} className="inline-flex">
+        <div ref={shakeScope} className="inline-flex [&>input]:text-[16px]">
           <BaseOTPField.Root
             id={effectiveId}
             name={resolvedName}
@@ -245,7 +245,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                 {idx > 0 && separatorSet.has(idx) && (
                   <BaseOTPField.Separator
                     aria-hidden="true"
-                    className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
+                    className="mx-0.5 h-[1.5px] w-2 shrink-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
                   />
                 )}
                 <OtpSlotFrame char={currentValue[idx] ?? ""} reduced={reduced}>
@@ -267,7 +267,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                     aria-invalid={hasError ? true : undefined}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-base)]",
+                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                       !hasError && completeFlash && "border-[var(--tone-success)]"
                     )}
                   />

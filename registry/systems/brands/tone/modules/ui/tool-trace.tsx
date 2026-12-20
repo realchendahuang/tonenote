@@ -62,7 +62,7 @@ export function ToneToolTrace({
         data-slot="tool-trace-trigger"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="group tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+        className="group tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Terminal
@@ -111,7 +111,7 @@ export function ToneToolTrace({
       </button>
 
       <ToneCollapse open={open} unmountOnExit>
-        <div className="mt-1 ml-2 space-y-2 border-l border-[var(--tone-border)] pl-4">
+        <div className="ms-2 mt-1 space-y-2 border-s border-[var(--tone-border)] ps-4">
           {steps.map((step, sIdx) => (
             <motion.div
               key={step.id}

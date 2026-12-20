@@ -188,7 +188,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
               aria-expanded={isOpen}
               aria-controls={contentId}
               onClick={toggleOpen}
-              className="tone-focus -mx-1 -my-0.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-left"
+              className="tone-focus tone-touch-target -mx-1 -my-0.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-start"
             >
               {leadingIcon}
               <span
@@ -204,7 +204,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
                 strokeWidth={TONE_ICON_STROKE}
                 absoluteStrokeWidth
                 className={toneCn(
-                  "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+                  "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                   isOpen && "rotate-180"
                 )}
               />
@@ -238,7 +238,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
 
       {resolvedTitle !== null && children !== undefined && children !== null && (
         <ToneCollapse id={contentId} open={isOpen}>
-          <div className="pt-1.5 pl-[23px]">{bodyNode}</div>
+          <div className="ps-[23px] pt-1.5">{bodyNode}</div>
         </ToneCollapse>
       )}
     </div>

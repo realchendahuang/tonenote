@@ -448,18 +448,23 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                   : "Previous"
             }
             className={toneCn(
-              "tone-pressable tone-press-icon tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
               touch ? "h-9 w-9" : "h-7 w-7"
             )}
           >
-            <ChevronLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <ChevronLeft
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              className="tone-rtl-flip"
+            />
           </button>
 
           <button
             type="button"
             onClick={cyclePanelView}
             aria-label={isZh ? "切换年月视图" : "Switch month or year view"}
-            className="tone-focus tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus tone-touch-target tone-tabular inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
           >
             <span>{headerLabel}</span>
             <ChevronDown
@@ -480,11 +485,16 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
               panelView === "days" ? (isZh ? "下个月" : "Next month") : isZh ? "下一段" : "Next"
             }
             className={toneCn(
-              "tone-pressable tone-press-icon tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
               touch ? "h-9 w-9" : "h-7 w-7"
             )}
           >
-            <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <ChevronRight
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              className="tone-rtl-flip"
+            />
           </button>
         </div>
 
@@ -636,7 +646,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                                   className={toneCn(
                                     "tone-tabular tone-focus relative flex w-full items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                     touch
-                                      ? "h-10 text-[length:var(--tone-text-base)]"
+                                      ? "h-11 text-[length:var(--tone-text-base)]"
                                       : "h-8 text-[length:var(--tone-text-sm)]",
                                     selected
                                       ? "bg-[var(--tone-accent-solid)] font-semibold text-[var(--tone-ink-on-accent)]"
@@ -693,7 +703,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                 setView({ year: resolvedToday.year, month: resolvedToday.month });
                 selectIso(resolvedToday.iso);
               }}
-              className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
+              className="tone-focus tone-touch-target shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-accent-soft)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {isZh ? "今天" : "Today"}
             </button>

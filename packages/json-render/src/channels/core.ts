@@ -61,7 +61,7 @@ import type {
   ToneChannelWarning,
 } from "./types.ts";
 
-// ── Canonical 58-Component Tone GenUI Catalog Roster ─────────────────────────
+// ── Canonical 59-Component Tone GenUI Catalog Roster ─────────────────────────
 
 export const TONE_CHANNEL_COMPONENT_CATEGORIES: Readonly<Record<string, ToneComponentCategory>> = {
   // layout (6)
@@ -299,7 +299,7 @@ function collectActionNamesFromSpec(spec: ToneSpec): ReadonlySet<string> {
 }
 
 /**
- * Zero-dependency ToneCatalogLike covering all 58 Tone GenUI components +
+ * Zero-dependency ToneCatalogLike covering all 59 Tone GenUI components +
  * spec-declared actions, while enforcing forbidden prop scanning, prototype
  * pollution blocking, URL allowlisting, and fail-closed destructive risk defaults.
  */
@@ -333,7 +333,7 @@ export function createDefaultChannelCatalog(
     functions: BUILTIN_TONE_FUNCTIONS,
     hasComponent(name: string): boolean {
       if (isForbiddenObjectKey(name)) return false;
-      // Allow all 58 canonical components plus graceful degradation of custom names
+      // Allow all 59 canonical components plus graceful degradation of custom names
       return typeof name === "string" && name.length > 0;
     },
     hasAction(name: string): boolean {

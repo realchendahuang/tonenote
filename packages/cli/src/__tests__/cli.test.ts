@@ -1728,4 +1728,109 @@ describe("@tonenote/cli", () => {
     };
     expect(reactAddJson.components[0]?.docUrl).toMatch(/\/r\/tone\/api\/button\.md$/);
   });
+
+  it("unifies Dual-CLI init mental model across pack mode, offline --gate mode, --skill mode, and --agent/--target/--hosts aliases", async () => {
+    const cwd = await makeTempDir();
+    const homeDir = await makeTempDir();
+    const { mockFetch } = createMockFetch({ contentHash: "dualinit1" });
+
+    // Seed package.json so --gate can wire lint:tone + prebuild cleanly
+    await writeFile(
+      path.join(cwd, "package.json"),
+      `${JSON.stringify({ name: "demo-app", scripts: { build: "vite build" } }, null, 2)}\n`,
+      "utf8"
+    );
+
+    // 1. Offline Guardrail & Gate Mode (`tonenote init --gate --hosts cursor,claude --pm pnpm --json`, zero network calls!)
+    const throwingFetch: typeof globalThis.fetch = async () => {
+      throw new Error("Offline gate mode must never issue network calls");
+    };
+    const gateDry = await execCli(
+      ["init", "--gate", "--hosts", "cursor,claude", "--pm", "pnpm", "--dry-run", "--json"],
+      { fetch: throwingFetch, cwd, homeDir }
+    );
+    expect(gateDry.code).toBe(0);
+    const parsedGateDry = JSON.parse(gateDry.stdout) as {
+      cli: string;
+      mode: string;
+      gate: boolean;
+      dryRun: boolean;
+      destinations: string[];
+      siblingCommand: string;
+    };
+    expect(parsedGateDry.cli).toBe("@tonenote/cli");
+    expect(parsedGateDry.mode).toBe("gate");
+    expect(parsedGateDry.gate).toBe(true);
+    expect(parsedGateDry.dryRun).toBe(true);
+    expect(parsedGateDry.destinations).toEqual(["cursor", "claude"]);
+    expect(parsedGateDry.siblingCommand).toContain("tonenote init tone");
+    expect(existsSync(path.join(cwd, ".cursor", "rules", "tone-ui.mdc"))).toBe(false);
+
+    const gateWrite = await execCli(
+      ["init", "--gate", "--target", "cursor,claude", "--pm", "pnpm", "--json"],
+      { fetch: throwingFetch, cwd, homeDir }
+    );
+    expect(gateWrite.code).toBe(0);
+    expect(existsSync(path.join(cwd, ".cursor", "rules", "tone-ui.mdc"))).toBe(true);
+    expect(existsSync(path.join(cwd, ".claude", "rules", "tone-ui.md"))).toBe(true);
+    const pkgAfterGate = JSON.parse(await readFile(path.join(cwd, "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkgAfterGate.scripts["lint:tone"]).toContain("audit src --align");
+    expect(pkgAfterGate.scripts["prebuild"]).toBe("pnpm run lint:tone");
+
+    // 2. Pack Mode accepts --hosts / --target aliases + optional --gate and emits unified metadata
+    const packCwd = await makeTempDir();
+    await writeFile(
+      path.join(packCwd, "package.json"),
+      `${JSON.stringify({ name: "pack-app", scripts: {} }, null, 2)}\n`,
+      "utf8"
+    );
+    const packRes = await execCli(
+      ["init", "claude", "--hosts", "claude", "--gate", "--pm", "pnpm", "--json"],
+      { fetch: mockFetch, cwd: packCwd, homeDir }
+    );
+    expect(packRes.code).toBe(0);
+    const parsedPack = JSON.parse(packRes.stdout) as {
+      cli: string;
+      mode: string;
+      slug: string;
+      targets: string[];
+      gateActions?: Array<{ file: string; status: string }>;
+      siblingCommand: string;
+    };
+    expect(parsedPack.cli).toBe("@tonenote/cli");
+    expect(parsedPack.mode).toBe("pack");
+    expect(parsedPack.slug).toBe("claude");
+    expect(parsedPack.targets).toEqual(["claude"]);
+    expect(parsedPack.gateActions?.some((a) => a.file === "package.json")).toBe(true);
+    expect(parsedPack.siblingCommand).toContain("tone.mjs init");
+
+    // 3. Conflicting host aliases fail cleanly with actionable guidance
+    const conflictRes = await execCli(
+      ["init", "claude", "--agent", "cursor", "--target", "claude"],
+      { fetch: mockFetch, cwd: packCwd, homeDir }
+    );
+    expect(conflictRes.code).toBe(1);
+    expect(conflictRes.stderr).toContain("Conflicting host flags");
+
+    // 4. Missing slug without mode flags explains all 3 unified modes
+    const emptyInit = await execCli(["init"], { fetch: throwingFetch, cwd: packCwd, homeDir });
+    expect(emptyInit.code).toBe(1);
+    expect(emptyInit.stderr).toContain("Missing required <slug>");
+    expect(emptyInit.stderr).toContain("--gate");
+    expect(emptyInit.stderr).toContain("--skill");
+
+    // 5. `tonenote init --help` documents unified mental model
+    const initHelp = await execCli(["init", "--help"], {
+      fetch: throwingFetch,
+      cwd: packCwd,
+      homeDir,
+    });
+    expect(initHelp.code).toBe(0);
+    expect(initHelp.stdout).toContain("Pack + Agent Mode");
+    expect(initHelp.stdout).toContain("Guardrail & Gate Mode");
+    expect(initHelp.stdout).toContain("Global Skill Mode");
+    expect(initHelp.stdout).toContain("--hosts");
+  });
 });

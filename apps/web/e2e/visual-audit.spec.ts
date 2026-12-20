@@ -79,6 +79,14 @@ async function runToneInspectorOnPage(page: Page): Promise<SerializedInspectorRe
 const AUDIT_ROUTES = [
   "/en",
   "/en/components",
+  "/en/patterns",
+  "/zh/patterns",
+  "/zh/patterns/app-shell",
+  "/zh/patterns/auth-glass-block",
+  "/zh/patterns/knowledge-docs-block",
+  "/zh/patterns/agent-studio-block",
+  "/zh/patterns/agent-graph",
+  "/zh/patterns/context-tray",
   "/en/components/button",
   "/en/components/badge",
   "/en/components/card",
@@ -139,6 +147,12 @@ const MOBILE_SPOT_ROUTES = [
   "/en/components/time-picker",
   "/en/components/radio-group",
   "/en/components/input",
+  "/zh/patterns",
+  "/zh/patterns/app-shell",
+  "/zh/patterns/knowledge-docs-block",
+  "/zh/patterns/agent-studio-block",
+  "/zh/patterns/agent-graph",
+  "/zh/patterns/context-tray",
   "/zh/system",
   "/zh/system/principles",
   "/zh/system/motion",
@@ -179,6 +193,11 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       page,
     }) => {
       const runtimeErrors: string[] = [];
+      const nativeDialogs: string[] = [];
+      page.on("dialog", async (dialog) => {
+        nativeDialogs.push(`[${mode}] ${dialog.type()}("${dialog.message().slice(0, 80)}")`);
+        await dialog.dismiss().catch(() => {});
+      });
       page.on("pageerror", (err) => runtimeErrors.push(`pageerror: ${err.message}`));
       page.on("console", (msg) => {
         if (msg.type() === "error") runtimeErrors.push(`console.error: ${msg.text()}`);
@@ -605,7 +624,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             // CHECK 2: Zero overlap & right-edge chevron anchoring on DatePicker / TimePicker
             if (currentRoute.includes("date-picker") || currentRoute.includes("time-picker")) {
               const triggers = document.querySelectorAll(
-                "button[aria-haspopup], button[aria-expanded]"
+                "main button[aria-haspopup], main button[aria-expanded]"
               );
               for (const btn of triggers) {
                 const br = btn.getBoundingClientRect();
@@ -782,6 +801,10 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         }
       }
 
+      expect(
+        nativeDialogs,
+        `[${mode}] zero native browser alert/confirm/prompt dialogs (P1-10)`
+      ).toEqual([]);
       expect(runtimeErrors, `[${mode}] zero console/page/HTTP errors`).toEqual([]);
       expect(allFailures, `[${mode}] zero physical visual/DOM failures`).toEqual([]);
     });
@@ -1496,6 +1519,11 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
   }) => {
     test.setTimeout(120_000);
     const runtimeErrors: string[] = [];
+    const nativeDialogs: string[] = [];
+    page.on("dialog", async (dialog) => {
+      nativeDialogs.push(`${dialog.type()}("${dialog.message().slice(0, 80)}")`);
+      await dialog.dismiss().catch(() => {});
+    });
     page.on("pageerror", (err) => runtimeErrors.push(`pageerror: ${err.message}`));
     page.on("console", (msg) => {
       if (msg.type() === "error") runtimeErrors.push(`console.error: ${msg.text()}`);
@@ -1690,41 +1718,42 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             }
           }
 
-          // Verify floating glass surfaces prevent underlying text bleed-through & mobile compositor blur bugs
+          // Verify solid-first overlays stay crisp (zero fake blur) and opt-in media glass keeps readable frost
           const glassTargets = root.matches(".tone-glass-floating")
             ? [root]
             : Array.from(root.querySelectorAll<HTMLElement>(".tone-glass-floating"));
           for (const g of glassTargets) {
             const gcs = getComputedStyle(g);
             const gBg = parseColor(gcs.backgroundColor);
-            const minAlpha = isDark ? 0.88 : 0.86;
-            if (gBg && gBg.a < minAlpha) {
+            if (gBg && gBg.a < 0.99) {
               issues.push(
-                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} < ${minAlpha} (risk of underlying text bleed-through)`
+                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} < 0.99 (regular overlays must stay solid paper)`
               );
             }
+            const gBf =
+              gcs.backdropFilter || gcs.getPropertyValue("-webkit-backdrop-filter") || "none";
+            if (gBf !== "none") {
+              issues.push(
+                `${tag} [${currentMode}]: .tone-glass-floating must not apply backdrop-filter ("${gBf}"); reserve frost for .tone-glass-media`
+              );
+            }
+          }
+          const mediaTargets = root.matches(".tone-glass-media")
+            ? [root]
+            : Array.from(root.querySelectorAll<HTMLElement>(".tone-glass-media"));
+          for (const g of mediaTargets) {
+            const gcs = getComputedStyle(g);
             const gBf = gcs.backdropFilter || gcs.getPropertyValue("-webkit-backdrop-filter") || "";
             const blurMatch = gBf.match(/blur\(([\d.]+)px\)/);
-            if (!blurMatch || Number(blurMatch[1]) < 20) {
+            if (!blurMatch || Number(blurMatch[1]) < 8) {
               issues.push(
-                `${tag} [${currentMode}]: .tone-glass-floating backdrop-filter blur too weak or missing ("${gBf}")`
+                `${tag} [${currentMode}]: .tone-glass-media backdrop-filter blur too weak or missing ("${gBf}")`
               );
             }
             if (gcs.overflowY === "auto" || gcs.overflowY === "scroll") {
               issues.push(
-                `${tag} [${currentMode}]: .tone-glass-floating must not combine overflow-y: ${gcs.overflowY} directly with backdrop-filter (causes mobile WebKit/Chromium offset bug)`
+                `${tag} [${currentMode}]: .tone-glass-media must not combine overflow-y: ${gcs.overflowY} directly with backdrop-filter`
               );
-            }
-            let anc = g.parentElement;
-            while (anc && anc !== document.documentElement) {
-              const ancOpacity = Number.parseFloat(getComputedStyle(anc).opacity);
-              if (!Number.isNaN(ancOpacity) && ancOpacity < 0.999) {
-                issues.push(
-                  `${tag} [${currentMode}]: ancestor <${anc.tagName.toLowerCase()}> has opacity=${ancOpacity} (creates W3C Backdrop Root that disables backdrop-filter)`
-                );
-                break;
-              }
-              anc = anc.parentElement;
             }
           }
 
@@ -1880,9 +1909,354 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       await page.keyboard.press("Escape");
     }
 
+    expect(
+      nativeDialogs,
+      "Zero native alert/confirm/prompt dialogs across overlay matrix (P1-10)"
+    ).toEqual([]);
     expect(runtimeErrors, "Zero runtime errors across open-state overlay matrix").toEqual([]);
     expect(failures, "Zero contrast, scrim, or layout failures across open-state overlays").toEqual(
       []
     );
+  });
+
+  test("enforces P1-09 trigger vertical stability (<= 1px) on interactive Tabs & Collapsibles and P1-10 zero native browser dialogs", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    const nativeDialogs: string[] = [];
+    page.on("dialog", async (dialog) => {
+      nativeDialogs.push(`${page.url()} -> ${dialog.type()}("${dialog.message().slice(0, 80)}")`);
+      await dialog.dismiss().catch(() => {});
+    });
+
+    const STABILITY_ROUTES = [
+      "/en/components/tabs",
+      "/en/components/collapsible",
+      "/en/components/accordion",
+      "/zh/system/principles",
+      "/zh/ai",
+    ] as const;
+
+    const shiftFailures: string[] = [];
+    let exercisedTabs = 0;
+    let exercisedDisclosures = 0;
+
+    for (const route of STABILITY_ROUTES) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.waitForTimeout(120);
+
+      // 1. P1-09 Tabs vertical stability: clicking any enabled tab inside a visible [role="tablist"]
+      //    must shift neither the tab trigger nor the tablist vertically by > 1px.
+      const tablistCount = await page.locator('main [role="tablist"]').count();
+      for (let li = 0; li < Math.min(tablistCount, 6); li++) {
+        const list = page.locator('main [role="tablist"]').nth(li);
+        if (!(await list.isVisible().catch(() => false))) continue;
+        const tabs = list.locator('[role="tab"]:not([disabled]):not([aria-disabled="true"])');
+        const tabCount = await tabs.count();
+        if (tabCount < 2) continue;
+
+        for (let ti = 0; ti < Math.min(tabCount, 4); ti++) {
+          const tab = tabs.nth(ti);
+          if (!(await tab.isVisible().catch(() => false))) continue;
+          const isSelected = (await tab.getAttribute("aria-selected")) === "true";
+          if (isSelected && ti === 0) continue;
+
+          const before = await tab.evaluate((el) => {
+            const tabRect = el.getBoundingClientRect();
+            const listEl = el.closest('[role="tablist"]');
+            const listRect = listEl?.getBoundingClientRect();
+            return {
+              label: (el.textContent || el.getAttribute("aria-label") || "tab").trim().slice(0, 28),
+              tabDocTop: tabRect.top + window.scrollY,
+              listDocTop: listRect ? listRect.top + window.scrollY : null,
+            };
+          });
+
+          await tab.click();
+          await page.waitForTimeout(120);
+          exercisedTabs++;
+
+          const after = await tab.evaluate((el) => {
+            const tabRect = el.getBoundingClientRect();
+            const listEl = el.closest('[role="tablist"]');
+            const listRect = listEl?.getBoundingClientRect();
+            return {
+              tabDocTop: tabRect.top + window.scrollY,
+              listDocTop: listRect ? listRect.top + window.scrollY : null,
+            };
+          });
+
+          const tabDelta = Math.abs(after.tabDocTop - before.tabDocTop);
+          const listDelta =
+            before.listDocTop !== null && after.listDocTop !== null
+              ? Math.abs(after.listDocTop - before.listDocTop)
+              : 0;
+          if (tabDelta > 1 || listDelta > 1) {
+            shiftFailures.push(
+              `${route}: tab "${before.label}" shifted vertically after click (tab Δtop=${tabDelta.toFixed(1)}px, tablist Δtop=${listDelta.toFixed(1)}px > 1px)`
+            );
+          }
+        }
+      }
+
+      // 2. P1-09 Collapsible & first Accordion trigger vertical stability: expanding/collapsing
+      //    must keep the clicked trigger's document top within <= 1px (catches my-auto / justify-center jumps).
+      const disclosureSelectors = [
+        'main [data-slot="collapsible-trigger"]',
+        'main [data-slot="collapsible"] button[aria-expanded]',
+        'main [data-slot="accordion"] button[aria-expanded]',
+        "main .tone-accordion button[aria-expanded]",
+        'main button[aria-expanded]:not([aria-haspopup]):not([role="combobox"]):not([data-theme-studio-trigger]):not([data-lang-switcher-trigger])',
+      ] as const;
+
+      const checkedTriggers = new Set<string>();
+      for (const sel of disclosureSelectors) {
+        const loc = page.locator(sel);
+        const count = await loc.count();
+        for (let idx = 0; idx < Math.min(count, 4); idx++) {
+          const trigger = loc.nth(idx);
+          if (!(await trigger.isVisible().catch(() => false))) continue;
+          const handle = await trigger.elementHandle();
+          if (!handle) continue;
+          try {
+            const meta = await handle.evaluate((el) => {
+              const btn = el as HTMLButtonElement;
+              if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return null;
+              if (btn.closest("header, aside, nav")) return null;
+              const controls = (btn.getAttribute("aria-controls") || "").toLowerCase();
+              if (controls.includes("drawer") || controls.includes("menu")) return null;
+              // Inside a multi-item accordion, skip items below an already-expanded sibling.
+              // Walk up past the trigger & single BaseAccordion.Item (which also carry data-orientation="vertical")
+              // to locate the enclosing multi-trigger Accordion root container.
+              let acc: Element | null = btn.closest('[data-slot="accordion"], .tone-accordion');
+              if (!acc) {
+                let cur: Element | null = btn.parentElement;
+                while (cur && cur.tagName !== "MAIN" && cur !== document.body) {
+                  if (
+                    cur.getAttribute("data-orientation") === "vertical" &&
+                    cur.querySelectorAll("button[aria-expanded]").length >= 2
+                  ) {
+                    acc = cur;
+                    break;
+                  }
+                  cur = cur.parentElement;
+                }
+              }
+              if (acc) {
+                const all = Array.from(
+                  acc.querySelectorAll('button[aria-expanded], [data-slot="accordion-trigger"]')
+                );
+                const myIndex = all.indexOf(btn);
+                if (
+                  myIndex > 0 &&
+                  all.slice(0, myIndex).some((t) => t.getAttribute("aria-expanded") === "true")
+                ) {
+                  return null;
+                }
+              }
+              const r = btn.getBoundingClientRect();
+              const label = (btn.textContent || btn.getAttribute("aria-label") || "disclosure")
+                .trim()
+                .slice(0, 32);
+              return {
+                key: `${Math.round(r.left)}:${Math.round(r.top + window.scrollY)}:${label}`,
+                label,
+                docTop: r.top + window.scrollY,
+              };
+            });
+            if (!meta || checkedTriggers.has(meta.key)) continue;
+            checkedTriggers.add(meta.key);
+
+            // Toggle open/close and then restore on the pinned element handle so Base UI
+            // removing `aria-controls` on collapse never invalidates the locator.
+            for (const phase of ["toggle", "restore"] as const) {
+              const preTop = await handle.evaluate(
+                (el) => el.getBoundingClientRect().top + window.scrollY
+              );
+              await handle.click();
+              await page.waitForTimeout(140);
+              if (phase === "toggle") exercisedDisclosures++;
+              const postTop = await handle.evaluate(
+                (el) => el.getBoundingClientRect().top + window.scrollY
+              );
+              const delta = Math.abs(postTop - preTop);
+              if (delta > 1) {
+                shiftFailures.push(
+                  `${route}: disclosure "${meta.label}" shifted vertically on ${phase} (Δtop=${delta.toFixed(1)}px > 1px)`
+                );
+              }
+            }
+          } finally {
+            await handle.dispose();
+          }
+        }
+      }
+    }
+
+    expect(exercisedTabs, "P1-09 gate must exercise >= 4 live tabs").toBeGreaterThanOrEqual(4);
+    expect(
+      exercisedDisclosures,
+      "P1-09 gate must exercise >= 2 live collapsible/accordion triggers"
+    ).toBeGreaterThanOrEqual(2);
+    expect(nativeDialogs, "P1-10 zero native window.alert/confirm/prompt dialogs").toEqual([]);
+    expect(shiftFailures, "P1-09 zero >1px vertical trigger shifts on Tabs/Collapsibles").toEqual(
+      []
+    );
+  });
+
+  test("patterns index thumbnails, wideStage workbenches, and mobile category rail prevent clipping and overflow", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const failures: string[] = [];
+
+    const checkOverflow = async (label: string) => {
+      const res = await page.evaluate(() => ({
+        sw: document.documentElement.scrollWidth,
+        iw: window.innerWidth,
+      }));
+      if (res.sw > res.iw + 1) {
+        failures.push(`${label}: horizontal overflow scrollWidth=${res.sw} > innerWidth=${res.iw}`);
+      }
+    };
+
+    // 1. /zh/patterns index: zero thumbnail footer clipping on desktop 1440px and mobile 390px
+    for (const vp of [
+      { label: "desktop-1440", width: 1440, height: 900 },
+      { label: "mobile-390", width: 390, height: 844 },
+    ] as const) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/zh/patterns", { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.waitForTimeout(150);
+
+      // Step-scroll to mount lazy LiveTileStage thumbnails before measuring heights
+      const scrollSteps = await page.evaluate(() => Math.ceil(document.body.scrollHeight / 500));
+      for (let i = 1; i <= scrollSteps; i++) {
+        await page.evaluate((y) => window.scrollTo(0, y), i * 500);
+        await page.waitForTimeout(80);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(120);
+
+      await checkOverflow(`/zh/patterns [${vp.label}]`);
+
+      const clipIssues = await page.evaluate((tag) => {
+        const out: string[] = [];
+        for (const card of Array.from(document.querySelectorAll("article.tone-card"))) {
+          const stage = card.querySelector<HTMLElement>('[role="group"]');
+          if (!stage) continue;
+          const title = (card.querySelector("a")?.textContent || "card").trim();
+          if (stage.scrollHeight > stage.clientHeight + 2) {
+            out.push(
+              `${tag}: thumbnail "${title}" clips vertically (scrollH=${stage.scrollHeight} > clientH=${stage.clientHeight})`
+            );
+          }
+          if (stage.scrollWidth > stage.clientWidth + 2) {
+            out.push(
+              `${tag}: thumbnail "${title}" clips horizontally (scrollW=${stage.scrollWidth} > clientW=${stage.clientWidth})`
+            );
+          }
+        }
+        return out;
+      }, `/zh/patterns [${vp.label}]`);
+      failures.push(...clipIssues);
+
+      if (vp.label === "mobile-390") {
+        // Verify mobile category rail does not leave a fade mask slicing the last pill at scroll-end
+        const railFound = await page.evaluate(() => {
+          const rail = document.querySelector<HTMLElement>("main .tone-no-scrollbar");
+          if (!rail) return false;
+          rail.scrollLeft = rail.scrollWidth;
+          rail.dispatchEvent(new Event("scroll"));
+          return true;
+        });
+        await page.waitForTimeout(80);
+        if (!railFound) {
+          failures.push("/zh/patterns [mobile-390]: missing mobile category rail");
+        } else {
+          const railStillMasked = await page.evaluate(() => {
+            const rail = document.querySelector<HTMLElement>("main .tone-no-scrollbar");
+            return Boolean(rail?.classList.contains("tone-scroll-fade-r"));
+          });
+          if (railStillMasked) {
+            failures.push(
+              "/zh/patterns [mobile-390]: mobile category rail keeps fade mask active after scrolling to end"
+            );
+          }
+        }
+      }
+    }
+
+    // 2. Key wideStage pattern workbenches across 1440px, 1280px, and 390px mobile
+    const WIDE_PATTERNS = [
+      "/zh/patterns/app-shell",
+      "/zh/patterns/knowledge-docs-block",
+      "/zh/patterns/agent-studio-block",
+      "/zh/patterns/agent-graph",
+      "/zh/patterns/context-tray",
+    ] as const;
+
+    for (const route of WIDE_PATTERNS) {
+      for (const vp of [
+        { label: "desktop-1440", width: 1440, height: 900 },
+        { label: "desktop-1280", width: 1280, height: 800 },
+        { label: "mobile-390", width: 390, height: 844 },
+      ] as const) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.goto(route, { waitUntil: "networkidle" });
+        await applyThemeMode(page, "light");
+        await page.waitForTimeout(160);
+        await checkOverflow(`${route} [${vp.label}]`);
+
+        if (vp.label === "desktop-1440") {
+          const wideMetrics = await page.evaluate(() => {
+            const article = document.querySelector("main article");
+            const articleW = article ? Math.round(article.getBoundingClientRect().width) : 0;
+            const toc = document.querySelector("main aside");
+            const tocVisible = Boolean(toc && getComputedStyle(toc).display !== "none");
+            return { articleW, tocVisible };
+          });
+          if (wideMetrics.articleW < 900) {
+            failures.push(
+              `${route} [desktop-1440]: wideStage article stayed narrow (${wideMetrics.articleW}px < 900px)`
+            );
+          }
+          if (wideMetrics.tocVisible) {
+            failures.push(
+              `${route} [desktop-1440]: DocsToc should be hidden on wideStage routes to avoid crowding/collision`
+            );
+          }
+        }
+
+        if (route === "/zh/patterns/agent-graph" && vp.width >= 1280) {
+          const graphIssue = await page.evaluate(() => {
+            const card = document.querySelector<HTMLElement>("[data-tone-agent-graph]");
+            if (!card) return "missing [data-tone-agent-graph]";
+            const cardRect = card.getBoundingClientRect();
+            const clipped: string[] = [];
+            for (const btn of Array.from(
+              card.querySelectorAll<HTMLElement>(".react-flow__node button")
+            )) {
+              const r = btn.getBoundingClientRect();
+              if (r.right > cardRect.right + 1 || r.left < cardRect.left - 1) {
+                clipped.push(
+                  `"${(btn.textContent || "node").trim().slice(0, 20)}" (${Math.round(r.left)}..${Math.round(r.right)} vs ${Math.round(cardRect.left)}..${Math.round(cardRect.right)})`
+                );
+              }
+            }
+            return clipped.length > 0 ? `clipped DAG nodes: ${clipped.join(", ")}` : null;
+          });
+          if (graphIssue) {
+            failures.push(`${route} [${vp.label}]: ${graphIssue}`);
+          }
+        }
+      }
+    }
+
+    expect(failures, "Patterns thumbnails, wideStage, and mobile rail invariants").toEqual([]);
   });
 });

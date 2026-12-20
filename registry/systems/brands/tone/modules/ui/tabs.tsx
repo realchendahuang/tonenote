@@ -5,14 +5,14 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
   mergeRefs,
   triggerToneHaptic,
+  useToneLiquidPill,
   useToneLocale,
   useToneMotionMode,
   useToneMotionTransition,
-  useTonePillScrub,
 } from "../runtime";
 
 export interface ToneTabItem<T extends string> {
@@ -44,7 +44,7 @@ export function ToneTabPanel({
     <BaseTabs.Panel
       value={value}
       keepMounted={keepMounted}
-      className={toneCn("tone-focus min-w-0 flex-1 outline-none", className)}
+      className={toneCn("tone-focus tone-tab-panel-motion min-w-0 flex-1 outline-none", className)}
     >
       {children}
     </BaseTabs.Panel>
@@ -97,7 +97,6 @@ export function ToneTabs<T extends string>({
   const springTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const isVertical = orientation === "vertical";
 
-  const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
     () => defaultValue ?? items[0]?.value
   );
@@ -106,34 +105,27 @@ export function ToneTabs<T extends string>({
 
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const tabRefs = React.useRef<Array<HTMLElement | null>>([]);
-  const triggerBloomRef = React.useRef<() => void>(() => {});
 
   const handleSelect = React.useCallback(
-    (next: T, withBloom = true) => {
+    (next: T) => {
       if (next === value) return;
       triggerToneHaptic("selection");
       if (sound) triggerToneSound("tick");
-      if (withBloom) triggerBloomRef.current();
       if (!isControlled) setUncontrolledValue(next);
       onChange?.(next);
     },
     [isControlled, onChange, sound, value]
   );
 
-  const scrub = useTonePillScrub<T>({
+  const liquidPill = useToneLiquidPill<T>({
     items,
     activeValue: value,
     enabled: !isVertical && !reduced,
     hostRef: listRef,
     itemRefs: tabRefs,
-    onSelect: (next) => handleSelect(next, false),
-    glintSelector: "[data-tone-glass-highlight]",
+    onSelect: handleSelect,
     thresholdPx: 6,
-    glideBloomMs: 240,
-    glideReleaseMs: 160,
-    scaleMode: "flat",
   });
-  triggerBloomRef.current = scrub.triggerGlideBloom;
 
   const hasChildren = React.Children.count(children) > 0;
   const rootLayoutClass = toneCn(
@@ -145,9 +137,8 @@ export function ToneTabs<T extends string>({
   const capsuleRadiusClass = "rounded-[var(--tone-radius-pill)]";
   const padClass =
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] px-3.5 text-[length:var(--tone-text-sm)]"
-      : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
-  const bloomSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+      ? "h-[var(--tone-control-h-sm)] px-2.5 sm:px-3.5 text-[length:var(--tone-text-sm)]"
+      : "h-[var(--tone-control-h-md)] px-3 sm:px-4 text-[length:var(--tone-text-caption)]";
 
   return (
     <LayoutGroup id={tabId}>
@@ -156,54 +147,43 @@ export function ToneTabs<T extends string>({
         value={value}
         orientation={orientation}
         onValueChange={(next) => {
-          if (scrub.shouldSuppressClick()) return;
+          if (liquidPill.shouldSuppressClick()) return;
           if (typeof next === "string") {
             handleSelect(next as T);
           }
         }}
-        className={rootLayoutClass || undefined}
+        className={toneCn("max-w-full min-w-0", rootLayoutClass)}
       >
         <BaseTabs.List
           ref={mergeRefs(listRef)}
           aria-label={resolvedAriaLabel}
           data-glass-host=""
           data-tone-glass-host=""
-          data-tone-glass-gliding={!reduced && scrub.gliding ? "true" : undefined}
-          onPointerMove={(e) => {
-            if (e.pointerType === "mouse") scrub.updateGlint(e.clientX, e.clientY, "0.75");
-          }}
-          onPointerLeave={() => {
-            setHoveredVal(null);
-            scrub.clearGlint();
-          }}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
             "relative isolate inline-flex max-w-full gap-1 bg-transparent py-0.5 select-none",
             capsuleRadiusClass,
             isVertical
-              ? "shrink-0 flex-col items-stretch overflow-visible"
-              : "tone-no-scrollbar items-center overflow-x-auto",
+              ? "shrink-0 flex-col items-stretch overflow-visible py-0.5"
+              : "tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] items-center overflow-x-auto px-3 py-3.5",
             className
           )}
         >
-          {scrub.isScrubbing && !isVertical && (
+          {!isVertical && (
             <span
-              ref={scrub.scrubPillRef}
+              ref={liquidPill.pillRef}
               data-glass-highlight=""
               data-tone-glass-highlight=""
-              data-gliding="true"
               aria-hidden="true"
-              style={scrub.initialScrubStyle}
+              style={{ opacity: 0 }}
               className={toneCn(
-                "tone-glass-pill-active pointer-events-none absolute inset-y-0.5 left-0 z-30",
+                "tone-glass-pill-active pointer-events-none absolute top-0 left-0",
                 capsuleRadiusClass
               )}
             />
           )}
           {items.map((item, idx) => {
             const active = item.value === value;
-            const hovered =
-              hoveredVal === item.value && !active && !item.disabled && !scrub.isScrubbing;
             return (
               <BaseTabs.Tab
                 key={item.value}
@@ -212,50 +192,30 @@ export function ToneTabs<T extends string>({
                 }}
                 value={item.value}
                 disabled={item.disabled}
-                onMouseEnter={() => {
-                  if (!item.disabled) setHoveredVal(item.value);
-                }}
                 onPointerDown={(e) => {
                   if (item.disabled || isVertical || reduced) return;
-                  scrub.startScrub(e, e.currentTarget);
+                  liquidPill.onPointerDownItem(e, item.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                   capsuleRadiusClass,
-                  isVertical ? "justify-between text-left" : "justify-center",
+                  isVertical ? "justify-between text-start" : "shrink-0 justify-center",
                   active
                     ? "text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-                  item.disabled
-                    ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"
-                    : "cursor-pointer",
+                    : item.disabled
+                      ? "text-[var(--tone-ink-disabled)]"
+                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  item.disabled ? "cursor-not-allowed" : "cursor-pointer",
                   padClass
                 )}
               >
-                {hovered && (
+                {active && (isVertical || !liquidPill.ready) && (
                   <motion.span
-                    layoutId={`${tabId}-seg-hover`}
-                    layoutDependency={hoveredVal}
-                    transition={springTx}
-                    className={toneCn(
-                      "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-                      capsuleRadiusClass
-                    )}
-                  />
-                )}
-                {active && !scrub.isScrubbing && (
-                  <motion.span
-                    layoutId={`${tabId}-active`}
-                    layoutDependency={value}
-                    animate={
-                      !reduced && scrub.gliding
-                        ? { scaleX: 1.06, scaleY: 1.12 }
-                        : { scaleX: 1, scaleY: 1 }
-                    }
-                    transition={bloomSpringTx}
+                    layoutId={isVertical ? `${tabId}-active` : undefined}
+                    layoutDependency={isVertical ? value : undefined}
+                    transition={isVertical ? springTx : undefined}
                     data-glass-highlight=""
                     data-tone-glass-highlight=""
-                    data-gliding={!reduced && scrub.gliding ? "true" : undefined}
                     aria-hidden="true"
                     className={toneCn(
                       "tone-glass-pill-active pointer-events-none absolute inset-0",
@@ -263,7 +223,10 @@ export function ToneTabs<T extends string>({
                     )}
                   />
                 )}
-                <span className="relative z-20 inline-flex items-center gap-1.5">
+                <span
+                  data-tone-pill-label=""
+                  className="relative z-10 inline-flex items-center gap-1.5"
+                >
                   {item.icon}
                   <span className="inline-grid">
                     <span

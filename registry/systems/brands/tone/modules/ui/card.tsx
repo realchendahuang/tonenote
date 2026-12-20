@@ -48,7 +48,7 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
         "tone-card min-w-0 text-[var(--tone-ink)]",
         isSubtle && "tone-card-subtle",
         radius === "md" ? "rounded-[var(--tone-radius-md)]" : "rounded-[var(--tone-radius-lg)]",
-        interactive && "tone-hover-card tone-pressable tone-press-card cursor-pointer",
+        interactive && "tone-focus tone-hover-card tone-pressable tone-press-card cursor-pointer",
         className
       )}
       {...props}

@@ -207,7 +207,7 @@ export function resolveToneTransition<T extends object = ToneTransitionSpec>(
  */
 export function createToneIndicatorTracker(
   container: HTMLElement,
-  activeSelector = '[data-state="active"], [aria-selected="true"]'
+  activeSelector = '[data-state="active"], [aria-selected="true"], [aria-checked="true"]'
 ): { sync: () => void; destroy: () => void } {
   let primed = false;
   let rafId: number | null = null;
@@ -254,7 +254,7 @@ export function createToneIndicatorTracker(
   mo?.observe(container, {
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-state", "aria-selected"],
+    attributeFilter: ["data-state", "aria-selected", "aria-checked"],
   });
 
   return {

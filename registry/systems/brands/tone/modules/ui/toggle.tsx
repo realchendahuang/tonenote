@@ -136,7 +136,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
         ...style,
       }}
       className={toneCn(
-        "tone-focus relative inline-flex items-center justify-center overflow-hidden border font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] select-none",
+        "tone-focus tone-touch-target relative inline-flex items-center justify-center overflow-visible border font-medium whitespace-nowrap transition-[color,border-color,background-color,transform] select-none",
         isPointerDown
           ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
           : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
@@ -151,15 +151,23 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
           <motion.span
             key="tone-toggle-fill"
             aria-hidden="true"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
+            initial={
+              motionMode === "instant"
+                ? false
+                : reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.84 }
+            }
             animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
             exit={
-              reduced
-                ? { opacity: 0, transition: exitTx }
-                : { opacity: 0, scale: 0.9, transition: exitTx }
+              motionMode === "instant"
+                ? undefined
+                : reduced
+                  ? { opacity: 0, transition: exitTx }
+                  : { opacity: 0, scale: 0.9, transition: exitTx }
             }
             transition={fillTx}
-            className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
+            className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
           />
         )}
       </AnimatePresence>

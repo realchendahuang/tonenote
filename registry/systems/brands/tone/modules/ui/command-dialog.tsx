@@ -52,6 +52,13 @@ function renderCommandLabelMatch(label: string, query: string): React.ReactNode 
   );
 }
 
+const COMMAND_CONCENTRIC_STYLE = {
+  "--tone-parent-radius": "var(--tone-radius-xl)",
+  "--tone-parent-pad": "6px",
+  "--tone-radius-concentric":
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 6px), var(--tone-radius-sm)))",
+} as React.CSSProperties;
+
 export function ToneCommandDialog({
   open,
   onClose,
@@ -59,6 +66,7 @@ export function ToneCommandDialog({
   items,
   locale: localeProp,
   triggerSource = "pointer",
+  shortcut = false,
   placeholder,
   className = "",
 }: {
@@ -68,6 +76,8 @@ export function ToneCommandDialog({
   items: ToneCommandItem[];
   locale?: ToneLocale;
   triggerSource?: "keyboard" | "pointer";
+  /** Bind global `⌘K` / `Ctrl+K` shortcut to toggle the palette when `onOpenChange` is provided (default `false`). */
+  shortcut?: boolean;
   placeholder?: string;
   className?: string;
 }) {
@@ -80,6 +90,7 @@ export function ToneCommandDialog({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const composingRef = React.useRef(false);
   const prevFocusRef = React.useRef<HTMLElement | null>(null);
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const portal = useToneBasePortal();
@@ -174,6 +185,19 @@ export function ToneCommandDialog({
   }, [open, safeIndex]);
 
   React.useEffect(() => {
+    if (!shortcut || open || !onOpenChange) return;
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || isImeComposing(e) || composingRef.current) return;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        onOpenChange(true);
+      }
+    };
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, [shortcut, open, onOpenChange]);
+
+  React.useEffect(() => {
     if (!open || !isTop) return;
     const moveActive = (delta: 1 | -1) => {
       const len = grouped.flat.length;
@@ -188,7 +212,12 @@ export function ToneCommandDialog({
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isImeComposing(e)) return;
+      if (isImeComposing(e) || composingRef.current) return;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        handleClose();
+        return;
+      }
       if (grouped.flat.length === 0) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -209,6 +238,7 @@ export function ToneCommandDialog({
           }
         }
       } else if (e.key === "Enter") {
+        if (isImeComposing(e) || composingRef.current) return;
         const activeEl = typeof document !== "undefined" ? document.activeElement : null;
         if (
           activeEl instanceof HTMLButtonElement &&
@@ -262,6 +292,12 @@ export function ToneCommandDialog({
             aria-activedescendant={activeOptionId}
             aria-label={resolvedPlaceholder}
             value={query}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              composingRef.current = false;
+            }}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={resolvedPlaceholder}
             className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
@@ -275,7 +311,7 @@ export function ToneCommandDialog({
                 inputRef.current?.focus();
               }}
               aria-label={isZh ? "清除搜索" : "Clear search"}
-              className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-8 [@media(hover:none),(pointer:coarse)]:w-8"
+              className="tone-focus tone-touch-target inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -284,7 +320,7 @@ export function ToneCommandDialog({
             type="button"
             onClick={handleClose}
             aria-label={isZh ? "关闭指令面板" : "Close command palette"}
-            className="tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity hover:opacity-80 [@media(hover:none),(pointer:coarse)]:h-8 [@media(hover:none),(pointer:coarse)]:px-1"
+            className="tone-focus tone-touch-target inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity hover:opacity-80"
           >
             <ToneKbd>ESC</ToneKbd>
           </button>
@@ -340,7 +376,7 @@ export function ToneCommandDialog({
                         handleClose();
                       }}
                       className={toneCn(
-                        "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-caption)]",
+                        "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:var(--tone-text-caption)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                         active
                           ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -423,6 +459,7 @@ export function ToneCommandDialog({
               data-tone-glass-host=""
               data-tone-glass-surface="true"
               onClick={(e) => e.stopPropagation()}
+              style={COMMAND_CONCENTRIC_STYLE}
               className={toneCn(
                 "tone-glass-floating relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                 className
@@ -488,6 +525,7 @@ export function ToneCommandDialog({
                 aria-label={isZh ? "指令面板" : "Command palette"}
                 data-tone-glass-host=""
                 data-tone-glass-surface="true"
+                style={COMMAND_CONCENTRIC_STYLE}
                 className={toneCn(
                   "tone-glass-floating pointer-events-auto relative w-full max-w-lg overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                   !isInstant && "tone-dialog-motion",

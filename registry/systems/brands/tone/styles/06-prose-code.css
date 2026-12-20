@@ -47,7 +47,8 @@
 
 /* Concentric Nested Radius Geometry (Inner = max(Outer - Padding, 2px)) */
 .tone-radius-inner {
-  border-radius: calc(var(--tone-radius-xl) - 4px);
+  border-radius: max(0px, calc(var(--tone-radius-xl) - 4px));
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
 }
 
 .tone-concentric-host {
@@ -56,6 +57,7 @@
     2px
   );
   border-radius: var(--tone-parent-radius);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   padding: var(--tone-parent-pad);
 }
 
@@ -64,6 +66,17 @@
     calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
     2px
   );
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+}
+
+[data-tone-radius="none"] .tone-concentric-host,
+.tone-concentric-host[data-tone-radius="none"] {
+  --tone-radius-concentric: 0px;
+}
+
+[data-tone-radius="none"] .tone-radius-concentric,
+.tone-radius-concentric[data-tone-radius="none"] {
+  border-radius: 0px;
 }
 
 /* Swiss Precision Architectural Grid, Corner Registration Crosshairs & Micro-Tactile Bevel */
@@ -172,6 +185,7 @@
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   font-family: var(--tone-font-mono);
   letter-spacing: 0;
   text-autospace: no-autospace;
@@ -198,6 +212,7 @@
   width: var(--tone-sheet-handle-w);
   height: var(--tone-sheet-handle-h);
   border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
   background-color: var(--tone-border-strong);
 }
 
@@ -207,6 +222,7 @@
   background-color: var(--tone-bg-card);
   border: 1.5px dashed var(--tone-border-strong);
   border-radius: var(--tone-radius-xl);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   transition:
     border-color var(--tone-dur-control) var(--tone-ease-out),
     background-color var(--tone-dur-control) var(--tone-ease-out),

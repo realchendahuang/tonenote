@@ -20,6 +20,7 @@ import {
   buildAlignmentReceipt,
   computeAlignmentFingerprint,
   TONE_AUDIT_RULES_CATALOG,
+  TONE_TOTAL_AUDIT_RULE_COUNT,
 } from "../index.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
@@ -154,7 +155,8 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       `  return (`,
       `    <section className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)]">`,
       `      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-5 py-3">`,
-      `        <span className="rounded-full border border-[var(--tone-border)] px-2.5 py-0.5 text-[12px]">Live</span>`,
+      `        <span className="rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] px-2.5 py-0.5 text-[12px]">Live</span>
+        <span className="size-8 rounded-full border border-[var(--tone-border)]" />`,
       `        <button type="button" className="p-1.5 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]" aria-label="Close">×</button>`,
       `        <button type="button" className="tone-focus tone-touch-target inline-flex h-8 rounded-[var(--tone-radius-sm)] px-2.5">Tab</button>`,
       `        <button type="button" className="tone-btn" data-variant="primary">Publish</button>`,
@@ -209,6 +211,187 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       mode: "align",
     });
     expect(cssApply.violations.map((v) => v.ruleId)).toContain("TONE-018");
+  });
+
+  it("flags & safely autofixes stale superellipse(1.35) and non-circular rounded-full capsules while sparing 1:1 circles", () => {
+    // 1. Stale superellipse(1.35) in CSS, inline style, custom property, and arbitrary class
+    const staleCss = `.pill { border-radius: 9999px; corner-shape: superellipse(1.35); }`;
+    const stdCssAudit = auditBrandComplianceRules({ slug: "tone", css: staleCss });
+    expect(stdCssAudit.passed).toBe(true);
+    expect(stdCssAudit.shouldCount).toBe(1);
+    expect(stdCssAudit.violations[0]).toMatchObject({
+      ruleId: "TONE-018",
+      level: "SHOULD",
+      matches: ["superellipse(1.35)"],
+    });
+
+    const alignCssAudit = auditBrandComplianceRules({
+      slug: "tone",
+      css: staleCss,
+      mode: "align",
+    });
+    expect(alignCssAudit.passed).toBe(false);
+    expect(alignCssAudit.violations[0]).toMatchObject({
+      ruleId: "TONE-018",
+      level: "MUST",
+    });
+
+    const fixedCss = applyToneCodemod(staleCss, ".css");
+    expect(fixedCss.changed).toBe(true);
+    expect(fixedCss.code).toBe(
+      `.pill { border-radius: 9999px; corner-shape: superellipse(1.06); }`
+    );
+    expect(
+      auditBrandComplianceRules({ slug: "tone", css: fixedCss.code, mode: "align" }).violations
+    ).toEqual([]);
+    expect(applyToneCodemod(fixedCss.code, ".css").changed).toBe(false);
+
+    // 2. Non-circular rounded-full + px-* in JSX & inline cornerShape superellipse(1.35)
+    const capsuleCode = [
+      `export function CapsuleDemo() {`,
+      `  return (`,
+      `    <div>`,
+      `      <span className="inline-flex items-center rounded-full border border-[var(--tone-border)] px-3 py-1 text-[13px]">Pro</span>`,
+      `      <div className="[corner-shape:superellipse(1.35)]" style={{ cornerShape: "superellipse(1.35)", "--tone-corner-shape": "superellipse(1.35)" }} />`,
+      `      {/* Do not touch comments: corner-shape: superellipse(1.35) rounded-full px-4 */}`,
+      `      <img className="size-10 rounded-full" alt="Avatar" />`,
+      `      <button type="button" className="h-8 w-8 rounded-full" aria-label="Close">×</button>`,
+      `      <span className="aspect-square rounded-full px-1" />`,
+      `      <span className="tone-corner-round rounded-full px-2" />`,
+      `      <div className="h-1.5 w-full rounded-full bg-[var(--tone-bg-subtle)]" />`,
+      `    </div>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+
+    const stdCodeAudit = auditBrandComplianceRules({ slug: "tone", code: capsuleCode });
+    expect(stdCodeAudit.passed).toBe(true);
+    expect(stdCodeAudit.violations.find((v) => v.ruleId === "TONE-018")).toMatchObject({
+      ruleId: "TONE-018",
+      level: "SHOULD",
+      matches: expect.arrayContaining([
+        "superellipse(1.35)",
+        "rounded-full (non-circular capsule)",
+      ]),
+    });
+
+    const fixedCode = applyToneCodemod(capsuleCode, ".tsx");
+    expect(fixedCode.changed).toBe(true);
+    expect(fixedCode.code).toContain(
+      `<span className="inline-flex items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] px-3 py-1 text-[13px]">Pro</span>`
+    );
+    expect(fixedCode.code).toContain(
+      `<div className="[corner-shape:superellipse(1.06)]" style={{ cornerShape: "superellipse(1.06)", "--tone-corner-shape": "superellipse(1.06)" }} />`
+    );
+    // Comments and all legitimate 1:1 circles / tracks remain completely untouched
+    expect(fixedCode.code).toContain(
+      `{/* Do not touch comments: corner-shape: superellipse(1.35) rounded-full px-4 */}`
+    );
+    expect(fixedCode.code).toContain(`<img className="size-10 rounded-full" alt="Avatar" />`);
+    expect(fixedCode.code).toContain(
+      `<button type="button" className="h-8 w-8 rounded-full" aria-label="Close">×</button>`
+    );
+    expect(fixedCode.code).toContain(`<span className="aspect-square rounded-full px-1" />`);
+    expect(fixedCode.code).toContain(`<span className="tone-corner-round rounded-full px-2" />`);
+    expect(fixedCode.code).toContain(
+      `<div className="h-1.5 w-full rounded-full bg-[var(--tone-bg-subtle)]" />`
+    );
+
+    const postFixAudit = auditBrandComplianceRules({
+      slug: "tone",
+      code: fixedCode.code,
+      mode: "align",
+    });
+    expect(postFixAudit.violations.filter((v) => v.ruleId === "TONE-018")).toEqual([]);
+    expect(applyToneCodemod(fixedCode.code, ".tsx").changed).toBe(false);
+  });
+
+  it("sharply detects unguarded Enter submit handlers across inline, named, and Vue inputs while honoring isImeComposing/isComposing guards", () => {
+    const unsafeCases: Array<{ label: string; code: string }> = [
+      {
+        label: "Inline <input> onKeyDown Enter -> handleSend",
+        code: `<input onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }} />`,
+      },
+      {
+        label: "Inline <textarea> onKeyDown Enter -> onConfirm",
+        code: `<textarea onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onConfirm(); } }} />`,
+      },
+      {
+        label: "Named handler reference on <ToneInput>",
+        code: [
+          `function SearchBox() {`,
+          `  const handleKeyDown = (e: KeyboardEvent) => {`,
+          `    if (e.key !== "Enter") return;`,
+          `    handleSearch();`,
+          `  };`,
+          `  return <ToneInput onKeyDown={handleKeyDown} />;`,
+          `}`,
+        ].join("\n"),
+      },
+      {
+        label: "Vue @keydown.enter submit shorthand",
+        code: `<template><input @keydown.enter="handleSubmit" /></template>`,
+      },
+    ];
+
+    for (const item of unsafeCases) {
+      const stdRes = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: "src/ChatBox.tsx",
+        code: item.code,
+      });
+      expect(stdRes.passed, `standard mode should warn SHOULD for ${item.label}`).toBe(true);
+      expect(stdRes.violations.find((v) => v.ruleId === "TONE-019")?.level).toBe("SHOULD");
+
+      const alignRes = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: "src/ChatBox.tsx",
+        code: item.code,
+        mode: "align",
+      });
+      expect(alignRes.passed, `align mode should fail MUST for ${item.label}`).toBe(false);
+      expect(alignRes.violations.find((v) => v.ruleId === "TONE-019")?.level).toBe("MUST");
+    }
+
+    const safeCases: Array<{ label: string; code: string }> = [
+      {
+        label: "Guarded with isImeComposing(e)",
+        code: `<input onKeyDown={(e) => { if (e.key === "Enter" && !isImeComposing(e)) handleSend(); }} />`,
+      },
+      {
+        label: "Named handler guarded with e.nativeEvent.isComposing || e.keyCode === 229",
+        code: [
+          `function SearchBox() {`,
+          `  const handleKeyDown = (e: KeyboardEvent) => {`,
+          `    if (e.nativeEvent.isComposing || e.keyCode === 229) return;`,
+          `    if (e.key === "Enter") handleSearch();`,
+          `  };`,
+          `  return <ToneInput onKeyDown={handleKeyDown} />;`,
+          `}`,
+        ].join("\n"),
+      },
+      {
+        label: "Non-text checkbox input ignored",
+        code: `<input type="checkbox" onKeyDown={(e) => { if (e.key === "Enter") onConfirm(); }} />`,
+      },
+      {
+        label: "Bare preventDefault suppression without submit action",
+        code: `<input onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />`,
+      },
+    ];
+
+    for (const item of safeCases) {
+      const res = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: "src/ChatBox.tsx",
+        code: item.code,
+        mode: "align",
+      });
+      expect(
+        res.violations.filter((v) => v.ruleId === "TONE-019"),
+        `unexpected TONE-019 for ${item.label}`
+      ).toEqual([]);
+    }
   });
 
   it("deterministically migrates Tailwind defaults with applyToneCodemod while preserving comments, non-class text, dark:* overrides, and idempotency", () => {
@@ -298,6 +481,167 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       `@apply bg-[var(--tone-bg-surface)] rounded-[var(--tone-radius-lg)] shadow-[var(--tone-shadow-xs)] font-semibold;`
     );
     expect(cssRes.code).toContain(`background: white;`);
+  });
+
+  it("auto-heals dumb-AI indigo/violet/purple/blue primaries and pastel status boxes while preserving dark:* safety and emitting crisp fixHints", () => {
+    const slopSource = [
+      `// Keep comments intact: className="bg-indigo-600 bg-green-50"`,
+      `export function DumbAiSlopScreen() {`,
+      `  return (`,
+      `    <section className="bg-white border border-gray-200 rounded-xl shadow-md p-6">`,
+      `      <div className="bg-green-50 border border-green-200 text-green-700 rounded-lg p-3">Synced</div>`,
+      `      <div className="bg-red-50 bg-yellow-50 bg-amber-50 bg-blue-50 bg-indigo-50 bg-purple-50 p-2" />`,
+      `      <button type="button" className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all ring-indigo-500 border-indigo-500">Save</button>`,
+      `      <button type="button" className="bg-violet-600 bg-purple-600 bg-blue-600 bg-indigo-500 text-white">Alt</button>`,
+      `      <a className="text-indigo-600 text-violet-600 text-purple-600">Link</a>`,
+      `      <div className="bg-indigo-600 dark:bg-indigo-600 dark:text-indigo-600 text-white" />`,
+      `      <div className="bg-[var(--tone-danger-solid)] text-white">Keep white on solid danger</div>`,
+      `    </section>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+
+    const pass1 = applyToneCodemod(slopSource, ".tsx");
+    expect(pass1.changed).toBe(true);
+
+    // Primaries, hovers, rings, borders, accent links & paired text-white
+    expect(pass1.code).toContain(
+      `className="bg-[var(--tone-primary)] hover:bg-[var(--tone-primary-hover)] text-[var(--tone-ink-on-primary)] rounded-[var(--tone-radius-md)] font-semibold transition-colors ring-[var(--tone-ring)] border-[var(--tone-border-strong)]"`
+    );
+    expect(pass1.code).toContain(
+      `className="bg-[var(--tone-primary)] bg-[var(--tone-primary)] bg-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"`
+    );
+    expect(pass1.code).toContain(
+      `className="text-[var(--tone-accent-ink)] text-[var(--tone-accent-ink)] text-[var(--tone-accent-ink)]"`
+    );
+
+    // Pastel status boxes -> neutral recessed surface (P0-05 90/9/1)
+    expect(pass1.code).toContain(
+      `className="bg-[var(--tone-bg-subtle)] border border-[var(--tone-border)] text-[var(--tone-success-ink)] rounded-[var(--tone-radius-md)] p-3"`
+    );
+    expect(pass1.code).toContain(
+      `className="bg-[var(--tone-bg-subtle)] bg-[var(--tone-bg-subtle)] bg-[var(--tone-bg-subtle)] bg-[var(--tone-bg-subtle)] bg-[var(--tone-bg-subtle)] bg-[var(--tone-bg-subtle)] p-2"`
+    );
+
+    // Preserved safety invariants: comments, dark:* overrides, standalone text-white
+    expect(pass1.code).toContain(`// Keep comments intact: className="bg-indigo-600 bg-green-50"`);
+    expect(pass1.code).toContain(`dark:bg-indigo-600 dark:text-indigo-600`);
+    expect(pass1.code).toContain(
+      `className="bg-[var(--tone-danger-solid)] text-white">Keep white on solid danger`
+    );
+
+    // Strict idempotency
+    const pass2 = applyToneCodemod(pass1.code, ".tsx");
+    expect(pass2.changed).toBe(false);
+    expect(pass2.code).toBe(pass1.code);
+
+    // Audit fixHints on non-codemod violations
+    const nonCodemodCode = [
+      `import * as Dialog from "@radix-ui/react-dialog";`,
+      `export function Bad() {`,
+      `  const onDel = () => window.confirm("Sure?");`,
+      `  return (`,
+      `    <ToneCard variant="glass" style={{ color: "var(--tone-bg-fake)" }}>`,
+      `      <ToneButton variant="outline" asChild><a href="/">Go</a></ToneButton>`,
+      `      <Sparkles />`,
+      `    </ToneCard>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+    const audit = auditBrandComplianceRules({
+      slug: "tone",
+      code: nonCodemodCode,
+      mode: "align",
+      declaredVars: new Set(["--tone-bg", "--tone-bg-surface", "--tone-ink"]),
+    });
+    expect(audit.passed).toBe(false);
+    expect(audit.violations.length).toBeGreaterThanOrEqual(5);
+    for (const v of audit.violations) {
+      expect(typeof v.fixHint, `missing fixHint on ${v.ruleId}`).toBe("string");
+      expect(v.fixHint!.length, `empty fixHint on ${v.ruleId}`).toBeGreaterThan(20);
+    }
+    const v017 = audit.violations.find((v) => v.ruleId === "TONE-017");
+    expect(v017?.fixHint).toContain("--tone-bg-fake");
+    const v019 = audit.violations.find((v) => v.ruleId === "TONE-019");
+    expect(v019?.fixHint).toContain("ToneConfirmDialog");
+  });
+
+  it("raises sub-12px typography utilities to text-[12px] and caps font-extrabold/font-black/font-[700..900] to font-semibold while preserving comments and ignores", () => {
+    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(52);
+
+    const source = [
+      `// Keep comments intact: className="text-[9px] text-[10px] font-extrabold font-black"`,
+      `const docText = "Keep text-[8px] and font-black untouched outside class contexts";`,
+      `export function MicroTypoSlop() {`,
+      `  return (`,
+      `    <div className="space-y-2 bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">`,
+      `      <span className="text-[8px] font-extrabold">Tiny 8</span>`,
+      `      <span className="text-[9px] font-black">Tiny 9</span>`,
+      `      <span className="text-[10px] sm:text-[11px]/4 font-[800]">Tiny 10-11</span>`,
+      `      <span className="text-[10.5px] text-[0.625rem] font-[900]">Fractional</span>`,
+      `      <span className="text-[12px] text-[14px] font-semibold">Valid floor</span>`,
+      `      {/* <span className="text-[10px] font-black">JSX comment</span> */}`,
+      `      // tone-compliance-ignore-next-line`,
+      `      <span className="text-[10px] font-extrabold">Ignored specimen</span>`,
+      `    </div>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+
+    const beforeAudit = auditBrandComplianceRules({ slug: "tone", code: source });
+    expect(beforeAudit.violations.map((v) => v.ruleId)).toEqual(
+      expect.arrayContaining(["TONE-003", "TONE-009"])
+    );
+
+    const pass1 = applyToneCodemod(source, ".tsx");
+    expect(pass1.changed).toBe(true);
+    expect(pass1.code).toContain(`<span className="text-[12px] font-semibold">Tiny 8</span>`);
+    expect(pass1.code).toContain(`<span className="text-[12px] font-semibold">Tiny 9</span>`);
+    expect(pass1.code).toContain(
+      `<span className="text-[12px] sm:text-[12px]/4 font-semibold">Tiny 10-11</span>`
+    );
+    expect(pass1.code).toContain(
+      `<span className="text-[12px] text-[12px] font-semibold">Fractional</span>`
+    );
+    expect(pass1.code).toContain(
+      `<span className="text-[12px] text-[14px] font-semibold">Valid floor</span>`
+    );
+
+    // Preserves comments, non-class literals, and ignore directives
+    expect(pass1.code).toContain(
+      `// Keep comments intact: className="text-[9px] text-[10px] font-extrabold font-black"`
+    );
+    expect(pass1.code).toContain(
+      `const docText = "Keep text-[8px] and font-black untouched outside class contexts";`
+    );
+    expect(pass1.code).toContain(
+      `{/* <span className="text-[10px] font-black">JSX comment</span> */}`
+    );
+    expect(pass1.code).toContain(
+      `<span className="text-[10px] font-extrabold">Ignored specimen</span>`
+    );
+
+    // Strict idempotency
+    const pass2 = applyToneCodemod(pass1.code, ".tsx");
+    expect(pass2.changed).toBe(false);
+    expect(pass2.code).toBe(pass1.code);
+
+    // Post-fix audit passes both TONE-003 and TONE-009 cleanly on the component code
+    const componentOnlyAfter = pass1.code.replace(/^const docText = .*$/m, "");
+    const afterAudit = auditBrandComplianceRules({ slug: "tone", code: componentOnlyAfter });
+    expect(
+      afterAudit.violations.filter((v) => v.ruleId === "TONE-003" || v.ruleId === "TONE-009")
+    ).toEqual([]);
+
+    // CSS @apply & Vue :class support
+    const cssRes = applyToneCodemod(
+      `/* @apply text-[9px] font-black; */\n.badge { @apply text-[10px] font-extrabold; }`,
+      ".css"
+    );
+    expect(cssRes.changed).toBe(true);
+    expect(cssRes.code).toContain(`/* @apply text-[9px] font-black; */`);
+    expect(cssRes.code).toContain(`@apply text-[12px] font-semibold;`);
+    expect(applyToneCodemod(cssRes.code, ".css").changed).toBe(false);
   });
 
   it("scores project alignment, detects zero-migration UI files, generates batched work plans, and produces tamper-evident receipts", () => {

@@ -159,7 +159,7 @@ export function ToneModelSwitcher({
           />
         )}
 
-        <div className="tone-scrollbar max-h-60 space-y-2 overflow-y-auto pr-0.5">
+        <div className="tone-scrollbar max-h-60 space-y-2 overflow-y-auto pe-0.5">
           {grouped.length === 0 ? (
             <div className="px-2 py-4 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {isZh ? "无匹配模型" : "No matching models"}
@@ -185,7 +185,7 @@ export function ToneModelSwitcher({
                         setOpen(false);
                       }}
                       className={toneCn(
-                        "tone-focus flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+                        "tone-focus flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-45 [@media(hover:none),(pointer:coarse)]:min-h-[44px] [@media(hover:none),(pointer:coarse)]:items-center",
                         selected
                           ? "tone-nav-item-active"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"

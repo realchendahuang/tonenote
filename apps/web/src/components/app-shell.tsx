@@ -5,21 +5,22 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_INSTANT_TRANSITION,
   TONE_REDUCED_TRANSITION,
-  TONE_SPRING_SNAPPY,
 } from "@registry/systems/brands/tone/modules/motion-tokens";
 import {
   useDialogA11y,
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
+import { isImeComposing, useToneLiquidPill } from "@registry/systems/brands/tone/modules/runtime";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
 import {
   ArrowUpRight,
   ChevronRight,
   Globe,
   Info,
+  Layers,
   LayoutGrid,
   Menu,
   Moon,
@@ -29,11 +30,13 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { findComponentIndexEntry, getCatalogKind } from "@/components/docs/catalog-index";
 import type { StudioPanelKind } from "@/components/global-theme-studio";
 import {
   CLOSE_LANG_SWITCHER_EVENT,
+  CLOSE_STUDIO_PANELS_EVENT,
   FooterLanguageSwitcher,
   HeaderLanguageSwitcher,
   LocaleFallbackNotice,
@@ -49,6 +52,7 @@ import {
   getLocalizedComparisonsRoute,
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
+  getLocalizedPatternsRoute,
   getLocalizedShowcaseRoute,
   getLocalizedSystemRoute,
   normalizePathname,
@@ -84,13 +88,20 @@ function useIsNonMac(): boolean {
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 const BLOG_URL = "https://chendahuang.com";
 
-type SectionId = "home" | "components" | "system" | "ai" | "showcase" | null;
+type SectionId = "home" | "components" | "patterns" | "system" | "ai" | "showcase" | null;
 type PageBucket = SitePageBucket;
 
 function resolveSection(pathname: string): SectionId {
   const stripped = normalizePathname(pathname);
   if (stripped === "/") return "home";
-  if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
+  if (stripped === "/components") return "components";
+  if (stripped.startsWith("/components/")) {
+    const slug = stripped.slice("/components/".length).split("/")[0];
+    const entry = findComponentIndexEntry(slug);
+    if (entry && getCatalogKind(entry) === "pattern") return "patterns";
+    return "components";
+  }
+  if (stripped === "/patterns" || stripped.startsWith("/patterns/")) return "patterns";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
   if (stripped === "/showcase") return "showcase";
@@ -101,6 +112,7 @@ function resolvePageBucket(pathname: string): PageBucket {
   const stripped = normalizePathname(pathname);
   if (stripped === "/") return "home";
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
+  if (stripped === "/patterns" || stripped.startsWith("/patterns/")) return "patterns";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
   if (stripped === "/showcase") return "showcase";
@@ -113,7 +125,19 @@ function isHomePath(pathname: string): boolean {
   return normalizePathname(pathname) === "/";
 }
 
-const loadGlobalCommandMenu = () => import("@/components/global-command-menu");
+type GlobalCommandMenuProps = {
+  defaultOpen?: boolean;
+  initialTriggerSource?: "keyboard" | "pointer";
+  openRequestSeq?: number;
+};
+
+let resolvedGlobalCommandMenu: React.ComponentType<GlobalCommandMenuProps> | null = null;
+const loadGlobalCommandMenu = () =>
+  import("@/components/global-command-menu").then((m) => {
+    resolvedGlobalCommandMenu = m.GlobalCommandMenu;
+    return m;
+  });
+
 let resolvedGlobalThemeStudio: React.ComponentType<{
   defaultOpen?: boolean;
   initialPanel?: StudioPanelKind;
@@ -126,12 +150,20 @@ const loadGlobalThemeStudio = () =>
     return m;
   });
 
-const GlobalCommandMenu = React.lazy(() =>
+const LazyGlobalCommandMenu = React.lazy(() =>
   loadGlobalCommandMenu().then((m) => ({ default: m.GlobalCommandMenu }))
 );
 const LazyGlobalThemeStudio = React.lazy(() =>
   loadGlobalThemeStudio().then((m) => ({ default: m.GlobalThemeStudio }))
 );
+
+function SyncFirstGlobalCommandMenu(props: GlobalCommandMenuProps) {
+  if (resolvedGlobalCommandMenu) {
+    const SyncCommand = resolvedGlobalCommandMenu;
+    return <SyncCommand {...props} />;
+  }
+  return <LazyGlobalCommandMenu {...props} />;
+}
 
 function SyncFirstGlobalThemeStudio(props: {
   defaultOpen?: boolean;
@@ -144,6 +176,13 @@ function SyncFirstGlobalThemeStudio(props: {
     return <SyncStudio {...props} />;
   }
   return <LazyGlobalThemeStudio {...props} />;
+}
+
+function SuspenseCommitSentinel({ onCommit }: { onCommit: () => void }) {
+  React.useEffect(() => {
+    onCommit();
+  }, [onCommit]);
+  return null;
 }
 
 function GitHubMark({ className = "size-4" }: { className?: string }) {
@@ -168,7 +207,7 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Airy Liquid Droplet Glass 5-Page Navigation (Home · Components · System · AI · Showcase)
+ * Header Dock — Airy Liquid Droplet Glass 6-Page Navigation (Home · Components · Patterns · System · AI · Showcase)
  * ========================================================================== */
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -177,34 +216,45 @@ const NAV_ITEMS: ReadonlyArray<{
 }> = [
   { id: "home", to: getLocalizedHomeRoute },
   { id: "components", to: getLocalizedComponentsRoute },
+  { id: "patterns", to: getLocalizedPatternsRoute },
   { id: "system", to: getLocalizedSystemRoute },
   { id: "ai", to: getLocalizedAiRoute },
   { id: "showcase", to: getLocalizedShowcaseRoute },
 ];
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus tone-touch-target relative z-10 inline-flex h-9 min-w-[40px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[length:clamp(12px,calc(12.5px*var(--tone-font-scale,1)),13px)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:px-3 min-[430px]:text-[length:clamp(12px,calc(13px*var(--tone-font-scale,1)),14px)] sm:px-3.5 md:h-9 md:px-4 md:text-[length:clamp(13px,var(--tone-text-caption),15px)] ${
+  return `tone-focus tone-touch-target relative z-10 inline-flex h-9 min-w-[34px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-1.5 text-[length:clamp(12px,calc(12.5px*var(--tone-font-scale,1)),13px)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:min-w-[40px] min-[430px]:px-2.5 min-[430px]:text-[length:clamp(12px,calc(13px*var(--tone-font-scale,1)),14px)] sm:px-2.5 md:h-9 lg:px-3 xl:px-4 md:text-[length:clamp(13px,var(--tone-text-caption),15px)] ${
     active
       ? "text-[var(--tone-ink)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-  }`;
+  }${active ? "" : " hover:bg-[var(--tone-bg-hover)]"}`;
 }
 
 function HeaderDock({ section }: { section: SectionId }) {
   const { locale, localeMeta } = useGallery();
   const messages = getSiteMessages(locale);
+  const navigate = useNavigate();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
   const navRef = React.useRef<HTMLElement | null>(null);
   const listRef = React.useRef<HTMLUListElement | null>(null);
-  const activeLinkRef = React.useRef<HTMLAnchorElement | null>(null);
-  const prevSectionRef = React.useRef<SectionId>(section);
-  const glideTimerRef = React.useRef<number | null>(null);
-  const [hoveredId, setHoveredId] = React.useState<SectionId>(null);
-  const [gliding, setGliding] = React.useState(false);
+  const linkRefs = React.useRef<Array<HTMLAnchorElement | null>>([]);
   const [navOverflow, setNavOverflow] = React.useState({ start: false, end: false });
+
+  const pillItems = React.useMemo(() => NAV_ITEMS.map((item) => ({ value: item.id })), []);
+
+  const liquidPill = useToneLiquidPill<Exclude<SectionId, null>>({
+    items: pillItems,
+    activeValue: section ?? undefined,
+    enabled: !reduced,
+    hostRef: listRef,
+    itemRefs: linkRefs,
+    commitOnRelease: true,
+    onSelect: (nextId) => {
+      const target = NAV_ITEMS.find((item) => item.id === nextId);
+      if (target) void navigate({ to: target.to(locale) });
+    },
+  });
 
   React.useEffect(() => {
     const nav = navRef.current;
@@ -233,28 +283,9 @@ function HeaderDock({ section }: { section: SectionId }) {
   }, [locale]);
 
   React.useEffect(() => {
-    if (prevSectionRef.current !== section) {
-      prevSectionRef.current = section;
-      if (!reduced && section !== null) {
-        setGliding(true);
-        if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
-        glideTimerRef.current = window.setTimeout(() => {
-          glideTimerRef.current = null;
-          setGliding(false);
-        }, 220);
-      }
-    }
-  }, [reduced, section]);
-
-  React.useEffect(() => {
-    return () => {
-      if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
-    };
-  }, []);
-
-  React.useEffect(() => {
     const nav = navRef.current;
-    const link = activeLinkRef.current;
+    const activeIdx = NAV_ITEMS.findIndex((item) => item.id === section);
+    const link = activeIdx >= 0 ? linkRefs.current[activeIdx] : null;
     if (!nav || !link || nav.scrollWidth <= nav.clientWidth + 1) return;
     const navRect = nav.getBoundingClientRect();
     const linkRect = link.getBoundingClientRect();
@@ -272,27 +303,6 @@ function HeaderDock({ section }: { section: SectionId }) {
     }
   }, [locale, reduced, section]);
 
-  const updateGlint = React.useCallback(
-    (clientX: number, clientY: number) => {
-      if (reduced) return;
-      const pill = listRef.current?.querySelector<HTMLElement>("[data-tone-glass-highlight]");
-      if (!pill) return;
-      const rect = pill.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const x = Math.max(-20, Math.min(120, ((clientX - rect.left) / rect.width) * 100));
-      const y = Math.max(-20, Math.min(120, ((clientY - rect.top) / rect.height) * 100));
-      pill.style.setProperty("--tone-glint-x", `${x.toFixed(1)}%`);
-      pill.style.setProperty("--tone-glint-y", `${y.toFixed(1)}%`);
-      pill.style.setProperty("--tone-glint-o", "0.75");
-    },
-    [reduced]
-  );
-
-  const clearGlint = React.useCallback(() => {
-    const pill = listRef.current?.querySelector<HTMLElement>("[data-tone-glass-highlight]");
-    if (pill) pill.style.setProperty("--tone-glint-o", "0");
-  }, []);
-
   const isRtl = localeMeta.dir === "rtl";
   const fadeMask =
     navOverflow.start || navOverflow.end
@@ -301,87 +311,90 @@ function HeaderDock({ section }: { section: SectionId }) {
         }, ${navOverflow.end ? "#000 calc(100% - 20px), transparent 100%" : "#000 100%"})`
       : undefined;
 
+  const litSection = liquidPill.previewValue ?? section;
+
   return (
-    <LayoutGroup id={`header-dock-${groupId}`}>
-      <nav
-        ref={navRef}
-        aria-label={messages.nav.primaryAria}
-        style={fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined}
-        className="tone-no-scrollbar flex h-full max-w-full min-w-0 items-center overflow-x-auto overscroll-x-contain lg:overflow-visible"
+    <nav
+      ref={navRef}
+      aria-label={messages.nav.primaryAria}
+      style={fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined}
+      className="tone-no-scrollbar flex h-full max-w-full min-w-0 items-center overflow-x-auto overscroll-x-contain lg:overflow-visible"
+    >
+      <ul
+        ref={listRef}
+        data-tone-glass-host=""
+        className="relative isolate flex w-max shrink-0 items-center gap-0.5 bg-transparent px-0.5 py-0.5 select-none sm:gap-1 sm:px-2 lg:px-0"
       >
-        <ul
-          ref={listRef}
-          data-tone-glass-host=""
-          data-tone-glass-gliding={!reduced && gliding ? "true" : undefined}
-          onPointerMove={(e) => {
-            if (e.pointerType === "mouse") updateGlint(e.clientX, e.clientY);
-          }}
-          onPointerLeave={() => {
-            setHoveredId(null);
-            clearGlint();
-          }}
-          className="relative isolate flex w-max shrink-0 items-center gap-0.5 bg-transparent px-0.5 py-0.5 sm:gap-1 lg:px-0"
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = section === item.id;
-            const hovered = hoveredId === item.id && !active;
-            const label = messages.nav[item.id];
-            return (
-              <li
-                key={item.id}
-                className={
-                  item.id === "showcase"
-                    ? "hidden shrink-0 items-center min-[520px]:flex"
+        <span
+          ref={liquidPill.pillRef}
+          data-nav-underline=""
+          data-glass-highlight=""
+          data-tone-glass-highlight=""
+          aria-hidden="true"
+          style={{ opacity: 0 }}
+          className="tone-glass-pill-active pointer-events-none absolute top-0 left-0 rounded-[var(--tone-radius-pill)]"
+        />
+        {NAV_ITEMS.map((item, idx) => {
+          const active = section === item.id;
+          const lit = litSection === item.id;
+          const label = messages.nav[item.id];
+          return (
+            <li
+              key={item.id}
+              className={
+                item.id === "showcase"
+                  ? "hidden shrink-0 items-center md:flex"
+                  : item.id === "patterns"
+                    ? "hidden shrink-0 items-center min-[560px]:flex"
                     : "flex shrink-0 items-center"
-                }
+              }
+            >
+              <Link
+                ref={(el) => {
+                  linkRefs.current[idx] = el;
+                }}
+                to={item.to(locale)}
+                activeOptions={item.id === "home" ? { exact: true } : undefined}
+                draggable={false}
+                onDragStart={(e) => e.preventDefault()}
+                data-nav-section={item.id}
+                aria-current={active ? "page" : undefined}
+                onPointerEnter={() => preloadRouteSection(item.id, locale)}
+                onPointerDown={(e) => liquidPill.onPointerDownItem(e, item.id)}
+                onClick={(e) => {
+                  if (liquidPill.shouldSuppressClick()) {
+                    e.preventDefault();
+                    return;
+                  }
+                }}
+                onFocus={() => preloadRouteSection(item.id, locale)}
+                className={dockTriggerCls(lit)}
               >
-                <Link
-                  ref={active ? activeLinkRef : undefined}
-                  to={item.to(locale)}
-                  activeOptions={item.id === "home" ? { exact: true } : undefined}
-                  data-nav-section={item.id}
-                  aria-current={active ? "page" : undefined}
-                  onPointerEnter={() => {
-                    setHoveredId(item.id);
-                    preloadRouteSection(item.id, locale);
-                  }}
-                  onFocus={() => preloadRouteSection(item.id, locale)}
-                  className={dockTriggerCls(active)}
-                >
-                  {hovered ? (
-                    <motion.span
-                      layoutId="header-dock-hover"
-                      layoutDependency={hoveredId}
-                      transition={pillTransition}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-hover)]"
-                    />
-                  ) : null}
-                  {active ? (
-                    <motion.span
-                      layoutId="header-dock-underline"
-                      transition={pillTransition}
-                      animate={
-                        !reduced && gliding
-                          ? { scaleX: 1.06, scaleY: 1.12 }
-                          : { scaleX: 1, scaleY: 1 }
-                      }
-                      data-nav-underline=""
-                      data-glass-highlight=""
-                      data-tone-glass-highlight=""
-                      data-gliding={!reduced && gliding ? "true" : undefined}
-                      aria-hidden="true"
-                      className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </LayoutGroup>
+                {active && !liquidPill.ready ? (
+                  <span
+                    aria-hidden="true"
+                    className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                  />
+                ) : null}
+                <span data-tone-pill-label="" className="relative z-10 inline-grid">
+                  <span
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 font-semibold select-none"
+                  >
+                    {label}
+                  </span>
+                  <span
+                    className={`col-start-1 row-start-1 ${lit ? "font-semibold" : "font-medium"}`}
+                  >
+                    {label}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -488,11 +501,11 @@ function MobileMenu({
             className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] lg:hidden"
           >
             <div className="border-b border-[var(--tone-border-subtle)]">
-              <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
+              <div className={`${column} flex h-16 items-center gap-6 px-2.5 sm:px-6`}>
                 <PlainLink
                   to={getLocalizedHomeRoute(locale)}
                   onClick={() => setOpen(false)}
-                  className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target flex min-h-9 items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
                 >
                   <ToneNoteMark size={24} />
                   <ToneNoteWordmark />
@@ -516,10 +529,12 @@ function MobileMenu({
               <nav aria-label={messages.nav.mobileAria} className="flex flex-col gap-6">
                 {/* Group 1: Tools & Appearance */}
                 <div>
-                  <p className={groupCls}>{messages.mobileMenu.toolsAndAppearance}</p>
+                  <h2 className={groupCls}>{messages.mobileMenu.toolsAndAppearance}</h2>
                   <div className={cardCls}>
                     <button
                       type="button"
+                      onPointerDown={() => void loadGlobalCommandMenu()}
+                      onFocus={() => void loadGlobalCommandMenu()}
                       onClick={() => {
                         skipRestoreFocusRef.current = true;
                         setOpen(false);
@@ -546,6 +561,8 @@ function MobileMenu({
                     <button
                       type="button"
                       data-theme-studio-trigger=""
+                      onPointerDown={() => void loadGlobalThemeStudio()}
+                      onFocus={() => void loadGlobalThemeStudio()}
                       onClick={() => {
                         skipRestoreFocusRef.current = true;
                         setOpen(false);
@@ -615,15 +632,40 @@ function MobileMenu({
 
                 {/* Group 2: More */}
                 <div>
-                  <p className={groupCls}>{messages.mobileMenu.more}</p>
+                  <h2 className={groupCls}>{messages.mobileMenu.more}</h2>
                   <div className={cardCls}>
+                    <Link
+                      to={getLocalizedPatternsRoute(locale)}
+                      activeOptions={{ exact: true }}
+                      onClick={() => setOpen(false)}
+                      onMouseEnter={() => preloadRouteSection("patterns", locale)}
+                      onFocus={() => preloadRouteSection("patterns", locale)}
+                      className={`${actionRowCls} min-[560px]:hidden`}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <Layers
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{messages.nav.patterns}</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                    </Link>
+
                     <Link
                       to={getLocalizedShowcaseRoute(locale)}
                       activeOptions={{ exact: true }}
                       onClick={() => setOpen(false)}
                       onMouseEnter={() => preloadRouteSection("showcase", locale)}
                       onFocus={() => preloadRouteSection("showcase", locale)}
-                      className={`${actionRowCls} min-[520px]:hidden`}
+                      className={`${actionRowCls} md:hidden`}
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
                         <LayoutGrid
@@ -703,7 +745,7 @@ function MobileMenu({
                       </span>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
                         strokeWidth={1.5}
                         absoluteStrokeWidth
                       />
@@ -726,12 +768,15 @@ function MobileMenu({
                         <span className="truncate">{messages.nav.blog}</span>
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-1.5">
-                        <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
+                        <span
+                          dir="ltr"
+                          className="text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]"
+                        >
                           chendahuang.com
                         </span>
                         <ArrowUpRight
                           aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                          className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
@@ -793,16 +838,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [scrolled, setScrolled] = React.useState(false);
   const [commandMounted, setCommandMounted] = React.useState(false);
+  const [commandCommitted, setCommandCommitted] = React.useState(false);
   const [commandInitialSource, setCommandInitialSource] = React.useState<"keyboard" | "pointer">(
     "pointer"
   );
   const [commandRequestSeq, setCommandRequestSeq] = React.useState(0);
   const [themeStudioMounted, setThemeStudioMounted] = React.useState(false);
+  const [themeStudioCommitted, setThemeStudioCommitted] = React.useState(false);
   const [activeStudioPanel, setActiveStudioPanel] = React.useState<StudioPanelKind | null>(null);
   const [studioRequest, setStudioRequest] = React.useState<{
     kind: StudioPanelKind;
     seq: number;
   }>({ kind: "color", seq: 0 });
+
+  const handleCommandCommitted = React.useCallback(() => setCommandCommitted(true), []);
+  const handleThemeStudioCommitted = React.useCallback(() => setThemeStudioCommitted(true), []);
+
+  // Cancel a pending lazy Command Palette / Theme Studio open if Escape is pressed before the chunk commits.
+  React.useEffect(() => {
+    const pendingCommand = commandMounted && !commandCommitted;
+    const pendingStudio = themeStudioMounted && !themeStudioCommitted;
+    if (!pendingCommand && !pendingStudio) return;
+    const onPendingEscape = (e: KeyboardEvent) => {
+      if (isImeComposing(e) || e.defaultPrevented) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (pendingCommand) setCommandMounted(false);
+        if (pendingStudio) setThemeStudioMounted(false);
+      }
+    };
+    window.addEventListener("keydown", onPendingEscape, true);
+    return () => window.removeEventListener("keydown", onPendingEscape, true);
+  }, [commandMounted, commandCommitted, themeStudioMounted, themeStudioCommitted]);
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -811,50 +878,79 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lazily mount GlobalCommandMenu only when first triggered via ⌘K or custom event.
+  const dismissSiblingOverlaysForCommand = React.useCallback(() => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent(CLOSE_LANG_SWITCHER_EVENT));
+    window.dispatchEvent(new CustomEvent(CLOSE_STUDIO_PANELS_EVENT));
+  }, []);
+
+  // Always keep sibling global overlays mutually exclusive on ⌘K / OPEN_COMMAND_EVENT,
+  // and lazily mount GlobalCommandMenu on the first trigger.
   React.useEffect(() => {
-    if (commandMounted) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.isComposing) {
-        e.preventDefault();
-        setCommandInitialSource("keyboard");
+      if (
+        !e.defaultPrevented &&
+        !isImeComposing(e) &&
+        (e.metaKey || e.ctrlKey) &&
+        !e.altKey &&
+        e.key.toLowerCase() === "k"
+      ) {
+        dismissSiblingOverlaysForCommand();
+        if (!commandMounted) {
+          e.preventDefault();
+          e.stopPropagation();
+          setCommandInitialSource("keyboard");
+          setCommandRequestSeq((s) => s + 1);
+          setCommandMounted(true);
+        }
+      }
+    };
+    const onOpenEvent = () => {
+      dismissSiblingOverlaysForCommand();
+      if (!commandMounted) {
+        setCommandInitialSource("pointer");
         setCommandRequestSeq((s) => s + 1);
         setCommandMounted(true);
       }
     };
-    const onOpenEvent = () => {
-      setCommandInitialSource("pointer");
-      setCommandRequestSeq((s) => s + 1);
-      setCommandMounted(true);
-    };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
     };
-  }, [commandMounted]);
+  }, [commandMounted, dismissSiblingOverlaysForCommand]);
 
   // Lazily mount GlobalThemeStudio only when first triggered via ⌘⇧, / Ctrl+Shift+, or custom event.
   React.useEffect(() => {
     if (themeStudioMounted) return;
+    const closeLangSwitcher = () => {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent(CLOSE_LANG_SWITCHER_EVENT));
+      }
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (
+        !e.defaultPrevented &&
+        !isImeComposing(e) &&
         (e.metaKey || e.ctrlKey) &&
+        !e.altKey &&
         e.shiftKey &&
-        (e.key === "," || e.code === "Comma") &&
-        !e.isComposing
+        (e.key === "," || e.code === "Comma")
       ) {
         e.preventDefault();
+        closeLangSwitcher();
         setStudioRequest((prev) => ({ kind: "color", seq: prev.seq + 1 }));
         setThemeStudioMounted(true);
       }
     };
     const onOpenColorEvent = () => {
+      closeLangSwitcher();
       setStudioRequest((prev) => ({ kind: "color", seq: prev.seq + 1 }));
       setThemeStudioMounted(true);
     };
     const onOpenFontEvent = () => {
+      closeLangSwitcher();
       preloadFontPresetStylesheets();
       setStudioRequest((prev) => ({ kind: "font", seq: prev.seq + 1 }));
       setThemeStudioMounted(true);
@@ -870,10 +966,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [themeStudioMounted]);
 
   const handleOpenCommand = React.useCallback(() => {
+    dismissSiblingOverlaysForCommand();
     setCommandInitialSource("pointer");
     setCommandRequestSeq((s) => s + 1);
     setCommandMounted(true);
-  }, []);
+  }, [dismissSiblingOverlaysForCommand]);
 
   const handleOpenThemeStudio = React.useCallback(() => {
     if (typeof window !== "undefined") {
@@ -889,16 +986,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)]">
-      {/* Sticky Header — Borderless at scroll top on homepage, glass backdrop fades in on scroll */}
-      <header
-        className={`tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full ${
-          solidHeader ? "border-b border-[var(--tone-border-subtle)]" : ""
-        }`}
-      >
-        {/* Independent -z-10 Tone Glass Bar backdrop (auto-degrades under reduced-transparency / high-contrast / forced-colors) */}
+      {/* Sticky Header — Crisp solid surface + 1px bottom hairline rail on scroll (zero muddy fade haze) */}
+      <header className="tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full">
         <div
           aria-hidden="true"
-          className={`site-header-backdrop absolute inset-0 -z-10 border-0 shadow-none transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] ${
+          className={`site-header-backdrop pointer-events-none absolute inset-0 -z-10 border-0 border-b border-[var(--tone-rail)] shadow-none transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] ${
             solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
@@ -917,8 +1009,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </PlainLink>
           </div>
 
-          {/* Center: Always-Visible Primary Navigation (Home · Components · System · AI · Showcase) */}
-          <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden lg:absolute lg:inset-y-0 lg:left-1/2 lg:w-max lg:flex-none lg:-translate-x-1/2 lg:items-stretch lg:overflow-visible">
+          {/* Center: Primary Navigation (Home · Components · Patterns · System · AI · Showcase) */}
+          <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden xl:absolute xl:inset-y-0 xl:left-1/2 xl:w-max xl:flex-none xl:-translate-x-1/2 xl:items-stretch xl:overflow-visible">
             <HeaderDock section={section} />
           </div>
 
@@ -951,7 +1043,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   `${messages.header.themeTitlePrefix} · ${messages.header.themePalettesSuffix(TONE_ALL_ACCENT_PRESETS.length)}`,
                   isNonMac
                 )}
-                className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
               >
                 <Palette className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               </button>
@@ -1044,13 +1136,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label={messages.nav.footerAria}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-5 md:gap-y-2.5"
             >
-              <PlainLink to={getLocalizedComponentsRoute(locale)} className={footLink}>
+              <PlainLink
+                to={getLocalizedComponentsRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("components", locale)}
+                onFocus={() => preloadRouteSection("components", locale)}
+                className={footLink}
+              >
                 {messages.nav.components}
               </PlainLink>
-              <PlainLink to={getLocalizedSystemRoute(locale)} className={footLink}>
+              <PlainLink
+                to={getLocalizedPatternsRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("patterns", locale)}
+                onFocus={() => preloadRouteSection("patterns", locale)}
+                className={footLink}
+              >
+                {messages.nav.patterns}
+              </PlainLink>
+              <PlainLink
+                to={getLocalizedSystemRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("system", locale)}
+                onFocus={() => preloadRouteSection("system", locale)}
+                className={footLink}
+              >
                 {messages.nav.system}
               </PlainLink>
-              <PlainLink to={getLocalizedAiRoute(locale)} className={footLink}>
+              <PlainLink
+                to={getLocalizedAiRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("ai", locale)}
+                onFocus={() => preloadRouteSection("ai", locale)}
+                className={footLink}
+              >
                 {messages.nav.ai}
               </PlainLink>
               <PlainLink
@@ -1102,10 +1217,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               rel="noreferrer"
               className="tone-focus tone-touch-target inline-flex min-h-9 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] md:min-h-0"
             >
-              <span>chendahuang.com</span>
+              <span dir="ltr">chendahuang.com</span>
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-3.5 shrink-0"
+                className="tone-rtl-flip size-3.5 shrink-0"
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
@@ -1116,11 +1231,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {commandMounted ? (
         <React.Suspense fallback={null}>
-          <GlobalCommandMenu
+          <SyncFirstGlobalCommandMenu
             defaultOpen
             initialTriggerSource={commandInitialSource}
             openRequestSeq={commandRequestSeq}
           />
+          <SuspenseCommitSentinel onCommit={handleCommandCommitted} />
         </React.Suspense>
       ) : null}
 
@@ -1132,6 +1248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             panelRequest={studioRequest}
             onActivePanelChange={setActiveStudioPanel}
           />
+          <SuspenseCommitSentinel onCommit={handleThemeStudioCommitted} />
         </React.Suspense>
       ) : null}
     </div>

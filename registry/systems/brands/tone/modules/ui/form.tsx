@@ -5,6 +5,7 @@ import { Form as BaseForm } from "@base-ui/react/form";
 import { useField, useForm, useStore } from "@tanstack/react-form";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { isImeComposing } from "../runtime";
 import { ToneField, ToneFormErrorsContext, type ToneFieldProps } from "./field";
 
 export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
@@ -24,6 +25,7 @@ export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(functio
     validationMode = "onSubmit",
     onFormSubmit,
     onSubmit,
+    onKeyDown,
     className = "",
     style,
     children,
@@ -39,6 +41,13 @@ export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(functio
         validationMode={validationMode}
         onFormSubmit={onFormSubmit ? (values) => onFormSubmit(values) : undefined}
         onSubmit={onSubmit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && isImeComposing(e)) {
+            e.preventDefault();
+            return;
+          }
+          onKeyDown?.(e);
+        }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn("flex w-full min-w-0 flex-col gap-4", className)}
         {...rest}

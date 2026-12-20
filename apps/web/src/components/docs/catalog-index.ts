@@ -5,8 +5,26 @@
 
 export type ComponentCategoryId = "core" | "form" | "overlay" | "navigation" | "data" | "blocks";
 
+export type CatalogKind = "component" | "pattern";
+
+export type PatternCategoryId = "pages" | "workflows" | "editorial" | "ai-scenes";
+
+export type ComponentIndexCategoryId = "core" | "form" | "overlay" | "navigation" | "data" | "ai";
+
 export interface ComponentCategorySpec {
   readonly id: ComponentCategoryId;
+  readonly labelZh: string;
+  readonly labelEn: string;
+}
+
+export interface ComponentIndexCategorySpec {
+  readonly id: ComponentIndexCategoryId;
+  readonly labelZh: string;
+  readonly labelEn: string;
+}
+
+export interface PatternCategorySpec {
+  readonly id: PatternCategoryId;
   readonly labelZh: string;
   readonly labelEn: string;
 }
@@ -18,6 +36,22 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategorySpec[] = [
   { id: "navigation", labelZh: "导航与布局", labelEn: "Navigation & Layout" },
   { id: "data", labelZh: "数据与反馈", labelEn: "Data & Feedback" },
   { id: "blocks", labelZh: "AI 与区块", labelEn: "AI & Blocks" },
+] as const;
+
+export const COMPONENT_INDEX_CATEGORIES: readonly ComponentIndexCategorySpec[] = [
+  { id: "core", labelZh: "基础与交互", labelEn: "Core & Motion" },
+  { id: "form", labelZh: "表单输入", labelEn: "Forms" },
+  { id: "overlay", labelZh: "浮层与弹窗", labelEn: "Overlays" },
+  { id: "navigation", labelZh: "导航与布局", labelEn: "Navigation & Layout" },
+  { id: "data", labelZh: "数据与反馈", labelEn: "Data & Feedback" },
+  { id: "ai", labelZh: "AI 基础件", labelEn: "AI Primitives" },
+] as const;
+
+export const PATTERN_CATEGORIES: readonly PatternCategorySpec[] = [
+  { id: "pages", labelZh: "整页场景", labelEn: "Full Pages" },
+  { id: "workflows", labelZh: "业务流程", labelEn: "Workflows" },
+  { id: "editorial", labelZh: "内容区块", labelEn: "Editorial" },
+  { id: "ai-scenes", labelZh: "AI 编排", labelEn: "AI Orchestration" },
 ] as const;
 
 export type CatalogChunkId =
@@ -42,11 +76,6 @@ export interface ComponentCatalogIndexEntry {
   readonly chunk: CatalogChunkId;
   readonly keywords: readonly string[];
 }
-
-export const COMPONENT_SLUG_ALIASES: Readonly<Record<string, string>> = {
-  toast: "toaster",
-  "liquid-action-button": "stateful-button",
-};
 
 export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
@@ -641,12 +670,12 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "drawer",
     name: "Drawer",
-    nameZh: "侧滑抽屉",
+    nameZh: "底部抽屉",
     exportName: "ToneDrawer",
     category: "overlay",
     registryItem: "drawer",
     chunk: "overlay",
-    keywords: ["slideover", "panel", "aside", "侧滑", "面板"],
+    keywords: ["bottom", "sheet", "drawer", "drag", "snap", "底部抽屉", "底部滑出", "拖拽抽屉"],
   },
   {
     slug: "popover",
@@ -733,7 +762,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     name: "Image Compare",
     nameZh: "图像对比滑块",
     exportName: "ToneImageCompare",
-    category: "overlay",
+    category: "core",
     registryItem: "lightbox",
     chunk: "overlay",
     keywords: ["before-after", "diff", "slider", "split", "compare", "图像对比", "前后对比"],
@@ -911,7 +940,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "page-header",
     name: "Page Header",
-    nameZh: "页头栏",
+    nameZh: "页头",
     exportName: "TonePageHeader",
     category: "navigation",
     registryItem: "shells",
@@ -1271,7 +1300,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "chart-sync-provider",
     name: "Chart Sync Provider",
-    nameZh: "多图联动容器",
+    nameZh: "多图联动",
     exportName: "ToneChartSyncProvider",
     category: "data",
     registryItem: "charts",
@@ -1283,7 +1312,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     name: "Shortcut Recorder",
     nameZh: "快捷键录制器",
     exportName: "ToneShortcutRecorder",
-    category: "blocks",
+    category: "form",
     registryItem: "patterns",
     chunk: "patterns",
     keywords: ["shortcut", "hotkey", "keybinding", "kbd", "recorder", "快捷键", "按键录制"],
@@ -1330,12 +1359,12 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "activity-feed",
     name: "Activity Feed",
-    nameZh: "活动时间流",
+    nameZh: "变更动态",
     exportName: "ToneActivityFeed",
     category: "blocks",
     registryItem: "patterns",
     chunk: "patterns",
-    keywords: ["activity", "audit", "log", "diff", "events", "活动流", "审计日志"],
+    keywords: ["activity", "audit", "log", "diff", "events", "变更动态", "活动流", "审计日志"],
   },
   {
     slug: "kanban-board",
@@ -1389,12 +1418,12 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "prompt-composer",
     name: "Prompt Composer",
-    nameZh: "AI 提示输入框",
+    nameZh: "对话输入框",
     exportName: "TonePromptComposer",
     category: "blocks",
     registryItem: "prompt-composer",
     chunk: "ai",
-    keywords: ["chat", "input", "llm", "mention", "composer", "对话框输入"],
+    keywords: ["chat", "input", "llm", "mention", "composer", "对话输入框", "对话框输入"],
   },
   {
     slug: "chat-message",
@@ -1449,12 +1478,12 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "approval-card",
     name: "Approval Card",
-    nameZh: "权限审批卡",
+    nameZh: "操作审批卡",
     exportName: "ToneApprovalCard",
     category: "blocks",
     registryItem: "approval-card",
     chunk: "ai",
-    keywords: ["hitl", "permission", "confirm", "agent", "审批", "授权"],
+    keywords: ["hitl", "permission", "confirm", "agent", "操作审批卡", "审批", "授权"],
   },
   {
     slug: "diff-viewer",
@@ -1538,7 +1567,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "chat-thread",
     name: "Chat Thread",
-    nameZh: "对话流容器",
+    nameZh: "对话流",
     exportName: "ToneChatThread",
     category: "blocks",
     registryItem: "ai",
@@ -1548,12 +1577,22 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "tool-call-card",
     name: "Tool Call Card",
-    nameZh: "工具调用结果卡",
+    nameZh: "工具调用卡",
     exportName: "ToneToolCallCard",
     category: "blocks",
     registryItem: "ai",
     chunk: "ai",
-    keywords: ["tool", "terminal", "sql", "search", "mcp", "result", "工具结果", "调用卡片"],
+    keywords: [
+      "tool",
+      "terminal",
+      "sql",
+      "search",
+      "mcp",
+      "result",
+      "工具调用卡",
+      "工具结果",
+      "调用卡片",
+    ],
   },
   {
     slug: "context-tray",
@@ -1568,12 +1607,21 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "agent-graph",
     name: "Agent Graph",
-    nameZh: "多智能体 DAG 图",
+    nameZh: "智能体编排图",
     exportName: "ToneAgentGraph",
     category: "blocks",
     registryItem: "ai",
     chunk: "ai",
-    keywords: ["dag", "graph", "workflow", "multi-agent", "pipeline", "拓扑图", "编排图"],
+    keywords: [
+      "dag",
+      "graph",
+      "workflow",
+      "multi-agent",
+      "pipeline",
+      "智能体编排图",
+      "拓扑图",
+      "编排图",
+    ],
   },
   {
     slug: "glass",
@@ -1909,7 +1957,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     name: "Showcase Card",
     nameZh: "作品展示卡",
     exportName: "ToneShowcaseCard",
-    category: "navigation",
+    category: "core",
     registryItem: "editorial",
     chunk: "editorial-blocks",
     keywords: ["gallery", "card", "media", "portfolio", "展示卡"],
@@ -1919,7 +1967,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     name: "Action Tile",
     nameZh: "操作卡片",
     exportName: "ToneActionTile",
-    category: "navigation",
+    category: "core",
     registryItem: "editorial",
     chunk: "editorial-blocks",
     keywords: ["cta", "tile", "card", "link", "入口卡"],
@@ -1929,7 +1977,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     name: "Marquee",
     nameZh: "无缝滚动带",
     exportName: "ToneMarquee",
-    category: "navigation",
+    category: "core",
     registryItem: "editorial",
     chunk: "editorial-blocks",
     keywords: ["ticker", "logos", "scroll", "ribbon", "跑马灯"],
@@ -1939,7 +1987,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     name: "Slash Menu",
     nameZh: "斜杠指令菜单",
     exportName: "ToneSlashMenu",
-    category: "navigation",
+    category: "overlay",
     registryItem: "editorial",
     chunk: "editorial-blocks",
     keywords: ["slash", "command", "editor", "notion", "blocks", "斜杠菜单", "插入块"],
@@ -1957,19 +2005,19 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "document-header",
     name: "Document Header",
-    nameZh: "文档元信息头",
+    nameZh: "文档页头",
     exportName: "ToneDocumentHeader",
     category: "navigation",
     registryItem: "editorial",
     chunk: "editorial-blocks",
-    keywords: ["doc", "article", "header", "metadata", "wiki", "文档头", "知识库"],
+    keywords: ["doc", "article", "header", "metadata", "wiki", "文档页头", "文档头", "知识库"],
   },
   {
     slug: "bookmark-card",
     name: "Bookmark Card",
     nameZh: "链接书签卡",
     exportName: "ToneBookmarkCard",
-    category: "navigation",
+    category: "data",
     registryItem: "editorial",
     chunk: "editorial-blocks",
     keywords: ["bookmark", "link", "embed", "preview", "reference", "书签卡", "外链预览"],
@@ -1987,7 +2035,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   {
     slug: "directory-header",
     name: "Directory Header",
-    nameZh: "目录页头统计栏",
+    nameZh: "目录页头",
     exportName: "ToneDirectoryHeader",
     category: "navigation",
     registryItem: "editorial",
@@ -1996,18 +2044,28 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "auth-glass-block",
-    name: "Auth Glass Block",
-    nameZh: "浮层玻璃认证区块",
+    name: "Auth Glass",
+    nameZh: "登录验证",
     exportName: "ToneAuthGlassBlock",
     category: "blocks",
     registryItem: "blocks",
     chunk: "editorial-blocks",
-    keywords: ["login", "otp", "auth", "signup", "block", "登录认证"],
+    keywords: [
+      "login",
+      "otp",
+      "auth",
+      "signup",
+      "block",
+      "登录验证",
+      "登录认证",
+      "毛玻璃",
+      "浮层玻璃",
+    ],
   },
   {
     slug: "settings-workspace-block",
-    name: "Settings Workspace Block",
-    nameZh: "设置中心区块",
+    name: "Settings Workspace",
+    nameZh: "设置中心",
     exportName: "ToneSettingsWorkspaceBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2016,8 +2074,8 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "ai-workspace-block",
-    name: "AI Workspace Block",
-    nameZh: "AI 协作工作台区块",
+    name: "AI Workspace",
+    nameZh: "AI 协作工作台",
     exportName: "ToneAiWorkspaceBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2026,8 +2084,8 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "analytics-dashboard-block",
-    name: "Analytics Dashboard Block",
-    nameZh: "数据分析仪表盘区块",
+    name: "Analytics Dashboard",
+    nameZh: "数据分析仪表盘",
     exportName: "ToneAnalyticsDashboardBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2036,8 +2094,8 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "editorial-portal-block",
-    name: "Editorial Portal Block",
-    nameZh: "内容门户区块",
+    name: "Editorial Portal",
+    nameZh: "内容门户",
     exportName: "ToneEditorialPortalBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2046,8 +2104,8 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "agent-studio-block",
-    name: "Agent Studio Block",
-    nameZh: "AI Agent 工作室区块",
+    name: "Agent Studio",
+    nameZh: "智能体工作室",
     exportName: "ToneAgentStudioBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2056,8 +2114,8 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "issue-workspace-block",
-    name: "Issue Workspace Block",
-    nameZh: "研发工单工作台区块",
+    name: "Issue Workspace",
+    nameZh: "研发工单工作台",
     exportName: "ToneIssueWorkspaceBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2066,8 +2124,8 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "billing-team-block",
-    name: "Billing & Team Block",
-    nameZh: "计费与团队权限区块",
+    name: "Billing & Team",
+    nameZh: "计费与团队权限",
     exportName: "ToneBillingTeamBlock",
     category: "blocks",
     registryItem: "blocks",
@@ -2076,25 +2134,123 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
   },
   {
     slug: "onboarding-wizard-block",
-    name: "Onboarding Wizard Block",
-    nameZh: "新手引导页",
+    name: "Onboarding Wizard",
+    nameZh: "初始化向导",
     exportName: "ToneOnboardingWizardBlock",
     category: "blocks",
     registryItem: "blocks",
     chunk: "editorial-blocks",
-    keywords: ["onboarding", "wizard", "stepper", "setup", "block", "引导向导"],
+    keywords: ["onboarding", "wizard", "stepper", "setup", "block", "初始化向导", "引导向导"],
   },
   {
     slug: "knowledge-docs-block",
-    name: "Knowledge Docs Block",
-    nameZh: "知识库文档工作台区块",
+    name: "Knowledge Docs",
+    nameZh: "知识库工作台",
     exportName: "ToneKnowledgeDocsBlock",
     category: "blocks",
     registryItem: "blocks",
     chunk: "editorial-blocks",
-    keywords: ["docs", "knowledge", "wiki", "toc", "callout", "annotation", "block", "知识库"],
+    keywords: [
+      "docs",
+      "knowledge",
+      "wiki",
+      "toc",
+      "callout",
+      "annotation",
+      "block",
+      "知识库工作台",
+      "知识库",
+    ],
   },
 ];
+
+const PATTERN_CATEGORY_BY_SLUG: Readonly<Record<string, PatternCategoryId>> = {
+  // Full-page scene workspaces & layout shells (12)
+  "auth-glass-block": "pages",
+  "settings-workspace-block": "pages",
+  "ai-workspace-block": "pages",
+  "analytics-dashboard-block": "pages",
+  "editorial-portal-block": "pages",
+  "agent-studio-block": "pages",
+  "issue-workspace-block": "pages",
+  "billing-team-block": "pages",
+  "onboarding-wizard-block": "pages",
+  "knowledge-docs-block": "pages",
+  "app-shell": "pages",
+  "status-view": "pages",
+  // Reusable business workflow compositions (14)
+  "property-inspector": "workflows",
+  "master-detail": "workflows",
+  "notification-center": "workflows",
+  "activity-feed": "workflows",
+  "kanban-board": "workflows",
+  "permission-matrix": "workflows",
+  "api-key-list": "workflows",
+  "pricing-table": "workflows",
+  "settings-section": "workflows",
+  "filter-bar": "workflows",
+  "shortcut-sheet": "workflows",
+  tour: "workflows",
+  "chart-card": "workflows",
+  "chart-sync-provider": "workflows",
+  // Editorial / landing page sections (9)
+  "editorial-hero": "editorial",
+  "indexed-list": "editorial",
+  "feature-stage": "editorial",
+  "directory-bar": "editorial",
+  "annotation-thread": "editorial",
+  "document-header": "editorial",
+  "directory-header": "editorial",
+  "page-header": "editorial",
+  "spatial-stage": "editorial",
+  // Composite AI orchestration views (12)
+  "chat-thread": "ai-scenes",
+  "artifact-canvas": "ai-scenes",
+  "agent-graph": "ai-scenes",
+  "agent-tree": "ai-scenes",
+  "agent-plan-card": "ai-scenes",
+  "context-tray": "ai-scenes",
+  "tool-call-card": "ai-scenes",
+  "tool-trace": "ai-scenes",
+  "prompt-composer": "ai-scenes",
+  "approval-card": "ai-scenes",
+  "inline-review": "ai-scenes",
+  "diff-viewer": "ai-scenes",
+};
+
+export function getPatternCategory(
+  entry: Pick<ComponentCatalogIndexEntry, "slug">
+): PatternCategoryId | null {
+  return PATTERN_CATEGORY_BY_SLUG[entry.slug] ?? null;
+}
+
+export function getCatalogKind(entry: Pick<ComponentCatalogIndexEntry, "slug">): CatalogKind {
+  return PATTERN_CATEGORY_BY_SLUG[entry.slug] ? "pattern" : "component";
+}
+
+export function getComponentIndexCategory(
+  entry: Pick<ComponentCatalogIndexEntry, "slug" | "category">
+): ComponentIndexCategoryId | null {
+  if (PATTERN_CATEGORY_BY_SLUG[entry.slug]) return null;
+  if (entry.category === "blocks") return "ai";
+  return entry.category;
+}
+
+export const COMPONENT_ONLY_INDEX: readonly ComponentCatalogIndexEntry[] =
+  COMPONENT_CATALOG_INDEX.filter((entry) => getCatalogKind(entry) === "component");
+
+export const PATTERN_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] =
+  COMPONENT_CATALOG_INDEX.filter((entry) => getCatalogKind(entry) === "pattern");
+
+export const ORDERED_COMPONENT_INDEX: readonly ComponentCatalogIndexEntry[] =
+  COMPONENT_INDEX_CATEGORIES.flatMap((cat) =>
+    COMPONENT_ONLY_INDEX.filter((entry) => getComponentIndexCategory(entry) === cat.id)
+  );
+
+export const ORDERED_PATTERN_INDEX: readonly ComponentCatalogIndexEntry[] =
+  PATTERN_CATEGORIES.flatMap((cat) =>
+    PATTERN_CATALOG_INDEX.filter((entry) => getPatternCategory(entry) === cat.id)
+  );
 
 const COMPONENT_CATALOG_INDEX_MAP = new Map<string, ComponentCatalogIndexEntry>(
   COMPONENT_CATALOG_INDEX.map((entry) => [entry.slug, entry])
@@ -2102,8 +2258,7 @@ const COMPONENT_CATALOG_INDEX_MAP = new Map<string, ComponentCatalogIndexEntry>(
 
 export function resolveComponentSlug(rawSlug: string | undefined): string | undefined {
   if (!rawSlug) return undefined;
-  const normalized = rawSlug.trim().toLowerCase();
-  return COMPONENT_SLUG_ALIASES[normalized] ?? normalized;
+  return rawSlug.trim().toLowerCase();
 }
 
 export function findComponentIndexEntry(

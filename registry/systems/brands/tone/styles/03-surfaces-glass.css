@@ -1,37 +1,48 @@
 /* ==========================================================================
- * Module 03: 3-Primitive Pure CSS Overlay-Only Glass Engine (Light + Dark Paired)
- * Primitives:
+ * Module 03: Solid-First Overlay Surfaces & Optional Media-Only Glass (Light + Dark Paired)
+ * Default Primitives (Crisp Opaque Paper — zero fake frost on neutral grounds):
  *   1. .tone-glass-bar          — Sticky headers, chrome bars & scroll-aware bars
  *   2. .tone-glass-floating     — Dialogs, popovers, menus, docks, floating bars & toasts
- *   3. .tone-glass-pill-active  — Zero-Track Airy Liquid Droplet active capsule
+ *   3. .tone-glass-pill-active  — Horizontal switcher solid paper active capsule
+ *
+ * Optional Media-Only Frosted Glass:
+ *   4. .tone-glass-media        — Low-opacity frosted surface strictly for small controls/badges
+ *                                 directly over photos, maps, videos, or rich imagery
+ *
  * Note: Tier 2 layout glass (Vessel) and legacy alias classes are permanently retired.
  *       Opaque cards (.tone-card, .tone-code-surface, .tone-dropzone) are never touched here.
  *       Clarity presets ([data-tone-glass-clarity]) live in 01-tokens.generated.css.
  * ========================================================================== */
 
-:where(.tone-glass-bar, .tone-glass-floating, .tone-glass-interactive) {
+:where(.tone-glass-bar, .tone-glass-floating, .tone-glass-media, .tone-glass-interactive) {
   position: relative;
   isolation: isolate;
 }
 
-/* Base Opaque Fallbacks when backdrop-filter is unsupported */
+/* Primitive 1 — Sticky & Structural Chrome Bar (Crisp Solid Paper, Zero Fake Frost) */
 .tone-glass-bar {
-  background-color: var(--tone-bg-popover);
+  background-color: var(--tone-bg);
   background-image: none;
   color: var(--tone-ink);
-  border-color: var(--tone-border-strong);
+  border-color: var(--tone-glass-bar-border, var(--tone-rail));
   box-shadow: var(--tone-glass-bar-shadow);
 }
 
+/* Primitive 2 — Floating Overlay Chrome (Dialogs, Popovers, Menus, Docks, Toasts — Solid Paper) */
 .tone-glass-floating {
   background-color: var(--tone-bg-popover);
   background-image: none;
   color: var(--tone-ink);
-  border-color: var(--tone-border-strong);
+  border-color: var(--tone-border);
   box-shadow: var(--tone-shadow-popover);
 }
 
-/* Scroll-Aware Header: Flush & Invisible at Rest, Floats into .tone-glass-bar Optics on Scroll */
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-glass-floating {
+  border-color: var(--tone-border-strong);
+}
+
+/* Scroll-Aware Header: Flush & Invisible at Rest, Crisp Solid Surface + Hairline Rail on Scroll */
 .tone-scroll-header {
   background-color: transparent;
   background-image: none;
@@ -44,87 +55,38 @@
 }
 
 .tone-scroll-header[data-scrolled="true"] {
-  background-color: var(--tone-bg-popover);
+  background-color: var(--tone-bg);
   background-image: none;
-  border-color: var(--tone-border);
-  border-bottom-color: var(--tone-border);
-  box-shadow: var(--tone-shadow-xs);
+  border-color: var(--tone-glass-bar-border, var(--tone-rail));
+  border-bottom-color: var(--tone-glass-bar-border, var(--tone-rail));
+  box-shadow: var(--tone-glass-bar-shadow);
 }
 
-/* Progressive 3-Primitive Pure CSS Overlay Glass Optical Layer (requires backdrop-filter support) */
+/* Optional Media-Only Frosted Glass (Opaque Fallback When backdrop-filter Is Unavailable) */
+.tone-glass-media {
+  background-color: var(--tone-bg-popover);
+  background-image: none;
+  color: var(--tone-ink);
+  border-color: var(--tone-border);
+  box-shadow: var(--tone-shadow-popover);
+}
+
+/* Progressive Media-Only Frosted Layer + Tactile Drag Lens + Edge Feathering */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  /* Primitive 1 — Sticky & Structural Chrome Bar (Zero Top-Edge Glare, Zero Brightness Lift) */
-  .tone-glass-bar {
-    background-color: var(--tone-glass-bar-bg);
+  .tone-glass-media {
+    background-color: var(--tone-glass-media-bg);
     background-image: none;
-    border-color: var(--tone-glass-bar-border);
-    box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 140%)));
-    backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 140%)));
-  }
-
-  .tone-scroll-header[data-scrolled="true"] {
-    background-color: var(--tone-glass-bar-bg);
-    background-image: none;
-    border-bottom-color: var(--tone-glass-bar-border);
-    box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 140%)));
-    backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 140%)));
-  }
-
-  /* Primitive 2 — Floating Overlay Chrome (Dialogs, Popovers, Menus, Docks, Floating Bars, Toasts) */
-  .tone-glass-floating {
-    background-color: var(--tone-glass-floating-bg);
-    background-image: var(--tone-glass-floating-fill);
-    border-color: var(--tone-glass-floating-border);
-    box-shadow: var(--tone-glass-floating-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur))
-      saturate(var(--tone-glass-floating-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-floating-blur))
-      saturate(var(--tone-glass-floating-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-  }
-
-  /* Pure Achromatic 135° Fresnel Hairline Rim on Floating Overlays */
-  .tone-glass-floating::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    z-index: 2;
-    background: linear-gradient(
-      135deg,
-      var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 34%,
-      transparent 54%,
-      var(--tone-glass-specular-bottom) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
+    border-color: var(--tone-glass-media-border);
+    box-shadow: var(--tone-glass-media-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-media-blur, 16px))
+      saturate(var(--tone-glass-media-saturate, 145%));
+    backdrop-filter: blur(var(--tone-glass-media-blur, 16px))
+      saturate(var(--tone-glass-media-saturate, 145%));
   }
 
   /* Edge-to-Edge Full-Width Glass Bars: Suppress 4-Sided Box Rim */
   [data-tone-glass-edge="bar"]::before {
     display: none;
-  }
-
-  /* Dark Floating Glass Outer Separation Hairline */
-  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
-    .tone-glass-floating {
-    border-color: var(--tone-glass-edge-outer);
   }
 
   /* Achromatic Crystal Droplet Magnifying Lens on Active Switch & Slider Drag */
@@ -327,6 +289,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     z-index: -1;
     opacity: var(--tone-glint-o, 0);
@@ -345,6 +308,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
   z-index: -1;
   opacity: var(--tone-glint-o, 1);
@@ -376,90 +340,37 @@
   }
 }
 
-/* Primitive 3 — Airy Liquid Droplet Glass Pill Indicator inside Tab Bars, Segmented Controls, Docks & Pagination */
+/* Primitive 3 — Crisp Solid Paper Active Capsule (Apple G² Continuous Capsule, zero blur/glare) */
 .tone-glass-pill-active {
+  z-index: 0;
   overflow: hidden;
+  contain: layout style;
+  transform-origin: 0 50%;
+  will-change: transform;
   border-radius: var(--tone-radius-pill);
-  corner-shape: round;
+  corner-shape: superellipse(1.06);
   background-color: var(--tone-bg-surface);
   background-image: none;
-  border: 1px solid var(--tone-border-strong);
+  border: 1px solid var(--tone-border);
   box-shadow: var(--tone-shadow-xs);
-  --tone-glint-x: 50%;
-  --tone-glint-y: 0%;
-  --tone-glint-o: 0;
   transition:
     background-color var(--tone-dur-micro) var(--tone-ease-out),
-    border-color var(--tone-dur-micro) var(--tone-ease-out),
-    box-shadow var(--tone-dur-control) var(--tone-ease-out);
+    border-color var(--tone-dur-micro) var(--tone-ease-out);
 }
 
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   .tone-glass-pill-active {
-    background-color: var(--tone-glass-pill-bg);
-    background-image: var(--tone-glass-pill-fill);
-    border: 1px solid var(--tone-glass-pill-border);
-    box-shadow: var(--tone-glass-pill-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-pill-blur))
-      saturate(var(--tone-glass-pill-saturate)) brightness(var(--tone-glass-brightness));
-    backdrop-filter: blur(var(--tone-glass-pill-blur)) saturate(var(--tone-glass-pill-saturate))
-      brightness(var(--tone-glass-brightness));
-  }
+  background-color: var(--tone-bg-elevated);
+  border-color: var(--tone-border-strong);
+}
 
-  /* 135° Pure Achromatic Fresnel Hairline Specular Rim */
-  .tone-glass-pill-active::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: linear-gradient(
-      135deg,
-      var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 34%,
-      transparent 54%,
-      var(--tone-glass-specular-bottom) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-
-  /* Pointer-Following Specular Refraction Glint */
-  @media (hover: hover) and (pointer: fine) {
-    .tone-glass-pill-active::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      opacity: var(--tone-glint-o, 0);
-      transition: opacity var(--tone-dur-surface) var(--tone-ease-out);
-      background: radial-gradient(
-        110px circle at var(--tone-glint-x, 50%) var(--tone-glint-y, 20%),
-        var(--tone-glass-glint) 0%,
-        transparent 68%
-      );
-    }
-  }
-
-  /* Dynamic Crystal Droplet Magnifying Refraction on Glide & Scrub */
-  [data-tone-glass-gliding="true"] .tone-glass-pill-active,
-  .tone-glass-pill-active[data-gliding="true"] {
-    z-index: 30;
-    background-color: var(--tone-glass-pill-active-bg);
-    box-shadow: var(--tone-glass-pill-active-shadow);
-    -webkit-backdrop-filter: blur(2.2px) saturate(var(--tone-glass-pill-saturate))
-      brightness(var(--tone-glass-brightness));
-    backdrop-filter: blur(2.2px) saturate(var(--tone-glass-pill-saturate))
-      brightness(var(--tone-glass-brightness));
-  }
+/* Smooth cross-browser proximity lens magnification on tab/segmented labels under the droplet */
+[data-tone-pill-label] {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transform-origin: center center;
+  will-change: transform;
 }
 
 /* Prevent Glass-on-Glass Muddy Double-Blur on Modal Scrims */

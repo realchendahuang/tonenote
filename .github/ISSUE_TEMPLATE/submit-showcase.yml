@@ -6,11 +6,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        欢迎把你的项目提交到 **Tone UI 作品展（`tonenote.chendahuang.com/zh/showcase`）**！
+        欢迎把你的项目提交到 **Tone UI 作品展（`tonenote.chendahuang.com/zh/showcase` · `tonenote.chendahuang.com/en/showcase`）**！
 
         - **不限技术栈**：无论是否安装 Tone UI 组件包，只要借鉴了这套暖中性画布、克制排版与秩序感设计风格，都欢迎投稿。
         - **免费曝光导流**：通过审核后将长期展示在官网作品展，所有外链自动附带 `?ref=tonenote`，优秀作品还会获得博客与社媒精选推荐。
-        - **也支持直接 PR**：开发者可直接编辑 `apps/web/src/data/showcase.ts` 提交 Pull Request。
+        - **也支持直接 PR**：开发者可新建分支并同时提交 `apps/web/public/showcase/` 下的 16:10 截图与 `apps/web/src/data/showcase.ts` 条目（网页单文件编辑器无法上传截图，无本地环境请直接提交本 Issue）。
         - **无 GitHub 账号也可邮件投稿**：`realchendahuang@gmail.com`
 
   - type: input
@@ -108,9 +108,11 @@ body:
   - type: checkboxes
     id: promo
     attributes:
-      label: 互惠推广选项（可选）/ Optional Promotion Opt-in
+      label: 展示与推广确认 / Display & Promotion
       options:
-        - label: 允许在 ToneNote 官网、chendahuang.com 博客及社媒渠道展示与推荐本项目
+        - label: 允许在 ToneNote 官网作品展展示本项目（含截图与外链）
           required: true
-        - label: 我已在或愿意在页脚放置克制的 "Styled with Tone UI" 徽章（非强制，优先置顶推荐）
+        - label: 可选：允许在 chendahuang.com 博客及社媒渠道精选推荐
+          required: false
+        - label: 可选：我已在或愿意在页脚放置克制的 "Styled with Tone UI" 徽章（优先推荐）
           required: false

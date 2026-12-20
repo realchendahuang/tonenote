@@ -1,12 +1,3 @@
-import {
-  TONE_DURATIONS,
-  TONE_EASE_DRAWER,
-  TONE_ENTER_TRANSITION,
-  TONE_EXIT_TRANSITION,
-  TONE_INSTANT_TRANSITION,
-  TONE_REDUCED_TRANSITION,
-} from "@registry/systems/brands/tone/modules/motion-tokens";
-import { useDialogA11y, useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
@@ -16,9 +7,7 @@ import {
   Accessibility,
   AlignJustify,
   AppWindow,
-  ArrowLeft,
   ArrowLeftRight,
-  ArrowRight,
   BarChart3,
   Bell,
   Blocks,
@@ -26,19 +15,19 @@ import {
   Box,
   ChevronRight,
   Compass,
+  Cpu,
   Frame,
   Globe,
   Hand,
   Keyboard,
   Languages,
-  LayoutGrid,
   Layers,
   Layers2,
+  LayoutGrid,
   Loader2,
   Moon,
   MousePointerClick,
   Palette,
-  PanelLeft,
   PenLine,
   Printer,
   Scale,
@@ -56,22 +45,23 @@ import {
   Undo2,
   Users,
   Volume2,
-  Cpu,
   Wind,
-  X,
   type LucideIcon,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import {
+  CONTENT_SIDEBAR_NAV,
+  CONTENT_SIDEBAR_ROW,
+  ContentMobileDetailBar,
+  ContentMobileDrawer,
+  ContentShell,
+} from "@/components/site/content-shell";
 import { DocsToc, type TocItem } from "@/components/site/docs-shell";
-import { column } from "@/components/site/frame";
-import { PlainLink } from "@/components/site/plain-link";
 import {
   formatTopicIndex,
   getAdjacentTopics,
   getTopicsByGroup,
   SYSTEM_GROUPS,
-  SYSTEM_TOPICS,
   type SystemGroupId,
   type SystemIconName,
   type SystemTopic,
@@ -158,7 +148,11 @@ function hasOpenModalDialog(): boolean {
   return Boolean(document.querySelector('[role="dialog"], [aria-modal="true"], dialog[open]'));
 }
 
-function matchesTopicQuery(topic: SystemTopic, query: string, localizedTitle?: string): boolean {
+export function matchesTopicQuery(
+  topic: SystemTopic,
+  query: string,
+  localizedTitle?: string
+): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   if (topic.slug.toLowerCase().includes(q)) return true;
@@ -170,26 +164,18 @@ function matchesTopicQuery(topic: SystemTopic, query: string, localizedTitle?: s
 }
 
 function buildInitialGroupState(activeGroup?: SystemGroupId): Record<SystemGroupId, boolean> {
-  if (activeGroup) {
-    return {
-      brand: activeGroup === "brand",
-      foundations: activeGroup === "foundations",
-      inputs: activeGroup === "inputs",
-      patterns: activeGroup === "patterns",
-      resilience: activeGroup === "resilience",
-    };
-  }
   return {
-    brand: true,
-    foundations: true,
-    inputs: false,
-    patterns: false,
-    resilience: false,
+    brand: activeGroup === "brand",
+    foundations: activeGroup === "foundations",
+    inputs: activeGroup === "inputs",
+    patterns: activeGroup === "patterns",
+    resilience: activeGroup === "resilience",
   };
 }
 
 function SidebarTree({
   activeTopic,
+  showSearch = true,
   filterQuery,
   onFilterChange,
   openGroups,
@@ -198,6 +184,7 @@ function SidebarTree({
   onPreloadTopic,
 }: {
   activeTopic?: SystemTopic;
+  showSearch?: boolean;
   filterQuery: string;
   onFilterChange: (next: string) => void;
   openGroups: Record<SystemGroupId, boolean>;
@@ -207,7 +194,7 @@ function SidebarTree({
 }) {
   const { locale } = useGallery();
   const t = useLocaleCopy("system-meta", locale);
-  const trimmed = filterQuery.trim();
+  const trimmed = showSearch ? filterQuery.trim() : "";
   const isFiltering = trimmed.length > 0;
 
   const groupedMatches = React.useMemo(() => {
@@ -236,28 +223,34 @@ function SidebarTree({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {/* Live Filter Input */}
-      <ToneInput
-        locale={locale}
-        type="search"
-        size="sm"
-        value={filterQuery}
-        onChange={(e) => onFilterChange(e.target.value)}
-        onClear={() => onFilterChange("")}
-        clearable
-        wrapperClassName="shrink-0"
-        data-system-search-input=""
-        leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
-        placeholder={t("搜索 {length} 项规范…", "Search {length} topics…", {
-          length: SYSTEM_TOPICS.length,
-        })}
-        aria-label={t("搜索设计系统", "Search design system")}
-      />
+      {/* Live Filter Input (hidden on Overview where ContentIndexHeader owns search) */}
+      {showSearch ? (
+        <ToneInput
+          locale={locale}
+          type="search"
+          size="sm"
+          value={filterQuery}
+          onChange={(e) => onFilterChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !e.nativeEvent.isComposing && filterQuery.length > 0) {
+              e.preventDefault();
+              onFilterChange("");
+            }
+          }}
+          onClear={() => onFilterChange("")}
+          clearable
+          wrapperClassName="shrink-0"
+          data-system-search-input=""
+          leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
+          placeholder={t("搜索规范…", "Search topics…")}
+          aria-label={t("搜索设计系统", "Search design system")}
+        />
+      ) : null}
 
       {/* Scrollable Tree */}
       <nav
         aria-label={t("设计系统目录", "Design system navigation")}
-        className="tone-no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-1 py-1 text-[length:var(--tone-text-caption)]"
+        className={CONTENT_SIDEBAR_NAV}
       >
         {/* Overview Link */}
         {!isFiltering ? (
@@ -265,12 +258,7 @@ function SidebarTree({
             to={getLocalizedSystemRoute(locale)}
             activeOptions={{ exact: true }}
             onClick={onNavigate}
-            className={[
-              "tone-focus flex min-h-[38px] items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
-              !activeTopic
-                ? "tone-nav-item-active"
-                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
+            className={CONTENT_SIDEBAR_ROW(!activeTopic)}
           >
             <LayoutGrid
               aria-hidden="true"
@@ -286,9 +274,7 @@ function SidebarTree({
         ) : (
           <div className="flex items-center justify-between px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             <span>{t("匹配结果", "Matches")}</span>
-            <span className="tone-tabular">
-              {totalMatches} / {SYSTEM_TOPICS.length}
-            </span>
+            <span className="tone-tabular">{totalMatches}</span>
           </div>
         )}
 
@@ -305,7 +291,7 @@ function SidebarTree({
                     aria-expanded={expanded}
                     onClick={() => onToggleGroup(group.id)}
                     className={[
-                      "tone-focus flex min-h-[38px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
                       hasActive
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -314,7 +300,7 @@ function SidebarTree({
                     <ChevronRight
                       aria-hidden="true"
                       className={[
-                        "size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
+                        "tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
                         expanded ? "rotate-90" : "",
                       ].join(" ")}
                       strokeWidth={1.5}
@@ -339,12 +325,7 @@ function SidebarTree({
                             onPointerEnter={() => onPreloadTopic?.(topic)}
                             onFocus={() => onPreloadTopic?.(topic)}
                             aria-current={active ? "page" : undefined}
-                            className={[
-                              "tone-focus flex min-h-[38px] items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
-                              active
-                                ? "tone-nav-item-active"
-                                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                            ].join(" ")}
+                            className={CONTENT_SIDEBAR_ROW(active)}
                           >
                             <SystemTopicIcon
                               name={topic.iconName}
@@ -376,7 +357,7 @@ function SidebarTree({
               variant="link"
               size="sm"
               onClick={() => onFilterChange("")}
-              className="mt-2 h-auto p-0"
+              className="tone-touch-target mt-2 h-auto p-0"
             >
               {t("清除搜索", "Clear search")}
             </ToneButton>
@@ -399,9 +380,7 @@ export function SystemShell({
   const { locale, localeMeta } = useGallery();
   const t = useLocaleCopy("system-meta", locale);
   const isRtl = localeMeta.dir === "rtl";
-  const drawerClosedX = isRtl ? "100%" : "-100%";
   const router = useRouter();
-  const motionMode = useToneMotionMode();
 
   const [filterQuery, setFilterQuery] = React.useState("");
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -409,26 +388,13 @@ export function SystemShell({
     buildInitialGroupState(activeTopic?.group)
   );
   const [tocItems, setTocItems] = React.useState<TocItem[]>([]);
-  const [mobileOverviewGroup, setMobileOverviewGroup] = React.useState<string>("overview");
   const mobileBarRef = React.useRef<HTMLDivElement | null>(null);
-  const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const closeMobileDrawer = React.useCallback(() => setMobileOpen(false), []);
   const handleMobileNavigate = React.useCallback(() => {
     setMobileOpen(false);
     setFilterQuery("");
   }, []);
-
-  const { zIndex: mobileDrawerZIndex } = useDialogA11y(
-    mobileOpen,
-    mobileDrawerRef,
-    closeMobileDrawer,
-    {
-      lockScroll: true,
-      restoreFocus: true,
-      closeOnEscape: true,
-    }
-  );
 
   // Auto-expand the active topic's group when switching topics.
   React.useEffect(() => {
@@ -438,15 +404,19 @@ export function SystemShell({
     );
   }, [activeTopic]);
 
-  // Close mobile drawer when viewport widens to desktop.
+  // Close mobile drawer when viewport widens to desktop or when leaving detail routes.
   React.useEffect(() => {
+    if (!activeTopic) {
+      setMobileOpen(false);
+      return;
+    }
     const mq = window.matchMedia("(min-width: 64rem)");
     const onChange = () => {
       if (mq.matches) setMobileOpen(false);
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, []);
+  }, [activeTopic]);
 
   // Collect section anchors for desktop DocsToc whenever the active topic or locale changes.
   React.useEffect(() => {
@@ -490,49 +460,6 @@ export function SystemShell({
     });
     return () => observer.disconnect();
   }, [activeTopic, locale]);
-
-  // Keep active mobile overview group tab synced with `#group-*` sections while scrolling.
-  React.useEffect(() => {
-    if (activeTopic || typeof window === "undefined") return;
-    const sections = SYSTEM_GROUPS.map((g) => document.getElementById(`group-${g.id}`)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (sections.length === 0) return;
-
-    const handleScrollTop = () => {
-      if (window.scrollY < 140) {
-        setMobileOverviewGroup("overview");
-      }
-    };
-    window.addEventListener("scroll", handleScrollTop, { passive: true });
-
-    if (typeof IntersectionObserver === "undefined") {
-      return () => window.removeEventListener("scroll", handleScrollTop);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (window.scrollY < 140) {
-          setMobileOverviewGroup("overview");
-          return;
-        }
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const topEntry = visible[0];
-        if (topEntry?.target.id.startsWith("group-")) {
-          setMobileOverviewGroup(topEntry.target.id.slice("group-".length));
-        }
-      },
-      { rootMargin: "-130px 0px -65% 0px", threshold: 0 }
-    );
-    for (const el of sections) observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScrollTop);
-    };
-  }, [activeTopic]);
 
   // Keep active mobile tab pill visible in horizontal scroll bar (honors reduced/instant motion).
   React.useEffect(() => {
@@ -595,304 +522,82 @@ export function SystemShell({
     [activeTopic]
   );
 
-  return (
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
-      {/* Mobile Sub-Navigation: Drawer Trigger + Horizontal Group / Sibling Tab Bar */}
-      <div className="tone-glass-bar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] z-[var(--tone-z-sticky)] border-b border-[var(--tone-rail)] lg:hidden">
-        <div className={`${column} flex h-12 items-center gap-2 px-3 sm:px-4`}>
-          <ToneButton
-            variant="secondary"
-            size="sm"
-            onClick={() => setMobileOpen(true)}
-            aria-expanded={mobileOpen}
-            aria-controls="system-mobile-drawer"
-            aria-label={t("打开系统目录", "Open system directory")}
-            className="tone-touch-target h-8 shrink-0 gap-1.5 px-2.5"
-          >
-            <PanelLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            <span>{t("目录", "Specs")}</span>
-          </ToneButton>
-
-          <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[var(--tone-border)]" />
-
+  const mobileChrome = activeTopic ? (
+    <>
+      <ContentMobileDetailBar
+        drawerId="system-mobile-drawer"
+        open={mobileOpen}
+        onOpen={() => setMobileOpen(true)}
+        buttonLabel={t("目录", "Specs")}
+        buttonAriaLabel={t("打开系统目录", "Open system directory")}
+        trailing={
           <div
             ref={mobileBarRef}
-            className="tone-no-scrollbar tone-scroll-fade-r flex h-11 min-w-0 flex-1 items-center overflow-x-auto px-1 pe-8"
+            className="tone-no-scrollbar tone-scroll-fade-r flex h-11 min-w-0 items-center overflow-x-auto px-3 pe-8"
           >
-            {activeTopic ? (
-              <ToneSegmentedControl<string>
-                ariaLabel={t("同组规范切换", "Switch sibling specifications")}
-                size="sm"
-                locale={locale}
-                value={activeTopic.slug}
-                onChange={(slug) => {
-                  void router.navigate({
-                    to: getLocalizedSystemTopicRoute(locale),
-                    params: { topic: slug },
-                  });
-                }}
-                className="shrink-0 flex-nowrap"
-                options={activeGroupSiblings.map((sibling) => ({
-                  value: sibling.slug,
-                  label: t(sibling.titleZh, sibling.titleEn),
-                }))}
-              />
-            ) : (
-              <ToneSegmentedControl<string>
-                ariaLabel={t("规范分组跳转", "Jump to specification group")}
-                size="sm"
-                locale={locale}
-                value={mobileOverviewGroup}
-                onChange={(nextId) => {
-                  setMobileOverviewGroup(nextId);
-                  const reduced =
-                    motionMode !== "normal" ||
-                    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-                  if (nextId === "overview") {
-                    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-                    return;
-                  }
-                  const el = document.getElementById(`group-${nextId}`);
-                  el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-                }}
-                className="shrink-0 flex-nowrap"
-                options={[
-                  { value: "overview", label: t("总览", "Overview") },
-                  ...SYSTEM_GROUPS.map((group) => ({
-                    value: group.id,
-                    label: t(group.shortZh, group.shortEn),
-                  })),
-                ]}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Slide-Over Drawer */}
-      <AnimatePresence>
-        {mobileOpen ? (
-          <motion.div
-            key="system-mobile-drawer"
-            id="system-mobile-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("设计系统目录", "Design system directory")}
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 1 }}
-            style={{ zIndex: mobileDrawerZIndex }}
-            className="tone-no-print fixed inset-0 flex lg:hidden"
-          >
-            <motion.div
-              key="system-mobile-scrim"
-              aria-hidden="true"
-              onClick={closeMobileDrawer}
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: 1,
-                transition:
-                  motionMode === "instant"
-                    ? TONE_INSTANT_TRANSITION
-                    : motionMode === "reduced"
-                      ? TONE_REDUCED_TRANSITION
-                      : TONE_ENTER_TRANSITION,
+            <ToneSegmentedControl<string>
+              ariaLabel={t("同组规范切换", "Switch sibling specifications")}
+              size="sm"
+              locale={locale}
+              value={activeTopic.slug}
+              onChange={(slug) => {
+                void router.navigate({
+                  to: getLocalizedSystemTopicRoute(locale),
+                  params: { topic: slug },
+                });
               }}
-              exit={{
-                opacity: 0,
-                transition:
-                  motionMode === "instant"
-                    ? TONE_INSTANT_TRANSITION
-                    : motionMode === "reduced"
-                      ? TONE_REDUCED_TRANSITION
-                      : TONE_EXIT_TRANSITION,
-              }}
-              className="tone-modal-scrim fixed inset-0 bg-[var(--tone-scrim)]"
+              className="shrink-0 flex-nowrap"
+              options={activeGroupSiblings.map((sibling) => ({
+                value: sibling.slug,
+                label: t(sibling.titleZh, sibling.titleEn),
+              }))}
             />
-            <motion.div
-              key="system-mobile-panel"
-              ref={mobileDrawerRef}
-              tabIndex={-1}
-              initial={motionMode === "normal" ? { x: drawerClosedX } : { opacity: 0 }}
-              animate={{
-                x: 0,
-                opacity: 1,
-                transition:
-                  motionMode === "instant"
-                    ? TONE_INSTANT_TRANSITION
-                    : motionMode === "reduced"
-                      ? TONE_REDUCED_TRANSITION
-                      : { duration: TONE_DURATIONS.sheet, ease: TONE_EASE_DRAWER },
-              }}
-              exit={
-                motionMode === "normal"
-                  ? {
-                      x: drawerClosedX,
-                      transition: { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
-                    }
-                  : {
-                      opacity: 0,
-                      transition:
-                        motionMode === "instant"
-                          ? TONE_INSTANT_TRANSITION
-                          : TONE_REDUCED_TRANSITION,
-                    }
-              }
-              className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-e border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 ps-[max(1rem,var(--tone-safe-left))] pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] shadow-[var(--tone-shadow-popover)]"
-            >
-              <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--tone-border)] pb-3">
-                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("设计系统", "Design System")}
-                </span>
-                <ToneButton
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={closeMobileDrawer}
-                  aria-label={t("关闭目录", "Close directory")}
-                  className="tone-overlay-close"
-                >
-                  <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                </ToneButton>
-              </div>
-              <SidebarTree
-                activeTopic={activeTopic}
-                filterQuery={filterQuery}
-                onFilterChange={setFilterQuery}
-                openGroups={openGroups}
-                onToggleGroup={toggleGroup}
-                onNavigate={handleMobileNavigate}
-                onPreloadTopic={onPreloadTopic}
-              />
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-
-      {/* Main 2-Column Architectural Shell */}
-      <div className={`${column} flex flex-1`}>
-        {/* Desktop 260px Sticky Sidebar */}
-        <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[260px] shrink-0 flex-col border-e border-[var(--tone-rail)] px-4 py-6 lg:flex">
-          <SidebarTree
-            activeTopic={activeTopic}
-            filterQuery={filterQuery}
-            onFilterChange={setFilterQuery}
-            openGroups={openGroups}
-            onToggleGroup={toggleGroup}
-            onPreloadTopic={onPreloadTopic}
-          />
-        </aside>
-
-        {/* Right Content Column (Max 960px focused stage + wide-screen DocsToc) */}
-        <main className="tone-vt-main flex min-w-0 flex-1 gap-8 px-4 sm:px-8 lg:px-10 xl:gap-10">
-          <div
-            ref={contentRef}
-            className="mx-auto w-full max-w-[960px] min-w-0 flex-1 py-8 lg:py-10"
-          >
-            {children}
-
-            {/* Bottom Prev / Next Chapter Pager */}
-            {activeTopic ? (
-              <nav
-                aria-label={t("上下翻页", "Pagination")}
-                className="tone-no-print mt-14 flex items-center justify-between gap-4 border-t border-[var(--tone-border-subtle)] pt-6"
-              >
-                {/* Previous */}
-                {prev ? (
-                  <PlainLink
-                    to={getLocalizedSystemTopicRoute(locale)}
-                    params={{ topic: prev.slug }}
-                    onPointerEnter={() => onPreloadTopic?.(prev)}
-                    onFocus={() => onPreloadTopic?.(prev)}
-                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pe-3 text-start transition-colors"
-                  >
-                    <ArrowLeft
-                      aria-hidden="true"
-                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {t("上一篇", "Previous")}
-                      </span>
-                      <span className="block truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
-                        {t(prev.titleZh, prev.titleEn)}
-                      </span>
-                    </span>
-                  </PlainLink>
-                ) : (
-                  <PlainLink
-                    to={getLocalizedSystemRoute(locale)}
-                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pe-3 text-start transition-colors"
-                  >
-                    <ArrowLeft
-                      aria-hidden="true"
-                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {t("返回", "Back")}
-                      </span>
-                      <span className="block truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
-                        {t("设计系统总览", "Overview")}
-                      </span>
-                    </span>
-                  </PlainLink>
-                )}
-
-                {/* Next */}
-                {next ? (
-                  <PlainLink
-                    to={getLocalizedSystemTopicRoute(locale)}
-                    params={{ topic: next.slug }}
-                    onPointerEnter={() => onPreloadTopic?.(next)}
-                    onFocus={() => onPreloadTopic?.(next)}
-                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 ps-3 text-end transition-colors"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {t("下一篇", "Next")}
-                      </span>
-                      <span className="block truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
-                        {t(next.titleZh, next.titleEn)}
-                      </span>
-                    </span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                  </PlainLink>
-                ) : (
-                  <PlainLink
-                    to={getLocalizedSystemRoute(locale)}
-                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 ps-3 text-end transition-colors"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {t("完成", "Done")}
-                      </span>
-                      <span className="block truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
-                        {t("返回总览", "Overview")}
-                      </span>
-                    </span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                  </PlainLink>
-                )}
-              </nav>
-            ) : null}
           </div>
-          {activeTopic ? <DocsToc items={tocItems} locale={locale} /> : null}
-        </main>
-      </div>
-    </div>
+        }
+      />
+
+      <ContentMobileDrawer
+        drawerId="system-mobile-drawer"
+        ariaLabel={t("设计系统目录", "Design system directory")}
+        title={t("设计系统", "Design System")}
+        closeLabel={t("关闭目录", "Close directory")}
+        open={mobileOpen}
+        onClose={closeMobileDrawer}
+        dir={localeMeta.dir}
+        locale={locale}
+      >
+        <SidebarTree
+          activeTopic={activeTopic}
+          showSearch
+          filterQuery={filterQuery}
+          onFilterChange={setFilterQuery}
+          openGroups={openGroups}
+          onToggleGroup={toggleGroup}
+          onNavigate={handleMobileNavigate}
+          onPreloadTopic={onPreloadTopic}
+        />
+      </ContentMobileDrawer>
+    </>
+  ) : null;
+
+  return (
+    <ContentShell
+      mobileChrome={mobileChrome}
+      contentRef={contentRef}
+      toc={activeTopic ? <DocsToc items={tocItems} locale={locale} /> : undefined}
+      sidebar={
+        <SidebarTree
+          activeTopic={activeTopic}
+          showSearch={Boolean(activeTopic)}
+          filterQuery={filterQuery}
+          onFilterChange={setFilterQuery}
+          openGroups={openGroups}
+          onToggleGroup={toggleGroup}
+          onPreloadTopic={onPreloadTopic}
+        />
+      }
+    >
+      {children}
+    </ContentShell>
   );
 }

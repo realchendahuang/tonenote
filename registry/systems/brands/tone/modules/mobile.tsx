@@ -19,6 +19,7 @@ import {
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
 import {
+  isImeComposing,
   ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneGlassContext,
@@ -108,7 +109,12 @@ export function ToneMobileHeader({
         aria-label={resolvedBackLabel}
         className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-start gap-0.5 rounded-[var(--tone-radius-md)] px-1 text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
       >
-        <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        <ChevronLeft
+          size={18}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          className="tone-rtl-flip"
+        />
       </button>
     ) : null);
 
@@ -141,7 +147,7 @@ export function ToneMobileHeader({
           onClick={onTitleClick}
           className={[
             "tone-focus tone-tap-highlight-none tone-pressable inline-flex min-h-[44px] max-w-full cursor-pointer flex-col justify-center rounded-[var(--tone-radius-md)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)]",
-            centered ? "mx-auto items-center text-center" : "items-start text-left",
+            centered ? "mx-auto items-center text-center" : "items-start text-start",
           ].join(" ")}
         >
           {body}
@@ -340,7 +346,7 @@ export function ToneBottomTabBar({
                       {item.icon}
                       {item.badge === true && (
                         <span
-                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                          className="absolute -end-1 -top-0.5 h-1.5 w-1.5 rounded-full"
                           style={{ backgroundColor: "var(--tone-accent)" }}
                           aria-hidden="true"
                         />
@@ -352,7 +358,7 @@ export function ToneBottomTabBar({
                             color: "var(--tone-ink-on-accent)",
                             fontSize: "var(--tone-text-xs)",
                           }}
-                          className="tone-tabular absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                          className="tone-tabular absolute -end-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--tone-radius-pill)] px-1 leading-none font-semibold"
                         >
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
@@ -1189,7 +1195,7 @@ export function ToneDesktopTitlebar({
             ) : (
               <div
                 style={{ width: "var(--tone-traffic-lights-w)", ...DESKTOP_NO_DRAG_STYLE }}
-                className="flex shrink-0 items-center gap-2 pl-1"
+                className="flex shrink-0 items-center gap-2 ps-1"
                 data-simulated-traffic-lights="true"
                 aria-hidden="true"
               >
@@ -1265,7 +1271,7 @@ export function ToneDesktopTitlebar({
         <div style={DESKTOP_NO_DRAG_STYLE} className="flex shrink-0 items-center gap-1.5">
           {right}
           {platform === "windows" && (
-            <div className="ml-1 flex items-center border-l border-[var(--tone-border-subtle)] pl-1.5 text-[var(--tone-ink-muted)]">
+            <div className="ms-1 flex items-center border-s border-[var(--tone-border-subtle)] ps-1.5 text-[var(--tone-ink-muted)]">
               <button
                 type="button"
                 onClick={onMinimize}
@@ -1515,7 +1521,7 @@ export function ToneFloatingDock({
                       if (scrub.shouldSuppressClick()) return;
                       selectItem(item.id);
                     }}
-                    className={`tone-focus tone-tap-highlight-none relative inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`tone-focus tone-touch-target tone-tap-highlight-none relative inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       showLabels
                         ? "min-w-[44px] px-3"
                         : "min-w-[38px] px-1.5 sm:min-w-[44px] sm:px-3"
@@ -1552,7 +1558,7 @@ export function ToneFloatingDock({
                       {item.icon}
                       {item.badge === true && (
                         <span
-                          className="absolute -top-0.5 -right-1 h-1.5 w-1.5 rounded-full"
+                          className="absolute -end-1 -top-0.5 h-1.5 w-1.5 rounded-full"
                           style={{ backgroundColor: "var(--tone-accent)" }}
                           aria-hidden="true"
                         />
@@ -1564,7 +1570,7 @@ export function ToneFloatingDock({
                             color: "var(--tone-ink-on-accent)",
                             fontSize: "var(--tone-text-xs)",
                           }}
-                          className="tone-tabular absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 leading-none font-semibold"
+                          className="tone-tabular absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[var(--tone-radius-pill)] px-1 leading-none font-semibold"
                         >
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
@@ -1598,14 +1604,21 @@ export function ToneFloatingDock({
           <div
             data-tone-glass-host=""
             data-tone-glass-surface="true"
-            className="tone-glass-floating relative inline-flex min-h-[56px] max-w-full items-center overflow-visible rounded-[var(--tone-radius-pill)] border p-1.5"
+            data-tone-glass-radius={searchOpen ? "pill" : undefined}
+            className={toneCn(
+              "tone-glass-floating relative inline-flex min-h-[56px] max-w-full items-center overflow-visible border p-1.5",
+              searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+            )}
           >
             <ToneGlassSurfaceProvider tier="floating">
               <motion.div
                 initial={false}
                 animate={{ width: searchOpen ? 220 : 44 }}
                 transition={dockGentleTx}
-                className="relative z-10 flex h-11 max-w-full items-center overflow-hidden rounded-[var(--tone-radius-pill)]"
+                className={toneCn(
+                  "relative z-10 flex h-11 max-w-full items-center overflow-hidden",
+                  searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                )}
               >
                 <motion.button
                   type="button"
@@ -1621,7 +1634,10 @@ export function ToneFloatingDock({
                       inputRef.current?.focus();
                     }
                   }}
-                  className="tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                  className={toneCn(
+                    "tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]",
+                    searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+                  )}
                 >
                   <Search
                     size={16}
@@ -1647,7 +1663,7 @@ export function ToneFloatingDock({
                           : { opacity: 0, x: -6, transition: dockFadeTx }
                       }
                       transition={dockGentleTx}
-                      className="flex min-w-[186px] flex-1 items-center gap-1 pr-0.5"
+                      className="flex min-w-[186px] flex-1 items-center gap-1 pe-0.5"
                     >
                       <input
                         ref={inputRef}
@@ -1655,7 +1671,7 @@ export function ToneFloatingDock({
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                          if (isImeComposing(e)) return;
                           if (e.key === "Escape") {
                             setQuery("");
                             setSearchOpen(false);
@@ -1671,7 +1687,7 @@ export function ToneFloatingDock({
                           setQuery("");
                           setSearchOpen(false);
                         }}
-                        className="tone-focus tone-pressable tone-press-icon inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus tone-pressable tone-press-icon inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
                         <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </button>

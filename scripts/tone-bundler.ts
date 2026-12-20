@@ -1273,7 +1273,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   alert: {
     title: "Tone UI Alert",
     description:
-      "Inline semantic alert (ToneAlert / Alert) on calm architectural neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons across neutral, info, success, warning, destructive, and ai tones.",
+      "Inline semantic alert (ToneAlert / Alert) on a pure architectural neutral surface (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons across neutral, info, success, warning, destructive, and ai tones.",
   },
   "animated-list": {
     title: "Tone UI Animated List",
@@ -1323,12 +1323,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   callout: {
     title: "Tone UI Callout",
     description:
-      "Semantic notice callout block (ToneCallout / Callout) on calm architectural neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons and optional zero-reflow collapse across neutral, info, success, warning, destructive, and ai tones.",
+      "Semantic notice callout block (ToneCallout / Callout) on a pure architectural neutral surface (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons and optional zero-reflow collapse across neutral, info, success, warning, destructive, and ai tones.",
   },
   card: {
     title: "Tone UI Card",
     description:
-      "Pure Architectural Neutral paper card (ToneCard / Card) locked to default and subtle opaque surfaces with canonical .tone-card styling (16px radius-lg, dark top specular highlight, and automatic nested-card self-healing).",
+      "Pure Architectural Neutral opaque card (ToneCard / Card) locked to default and subtle surfaces with canonical .tone-card styling (16px radius-lg, dark top specular highlight, and automatic nested-card self-healing).",
   },
   carousel: {
     title: "Tone UI Carousel",
@@ -1640,7 +1640,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   slider: {
     title: "Tone UI Slider",
     description:
-      "Accessible Base UI range slider (ToneSlider / Slider) on a calibrated soft neutral track with tactile spring thumb and full keyboard navigation.",
+      "Accessible Base UI range slider (ToneSlider / Slider) on a calibrated architectural neutral track with tactile spring thumb and full keyboard navigation.",
   },
   sound: {
     title: "Tone UI Micro-Acoustics Provider",

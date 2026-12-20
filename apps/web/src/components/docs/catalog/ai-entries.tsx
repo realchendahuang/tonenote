@@ -28,21 +28,65 @@ import {
 } from "@registry/systems/brands/tone/modules/ui/model-switcher";
 import { TonePromptComposer } from "@registry/systems/brands/tone/modules/ui/prompt-composer";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import type { ToneToolTraceStep } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import { ToneToolTrace } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import type { Locale } from "@tonenote/core";
+import { ChevronDown, ChevronRight, Play, RotateCcw } from "lucide-react";
 import * as React from "react";
 import { type LocaleCopyFn, resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
+import { useHostDarkMode } from "../optical-demo-stage";
 import { ALDER_AI_MODELS, alderMemberName } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
+type HeavyStreamModule = typeof import("./heavy-demos-stream");
+type HeavyAgentGraphModule = typeof import("./heavy-demos-agent-graph");
+
+let heavyStreamPromise: Promise<HeavyStreamModule> | null = null;
+let resolvedHeavyStream: HeavyStreamModule | null = null;
+
+export function preloadHeavyDemosStream(): Promise<HeavyStreamModule> {
+  if (resolvedHeavyStream) return Promise.resolve(resolvedHeavyStream);
+  if (!heavyStreamPromise) {
+    heavyStreamPromise = import("./heavy-demos-stream")
+      .then((mod) => {
+        resolvedHeavyStream = mod;
+        return mod;
+      })
+      .catch((err) => {
+        heavyStreamPromise = null;
+        throw err;
+      });
+  }
+  return heavyStreamPromise;
+}
+
+let heavyAgentGraphPromise: Promise<HeavyAgentGraphModule> | null = null;
+let resolvedHeavyAgentGraph: HeavyAgentGraphModule | null = null;
+
+export function preloadHeavyDemosAgentGraph(): Promise<HeavyAgentGraphModule> {
+  if (resolvedHeavyAgentGraph) return Promise.resolve(resolvedHeavyAgentGraph);
+  if (!heavyAgentGraphPromise) {
+    heavyAgentGraphPromise = import("./heavy-demos-agent-graph")
+      .then((mod) => {
+        resolvedHeavyAgentGraph = mod;
+        return mod;
+      })
+      .catch((err) => {
+        heavyAgentGraphPromise = null;
+        throw err;
+      });
+  }
+  return heavyAgentGraphPromise;
+}
+
 const LazyStreamMarkdownDemo = React.lazy(() =>
-  import("./heavy-demos-stream").then((m) => ({ default: m.StreamMarkdownHeavyDemo }))
+  preloadHeavyDemosStream().then((m) => ({ default: m.StreamMarkdownHeavyDemo }))
 );
 const LazyInlineReviewDemo = React.lazy(() =>
-  import("./heavy-demos-stream").then((m) => ({ default: m.InlineReviewHeavyDemo }))
+  preloadHeavyDemosStream().then((m) => ({ default: m.InlineReviewHeavyDemo }))
 );
 const LazyAgentGraphDemo = React.lazy(() =>
-  import("./heavy-demos-agent-graph").then((m) => ({ default: m.AgentGraphHeavyDemo }))
+  preloadHeavyDemosAgentGraph().then((m) => ({ default: m.AgentGraphHeavyDemo }))
 );
 
 function PromptComposerDemo({ locale }: { locale: Locale }) {
@@ -50,8 +94,8 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
   const [val, setVal] = React.useState("");
   const [streaming, setStreaming] = React.useState(false);
   const [mentions, setMentions] = React.useState([
-    { id: "1", label: "qinghai-b3-telemetry.csv", kind: "file" as const },
-    { id: "2", label: "tariff-rules.ts", kind: "file" as const },
+    { id: "1", label: "handbook-v3.md", kind: "file" as const },
+    { id: "2", label: "sync-protocol.ts", kind: "file" as const },
   ]);
   const streamTimerRef = React.useRef<number | null>(null);
 
@@ -101,7 +145,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-lg space-y-3">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          qinghai-b3-ops
+          handbook-review
         </span>
         <ToneSegmentedControl
           size="sm"
@@ -170,11 +214,99 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
         defaultOpen
         locale={locale}
         steps={[
-          t("读取 qinghai-b3-telemetry.csv 负荷序列", "Load qinghai-b3-telemetry.csv load series"),
-          t("匹配华东峰谷电价规则 tariff-rules.ts", "Match tariff-rules.ts peak-valley windows"),
-          t("生成储能充放电均衡建议", "Synthesize storage rebalance plan"),
+          t("读取 handbook-v3.md 修订记录", "Load handbook-v3.md revision log"),
+          t("核对 sync-protocol.ts 游标上限规则", "Verify sync-protocol.ts keyset cursor cap"),
+          t("生成修订摘要与上线检查结论", "Synthesize review summary and rollout notes"),
         ]}
       />
+    </div>
+  );
+}
+
+function ReasoningPanelThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [status, setStatus] = React.useState<"thinking" | "done">("done");
+  const [open, setOpen] = React.useState(true);
+  const [activeStep, setActiveStep] = React.useState(2);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const steps = [
+    t("读取目录索引", "Read docs index"),
+    t("校验游标规则", "Check cursor cap"),
+    t("汇总审校意见", "Draft summary"),
+  ];
+
+  const handleReplay = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setOpen(true);
+    setStatus("thinking");
+    setActiveStep(0);
+    timerRef.current = window.setTimeout(() => {
+      setActiveStep(1);
+      timerRef.current = window.setTimeout(() => {
+        setActiveStep(2);
+        setStatus("done");
+        timerRef.current = null;
+      }, 420);
+    }, 420);
+  };
+
+  return (
+    <div className="w-full max-w-[260px] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start">
+      <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+        >
+          {open ? (
+            <ChevronDown className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
+          ) : (
+            <ChevronRight className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
+          )}
+          <span className="truncate">
+            {status === "thinking" ? t("思考中…", "Thinking…") : t("已完成 · 1.8s", "Done · 1.8s")}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label={t("重放推理步骤", "Replay reasoning steps")}
+          onClick={handleReplay}
+          className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        >
+          <RotateCcw className="size-3" strokeWidth={1.6} />
+        </button>
+      </div>
+      {open ? (
+        <div className="space-y-1 border-t border-[var(--tone-border-subtle)] px-2.5 py-2">
+          {steps.map((step, idx) => (
+            <div
+              key={step}
+              className={
+                idx === activeStep
+                  ? "flex items-center gap-1.5 text-[length:calc(11.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+                  : "flex items-center gap-1.5 text-[length:calc(11.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
+              }
+            >
+              <span
+                className={
+                  idx <= activeStep
+                    ? "h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]"
+                    : "h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-border-strong)]"
+                }
+              />
+              <span className="truncate">{step}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -185,8 +317,8 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-2.5">
       <ToneApprovalCard
-        title={t("执行格尔木 B3 储能均衡演练", "Run Golmud B3 storage rebalance dry-run")}
-        scope={["alder-cli rebalance --site qinghai-b3 --dry-run"]}
+        title={t("发布《产品设计规范手册 v3.4》", "Publish Design Handbook v3.4 dry-run")}
+        scope={["tonenote publish handbook-v3 --dry-run"]}
         status={status}
         onApprove={() => setStatus("approved")}
         onReject={() => setStatus("rejected")}
@@ -210,10 +342,10 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
       header: "@@ -12,4 +12,5 @@",
       decision: "pending",
       lines: [
-        { kind: "context", oldLine: 12, newLine: 12, content: "export const eastChinaTariff = {" },
-        { kind: "del", oldLine: 13, content: "  peakRateUsd: 0.148," },
-        { kind: "add", newLine: 13, content: "  peakRateUsd: 0.162," },
-        { kind: "add", newLine: 14, content: '  valleyWindow: "23:00-07:00",' },
+        { kind: "context", oldLine: 12, newLine: 12, content: "export const syncPolicy = {" },
+        { kind: "del", oldLine: 13, content: "  pageCap: 50," },
+        { kind: "add", newLine: 13, content: "  pageCap: 100," },
+        { kind: "add", newLine: 14, content: "  reconnectDebounceSec: 90," },
         { kind: "context", oldLine: 14, newLine: 15, content: "};" },
       ],
     },
@@ -222,7 +354,7 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full">
       <ToneDiffViewer
-        filename="billing/tariff-rules.ts"
+        filename="sync/reconnect-policy.ts"
         language="ts"
         hunks={hunks}
         locale={locale}
@@ -239,20 +371,26 @@ function createInitialPlanSteps(t: LocaleCopyFn): ToneAgentPlanStep[] {
   return [
     {
       id: "1",
-      title: t("拉取格尔木 B3 遥测快照", "Fetch Golmud B3 telemetry snapshot"),
+      title: t("拉取 handbook-v3 修订快照", "Fetch handbook-v3 revision snapshot"),
       status: "done",
     },
     {
       id: "2",
-      title: t("校准低温峰谷充放电阈值", "Calibrate sub-zero charge thresholds"),
+      title: t("校验游标分页与离线防抖规则", "Verify cursor cap & reconnect debounce"),
       status: "in_progress",
     },
     {
       id: "3",
-      title: t("校验 36 台 PCS 限幅签名", "Verify 36 PCS limit checksums"),
+      title: t("核对 148 份文档外链完整性", "Audit 148 docs external links"),
       status: "pending",
     },
   ];
+}
+
+function cyclePlanStatus(status: ToneAgentPlanStep["status"]): ToneAgentPlanStep["status"] {
+  if (status === "pending") return "in_progress";
+  if (status === "in_progress") return "done";
+  return "pending";
 }
 
 function AgentPlanCardDemo({ locale }: { locale: Locale }) {
@@ -272,9 +410,7 @@ function AgentPlanCardDemo({ locale }: { locale: Locale }) {
         locale={locale}
         onToggleStep={(id) =>
           setSteps((prev) =>
-            prev.map((s) =>
-              s.id === id ? { ...s, status: s.status === "done" ? "pending" : "done" } : s
-            )
+            prev.map((s) => (s.id === id ? { ...s, status: cyclePlanStatus(s.status) } : s))
           )
         }
         onAddStep={(title) =>
@@ -339,33 +475,66 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
   );
 }
 
-const ARTIFACT_CODE_V1 = `export function LatencyBanner() {
+const ARTIFACT_CODE_V1 = `export function SyncStatusCard() {
   return (
     <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
-      <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>
-      <div className="font-mono text-xl">28 ms</div>
+      <div className="text-[14px] text-[var(--tone-ink-muted)]">Sync P95</div>
+      <div className="font-mono text-xl">84 ms</div>
     </div>
   );
 }`;
 
-const ARTIFACT_CODE_V2 = `export function LatencyBanner() {
+const ARTIFACT_CODE_V2 = `export function SyncStatusCard() {
   return (
-    <div className="tone-card flex items-center justify-between p-4">
-      <div>
-        <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
-        <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold">19 ms</div>
+    <div className="tone-card space-y-3 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <div className="text-[14px] text-[var(--tone-ink-muted)]">Sync P95 · cn-east-1</div>
+          <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold">37 ms</div>
+        </div>
+        <ToneBadge tone="success">Uptime 99.47%</ToneBadge>
       </div>
-      <ToneBadge tone="success">SLO 99.98%</ToneBadge>
+      <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[14px]">
+        <div><span className="text-[var(--tone-ink-muted)]">Docs</span> 148</div>
+        <div><span className="text-[var(--tone-ink-muted)]">Cache</span> 97.2%</div>
+        <div><span className="text-[var(--tone-ink-muted)]">Errors</span> 0.01%</div>
+      </div>
     </div>
   );
 }`;
 
-const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
+const ARTIFACT_HUNKS_V1: readonly ToneDiffHunk[] = [
   {
-    id: "artifact-h1",
-    header: "@@ -1,8 +1,11 @@",
+    id: "artifact-v1-h1",
+    header: "@@ -0,0 +1,8 @@",
     lines: [
-      { kind: "context", oldLine: 1, newLine: 1, content: "export function LatencyBanner() {" },
+      { kind: "add", newLine: 1, content: "export function SyncStatusCard() {" },
+      { kind: "add", newLine: 2, content: "  return (" },
+      {
+        kind: "add",
+        newLine: 3,
+        content:
+          '    <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">',
+      },
+      {
+        kind: "add",
+        newLine: 4,
+        content: '      <div className="text-[14px] text-[var(--tone-ink-muted)]">Sync P95</div>',
+      },
+      { kind: "add", newLine: 5, content: '      <div className="font-mono text-xl">84 ms</div>' },
+      { kind: "add", newLine: 6, content: "    </div>" },
+      { kind: "add", newLine: 7, content: "  );" },
+      { kind: "add", newLine: 8, content: "}" },
+    ],
+  },
+];
+
+const ARTIFACT_HUNKS_V2: readonly ToneDiffHunk[] = [
+  {
+    id: "artifact-v2-h1",
+    header: "@@ -1,8 +1,17 @@",
+    lines: [
+      { kind: "context", oldLine: 1, newLine: 1, content: "export function SyncStatusCard() {" },
       { kind: "context", oldLine: 2, newLine: 2, content: "  return (" },
       {
         kind: "del",
@@ -376,34 +545,51 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
       {
         kind: "del",
         oldLine: 4,
-        content: '      <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>',
+        content: '      <div className="text-[14px] text-[var(--tone-ink-muted)]">Sync P95</div>',
       },
-      { kind: "del", oldLine: 5, content: '      <div className="font-mono text-xl">28 ms</div>' },
+      { kind: "del", oldLine: 5, content: '      <div className="font-mono text-xl">84 ms</div>' },
+      { kind: "add", newLine: 3, content: '    <div className="tone-card space-y-3 p-4">' },
       {
         kind: "add",
-        newLine: 3,
-        content: '    <div className="tone-card flex items-center justify-between p-4">',
-      },
-      { kind: "add", newLine: 4, content: "      <div>" },
-      {
-        kind: "add",
-        newLine: 5,
-        content:
-          '        <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>',
+        newLine: 4,
+        content: '      <div className="flex items-center justify-between gap-2">',
       },
       {
         kind: "add",
         newLine: 6,
         content:
-          '        <div className="tone-tabular font-mono text-2xl font-semibold">19 ms</div>',
+          '          <div className="text-[14px] text-[var(--tone-ink-muted)]">Sync P95 · cn-east-1</div>',
       },
-      { kind: "add", newLine: 7, content: "      </div>" },
       {
         kind: "add",
-        newLine: 8,
-        content: '      <ToneBadge tone="success">SLO 99.98%</ToneBadge>',
+        newLine: 7,
+        content:
+          '          <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold">37 ms</div>',
       },
-      { kind: "context", oldLine: 6, newLine: 9, content: "    </div>" },
+      {
+        kind: "add",
+        newLine: 9,
+        content: '        <ToneBadge tone="success">Uptime 99.47%</ToneBadge>',
+      },
+      {
+        kind: "add",
+        newLine: 12,
+        content:
+          '        <div><span className="text-[var(--tone-ink-muted)]">Docs</span> 148</div>',
+      },
+      {
+        kind: "add",
+        newLine: 13,
+        content:
+          '        <div><span className="text-[var(--tone-ink-muted)]">Cache</span> 97.2%</div>',
+      },
+      {
+        kind: "add",
+        newLine: 14,
+        content:
+          '        <div><span className="text-[var(--tone-ink-muted)]">Errors</span> 0.01%</div>',
+      },
+      { kind: "context", oldLine: 6, newLine: 16, content: "    </div>" },
     ],
   },
 ];
@@ -418,22 +604,22 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         id: "v1",
         label: "v1",
         timestamp: "14:06",
-        summary: t("初始静态指标卡", "Initial metric card"),
-        filename: "latency-banner.tsx",
+        summary: t("初始同步读数卡", "Initial sync readout card"),
+        filename: "sync-status-card.tsx",
         language: "tsx",
         code: ARTIFACT_CODE_V1,
-        hunks: ARTIFACT_HUNKS,
+        hunks: ARTIFACT_HUNKS_V1,
         outline: [
-          { id: "o1", label: "LatencyBanner", level: 1, meta: "L1" },
+          { id: "o1", label: "SyncStatusCard", level: 1, meta: "L1" },
           { id: "o2", label: t("标题与延迟读数", "Header & readout"), level: 2, meta: "L4" },
         ],
         preview: (
-          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+          <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
             <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              Edge P95
+              {t("同步延迟 P95", "Sync P95")}
             </div>
             <div className="tone-tabular mt-1 font-mono text-xl font-semibold text-[var(--tone-ink)]">
-              28 ms
+              84 ms
             </div>
           </div>
         ),
@@ -442,46 +628,50 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         id: "v2",
         label: "v2",
         timestamp: "14:12",
-        summary: t("加入区域标注与 SLO 徽章", "Added region label & SLO badge"),
-        filename: "latency-banner.tsx",
+        summary: t("补充区域、可用率与文档分项指标", "Added region, uptime & docs breakdown"),
+        filename: "sync-status-card.tsx",
         language: "tsx",
         code: ARTIFACT_CODE_V2,
-        hunks: ARTIFACT_HUNKS,
+        hunks: ARTIFACT_HUNKS_V2,
         outline: [
-          { id: "o1", label: "LatencyBanner", level: 1, meta: "L1" },
+          { id: "o1", label: "SyncStatusCard", level: 1, meta: "L1" },
           {
             id: "o2",
-            label: t("区域与 P95 读数", "Region & P95 readout"),
+            label: t("区域与延迟读数", "Region & P95 readout"),
             level: 2,
             meta: "L5",
           },
-          { id: "o3", label: "ToneBadge (SLO)", level: 2, meta: "L8" },
+          { id: "o3", label: t("可用率徽标", "Uptime badge"), level: 2, meta: "L8" },
         ],
         preview: (
-          <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+          <div className="space-y-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  Edge P95 · Tokyo
+                  {t("同步延迟 P95 · cn-east-1", "Sync P95 · cn-east-1")}
                 </div>
                 <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold text-[var(--tone-ink)]">
-                  19 ms
+                  37 ms
                 </div>
               </div>
-              <ToneBadge tone="success">SLO 99.98%</ToneBadge>
+              <ToneBadge tone="success">{t("可用率 99.47%", "Uptime 99.47%")}</ToneBadge>
             </div>
             <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
               <div>
-                <div className="text-[var(--tone-ink-muted)]">P50</div>
-                <div className="font-mono font-medium text-[var(--tone-ink)]">11 ms</div>
+                <div className="text-[var(--tone-ink-muted)]">{t("文档数", "Docs")}</div>
+                <div className="tone-tabular font-mono font-medium text-[var(--tone-ink)]">148</div>
               </div>
               <div>
-                <div className="text-[var(--tone-ink-muted)]">Cache</div>
-                <div className="font-mono font-medium text-[var(--tone-ink)]">97.2%</div>
+                <div className="text-[var(--tone-ink-muted)]">{t("缓存命中", "Cache")}</div>
+                <div className="tone-tabular font-mono font-medium text-[var(--tone-ink)]">
+                  97.2%
+                </div>
               </div>
               <div>
-                <div className="text-[var(--tone-ink-muted)]">Errors</div>
-                <div className="font-mono font-medium text-[var(--tone-success-ink)]">0.01%</div>
+                <div className="text-[var(--tone-ink-muted)]">{t("错误率", "Errors")}</div>
+                <div className="tone-tabular font-mono font-medium text-[var(--tone-success-ink)]">
+                  0.01%
+                </div>
               </div>
             </div>
           </div>
@@ -494,7 +684,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full space-y-2">
       <ToneArtifactCanvas
-        title={t("延迟监控卡片组件", "Latency Banner Artifact")}
+        title={t("同步状态卡片", "Sync Status Card")}
         typeLabel="React TSX"
         versions={versions}
         defaultVersionId="v2"
@@ -505,7 +695,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         }
       />
       {downloadNote ? (
-        <div className="text-right font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <div className="text-end font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {downloadNote}
         </div>
       ) : null}
@@ -519,22 +709,60 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
   const [feedbackMap, setFeedbackMap] = React.useState<Record<string, ToneChatFeedback>>({});
   const [extraCount, setExtraCount] = React.useState(0);
 
-  const branchBodies = [
-    t(
-      "方案 A：直接在 SQL 查询中为 `tenant_id, created_at` 建复合索引，可将 P95 从 420ms 降至 38ms。",
-      "Option A: Add a composite index on (tenant_id, created_at) to cut P95 from 420ms to 38ms."
-    ),
-    t(
-      "方案 B：在复合索引基础上增加游标分页（keyset pagination），彻底消除深翻页的 OFFSET 全表扫描。",
-      "Option B: Pair the composite index with keyset pagination to eliminate deep OFFSET scans."
-    ),
-    t(
-      "方案 C：结合读写分离与只读副本路由，把分析类聚合查询从主库剥离，同时保留事务一致性。",
-      "Option C: Route read-heavy analytics to a replica while keeping transactional writes isolated."
-    ),
+  const branches = [
+    {
+      latencyMs: 38,
+      reply: t(
+        "方案 A：直接在 SQL 查询中为 `workspace_id, updated_at` 建复合索引，可将 P95 从 420ms 降至 38ms。",
+        "Option A: Add a composite index on (workspace_id, updated_at) to cut P95 from 420ms to 38ms."
+      ),
+      followUp: t(
+        "请给出方案 A 对应的复合索引语句。",
+        "Share the composite index statement for Option A."
+      ),
+      followUpReply: t(
+        "在线创建复合索引：\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);",
+        "Create the index online:\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);"
+      ),
+      copySql:
+        "CREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);",
+    },
+    {
+      latencyMs: 24,
+      reply: t(
+        "方案 B：在复合索引基础上增加游标分页（keyset pagination），彻底消除深翻页的 OFFSET 全表扫描。",
+        "Option B: Pair the composite index with keyset pagination to eliminate deep OFFSET scans."
+      ),
+      followUp: t(
+        "请给出方案 B 对应的迁移 SQL 与回滚语句。",
+        "Share the migration SQL and rollback statement for Option B."
+      ),
+      followUpReply: t(
+        "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。",
+        "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY."
+      ),
+      copySql:
+        "CREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);",
+    },
+    {
+      latencyMs: 19,
+      reply: t(
+        "方案 C：结合读写分离与只读副本路由，把修订检索查询从主库剥离，同时保留事务一致性。",
+        "Option C: Route read-heavy revision queries to a replica while keeping writes isolated."
+      ),
+      followUp: t(
+        "方案 C 的只读副本延迟保护阈值怎么设置？",
+        "What replication lag threshold should Option C enforce?"
+      ),
+      followUpReply: t(
+        "建议副本复制延迟超过 150ms 时自动回退主库，并在网关响应头透出 X-Read-Source 便于排查。",
+        "Fallback to primary when replica lag exceeds 150ms, and emit X-Read-Source for tracing."
+      ),
+      copySql: "SET replica_lag_fallback_ms = 150;",
+    },
   ];
 
-  const activeReply = branchBodies[branchIdx - 1] ?? branchBodies[0];
+  const activeBranch = branches[branchIdx - 1] ?? branches[0];
 
   const leadAuthor = alderMemberName("zhiyao", locale);
   const baseMessages: ToneChatThreadMessage[] = [
@@ -544,27 +772,27 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       author: leadAuthor,
       timestamp: "09:14",
       content: t(
-        "遥测表超过 50 万条记录后翻页变慢，怎么在不改网关接口的前提下优化？",
-        "Telemetry pagination slows past 500k rows. How can we optimize without breaking the API?"
+        "文档修订表超过 50 万条记录后翻页变慢，怎么在不改接口的前提下优化？",
+        "Document revision pagination slows past 500k rows. How can we optimize without breaking the API?"
       ),
     },
     {
       id: "m2",
       role: "assistant",
-      author: "Claude 4.5 Sonnet",
+      author: ALDER_AI_MODELS[0].label,
       timestamp: "09:14",
-      content: activeReply,
-      copyText: activeReply,
+      content: activeBranch.reply,
+      copyText: activeBranch.reply,
       feedback: feedbackMap.m2 ?? null,
       branch: {
         current: branchIdx,
-        total: branchBodies.length,
+        total: branches.length,
         onChange: (next) => setBranchIdx(next),
       },
-      onRegenerate: () => setBranchIdx((cur) => (cur % branchBodies.length) + 1),
+      onRegenerate: () => setBranchIdx((cur) => (cur % branches.length) + 1),
       meta: (
         <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("预估 37ms", "est. 37ms")}
+          {t("预估 {ms}ms", "est. {ms}ms", { ms: activeBranch.latencyMs })}
         </span>
       ),
     },
@@ -573,47 +801,45 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       role: "user",
       author: leadAuthor,
       timestamp: "09:16",
-      content: t(
-        "请给出方案 B 对应的迁移 SQL 与回滚语句。",
-        "Share the migration SQL and rollback statement for Option B."
-      ),
+      content: activeBranch.followUp,
     },
     {
       id: "m4",
       role: "assistant",
-      author: "Claude 4.5 Sonnet",
+      author: ALDER_AI_MODELS[0].label,
       timestamp: "09:16",
       feedback: feedbackMap.m4 ?? null,
-      copyText:
-        "CREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);",
-      content: t(
-        "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。",
-        "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY."
-      ),
+      copyText: activeBranch.copySql,
+      content: activeBranch.followUpReply,
     },
   ];
 
   const extraMessages: ToneChatThreadMessage[] = Array.from({ length: extraCount }, (_, i) => ({
     id: `extra-${i + 1}`,
     role: i % 2 === 0 ? "user" : "assistant",
-    author: i % 2 === 0 ? leadAuthor : "Claude 4.5 Sonnet",
+    author: i % 2 === 0 ? leadAuthor : ALDER_AI_MODELS[0].label,
     timestamp: `09:${17 + i}`,
     content:
       i % 2 === 0
         ? t(
-            "补充核对第 {v0} 项：staging 环境写入峰值如何？",
+            "补充核对第 {v0} 项：预发环境写入峰值如何？",
             "Follow-up #{v0}: what is the write peak on staging?",
             { v0: i + 1 }
           )
         : t(
-            "staging 写入峰值约 1.2k/s，CONCURRENTLY 建索引期间 CPU 增幅低于 8%。",
+            "预发写入峰值约 1.2k/s，CONCURRENTLY 建索引期间 CPU 增幅低于 8%。",
             "Staging peaks around 1.2k writes/s; CONCURRENTLY index build stays under +8% CPU."
           ),
   }));
 
   return (
     <div className="w-full space-y-2.5">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2">
+        {extraCount > 0 ? (
+          <ToneButton size="sm" variant="ghost" onClick={() => setExtraCount(0)}>
+            {t("重置对话", "Reset")}
+          </ToneButton>
+        ) : null}
         <ToneButton size="sm" variant="secondary" onClick={() => setExtraCount((c) => c + 2)}>
           {t("追加对话消息", "Append turns")}
         </ToneButton>
@@ -628,20 +854,80 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function ScreenshotToolPreview({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
+  const isDark = useHostDarkMode(hostRef);
+  const [imageSrc, setImageSrc] = React.useState<string | undefined>(undefined);
+
+  React.useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof window === "undefined") return;
+    const cs = window.getComputedStyle(el);
+    const bg = cs.getPropertyValue("--tone-bg").trim() || "Canvas";
+    const surface = cs.getPropertyValue("--tone-bg-surface").trim() || "Canvas";
+    const subtle = cs.getPropertyValue("--tone-bg-subtle").trim() || "Canvas";
+    const border = cs.getPropertyValue("--tone-border").trim() || "GrayText";
+    const ink = cs.getPropertyValue("--tone-ink").trim() || "CanvasText";
+    const muted = cs.getPropertyValue("--tone-ink-muted").trim() || "GrayText";
+    const accent = cs.getPropertyValue("--tone-accent").trim() || "Highlight";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240">
+      <rect width="640" height="240" fill="${bg}"/>
+      <rect x="20" y="18" width="128" height="204" rx="10" fill="${surface}" stroke="${border}"/>
+      <rect x="36" y="38" width="76" height="10" rx="5" fill="${ink}" opacity="0.85"/>
+      <rect x="36" y="64" width="94" height="8" rx="4" fill="${muted}" opacity="0.45"/>
+      <rect x="36" y="84" width="84" height="8" rx="4" fill="${muted}" opacity="0.35"/>
+      <rect x="36" y="104" width="68" height="8" rx="4" fill="${muted}" opacity="0.35"/>
+      <rect x="164" y="18" width="456" height="204" rx="10" fill="${surface}" stroke="${border}"/>
+      <rect x="188" y="40" width="210" height="16" rx="6" fill="${ink}" opacity="0.9"/>
+      <rect x="188" y="70" width="380" height="9" rx="4" fill="${muted}" opacity="0.45"/>
+      <rect x="188" y="88" width="330" height="9" rx="4" fill="${muted}" opacity="0.35"/>
+      <rect x="188" y="118" width="124" height="74" rx="8" fill="${subtle}" stroke="${border}"/>
+      <rect x="204" y="136" width="52" height="8" rx="4" fill="${accent}"/>
+      <rect x="204" y="154" width="88" height="12" rx="4" fill="${ink}" opacity="0.8"/>
+      <rect x="328" y="118" width="124" height="74" rx="8" fill="${subtle}" stroke="${border}"/>
+      <rect x="344" y="136" width="60" height="8" rx="4" fill="${muted}" opacity="0.5"/>
+      <rect x="344" y="154" width="74" height="12" rx="4" fill="${ink}" opacity="0.8"/>
+      <rect x="468" y="118" width="128" height="74" rx="8" fill="${subtle}" stroke="${border}"/>
+      <rect x="484" y="136" width="48" height="8" rx="4" fill="${muted}" opacity="0.5"/>
+      <rect x="484" y="154" width="80" height="12" rx="4" fill="${ink}" opacity="0.8"/>
+    </svg>`;
+    setImageSrc(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  }, [isDark]);
+
+  return (
+    <div ref={hostRef} className="w-full">
+      <ToneToolCallCard
+        kind="screenshot"
+        toolName="browser_capture"
+        title={t("截取 handbook-v3 首屏预览", "Capture handbook-v3 viewport")}
+        status="success"
+        durationMs={318}
+        url="https://tonenote.app/handbook/v3"
+        viewportLabel="1440 × 900"
+        imageSrc={imageSrc}
+        imageAlt={t("ToneNote 手册页面截图预览", "ToneNote handbook screenshot preview")}
+        locale={locale}
+      />
+    </div>
+  );
+}
+
 function ToolCallCardDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [kind, setKind] = React.useState<ToneToolCallKind>("terminal");
 
   const tabs: ReadonlyArray<{ id: ToneToolCallKind; label: string }> = [
-    { id: "terminal", label: "Terminal" },
+    { id: "terminal", label: t("终端", "Terminal") },
     { id: "sql", label: "SQL" },
-    { id: "search", label: "Search" },
+    { id: "search", label: t("检索", "Search") },
+    { id: "screenshot", label: t("截图", "Screenshot") },
     { id: "generic", label: "JSON" },
   ];
 
   return (
     <div className="w-full max-w-xl space-y-3">
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -656,15 +942,15 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="terminal"
           toolName="run_command"
-          title={t("校验格尔木 B3 遥测流", "Verify Golmud B3 telemetry feed")}
+          title={t("校验 handbook-v3 链接完整性", "Verify handbook-v3 link graph")}
           status="success"
           durationMs={612}
-          command="alder-cli telemetry verify --site qinghai-b3"
+          command="tonenote audit --space handbook-v3"
           exitCode={0}
           logs={[
-            "✓ Loaded 46 stations from telemetry/qinghai-b3.json",
-            "✓ Verified 1,482 inverter heartbeats within 37 ms P95",
-            "✓ All PCS sub-zero charge limits match tariff-rules.ts",
+            "✓ Loaded 148 markdown documents from spaces/handbook-v3",
+            "✓ Verified 412 internal cross-references within 37 ms P95",
+            "✓ All bilingual glossary entries match glossary.json",
           ]}
           locale={locale}
         />
@@ -674,16 +960,16 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="sql"
           toolName="postgres_query"
-          title={t("查询近 24h 高延迟遥测路由", "Query slow telemetry routes (24h)")}
+          title={t("查询近 24h 高延迟文档路由", "Query slow docs routes (24h)")}
           status="success"
           durationMs={84}
-          query="SELECT route, p95_ms, error_rate FROM gateway_metrics ORDER BY p95_ms DESC LIMIT 3;"
+          query="SELECT route, p95_ms, error_rate FROM docs_metrics ORDER BY p95_ms DESC LIMIT 3;"
           sqlResult={{
             columns: ["route", "p95_ms", "error_rate"],
             rows: [
               ["/v1/reports/2026-q3/export", 214, "0.08%"],
-              ["/v1/sites/rotterdam-p4/frames", 84, "0.02%"],
-              ["/v1/sites/qinghai-b3/telemetry", 37, "0.00%"],
+              ["/v1/docs/mobile-draft/revisions", 84, "0.02%"],
+              ["/v1/docs/handbook-v3/sync", 37, "0.00%"],
             ],
             rowCount: 3,
           }}
@@ -695,37 +981,44 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="search"
           toolName="docs_search"
-          title={t("检索无障碍焦点规范", "Search focus management guidelines")}
+          title={t("检索离线同步与冲突合并规范", "Search offline sync & merge spec")}
           status="success"
           durationMs={245}
-          searchQuery="base-ui dialog focus trap aria-modal"
+          searchQuery="keyset cursor reconnect debounce 90s"
           searchResults={[
             {
-              title: "Dialog Accessibility — Base UI",
-              domain: "base-ui.com",
-              url: "https://base-ui.com/react/components/dialog",
-              snippet: "Focus moves inside the popup on open and returns to trigger on close.",
+              title: t("文档同步协议 v3.4 — ToneNote", "Doc Sync Spec v3.4 — ToneNote"),
+              domain: "tonenote.app",
+              url: "https://tonenote.app/docs/sync-protocol",
+              snippet: t(
+                "列表接口统一返回不透明游标，单页上限 100 条。",
+                "List endpoints return opaque keyset cursors capped at 100 rows."
+              ),
             },
             {
-              title: "WAI-ARIA Authoring Practices: Modal Dialog",
-              domain: "w3.org",
-              url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
-              snippet:
-                "Escape closes the dialog and Tab cycles strictly within focusable controls.",
+              title: t("弱网重连防抖说明 — ToneNote 指南", "Reconnect Debounce Guide — ToneNote"),
+              domain: "handbook.tonenote.app",
+              url: "https://handbook.tonenote.app/guides/offline",
+              snippet: t(
+                "断线后静默等待 90 秒自动重试，减少打断写作。",
+                "Waits 90 seconds before surfacing the offline banner."
+              ),
             },
           ]}
           locale={locale}
         />
       )}
 
+      {kind === "screenshot" && <ScreenshotToolPreview locale={locale} />}
+
       {kind === "generic" && (
         <ToneToolCallCard
           kind="generic"
-          toolName="deploy_worker"
-          title={t("推送边缘配置", "Push edge config")}
+          toolName="publish_space"
+          title={t("推送手册发布配置", "Push handbook release config")}
           status="success"
           durationMs={430}
-          input={{ environment: "production", region: "global", canaryPercent: 25 }}
+          input={{ space: "handbook-v3", region: "global", canaryPercent: 25 }}
           output={{ revision: "rev-8421", healthy: true, edgePops: 312 }}
           locale={locale}
         />
@@ -739,8 +1032,8 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
     {
       id: "sys",
       category: "system",
-      label: t("系统规则与架构约束", "System policy & rules"),
-      detail: "CLAUDE.md · pinned",
+      label: t("空间写作规范与术语约束", "Workspace rules & glossary"),
+      detail: t("docs-rules.md · 已固定", "docs-rules.md · pinned"),
       tokens: 6400,
       enabled: true,
       pinned: true,
@@ -749,8 +1042,8 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
     {
       id: "f1",
       category: "file",
-      label: "registry/systems/brands/tone/modules/ai.tsx",
-      detail: t("当前编辑文件", "Active file"),
+      label: "handbook/sync-protocol.md",
+      detail: t("当前编辑文档", "Active doc"),
       tokens: 28600,
       enabled: true,
       priority: "high",
@@ -758,7 +1051,7 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
     {
       id: "hist",
       category: "history",
-      label: t("历史对话记录 (18 轮)", "Conversation history (18 turns)"),
+      label: t("历史审校讨论 (18 轮)", "Review history (18 turns)"),
       detail: t("可压缩摘要", "Compactable"),
       tokens: 46200,
       enabled: true,
@@ -767,7 +1060,7 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
     {
       id: "tool",
       category: "tool",
-      label: t("测试输出日志 (vitest)", "Test output log (vitest)"),
+      label: t("外链巡检输出日志", "Link audit log"),
       detail: t("低优先级 · 可裁剪", "Low priority · prunable"),
       tokens: 18400,
       enabled: true,
@@ -780,6 +1073,10 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [items, setItems] = React.useState<ToneContextItem[]>(() => createInitialContextItems(t));
   const [compacting, setCompacting] = React.useState(false);
+  const [undoSnapshot, setUndoSnapshot] = React.useState<{
+    items: ToneContextItem[];
+    removedCount: number;
+  } | null>(null);
   const compactTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -792,6 +1089,7 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
 
   React.useEffect(() => {
     setItems(createInitialContextItems(t));
+    setUndoSnapshot(null);
   }, [t]);
 
   const handleCompact = () => {
@@ -817,13 +1115,26 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
   };
 
   const handlePrune = () => {
-    setItems((prev) => prev.filter((item) => item.pinned || item.priority !== "low"));
+    setItems((prev) => {
+      const next = prev.filter((item) => item.pinned || item.priority !== "low");
+      const removedCount = prev.length - next.length;
+      if (removedCount > 0) {
+        setUndoSnapshot({ items: prev, removedCount });
+      }
+      return next;
+    });
+  };
+
+  const handleUndo = () => {
+    if (!undoSnapshot) return;
+    setItems(undoSnapshot.items);
+    setUndoSnapshot(null);
   };
 
   return (
     <div className="w-full max-w-lg space-y-2.5">
       <ToneContextTray
-        title={t("当前会话上下文", "Session Context Budget")}
+        title={t("上下文用量", "Context window")}
         items={items}
         maxTokens={128000}
         compacting={compacting}
@@ -831,15 +1142,38 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
         onToggleItem={(id, enabled) =>
           setItems((prev) => prev.map((it) => (it.id === id ? { ...it, enabled } : it)))
         }
-        onRemoveItem={(id) => setItems((prev) => prev.filter((it) => it.id !== id))}
+        onRemoveItem={(id) => {
+          setItems((prev) => {
+            const next = prev.filter((it) => it.id !== id);
+            if (next.length < prev.length) {
+              setUndoSnapshot({ items: prev, removedCount: 1 });
+            }
+            return next;
+          });
+        }}
         onCompact={handleCompact}
         onPrune={handlePrune}
       />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {undoSnapshot ? (
+          <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+            <span className="tone-tabular">
+              {t("已裁剪 {n} 项", "Pruned {n} item(s)", { n: undoSnapshot.removedCount })}
+            </span>
+            <ToneButton size="sm" variant="secondary" onClick={handleUndo}>
+              {t("撤销", "Undo")}
+            </ToneButton>
+          </div>
+        ) : (
+          <span />
+        )}
         <ToneButton
           size="sm"
           variant="ghost"
-          onClick={() => setItems(createInitialContextItems(t))}
+          onClick={() => {
+            setItems(createInitialContextItems(t));
+            setUndoSnapshot(null);
+          }}
         >
           {t("重置示例条目", "Reset items")}
         </ToneButton>
@@ -848,8 +1182,390 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function ToolTraceDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [stage, setStage] = React.useState<2 | 3>(2);
+  const [playing, setPlaying] = React.useState(false);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const steps: ToneToolTraceStep[] = [
+    {
+      id: "1",
+      tool: "read_file",
+      label: "handbook-v3.md",
+      status: stage >= 1 ? "done" : "running",
+      durationMs: 38,
+    },
+    {
+      id: "2",
+      tool: "edit_file",
+      label: "sync-protocol.md",
+      status: "done",
+      durationMs: 120,
+    },
+    {
+      id: "3",
+      tool: "audit_links",
+      label: "tonenote audit",
+      status: stage >= 3 ? "done" : "running",
+      durationMs: stage >= 3 ? 412 : undefined,
+    },
+  ];
+
+  const handleReplay = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setStage(2);
+    setPlaying(true);
+    timerRef.current = window.setTimeout(() => {
+      setStage(3);
+      setPlaying(false);
+      timerRef.current = null;
+    }, 900);
+  };
+
+  return (
+    <div className="w-full max-w-md space-y-2.5">
+      <div className="flex items-center justify-end gap-2">
+        <ToneButton
+          size="sm"
+          variant="secondary"
+          disabled={playing}
+          onClick={() => setStage((s) => (s === 2 ? 3 : 2))}
+        >
+          {stage === 2 ? t("完成当前步", "Finish step") : t("回到运行中", "Set running")}
+        </ToneButton>
+        <ToneButton size="sm" variant="ghost" disabled={playing} onClick={handleReplay}>
+          <RotateCcw className="size-3.5" strokeWidth={1.6} />
+          {t("重放", "Replay")}
+        </ToneButton>
+      </div>
+      <ToneToolTrace defaultOpen locale={locale} steps={steps} />
+    </div>
+  );
+}
+
+function ToolTraceThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [stepIdx, setStepIdx] = React.useState(2);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const rows = [
+    { tool: "read_file", ms: "38ms" },
+    { tool: "edit_file", ms: "120ms" },
+    { tool: "audit_links", ms: "412ms" },
+  ];
+
+  const handleReplay = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setStepIdx(0);
+    timerRef.current = window.setTimeout(() => {
+      setStepIdx(1);
+      timerRef.current = window.setTimeout(() => {
+        setStepIdx(2);
+        timerRef.current = null;
+      }, 380);
+    }, 380);
+  };
+
+  return (
+    <div className="w-full max-w-[244px] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <span className="font-mono text-[length:calc(11.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {stepIdx + 1} / 3
+        </span>
+        <button
+          type="button"
+          aria-label={t("重放轨迹", "Replay trace")}
+          onClick={handleReplay}
+          className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          <Play className="size-2.5" strokeWidth={1.8} />
+          {t("重放", "Run")}
+        </button>
+      </div>
+      <div className="space-y-1">
+        {rows.map((row, idx) => {
+          const isDone = idx < stepIdx || (stepIdx === 2 && idx === 2);
+          const isActive = idx === stepIdx && stepIdx < 2;
+          return (
+            <div
+              key={row.tool}
+              className="flex items-center justify-between gap-2 font-mono text-[length:calc(11.5px*var(--tone-font-scale,1))]"
+            >
+              <span className="flex items-center gap-1.5 text-[var(--tone-ink)]">
+                <span
+                  className={
+                    isActive
+                      ? "h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]"
+                      : isDone
+                        ? "h-1.5 w-1.5 rounded-full bg-[var(--tone-success)]"
+                        : "h-1.5 w-1.5 rounded-full bg-[var(--tone-border-strong)]"
+                  }
+                />
+                {row.tool}
+              </span>
+              <span className="tone-tabular text-[var(--tone-ink-faint)]">
+                {isDone ? row.ms : isActive ? "…" : "—"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AgentTreeDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [selectedId, setSelectedId] = React.useState<string | null>("c1");
+  const [phase, setPhase] = React.useState<0 | 1 | 2>(2);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleSimulate = () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setPhase(0);
+    timerRef.current = window.setTimeout(() => {
+      setPhase(1);
+      timerRef.current = window.setTimeout(() => {
+        setPhase(2);
+        timerRef.current = null;
+      }, 600);
+    }, 600);
+  };
+
+  const nodes = [
+    {
+      id: "root",
+      name: "docs-coordinator",
+      role: "planner",
+      status: phase < 2 ? ("running" as const) : ("done" as const),
+      startMs: 0,
+      durationMs: 1400,
+      tokens: 2450,
+      input: { space: "handbook-v3" },
+      output: { tracks: ["index", "links"] },
+      children: [
+        {
+          id: "c1",
+          name: "doc-indexer",
+          role: "worker",
+          status: phase === 0 ? ("running" as const) : ("done" as const),
+          startMs: 180,
+          durationMs: 620,
+          tokens: 1120,
+          input: { docs: 148 },
+          output: { indexed: 148 },
+        },
+        {
+          id: "c2",
+          name: "link-verifier",
+          role: "qa",
+          status:
+            phase === 0
+              ? ("queued" as const)
+              : phase === 1
+                ? ("running" as const)
+                : ("done" as const),
+          startMs: 820,
+          durationMs: 540,
+          tokens: 890,
+          input: { links: 412 },
+          output: { broken: 0 },
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div className="w-full space-y-2.5">
+      <div className="flex justify-end">
+        <ToneButton size="sm" variant="secondary" onClick={handleSimulate}>
+          <Play className="size-3.5" strokeWidth={1.6} />
+          {t("模拟执行", "Simulate")}
+        </ToneButton>
+      </div>
+      <ToneAgentTree
+        totalDurationMs={1400}
+        defaultExpandedIds={["root"]}
+        selectedNodeId={selectedId}
+        onSelectNode={(node) => setSelectedId(node?.id ?? null)}
+        locale={locale}
+        nodes={nodes}
+      />
+    </div>
+  );
+}
+
+function AgentTreeThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [expanded, setExpanded] = React.useState(true);
+  const [selected, setSelected] = React.useState<"root" | "c1" | "c2">("c1");
+  const meta: Record<"root" | "c1" | "c2", string> = {
+    root: "1.4s · 2,450 tok",
+    c1: "620ms · 1,120 tok",
+    c2: "540ms · 890 tok",
+  };
+
+  return (
+    <div className="w-full max-w-[252px] space-y-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={expanded ? t("折叠分支", "Collapse branch") : t("展开分支", "Expand branch")}
+          onClick={() => setExpanded((e) => !e)}
+          className="tone-focus flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {expanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSelected("root")}
+          className={
+            selected === "root"
+              ? "tone-focus flex flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 text-[length:calc(11.5px*var(--tone-font-scale,1))]"
+              : "tone-focus flex flex-1 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(11.5px*var(--tone-font-scale,1))] hover:bg-[var(--tone-bg-hover)]"
+          }
+        >
+          <span className="font-medium text-[var(--tone-ink)]">coordinator</span>
+          <span className="h-1.5 w-16 rounded-full bg-[var(--tone-chart-1)]" />
+        </button>
+      </div>
+      {expanded ? (
+        <div className="space-y-1 ps-5">
+          {(
+            [
+              { id: "c1", label: "doc-indexer", w: "w-10" },
+              { id: "c2", label: "link-verifier", w: "w-8" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSelected(item.id)}
+              className={
+                selected === item.id
+                  ? "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 text-[length:calc(11.5px*var(--tone-font-scale,1))]"
+                  : "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(11.5px*var(--tone-font-scale,1))] hover:bg-[var(--tone-bg-hover)]"
+              }
+            >
+              <span className="truncate text-[var(--tone-ink-secondary)]">{item.label}</span>
+              <span className={`h-1.5 ${item.w} rounded-full bg-[var(--tone-chart-2)]`} />
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="tone-tabular border-t border-[var(--tone-border-subtle)] pt-1 text-end font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        {selected}: {meta[selected]}
+      </div>
+    </div>
+  );
+}
+
+function SourcesBarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [activeId, setActiveId] = React.useState<string | null>("1");
+  const sources = [
+    {
+      id: "1",
+      chip: "[1] sync-protocol.md",
+      excerpt: t("游标分页单页上限 100 条。", "Keyset cursors capped at 100 rows."),
+    },
+    {
+      id: "2",
+      chip: "[2] offline-guide.md",
+      excerpt: t("弱网断线 90 秒静默重连。", "90s silent reconnect before alert."),
+    },
+  ];
+  const active = sources.find((s) => s.id === activeId) ?? null;
+
+  return (
+    <div className="w-full max-w-[256px] space-y-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
+      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[length:calc(11px*var(--tone-font-scale,1))]">
+        {sources.map((src) => (
+          <button
+            key={src.id}
+            type="button"
+            aria-pressed={activeId === src.id}
+            onClick={() => setActiveId((cur) => (cur === src.id ? null : src.id))}
+            className={
+              activeId === src.id
+                ? "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] px-2 py-0.5 text-[var(--tone-ink-on-primary)]"
+                : "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
+            }
+          >
+            {src.chip}
+          </button>
+        ))}
+      </div>
+      {active ? (
+        <div className="line-clamp-1 text-[length:calc(11.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {active.excerpt}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ModelSwitcherThumb({ locale }: { locale: Locale }) {
+  const tMeta = useLocaleCopy("components-meta", locale);
+  const [model, setModel] = React.useState("claude-sonnet-4.5");
+  const [params, setParams] = React.useState<ToneModelParams>({
+    temperature: 0.3,
+    reasoning: true,
+  });
+  const models = React.useMemo<ToneModelOption[]>(
+    () =>
+      ALDER_AI_MODELS.slice(0, 3).map((m) => ({
+        value: m.value,
+        label: m.label,
+        group: tMeta(m.groupZh, m.groupEn),
+        provider: m.provider,
+        contextWindow: m.contextWindow,
+        badge: "badge" in m ? m.badge : undefined,
+      })),
+    [tMeta]
+  );
+
+  return (
+    <div className="w-full max-w-[248px] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
+      <ToneModelSwitcher
+        models={models}
+        value={model}
+        onValueChange={setModel}
+        params={params}
+        onParamsChange={setParams}
+        showParams
+        locale={locale}
+      />
+    </div>
+  );
+}
+
 function AgentGraphDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
+  if (resolvedHeavyAgentGraph) {
+    const Resolved = resolvedHeavyAgentGraph.AgentGraphHeavyDemo;
+    return <Resolved locale={locale} />;
+  }
   return (
     <React.Suspense
       fallback={
@@ -867,7 +1583,7 @@ export const AI_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "prompt-composer",
     name: "Prompt Composer",
-    nameZh: "AI 提示输入框",
+    nameZh: "对话输入框",
     exportName: "TonePromptComposer",
     category: "blocks",
     registryItem: "prompt-composer",
@@ -895,14 +1611,14 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PromptComposerDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
+    renderThumbnail: (locale) => (
+      <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
         <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          Ask anything...
+          {resolveLocaleCopy(locale, "components-blocks", "输入问题…", "Ask anything...")}
         </div>
         <div className="mt-2 flex items-center justify-between">
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-            @glass.tsx
+            @handbook-v3.md
           </span>
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-on-primary)]">
             ↑
@@ -924,8 +1640,8 @@ export function Example() {
 export function Example() {
   return (
     <div className="space-y-3">
-      <ToneChatMessage role="user" content="Check token contrast ratios." />
-      <ToneChatMessage role="assistant" content="All text pairs pass WCAG AA (>= 4.5:1)." />
+      <ToneChatMessage role="user" content="Summarize Q3 release notes." />
+      <ToneChatMessage role="assistant" content="Three key updates ready for review." />
     </div>
   );
 }`,
@@ -945,13 +1661,13 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ChatMessageDemo locale={locale} />,
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-52 space-y-1.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="ml-auto w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-2.5 py-1 text-right font-medium text-[var(--tone-ink)]">
-          Audit contrast
+        <div className="ms-auto w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-2.5 py-1 text-end font-medium text-[var(--tone-ink)]">
+          {resolveLocaleCopy(locale, "components-blocks", "整理修订摘要", "Summarize notes")}
         </div>
-        <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[var(--tone-ink-secondary)]">
-          15.4:1 · WCAG AAA
+        <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-start text-[var(--tone-ink-secondary)]">
+          {resolveLocaleCopy(locale, "components-blocks", "3 项待办已生成", "3 actions drafted")}
         </div>
       </div>
     ),
@@ -968,7 +1684,7 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneStreamMarkdown content={"### Summary\\n- Tokens synced\\n- \`registry.json\` verified"} />
+    <ToneStreamMarkdown content={"### Summary\\n- Docs synced\\n- \`glossary.json\` verified"} />
   );
 }`,
     props: [
@@ -986,29 +1702,54 @@ export function Example() {
         descriptionEn: "Typography scale.",
       },
     ],
-    renderDemo: (locale) => (
-      <React.Suspense
-        fallback={
-          <div className="flex h-36 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(
-              locale,
-              "components-blocks",
-              "加载 Markdown 渲染器...",
-              "Loading Markdown renderer..."
-            )}
-          </div>
-        }
-      >
-        <LazyStreamMarkdownDemo locale={locale} />
-      </React.Suspense>
-    ),
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="font-semibold text-[var(--tone-ink)]">### Summary</div>
-        <div className="text-[var(--tone-ink-secondary)]">- registry.json</div>
-        <div className="text-[var(--tone-accent-ink)]">
-          `validate`
-          <span className="ml-0.5 inline-block h-3 w-1 bg-[var(--tone-accent)] align-middle" />
+    renderDemo: (locale) => {
+      if (resolvedHeavyStream) {
+        const Resolved = resolvedHeavyStream.StreamMarkdownHeavyDemo;
+        return <Resolved locale={locale} />;
+      }
+      return (
+        <React.Suspense
+          fallback={
+            <div className="flex h-36 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {resolveLocaleCopy(
+                locale,
+                "components-blocks",
+                "加载 Markdown 渲染器...",
+                "Loading Markdown renderer..."
+              )}
+            </div>
+          }
+        >
+          <LazyStreamMarkdownDemo locale={locale} />
+        </React.Suspense>
+      );
+    },
+    renderThumbnail: (locale) => (
+      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
+        <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold tracking-tight text-[var(--tone-ink)]">
+          {resolveLocaleCopy(locale, "components-blocks", "执行摘要", "Summary")}
+        </div>
+        <div className="flex items-center gap-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+          <span
+            aria-hidden="true"
+            className="size-1 shrink-0 rounded-full bg-[var(--tone-ink-muted)]"
+          />
+          <code className="font-mono">glossary.json</code>
+        </div>
+        <div className="flex items-center gap-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+          <span
+            aria-hidden="true"
+            className="size-1 shrink-0 rounded-full bg-[var(--tone-ink-muted)]"
+          />
+          <span className="inline-flex items-center">
+            <code className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[var(--tone-accent-ink)]">
+              validate
+            </code>
+            <span
+              aria-hidden="true"
+              className="ms-1 inline-block h-3 w-1 rounded-[1px] bg-[var(--tone-accent)]"
+            />
+          </span>
         </div>
       </div>
     ),
@@ -1029,7 +1770,7 @@ export function Example() {
       status="done"
       durationSec={1.8}
       defaultOpen
-      steps={["Read manifest.json", "Verify exported prop types"]}
+      steps={["Read handbook-v3.md", "Verify cursor cap rule"]}
     />
   );
 }`,
@@ -1048,19 +1789,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ReasoningPanelDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          <span>Thought</span>
-          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            1.8s
-          </span>
-        </div>
-        <div className="mt-1 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          3 steps
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ReasoningPanelThumb locale={locale} />,
   },
   {
     slug: "tool-trace",
@@ -1077,8 +1806,8 @@ export function Example() {
     <ToneToolTrace
       defaultOpen
       steps={[
-        { id: "1", tool: "read_file", label: "registry.json", status: "done", durationMs: 42 },
-        { id: "2", tool: "typecheck", label: "tsc --noEmit", status: "done", durationMs: 840 },
+        { id: "1", tool: "read_file", label: "handbook-v3.md", status: "done", durationMs: 42 },
+        { id: "2", tool: "audit_links", label: "tonenote audit", status: "done", durationMs: 412 },
       ]}
     />
   );
@@ -1098,37 +1827,8 @@ export function Example() {
         descriptionEn: "Start expanded.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-md">
-        <ToneToolTrace
-          defaultOpen
-          locale={locale}
-          steps={[
-            { id: "1", tool: "read_file", label: "manifest.json", status: "done", durationMs: 38 },
-            {
-              id: "2",
-              tool: "edit_file",
-              label: "component-catalog.tsx",
-              status: "done",
-              durationMs: 120,
-            },
-            { id: "3", tool: "run_test", label: "vitest run", status: "running" },
-          ]}
-        />
-      </div>
-    ),
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex justify-between">
-          <span className="text-[var(--tone-success-ink)]">✓ read_file</span>
-          <span className="text-[var(--tone-ink-muted)]">38ms</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-[var(--tone-success-ink)]">✓ edit_file</span>
-          <span className="text-[var(--tone-ink-muted)]">120ms</span>
-        </div>
-      </div>
-    ),
+    renderDemo: (locale) => <ToolTraceDemo locale={locale} />,
+    renderThumbnail: (locale) => <ToolTraceThumb locale={locale} />,
   },
   {
     slug: "inline-review",
@@ -1143,8 +1843,8 @@ export function Example() {
 export function Example() {
   return (
     <ToneInlineReview
-      original="border-radius: 4px"
-      proposed="border-radius: var(--tone-radius-md)"
+      original="pageCap: 50"
+      proposed="pageCap: 100"
       confidence={0.94}
     />
   );
@@ -1163,29 +1863,35 @@ export function Example() {
         descriptionEn: "Proposed replacement.",
       },
     ],
-    renderDemo: (locale) => (
-      <React.Suspense
-        fallback={
-          <div className="flex h-28 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(
-              locale,
-              "components-blocks",
-              "加载行内审阅...",
-              "Loading inline review..."
-            )}
-          </div>
-        }
-      >
-        <LazyInlineReviewDemo locale={locale} />
-      </React.Suspense>
-    ),
+    renderDemo: (locale) => {
+      if (resolvedHeavyStream) {
+        const Resolved = resolvedHeavyStream.InlineReviewHeavyDemo;
+        return <Resolved locale={locale} />;
+      }
+      return (
+        <React.Suspense
+          fallback={
+            <div className="flex h-28 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {resolveLocaleCopy(
+                locale,
+                "components-blocks",
+                "加载行内审阅...",
+                "Loading inline review..."
+              )}
+            </div>
+          }
+        >
+          <LazyInlineReviewDemo locale={locale} />
+        </React.Suspense>
+      );
+    },
     renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
+      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-2 py-0.5 text-[var(--tone-danger-ink)] line-through">
-          radius: 4px
+          pageCap: 50
         </div>
         <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-2 py-0.5 text-[var(--tone-success-ink)]">
-          radius: --tone-md
+          pageCap: 100
         </div>
       </div>
     ),
@@ -1193,7 +1899,7 @@ export function Example() {
   {
     slug: "approval-card",
     name: "Approval Card",
-    nameZh: "权限审批卡",
+    nameZh: "操作审批卡",
     exportName: "ToneApprovalCard",
     category: "blocks",
     registryItem: "approval-card",
@@ -1203,8 +1909,8 @@ export function Example() {
 export function Example() {
   return (
     <ToneApprovalCard
-      title="Run schema migration"
-      scope={["pnpm db:migrate"]}
+      title="Publish Design Handbook v3.4"
+      scope={["tonenote publish handbook-v3 --dry-run"]}
       status="pending"
     />
   );
@@ -1225,17 +1931,17 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ApprovalCardDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
+    renderThumbnail: (locale) => (
+      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
         <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          Run migration
+          {resolveLocaleCopy(locale, "components-blocks", "发布手册 v3.4", "Publish handbook")}
         </div>
         <div className="mt-2 flex justify-end gap-1.5">
           <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
-            Reject
+            {resolveLocaleCopy(locale, "components-blocks", "拒绝", "Reject")}
           </span>
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-on-primary)]">
-            Approve
+            {resolveLocaleCopy(locale, "components-blocks", "批准", "Approve")}
           </span>
         </div>
       </div>
@@ -1255,14 +1961,14 @@ export function Example() {
 export function Example() {
   return (
     <ToneDiffViewer
-      filename="src/tokens.ts"
+      filename="sync/reconnect-policy.ts"
       hunks={[
         {
           id: "h1",
           header: "@@ -12,2 +12,2 @@",
           lines: [
-            { kind: "del", oldLine: 12, content: 'radius: "6px",' },
-            { kind: "add", newLine: 12, content: 'radius: "8px",' },
+            { kind: "del", oldLine: 12, content: "pageCap: 50," },
+            { kind: "add", newLine: 12, content: "pageCap: 100," },
           ],
         },
       ]}
@@ -1285,12 +1991,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <DiffViewerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
+      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="bg-[var(--tone-danger-soft)] px-2.5 py-1 text-[var(--tone-danger-ink)]">
-          - radius: 6px
+          - pageCap: 50
         </div>
         <div className="bg-[var(--tone-success-soft)] px-2.5 py-1 text-[var(--tone-success-ink)]">
-          + radius: 8px
+          + pageCap: 100
         </div>
       </div>
     ),
@@ -1340,62 +2046,8 @@ export function Example() {
         descriptionEn: "Total trace span in ms.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full">
-        <ToneAgentTree
-          totalDurationMs={1400}
-          defaultExpandedIds={["root"]}
-          locale={locale}
-          nodes={[
-            {
-              id: "root",
-              name: "coordinator",
-              role: "planner",
-              status: "done",
-              startMs: 0,
-              durationMs: 1400,
-              tokens: 2450,
-              children: [
-                {
-                  id: "c1",
-                  name: "registry-builder",
-                  role: "worker",
-                  status: "done",
-                  startMs: 180,
-                  durationMs: 620,
-                  tokens: 1120,
-                },
-                {
-                  id: "c2",
-                  name: "verifier",
-                  role: "qa",
-                  status: "done",
-                  startMs: 820,
-                  durationMs: 540,
-                  tokens: 890,
-                },
-              ],
-            },
-          ]}
-        />
-      </div>
-    ),
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex items-center gap-2">
-          <span className="w-14 truncate text-[var(--tone-ink)]">coord</span>
-          <span className="h-2 flex-1 rounded-full bg-[var(--tone-primary)]/85" />
-        </div>
-        <div className="flex items-center gap-2 pl-2">
-          <span className="w-12 truncate text-[var(--tone-ink-muted)]">build</span>
-          <span className="ml-2 h-2 w-14 rounded-full bg-[var(--tone-accent)]" />
-        </div>
-        <div className="flex items-center gap-2 pl-2">
-          <span className="w-12 truncate text-[var(--tone-ink-muted)]">qa</span>
-          <span className="ml-10 h-2 w-12 rounded-full bg-[var(--tone-success)]" />
-        </div>
-      </div>
-    ),
+    renderDemo: (locale) => <AgentTreeDemo locale={locale} />,
+    renderThumbnail: (locale) => <AgentTreeThumb locale={locale} />,
   },
   {
     slug: "token-meter",
@@ -1412,7 +2064,7 @@ export function Example() {
     <ToneTokenMeter
       usedTokens={48200}
       maxTokens={128000}
-      model="tone-4.5"
+      model="claude-sonnet-4.5"
       cacheHitRate={0.78}
       estimatedCostUsd={0.14}
     />
@@ -1436,7 +2088,7 @@ export function Example() {
       <ToneTokenMeter
         usedTokens={48200}
         maxTokens={128000}
-        model="tone-4.5"
+        model="claude-sonnet-4.5"
         cacheHitRate={0.78}
         estimatedCostUsd={0.14}
         tokensPerSec={92}
@@ -1445,7 +2097,16 @@ export function Example() {
       />
     ),
     renderThumbnail: (locale) => (
-      <ToneTokenMeter locale={locale} usedTokens={48200} maxTokens={128000} model="tone-4.5" />
+      <ToneTokenMeter
+        locale={locale}
+        usedTokens={48200}
+        maxTokens={128000}
+        model="claude-sonnet-4.5"
+        cacheHitRate={0.78}
+        estimatedCostUsd={0.14}
+        tokensPerSec={92}
+        breakdown={{ system: 4200, history: 18400, files: 21000, output: 4600 }}
+      />
     ),
   },
   {
@@ -1463,7 +2124,7 @@ export function Example() {
     <ToneSourcesBar
       defaultExpanded
       sources={[
-        { id: "1", index: 1, title: "Base UI Spec", domain: "base-ui.com", excerpt: "Headless primitives." },
+        { id: "1", index: 1, title: "Doc Sync Spec v3.4", domain: "tonenote.app", excerpt: "Opaque keyset cursors capped at 100 rows." },
       ]}
     />
   );
@@ -1492,35 +2153,44 @@ export function Example() {
             {
               id: "1",
               index: 1,
-              title: "Base UI Primitives",
-              domain: "base-ui.com",
-              excerpt: "Accessible unstyled React components for dialogs, menus, and forms.",
+              title: resolveLocaleCopy(
+                locale,
+                "components-blocks",
+                "文档同步协议 v3.4",
+                "Doc Sync Spec v3.4"
+              ),
+              domain: "tonenote.app",
+              excerpt: resolveLocaleCopy(
+                locale,
+                "components-blocks",
+                "列表接口统一返回不透明游标，按更新时间倒序并限制单页 100 条。",
+                "List endpoints return opaque keyset cursors sorted by updated_at desc, capped at 100 rows."
+              ),
               confidence: 0.95,
             },
             {
               id: "2",
               index: 2,
-              title: "Tailwind CSS v4",
-              domain: "tailwindcss.com",
-              excerpt: "CSS-first design tokens and utility engine.",
+              title: resolveLocaleCopy(
+                locale,
+                "components-blocks",
+                "弱网离线编辑指南",
+                "Offline Editing Guide"
+              ),
+              domain: "handbook.tonenote.app",
+              excerpt: resolveLocaleCopy(
+                locale,
+                "components-blocks",
+                "断网切换时先等待 90 秒静默重连，避免频繁弹出提示打断写作。",
+                "Waits 90 seconds for silent reconnect during brief drops to keep writing calm."
+              ),
               confidence: 0.92,
             },
           ]}
         />
       </div>
     ),
-    renderThumbnail: () => (
-      <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex items-center gap-1.5 font-mono">
-          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink)]">
-            [1] base-ui.com
-          </span>
-          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]">
-            +1
-          </span>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SourcesBarThumb locale={locale} />,
   },
   {
     slug: "agent-plan-card",
@@ -1559,13 +2229,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AgentPlanCardDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="text-[var(--tone-success-ink)]">✓ Scan exports</div>
-        <div className="font-medium text-[var(--tone-ink)]">● Generate demos</div>
-        <div className="text-[var(--tone-ink-muted)]">○ Typecheck</div>
-      </div>
-    ),
   },
   {
     slug: "model-switcher",
@@ -1630,25 +2293,12 @@ export function Example() {
       {
         name: "searchable",
         type: "boolean",
-        descriptionZh: "是否启用内置模型搜索框（超过 5 项默认开启）。",
+        descriptionZh: "启用内置搜索框（超过 5 项自动开启）。",
         descriptionEn: "Enable built-in search filter (auto-enabled above 5 models).",
       },
     ],
     renderDemo: (locale) => <ModelSwitcherDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          <span>Claude 4.5 Sonnet</span>
-          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            200K ▾
-          </span>
-        </div>
-        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>temp 0.3</span>
-          <span className="text-[var(--tone-accent-ink)]">reasoning</span>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ModelSwitcherThumb locale={locale} />,
   },
   {
     slug: "artifact-canvas",
@@ -1673,7 +2323,7 @@ export function Example() {
 export function Example() {
   return (
     <ToneArtifactCanvas
-      title="Latency Banner"
+      title="Sync Status Card"
       typeLabel="React TSX"
       defaultVersionId="v2"
       versions={[
@@ -1693,7 +2343,7 @@ export function Example() {
       {
         name: "versions",
         type: "ReadonlyArray<ToneArtifactVersion>",
-        descriptionZh: "多版本产物列表，支持版本切换与预览/代码/差异/大纲内容。",
+        descriptionZh: "多版本产物列表（预览 / 代码 / 差异 / 大纲）。",
         descriptionEn: "Version snapshots containing preview, code, diff hunks, and outline.",
       },
       {
@@ -1712,32 +2362,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ArtifactCanvasDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left">
-        <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <span className="font-medium text-[var(--tone-ink)]">v2 · TSX</span>
-          <span className="text-[var(--tone-ink-muted)]">Preview</span>
-        </div>
-        <div className="flex items-center justify-between px-2.5 py-2">
-          <div>
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              Edge P95
-            </div>
-            <div className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              19 ms
-            </div>
-          </div>
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-            99.98%
-          </span>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "chat-thread",
     name: "Chat Thread",
-    nameZh: "对话流容器",
+    nameZh: "对话流",
     exportName: "ToneChatThread",
     category: "blocks",
     registryItem: "ai",
@@ -1769,7 +2398,7 @@ export function Example() {
       {
         name: "messages",
         type: "ReadonlyArray<ToneChatThreadMessage>",
-        descriptionZh: "对话消息列表，支持分支切换、复制、点赞点踩与重新生成。",
+        descriptionZh: "消息列表，支持分支切换、复制与反馈。",
         descriptionEn: "Ordered thread messages with optional branch navigation and feedback.",
       },
       {
@@ -1783,7 +2412,7 @@ export function Example() {
         name: "stickThreshold",
         type: "number",
         defaultValue: "64",
-        descriptionZh: "距底部超过该距离时暂停自动跟随，并显示回到底部按钮。",
+        descriptionZh: "距底部超出该阈值（px）时暂停自动贴底。",
         descriptionEn: "Distance in px from bottom before auto-stick pauses.",
       },
       {
@@ -1800,24 +2429,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ChatThreadDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="ml-auto w-36 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] px-2 py-1 text-[var(--tone-ink)]">
-          Optimize query
-        </div>
-        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink-secondary)]">
-          Keyset index · 38ms
-        </div>
-        <div className="flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>← 2 / 3 →</span>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "tool-call-card",
     name: "Tool Call Card",
-    nameZh: "工具调用结果卡",
+    nameZh: "工具调用卡",
     exportName: "ToneToolCallCard",
     category: "blocks",
     registryItem: "ai",
@@ -1832,12 +2448,12 @@ export function Example() {
       title="Query slow endpoints"
       status="success"
       durationMs={84}
-      query="SELECT route, p95_ms FROM edge_metrics ORDER BY p95_ms DESC LIMIT 2;"
+      query="SELECT route, p95_ms FROM docs_metrics ORDER BY p95_ms DESC LIMIT 2;"
       sqlResult={{
         columns: ["route", "p95_ms"],
         rows: [
-          ["/api/export/csv", 214],
-          ["/api/search/vector", 132],
+          ["/v1/reports/2026-q3/export", 214],
+          ["/v1/docs/mobile-draft/revisions", 84],
         ],
       }}
     />
@@ -1878,23 +2494,11 @@ export function Example() {
       {
         name: "searchResults",
         type: "ReadonlyArray<ToneToolSearchResult>",
-        descriptionZh: "Search 形态下的检索命中列表。",
+        descriptionZh: "检索形态下的命中结果列表。",
         descriptionEn: "Search result entries for search kind.",
       },
     ],
     renderDemo: (locale) => <ToolCallCardDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1">
-          <span className="truncate text-[var(--tone-success-ink)]">✓ postgres_query</span>
-          <span className="text-[var(--tone-ink-muted)]">84ms</span>
-        </div>
-        <div className="space-y-0.5 px-2.5 py-1.5 text-[var(--tone-ink-muted)]">
-          <div className="truncate text-[var(--tone-ink)]">SELECT route, p95_ms</div>
-          <div>3 rows</div>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "context-tray",
@@ -1910,7 +2514,7 @@ import * as React from "react";
 export function Example() {
   const [items, setItems] = React.useState([
     { id: "sys", category: "system" as const, label: "System rules", tokens: 6400, enabled: true, pinned: true },
-    { id: "f1", category: "file" as const, label: "modules/ai.tsx", tokens: 28600, enabled: true },
+    { id: "f1", category: "file" as const, label: "handbook/sync-protocol.md", tokens: 28600, enabled: true },
     { id: "h1", category: "history" as const, label: "History (18 turns)", tokens: 46200, enabled: true },
   ]);
 
@@ -1929,7 +2533,7 @@ export function Example() {
       {
         name: "items",
         type: "ReadonlyArray<ToneContextItem>",
-        descriptionZh: "上下文条目列表，按 system / file / history / tool 分类统计。",
+        descriptionZh: "按 system / file / history / tool 分类的上下文条目。",
         descriptionEn: "Context entries categorized by system, file, history, or tool.",
       },
       {
@@ -1958,28 +2562,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ContextTrayDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <span className="font-medium text-[var(--tone-ink)]">Context</span>
-          <span className="text-[var(--tone-ink-muted)]">99.6k / 128k</span>
-        </div>
-        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-recessed)]">
-          <span className="w-1/6 bg-[var(--tone-chart-1)]" />
-          <span className="w-1/4 bg-[var(--tone-chart-2)]" />
-          <span className="w-1/3 bg-[var(--tone-chart-3)]" />
-        </div>
-        <div className="flex justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>Compact</span>
-          <span>Prune</span>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "agent-graph",
     name: "Agent Graph",
-    nameZh: "多智能体 DAG 图",
+    nameZh: "智能体编排图",
     exportName: "ToneAgentGraph",
     category: "blocks",
     registryItem: "ai",
@@ -2007,13 +2594,13 @@ export function Example() {
       {
         name: "nodes",
         type: "ReadonlyArray<ToneAgentGraphNode>",
-        descriptionZh: "有向无环图节点数组，自动按拓扑分层排布。",
+        descriptionZh: "图节点数组，自动按拓扑分层排布。",
         descriptionEn: "DAG nodes auto-arranged via topological BFS layers.",
       },
       {
         name: "edges",
         type: "ReadonlyArray<ToneAgentGraphEdge>",
-        descriptionZh: "节点连线定义，支持关键路径高亮与重试回边。",
+        descriptionZh: "节点连线，支持关键路径高亮与重试回边。",
         descriptionEn: "Directed edges supporting critical path and retry arcs.",
       },
       {
@@ -2032,32 +2619,10 @@ export function Example() {
         name: "defaultZoom",
         type: "number",
         defaultValue: "1",
-        descriptionZh: "初始画布缩放比例（0.6–1.4）。",
+        descriptionZh: "初始缩放比例（0.6–1.4）。",
         descriptionEn: "Initial canvas zoom level (0.6–1.4).",
       },
     ],
     renderDemo: (locale) => <AgentGraphDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-between gap-1">
-          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
-            plan
-          </span>
-          <span className="text-[var(--tone-ink-muted)]">→</span>
-          <div className="flex flex-col gap-1">
-            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]">
-              audit
-            </span>
-            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]">
-              build
-            </span>
-          </div>
-          <span className="text-[var(--tone-ink-muted)]">→</span>
-          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[var(--tone-accent-ink)]">
-            qa
-          </span>
-        </div>
-      </div>
-    ),
   },
 ];

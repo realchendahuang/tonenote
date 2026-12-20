@@ -47,7 +47,13 @@ import {
   splitOutside,
   type StepGroup,
 } from "./steps-engine.ts";
-import { atomicWriteFile, ensureToneWorkdirForPath, safeFileStem } from "./workspace.ts";
+import { decodeInlinePayload } from "./token-slices.ts";
+import {
+  atomicWriteFile,
+  ensureToneWorkdirForPath,
+  safeFileStem,
+  shellQuote,
+} from "./workspace.ts";
 
 declare const __TONE_INSPECTOR_CORE__: string;
 
@@ -91,6 +97,7 @@ export interface VerifyOptions {
   motionTimelines?: string[];
   motionScrollFilms?: string[];
   motionSlow?: number;
+  scriptPath?: string;
 }
 
 export interface InspectorIssueSummary {
@@ -182,6 +189,14 @@ export interface VerifyReport {
   inspectorUrl?: string;
   consoleSnippet?: string;
   message?: string;
+  handoffCommand?: string;
+  nextCommand?: string | null;
+}
+
+export function buildVerifyHandoffCommand(outDir: string, scriptPath?: string): string {
+  const scriptRef = scriptPath ? shellQuote(scriptPath) : "tone.mjs";
+  const safeOut = /\s/.test(outDir) ? shellQuote(outDir) : outDir;
+  return `node ${scriptRef} handoff --to reviewer --review-pack ${safeOut}`;
 }
 
 const MAX_REVIEW_EDGE = 1_600;
@@ -345,15 +360,20 @@ async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | null> {
   return null;
 }
 
+let cachedInspectorCoreSource: string | null = null;
+
 function getInspectorCoreSource(override?: string): string {
   if (override) return override;
   if (typeof __TONE_INSPECTOR_CORE__ === "string" && __TONE_INSPECTOR_CORE__.length > 0) {
-    return __TONE_INSPECTOR_CORE__;
+    if (cachedInspectorCoreSource === null) {
+      cachedInspectorCoreSource = decodeInlinePayload(__TONE_INSPECTOR_CORE__);
+    }
+    return cachedInspectorCoreSource;
   }
   return "";
 }
 
-const FALLBACK_METRICS_SCRIPT = `((modeArg) => {
+const FALLBACK_METRICS_SCRIPT = String.raw`function(modeArg) {
   const root = document.documentElement;
   const isDark = modeArg === "dark";
   const rootStyle = getComputedStyle(root);
@@ -404,7 +424,7 @@ const FALLBACK_METRICS_SCRIPT = `((modeArg) => {
     darkElevationPassed = surfLum + 1e-4 >= bgLum && effElev + 1e-4 >= surfLum;
   }
 
-  const hasSerifFallback = /\\b(?:times new roman|times|georgia|simsun|songti|serif)\\b/i.test(
+  const hasSerifFallback = /\b(?:times new roman|times|georgia|simsun|songti|serif)\b/i.test(
     fontFamily.split(",")[0] || ""
   );
   const horizontalOverflowPx = Math.max(0, Math.round(root.scrollWidth - window.innerWidth));
@@ -434,7 +454,170 @@ const FALLBACK_METRICS_SCRIPT = `((modeArg) => {
     horizontalOverflowPx,
     runtimeChecks,
   };
-})`;
+}`;
+
+const SHEET_COMPOSE_SCRIPT = String.raw`function(items, cols, wantReview, maxReviewEdge) {
+  return (async () => {
+    const imgs = await Promise.all(items.map((it) => new Promise((ok, no) => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => no(new Error("Sheet image decode failed"));
+      img.src = it.data;
+    })));
+    const margin = 24, gap = 20, labelH = 28;
+    const cell = Math.min(680, Math.max(240, ...imgs.map((i) => i.naturalWidth)));
+    const dims = imgs.map((img) => {
+      const fit = Math.min(1, cell / img.naturalWidth);
+      return { w: Math.max(1, Math.round(img.naturalWidth * fit)), h: Math.max(1, Math.round(img.naturalHeight * fit)) };
+    });
+    const rowHeights = [];
+    dims.forEach((d, idx) => {
+      const row = Math.floor(idx / cols);
+      rowHeights[row] = Math.max(rowHeights[row] || 0, d.h + labelH);
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = cols * cell + (cols - 1) * gap + margin * 2;
+    canvas.height = rowHeights.reduce((a, b) => a + b, 0) + (rowHeights.length - 1) * gap + margin * 2;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f2f2ef";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '500 14px -apple-system,BlinkMacSystemFont,"Inter","PingFang SC",sans-serif';
+    ctx.textBaseline = "top";
+    let top = margin;
+    dims.forEach((d, idx) => {
+      const row = Math.floor(idx / cols), col = idx % cols;
+      if (idx && !col) top += rowHeights[row - 1] + gap;
+      const x = margin + col * (cell + gap) + Math.floor((cell - d.w) / 2);
+      ctx.drawImage(imgs[idx], x, top, d.w, d.h);
+      ctx.fillStyle = "#1a1a17";
+      ctx.fillText(items[idx].label, margin + col * (cell + gap), top + d.h + 8);
+    });
+    const png = canvas.toDataURL("image/png").split(",")[1];
+    let webp, reviewW, reviewH;
+    if (wantReview) {
+      const scale = Math.min(1, maxReviewEdge / Math.max(canvas.width, canvas.height));
+      const rc = document.createElement("canvas");
+      rc.width = Math.max(1, Math.round(canvas.width * scale));
+      rc.height = Math.max(1, Math.round(canvas.height * scale));
+      const rctx = rc.getContext("2d");
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(canvas, 0, 0, rc.width, rc.height);
+      const url = rc.toDataURL("image/webp", 0.82);
+      if (url.startsWith("data:image/webp;")) {
+        webp = url.split(",")[1];
+        reviewW = rc.width;
+        reviewH = rc.height;
+      }
+    }
+    return { png, webp, width: canvas.width, height: canvas.height, reviewW, reviewH };
+  })();
+}`;
+
+const COMPARE_DIFF_SCRIPT = String.raw`function(refSrc, buildSrc) {
+  return (async () => {
+    const load = (src) => new Promise((ok, no) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => no(new Error("Reference or build image decode failed"));
+      i.src = src;
+    });
+    const [ref, build] = await Promise.all([load(refSrc), load(buildSrc)]);
+    const W = build.naturalWidth;
+    const refH = Math.round((ref.naturalHeight * W) / ref.naturalWidth);
+    const H = Math.min(refH, build.naturalHeight);
+    const sw = 480;
+    const sh = Math.max(1, Math.round((H * sw) / W));
+    const sample = (img) => {
+      const c = document.createElement("canvas");
+      c.width = sw; c.height = sh;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      const k = img.naturalWidth / W;
+      x.drawImage(img, 0, 0, img.naturalWidth, H * k, 0, 0, sw, sh);
+      return x.getImageData(0, 0, sw, sh).data;
+    };
+    const a = sample(ref), b = sample(build);
+    const lum = (d, i) => (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+    const heat = new ImageData(sw, sh);
+    const sums = Array(9).fill(0), counts = Array(9).fill(0);
+    let total = 0;
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        const i = (y * sw + x) * 4;
+        const diff = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) / 255;
+        const cell = Math.min(2, Math.floor((y * 3) / sh)) * 3 + Math.min(2, Math.floor((x * 3) / sw));
+        const hit = diff > 0.1 ? 1 : 0;
+        total += hit; sums[cell] += hit; counts[cell]++;
+        const g = lum(b, i) * 255 * 0.35 + 150;
+        heat.data[i] = hit ? 225 : g;
+        heat.data[i + 1] = hit ? 40 : g;
+        heat.data[i + 2] = hit ? 60 : g;
+        heat.data[i + 3] = 255;
+      }
+    }
+    const heatSmall = document.createElement("canvas");
+    heatSmall.width = sw; heatSmall.height = sh;
+    heatSmall.getContext("2d").putImageData(heat, 0, 0);
+    const cells = sums.map((s, idx) => Number(((100 * s) / Math.max(1, counts[idx])).toFixed(1)));
+
+    const pad = 24, gap = 20, labelH = 26;
+    const cellW = Math.min(680, W);
+    const cellH = Math.max(1, Math.round((H * cellW) / W));
+    const out = document.createElement("canvas");
+    out.width = cellW * 2 + gap + pad * 2;
+    out.height = (cellH + labelH) * 2 + gap + pad * 2;
+    const ctx = out.getContext("2d");
+    ctx.fillStyle = "#f2f2ef";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.font = '500 13px -apple-system,BlinkMacSystemFont,"Inter",sans-serif';
+    ctx.textBaseline = "top";
+
+    const drawTile = (col, row, title, paintFn) => {
+      const tx = pad + col * (cellW + gap);
+      const ty = pad + row * (cellH + labelH + gap);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(tx, ty, cellW, cellH);
+      ctx.clip();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(tx, ty, cellW, cellH);
+      paintFn(tx, ty);
+      ctx.restore();
+      ctx.fillStyle = "#1a1a17";
+      ctx.fillText(title, tx, ty + cellH + 6);
+    };
+
+    drawTile(0, 0, "Reference", (tx, ty) => ctx.drawImage(ref, 0, 0, ref.naturalWidth, H * (ref.naturalWidth / W), tx, ty, cellW, cellH));
+    drawTile(1, 0, "Current", (tx, ty) => ctx.drawImage(build, 0, 0, W, H, tx, ty, cellW, cellH));
+    drawTile(0, 1, "Overlay (50%)", (tx, ty) => {
+      ctx.drawImage(ref, 0, 0, ref.naturalWidth, H * (ref.naturalWidth / W), tx, ty, cellW, cellH);
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(build, 0, 0, W, H, tx, ty, cellW, cellH);
+      ctx.globalAlpha = 1;
+    });
+    drawTile(1, 1, "Diff Heatmap", (tx, ty) => {
+      ctx.drawImage(heatSmall, tx, ty, cellW, cellH);
+      ctx.strokeStyle = "rgba(0,0,0,0.35)";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#111110";
+      ctx.font = '600 16px -apple-system,sans-serif';
+      for (let idx = 0; idx < 9; idx++) {
+        const cx = tx + (idx % 3) * (cellW / 3);
+        const cy = ty + Math.floor(idx / 3) * (cellH / 3);
+        ctx.strokeRect(cx, cy, cellW / 3, cellH / 3);
+        ctx.fillText(cells[idx] + "%", cx + 6, cy + 6);
+      }
+    });
+
+    return {
+      png: out.toDataURL("image/png").split(",")[1],
+      overall: Number(((100 * total) / (sw * sh)).toFixed(1)),
+      cells,
+      refHeight: refH,
+      buildHeight: build.naturalHeight,
+    };
+  })();
+}`;
 
 interface CorePageMetrics {
   toneBg: string;
@@ -733,61 +916,9 @@ async function renderSheetImage(
     height: number;
     reviewW?: number;
     reviewH?: number;
-  }>(`(async (items, cols, wantReview) => {
-    const imgs = await Promise.all(items.map((it) => new Promise((ok, no) => {
-      const img = new Image();
-      img.onload = () => ok(img);
-      img.onerror = () => no(new Error("Sheet image decode failed"));
-      img.src = it.data;
-    })));
-    const margin = 24, gap = 20, labelH = 28;
-    const cell = Math.min(680, Math.max(240, ...imgs.map((i) => i.naturalWidth)));
-    const dims = imgs.map((img) => {
-      const fit = Math.min(1, cell / img.naturalWidth);
-      return { w: Math.max(1, Math.round(img.naturalWidth * fit)), h: Math.max(1, Math.round(img.naturalHeight * fit)) };
-    });
-    const rowHeights = [];
-    dims.forEach((d, idx) => {
-      const row = Math.floor(idx / cols);
-      rowHeights[row] = Math.max(rowHeights[row] || 0, d.h + labelH);
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = cols * cell + (cols - 1) * gap + margin * 2;
-    canvas.height = rowHeights.reduce((a, b) => a + b, 0) + (rowHeights.length - 1) * gap + margin * 2;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#f2f2ef";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '500 14px -apple-system,BlinkMacSystemFont,"Inter","PingFang SC",sans-serif';
-    ctx.textBaseline = "top";
-    let top = margin;
-    dims.forEach((d, idx) => {
-      const row = Math.floor(idx / cols), col = idx % cols;
-      if (idx && !col) top += rowHeights[row - 1] + gap;
-      const x = margin + col * (cell + gap) + Math.floor((cell - d.w) / 2);
-      ctx.drawImage(imgs[idx], x, top, d.w, d.h);
-      ctx.fillStyle = "#1a1a17";
-      ctx.fillText(items[idx].label, margin + col * (cell + gap), top + d.h + 8);
-    });
-    const png = canvas.toDataURL("image/png").split(",")[1];
-    let webp, reviewW, reviewH;
-    if (wantReview) {
-      const scale = Math.min(1, ${MAX_REVIEW_EDGE} / Math.max(canvas.width, canvas.height));
-      const rc = document.createElement("canvas");
-      rc.width = Math.max(1, Math.round(canvas.width * scale));
-      rc.height = Math.max(1, Math.round(canvas.height * scale));
-      const rctx = rc.getContext("2d");
-      rctx.imageSmoothingEnabled = true;
-      rctx.imageSmoothingQuality = "high";
-      rctx.drawImage(canvas, 0, 0, rc.width, rc.height);
-      const url = rc.toDataURL("image/webp", 0.82);
-      if (url.startsWith("data:image/webp;")) {
-        webp = url.split(",")[1];
-        reviewW = rc.width;
-        reviewH = rc.height;
-      }
-    }
-    return { png, webp, width: canvas.width, height: canvas.height, reviewW, reviewH };
-  })(${JSON.stringify(inputs)}, ${columns}, ${Boolean(reviewOutPath)})`);
+  }>(
+    `(${SHEET_COMPOSE_SCRIPT})(${JSON.stringify(inputs)}, ${columns}, ${Boolean(reviewOutPath)}, ${MAX_REVIEW_EDGE})`
+  );
 
   writeFileSync(outPath, Buffer.from(res.png, "base64"));
   let review: ReviewPackInfo | undefined;
@@ -826,108 +957,7 @@ async function renderCompareDiff(
     cells: number[];
     refHeight: number;
     buildHeight: number;
-  }>(`(async (refSrc, buildSrc) => {
-    const load = (src) => new Promise((ok, no) => {
-      const i = new Image();
-      i.onload = () => ok(i);
-      i.onerror = () => no(new Error("Reference or build image decode failed"));
-      i.src = src;
-    });
-    const [ref, build] = await Promise.all([load(refSrc), load(buildSrc)]);
-    const W = build.naturalWidth;
-    const refH = Math.round((ref.naturalHeight * W) / ref.naturalWidth);
-    const H = Math.min(refH, build.naturalHeight);
-    const sw = 480;
-    const sh = Math.max(1, Math.round((H * sw) / W));
-    const sample = (img) => {
-      const c = document.createElement("canvas");
-      c.width = sw; c.height = sh;
-      const x = c.getContext("2d", { willReadFrequently: true });
-      const k = img.naturalWidth / W;
-      x.drawImage(img, 0, 0, img.naturalWidth, H * k, 0, 0, sw, sh);
-      return x.getImageData(0, 0, sw, sh).data;
-    };
-    const a = sample(ref), b = sample(build);
-    const lum = (d, i) => (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
-    const heat = new ImageData(sw, sh);
-    const sums = Array(9).fill(0), counts = Array(9).fill(0);
-    let total = 0;
-    for (let y = 0; y < sh; y++) {
-      for (let x = 0; x < sw; x++) {
-        const i = (y * sw + x) * 4;
-        const diff = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) / 255;
-        const cell = Math.min(2, Math.floor((y * 3) / sh)) * 3 + Math.min(2, Math.floor((x * 3) / sw));
-        const hit = diff > 0.1 ? 1 : 0;
-        total += hit; sums[cell] += hit; counts[cell]++;
-        const g = lum(b, i) * 255 * 0.35 + 150;
-        heat.data[i] = hit ? 225 : g;
-        heat.data[i + 1] = hit ? 40 : g;
-        heat.data[i + 2] = hit ? 60 : g;
-        heat.data[i + 3] = 255;
-      }
-    }
-    const heatSmall = document.createElement("canvas");
-    heatSmall.width = sw; heatSmall.height = sh;
-    heatSmall.getContext("2d").putImageData(heat, 0, 0);
-    const cells = sums.map((s, idx) => Number(((100 * s) / Math.max(1, counts[idx])).toFixed(1)));
-
-    const pad = 24, gap = 20, labelH = 26;
-    const cellW = Math.min(680, W);
-    const cellH = Math.max(1, Math.round((H * cellW) / W));
-    const out = document.createElement("canvas");
-    out.width = cellW * 2 + gap + pad * 2;
-    out.height = (cellH + labelH) * 2 + gap + pad * 2;
-    const ctx = out.getContext("2d");
-    ctx.fillStyle = "#f2f2ef";
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.font = '500 13px -apple-system,BlinkMacSystemFont,"Inter",sans-serif';
-    ctx.textBaseline = "top";
-
-    const drawTile = (col, row, title, paintFn) => {
-      const tx = pad + col * (cellW + gap);
-      const ty = pad + row * (cellH + labelH + gap);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(tx, ty, cellW, cellH);
-      ctx.clip();
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(tx, ty, cellW, cellH);
-      paintFn(tx, ty);
-      ctx.restore();
-      ctx.fillStyle = "#1a1a17";
-      ctx.fillText(title, tx, ty + cellH + 6);
-    };
-
-    drawTile(0, 0, "Reference", (tx, ty) => ctx.drawImage(ref, 0, 0, ref.naturalWidth, H * (ref.naturalWidth / W), tx, ty, cellW, cellH));
-    drawTile(1, 0, "Current", (tx, ty) => ctx.drawImage(build, 0, 0, W, H, tx, ty, cellW, cellH));
-    drawTile(0, 1, "Overlay (50%)", (tx, ty) => {
-      ctx.drawImage(ref, 0, 0, ref.naturalWidth, H * (ref.naturalWidth / W), tx, ty, cellW, cellH);
-      ctx.globalAlpha = 0.5;
-      ctx.drawImage(build, 0, 0, W, H, tx, ty, cellW, cellH);
-      ctx.globalAlpha = 1;
-    });
-    drawTile(1, 1, "Diff Heatmap", (tx, ty) => {
-      ctx.drawImage(heatSmall, tx, ty, cellW, cellH);
-      ctx.strokeStyle = "rgba(0,0,0,0.35)";
-      ctx.lineWidth = 1;
-      ctx.fillStyle = "#111110";
-      ctx.font = '600 16px -apple-system,sans-serif';
-      for (let idx = 0; idx < 9; idx++) {
-        const cx = tx + (idx % 3) * (cellW / 3);
-        const cy = ty + Math.floor(idx / 3) * (cellH / 3);
-        ctx.strokeRect(cx, cy, cellW / 3, cellH / 3);
-        ctx.fillText(cells[idx] + "%", cx + 6, cy + 6);
-      }
-    });
-
-    return {
-      png: out.toDataURL("image/png").split(",")[1],
-      overall: Number(((100 * total) / (sw * sh)).toFixed(1)),
-      cells,
-      refHeight: refH,
-      buildHeight: build.naturalHeight,
-    };
-  })(${JSON.stringify(refData)}, ${JSON.stringify(buildData)})`);
+  }>(`(${COMPARE_DIFF_SCRIPT})(${JSON.stringify(refData)}, ${JSON.stringify(buildData)})`);
 
   writeFileSync(outPath, Buffer.from(computed.png, "base64"));
   const cellMap = Object.fromEntries(COMPARE_CELLS.map((k, idx) => [k, computed.cells[idx] ?? 0]));
@@ -1005,6 +1035,7 @@ function formatVerifyMarkdown(report: VerifyReport): string {
     `- **Target**: ${report.url}`,
     `- **Artifacts**: \`${report.outDir}\``,
     ...(report.sheet ? [`- **Matrix Sheet**: \`${report.sheet}\``] : []),
+    ...(report.handoffCommand ? [`- **Blind Review Handoff**: \`${report.handoffCommand}\``] : []),
     "",
     "## Checks",
     "",
@@ -1208,12 +1239,16 @@ export async function runVerify(
     : false;
 
   if (options.dryRun) {
+    const displayOutDir = path.relative(process.cwd(), outDir) || outDir;
+    const handoffCommand = options.reviewPack
+      ? buildVerifyHandoffCommand(displayOutDir, options.scriptPath)
+      : undefined;
     return {
       report: {
         status: "dry-run",
         engine: "none",
         url: rawTarget,
-        outDir: path.relative(process.cwd(), outDir) || outDir,
+        outDir: displayOutDir,
         passed: true,
         checks: [],
         notices: [
@@ -1224,6 +1259,8 @@ export async function runVerify(
               ]
             : []),
         ],
+        ...(handoffCommand ? { handoffCommand } : {}),
+        nextCommand: handoffCommand ?? null,
       },
       exitCode: 0,
     };
@@ -1289,6 +1326,7 @@ export async function runVerify(
       consoleSnippet,
       message:
         "No local Chrome/Chromium/Edge or Playwright installation was found. Install Chrome/Edge (or set CHROME_PATH) for zero-dependency CDP verification, or paste the 1-line Tone UI browser inspector in DevTools Console.",
+      nextCommand: null,
     };
     return { report: unavailableReport, exitCode: options.strict ? 2 : 0 };
   }
@@ -1351,17 +1389,28 @@ export async function runVerify(
       const visualPassed = checks.checks.every((c) => c.passed);
       const motionPassed = checks.motion ? checks.motion.passed : true;
       const passed = visualPassed && motionPassed;
+      const displayOutDir = path.relative(process.cwd(), outDir) || outDir;
+      const handoffCommand = options.reviewPack
+        ? buildVerifyHandoffCommand(displayOutDir, options.scriptPath)
+        : undefined;
+      const nextCommand =
+        handoffCommand ??
+        (passed
+          ? null
+          : `node ${options.scriptPath ? shellQuote(options.scriptPath) : "tone.mjs"} verify ${/\s/.test(rawTarget) ? shellQuote(rawTarget) : rawTarget} --review-pack --motion`);
       const report: VerifyReport = {
         status: "verified",
         engine: "cdp",
         url: isHttp ? new URL(rawTarget).href : rawTarget,
-        outDir: path.relative(process.cwd(), outDir) || outDir,
+        outDir: displayOutDir,
         passed,
         checks: checks.checks,
         ...(checks.sheet ? { sheet: checks.sheet } : {}),
         ...(checks.sheetReview ? { sheetReview: checks.sheetReview } : {}),
         ...(checks.motion ? { motion: checks.motion } : {}),
         ...(notices.length > 0 ? { notices } : {}),
+        ...(handoffCommand ? { handoffCommand } : {}),
+        nextCommand,
       };
 
       await atomicWriteFile(
@@ -1382,14 +1431,20 @@ export async function runVerify(
       inspectorCore,
     });
     const passed = pwChecks.every((c) => c.passed);
+    const displayOutDir = path.relative(process.cwd(), outDir) || outDir;
+    const handoffCommand = options.reviewPack
+      ? buildVerifyHandoffCommand(displayOutDir, options.scriptPath)
+      : undefined;
     const report: VerifyReport = {
       status: "verified",
       engine: "playwright",
       url: isHttp ? new URL(rawTarget).href : rawTarget,
-      outDir: path.relative(process.cwd(), outDir) || outDir,
+      outDir: displayOutDir,
       passed,
       checks: pwChecks,
       ...(notices.length > 0 ? { notices } : {}),
+      ...(handoffCommand ? { handoffCommand } : {}),
+      nextCommand: handoffCommand ?? null,
     };
     await atomicWriteFile(path.join(outDir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
     await atomicWriteFile(path.join(outDir, "report.md"), formatVerifyMarkdown(report));

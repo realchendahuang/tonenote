@@ -19,7 +19,6 @@ import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
-import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import {
   ToneCalendar,
@@ -46,13 +45,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
-import {
-  type HomeSceneProps,
-  useIsCompactViewport,
-  useKineticNumber,
-} from "@/components/home/scene-kit";
-import { SYSTEM_TOPICS } from "@/components/system/system-topics";
+import { type HomeSceneProps, useKineticNumber } from "@/components/home/scene-kit";
 import { useLocaleCopy } from "@/lib/i18n";
 
 /* ==========================================================================
@@ -73,21 +66,21 @@ const FLUID_PILL_META: Record<
     metrics: readonly [string, string, string];
   }
 > = {
-  home: { status: "idle", label: "01 · Tone 1.0", detail: "G²", metrics: ["90%", "9%", "1%"] },
+  home: { status: "idle", label: "Tone 1.0", detail: "G²", metrics: ["90%", "9%", "1%"] },
   explore: {
     status: "loading",
-    label: "02 · OKLCH",
+    label: "OKLCH",
     progress: 68,
-    metrics: [String(COMPONENT_CATALOG_INDEX.length), String(SYSTEM_TOPICS.length), "AAA"],
+    metrics: ["Light", "Dark", "AAA"],
   },
   layers: {
     status: "success",
-    label: "03 · Glass",
+    label: "Glass",
     detail: "135°",
     metrics: ["18px", "140%", "3×"],
   },
-  files: { status: "loading", label: "04 · Sync", progress: 92, metrics: ["24/24", "0ms", "OK"] },
-  tune: { status: "idle", label: "05 · Spring", detail: "ζ 0.9", metrics: ["320", "34", "1.0"] },
+  files: { status: "loading", label: "Sync", progress: 92, metrics: ["24/24", "0ms", "OK"] },
+  tune: { status: "idle", label: "Spring", detail: "ζ 0.9", metrics: ["320", "34", "1.0"] },
 };
 
 const EQUALIZER_BARS = [42, 74, 58, 92, 66, 84, 50, 96, 72, 60, 86, 48] as const;
@@ -270,15 +263,15 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                     01
                   </span>
                   <div className="flex flex-col gap-3 pb-16">
-                    <div className="h-3.5 w-3/4 rounded-full bg-[var(--tone-primary)]" />
-                    <div className="h-3.5 w-1/2 rounded-full bg-[var(--tone-border-strong)]" />
+                    <div className="h-3.5 w-3/4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]" />
+                    <div className="h-3.5 w-1/2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
                   </div>
                 </div>
                 <div className="relative flex flex-col justify-between bg-[var(--tone-primary)] px-6 pt-18 pb-6 text-[var(--tone-ink-on-primary)] sm:p-12">
                   <div className="ml-auto size-14 rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] sm:size-24" />
                   <div className="grid grid-cols-2 gap-3 pb-16">
                     <div className="h-20 rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent)] sm:h-24" />
-                    <div className="h-20 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] sm:h-24" />
+                    <div className="h-20 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] sm:h-24" />
                   </div>
                 </div>
               </div>
@@ -296,7 +289,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:pt-10">
                     <div className="h-14 rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
                     <div className="h-14 rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
-                    <div className="h-14 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
+                    <div className="h-14 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
                   </div>
                   <div className="grid grid-cols-2 gap-2 pb-16 sm:gap-3 sm:pb-14">
                     <div className="h-12 rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent-soft)] sm:h-24 sm:rounded-[var(--tone-radius-xl)]" />
@@ -313,7 +306,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                     initial={reduced ? false : { x: -16, y: 12, opacity: 0.7 }}
                     animate={{ x: 0, y: 0, opacity: 1 }}
                     transition={stageTx}
-                    className="absolute top-6 left-0 h-[62%] w-[56%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:p-7"
+                    className="absolute top-6 left-0 h-[62%] w-[56%] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:p-7"
                   >
                     <span className="tone-display-heading tone-tabular text-[length:calc(64px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(108px*var(--tone-font-scale,1))]">
                       03
@@ -562,7 +555,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
   return (
     <div className="flex w-full flex-col items-center gap-4 sm:gap-6">
       {/* Precision-Grid Architectural Stage Holding the Single Height-Morphing Surface */}
-      <div className="tone-precision-grid relative flex min-h-[400px] w-full items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 shadow-[var(--tone-shadow-xs)] sm:min-h-[456px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+      <div className="tone-precision-grid relative flex min-h-[400px] w-full items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4 sm:min-h-[456px] sm:p-10">
         <div className="w-full max-w-[440px]">
           <ToneFluidTray
             open
@@ -596,7 +589,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                           setPresetId(preset.id);
                           setView("inspect");
                         }}
-                        className="tone-focus tone-pressable relative flex cursor-pointer flex-col items-start gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:p-3"
+                        className="tone-focus tone-pressable relative flex cursor-pointer flex-col items-start gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5 text-start hover:bg-[var(--tone-bg-hover)] sm:p-3"
                       >
                         {selected && (
                           <motion.span
@@ -611,7 +604,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                             className={`size-3.5 rounded-full border border-[var(--tone-border-strong)] ${preset.swatchClass}`}
                           />
                           <ChevronRight
-                            className="size-3.5 text-[var(--tone-ink-muted)]"
+                            className="tone-rtl-flip size-3.5 text-[var(--tone-ink-muted)]"
                             strokeWidth={1.5}
                             absoluteStrokeWidth
                           />
@@ -713,21 +706,13 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                   <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
                     <ToneIconCheck size={18} strokeWidth={1.75} active />
                   </span>
-                  <span className="tone-display-heading tone-tabular text-[length:calc(30px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
-                    17 / 17
+                  <span className="tone-display-heading text-[length:calc(28px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
+                    PASS
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <ToneBadge tone="success" size="sm">
-                    AAA
-                  </ToneBadge>
-                  <ToneBadge tone="neutral" size="sm">
-                    0ms
-                  </ToneBadge>
-                  <ToneBadge tone="neutral" size="sm">
-                    {activePresetLabel} · {activePreset.chip}
-                  </ToneBadge>
+                <div className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  AAA · 0ms · {activePresetLabel} {activePreset.chip}
                 </div>
 
                 <ToneButton
@@ -884,11 +869,6 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
           title="TN-BRAND-111"
           meta="v1.0"
           locale={locale}
-          badge={
-            <ToneBadge tone="neutral" size="sm">
-              layoutId
-            </ToneBadge>
-          }
           summary={
             <div className="flex items-center justify-between gap-4 pt-1">
               <div className="flex items-center gap-2">
@@ -896,8 +876,8 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
                 <span className="size-3 rounded-full bg-[var(--tone-accent)]" />
                 <span className="size-3 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)]" />
               </div>
-              <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {COMPONENT_CATALOG_INDEX.length} · {SYSTEM_TOPICS.length}
+              <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                tokens · specs
               </span>
             </div>
           }
@@ -905,29 +885,25 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
-                  <div className="tone-display-heading tone-tabular text-[length:calc(32px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
-                    {COMPONENT_CATALOG_INDEX.length}
+                  <div className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
+                    Registry
                   </div>
                   <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     r/tone/*.json
                   </div>
                 </div>
                 <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
-                  <div className="tone-display-heading tone-tabular text-[length:calc(32px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
-                    {SYSTEM_TOPICS.length}
+                  <div className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
+                    Specs
                   </div>
                   <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    specs
+                    /system
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {["React 19", "Vue 3", "Svelte 5", "Vanilla", "SwiftUI", "Compose"].map((item) => (
-                  <ToneBadge key={item} tone="neutral" size="sm">
-                    {item}
-                  </ToneBadge>
-                ))}
+              <div className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                React 19 · Vue 3 · Svelte 5 · Vanilla · SwiftUI · Compose
               </div>
             </div>
           }
@@ -944,12 +920,11 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
 const GESTURE_ROWS = [
   { id: "a", code: "tokens.css", tag: "v1.0" },
   { id: "b", code: "squircle.ts", tag: "G²" },
-  { id: "c", code: "audit-rules.json", tag: "17" },
+  { id: "c", code: "audit-rules.json", tag: "JSON" },
 ] as const;
 
 export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
   const t = useLocaleCopy("home", locale);
-  const isCompact = useIsCompactViewport();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
@@ -1032,11 +1007,11 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
 
   const steps: ReadonlyArray<ToneStepperStep> = React.useMemo(
     () => [
-      { id: "tokens", label: isCompact ? t("令牌", "Token") : "01 · Tokens" },
-      { id: "build", label: isCompact ? t("构建", "Build") : "02 · Build" },
-      { id: "edge", label: isCompact ? t("边缘", "Edge") : "03 · Edge" },
+      { id: "tokens", label: t("令牌", "Token") },
+      { id: "build", label: t("构建", "Build") },
+      { id: "edge", label: t("边缘", "Edge") },
     ],
-    [isCompact, t]
+    [t]
   );
 
   return (
@@ -1107,7 +1082,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className={`h-4 w-[3px] shrink-0 rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
+                    className={`h-4 w-[3px] shrink-0 rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)] ${
                       isPinned ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]"
                     }`}
                   />

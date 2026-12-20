@@ -738,6 +738,15 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(solidHtml).toContain('data-tone-surface="solid"');
     expect(solidHtml).toContain("tone-glass-floating");
 
+    const mediaHtml = renderToStaticMarkup(
+      <ToneGlass media rounded="pill">
+        <span>Photo Badge</span>
+      </ToneGlass>
+    );
+    expect(mediaHtml).toContain('data-tone-glass-mode="media"');
+    expect(mediaHtml).toContain("tone-glass-media");
+    expect(mediaHtml).not.toContain("tone-glass-floating");
+
     const sliderHtml = renderToStaticMarkup(
       <ToneSlider value={40} onValueChange={() => {}} label="Clarity" />
     );
@@ -1356,7 +1365,7 @@ describe("Tone UI Wave 1 craft, a11y, and uncontrolled form upgrades", () => {
     const inputHtml = renderToStaticMarkup(
       <ToneInput defaultValue="search query" clearable endAdornment={<ToneKbd>⌘K</ToneKbd>} />
     );
-    expect(inputHtml).toContain("pr-24");
+    expect(inputHtml).toContain("pe-24");
     expect(inputHtml).toContain("⌘K");
 
     const radioHtml = renderToStaticMarkup(

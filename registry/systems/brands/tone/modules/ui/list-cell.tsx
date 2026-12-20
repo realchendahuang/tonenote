@@ -116,7 +116,7 @@ export const ToneListCell = React.forwardRef<HTMLElement, ToneListCellProps>(fun
         </span>
       )}
 
-      <span className="min-w-0 flex-1 py-0.5 text-left">
+      <span className="min-w-0 flex-1 py-0.5 text-start">
         <span
           className={toneCn(
             "block truncate text-[length:var(--tone-text-base)] font-medium",

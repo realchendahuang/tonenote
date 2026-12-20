@@ -23,6 +23,7 @@ export function ToneFontSizeControl({
     <ToneSegmentedControl
       ariaLabel={isZh ? "界面字号" : "UI font size"}
       size="sm"
+      locale={locale}
       value={String(size)}
       onChange={(v) => onChange(Number(v) as ToneFontSizeStep)}
       className={className}

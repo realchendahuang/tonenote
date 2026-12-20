@@ -23,6 +23,7 @@ html::-webkit-scrollbar-track {
 html::-webkit-scrollbar-thumb {
   background-color: var(--tone-border-strong);
   border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
   border: 2px solid transparent;
   background-clip: content-box;
 }
@@ -58,6 +59,7 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-scrollbar::-webkit-scrollbar-thumb {
   background-color: transparent;
   border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
   border: 1px solid transparent;
   background-clip: content-box;
   transition: background-color var(--tone-dur-micro) var(--tone-ease-out);
@@ -101,6 +103,16 @@ html::-webkit-scrollbar-thumb:hover {
     transparent 100%
   );
   mask-image: linear-gradient(to right, #000000 0%, #000000 calc(100% - 28px), transparent 100%);
+}
+
+[dir="rtl"] .tone-scroll-fade-r {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000000 0%,
+    #000000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(to left, #000000 0%, #000000 calc(100% - 28px), transparent 100%);
 }
 
 /* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target on Coarse Pointers) */

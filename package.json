@@ -14,6 +14,7 @@
     "clip": "tsx scripts/record-clip.ts",
     "dev": "pnpm run build:registry && pnpm --filter @tonenote/web dev",
     "build": "pnpm run build:registry && pnpm --filter @tonenote/web build && tsx scripts/prerender-static.ts",
+    "build:fast": "pnpm --filter @tonenote/web build && tsx scripts/prerender-static.ts --fast",
     "test": "pnpm run build:registry && vitest run",
     "test:e2e": "playwright test",
     "verify:visual": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-audit.spec.ts",
@@ -34,8 +35,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
     "check:full": "pnpm check && pnpm run build && pnpm run validate:registry -- --strict && pnpm run test:e2e && pnpm run verify:visual && pnpm run verify:motion && pnpm run verify:snapshots",
     "deploy": "pnpm run build && pnpm run validate:registry -- --strict && pnpm run verify:gate && pnpm --filter @tonenote/web deploy",
-    "deploy:fast": "pnpm --filter @tonenote/web typecheck && pnpm lint && pnpm run build && pnpm --filter @tonenote/web deploy",
-    "deploy:raw": "pnpm run build && pnpm --filter @tonenote/web deploy"
+    "deploy:fast": "pnpm --filter @tonenote/web typecheck && pnpm lint && pnpm run build:fast && pnpm --filter @tonenote/web deploy",
+    "deploy:raw": "pnpm run build:fast && pnpm --filter @tonenote/web deploy"
   },
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

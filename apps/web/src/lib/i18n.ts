@@ -27,16 +27,20 @@ export {
   registerContentDictionary,
   resolveExtraContentLocale,
   resolveLocaleCopy,
+  resolveLocaleKey,
   subscribeContentDictionaries,
   SYSTEM_GROUP_TO_CONTENT_SECTION,
   useLocaleCopy,
+  useLocaleKeyCopy,
   type ContentDictionary,
   type ContentDictionaryModule,
   type ContentSectionId,
   type ContentSectionMeta,
   type CopyVars,
   type ExtraContentLocale,
+  type KeyedCopyPair,
   type LocaleCopyFn,
+  type LocaleKeyCopyFn,
 } from "./i18n/content-engine";
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf"]);
@@ -212,6 +216,7 @@ export function pickLocalized<T>(
 export type SitePageBucket =
   | "home"
   | "components"
+  | "patterns"
   | "system"
   | "ai"
   | "showcase"

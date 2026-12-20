@@ -16,6 +16,7 @@ const rootRef = ref<HTMLElement | null>(null);
 const tipId = useId();
 
 function handleDocKeyDown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.key === "Escape" && open.value) {
     open.value = false;
   }

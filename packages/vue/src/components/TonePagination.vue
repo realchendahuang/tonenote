@@ -48,12 +48,13 @@ function goTo(target: number) {
   <nav class="tone-pagination" :aria-label="ariaLabel">
     <button
       type="button"
-      class="tone-pagination-item tone-pagination-nav tone-focus"
+      class="tone-pagination-item tone-pagination-nav tone-focus tone-touch-target"
       :disabled="page <= 1"
       :aria-label="prevLabel"
       @click="goTo(page - 1)"
     >
       <svg
+        class="tone-rtl-flip"
         width="14"
         height="14"
         viewBox="0 0 24 24"
@@ -78,7 +79,7 @@ function goTo(target: number) {
       <button
         v-else
         type="button"
-        class="tone-pagination-item tone-focus"
+        class="tone-pagination-item tone-focus tone-touch-target"
         :aria-current="tok === page ? 'page' : undefined"
         :data-state="tok === page ? 'active' : 'inactive'"
         @click="goTo(tok)"
@@ -88,12 +89,13 @@ function goTo(target: number) {
     </template>
     <button
       type="button"
-      class="tone-pagination-item tone-pagination-nav tone-focus"
+      class="tone-pagination-item tone-pagination-nav tone-focus tone-touch-target"
       :disabled="page >= totalPages"
       :aria-label="nextLabel"
       @click="goTo(page + 1)"
     >
       <svg
+        class="tone-rtl-flip"
         width="14"
         height="14"
         viewBox="0 0 24 24"

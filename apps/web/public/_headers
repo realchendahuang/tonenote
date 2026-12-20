@@ -15,31 +15,7 @@
   Cache-Control: public, max-age=31536000, immutable
   Cross-Origin-Resource-Policy: same-origin
 
-/fonts/tone-fonts.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
-  Cross-Origin-Resource-Policy: same-origin
-
-/fonts/tone-fonts-specimen-latin.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
-  Cross-Origin-Resource-Policy: same-origin
-
-/fonts/tone-fonts-cjk.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
-  Cross-Origin-Resource-Policy: same-origin
-
-/fonts/tone-fonts-cjk-misans.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
-  Cross-Origin-Resource-Policy: same-origin
-
-/fonts/tone-fonts-cjk-harmony.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
-  Cross-Origin-Resource-Policy: same-origin
-
-/fonts/tone-fonts-cjk-oppo.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
-  Cross-Origin-Resource-Policy: same-origin
-
-/fonts/tone-fonts-all.css
+/fonts/*.css
   Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Cross-Origin-Resource-Policy: same-origin
 
@@ -55,6 +31,40 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-zFML+AEdb/HsbX66VlYzBOqJKNNHs5/WNGYP8JiblyY='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'
 
+# HTTP Link Discovery for AI Agents (L0 entrypoint + llms.txt)
+/
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/en
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/zh
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/zh-tw
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/ja
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/ko
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/fr
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/de
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/es
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/pt
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
+/ar
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </r/tone/start.md>; rel="alternate"; type="text/markdown"
+
 /theme-init.js
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 
@@ -64,26 +74,74 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Pack assets, modular token slices (/packs/tone/tokens/*) & architecture CSS slices (/packs/tone/styles/*)
+# Inherit CORS * + SWR caching once from /packs/* (never duplicate Access-Control-Allow-Origin on nested subpaths).
 /packs/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
 
-/packs/tone/*.md
+/packs/tone/SKILL.md
   Content-Type: text/markdown; charset=utf-8
 
-/packs/tone/*.zip
+/packs/tone/DESIGN.md
+  Content-Type: text/markdown; charset=utf-8
+
+/packs/tone/bundle.zip
   Content-Disposition: attachment; filename="tonenote-tone.zip"
 
+# Registry & Progressive Disclosure Docs (CORS + SWR inherited once from /r/*; exact & nested Markdown MIME rules)
 /r/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
 
-/r/tone/*.md
+/r/tone/start.md
   Content-Type: text/markdown; charset=utf-8
+
+/r/tone/lite.md
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/comparisons.md
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/comparisons-genui.md
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/r/tone/guides/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/api/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/rules/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/tokens/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/recipes/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/stacks/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/docs/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/index/*
+  Content-Type: text/markdown; charset=utf-8
+
+/r/tone/native/*
+  Content-Type: text/plain; charset=utf-8
 
 /.well-known/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
 
 /.well-known/skills/tone-ui/SKILL.md
   Content-Type: text/markdown; charset=utf-8
@@ -109,6 +167,14 @@
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
 
+/og-image.png
+  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+
+/feed.xml
+  Access-Control-Allow-Origin: *
+  Content-Type: application/atom+xml; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
 /llms.txt
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
@@ -119,3 +185,14 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemaps/*
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400

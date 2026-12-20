@@ -135,12 +135,16 @@ export function ToneCopyButton({
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={displayLabel}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              initial={
+                motionMode === "instant" ? false : reduced ? { opacity: 0 } : { opacity: 0, y: 4 }
+              }
               animate={{ opacity: 1, y: 0 }}
               exit={
-                reduced
-                  ? { opacity: 0, transition: exitTx }
-                  : { opacity: 0, y: -4, transition: exitTx }
+                motionMode === "instant"
+                  ? undefined
+                  : reduced
+                    ? { opacity: 0, transition: exitTx }
+                    : { opacity: 0, y: -4, transition: exitTx }
               }
               transition={enterTx}
               className="col-start-1 row-start-1 inline-block whitespace-nowrap"

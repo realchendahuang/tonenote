@@ -12,7 +12,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { TonePortal } from "../portal";
+import { TonePortal, useModalStack } from "../portal";
 import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
@@ -47,6 +47,7 @@ export function ToneFloatingBar({
     motionMode
   );
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
+  useModalStack(open && Boolean(onClear), onClear, "floating");
   const barNode = (
     <AnimatePresence>
       {open && (
@@ -54,6 +55,7 @@ export function ToneFloatingBar({
           key="floating-bar"
           data-tone-glass-host=""
           data-tone-glass-surface="true"
+          data-tone-glass-radius="pill"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
@@ -68,7 +70,7 @@ export function ToneFloatingBar({
           }
           transition={enterTx}
           className={toneCn(
-            "tone-glass-floating inline-flex flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-lg)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]",
+            "tone-glass-floating inline-flex flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-pill)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]",
             position === "fixed"
               ? "fixed bottom-[calc(5rem+var(--tone-safe-bottom))] left-1/2 z-[var(--tone-z-dock)] -translate-x-1/2"
               : "relative",
@@ -77,8 +79,8 @@ export function ToneFloatingBar({
         >
           <ToneGlassSurfaceProvider tier="floating">
             {count !== undefined && (
-              <span className="inline-flex items-center gap-1.5 pr-1 font-medium text-[var(--tone-ink)]">
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-1.5 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink-on-primary)]">
+              <span className="inline-flex items-center gap-1.5 pe-1 font-medium text-[var(--tone-ink)]">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] px-1.5 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink-on-primary)]">
                   <ToneRollingNumber value={count} />
                 </span>
                 {label && <span>{label}</span>}
@@ -90,7 +92,7 @@ export function ToneFloatingBar({
                 type="button"
                 aria-label={isZh ? "清除选择" : "Clear selection"}
                 onClick={onClear}
-                className="tone-pressable tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-pressable tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>

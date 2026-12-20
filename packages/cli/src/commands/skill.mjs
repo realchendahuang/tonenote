@@ -1,7 +1,9 @@
+import { execFile } from "node:child_process";
 import { chmod, lstat, mkdir, readFile, rename, rm, stat, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
+import { promisify } from "node:util";
 import { DEFAULT_ORIGIN, TONE_UI_MARKER_END, TONE_UI_MARKER_START } from "../constants.mjs";
 import {
   GLOBAL_SKILL_HOST_ROOTS,
@@ -32,6 +34,204 @@ import { upsertMarkerBlock } from "./init.mjs";
  */
 
 const LIVE_SKILL_NAME = "tone-ui";
+const VALID_PACKAGE_MANAGERS = new Set(["pnpm", "npm", "bun", "yarn"]);
+const execFileAsync = promisify(execFile);
+
+/**
+ * Resolves unified host target aliases (`--target`, `--agent`, `--hosts`) across
+ * `tonenote init` and `tonenote init-agent` while rejecting conflicting values.
+ * @param {ParsedCliOptions} options
+ * @param {"--target" | "--agent"} defaultFlagName
+ * @returns {{ value: string | undefined; explicit: boolean; flagName: string }}
+ */
+export function resolveUnifiedHostOption(options, defaultFlagName = "--target") {
+  /** @type {Array<{ flag: string; value: string }>} */
+  const provided = [];
+  if (options.agentExplicit && options.agent !== undefined) {
+    provided.push({ flag: "--agent", value: options.agent });
+  }
+  if (options.targetExplicit && options.target !== undefined) {
+    provided.push({ flag: "--target", value: options.target });
+  }
+  if (options.hostsExplicit && options.hosts !== undefined) {
+    provided.push({ flag: "--hosts", value: options.hosts });
+  }
+  if (provided.length === 0) {
+    return { value: undefined, explicit: false, flagName: defaultFlagName };
+  }
+  const first = provided[0];
+  for (let i = 1; i < provided.length; i++) {
+    if (provided[i].value !== first.value) {
+      throw new CliUsageError(
+        `Conflicting host flags: ${first.flag} "${first.value}" vs ${provided[i].flag} "${provided[i].value}". Pass only one (--agent, --target, and --hosts are aliases).`
+      );
+    }
+  }
+  return { value: first.value, explicit: true, flagName: first.flag };
+}
+
+/**
+ * Mirrors `tone.mjs init --script --gate --git-hook` so `@tonenote/cli init` and `init-agent`
+ * wire identical `package.json` audit scripts and `.git/hooks/pre-commit` hooks.
+ * @param {{ cwd: string; script?: boolean; gate?: boolean; gitHook?: boolean; pm?: string; dryRun?: boolean }} params
+ * @returns {Promise<Array<{ file: string; status: string }>>}
+ */
+export async function applyToneGateHooks({
+  cwd,
+  script = false,
+  gate = false,
+  gitHook = false,
+  pm,
+  dryRun = false,
+}) {
+  /** @type {Array<{ file: string; status: string }>} */
+  const actions = [];
+  const scriptRef = "~/.agents/skills/tone-ui/scripts/tone.mjs";
+
+  if (pm && !VALID_PACKAGE_MANAGERS.has(pm)) {
+    throw new CliUsageError(
+      `Invalid --pm "${pm}". Expected one of: ${[...VALID_PACKAGE_MANAGERS].join(", ")}.`
+    );
+  }
+  const resolvedPm = pm || "npm";
+
+  if (script || gate) {
+    const pkgPath = path.join(cwd, "package.json");
+    const pkgRaw = await readUtf8IfExists(pkgPath);
+    if (pkgRaw) {
+      /** @type {{ scripts?: Record<string, string> }} */
+      const pkg = JSON.parse(pkgRaw);
+      pkg.scripts = pkg.scripts && typeof pkg.scripts === "object" ? pkg.scripts : {};
+      const desiredLint = gate
+        ? `node ${scriptRef} audit src --align`
+        : `node ${scriptRef} audit src`;
+      let pkgChanged = false;
+      /** @type {string[]} */
+      const pkgChanges = [];
+
+      if (!pkg.scripts["lint:tone"]) {
+        pkg.scripts["lint:tone"] = desiredLint;
+        pkgChanged = true;
+        pkgChanges.push(dryRun ? "would add scripts.lint:tone" : "added scripts.lint:tone");
+      } else if (gate && !pkg.scripts["lint:tone"].includes("--align")) {
+        pkg.scripts["lint:tone"] = `${pkg.scripts["lint:tone"]} --align`;
+        pkgChanged = true;
+        pkgChanges.push(
+          dryRun
+            ? "would upgrade scripts.lint:tone to --align"
+            : "upgraded scripts.lint:tone to --align"
+        );
+      } else {
+        pkgChanges.push("kept existing scripts.lint:tone");
+      }
+
+      if (gate) {
+        const lintCmd = `${resolvedPm} run lint:tone`;
+        const prebuild = pkg.scripts.prebuild;
+        if (!prebuild) {
+          pkg.scripts.prebuild = lintCmd;
+          pkgChanged = true;
+          pkgChanges.push(dryRun ? "would add scripts.prebuild" : "added scripts.prebuild");
+        } else if (prebuild.includes("lint:tone")) {
+          pkgChanges.push("kept existing scripts.prebuild");
+        } else {
+          pkg.scripts.prebuild = `${prebuild} && ${lintCmd}`;
+          pkgChanged = true;
+          pkgChanges.push(
+            dryRun
+              ? "would chain lint:tone into scripts.prebuild"
+              : "chained lint:tone into scripts.prebuild"
+          );
+        }
+      }
+
+      if (pkgChanged && !dryRun) {
+        await atomicWriteUtf8(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+      }
+      actions.push({ file: "package.json", status: pkgChanges.join("; ") });
+    } else {
+      actions.push({ file: "package.json", status: "skipped (no package.json found)" });
+    }
+  }
+
+  if (gitHook) {
+    if (dryRun) {
+      actions.push({
+        file: ".git/hooks/pre-commit",
+        status: "would install tone-ui pre-commit hook",
+      });
+      return actions;
+    }
+
+    let hookPath = null;
+    try {
+      const { stdout: gitOut } = await execFileAsync(
+        "git",
+        ["rev-parse", "--git-path", "hooks/pre-commit"],
+        { cwd, encoding: "utf8", timeout: 5_000 }
+      );
+      const raw = gitOut.trim();
+      if (raw) {
+        hookPath = path.isAbsolute(raw) ? raw : path.resolve(cwd, raw);
+      }
+    } catch {
+      const gitDir = path.join(cwd, ".git");
+      try {
+        const gitInfo = await stat(gitDir);
+        if (gitInfo.isDirectory()) {
+          hookPath = path.join(gitDir, "hooks", "pre-commit");
+        }
+      } catch {
+        hookPath = null;
+      }
+    }
+
+    if (!hookPath) {
+      actions.push({ file: ".git/hooks/pre-commit", status: "skipped (not a git repository)" });
+      return actions;
+    }
+
+    const displayPath = toPosixDisplayPath(path.relative(cwd, hookPath) || ".git/hooks/pre-commit");
+    const hookBlock = [
+      "# tone-ui:pre-commit:start",
+      'TONE_CLI="${TONE_UI_CLI:-}"',
+      'if [ -z "$TONE_CLI" ]; then',
+      `  if [ -f "${scriptRef.replace(/^~/, "$HOME")}" ]; then`,
+      `    TONE_CLI="${scriptRef.replace(/^~/, "$HOME")}"`,
+      '  elif [ -f "./scripts/tone.mjs" ]; then',
+      '    TONE_CLI="./scripts/tone.mjs"',
+      "  fi",
+      "fi",
+      'if [ -n "$TONE_CLI" ] && command -v node >/dev/null 2>&1; then',
+      "  STAGED_UI=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\\.(tsx|jsx|ts|vue|svelte|html|css)$' || true)",
+      '  if [ -n "$STAGED_UI" ]; then',
+      '    if [ -d "src" ]; then',
+      '      node "$TONE_CLI" audit src --align',
+      "    else",
+      '      node "$TONE_CLI" audit . --align',
+      "    fi",
+      "  fi",
+      "fi",
+      "# tone-ui:pre-commit:end",
+    ].join("\n");
+
+    const existing = await readUtf8IfExists(hookPath);
+    if (existing === null) {
+      await atomicWriteUtf8(hookPath, `#!/bin/sh\nset -e\n\n${hookBlock}\n`);
+      await chmod(hookPath, 0o755).catch(() => {});
+      actions.push({ file: displayPath, status: "created" });
+    } else if (existing.includes("# tone-ui:pre-commit:start")) {
+      actions.push({ file: displayPath, status: "kept existing tone-ui pre-commit hook" });
+    } else {
+      const sep = existing.endsWith("\n\n") ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
+      await atomicWriteUtf8(hookPath, `${existing}${sep}${hookBlock}\n`);
+      await chmod(hookPath, 0o755).catch(() => {});
+      actions.push({ file: displayPath, status: "appended" });
+    }
+  }
+
+  return actions;
+}
 
 /**
  * @param {string} homeDir
@@ -540,7 +740,7 @@ export function buildToneUiAgentGuide(lang = "en") {
       "- **仅使用语义 Token**：样式必须消费 `--tone-*` CSS 变量，严禁硬编码 `#hex` / `rgb()` / Tailwind 原始色板，严禁 `transition-all`。",
       "- **极性隔离**：`--tone-ink-on-primary` 与 `--tone-bevel-primary` 仅用于 `--tone-primary` 反相主表面；彩色语义表面（`accent`/`danger`/`success`/`warning`/`info`/`ai`）统一使用 `--tone-ink-on-accent` / `--tone-bevel-solid`。",
       "- **架构边界**：零 `@radix-ui/*`（React 19 统一基于 `@base-ui/react`），禁止在普通布局卡片上施加液态玻璃模糊（仅浮层 Overlay 可用）。",
-      "- **离线合规与真机验收**：可通过 `npx skills add https://tonenote.chendahuang.com` 或 `tonenote skill install --global` 安装全局技能，运行 `tone.mjs audit` 离线校验 `TONE-001`–`TONE-024`，并用零 Playwright 原生 CDP `tone.mjs verify [--motion]` 与离线 `tone.mjs compare` 完成视觉与动效复核（`tone.mjs check-update` 安全只读检查更新）。",
+      "- **离线合规、真机验收与 AI 协作**：可通过 `https://tonenote.chendahuang.com/zh/ai` 提示词接入（或可选 `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` / `tonenote skill install --global` 安装全局技能），运行 `tone.mjs audit` 离线校验 `TONE-001`–`TONE-024`，用零 Playwright 原生 CDP `tone.mjs verify [--review-pack] [--motion]` 与离线 `tone.mjs compare` 完成视觉与动效复核，并用 `tone.mjs handoff --to reviewer|ux|worker` + `tone.mjs guide multi-agent` 执行脱敏交接与双轮防震荡门禁（`tone.mjs check-update` 安全只读检查更新）。",
       "",
       "### 2. Tone GenUI（受限生成式 UI）契约",
       "- **标准协议**：使用扁平元素表 `{ root, elements, state }` 或 RFC 6902 JSONL 补丁流（对话混排时包裹在 ```` ```tone-ui ```` 围栏中）；省略空 `children`，数据与图表一律采用内联数组 props（`columns`/`rows`/`data`/`series`/`items`）。",
@@ -572,7 +772,7 @@ export function buildToneUiAgentGuide(lang = "en") {
     "- **Semantic tokens only**: Consume `--tone-*` tokens exclusively. Never hardcode `#hex` / `rgb()` / raw Tailwind palette scales, and never use `transition-all`.",
     "- **Polarity discipline**: Pair `--tone-ink-on-primary` / `--tone-bevel-primary` only with inverting `--tone-primary`; use `--tone-ink-on-accent` / `--tone-bevel-solid` on non-inverting colored surfaces (`accent`, `danger`, `success`, `warning`, `info`, `ai`).",
     "- **Architecture boundaries**: Zero `@radix-ui/*` (React 19 uses `@base-ui/react`), zero runtime CSS-in-JS, and never apply liquid glass blur to ordinary layout cards (overlay-only).",
-    "- **Offline compliance & real-browser verify**: Install the global skill via `npx skills add https://tonenote.chendahuang.com` or `tonenote skill install --global`, audit `TONE-001`–`TONE-024` offline via `tone.mjs audit`, run zero-Playwright native CDP `tone.mjs verify [--motion]` + offline `tone.mjs compare`, and check updates read-only via `tone.mjs check-update`.",
+    "- **Offline compliance, real-browser verify & AI-to-AI handoff**: Connect prompt-first via `https://tonenote.chendahuang.com/en/ai` (or optionally install globally via `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh` or `tonenote skill install --global`), audit `TONE-001`–`TONE-024` offline via `tone.mjs audit`, run zero-Playwright native CDP `tone.mjs verify [--review-pack] [--motion]` + offline `tone.mjs compare`, use `tone.mjs handoff --to reviewer|ux|worker` + `tone.mjs guide multi-agent` for sanitized handoffs and 2-round anti-oscillation verdict gates, and check updates read-only via `tone.mjs check-update`.",
     "",
     "### 2. Tone GenUI (Constrained Generative UI) Contract",
     "- **Standard protocol**: Emit a flat element map `{ root, elements, state }` or RFC 6902 JSONL patch stream (wrapped in a ```` ```tone-ui ```` fence in chat mode); omit empty `children` and pass data/chart arrays inline via props (`columns`, `rows`, `data`, `series`, `items`).",
@@ -617,16 +817,17 @@ async function detectAutoInitAgentDestinations(cwd, homeDir) {
  * @param {string} rawTarget
  * @param {string} cwd
  * @param {string} homeDir
+ * @param {string} [flagName]
  * @returns {Promise<InitAgentDestination[]>}
  */
-async function resolveInitAgentDestinations(rawTarget, cwd, homeDir) {
+async function resolveInitAgentDestinations(rawTarget, cwd, homeDir, flagName = "--target") {
   const tokens = rawTarget
     .split(",")
     .map((t) => t.trim().toLowerCase())
     .filter(Boolean);
   if (tokens.length === 0) {
     throw new CliUsageError(
-      `Flag --target requires one or more targets: ${INIT_HOST_TARGETS.join(", ")}.`
+      `Flag ${flagName} requires one or more targets: ${INIT_HOST_TARGETS.join(", ")}.`
     );
   }
 
@@ -635,7 +836,7 @@ async function resolveInitAgentDestinations(rawTarget, cwd, homeDir) {
   for (const token of tokens) {
     if (!VALID_AGENTS.has(token)) {
       throw new CliUsageError(
-        `Invalid --target "${token}". Expected one of: ${INIT_HOST_TARGETS.join(", ")}.`
+        `Invalid ${flagName} "${token}". Expected one of: ${INIT_HOST_TARGETS.join(", ")}.`
       );
     }
     if (token === "all") {
@@ -705,16 +906,26 @@ export async function handleInitAgent({ options, cwd, homeDir, stdout, stderr, a
   /** @type {InitAgentLang} */
   const lang = rawLang;
 
-  if (options.targetExplicit && options.file) {
-    throw new CliUsageError("Flags --file and --target cannot be combined in init-agent.");
+  const hostOpt = resolveUnifiedHostOption(options, "--target");
+  if (hostOpt.explicit && options.file) {
+    throw new CliUsageError(
+      `Flags --file and ${hostOpt.flagName} cannot be combined in init-agent.`
+    );
   }
 
   const innerBlock = buildToneUiAgentGuide(lang);
+  const useMultiHost =
+    hostOpt.explicit || (!options.file && (options.gate || options.script || options.gitHook));
 
-  if (options.targetExplicit) {
-    const rawTarget = options.target ?? "agents";
+  if (useMultiHost) {
+    const rawTarget = hostOpt.value ?? "agents";
     const resolvedHome = path.resolve(homeDir);
-    const destinations = await resolveInitAgentDestinations(rawTarget, cwd, resolvedHome);
+    const destinations = await resolveInitAgentDestinations(
+      rawTarget,
+      cwd,
+      resolvedHome,
+      hostOpt.flagName
+    );
     /** @type {Array<{ destination: InitAgentDestination; file: string; path: string; action: "created" | "updated" | "unchanged"; written: boolean; content?: string }>} */
     const results = [];
 
@@ -761,21 +972,42 @@ export async function handleInitAgent({ options, cwd, homeDir, stdout, stderr, a
       });
     }
 
+    const gateActions =
+      options.script || options.gate || options.gitHook
+        ? await applyToneGateHooks({
+            cwd,
+            script: options.script,
+            gate: options.gate,
+            gitHook: options.gitHook,
+            pm: options.pm,
+            dryRun: options.dryRun,
+          })
+        : [];
+    const actions = [...results.map((r) => ({ file: r.file, status: r.action })), ...gateActions];
+
     if (options.json) {
       stdout(
         `${JSON.stringify(
           {
+            cli: "@tonenote/cli",
+            mode: "gate",
+            projectRoot: cwd,
             target: rawTarget,
             destinations,
             lang,
+            gate: options.gate,
+            script: options.script || options.gate,
+            gitHook: options.gitHook,
             dryRun: options.dryRun,
             files: results,
+            actions,
             markers: {
               start: TONE_UI_MARKER_START,
               end: TONE_UI_MARKER_END,
             },
             detectedAgent: agentEnv.agent,
             nonInteractive: agentEnv.nonInteractive,
+            siblingCommand: "tonenote init tone --agent auto",
           },
           null,
           2
@@ -788,6 +1020,9 @@ export async function handleInitAgent({ options, cwd, homeDir, stdout, stderr, a
       for (const item of results) {
         stdout(`=== ${item.file} (${item.action}) ===\n${item.content ?? ""}\n`);
       }
+      for (const ga of gateActions) {
+        stdout(`=== ${ga.file} (${ga.status}) ===\n`);
+      }
       stderr(
         `[dry-run] Would sync ${results.length} host rule file(s) (target=${rawTarget}, lang=${lang}, no files written).\n`
       );
@@ -798,6 +1033,9 @@ export async function handleInitAgent({ options, cwd, homeDir, stdout, stderr, a
       stdout(
         `✓ ${item.file} (${item.action}, lang=${lang}) — Tone UI & GenUI guide synced [${TONE_UI_MARKER_START} ... ${TONE_UI_MARKER_END}]\n`
       );
+    }
+    for (const ga of gateActions) {
+      stdout(`✓ ${ga.file} (${ga.status})\n`);
     }
     return 0;
   }

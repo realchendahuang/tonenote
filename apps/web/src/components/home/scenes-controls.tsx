@@ -190,7 +190,7 @@ export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) 
               aria-label={t(entry.labelZh, entry.labelEn)}
               aria-pressed={isActive}
               onClick={() => toggleOne(entry.name)}
-              className={`tone-focus tone-pressable group flex aspect-square cursor-pointer items-center justify-center rounded-[var(--tone-radius-xl)] border transition-colors duration-[var(--tone-dur-micro)] ${
+              className={`tone-focus tone-pressable group flex aspect-square cursor-pointer items-center justify-center rounded-[var(--tone-radius-xl)] border ${
                 isOn
                   ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                   : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
@@ -232,7 +232,7 @@ export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) 
             runWave(beat === 1 ? "radial" : "diagonal");
           }}
           aria-label={t("全部播放", "Play all")}
-          className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
+          className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
         >
           <Play className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
         </button>
@@ -388,7 +388,7 @@ export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneP
       </div>
 
       {/* Right: 3D Cylindrical Drum Wheel Picker (Scroll- & Swipe-Isolated Only Inside Drum Card) */}
-      <div className="tone-precision-grid flex flex-col items-center justify-center gap-4 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-5 sm:gap-7 sm:p-12 lg:border-t-0 lg:border-l">
+      <div className="tone-precision-grid flex flex-col items-center justify-center gap-4 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-5 sm:gap-7 sm:p-12 lg:border-s lg:border-t-0">
         <div className="tone-display-heading tone-tabular inline-flex items-baseline text-[length:calc(28px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(36px*var(--tone-font-scale,1))]">
           <span>{Number(wheelVals[0]) < 10 ? "0" : ""}</span>
           <ToneRollingNumber value={Number(wheelVals[0])} locale={locale} />
@@ -400,7 +400,7 @@ export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneP
         <div
           data-no-scene-wheel=""
           data-no-scene-swipe=""
-          className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-2 shadow-[var(--tone-shadow-card)] sm:px-6 sm:py-3 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
+          className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] px-5 py-2 shadow-[var(--tone-shadow-xs)] sm:px-6 sm:py-3"
         >
           <ToneWheelPicker
             columns={WHEEL_COLUMNS}
@@ -587,7 +587,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
       {/* Hero Pedestal: Physical Slide-to-Confirm */}
       <div className="tone-precision-grid flex flex-col justify-between bg-[var(--tone-bg-subtle)] px-5 pt-5 pb-10 sm:px-10 sm:pt-7 sm:pb-16">
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+          <div className="inline-flex items-center gap-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
             <span
               aria-hidden="true"
               className={`size-2 rounded-full transition-colors duration-[var(--tone-dur-control)] ${
@@ -601,7 +601,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             aria-label={t("确认次数 {confirmCount}", "Confirmations {confirmCount}", {
               confirmCount,
             })}
-            className="tone-tabular inline-flex items-center gap-1.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]"
+            className="tone-tabular inline-flex items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]"
           >
             <Check
               className="size-3.5 text-[var(--tone-accent-ink)]"
@@ -805,8 +805,8 @@ export function KeypadScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[440px] flex-col gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] sm:gap-5 sm:p-6 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-      <div className="flex items-center justify-between gap-2 sm:gap-3">
+    <div className="mx-auto flex w-full max-w-[440px] flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
+      <div className="flex items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-6 sm:py-5">
         <div data-tone-density={isCompact ? "compact" : undefined} className="min-w-0">
           <ToneOtpInput
             length={6}
@@ -829,7 +829,7 @@ export function KeypadScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
             clearTimers();
             setShuffle((v) => !v);
           }}
-          className={`tone-touch-target tone-focus tone-pressable inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border transition-colors duration-[var(--tone-dur-micro)] sm:size-10 ${
+          className={`tone-touch-target tone-focus tone-pressable inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border sm:size-10 ${
             shuffle
               ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
               : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
@@ -849,6 +849,7 @@ export function KeypadScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
         onConfirm={handleConfirm}
         confirmLabel="✓"
         locale={locale}
+        className="rounded-none border-0 border-t border-[var(--tone-border-subtle)] px-2.5 pt-2.5 pb-2.5 sm:px-3.5 sm:pt-3 sm:pb-3.5"
       />
     </div>
   );
@@ -1038,12 +1039,12 @@ export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4 sm:pt-6">
-            <span
+            <Command
               aria-hidden="true"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
-            >
-              <Command className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-            </span>
+              className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
 
             <ToneShortcutRecorder
               value={shortcut}

@@ -328,11 +328,11 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
                   e.preventDefault();
                   handleSelectItem(item, touch);
                 }}
-                style={{ paddingLeft: `${indentPx}px` }}
+                style={{ paddingInlineStart: `${indentPx}px` }}
                 className={toneCn(
-                  "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] pr-2.5 transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] pe-2.5 transition-colors duration-[var(--tone-dur-micro)]",
                   touch
-                    ? "min-h-[42px] py-2 text-[length:var(--tone-text-base)]"
+                    ? "min-h-[44px] py-2 text-[length:var(--tone-text-base)]"
                     : "py-1.5 text-[length:var(--tone-text-sm)]",
                   isActive
                     ? "font-medium text-[var(--tone-ink)]"
@@ -381,7 +381,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
           }}
           aria-expanded={mobileOpen}
           data-tone-glass-surface="true"
-          className="tone-glass-floating tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3.5 py-2 text-left text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
+          className="tone-glass-floating tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3.5 py-2 text-start text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
         >
           <span className="flex min-w-0 items-center gap-2">
             <List

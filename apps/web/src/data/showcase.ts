@@ -136,18 +136,19 @@ export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = [
     displayDomain: "github.com/lmy414/mori",
     summary: {
       en: "AI browser workspace with a Tone UI sidebar",
-      zh: "侧栏与设置由 Tone UI 构建的 AI 浏览器工作区",
-      "zh-tw": "側欄與設定以 Tone UI 打造的 AI 瀏覽器工作區",
+      zh: "基于 Tone UI 的 AI 浏览器工作区",
+      "zh-tw": "基於 Tone UI 的 AI 瀏覽器工作區",
       ja: "Tone UI 製サイドバーを備えた AI ブラウザワークスペース",
       ko: "Tone UI 사이드바를 갖춘 AI 브라우저 워크스페이스",
       fr: "Espace de travail navigateur IA avec barre latérale Tone UI",
       de: "KI-Browser-Arbeitsbereich mit Tone-UI-Seitenleiste",
       es: "Espacio de navegador con IA y barra lateral en Tone UI",
       pt: "Espaço de navegador com IA e barra lateral em Tone UI",
-      ar: "مساحة عمل متصفّح بالذكاء الاصطناعي مع شريط جانبي مبني بـ Tone UI",
+      ar: "مساحة متصفّح بالذكاء الاصطناعي بواجهة Tone UI",
     },
     preview: {
       light: "/showcase/mori.webp",
+      dark: "/showcase/mori-dark.webp",
       alt: {
         en: "Preview of Mori: a light empty state and a dark conversation with tool steps",
         zh: "Mori 侧栏预览：左侧浅色空状态，右侧深色对话与工具步骤",
@@ -316,7 +317,7 @@ export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = [
       ar: "CleanYourDroid",
     },
     url: "https://github.com/realchendahuang/cleanyourdroid",
-    displayDomain: "github.com/realchendahuang",
+    displayDomain: "github.com/realchendahuang/cleanyourdroid",
     summary: {
       en: "AI-native, rootless Android optimization studio",
       zh: "AI 原生的 Android 免 Root 优化工作台",
@@ -331,6 +332,7 @@ export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = [
     },
     preview: {
       light: "/showcase/cleanyourdroid.webp",
+      dark: "/showcase/cleanyourdroid-dark.webp",
       alt: {
         en: "Preview of CleanYourDroid's device checkup dashboard",
         zh: "CleanYourDroid 全面体检界面预览",

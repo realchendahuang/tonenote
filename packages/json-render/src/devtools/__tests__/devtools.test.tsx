@@ -616,6 +616,29 @@ describe("@tone-ui/json-render/devtools: chunker, Proxy mock-actions & offline 5
       expect(telemetryCard?.textContent).toContain("220ms");
       expect(container.querySelector('[data-tone-devtools-usage-bar="Button"]')).not.toBeNull();
     });
+
+    it("supports locale='zh' UI strings and keeps JSON editor lines un-wrapped (whiteSpace: pre)", () => {
+      act(() => {
+        root.render(<ToneGenUIDevtools locale="zh" />);
+      });
+
+      const headerText = container.querySelector("header")?.textContent ?? "";
+      expect(headerText).toContain("Tone GenUI 调试台");
+      expect(headerText).toContain("已收敛");
+      expect(headerText).toContain("校验通过");
+      expect(container.querySelector('[data-tone-devtools-tab="render"]')?.textContent).toBe(
+        "预览"
+      );
+      expect(container.querySelector('[data-tone-devtools-tab="stream"]')?.textContent).toBe(
+        "流回放"
+      );
+
+      const editor = container.querySelector<HTMLTextAreaElement>(
+        '[data-tone-devtools-editor="source"]'
+      );
+      expect(editor?.style.whiteSpace).toBe("pre");
+      expect(editor?.style.overflowX).toBe("auto");
+    });
   });
 
   describe("4. Static Pure-Offline & Tone Design System Redline Audit", () => {

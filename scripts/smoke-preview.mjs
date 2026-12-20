@@ -41,6 +41,8 @@ const DEFAULT_SITE_ROUTES = [
   "/zh/system/accessibility",
   "/zh/system/platforms",
   "/zh/components",
+  "/zh/patterns",
+  "/zh/patterns/auth-glass-block",
   "/zh/showcase",
   "/zh/ai",
   "/zh/comparisons",

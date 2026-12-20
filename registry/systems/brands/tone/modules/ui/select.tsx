@@ -206,12 +206,12 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 
   const sheetTitle = mobileTitle ?? explicitAriaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
-    "tone-input-focus tone-field-surface relative flex w-full items-center justify-between gap-2 overflow-visible rounded-[var(--tone-radius-md)] px-3.5",
+    "tone-input-focus tone-field-surface relative flex w-full items-center justify-between gap-2 overflow-visible rounded-[var(--tone-radius-md)]",
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] text-[length:var(--tone-text-sm)]"
+      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
       : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] text-[length:var(--tone-text-caption)]",
+        ? "h-[var(--tone-control-h-lg)] px-3.5 text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]",
     effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
   );
 
@@ -327,7 +327,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                             setOpen(false);
                           }}
                           className={toneCn(
-                            "tone-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3.5 py-2.5 text-left text-[length:var(--tone-text-base)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                            "tone-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3.5 py-2.5 text-start text-[length:var(--tone-text-base)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                             isSelected
                               ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                               : isActive
@@ -440,7 +440,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                                   value={opt.value}
                                   disabled={opt.disabled}
                                   className={toneCn(
-                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
+                                    "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[selected]:font-medium data-[selected]:text-[var(--tone-ink)]",
                                     opt.disabled
                                       ? "cursor-not-allowed opacity-45"
                                       : "cursor-pointer"

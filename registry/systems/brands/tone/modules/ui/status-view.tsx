@@ -186,8 +186,8 @@ export function ToneStatusView({
           <ToneEmptyIllustration variant={resolvedIllustration} />
         </div>
       ) : (
-        <div className="mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-          <IconComp size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        <div className="mb-2.5 flex h-9 w-9 shrink-0 items-center justify-center text-[var(--tone-ink-secondary)]">
+          <IconComp size={22} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </div>
       )}
 
@@ -215,7 +215,7 @@ export function ToneStatusView({
           variant="secondary"
           size="xs"
           onClick={copyTrace}
-          className="mt-3"
+          className="tone-touch-target mt-3"
           style={{ fontFamily: "var(--tone-font-mono)" }}
           title={isZh ? "点击复制 Trace ID" : "Click to copy Trace ID"}
         >
@@ -231,15 +231,15 @@ export function ToneStatusView({
 
       {(primaryAction || secondaryAction) && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {secondaryAction && (
+            <ToneButton variant="secondary" size="sm" onClick={secondaryAction.onClick}>
+              {secondaryAction.label}
+            </ToneButton>
+          )}
           {primaryAction && (
             <ToneButton variant="primary" size="sm" onClick={primaryAction.onClick}>
               {primaryAction.icon}
               <span>{primaryAction.label}</span>
-            </ToneButton>
-          )}
-          {secondaryAction && (
-            <ToneButton variant="secondary" size="sm" onClick={secondaryAction.onClick}>
-              {secondaryAction.label}
             </ToneButton>
           )}
         </div>

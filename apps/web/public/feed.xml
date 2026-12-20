@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://tonenote.chendahuang.com/feed.xml</id>
+  <title>Tone UI — Releases &amp; Specification Changelog</title>
+  <subtitle>Pure-static design system, multi-framework registry, GenUI runtime, and AI skill updates from https://tonenote.chendahuang.com.</subtitle>
+  <updated>2026-12-20T11:10:57.842Z</updated>
+  <link rel="self" type="application/atom+xml" href="https://tonenote.chendahuang.com/feed.xml" />
+  <link rel="alternate" type="text/html" href="https://tonenote.chendahuang.com/en" />
+  <author>
+    <name>Tone UI</name>
+    <uri>https://github.com/realchendahuang/tonenote</uri>
+  </author>
+  <icon>https://tonenote.chendahuang.com/icon-192.png</icon>
+  <entry>
+    <id>https://tonenote.chendahuang.com/#release-v1.3.0</id>
+    <title>Tone UI v1.3.0 (TN-BRAND-111) — Pure-Static Design System &amp; GenUI Stack</title>
+    <link rel="alternate" type="text/html" href="https://github.com/realchendahuang/tonenote/releases/tag/v1.3.0" />
+    <updated>2026-12-20T11:10:57.842Z</updated>
+    <summary>Single TypeScript token schema powering React 19, Vue 3, Vanilla CSS, Svelte 5 contracts, 6 native mobile token bridges, constrained Generative UI (@tone-ui/json-render), and 52 static/visual/motion compliance rules.</summary>
+  </entry>
+  <entry>
+    <id>https://tonenote.chendahuang.com/en/ai#v1.3.0</id>
+    <title>Tone UI v1.3.0 — AI Entrypoints, L0-L3 Progressive Docs &amp; Skill Bundle</title>
+    <link rel="alternate" type="text/html" href="https://tonenote.chendahuang.com/en/ai" />
+    <updated>2026-12-20T11:10:57.842Z</updated>
+    <summary>Prompt-first agent onboarding, L0 start card (/r/tone/start.md), root index (/llms.txt), single-source SKILL.md (/packs/tone/SKILL.md), and offline zero-dependency tone.mjs CLI.</summary>
+  </entry>
+  <entry>
+    <id>https://tonenote.chendahuang.com/en/comparisons#v1.3.0</id>
+    <title>Tone UI v1.3.0 — Honest Comparisons vs. Design Systems &amp; GenUI Runtimes</title>
+    <link rel="alternate" type="text/html" href="https://tonenote.chendahuang.com/en/comparisons" />
+    <updated>2026-12-20T11:10:57.842Z</updated>
+    <summary>Side-by-side comparison of Tone UI vs. shadcn/ui, Base UI, Oil UI, and Impeccable, plus companion GenUI comparison (/en/comparisons/genui) vs. OpenUI, Vercel json-render, Google A2UI v1.0, and AG-UI.</summary>
+  </entry>
+  <entry>
+    <id>https://tonenote.chendahuang.com/en/system#v1.3.0</id>
+    <title>Tone UI v1.3.0 — Visual System, Tokens, Motion &amp; Accessibility Specifications</title>
+    <link rel="alternate" type="text/html" href="https://tonenote.chendahuang.com/en/system" />
+    <updated>2026-12-20T11:10:57.842Z</updated>
+    <summary>Interactive Pure Architectural Neutral (#ffffff / #0a0a0b, sand optional preset), Pure Ink, OKLCH accents, Apple G2 continuous corners, solid-first surfaces, spatial navigation, and bilingual CJK typography specs.</summary>
+  </entry>
+</feed>

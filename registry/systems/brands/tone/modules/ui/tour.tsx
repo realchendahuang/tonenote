@@ -5,6 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal, useDialogA11y, useToneLocale } from "../portal";
+import { isImeComposing, isToneEditableTarget, ToneGlassSurfaceProvider } from "../runtime";
 
 export interface ToneTourStep {
   id: string;
@@ -141,6 +142,7 @@ export function ToneTour({
   React.useEffect(() => {
     if (!open || !stack.isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || isImeComposing(e) || isToneEditableTarget(e.target)) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         if (activeIdx < steps.length - 1) setStep(activeIdx + 1);
@@ -229,77 +231,99 @@ export function ToneTour({
       {/* Floating Glass Coachmark Card */}
       <div
         ref={cardRef}
-        style={cardStyle}
-        className="tone-glass-floating tone-dialog-motion fixed flex flex-col gap-3 rounded-[var(--tone-radius-xl)] p-4 text-[var(--tone-ink)]"
+        data-tone-glass-host=""
+        data-tone-glass-surface="true"
+        style={
+          {
+            ...cardStyle,
+            "--tone-parent-radius": "var(--tone-radius-xl)",
+            "--tone-parent-pad": "12px",
+            "--tone-radius-concentric":
+              "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+          } as React.CSSProperties
+        }
+        className="tone-glass-floating tone-dialog-motion fixed flex flex-col gap-3 rounded-[var(--tone-radius-xl)] border p-4 text-[var(--tone-ink)]"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <div className="tone-tabular text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-              {activeIdx + 1} / {steps.length}
+        <ToneGlassSurfaceProvider tier="floating">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="tone-tabular text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                {activeIdx + 1} / {steps.length}
+              </div>
+              <h3 className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {activeStep.title}
+              </h3>
             </div>
-            <h3 className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-              {activeStep.title}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label={isZh ? "关闭导览" : "Close tour"}
-            className="tone-focus tone-pressable tone-press-icon inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </button>
-        </div>
-
-        <div className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]">
-          {activeStep.description}
-        </div>
-
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-1" aria-hidden="true">
-            {steps.map((s, idx) => (
-              <span
-                key={s.id}
-                className={toneCn(
-                  "h-1.5 rounded-[var(--tone-radius-pill)] transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-                  idx === activeIdx
-                    ? "w-4 bg-[var(--tone-ink)]"
-                    : "w-1.5 bg-[var(--tone-border-strong)]"
-                )}
-              />
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {!isFirst ? (
-              <button
-                type="button"
-                onClick={() => setStep(activeIdx - 1)}
-                className="tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
-              >
-                <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "上一步" : "Back"}</span>
-              </button>
-            ) : null}
             <button
               type="button"
-              onClick={() => {
-                if (isLast) {
-                  onFinish?.();
-                  onOpenChange(false);
-                } else {
-                  setStep(activeIdx + 1);
-                }
-              }}
-              className="tone-focus tone-pressable tone-bevel-cta inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-primary-hover)]"
+              onClick={() => onOpenChange(false)}
+              aria-label={isZh ? "关闭导览" : "Close tour"}
+              className="tone-focus tone-touch-target tone-pressable tone-press-icon inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              <span>{isLast ? (isZh ? "完成" : "Done") : isZh ? "下一步" : "Next"}</span>
-              {!isLast ? (
-                <ArrowRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              ) : null}
+              <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
           </div>
-        </div>
+
+          <div className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]">
+            {activeStep.description}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {steps.map((s, idx) => (
+                <span
+                  key={s.id}
+                  className={toneCn(
+                    "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+                    idx === activeIdx
+                      ? "w-4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
+                      : "w-1.5 rounded-full bg-[var(--tone-border-strong)]"
+                  )}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {!isFirst ? (
+                <button
+                  type="button"
+                  onClick={() => setStep(activeIdx - 1)}
+                  className="tone-focus tone-touch-target tone-pressable inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                >
+                  <ArrowLeft
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="tone-rtl-flip"
+                  />
+                  <span>{isZh ? "上一步" : "Back"}</span>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => {
+                  if (isLast) {
+                    onFinish?.();
+                    onOpenChange(false);
+                  } else {
+                    setStep(activeIdx + 1);
+                  }
+                }}
+                className="tone-focus tone-touch-target tone-pressable tone-bevel-cta inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-primary-hover)]"
+              >
+                <span>{isLast ? (isZh ? "完成" : "Done") : isZh ? "下一步" : "Next"}</span>
+                {!isLast ? (
+                  <ArrowRight
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="tone-rtl-flip"
+                  />
+                ) : null}
+              </button>
+            </div>
+          </div>
+        </ToneGlassSurfaceProvider>
       </div>
     </div>
   );

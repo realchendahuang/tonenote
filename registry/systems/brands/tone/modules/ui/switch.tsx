@@ -4,7 +4,7 @@ import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneSwitchProps {
@@ -56,8 +56,6 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   forwardedRef
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const motionMode = useToneMotionMode();
-  const reduced = motionMode !== "normal";
   const fieldCtx = useToneFieldContext();
   const explicitAriaLabel = ariaLabelKebab ?? ariaLabel;
   const resolvedLabelledBy =
@@ -79,7 +77,6 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     undefined;
 
   const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean>(defaultChecked);
-  const [pressed, setPressed] = React.useState(false);
   const isControlled = controlledChecked !== undefined;
   const checked = isControlled ? controlledChecked : uncontrolledChecked;
 
@@ -113,28 +110,11 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     [checked, effectiveDisabled, haptic, isControlled, onCheckedChange, sound]
   );
 
-  React.useEffect(() => {
-    if (!pressed) return;
-    const stop = () => {
-      setPressed(false);
-      dragRef.current.active = false;
-    };
-    window.addEventListener("pointerup", stop, { passive: true });
-    window.addEventListener("pointercancel", stop, { passive: true });
-    return () => {
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-    };
-  }, [pressed]);
-
   const activeTrackBg = hasError
     ? "var(--tone-danger-solid)"
     : tone === "primary"
       ? "var(--tone-primary)"
       : "var(--tone-accent)";
-
-  const thumbTranslateX = checked ? 18 : 0;
-  const thumbTransform = `translate3d(${thumbTranslateX}px, 0, 0)${!reduced && pressed ? " scaleX(1.2)" : ""}`;
 
   const control = (
     <BaseSwitch.Root
@@ -157,7 +137,6 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       onPointerDown={(e) => {
         if (effectiveDisabled) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
-        setPressed(true);
         dragRef.current = { active: true, pointerId: e.pointerId, startX: e.clientX, moved: false };
         try {
           e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -171,7 +150,10 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         const dx = e.clientX - d.startX;
         if (Math.abs(dx) >= 8) {
           d.moved = true;
-          const next = dx > 0;
+          const isRtl =
+            typeof window !== "undefined" &&
+            window.getComputedStyle(e.currentTarget).direction === "rtl";
+          const next = isRtl ? dx < 0 : dx > 0;
           if (next !== checked) {
             suppressClickRef.current = true;
             if (suppressTimerRef.current !== null) {
@@ -188,7 +170,6 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       onPointerUp={(e) => {
         if (dragRef.current.pointerId === e.pointerId) {
           dragRef.current.active = false;
-          setPressed(false);
           try {
             if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
               e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -201,7 +182,6 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       onPointerCancel={(e) => {
         if (dragRef.current.pointerId === e.pointerId) {
           dragRef.current.active = false;
-          setPressed(false);
           try {
             if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
               e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -215,18 +195,12 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         backgroundColor: checked ? activeTrackBg : "var(--tone-switch-track)",
       }}
       className={toneCn(
-        "tone-switch tone-focus relative inline-flex h-[22px] w-[40px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[2px] select-none",
+        "tone-switch tone-focus tone-touch-target relative inline-flex h-[22px] w-[40px] shrink-0 cursor-pointer touch-none items-center rounded-[var(--tone-radius-pill)] p-[2px] select-none",
         effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
         !label && className
       )}
     >
-      <BaseSwitch.Thumb
-        style={{
-          transformOrigin: checked ? "right center" : "left center",
-          transform: thumbTransform,
-        }}
-        className="tone-switch-thumb pointer-events-none block h-[18px] w-[18px] rounded-full"
-      />
+      <BaseSwitch.Thumb className="tone-switch-thumb pointer-events-none block h-[18px] w-[18px] rounded-full" />
     </BaseSwitch.Root>
   );
 

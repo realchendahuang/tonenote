@@ -74,7 +74,7 @@
 }
 
 .tone-card-header + .tone-card-body {
-  padding-top: 0.75rem;
+  padding-block-start: 0.75rem;
 }
 
 .tone-card-footer {

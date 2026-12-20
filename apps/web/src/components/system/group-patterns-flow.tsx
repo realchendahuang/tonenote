@@ -3,6 +3,7 @@ import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
 import { ToneEmptyState } from "@registry/systems/brands/tone/modules/empty-state";
 import { ToneGlass, ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE, ToneFileIcon } from "@registry/systems/brands/tone/modules/icons";
+import { isImeComposing } from "@registry/systems/brands/tone/modules/runtime";
 import { ToneSettingsSection } from "@registry/systems/brands/tone/modules/shells";
 import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneApprovalCard } from "@registry/systems/brands/tone/modules/ui/approval-card";
@@ -20,6 +21,7 @@ import {
   TonePopoverBody,
   TonePopoverFooter,
 } from "@registry/systems/brands/tone/modules/ui/popover";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
 import { ToneProgressRing } from "@registry/systems/brands/tone/modules/ui/progress-ring";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
@@ -28,9 +30,9 @@ import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { ToneThinkingShimmer } from "@registry/systems/brands/tone/modules/ui/thinking-shimmer";
 import type { Locale } from "@tonenote/core";
 import {
-  AlertTriangle,
   Archive,
   CheckCircle2,
+  ChevronDown,
   Download,
   FileText,
   Globe,
@@ -49,14 +51,21 @@ import {
   SystemStageFrame,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { AI_SITE_STATS } from "@/data/ai-site-stats.generated";
 import { isChineseLocale } from "@/lib/i18n";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
+
+function guardImeEnter(e: React.KeyboardEvent<HTMLElement>): void {
+  if (e.key === "Enter" && isImeComposing(e)) {
+    e.preventDefault();
+  }
+}
 
 /* ==========================================================================
  * 29 · Settings & Preferences (设置与偏好)
  * ========================================================================== */
 
-function SettingsTopic({ locale }: { locale: Locale }) {
+function SettingsTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
   const t = useLocaleCopy("system-patterns", locale);
 
   // Immediate-save preference toggles
@@ -76,7 +85,11 @@ function SettingsTopic({ locale }: { locale: Locale }) {
   const [explicitReceipt, setExplicitReceipt] = React.useState<string | null>(null);
   const saveTimer = React.useRef<number | null>(null);
 
+  // Progressive disclosure for rare/advanced workspace config
+  const [advancedOpen, setAdvancedOpen] = React.useState(false);
+
   // Danger zone feedback
+  const [workspaceSuspended, setWorkspaceSuspended] = React.useState(false);
   const [dangerNotice, setDangerNotice] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -133,7 +146,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
       token: "--tone-glass-floating-bg",
       value: "Dirty Floating Bar",
       note: t("未保存变更悬浮操作条", "Floating unsaved-changes action bar"),
-      swatch: "var(--tone-bg-surface)",
+      swatch: "var(--tone-glass-floating-bg)",
     },
     {
       token: "--tone-danger-border",
@@ -159,20 +172,19 @@ function SettingsTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="settings-save-model"
-        tocLabel={t("即时保存与表单提交", "Instant save & form commit")}
+        label={t("即时保存与表单提交", "Instant save & form commit")}
       >
-        <div className="space-y-5">
-          {/* Section 1: Immediate-save Switches */}
+        <div className="space-y-6">
+          {/* Section 1: Immediate-save Switches (flat on stage well, zero card matryoshka) */}
           <ToneSettingsSection
+            surface={false}
             title={t("偏好开关", "Preferences")}
             status={
               instantSavedAt ? (
                 <ToneBadge tone="success" className="tone-tabular">
                   {t("已保存 · {instantSavedAt}", "Saved · {instantSavedAt}", { instantSavedAt })}
                 </ToneBadge>
-              ) : (
-                <ToneBadge tone="neutral">{t("即时生效", "Instant")}</ToneBadge>
-              )
+              ) : null
             }
           >
             <div className="divide-y divide-[var(--tone-border-subtle)]">
@@ -213,16 +225,13 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             </div>
           </ToneSettingsSection>
 
-          {/* Section 2: Explicit-save Configuration + Floating Glass Unsaved Bar */}
+          {/* Section 2: Explicit-save Configuration + Progressive Disclosure + Floating Glass Bar */}
           <ToneSettingsSection
+            surface={false}
             bordered
             title={t("工作区资料", "Workspace profile")}
             status={
-              isDirty ? (
-                <ToneBadge tone="warning" className="tone-tabular">
-                  {t("{dirtyCount} 项未保存", "{dirtyCount} unsaved", { dirtyCount })}
-                </ToneBadge>
-              ) : explicitReceipt ? (
+              !isDirty && explicitReceipt ? (
                 <ToneBadge tone="success" className="tone-tabular">
                   {t("已更新 {explicitReceipt}", "Saved {explicitReceipt}", { explicitReceipt })}
                 </ToneBadge>
@@ -230,48 +239,76 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             }
           >
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <ToneField label={t("工作区名称", "Workspace name")}>
-                  <ToneInput
-                    value={draft.name}
-                    locale={locale}
-                    onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-                  />
-                </ToneField>
-
-                <ToneField label={t("自定义文档域名", "Custom docs domain")}>
-                  <ToneInput
-                    value={draft.domain}
-                    locale={locale}
-                    leadingIcon={
-                      <Globe size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    }
-                    onChange={(e) => setDraft((d) => ({ ...d, domain: e.target.value }))}
-                  />
-                </ToneField>
-              </div>
-
-              <ToneField label={t("部署区域", "Edge region")}>
-                <ToneSelect
-                  value={draft.region}
-                  onValueChange={(val) => setDraft((d) => ({ ...d, region: val }))}
+              <ToneField label={t("工作区名称", "Workspace name")}>
+                <ToneInput
+                  value={draft.name}
                   locale={locale}
-                  options={[
-                    {
-                      value: "ap-east",
-                      label: t("亚太东部 · 香港 / 东京", "Asia Pacific · HK / Tokyo"),
-                    },
-                    {
-                      value: "us-west",
-                      label: t("北美西部 · 旧金山", "US West · San Francisco"),
-                    },
-                    {
-                      value: "eu-central",
-                      label: t("欧洲中部 · 法兰克福", "EU Central · Frankfurt"),
-                    },
-                  ]}
+                  onKeyDown={guardImeEnter}
+                  onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                 />
               </ToneField>
+
+              {/* Rare infrastructure settings folded cleanly by default (Progressive Disclosure) */}
+              <div className="border-t border-[var(--tone-border-subtle)] pt-3">
+                <button
+                  type="button"
+                  aria-expanded={advancedOpen}
+                  onClick={() => setAdvancedOpen((prev) => !prev)}
+                  className="tone-focus tone-touch-target group flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] py-1 text-left"
+                >
+                  <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
+                    {t("域名与部署区域", "Domain & edge region")}
+                  </span>
+                  <ChevronDown
+                    size={15}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                    className={[
+                      "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)]",
+                      advancedOpen ? "rotate-180" : "",
+                    ].join(" ")}
+                  />
+                </button>
+
+                <ToneCollapse open={advancedOpen} innerClassName="pt-3">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <ToneField label={t("自定义文档域名", "Custom docs domain")}>
+                      <ToneInput
+                        value={draft.domain}
+                        locale={locale}
+                        leadingIcon={
+                          <Globe size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        }
+                        onKeyDown={guardImeEnter}
+                        onChange={(e) => setDraft((d) => ({ ...d, domain: e.target.value }))}
+                      />
+                    </ToneField>
+
+                    <ToneField label={t("部署区域", "Edge region")}>
+                      <ToneSelect
+                        value={draft.region}
+                        onValueChange={(val) => setDraft((d) => ({ ...d, region: val }))}
+                        locale={locale}
+                        options={[
+                          {
+                            value: "ap-east",
+                            label: t("亚太东部 · 香港 / 东京", "Asia Pacific · HK / Tokyo"),
+                          },
+                          {
+                            value: "us-west",
+                            label: t("北美西部 · 旧金山", "US West · San Francisco"),
+                          },
+                          {
+                            value: "eu-central",
+                            label: t("欧洲中部 · 法兰克福", "EU Central · Frankfurt"),
+                          },
+                        ]}
+                      />
+                    </ToneField>
+                  </div>
+                </ToneCollapse>
+              </div>
 
               {/* Floating Glass Unsaved-Changes Bar */}
               <ToneFloatingBar
@@ -302,36 +339,36 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             </div>
           </ToneSettingsSection>
 
-          {/* Section 3: Isolated Danger Zone */}
-          <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-danger-soft)] px-4 py-2.5">
-              <span className="inline-flex items-center gap-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-danger-ink)]">
-                <AlertTriangle size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{t("危险操作", "Danger zone")}</span>
-              </span>
-            </div>
-
-            <div className="divide-y divide-[var(--tone-border-subtle)] px-4">
+          {/* Section 3: Restrained Danger Zone (same 12-col rhythm, subtle danger hairline) */}
+          <ToneSettingsSection
+            surface={false}
+            bordered
+            title={
+              <span className="text-[var(--tone-danger-ink)]">{t("危险操作", "Danger zone")}</span>
+            }
+          >
+            <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-surface)] px-4">
               <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {t("转让工作区所有权", "Transfer workspace ownership")}
                   </div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("移交管理与账单权限", "Transfers admin & billing control")}
                   </div>
                 </div>
                 <ToneButton
                   size="xs"
                   variant="secondary"
-                  onClick={() =>
+                  onClick={() => {
+                    setWorkspaceSuspended(false);
                     setDangerNotice(
                       t(
                         "已向 yan@tonenote.dev 发送身份验证邮件。",
                         "Verification email sent to yan@tonenote.dev."
                       )
-                    )
-                  }
+                    );
+                  }}
                 >
                   {t("转让所有权", "Transfer ownership")}
                 </ToneButton>
@@ -342,43 +379,67 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                   <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {t("停用并归档工作区", "Suspend workspace")}
                   </div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("停止 Webhook 与公开页面", "Disables webhooks & public docs")}
                   </div>
                 </div>
                 <ToneButton
                   size="xs"
                   variant="destructive"
-                  onClick={() =>
+                  disabled={workspaceSuspended}
+                  onClick={() => {
+                    setWorkspaceSuspended(true);
                     setDangerNotice(
                       t(
                         "已暂停 Tone Studio 的公开访问与 Webhook 推送。",
                         "Tone Studio public access and webhooks are paused."
                       )
-                    )
-                  }
+                    );
+                  }}
                 >
-                  {t("停用工作区", "Suspend workspace")}
+                  {workspaceSuspended
+                    ? t("已停用", "Suspended")
+                    : t("停用工作区", "Suspend workspace")}
                 </ToneButton>
               </div>
-            </div>
 
-            {dangerNotice && (
-              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-danger-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                <span>{dangerNotice}</span>
-                <button
-                  type="button"
-                  onClick={() => setDangerNotice(null)}
-                  aria-label={t("关闭提示", "Dismiss")}
-                  className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              {dangerNotice && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]"
                 >
-                  <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </button>
-              </div>
-            )}
-          </div>
+                  <span>{dangerNotice}</span>
+                  <div className="flex items-center gap-1.5">
+                    {workspaceSuspended && (
+                      <ToneButton
+                        size="xs"
+                        variant="ghost"
+                        onClick={() => {
+                          setWorkspaceSuspended(false);
+                          setDangerNotice(null);
+                        }}
+                      >
+                        {t("恢复访问", "Restore access")}
+                      </ToneButton>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setDangerNotice(null)}
+                      aria-label={t("关闭提示", "Dismiss")}
+                      className="tone-focus tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    >
+                      <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </ToneSettingsSection>
         </div>
       </SystemStageFrame>
+
+      {children ? <div className="min-w-0 space-y-10 pt-5">{children}</div> : null}
 
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
@@ -450,6 +511,7 @@ function UndoDestructiveTopic({
   };
 
   const exactMatch = typedName.trim() === WORKSPACE_TARGET_NAME;
+  const hasInteracted = archived || draftDeleted || destroyed || typedName.length > 0;
 
   const tokens: readonly SystemTokenItem[] = [
     {
@@ -485,40 +547,39 @@ function UndoDestructiveTopic({
           : "min-w-0 space-y-5"
       }
     >
-      <SystemControlBar>
-        <ToneButton size="xs" variant="ghost" onClick={handleResetAll}>
-          <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          <span>{t("重新开始", "Start over")}</span>
-        </ToneButton>
-      </SystemControlBar>
-
       <SystemStageFrame
         id={embedded ? "undo-destructive-tiers-stage" : "undo-destructive-tiers"}
         label={embedded ? t("可撤销与破坏性分级", "Undo & destructive tiers") : undefined}
         tocLabel={t("可撤销与破坏性分级", "Undo & destructive tiers")}
+        actions={
+          hasInteracted ? (
+            <ToneButton size="xs" variant="ghost" onClick={handleResetAll}>
+              <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{t("重新开始", "Start over")}</span>
+            </ToneButton>
+          ) : undefined
+        }
       >
         <div className="space-y-4">
           {/* Tier 1: Low-risk Reversible -> Immediate + Undo Bar */}
           <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("可以撤销的操作", "Reversible actions")}
-              </span>
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("可以撤销的操作", "Reversible actions")}
             </div>
 
             {!archived ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
                 <div className="min-w-0">
                   <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {t("Q4 设计评审纪要", "Q4 Design Review Notes")}
                   </div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("林溪 · 2 小时前更新", "Lin Xi · Updated 2h ago")}
                   </div>
                 </div>
                 <ToneButton size="xs" variant="secondary" onClick={handleArchiveNow}>
                   <Archive size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{t("归档", "Archive")}</span>
+                  <span>{t("移出并归档", "Archive")}</span>
                 </ToneButton>
               </div>
             ) : (
@@ -553,29 +614,27 @@ function UndoDestructiveTopic({
 
           {/* Tier 2: Medium-risk Single-Item Irreversible -> ConfirmDialog */}
           <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("永久删除单项", "Permanent single delete")}
-              </span>
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("永久删除单项", "Permanent single delete")}
             </div>
 
             {!draftDeleted ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
                 <div className="min-w-0">
                   <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {t("旧版变量迁移草稿", "Legacy Token Migration Draft")}
                   </div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("含 14 条评论 · 3 天前", "14 comments · 3d ago")}
                   </div>
                 </div>
                 <ToneButton size="xs" variant="destructive" onClick={() => setConfirmOpen(true)}>
                   <Trash2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{t("删除草稿", "Delete draft")}</span>
+                  <span>{t("彻底删除草稿", "Delete draft")}</span>
                 </ToneButton>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] ring-1 ring-[var(--tone-border-subtle)] ring-inset">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 <span>{t("草稿已永久删除", "Draft permanently deleted")}</span>
                 <ToneButton size="xs" variant="ghost" onClick={() => setDraftDeleted(false)}>
                   {t("重置", "Reset")}
@@ -598,10 +657,10 @@ function UndoDestructiveTopic({
                   setDestroyed(false);
                 }}
                 options={[
-                  { value: "type", label: t("输入名称", "Type Name") },
+                  { value: "type", label: t("输入名称", "Type name") },
                   {
                     value: "slide",
-                    label: t("滑动确认", "Slide Gesture"),
+                    label: t("滑动确认", "Slide gesture"),
                   },
                 ]}
               />
@@ -609,7 +668,7 @@ function UndoDestructiveTopic({
 
             {!destroyed ? (
               unlockMode === "type" ? (
-                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3.5">
+                <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-3">
                   <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     <span>
                       {t(
@@ -635,6 +694,18 @@ function UndoDestructiveTopic({
                           "Type {WORKSPACE_TARGET_NAME} to confirm",
                           { WORKSPACE_TARGET_NAME }
                         )}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            if (isImeComposing(e)) {
+                              e.preventDefault();
+                              return;
+                            }
+                            if (exactMatch) {
+                              e.preventDefault();
+                              setDestroyed(true);
+                            }
+                          }
+                        }}
                         onChange={(e) => setTypedName(e.target.value)}
                       />
                     </div>
@@ -651,7 +722,7 @@ function UndoDestructiveTopic({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3.5">
+                <div className="border-t border-[var(--tone-border-subtle)] pt-3">
                   <ToneSlideToConfirm
                     fill
                     size="md"
@@ -708,18 +779,12 @@ function UndoDestructiveTopic({
           "This draft and its comments cannot be recovered."
         )}
         cancelLabel={t("取消", "Cancel")}
-        confirmLabel={t("删除草稿", "Delete draft")}
+        confirmLabel={t("彻底删除草稿", "Delete draft")}
       />
 
-      <SystemSpecFooter
-        id={embedded ? "reference-tokens-undo-destructive" : undefined}
-        tokensTitle={
-          embedded
-            ? t("撤销与确认变量", "Undo & Confirmation Tokens")
-            : t("参考变量", "Reference Tokens")
-        }
-        tokens={tokens}
-      />
+      {!embedded ? (
+        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      ) : null}
     </div>
   );
 }
@@ -813,15 +878,15 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
           options={[
             {
               value: "empty",
-              label: t("1. 还没有内容", "1. Nothing yet"),
+              label: t("空状态", "Empty"),
             },
             {
               value: "first-item",
-              label: t("2. 第一份文档", "2. First doc"),
+              label: t("首份文档", "First doc"),
             },
             {
               value: "populated",
-              label: t("3. 已有几份", "3. A few docs"),
+              label: t("常用态", "Populated"),
             },
           ]}
         />
@@ -834,19 +899,21 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="onboarding-progression"
-        tocLabel={t("渐进式引导与空态", "Progressive onboarding")}
-        actions={
-          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {t("{length} 份文档", "{length} docs", { length: stageItems.length })}
-          </span>
-        }
+        label={t("渐进式引导与空态", "Progressive onboarding")}
       >
         <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
           {/* Workspace Panel Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("Tone UI · 规范文档库", "Tone UI · Spec Library")}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("Tone UI · 规范文档库", "Tone UI · Spec Library")}
+              </span>
+              {stageItems.length > 0 && (
+                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t("{length} 份文档", "{length} docs", { length: stageItems.length })}
+                </span>
+              )}
+            </div>
             {stage !== "empty" && (
               <ToneButton
                 size="xs"
@@ -904,12 +971,12 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                   </ToneAlert>
                 )}
 
-                {/* Document Rows */}
-                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
+                {/* Document Rows (flat on solid card surface, zero nested subtle box) */}
+                <div className="divide-y divide-[var(--tone-border-subtle)]">
                   {stageItems.map((doc) => (
                     <div
                       key={doc.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <ToneFileIcon
@@ -947,7 +1014,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                         variant="secondary"
                         onClick={() => setStage("populated")}
                       >
-                        {t("好，继续", "Got it")}
+                        {t("同步并继续", "Sync & continue")}
                       </ToneButton>
                     }
                   >
@@ -1118,29 +1185,31 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
     setDownloadCount(0);
   };
 
+  const isCollabDirty =
+    Boolean(roleReceipt) ||
+    linkAccess !== "viewer" ||
+    fileState !== "ready" ||
+    downloadCount > 0 ||
+    members.some((m, idx) => m.role !== INITIAL_MEMBERS[idx]?.role);
+
   return (
     <div className="min-w-0 space-y-5">
-      <SystemControlBar>
-        <span className="tone-tabular text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t(
-            "{onlineCount} 人在线 · {awayCount} 人离开",
-            "{onlineCount} online · {awayCount} away",
-            {
-              onlineCount,
-              awayCount,
-            }
-          )}
-        </span>
-        <ToneButton size="xs" variant="secondary" onClick={resetCollaboration}>
-          <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          <span>{t("恢复初始状态", "Reset")}</span>
-        </ToneButton>
-      </SystemControlBar>
-
       <SystemStageFrame
         id="collaboration-workspace"
-        tocLabel={t("多人在线与权限协作", "Presence & role collaboration")}
-        actions={roleReceipt ? <ToneBadge tone="neutral">{roleReceipt}</ToneBadge> : null}
+        label={t("多人在线与权限协作", "Presence & role collaboration")}
+        actions={
+          roleReceipt || isCollabDirty ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {roleReceipt ? <ToneBadge tone="neutral">{roleReceipt}</ToneBadge> : null}
+              {isCollabDirty ? (
+                <ToneButton size="xs" variant="ghost" onClick={resetCollaboration}>
+                  <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{t("恢复初始状态", "Reset")}</span>
+                </ToneButton>
+              ) : null}
+            </div>
+          ) : undefined
+        }
       >
         <div className="space-y-4">
           {/* Top Collaboration Bar: Document + Stacked Presence Avatars + Share Popover */}
@@ -1250,18 +1319,8 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Role Selector List */}
             <div className="min-w-0 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-7">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("成员权限管理", "Member Roles")}
-                </span>
-                <ToneCopyButton
-                  value={shareUrl}
-                  size="xs"
-                  variant="secondary"
-                  locale={locale}
-                  label={t("复制链接", "Copy link")}
-                  copiedLabel={t("已复制", "Copied")}
-                />
+              <div className="mb-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("成员权限管理", "Member Roles")}
               </div>
 
               <div className="divide-y divide-[var(--tone-border-subtle)]">
@@ -1289,7 +1348,9 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                         locale={locale}
                         onValueChange={(v) => handleRoleChange(m.id, v as MemberRole)}
                         options={roleOptions}
-                        ariaLabel={`${t(m.nameZh, m.nameEn)} role`}
+                        ariaLabel={t("{name} 权限", "{name} role", {
+                          name: t(m.nameZh, m.nameEn),
+                        })}
                       />
                     </div>
                   </div>
@@ -1297,7 +1358,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
               </div>
             </div>
 
-            {/* File Export / Ready-to-Download Status Card */}
+            {/* File Export / Ready-to-Download Status Card (flat, no nested box or boxed icon) */}
             <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -1308,7 +1369,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 </ToneBadge>
               </div>
 
-              <div className="space-y-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3.5">
+              <div className="space-y-3 border-y border-[var(--tone-border-subtle)] py-3">
                 <div className="flex items-center gap-3">
                   {fileState === "exporting" ? (
                     <ToneProgressRing
@@ -1319,13 +1380,11 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                       locale={locale}
                     />
                   ) : (
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
-                      <ToneFileIcon
-                        fileName="tone-brand-kit-v1.zip"
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0"
-                      />
-                    </div>
+                    <ToneFileIcon
+                      fileName="tone-brand-kit-v1.zip"
+                      aria-hidden="true"
+                      className="h-5 w-5 shrink-0"
+                    />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -1341,42 +1400,43 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
 
                 {fileState === "exporting" ? (
                   <ToneProgress value={filePct} tone="accent" size="sm" />
-                ) : (
-                  <div className="flex items-center gap-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
+                ) : downloadCount > 0 ? (
+                  <div
+                    aria-live="polite"
+                    className="flex items-center gap-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]"
+                  >
                     <CheckCircle2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>
-                      {downloadCount > 0
-                        ? t(
-                            "已开始下载（第 {downloadCount} 次）",
-                            "Download started (×{downloadCount})",
-                            {
-                              downloadCount,
-                            }
-                          )
-                        : t("打包完成，可以下载", "Packaged and ready to download")}
+                      {t(
+                        "已开始下载（第 {downloadCount} 次）",
+                        "Download started (×{downloadCount})",
+                        {
+                          downloadCount,
+                        }
+                      )}
                     </span>
                   </div>
-                )}
+                ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {fileState === "exporting" ? (
                   <ToneButton size="xs" variant="secondary" onClick={cancelExportJob}>
                     {t("取消导出", "Cancel")}
                   </ToneButton>
                 ) : (
                   <>
+                    <ToneButton size="xs" variant="ghost" onClick={startExportJob}>
+                      <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <span>{t("重新打包", "Rebuild")}</span>
+                    </ToneButton>
                     <ToneButton
                       size="xs"
-                      variant="primary"
+                      variant="secondary"
                       onClick={() => setDownloadCount((c) => c + 1)}
                     >
                       <Download size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{t("下载归档", "Download")}</span>
-                    </ToneButton>
-                    <ToneButton size="xs" variant="secondary" onClick={startExportJob}>
-                      <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      <span>{t("重新打包", "Rebuild")}</span>
                     </ToneButton>
                   </>
                 )}
@@ -1399,14 +1459,14 @@ type AiStreamPhase = "thinking" | "tool" | "streaming" | "approval";
 type GenUiSpecTab = "protocol" | "hitl-webmcp" | "ecosystem";
 
 const FULL_STREAM_ZH =
-  "审计发现深色模式下 --tone-ai-ink 对比度为 4.2:1，略低于 WCAG AA (4.5:1)。建议仅将暗色墨迹微调至 #a699d6，保持零霓虹克制紫靛色相。";
+  "审计发现深色模式下 --tone-ai-ink 对比度为 4.2:1，略低于 WCAG AA (4.5:1)。建议仅将暗色墨迹校准至 #b1a9ff，保持零霓虹克制紫靛色相。";
 const FULL_STREAM_EN =
-  "Audit found dark-mode --tone-ai-ink at 4.2:1, slightly below WCAG AA (4.5:1). Proposing a calibrated shift to #a699d6 while preserving calm indigo restraint.";
+  "Audit found dark-mode --tone-ai-ink at 4.2:1, slightly below WCAG AA (4.5:1). Proposing a calibrated shift to #b1a9ff while preserving calm indigo restraint.";
 
 const DIFF_LINES = [
   { kind: "ctx" as const, text: ".dark {" },
   { kind: "del" as const, text: "  --tone-ai-ink: #8f82c4; /* 4.2:1 */" },
-  { kind: "add" as const, text: "  --tone-ai-ink: #a699d6; /* 6.4:1 AA+ */" },
+  { kind: "add" as const, text: "  --tone-ai-ink: #b1a9ff; /* AA+ */" },
   { kind: "ctx" as const, text: "}" },
 ] as const;
 
@@ -1419,6 +1479,8 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
   );
   const [reasoningOpen, setReasoningOpen] = React.useState(false);
   const [genUiTab, setGenUiTab] = React.useState<GenUiSpecTab>("protocol");
+  const [promptInput, setPromptInput] = React.useState("");
+  const [submittedPrompt, setSubmittedPrompt] = React.useState<string | null>(null);
   const timersRef = React.useRef<number[]>([]);
 
   const fullText = t(FULL_STREAM_ZH, FULL_STREAM_EN);
@@ -1483,7 +1545,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-ai",
-      value: "#5e409d / #8b7ec8",
+      value: "#5b5bd6 / #6262d5",
       note: t("克制紫靛 AI 语义色", "Calm semantic indigo for AI"),
       swatch: "var(--tone-ai)",
     },
@@ -1505,7 +1567,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "@tone-ui/json-render",
-      value: "58 Comps · GenUI 2.0",
+      value: `${AI_SITE_STATS.reactCatalogCount} Comps · GenUI 2.0`,
       note: t(
         "受约束 Flat Element Map + OpenUI / AG-UI / A2UI / 8 渠道",
         "Constrained Flat Element Map + OpenUI / AG-UI / A2UI / 8 channels"
@@ -1530,14 +1592,14 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
     }
   > = {
     protocol: {
-      badge: t("58 组件白名单 · RFC 6902 JSONL", "58-Comp Allowlist · RFC 6902 JSONL"),
+      badge: t("59 组件白名单 · RFC 6902 JSONL", "59-Comp Allowlist · RFC 6902 JSONL"),
       items: [
         {
           title: t("紧凑目录与分组 Prompt", "Compact Grouped Prompt"),
           spec: "toneCatalog.prompt({ includeGroups })",
           detail: t(
-            "8 大分组 58 组件单一真源；Core 26 组件仅 ~2.2K tokens，比完整 JSON Schema 省 ~68%。",
-            "58 components across 8 groups from one source; Core-26 prompts take ~2.2K tokens (~68% smaller than full JSON Schema)."
+            "8 大分组 59 组件单一真源；Core 26 组件仅 ~2.2K tokens，比完整 JSON Schema 省 ~68%。",
+            "59 components across 8 groups from one source; Core-26 prompts take ~2.2K tokens (~68% smaller than full JSON Schema)."
           ),
         },
         {
@@ -1614,8 +1676,8 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
           title: t("OpenUI 4 层零强依赖兼容", "OpenUI 4-Layer Compatibility"),
           spec: "createToneOpenUILibrary · fromOpenUIParseResult",
           detail: t(
-            "3 行把 58 React 或 37+ Vue SFC 注入 @openuidev/{react,vue}-lang，或零改 Prompt 迁移存量 OpenUI 应用。",
-            "Inject 58 React or 37+ Vue SFCs into @openuidev/{react,vue}-lang in 3 lines, or migrate ParseResult with zero prompt edits."
+            "3 行把 59 React 或 38 Vue SFC 注入 @openuidev/{react,vue}-lang，或零改 Prompt 迁移存量 OpenUI 应用。",
+            "Inject 59 React or 38 Vue SFCs into @openuidev/{react,vue}-lang in 3 lines, or migrate ParseResult with zero prompt edits."
           ),
         },
         {
@@ -1638,8 +1700,8 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
           title: t("8 路 IM/Email 与三端原生", "8 IM/Email Channels & Native"),
           spec: "createToneChannelEngine · Swift / Kotlin / MP",
           detail: t(
-            "同一 ToneSpec 编译飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新卡片及三端 58 原生组件。",
-            "Compiles one ToneSpec to 8 IM/Email channels (zero-LLM in-place updates) plus 58-comp SwiftUI, Compose & Mini Program."
+            "同一 ToneSpec 编译飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新卡片及三端 59 原生组件。",
+            "Compiles one ToneSpec to 8 IM/Email channels (zero-LLM in-place updates) plus 59-comp SwiftUI, Compose & Mini Program."
           ),
         },
       ],
@@ -1649,11 +1711,30 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
   };
   const activeGenUiPanel = genUiSpecPanels[genUiTab];
 
+  const handleRunPrompt = () => {
+    const trimmed = promptInput.trim();
+    if (trimmed) {
+      setSubmittedPrompt(trimmed);
+      setPromptInput("");
+    }
+    handleReplay();
+  };
+
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <ToneBadge tone="ai">{phaseText}</ToneBadge>
-        <ToneButton size="xs" variant="primary" onClick={handleReplay}>
+        <ToneBadge
+          tone={
+            phase === "approval" && approvalStatus === "approved"
+              ? "success"
+              : phase === "approval" && approvalStatus === "rejected"
+                ? "neutral"
+                : "ai"
+          }
+        >
+          {phaseText}
+        </ToneBadge>
+        <ToneButton size="xs" variant="secondary" onClick={handleReplay}>
           <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           <span>{t("重播", "Replay")}</span>
         </ToneButton>
@@ -1661,13 +1742,46 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="generative-ai-stream"
-        tocLabel={t("生成式 AI 流式与审阅", "Generative AI stream & review")}
+        label={t("生成式 AI 流式与审阅", "Generative AI stream & review")}
       >
         <div className="space-y-3.5">
+          {/* AI Prompt Input with CJK IME isComposing Protection */}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="min-w-0 flex-1">
+              <ToneInput
+                value={promptInput}
+                locale={locale}
+                placeholder={t(
+                  "输入审计指令，按 Enter 运行（支持中文输入法）…",
+                  "Ask AI to audit a token, press Enter…"
+                )}
+                aria-label={t("AI 审计指令", "AI audit prompt")}
+                onChange={(e) => setPromptInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    if (isImeComposing(e)) return;
+                    e.preventDefault();
+                    handleRunPrompt();
+                  }
+                }}
+              />
+            </div>
+            <ToneButton
+              size="sm"
+              variant="secondary"
+              onClick={handleRunPrompt}
+              className="shrink-0"
+            >
+              {t("运行审计", "Run audit")}
+            </ToneButton>
+          </div>
+
           {/* AI Trigger Header + Shimmer while Thinking */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <ToneBadge tone="ai">{t("AI 对比度审计", "AI Contrast Audit")}</ToneBadge>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {submittedPrompt ?? t("AI 对比度审计", "AI Contrast Audit")}
+              </span>
               {phase === "thinking" && (
                 <ToneThinkingShimmer
                   text={t("正在检查暗色模式 Token 对比度…", "Checking dark-mode WCAG contrast…")}
@@ -1725,7 +1839,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                   : {
                       token: "--tone-ai-ink",
                       current: "4.2:1",
-                      proposed: "#a699d6 (6.4:1)",
+                      proposed: "#b1a9ff (AA+)",
                     }
               }
               locale={locale}
@@ -1749,7 +1863,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
           {phase === "approval" && (
             <div className="space-y-3">
               <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-                <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-3.5 py-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <span>tokens.css · L794</span>
                   <span className="tone-tabular">−1 / +1</span>
                 </div>
@@ -1782,10 +1896,10 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                   "Apply dark-mode --tone-ai-ink contrast patch"
                 )}
                 riskLevel="medium"
-                scope={["registry/systems/brands/tone/tokens.css", "WCAG AA 6.4:1"]}
+                scope={["registry/systems/brands/tone/tokens.css", "WCAG AA+"]}
                 parameters={[
                   { key: "token", value: "--tone-ai-ink" },
-                  { key: "dark", value: "#8f82c4 → #a699d6" },
+                  { key: "dark", value: "#8f82c4 → #b1a9ff" },
                 ]}
                 status={approvalStatus}
                 locale={locale}
@@ -1801,9 +1915,9 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="generative-ai-constrained-ui"
-        tocLabel={t("受约束生成式 UI 规范", "Constrained GenUI architecture")}
+        label={t("受约束生成式 UI 规范", "Constrained GenUI architecture")}
         actions={
-          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
             <ToneSegmentedControl<GenUiSpecTab>
               ariaLabel={t("切换受约束生成式 UI 规范维度", "Switch constrained GenUI spec view")}
               size="sm"
@@ -1829,7 +1943,9 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <ToneBadge tone="ai">{activeGenUiPanel.badge}</ToneBadge>
+            <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+              {activeGenUiPanel.badge}
+            </span>
             <a
               href="/r/tone/guides/genui.md"
               target="_blank"
@@ -1890,14 +2006,16 @@ export function PatternsFlowGroupTopic({
   slug,
   locale,
   embedded = false,
+  children,
 }: {
   slug: string;
   locale: Locale;
   embedded?: boolean;
+  children?: React.ReactNode;
 }): React.ReactElement | null {
   switch (slug) {
     case "settings":
-      return <SettingsTopic locale={locale} />;
+      return <SettingsTopic locale={locale}>{children}</SettingsTopic>;
     case "onboarding":
       return <OnboardingTopic locale={locale} />;
     case "collaboration":

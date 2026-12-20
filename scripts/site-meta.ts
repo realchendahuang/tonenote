@@ -6,8 +6,10 @@
  * ========================================================================== */
 
 import {
-  COMPONENT_CATALOG_INDEX,
+  COMPONENT_ONLY_INDEX,
+  PATTERN_CATALOG_INDEX,
   findComponentIndexEntry,
+  getCatalogKind,
 } from "../apps/web/src/components/docs/catalog-index.ts";
 import {
   ACTIVE_LOCALE_PREFIX_REGEX,
@@ -24,9 +26,7 @@ import {
   THEME_CLUSTER_IDS,
   TONE_AUDIT_RULES_CATALOG,
   TONE_MOTION_AUDIT_RULES_CATALOG,
-  TONE_TOTAL_AUDIT_RULE_COUNT,
   TONE_UI_DISPLAY_VERSION,
-  TONE_VISUAL_AUDIT_RULES_CATALOG,
   type Locale,
   type SystemManifestIndexEntry,
   type ThemeClusterId,
@@ -36,15 +36,21 @@ import {
 import {
   buildAiPageSeo,
   buildComponentDetailSeo,
+  buildPatternDetailSeo,
   COMPARISONS_GENUI_PAGE_SEO,
   COMPARISONS_PAGE_SEO,
   type FullLocaleTextMap,
+  getAiHowToMeta,
+  getPageFaqEntries,
+  HOME_PAGE_SEO,
+  PATTERNS_PAGE_SEO,
   resolveSystemTopicSeo,
   SHOWCASE_PAGE_SEO,
+  TONE_UI_ENTITY_DEFINITION_EN,
 } from "./site-meta-i18n.ts";
 
 export const CANONICAL_PRODUCTION_ORIGIN = "https://tonenote.chendahuang.com";
-export const SITE_META_DATE_MODIFIED = "2026-12-18";
+export const SITE_META_DATE_MODIFIED = "2026-12-20";
 export const TONE_UI_GITHUB_REPO = "https://github.com/realchendahuang/tonenote";
 export const TONE_UI_MIT_LICENSE_URL = "https://opensource.org/licenses/MIT";
 
@@ -65,7 +71,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "Tone UI 十一条核心设计原则（7 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、浮层玻璃边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
     enDescription:
-      "Tone UI's 11 core design principles (7 P0 axioms, 4 P1 rules) paired with 10 curated craft benchmarks covering 90/9/1 color balance, concentric radii, overlay glass boundaries, three-tier weights, tabular figures, width-locked loading, concrete copy, focus rings, <=250ms motion, and dark top specular elevation.",
+      "11 Tone UI principles (7 P0 axioms, 4 P1 rules) and 10 craft benchmarks: 90/9/1 color, concentric radii, tabular figures, focus rings, and <=250ms motion.",
   },
   {
     slug: "identity",
@@ -74,7 +80,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "不依赖字母的 Apple G² 徽标、0.25× 安全留白、最小尺寸、浅深/单色 Brand Kit 素材，以及 40px 光学网格、四角定位线、1.5px 单色插画、浅底截图描边与深色压暗配图。",
     enDescription:
-      "Letter-agnostic Apple G² architectural emblem, 0.25x clearspace, light/dark/mono Brand Kit assets, plus 40px optical grids, corner crosshairs, 1.5px monochrome empty illustrations, screenshot shadow-border framing, and dark-mode image dimming.",
+      "Apple G² emblem, 0.25x clearspace, light/dark/mono Brand Kit, 40px optical grids, 1.5px empty illustrations, screenshot framing, and dark dimming.",
   },
   // Group 2 · Foundations (8)
   {
@@ -93,7 +99,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "90/9/1 色彩纪律、14 阶纯净中性灰（可选暖沙/石板/纸面）、5 组 WCAG 2.1 AA 状态色，以及非反色的深色明度递升（#0a0a0b → #121213 → #171719 → #1d1d20 → #222225）与 1px 顶部高光。",
     enDescription:
-      "90/9/1 color discipline, 14-step neutral ladder (sand/slate/paper presets), 5 WCAG 2.1 AA status palettes, and monotonic obsidian dark-mode elevation (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) with 1px top specular rims.",
+      "90/9/1 color discipline, 14-step neutral ladder, 5 WCAG 2.1 AA status palettes, and #0a0a0b → #222225 dark elevation with 1px top specular rims.",
   },
   {
     slug: "typography",
@@ -102,7 +108,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "精选大厂可变双语字体方案：默认小米 MiSans VF，支持一键切换华为鸿蒙 HarmonyOS Sans / OPPO Sans 4.0 / 系统原生苹方，搭配 Instrument Sans、Inter v4.1 opsz 与 IBM Plex Mono。",
     enDescription:
-      "Curated flagship bilingual typography: MiSans VF default with switchable HarmonyOS Sans, OPPO Sans 4.0, and OS Native presets paired with Instrument Sans, Inter v4.1 opsz, and IBM Plex Mono.",
+      "Variable bilingual font presets: MiSans VF default plus HarmonyOS Sans, OPPO Sans 4.0, and OS native, paired with Instrument Sans, Inter v4.1, and IBM Plex Mono.",
   },
   {
     slug: "layout",
@@ -111,7 +117,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "4px 基准间距、6 档响应式断点、4/8/12 栏栅格、65ch 阅读行宽、多端安全区，以及通过 data-tone-density 切换的三档容器信息密度（紧凑 30px / 默认 36px / 宽松 44px）。",
     enDescription:
-      "4px spacing ladder, 6 responsive breakpoints, 4/8/12-column grids, 65ch prose measure, safe areas, and container-scoped three-tier density (compact 30px / default 36px / spacious 44px) via data-tone-density.",
+      "4px spacing ladder, 6 breakpoints, 4/8/12 grids, 65ch measure, safe areas, and 3 container densities (30/36/44px) via data-tone-density.",
   },
   {
     slug: "shape",
@@ -120,16 +126,16 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "Apple G² 连续曲率 superellipse(1.75)、同心圆角公式与 4 档描边，5 档浅色暖灰描边阴影 / 深色 1px 顶高光层级，以及 0 → 80 八档语义 Z-Index 堆叠栈与遮罩规则。",
     enDescription:
-      "Apple G² squircle geometry (superellipse(1.75)), concentric nesting math, 4 hairline borders, 5-step neutral Shadow-Border / dark top-rim elevation, and an 8-tier semantic z-index ladder (0 to 80) with scrim rules.",
+      "Apple G² superellipse(1.75) corners, concentric nesting, 5 Shadow-Border / dark top-rim steps, and an 8-tier semantic z-index ladder (0–80).",
   },
   {
     slug: "materials",
     zhTitle: "材质与玻璃",
     enTitle: "Materials",
     zhDescription:
-      "常规布局保持实色中性面板，浮层使用 3 种纯 CSS 磨砂玻璃（.tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active），并在低透明或高对比环境下自动退回实色。",
+      "默认 UI（顶栏、弹窗、菜单、切换胶囊与卡片）全部保持干净实底纸面，仅在压于照片、地图或视频之上的小浮层按需使用 .tone-glass-media 低透明磨砂，并在低透明或高对比环境下自动退回实色。",
     enDescription:
-      "Opaque neutral layout panels paired with 3 overlay-only pure-CSS glass primitives (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) and automatic solid fallback.",
+      "Solid-first neutral surfaces on bars, popovers, and cards; opt-in .tone-glass-media applies only to small controls over photos, maps, or video.",
   },
   {
     slug: "icons",
@@ -157,7 +163,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "完整 8 态交互矩阵与优先级顺序，结合按耗时分档的加载策略：<150ms 乐观更新、锁宽防抖动按钮、200ms 等尺寸骨架屏与确定进度指示。",
     enDescription:
-      "Complete 8-state control matrix and precedence order paired with duration-tiered loading thresholds: <150ms optimistic updates, width-locked button spinners, 200ms layout-matched skeletons, and determinate progress.",
+      "8-state control matrix with duration-tiered loading rules: <150ms optimistic updates, width-locked spinners, 200ms skeletons, and determinate progress.",
   },
   {
     slug: "keyboards",
@@ -166,7 +172,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "通用快捷键（⌘K / / / Esc 逐层关闭 / ↑↓ 切换）、CJK IME 拼字防误提交、双环 :focus-visible 键盘焦点、避免触屏 hover 卡住、多选高亮与右键菜单提示。",
     enDescription:
-      "Global keyboard conventions (⌘K, /, layered Esc, arrow navigation), CJK IME isComposing guards, double-ring :focus-visible focus, coarse-pointer hover hygiene, multi-select highlights, and context menu cues.",
+      "Global shortcuts (⌘K, /, layered Esc, arrows), CJK IME isComposing guards, double-ring :focus-visible focus, touch hover hygiene, and context menus.",
   },
   {
     slug: "touch-gestures",
@@ -184,7 +190,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "单源物理弹簧与加速退场曲线（≤250ms、退出提速 35%）、12 条运行时动效安检，以及空间页面转场：顶栏与侧栏保持不动、同级 180ms 淡入（0px）、下钻与返回轻移 14px，支持 View Transitions API。",
     enDescription:
-      "Single-source spring physics and accelerating exits (<=250ms, 35% faster exits), 12 runtime motion checks, and spatial page transitions with anchored chrome, 180ms 0px sibling cross-fade, 14px drill-in/back, and View Transitions API.",
+      "Springs and accelerating exits (<=250ms, 35% faster), 12 motion checks, and View Transitions spatial navigation (0px sibling, 14px drill-in/back).",
   },
   // Group 4 · Patterns (9)
   {
@@ -200,7 +206,8 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     slug: "entering-data",
     zhTitle: "表单与输入",
     enTitle: "Entering Data",
-    zhDescription: "表单分组与排版、失焦报错且修改时立刻消错的校验时机，以及更克制的选填项标注。",
+    zhDescription:
+      "表单分组排版、失焦报错且修改时立即消错的校验时机（Reward Early / Punish Late），以及克制的选填项标注。",
     enDescription:
       "Form hierarchy, Reward Early / Punish Late validation timing (onBlur error, live onChange recovery), and minimal optional-field labeling.",
   },
@@ -211,22 +218,23 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "4 级反馈选型（Inline Alert / Banner / Toast / ConfirmDialog，杜绝粉彩框），配合默认静音、可手动开启的 6 组 8–24ms Web Audio 提示音（25ms 防连发）与 iOS / Android 原生触感映射。",
     enDescription:
-      "Four-tier feedback escalation (Inline Alert, Banner, Toast, ConfirmDialog; zero pastel boxes) paired with opt-in Web Audio micro-acoustics (6 silent-default cues, 8–24ms, 25ms throttle) mapped to iOS and Android haptics.",
+      "4-tier feedback escalation (Inline, Banner, Toast, ConfirmDialog; zero pastel boxes) plus 6 silent-default Web Audio cues (8–24ms) mapped to haptics.",
   },
   {
     slug: "modality",
     zhTitle: "弹窗、确认与容错",
     enTitle: "Modality & Recovery",
     zhDescription:
-      "按打断程度选择 Popover / Drawer / Dialog / 全屏模式（22px 浮层玻璃、完整 Esc 关闭），配合三级防错保护：可逆操作即时 Toast 撤销、常规删除默认聚焦取消、高危操作输入名称或滑动确认。",
+      "按打断程度选择 Popover / Drawer / Dialog / 全屏模式（完整 Esc 关闭），配合三级防错保护：可逆操作即时 Toast 撤销、常规删除默认聚焦取消、高危操作输入名称或滑动确认。",
     enDescription:
-      "Interruption-tiered surfaces (Popover, Sheet/Drawer, Dialog, full-screen focus with 22px overlay glass and Esc dismissal) paired with three-tier recovery: Toast Undo for reversible actions, Cancel-focused ConfirmDialog, and typed/slide deletion gates.",
+      "Popover, Drawer, Dialog, and full-screen focus surfaces with Esc dismissal and 3 recovery tiers: Toast Undo, Cancel-focused confirm, and typed/slide gates.",
   },
   {
     slug: "searching",
     zhTitle: "搜索与命令",
     enTitle: "Searching",
-    zhDescription: "即时过滤、全局 ⌘K 命令面板、关键词高亮、分组筛选，以及无结果时给出下一步建议。",
+    zhDescription:
+      "即时过滤、全局 ⌘K 命令面板、关键词高亮、多条件分组筛选，以及在零结果状态下给出清晰可执行的下一步恢复建议。",
     enDescription:
       "Instant filtering, global ⌘K command menus, match highlighting, scoped groups, and constructive zero-result recovery states.",
   },
@@ -237,14 +245,14 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "默认静默生效与即时/显式保存分区、独立危险操作区，结合 API Key 与手机号默认打码自动重遮、拒绝与同意等权的权限弹窗及可撤回的遥测/AI 授权开关。",
     enDescription:
-      "Settings separating silent defaults, instant-save switches, explicit save bars, and isolated danger zones alongside masked-by-default credentials with auto-remask, equal-weight Decline permission prompts, and reversible telemetry/AI consent.",
+      "Silent defaults, instant-save switches, explicit save bars, and danger zones with masked credentials, equal-weight Decline prompts, and reversible consent.",
   },
   {
     slug: "onboarding",
     zhTitle: "引导与空状态",
     enTitle: "Onboarding & Empty",
     zhDescription:
-      "空状态结构（1.5px 图形 + 一句说明 + 一个主按钮）、功能逐步展开与不打扰的引导提示。",
+      "空状态结构（1.5px 单色图形 + 一句事实说明 + 一个主按钮）、功能按需渐进展开与克制不打扰的情境引导提示。",
     enDescription:
       "Empty-state formula (1.5px illustration, one factual line, single action), progressive disclosure, and restrained contextual guidance.",
   },
@@ -252,7 +260,8 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     slug: "collaboration",
     zhTitle: "协作、分享与文件",
     enTitle: "Collaboration",
-    zhDescription: "多人头像堆叠与在线状态、按角色控权的分享面板、复制链接即时反馈与上传导出进度。",
+    zhDescription:
+      "多人头像堆叠与在线状态展示、按角色精细控权的分享面板、复制链接即时反馈，以及结构化的文件上传与导出进度状态。",
     enDescription:
       "Presence avatar stacks, role-based sharing controls, instant link-copy feedback, and structured file upload/export states.",
   },
@@ -261,9 +270,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "生成式 AI 体验",
     enTitle: "Generative AI",
     zhDescription:
-      "独立 --tone-ai 紫靛语义、流式思考与工具调用卡片、高风险 Diff 人工确认，以及 GenUI 2.0 受约束界面规范（59 组件目录、dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 与 8 路 IM/Email 渠道）。",
+      "独立 --tone-ai 紫靛语义、流式思考与工具调用卡片、高风险 Diff 人工确认，以及 GenUI 2.0 受约束界面规范（dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 与 IM/Email 渠道）。",
     enDescription:
-      "Dedicated --tone-ai semantic palette, non-hijacking streaming reasoning and tool calls, HITL Diff approvals, and Constrained GenUI 2.0 architecture (59-component allowlist, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI & 8 IM/Email channels).",
+      "Dedicated --tone-ai palette, streaming reasoning and tool cards, HITL Diff approvals, and GenUI 2.0 (dirtyPaths, WebMCP, OpenUI/AG-UI/A2UI, IM/Email).",
   },
   // Group 5 · Resilience & Platforms (4)
   {
@@ -273,7 +282,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "WCAG 2.1 AA/AAA 对比度、ARIA 实时播报与 5 层系统偏好降级，叠加 CSS 逻辑属性 RTL 镜像、方向性图标选择性翻转、10 语种适配与 +35% 文本拉长防护。",
     enDescription:
-      "WCAG 2.1 contrast, ARIA live regions, and 5-layer OS preference fallbacks paired with CSS logical-property RTL mirroring, selective icon flipping, 10-locale parity, and +35% text expansion guards.",
+      "WCAG 2.1 contrast, ARIA live regions, 5 OS fallbacks, CSS logical RTL mirroring, selective icon flips, 10 locales, and +35% text expansion guards.",
   },
   {
     slug: "printing",
@@ -289,9 +298,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "多端适配",
     enTitle: "Platforms & Delivery",
     zhDescription:
-      "一份源配置同步输出 Web Tailwind/shadcn、59 组件原生 GenUI 包（iOS SwiftUI / Android Compose / 微信小程序）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0 目录与 8 路 IM/Email 卡片编译。",
+      "一份源配置同步输出 Web Tailwind/shadcn、原生 GenUI 包（iOS SwiftUI / Android Compose / 微信小程序）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0 目录与 IM/Email 卡片编译。",
     enDescription:
-      "Single-source static delivery across Web Tailwind/shadcn, 59-component native GenUI packages (SwiftUI, Jetpack Compose, WeChat Mini Program), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 catalogs, and 8 IM/Email channel compilers.",
+      "Single-source delivery for Web Tailwind/shadcn, native GenUI (SwiftUI, Compose, WeChat), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0, and IM/Email.",
   },
   {
     slug: "component-architecture",
@@ -300,7 +309,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhDescription:
       "吸收并本地化 components.build 工程规范：组合优先、data-slot 与 data-state 契约、Base UI render 多态渲染、受控与非受控双模式、toneCn 样式优先级、类型透传与源码归属。",
     enDescription:
-      "Tone UI component engineering specification absorbing components.build: compound composition, data-slot & data-state contracts, Base UI render polymorphism, controllable state, toneCn styling precedence, TypeScript HTML forwarding, and registry ownership.",
+      "Component engineering spec from components.build: compound composition, data-slot/data-state contracts, Base UI render polymorphism, and toneCn precedence.",
   },
 ] as const;
 
@@ -328,6 +337,7 @@ export type StaticSeoRouteBucket =
   | "home"
   | "system"
   | "components"
+  | "patterns"
   | "ai"
   | "showcase"
   | "comparisons"
@@ -338,20 +348,14 @@ export type StaticSeoRouteBucket =
  * should be indexed independently (`index,follow`, self-canonical, emitted in
  * `sitemap.xml` and `hreflang`).
  *
- * - Core routes (`/`, `/system*`, `/components*`, `/ai`, `/showcase`, `/about`)
- *   ship full 10-locale native copy via the static content engine.
- * - `/comparisons` and `/comparisons/genui` ship concise bilingual (`en` / `zh`)
- *   editorial matrices; the other 8 locales remain statically prerendered for
- *   smooth locale switching, but emit `noindex,follow` + canonical pointing to
- *   `/en/...` and are omitted from `sitemap.xml` and `hreflang`.
+ * - All core routes and `/comparisons` editions ship authentic 10-locale native
+ *   copy via the static content engine and are indexed independently
+ *   (`index,follow`, self-canonical, emitted in `sitemap.xml` and `hreflang`).
  */
 export function hasIndexablePageLocalization(
-  locale: Locale,
-  bucket: StaticSeoRouteBucket
+  _locale: Locale,
+  _bucket: StaticSeoRouteBucket
 ): boolean {
-  if (bucket === "comparisons") {
-    return locale === "en" || locale === "zh";
-  }
   return true;
 }
 
@@ -365,6 +369,8 @@ export type PageSeoKind =
   | "system-topic"
   | "components-index"
   | "component-detail"
+  | "patterns-index"
+  | "pattern-detail"
   | "ai"
   | "showcase"
   | "comparisons"
@@ -443,10 +449,20 @@ export function listAllStaticRoutes(): StaticRouteEntry[] {
       routePath: `/${locale}/components`,
       outputRelPath: `${locale}/components/index.html`,
     });
-    for (const comp of COMPONENT_CATALOG_INDEX) {
+    routes.push({
+      routePath: `/${locale}/patterns`,
+      outputRelPath: `${locale}/patterns/index.html`,
+    });
+    for (const comp of COMPONENT_ONLY_INDEX) {
       routes.push({
         routePath: `/${locale}/components/${comp.slug}`,
         outputRelPath: `${locale}/components/${comp.slug}/index.html`,
+      });
+    }
+    for (const pat of PATTERN_CATALOG_INDEX) {
+      routes.push({
+        routePath: `/${locale}/patterns/${pat.slug}`,
+        outputRelPath: `${locale}/patterns/${pat.slug}/index.html`,
       });
     }
     routes.push({ routePath: `/${locale}/ai`, outputRelPath: `${locale}/ai/index.html` });
@@ -478,12 +494,12 @@ export function escapeXml(value: string): string {
 }
 
 function resolveMarkdownAlternateUrl(normalizedSection: string, origin: string): string {
-  const compMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
-  if (compMatch) {
-    const comp = findComponentIndexEntry(compMatch[1]!.toLowerCase());
-    if (comp) return `${origin}/r/tone/api/${comp.slug}.md`;
+  const detailMatch = normalizedSection.match(/^\/(?:components|patterns)\/([a-z0-9-]+)$/i);
+  if (detailMatch) {
+    const entry = findComponentIndexEntry(detailMatch[1]!.toLowerCase());
+    if (entry) return `${origin}/r/tone/api/${entry.slug}.md`;
   }
-  if (normalizedSection === "/components") {
+  if (normalizedSection === "/components" || normalizedSection === "/patterns") {
     return `${origin}/r/tone/llms.txt`;
   }
   if (normalizedSection === "/comparisons") {
@@ -538,7 +554,7 @@ function pickSeoText(locale: Locale, texts: FullLocaleTextMap): string {
 }
 
 const BREADCRUMB_LABELS: Record<
-  "system" | "components" | "ai" | "showcase" | "comparisons" | "genui" | "about",
+  "system" | "components" | "patterns" | "ai" | "showcase" | "comparisons" | "genui" | "about",
   FullLocaleTextMap
 > = {
   system: {
@@ -564,6 +580,18 @@ const BREADCRUMB_LABELS: Record<
     es: "Componentes",
     pt: "Componentes",
     ar: "المكوّنات",
+  },
+  patterns: {
+    en: "Patterns",
+    zh: "场景",
+    ja: "パターン",
+    "zh-tw": "場景",
+    ko: "패턴",
+    fr: "Modèles",
+    de: "Muster",
+    es: "Patrones",
+    pt: "Padrões",
+    ar: "الأنماط",
   },
   ai: {
     en: "For AI",
@@ -669,7 +697,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         ar: "نظام التصميم ورموز CSS — Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: `Tone UI complete design system across 5 groups and ${topicCount} interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery.`,
+        en: `Tone UI design system across 5 groups and ${topicCount} interactive specs: Brand, Foundations, Inputs, Experience Patterns, Accessibility & Platforms.`,
         zh: `Tone UI 设计系统（5 大分组、${topicCount} 项交互规范）：入门与品牌、视觉基础、输入与交互、体验模式、无障碍与多端。`,
         ja: `Tone UI デザインシステム（5 グループ・${topicCount} のインタラクティブ仕様）：ブランド、ビジュアル基盤、入力、体験パターン、アクセシビリティとマルチプラットフォーム配信。`,
         "zh-tw": `Tone UI 設計系統（5 大分組、${topicCount} 項互動規範）：品牌、視覺基礎、輸入互動、體驗模式、無障礙與多端交付。`,
@@ -792,7 +820,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
   if (componentDetailMatch) {
     const rawSlug = componentDetailMatch[1]!.toLowerCase();
     const comp = findComponentIndexEntry(rawSlug);
-    if (comp) {
+    if (comp && getCatalogKind(comp) === "component") {
       const alt = buildLocalizedAlternates(origin, `/components/${comp.slug}`, "components");
       const compSeo = buildComponentDetailSeo(comp);
       const compCrumbName =
@@ -835,7 +863,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
 
   if (normalizedSection === "/ai") {
     const alt = buildLocalizedAlternates(origin, "/ai", "ai");
-    const aiSeo = buildAiPageSeo(TONE_TOTAL_AUDIT_RULE_COUNT);
+    const aiSeo = buildAiPageSeo();
     return {
       status: 200,
       robots: alt.robotsFor(locale),
@@ -858,6 +886,80 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         { name: pickSeoText(locale, BREADCRUMB_LABELS.ai), url: `${origin}/${locale}/ai` },
       ],
     };
+  }
+
+  if (normalizedSection === "/patterns") {
+    const alt = buildLocalizedAlternates(origin, "/patterns", "patterns");
+    return {
+      status: 200,
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "patterns-index",
+      htmlLang,
+      dir,
+      ogLocale,
+      title: pickSeoText(locale, PATTERNS_PAGE_SEO.title),
+      description: pickSeoText(locale, PATTERNS_PAGE_SEO.description),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
+      ogImageUrl: defaultOgImageUrl,
+      markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.patterns),
+          url: `${origin}/${locale}/patterns`,
+        },
+      ],
+    };
+  }
+
+  const patternDetailMatch = normalizedSection.match(/^\/patterns\/([a-z0-9-]+)$/i);
+  if (patternDetailMatch) {
+    const rawSlug = patternDetailMatch[1]!.toLowerCase();
+    const pat = findComponentIndexEntry(rawSlug);
+    if (pat && getCatalogKind(pat) === "pattern") {
+      const alt = buildLocalizedAlternates(origin, `/patterns/${pat.slug}`, "patterns");
+      const patSeo = buildPatternDetailSeo(pat);
+      const patCrumbName =
+        locale === "zh" && pat.nameZh !== pat.name ? `${pat.nameZh} (${pat.name})` : pat.name;
+      return {
+        status: 200,
+        robots: alt.robotsFor(locale),
+        locale,
+        pageKind: "pattern-detail",
+        htmlLang,
+        dir,
+        ogLocale,
+        title: pickSeoText(locale, patSeo.title),
+        description: pickSeoText(locale, patSeo.description),
+        canonicalUrl: alt.canonicalFor(locale),
+        zhAlternateUrl: alt.zhAlternateUrl,
+        enAlternateUrl: alt.enAlternateUrl,
+        defaultAlternateUrl: alt.defaultAlternateUrl,
+        alternates: alt.alternates,
+        ogImageUrl: defaultOgImageUrl,
+        markdownAlternateUrl,
+        breadcrumbs: [
+          homeCrumb,
+          {
+            name: pickSeoText(locale, BREADCRUMB_LABELS.patterns),
+            url: `${origin}/${locale}/patterns`,
+          },
+          { name: patCrumbName, url: `${origin}/${locale}/patterns/${pat.slug}` },
+        ],
+        componentMeta: {
+          slug: pat.slug,
+          name: pat.name,
+          exportName: pat.exportName,
+          registryItem: pat.registryItem,
+          category: pat.category,
+        },
+      };
+    }
   }
 
   if (normalizedSection === "/showcase") {
@@ -1003,7 +1105,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         ar: "حول — Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: "Tone UI architectural house design system with OKLCH custom theming, pure CSS refined glass, @tone-ui/sdk, @tone-ui/json-render, and native iOS/Android/MiniProgram token bridges.",
+        en: "Tone UI design system with OKLCH theming, solid-first surfaces, @tone-ui/sdk, @tone-ui/json-render, and iOS/Android/MiniProgram token bridges.",
         zh: "Tone UI 开源设计系统：OKLCH 自定义主题色、纯 CSS 浮层玻璃、@tone-ui/sdk、@tone-ui/json-render 与多端原生变量导出。",
         ja: "OKLCH テーマ生成、純 CSS オーバーレイガラス、@tone-ui/sdk、@tone-ui/json-render、iOS/Android ネイティブトークン連携を備えた Tone UI デザインシステム。",
         "zh-tw":
@@ -1039,20 +1141,8 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       htmlLang,
       dir,
       ogLocale,
-      title: "Tone UI",
-      description: pickSeoText(locale, {
-        en: "Reusable React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS overlay glass, tactile springs, OKLCH theming & CJK typography.",
-        zh: "Tone UI 开源设计系统：暖中性画布、纯 CSS 浮层玻璃、自然弹簧动效与 OKLCH 自定义主题色。",
-        ja: "Base UI と Tailwind CSS v4 基盤の Tone UI デザインシステム：静かな暖色ニュートラル、純 CSS ガラス、スプリング物理、OKLCH テーマと多言語組版。",
-        "zh-tw":
-          "Tone UI 開源設計系統：暖中性畫布、純 CSS 浮層玻璃、自然彈簧動效、OKLCH 自訂主題色與多語排版。",
-        ko: "Base UI와 Tailwind CSS v4 기반 Tone UI 디자인 시스템: 따뜻한 뉴트럴 캔버스, 순수 CSS 글래스, 스프링 물리, OKLCH 테마 및 다국어 타이포그래피.",
-        fr: "Design system React sur Base UI et Tailwind v4 : toile neutre, verre pur CSS, physique ressort, thèmes OKLCH et typographie multilingue.",
-        de: "React-Designsystem auf Base UI & Tailwind v4: neutrale Leinwand, reines CSS-Glas, Federphysik, OKLCH-Theming und mehrsprachige Typografie.",
-        es: "Sistema de diseño React sobre Base UI y Tailwind v4: lienzo neutro, vidrio CSS puro, física de resortes, temas OKLCH y tipografía multilingüe.",
-        pt: "Design system React em Base UI e Tailwind v4: tela neutra, vidro CSS puro, física de molas, temas OKLCH e tipografia multilíngue.",
-        ar: "نظام تصميم React مبني على Base UI وTailwind v4: خلفية محايدة هادئة، زجاج CSS نقي، حركة نابضية، ألوان OKLCH ودعم متعدد اللغات وRTL.",
-      }),
+      title: pickSeoText(locale, HOME_PAGE_SEO.title),
+      description: pickSeoText(locale, HOME_PAGE_SEO.description),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,
       enAlternateUrl: alt.enAlternateUrl,
@@ -1097,142 +1187,65 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       pt: "A página solicitada não foi encontrada.",
       ar: "تعذّر العثور على الصفحة المطلوبة.",
     }),
-    canonicalUrl: alt.canonicalFor(locale),
+    canonicalUrl: "",
     zhAlternateUrl: alt.zhAlternateUrl,
     enAlternateUrl: alt.enAlternateUrl,
     defaultAlternateUrl: alt.defaultAlternateUrl,
-    alternates: alt.alternates,
+    alternates: [],
     ogImageUrl: defaultOgImageUrl,
     markdownAlternateUrl,
     breadcrumbs: [],
   };
 }
 
-interface FaqEntry {
-  readonly question: string;
-  readonly answer: string;
-}
-
-function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): readonly FaqEntry[] {
-  const isZh = locale === "zh";
-  if (pageKind === "ai") {
-    if (isZh) {
-      return [
-        {
-          question: "如何在 Claude Code、Cursor、Codex 或 Antigravity 中安装 Tone UI Agent Skill？",
-          answer:
-            "执行 npx skills add realchendahuang/tonenote 或 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh，脚本会按 /.well-known/skills/index.json 校验 SHA-256 并同步离线 CLI tone.mjs。",
-        },
-        {
-          question: "Tone UI 如何避免在 AI 编程时撑爆上下文窗口？",
-          answer:
-            "采用有界 L0–L3 渐进式披露：极简 Skill 宪章 <= 4 KB（~1K tokens），L0 路由 start.md <= 2 KB，L1 单轮硬上限 <= 2 张 / 8 KB，L2 组件 API 卡 <= 3.5 KB（单轮最多 4 张 / 10 KB），L3 完整源码与 175 KB tokens.css 默认锁定在 --internals / --out 后，相比整包灌入节省约 95% 上下文。",
-        },
-        {
-          question: "Tone UI 的 52 条三层合规门禁检查哪些内容？",
-          answer:
-            "包含 24 条离线静态规则（TONE-001–TONE-024，拦截硬编码色值、transition-all、Radix UI 与语义极性错误）、16 条原生 CDP 视觉门禁（TONE-VIS-*）与 12 条动效安全门禁（TONE-MOT-001–012）。",
-        },
-        {
-          question: "@tone-ui/json-render 如何对接 OpenUI、Google A2UI 与 AG-UI？",
-          answer:
-            "提供 59 个受约束组件白名单与模块化注册表（json-render-core / openui / protocols / channels），支持将校验后的生成式 UI 规范编译至 React、Vue、原生端及 8 路 IM/邮件渠道。",
-        },
-      ];
-    }
-    return [
-      {
-        question: "How do I install the Tone UI Agent Skill in Claude Code, Cursor, or Codex?",
-        answer:
-          "Run `npx skills add realchendahuang/tonenote` or `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh`. Both verify SHA-256 checksums against `/.well-known/skills/index.json` and install the zero-dependency `tone.mjs` CLI.",
-      },
-      {
-        question: "How does Tone UI prevent AI context window bloat?",
-        answer:
-          "Tone UI enforces bounded L0–L3 progressive disclosure: the slim Skill charter stays <= 4 KB (~1K tokens), L0 start.md <= 2 KB, L1 cards <= 2 / 8 KB per turn, and L2 api/<slug>.md cards <= 3.5 KB (capped at 4 APIs / 10 KB per turn), while L3 docs and 175 KB tokens.css stay locked behind --internals / --out — saving ~95% context.",
-      },
-      {
-        question: "What does the 52-rule Tone UI compliance audit verify?",
-        answer:
-          "It runs 24 offline static AST/CSS rules (`TONE-001`–`TONE-024`), 16 native CDP runtime visual checks (`TONE-VIS-*` for contrast, alignment, and dark elevation), and 12 runtime motion safety checks (`TONE-MOT-001`–`012`).",
-      },
-      {
-        question: "How does @tone-ui/json-render work with OpenUI, Google A2UI, and AG-UI?",
-        answer:
-          "It ships a constrained 59-component allowlist with modular registries (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`) that compile validated specs across React, Vue, native platforms, and 8 IM/Email channels.",
-      },
-    ];
-  }
-
-  if (isZh) {
-    return [
-      {
-        question: "Tone UI 是什么？它和 shadcn/ui、Base UI、Radix UI 有什么区别？",
-        answer:
-          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供完整 90/9/1 纯净中性 Token、Apple G² 圆角、3 种浮层纯 CSS 玻璃、弹簧动效与 52 条合规门禁。",
-      },
-      {
-        question: "如何在现有 React 19、Vue 3 或纯 HTML 项目中接入 Tone UI？",
-        answer:
-          "React 项目可用 `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json` 按需安装；Vue 3 可通过 `/r/tone-vue/registry.json` 安装；原生 HTML、Astro 或 Svelte 5 可直接引入 `tone.css` 与 `tone-vanilla.js`。",
-      },
-      {
-        question: "Tone UI 是否支持自定义品牌色、深色模式与多端原生 Token 导出？",
-        answer:
-          "支持。通过 `tone.mjs theme` 可从任意品牌色派生符合 WCAG 与 APCA 对比度的浅/深色 OKLCH 主题，并同步导出 SwiftUI、Jetpack Compose、Flutter、React Native、HarmonyOS ArkUI 与微信小程序 WXSS。",
-      },
-      {
-        question: "Tone UI 如何配合 AI 编程代理与生成式 UI（GenUI）使用？",
-        answer:
-          "站点纯静态托管 `llms.txt`、L0–L2 精简文档、52 条离线/CDP 门禁 Skill 与 59 组件 `@tone-ui/json-render` 引擎，兼容 OpenUI、Google A2UI 与 AG-UI 协议。",
-      },
-    ];
-  }
-
-  return [
-    {
-      question: "What is Tone UI and how does it differ from shadcn/ui and Radix UI?",
-      answer:
-        "Tone UI is an MIT-licensed React 19 design system built on @base-ui/react (zero Radix UI) and Tailwind CSS v4. Distributed via the shadcn v3 CLI, it adds 90/9/1 pure architectural neutral tokens, Apple G² squircles, 3 overlay-only pure CSS glass primitives, tactile springs, and a 52-rule compliance audit.",
-    },
-    {
-      question: "How do I install Tone UI in React, Vue 3, or Vanilla HTML projects?",
-      answer:
-        "Install React components on demand with `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, Vue 3 SFCs via `/r/tone-vue/registry.json`, or load `tone.css` and `tone-vanilla.js` for Vanilla HTML, Astro, and Svelte 5.",
-    },
-    {
-      question: "Does Tone UI support OKLCH brand theming, dark mode, and native mobile tokens?",
-      answer:
-        "Yes. `tone.mjs theme` derives WCAG/APCA-verified light and warm-obsidian dark OKLCH palettes from any accent hex, and static bridges export tokens to SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, and WeChat WXSS.",
-    },
-    {
-      question: "How does Tone UI support AI coding agents and Generative UI protocols?",
-      answer:
-        "Tone UI publishes pure-static progressive-disclosure docs (`llms.txt`, `start.md`, `api/<slug>.md`), a 52-rule Agent Skill (`npx skills add realchendahuang/tonenote`), and `@tone-ui/json-render` with OpenUI, Google A2UI, and AG-UI adapters.",
-    },
-  ];
-}
-
 export function buildWebSiteJsonLd(
   meta: PageMeta,
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
+  if (meta.status === 404) {
+    return "";
+  }
   const isIndexable = meta.status === 200 && meta.robots === "index,follow";
+  const orgId = `${origin}/#org`;
+  const websiteId = `${origin}/#website`;
+  const softwareId = `${origin}/#software`;
+  const pageUrl = meta.canonicalUrl || `${origin}/`;
+  const webpageId = `${pageUrl}#webpage`;
+
   const graph: Array<Record<string, unknown>> = [
     {
-      "@type": "WebSite",
-      "@id": `${origin}/#website`,
+      "@type": "Organization",
+      "@id": orgId,
       name: "Tone UI",
-      url: meta.canonicalUrl || `${origin}/`,
-      inLanguage: meta.htmlLang,
-      description: meta.description,
+      url: `${origin}/`,
+      logo: `${origin}/icon-512.png`,
+      sameAs: [TONE_UI_GITHUB_REPO, "https://chendahuang.com"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      name: "Tone UI",
+      url: `${origin}/`,
+      description: TONE_UI_ENTITY_DEFINITION_EN,
+      publisher: { "@id": orgId },
       license: TONE_UI_MIT_LICENSE_URL,
+    },
+    {
+      "@type": "WebPage",
+      "@id": webpageId,
+      url: pageUrl,
+      name: meta.title,
+      description: meta.description,
+      inLanguage: meta.htmlLang,
+      dateModified: SITE_META_DATE_MODIFIED,
+      isPartOf: { "@id": websiteId },
     },
   ];
 
   if (isIndexable && meta.breadcrumbs.length > 0) {
     graph.push({
       "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
       itemListElement: meta.breadcrumbs.map((crumb, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
@@ -1242,26 +1255,55 @@ export function buildWebSiteJsonLd(
     });
   }
 
-  if (isIndexable && meta.pageKind === "component-detail" && meta.componentMeta) {
+  const emitSoftwareApp =
+    isIndexable &&
+    (meta.pageKind === "home" ||
+      meta.pageKind === "ai" ||
+      ((meta.pageKind === "component-detail" || meta.pageKind === "pattern-detail") &&
+        Boolean(meta.componentMeta)));
+
+  if (emitSoftwareApp) {
+    graph.push({
+      "@type": "SoftwareApplication",
+      "@id": softwareId,
+      name: "Tone UI",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Web, iOS, Android, HarmonyOS, WeChat Mini Program",
+      softwareVersion: TONE_UI_DISPLAY_VERSION,
+      url: `${origin}/`,
+      description: TONE_UI_ENTITY_DEFINITION_EN,
+      author: { "@id": orgId },
+      publisher: { "@id": orgId },
+      license: TONE_UI_MIT_LICENSE_URL,
+      codeRepository: TONE_UI_GITHUB_REPO,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    });
+  }
+
+  if (
+    isIndexable &&
+    (meta.pageKind === "component-detail" || meta.pageKind === "pattern-detail") &&
+    meta.componentMeta
+  ) {
     const comp = meta.componentMeta;
     graph.push({
       "@type": "SoftwareSourceCode",
+      "@id": `${pageUrl}#source`,
       name: `Tone UI ${comp.name} (${comp.exportName})`,
       description: meta.description,
-      url: meta.canonicalUrl,
+      url: pageUrl,
       inLanguage: meta.htmlLang,
+      author: { "@id": orgId },
+      isPartOf: { "@id": websiteId },
       programmingLanguage: ["TypeScript", "TSX", "CSS"],
       runtimePlatform: "React 19, @base-ui/react, Tailwind CSS v4",
       license: TONE_UI_MIT_LICENSE_URL,
       codeRepository: TONE_UI_GITHUB_REPO,
-      targetProduct: {
-        "@type": "SoftwareApplication",
-        name: "Tone UI",
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Web",
-        softwareVersion: TONE_UI_DISPLAY_VERSION,
-        url: `${origin}/`,
-      },
+      targetProduct: { "@id": softwareId },
     });
   }
 
@@ -1275,48 +1317,28 @@ export function buildWebSiteJsonLd(
     const article = meta.articleMeta;
     graph.push({
       "@type": "TechArticle",
+      "@id": `${pageUrl}#article`,
       headline: article.headline,
       description: meta.description,
-      url: meta.canonicalUrl,
+      url: pageUrl,
       inLanguage: meta.htmlLang,
       dateModified: article.dateModified,
-      author: {
-        "@type": "Organization",
-        name: "Tone UI",
-        url: `${origin}/`,
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "Tone UI",
-        url: `${origin}/`,
-      },
+      author: { "@id": orgId },
+      publisher: { "@id": orgId },
+      mainEntityOfPage: { "@id": webpageId },
+      isPartOf: { "@id": websiteId },
       about: article.about,
       license: TONE_UI_MIT_LICENSE_URL,
     });
   }
 
   if (isIndexable && (meta.pageKind === "home" || meta.pageKind === "ai")) {
-    graph.push({
-      "@type": "SoftwareApplication",
-      name: "Tone UI",
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: "Web, iOS, Android, HarmonyOS, WeChat Mini Program",
-      softwareVersion: TONE_UI_DISPLAY_VERSION,
-      url: `${origin}/`,
-      description: meta.description,
-      license: TONE_UI_MIT_LICENSE_URL,
-      codeRepository: TONE_UI_GITHUB_REPO,
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-    });
-
     const faqs = getPageFaqEntries(meta.pageKind, meta.locale);
     graph.push({
       "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
       inLanguage: meta.htmlLang,
+      isPartOf: { "@id": webpageId },
       mainEntity: faqs.map((entry) => ({
         "@type": "Question",
         name: entry.question,
@@ -1324,6 +1346,25 @@ export function buildWebSiteJsonLd(
           "@type": "Answer",
           text: entry.answer,
         },
+      })),
+    });
+  }
+
+  if (isIndexable && meta.pageKind === "ai") {
+    const howTo = getAiHowToMeta(meta.locale, origin);
+    graph.push({
+      "@type": "HowTo",
+      "@id": `${pageUrl}#howto`,
+      name: howTo.name,
+      description: howTo.description,
+      inLanguage: meta.htmlLang,
+      isPartOf: { "@id": webpageId },
+      step: howTo.steps.map((step, idx) => ({
+        "@type": "HowToStep",
+        position: idx + 1,
+        name: step.name,
+        text: step.text,
+        ...(step.url ? { url: step.url } : {}),
       })),
     });
   }
@@ -1349,35 +1390,38 @@ function getSystemCluster(system: SystemManifestIndexEntry): ThemeClusterId | un
 
 export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
   const ruleCount = TONE_AUDIT_RULES_CATALOG.length;
-  const visualRuleCount = TONE_VISUAL_AUDIT_RULES_CATALOG.length;
   const motionRuleCount = TONE_MOTION_AUDIT_RULES_CATALOG.length;
-  const totalRuleCount = TONE_TOTAL_AUDIT_RULE_COUNT;
   const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
   const lastMotionRuleNum = String(motionRuleCount).padStart(3, "0");
-  const catalogCount = COMPONENT_CATALOG_INDEX.length;
   return `# Tone UI
 
-> Pure-static Brand House design system (\`TN-BRAND-111\`, ${TONE_UI_DISPLAY_VERSION}). Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (38 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint. Pure architectural neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
+> ${TONE_UI_ENTITY_DEFINITION_EN} Brand House identifier: \`TN-BRAND-111\` (${TONE_UI_DISPLAY_VERSION}). Governed by **11 Design Principles** (7 P0 Supreme Axioms with Veto Power + 4 P1 Interaction & Inclusion Rules), canonical Apple G² continuous corners (\`superellipse(1.75)\` rects, \`--tone-radius-pill\` \`superellipse(1.06)\` capsules, \`round\` strictly for 1:1 circles), solid-first surfaces with opt-in \`.tone-glass-media\` over photos/maps/video, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography. Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (38 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint.
 
-## Progressive Disclosure (L0 → L2 · Start Here to Minimize Context Cost)
-- **L0 Agent Entrypoint (~2 KB — Read First)**: ${origin}/r/tone/start.md
-- **L1 Compact Constitution & Redlines (~3.7 KB)**: ${origin}/r/tone/lite.md
-- **L1 Golden Page Recipes Index**: ${origin}/r/tone/recipes/index.md
-- **L1 Retrieval Routing Map (JSON)**: ${origin}/r/tone/retrieval-map.json
+## 4-Layer Progressive Disclosure (L0 → L3 · Start Here to Minimize Context Cost)
+- **L0 Agent Entrypoint (<= 2 KB — Mandatory First Read)**: ${origin}/r/tone/start.md
+- **L0 Machine-Readable Retrieval Routing Map (JSON · incl. \`planCommand\` & \`scaffoldCommand\`)**: ${origin}/r/tone/retrieval-map.json
+- **L0 Compact Constitution & Redlines (<= 4 KB)**: ${origin}/r/tone/lite.md
+- **L0 Slim Agent Skill Charter (<= 4 KB)**: ${origin}/packs/tone/SKILL.md
+- **L1 11 Design Principles Charter & Rule Map (JSON)**: ${origin}/r/tone/principles.json
+- **L1 Modular Semantic Token Slices (6 slices · 2.7–10 KB each, -94% to -98.5% vs 175 KB \`tokens.css\`)**: ${origin}/packs/tone/tokens/index.json (\`{colors,geometry,typography,elevation,glass,motion}.{css,json}\`)
+- **L1 Modular Layered CSS Slices (10 slices · \`00-layers\` to \`07-a11y-print\`)**: ${origin}/packs/tone/styles/index.json
+- **L1 Golden Page Recipes Index (8 archetypes incl. AI Chat & Pricing)**: ${origin}/r/tone/recipes/index.md · ${origin}/r/tone/recipes/ai-chat.md · ${origin}/r/tone/recipes/pricing.md
+- **L1 Intent & Category Indexes**: ${origin}/r/tone/index/{intents,layout,forms,data,feedback,navigation,ai,blocks}.md
+- **L1 Token & Rule Reference Cards**: ${origin}/r/tone/tokens/{core,typography,elevation,motion}.md · ${origin}/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md
 - **L1 Compact Component Slug Index (~25 KB)**: ${origin}/r/tone/slug-index.json
-- **L2 Per-Component Compact API Card (~3 KB each)**: ${origin}/r/tone/api/<slug>.md
-- **L1/L2 Task & Blind-Review Guides**: ${origin}/r/tone/guides/align.md · ${origin}/r/tone/guides/review-dispatch.md · ${origin}/r/tone/guides/critic.md · ${origin}/r/tone/guides/ux-walkthrough.md · ${origin}/r/tone/guides/workdir.md · ${origin}/r/tone/guides/genui.md
+- **L1/L2 Task, Blind-Review & Multi-Agent Guides**: ${origin}/r/tone/guides/align.md · ${origin}/r/tone/guides/review-dispatch.md · ${origin}/r/tone/guides/critic.md · ${origin}/r/tone/guides/ux-walkthrough.md · ${origin}/r/tone/guides/multi-agent.md · ${origin}/r/tone/guides/workdir.md · ${origin}/r/tone/guides/genui.md
+- **L2 Per-Component Compact API Card (<= 3.5 KB each)**: ${origin}/r/tone/api/<slug>.md
 - **L2 Stack Guides (React / Vue / Svelte / HTML / Docs & Solid / Desktop / Native)**: ${origin}/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md
-- **Objective Comparisons (Design Systems & GenUI Protocols)**: ${origin}/en/comparisons · ${origin}/en/comparisons/genui · ${origin}/r/tone/comparisons.md · ${origin}/r/tone/comparisons-genui.md
-- **Compact Component & Architecture Directory (${catalogCount} Catalog Components)**: ${origin}/r/tone/llms.txt
+- **L2 Objective Comparisons (Design Systems & GenUI Protocols)**: ${origin}/en/comparisons · ${origin}/en/comparisons/genui · ${origin}/r/tone/comparisons.md · ${origin}/r/tone/comparisons-genui.md
+- **L3 Compact Component & Architecture Directory**: ${origin}/r/tone/llms.txt
 
 ## Primary Static Endpoints & Registries
-- **For AI & Copy-Paste Design Review**: ${origin}/ai · ${origin}/skill/review.md
+- **For AI & Copy-Paste / Multi-Agent Design Review**: ${origin}/en/ai · ${origin}/skill/review.md
 - **Live-Sync Agent Skill Discovery**: ${origin}/.well-known/skills/index.json
-- **Cross-Platform Global Skill Installer (${totalRuleCount}-Rule Gate + Align + Theme + Spring + CDP Verify/Compare)**: \`npx skills add realchendahuang/tonenote\` (or \`npx skills add ${origin}\` / \`curl -fsSL ${origin}/skill/install.sh | sh\`)
-- **${totalRuleCount}-Rule Three-Layer Audit Catalog (${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual TONE-VIS-* + ${motionRuleCount} Motion TONE-MOT-001–${lastMotionRuleNum})**: ${origin}/r/tone/audit-rules.json
+- **Cross-Platform Global Skill & Offline CLI (\`tone.mjs plan\`, \`tone.mjs scaffold\`, \`tone.mjs tokens --slice\`, \`tone.mjs css --slice\`, \`tone.mjs audit --fix\`, \`tone.mjs handoff\`, Gate, Theme, Spring, CDP Verify/Compare)**: Copy prompts from ${origin}/en/ai (loads \`SKILL.md\` + \`start.md\` progressively), or install locally via \`curl -fsSL ${origin}/skill/install.sh | sh\`
+- **Three-Layer Audit Catalog (Static \`TONE-001\`–\`${lastRuleId}\` + Visual \`TONE-VIS-*\` + Motion \`TONE-MOT-001\`–\`${lastMotionRuleNum}\`)**: ${origin}/r/tone/audit-rules.json
 - **shadcn/ui v3 React Registry (Full Tier + Next.js Satori OG)**: ${origin}/r/tone/registry.json · ${origin}/r/tone/og-image.json
-- **shadcn-vue Registry (Core Tier · 38 UI SFCs / 43 items + SDK + GenUI + Takumi OG)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/base.json · ${origin}/r/tone-vue/sdk.json · ${origin}/r/tone-vue/genui.json · ${origin}/r/tone-vue/og-image.json
+- **shadcn-vue Registry (Core Tier + SDK + GenUI + Takumi OG)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/base.json · ${origin}/r/tone-vue/sdk.json · ${origin}/r/tone-vue/genui.json · ${origin}/r/tone-vue/og-image.json
 - **Unified DOM Contracts v1 (Vanilla / Svelte / Multi-Framework)**: ${origin}/r/tone/contracts.json
 - **Framework-Agnostic CSS & Browser Bundles (incl. Hypermedia autoInit)**: ${origin}/packs/tone/tone.css · ${origin}/packs/tone/tone.min.css · ${origin}/packs/tone/tone-vanilla.js · ${origin}/packs/tone/tone-inspector.js
 - **Docs-Site Pure CSS Theme Bridges (VitePress / Starlight / Fumadocs)**: ${origin}/packs/tone/bridges/{vitepress,starlight,fumadocs}.css
@@ -1386,8 +1430,9 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **Static Preset Theme Overrides**: ${origin}/r/tone/theme.json · ${origin}/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json
 - **Static Curated Font Presets**: ${origin}/r/tone/fonts.json · ${origin}/r/tone/fonts-{misans,harmony,oppo,system}.json
 - **Full AST Component Manifest (L3 Reference)**: ${origin}/r/tone/manifest.json
-- **Slim Agent Skill Charter (L0 Entry · ~4.4 KB)**: ${origin}/packs/tone/SKILL.md
-- **Full Design Bible (L3 Deep Reference · ~81 KB)**: ${origin}/packs/tone/DESIGN.md
+- **Indexed Design Bible (L3 Deep Reference · ~30 KB)**: ${origin}/packs/tone/DESIGN.md
+- **Sharded Sitemap Index (< 4 KB · 10 Locale Shards + AI Docs Shard)**: ${origin}/sitemap.xml (\`/sitemaps/sitemap-{en,zh,ja,zh-tw,ko,fr,de,es,pt,ar,ai}.xml\`)
+- **Atom Changelog Feed**: ${origin}/feed.xml
 - **Native Token Bridges (6 Platforms)**:
   - SwiftUI (iOS 26): ${origin}/r/tone/native/ToneTokens.swift
   - Jetpack Compose (Android): ${origin}/r/tone/native/ToneTheme.kt
@@ -1404,9 +1449,6 @@ export function renderLlmsFullTxt(
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
   const ruleCount = TONE_AUDIT_RULES_CATALOG.length;
-  const visualRuleCount = TONE_VISUAL_AUDIT_RULES_CATALOG.length;
-  const motionRuleCount = TONE_MOTION_AUDIT_RULES_CATALOG.length;
-  const totalRuleCount = TONE_TOTAL_AUDIT_RULE_COUNT;
   const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
   const systemSections = manifestIndex.systems
     .map((s) => {
@@ -1419,13 +1461,19 @@ export function renderLlmsFullTxt(
       return `## ${s.name.en} (\`${slug}\` · ${s.kind}${cluster ? ` · ${cluster}` : ""})
 > ${s.tagline.en}
 
-- L0 Agent Entrypoint (~2 KB): ${origin}/r/${slug}/start.md
-- L1 Compact Constitution (~3.7 KB): ${origin}/r/${slug}/lite.md
+- L0 Agent Entrypoint (<= 2 KB): ${origin}/r/${slug}/start.md
+- L0 Retrieval Routing Map (JSON): ${origin}/r/${slug}/retrieval-map.json
+- L0 Compact Constitution (<= 4 KB): ${origin}/r/${slug}/lite.md
+- L0 Entry Skill Charter (<= 4 KB): ${origin}/packs/${slug}/SKILL.md
+- L1 11 Design Principles (JSON): ${origin}/r/${slug}/principles.json
+- L1 Modular Token Slices (6 slices · 2.7–10 KB): ${origin}/packs/${slug}/tokens/index.json
+- L1 Modular CSS Slices (10 slices): ${origin}/packs/${slug}/styles/index.json
 - L1 Compact Slug Index (~25 KB): ${origin}/r/${slug}/slug-index.json
-- L2 Compact Component API Card: ${origin}/r/${slug}/api/<slug>.md
-- L0 Entry Skill Charter (~4.4 KB): ${origin}/packs/${slug}/SKILL.md
+- L1 Golden Recipes (8 archetypes): ${origin}/r/${slug}/recipes/index.md | ${origin}/r/${slug}/recipes/ai-chat.md | ${origin}/r/${slug}/recipes/pricing.md
+- L1 Multi-Agent & Blind-Review Guides: ${origin}/r/${slug}/guides/multi-agent.md | ${origin}/r/${slug}/guides/review-dispatch.md | ${origin}/r/${slug}/guides/critic.md
+- L2 Compact Component API Card (<= 3.5 KB): ${origin}/r/${slug}/api/<slug>.md
 - Manifest Metadata: ${origin}/packs/${slug}/pack.json
-- L3 Complete Design Bible: ${origin}/packs/${slug}/DESIGN.md
+- L3 Indexed Design Bible (~30 KB): ${origin}/packs/${slug}/DESIGN.md
 - Design Tokens CSS: ${origin}/packs/${slug}/tokens.css
 - Framework-Agnostic Pure CSS Core: ${origin}/packs/${slug}/tone.css | ${origin}/packs/${slug}/tone.min.css
 - Vanilla JS Progressive Runtime & Visual Inspector: ${origin}/packs/${slug}/tone-vanilla.js | ${origin}/packs/${slug}/tone-inspector.js
@@ -1450,35 +1498,44 @@ ${examples}`;
 
   return `# Tone UI (Full Static Index)
 
-> Pure-static Brand House design system (\`TN-BRAND-111\`, ${TONE_UI_DISPLAY_VERSION}) with Pure Architectural Neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
-> Compact Index: ${origin}/llms.txt
-> Tone Component Guide: ${origin}/r/tone/llms.txt
-> Offline Skill CLI (${totalRuleCount}-Rule Three-Layer Audit: ${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual + ${motionRuleCount} Motion + Align + Theme + Verify): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
+> ${TONE_UI_ENTITY_DEFINITION_EN} Brand House identifier: \`TN-BRAND-111\` (${TONE_UI_DISPLAY_VERSION}). Governed by **11 Design Principles** (7 P0 Supreme Axioms + 4 P1 Interaction & Inclusion Rules), Pure Architectural Neutral 90/9/1 surfaces, canonical Apple G² continuous corners (\`superellipse(1.75)\` / \`superellipse(1.06)\` / \`round\`), solid-first surfaces with opt-in \`.tone-glass-media\`, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
+> Start Here (L0 <= 2 KB): ${origin}/r/tone/start.md · Routing Map: ${origin}/r/tone/retrieval-map.json · Sharded Sitemap: ${origin}/sitemap.xml · Atom Feed: ${origin}/feed.xml
+> Compact Index: ${origin}/llms.txt · Tone Component Directory: ${origin}/r/tone/llms.txt
+> Offline Skill CLI (\`tone.mjs plan\`, \`tone.mjs scaffold\`, \`tone.mjs tokens --slice\`, \`tone.mjs css --slice\`, \`tone.mjs audit --fix\`, \`tone.mjs handoff\`, Three-Layer Audit: Static \`TONE-001\`–\`${lastRuleId}\` + Visual + Motion + Align + Theme + Verify + Offline L0/L1 Fallback): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
 
-## Five Non-Negotiable Architecture Redlines
-1. **90/9/1 Architectural Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#ffffff\` (subtle \`#fafafa\`), dark obsidian \`#0a0a0b\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly ≤1% of viewport.
+## 11 Design Principles & Non-Negotiable Architecture Redlines
+- **P0 Supreme Axioms (7 Rules · Veto Power)**: \`P0-01\` Occam's Razor · \`P0-02\` Separation of Concerns · \`P0-03\` Essential First, Advanced on Demand · \`P0-04\` Space Over Chrome & Honest Surfaces · \`P0-05\` Single Focus & 90/9/1 · \`P0-06\` Intuition First · \`P0-07\` Recognition Over Recall & Clear Copy.
+- **P1 Interaction & Inclusion Rules (4 Rules)**: \`P1-08\` Keyboard & Mental Models (\`⌘K\`/\`Esc\`/\`Delete\`≠\`Remove\`) · \`P1-09\` Honest Motion & Tabular Rhythm (\`<=250ms\`, \`tabular-nums\`) · \`P1-10\` Reversible Recovery (no native \`alert\`/\`confirm\`, Undo) · \`P1-11\` Accessible & Global by Default (WCAG AA, \`.tone-focus\`, \`>=44px\` touch targets, CJK IME \`isComposing\` guards, RTL logical properties). Full machine-readable catalog: ${origin}/r/tone/principles.json.
+1. **90/9/1 Architectural Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#ffffff\` (subtle \`#fafafa\`), dark obsidian \`#0a0a0b\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly <= 1% of viewport.
 2. **Polarity Discipline**: Pair inverting \`--tone-primary\` with \`--tone-ink-on-primary\` / \`--tone-bevel-primary\`; pair non-inverting colored surfaces (\`--tone-accent*\`, \`--tone-danger*\`, \`--tone-success*\`, \`--tone-warning*\`, \`--tone-info*\`, \`--tone-ai*\`) exclusively with \`--tone-ink-on-accent\` / \`--tone-bevel-solid\`.
-3. **Overlay-Only Pure CSS Glass**: Only 3 glass primitives exist (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`). Never apply \`backdrop-filter\` / \`backdrop-blur\` on layout cards, sidebars, forms, or tables.
-4. **Zero Radix UI, Zero \`transition-all\`, Zero Hand-Coded Micro-Controls**: React primitives build exclusively on \`@base-ui/react\` + \`motion/react\` + \`lucide-react\` (1.5px stroke). Animate transform/opacity/color explicitly within ≤250ms and honor \`prefers-reduced-motion: reduce\`.
+3. **Canonical Apple G² Continuous Corners & Solid-First Surfaces with Media-Only Glass**: Apply \`superellipse(1.75)\` (\`--tone-radius-sm|md|lg|xl|concentric\`) on rects/cards/buttons/inputs, \`superellipse(1.06)\` (\`--tone-radius-pill\`) on horizontal capsules/pills/badges/tabs (never \`rounded-full\` on non-circles), and \`round\` (\`rounded-full\`) strictly on 1:1 circles. Keep bars, popovers, dialogs, menus, switchers, cards, sidebars, forms, and tables crisp opaque neutral; reserve translucent \`.tone-glass-media\` strictly for small controls over photography, maps, or video with automatic solid fallback.
+4. **Zero Radix UI, Zero \`transition-all\`, Zero Hand-Coded Micro-Controls**: React primitives build exclusively on \`@base-ui/react\` + \`motion/react\` + \`lucide-react\` (1.5px stroke). Animate transform/opacity/color explicitly within <= 250ms and honor \`prefers-reduced-motion: reduce\`.
 5. **No Font Hotlinking & Calm Visual Rhythm**: Install self-hosted fonts via \`/r/tone/fonts*.json\` (never hotlink \`${origin}/fonts/*\`). Enforce \`font-variant-numeric: tabular-nums\`, avoid stacked eyebrow/badge/subcopy clutter, and never place decorative status dots next to text.
 
-## Progressive Retrieval Layers (L0 → L3)
-| Layer | Endpoint | Typical Size | Purpose |
+## 4-Layer Progressive Retrieval (L0 → L3)
+| Layer | Endpoint | Budget / Typical Size | Purpose |
 | --- | --- | --- | --- |
-| L0 | \`${origin}/r/tone/start.md\` | ~2 KB | Mandatory first read: 5 redlines, CLI workflow, routing pointers |
-| L1 | \`${origin}/r/tone/lite.md\` | ~3.7 KB | Compact design constitution, token cheat sheet, polarity rules |
-| L1 | \`${origin}/r/tone/recipes/index.md\` | ~2 KB | 6 golden page recipes (workspace, SaaS, settings, form, table, AI chat) |
+| L0 | \`${origin}/r/tone/start.md\` | <= 2 KB | Mandatory first read: 11 principles, task triage, CLI & routing pointers |
+| L0 | \`${origin}/r/tone/retrieval-map.json\` | ~25 KB | Machine-readable L0–L3 index & hard byte budgets for automated agents |
+| L0 | \`${origin}/r/tone/lite.md\` | <= 4 KB | Compact design constitution, token cheat sheet, G² & polarity rules |
+| L1 | \`${origin}/r/tone/principles.json\` | ~21 KB | Bidirectional Design Principles <-> automated audit rules catalog |
+| L1 | \`${origin}/packs/tone/tokens/index.json\` | 2.7–10 KB / slice | 6 modular semantic token slices (\`colors\`, \`geometry\`, \`typography\`, \`elevation\`, \`glass\`, \`motion\` in \`.css\` & \`.json\`) |
+| L1 | \`${origin}/packs/tone/styles/index.json\` | 10 slices | Modular layered CSS slices (\`00-layers\` through \`07-a11y-print\`) for targeted \`tone.mjs css --slice\` reads |
+| L1 | \`${origin}/r/tone/recipes/index.md\` | ~2 KB | 8 golden page recipes (\`settings\`, \`dashboard\`, \`list-detail\`, \`auth\`, \`modal-form\`, \`landing\`, \`ai-chat\`, \`pricing\`) |
+| L1 | \`${origin}/r/tone/index/<cat>.md\` | <= 4 KB | Intent & category component routers (\`intents\`, \`layout\`, \`forms\`, \`data\`, \`feedback\`, \`navigation\`, \`ai\`, \`blocks\`) |
+| L1 | \`${origin}/r/tone/tokens/<group>.md\` & \`rules/<group>.md\` | <= 3.5 KB | Scoped token (\`core\`, \`typography\`, \`elevation\`, \`motion\`) & rule cards (\`color\`, \`typography\`, \`layout\`, \`copy\`, \`motion\`, \`a11y\`) |
 | L1 | \`${origin}/r/tone/slug-index.json\` | ~25 KB | Lightweight component slug, export, and import-path directory |
-| L2 | \`${origin}/r/tone/api/<slug>.md\` | ~3 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
-| L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`html\`, \`docs\`, \`desktop\`, and \`native\` |
-| L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit), \`review-dispatch\` (blind review), \`critic\` (visual audit), \`ux-walkthrough\`, \`workdir\` (\`.tone/\`), and \`genui\` (GenUI 2.0 / OpenUI / AG-UI / A2UI / channels) |
+| L1/L2 | \`${origin}/r/tone/guides/<guide>.md\` | <= 3.5 KB | Execution guides for \`align\`, \`review-dispatch\`, \`critic\`, \`ux-walkthrough\`, \`multi-agent\` (\`tone.mjs handoff\`), \`workdir\`, and \`genui\` |
+| L2 | \`${origin}/r/tone/api/<slug>.md\` | <= 3.5 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
+| L2 | \`${origin}/r/tone/stacks/<stack>.md\` | <= 3.5 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`html\`, \`docs\`, \`desktop\`, and \`native\` |
 | L2 | \`${origin}/r/tone/comparisons.md\` | ~18 KB | Objective React 19 design system comparison (${origin}/en/comparisons: Tone UI vs. Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable) |
 | L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~22 KB | Objective 5-way Generative UI protocol comparison (${origin}/en/comparisons/genui: Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
-| L3 | \`${origin}/packs/tone/DESIGN.md\` | ~81 KB | Complete reference bible (load only when deep specification details are needed) |
+| L3 | \`${origin}/packs/tone/DESIGN.md\` | ~30 KB | Indexed complete reference bible (load only when deep specification details are needed) |
+| SEO | \`${origin}/sitemap.xml\` | < 4 KB index | Sharded sitemap index pointing to 10 locale shards (\`/sitemaps/sitemap-{locale}.xml\`) + AI docs shard (\`/sitemaps/sitemap-ai.xml\`) |
 
 ## Multi-Framework Delivery Tiers
-- **React 19 (Full Tier)**: 116 atomic L1 UI primitives + L2/L3/L4 modules, Next.js \`next/og\` Satori OG card (\`${origin}/r/tone/og-image.json\`), \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 59-component generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & 8 IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
-- **Vue 3 / Nuxt (Core Tier)**: 38 Vue UI SFC adapters (43 registry items) implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter + Vue GenUI + Nuxt Takumi OG card (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`, \`${origin}/r/tone-vue/og-image.json\`).
+- **React 19 (Full Tier)**: Atomic L1 UI primitives + L2/L3/L4 modules, Next.js \`next/og\` Satori OG card (\`${origin}/r/tone/og-image.json\`), \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
+- **Vue 3 / Nuxt (Core Tier)**: Vue UI SFC adapters implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter + Vue GenUI + Nuxt Takumi OG card (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`, \`${origin}/r/tone-vue/og-image.json\`).
 - **Vanilla HTML / HTMX / Turbo / Astro / SolidJS (Core Runtime)**: Layered \`tone.css\` / \`tone.min.css\`, \`tone-vanilla.js\` with hypermedia \`autoInit()\`, \`tone-sdk.js\` (incl. zero-dep SolidJS adapter), docs-site pure CSS bridges (\`${origin}/packs/tone/bridges/{vitepress,starlight,fumadocs}.css\`), and \`tone-inspector.js\` (\`${origin}/r/tone/contracts.json\`).
 - **Svelte 5 (CSS & Contract Blueprint)**: Consumes \`tone.css\` + \`tone-sdk.js\` + Tone DOM Contract v1 (\`${origin}/r/tone/stacks/svelte.md\`; no official \`.svelte\` component package yet).
 - **Desktop & Browser Extensions**: Offline strict-CSP guide for Electron, Tauri, and Chrome MV3 Extensions (\`${origin}/r/tone/stacks/desktop.md\`).
@@ -1488,111 +1545,164 @@ ${systemSections}
 `;
 }
 
-export function renderRobotsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
-  return `User-agent: *
-Allow: /
+const AI_CRAWLER_USER_AGENTS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "GPTBot",
+  "ClaudeBot",
+  "Claude-Web",
+  "anthropic-ai",
+  "PerplexityBot",
+  "Google-Extended",
+  "Applebot-Extended",
+  "Bingbot",
+  "DeepSeekBot",
+  "Bytespider",
+  "Amazonbot",
+  "Meta-ExternalAgent",
+  "CCBot",
+] as const;
 
-Sitemap: ${origin}/sitemap.xml
-`;
+export function renderRobotsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
+  const aiStanzas = AI_CRAWLER_USER_AGENTS.map((ua) => `User-agent: ${ua}\nAllow: /`);
+  return [...aiStanzas, "User-agent: *\nAllow: /", "", `Sitemap: ${origin}/sitemap.xml`, ""].join(
+    "\n\n"
+  );
+}
+
+export interface SitemapShard {
+  readonly id: string;
+  readonly relPath: string;
+  readonly urlPath: string;
+  readonly xml: string;
+}
+
+export interface SitemapBundle {
+  readonly indexXml: string;
+  readonly shards: readonly SitemapShard[];
+}
+
+export function listSitemapShardRelPaths(): readonly string[] {
+  return [
+    ...ACTIVE_SITE_LOCALES.map((locale) => `sitemaps/sitemap-${locale}.xml`),
+    "sitemaps/sitemap-ai.xml",
+  ];
+}
+
+export function renderSitemapBundle(
+  generatedAt: string,
+  origin: string = CANONICAL_PRODUCTION_ORIGIN
+): SitemapBundle {
+  const lastmod = generatedAt.slice(0, 10);
+  const localizedPages: Array<{
+    path: string;
+    bucket: StaticSeoRouteBucket;
+  }> = [
+    { path: "", bucket: "home" },
+    { path: "/system", bucket: "system" },
+    ...SYSTEM_TOPIC_SEO.map((topic) => ({
+      path: `/system/${topic.slug}`,
+      bucket: "system" as const,
+    })),
+    { path: "/components", bucket: "components" },
+    { path: "/patterns", bucket: "patterns" },
+    ...COMPONENT_ONLY_INDEX.map((item) => ({
+      path: `/components/${item.slug}`,
+      bucket: "components" as const,
+    })),
+    ...PATTERN_CATALOG_INDEX.map((item) => ({
+      path: `/patterns/${item.slug}`,
+      bucket: "patterns" as const,
+    })),
+    { path: "/ai", bucket: "ai" },
+    { path: "/showcase", bucket: "showcase" },
+    { path: "/comparisons", bucket: "comparisons" },
+    { path: "/comparisons/genui", bucket: "comparisons" },
+    { path: "/about", bucket: "about" },
+  ];
+
+  // Bucket compact single-line <url> records by locale so every shard stays < 350 KB
+  // while preserving 100% valid XML and complete bidirectional xhtml:link hreflang alternates.
+  const entriesByLocale = new Map<Locale, string[]>(ACTIVE_SITE_LOCALES.map((loc) => [loc, []]));
+  for (const { path, bucket } of localizedPages) {
+    const alt = buildLocalizedAlternates(origin, path, bucket);
+    const alternates =
+      alt.alternates
+        .map(
+          (item) => `<xhtml:link rel="alternate" hreflang="${item.hreflang}" href="${item.href}"/>`
+        )
+        .join("") +
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${alt.defaultAlternateUrl}"/>`;
+    for (const item of alt.alternates) {
+      entriesByLocale
+        .get(item.locale)
+        ?.push(`<url><loc>${item.href}</loc><lastmod>${lastmod}</lastmod>${alternates}</url>`);
+    }
+  }
+
+  const shards: SitemapShard[] = [];
+  for (const locale of ACTIVE_SITE_LOCALES) {
+    const urls = entriesByLocale.get(locale) ?? [];
+    const relPath = `sitemaps/sitemap-${locale}.xml`;
+    shards.push({
+      id: locale,
+      relPath,
+      urlPath: `/${relPath}`,
+      xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`,
+    });
+  }
+
+  const staticPaths = [
+    "/llms.txt",
+    "/llms-full.txt",
+    "/packs/tone/SKILL.md",
+    "/packs/tone/DESIGN.md",
+    "/r/tone/start.md",
+    "/r/tone/lite.md",
+    "/r/tone/llms.txt",
+    "/r/tone/comparisons.md",
+    "/r/tone/comparisons-genui.md",
+    "/skill/review.md",
+    "/r/tone/guides/align.md",
+    "/r/tone/guides/review-dispatch.md",
+    "/r/tone/guides/critic.md",
+    "/r/tone/guides/ux-walkthrough.md",
+    "/r/tone/guides/multi-agent.md",
+    "/r/tone/guides/workdir.md",
+    "/r/tone/guides/genui.md",
+    "/r/tone/stacks/react.md",
+    "/r/tone/stacks/vue.md",
+    "/r/tone/stacks/svelte.md",
+    "/r/tone/stacks/html.md",
+    "/r/tone/stacks/docs.md",
+    "/r/tone/stacks/desktop.md",
+    "/r/tone/stacks/native.md",
+    "/feed.xml",
+  ];
+  const staticEntries = staticPaths.map(
+    (rel) => `<url><loc>${origin}${rel}</loc><lastmod>${lastmod}</lastmod></url>`
+  );
+  shards.push({
+    id: "ai",
+    relPath: "sitemaps/sitemap-ai.xml",
+    urlPath: "/sitemaps/sitemap-ai.xml",
+    xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${staticEntries.join("\n")}\n</urlset>\n`,
+  });
+
+  const indexEntries = shards.map(
+    (shard) =>
+      `<sitemap><loc>${origin}${shard.urlPath}</loc><lastmod>${lastmod}</lastmod></sitemap>`
+  );
+  const indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexEntries.join("\n")}\n</sitemapindex>\n`;
+
+  return { indexXml, shards };
 }
 
 export function renderSitemapXml(
   generatedAt: string,
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
-  const lastmod = generatedAt.slice(0, 10);
-  const localizedPages: Array<{
-    path: string;
-    priority: string;
-    bucket: StaticSeoRouteBucket;
-  }> = [
-    { path: "", priority: "1.0", bucket: "home" },
-    { path: "/system", priority: "0.95", bucket: "system" },
-    ...SYSTEM_TOPIC_SEO.map((topic) => ({
-      path: `/system/${topic.slug}`,
-      priority: "0.9",
-      bucket: "system" as const,
-    })),
-    { path: "/components", priority: "0.95", bucket: "components" },
-    ...COMPONENT_CATALOG_INDEX.map((item) => ({
-      path: `/components/${item.slug}`,
-      priority: "0.85",
-      bucket: "components" as const,
-    })),
-    { path: "/ai", priority: "0.95", bucket: "ai" },
-    { path: "/showcase", priority: "0.9", bucket: "showcase" },
-    { path: "/comparisons", priority: "0.85", bucket: "comparisons" },
-    { path: "/comparisons/genui", priority: "0.85", bucket: "comparisons" },
-    { path: "/about", priority: "0.85", bucket: "about" },
-  ];
-
-  const localizedEntries = localizedPages.flatMap(({ path, priority, bucket }) => {
-    const alt = buildLocalizedAlternates(origin, path, bucket);
-    const alternates = [
-      ...alt.alternates.map(
-        (item) =>
-          `    <xhtml:link rel="alternate" hreflang="${item.hreflang}" href="${item.href}" />`
-      ),
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.defaultAlternateUrl}" />`,
-    ].join("\n");
-    return alt.alternates.map(
-      (item) => `  <url>
-    <loc>${item.href}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>${priority}</priority>
-${alternates}
-  </url>`
-    );
-  });
-
-  const staticEntries = [
-    `  <url>
-    <loc>${origin}/llms.txt</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.8</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/r/tone/start.md</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.9</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/r/tone/lite.md</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.85</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/r/tone/llms.txt</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.85</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/r/tone/comparisons.md</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.8</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/r/tone/comparisons-genui.md</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.8</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/skill/review.md</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.9</priority>
-  </url>`,
-    `  <url>
-    <loc>${origin}/r/tone/guides/genui.md</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>0.8</priority>
-  </url>`,
-  ];
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...localizedEntries, ...staticEntries].join("\n")}
-</urlset>
-`;
+  return renderSitemapBundle(generatedAt, origin).indexXml;
 }
 
 export function renderStaticSystemsCatalogJson(
@@ -1833,12 +1943,21 @@ export function renderStaticRedirects(): string {
     "/packs/tone/native/ToneTokens.rn.ts /r/tone/native/ToneTokens.rn.ts 301",
     "/packs/tone/native/ToneTokens.ets /r/tone/native/ToneTokens.ets 301",
     "/system /en/system 301",
+    "/system/ /en/system 301",
     "/components /en/components 301",
+    "/components/ /en/components 301",
+    "/patterns /en/patterns 301",
+    "/patterns/ /en/patterns 301",
     "/ai /en/ai 301",
+    "/ai/ /en/ai 301",
     "/showcase /en/showcase 301",
+    "/showcase/ /en/showcase 301",
     "/comparisons /en/comparisons 301",
+    "/comparisons/ /en/comparisons 301",
     "/comparisons/genui /en/comparisons/genui 301",
+    "/comparisons/genui/ /en/comparisons/genui 301",
     "/about /en/about 301",
+    "/about/ /en/about 301",
     "/api/systems /api/systems.json 200",
   ];
   return ["# Tone UI Pure-Static Redirects", ...rules, ""].join("\n");

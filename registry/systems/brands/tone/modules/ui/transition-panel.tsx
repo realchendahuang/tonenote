@@ -8,6 +8,7 @@ import {
   TONE_DURATIONS,
   TONE_EASE_DRAWER,
   TONE_EXIT_TRANSITION,
+  TONE_PAGE_TRAVEL,
   TONE_SPRING_GENTLE,
 } from "../motion-tokens";
 import { useIsomorphicLayoutEffect, useToneMotionMode } from "../runtime";
@@ -82,7 +83,7 @@ export function ToneTransitionPanel({
     return () => ro.disconnect();
   }, [activeKey, reduced]);
 
-  const offset = direction >= 0 ? 20 : -20;
+  const offset = direction >= 0 ? TONE_PAGE_TRAVEL : -TONE_PAGE_TRAVEL;
   const heightTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.sheet, ease: TONE_EASE_DRAWER },
     mode

@@ -17,7 +17,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCopyButton } from "./copy-button";
 import { ToneCollapse } from "./presence";
@@ -505,6 +505,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                       aria-controls={panelId}
                       tabIndex={active ? 0 : -1}
                       onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
                         const total = resolvedTabs.length;
                         let nextIdx: number | null = null;
                         if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
@@ -519,7 +520,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                       }}
                       onClick={() => selectTabByIndex(idx)}
                       className={toneCn(
-                        "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:var(--tone-text-sm)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-pressable tone-focus tone-touch-target relative cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:var(--tone-text-sm)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                         active
                           ? "font-semibold text-[var(--tone-ink)]"
                           : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -555,11 +556,12 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                 aria-label={isZh ? "切换自动换行" : "Toggle line wrap"}
                 title={isZh ? "切换自动换行" : "Toggle line wrap"}
                 onClick={() => setWrapped((v) => !v)}
-                className={
+                className={toneCn(
+                  "tone-touch-target",
                   wrapped
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-secondary)]"
-                }
+                )}
               >
                 <WrapText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </ToneButton>
@@ -590,12 +592,12 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                 wrapped ? "overflow-x-hidden" : "overflow-x-auto"
               )}
             >
-              <pre className="m-0">
+              <pre dir="ltr" className="m-0">
                 <code className="block">{headLines.map((line, i) => renderCodeLine(line, i))}</code>
               </pre>
               {canCollapse && overflowLines.length > 0 && (
                 <ToneCollapse open={expanded}>
-                  <pre className="m-0">
+                  <pre dir="ltr" className="m-0">
                     <code className="block">
                       {overflowLines.map((line, i) => renderCodeLine(line, collapseLimit + i))}
                     </code>
@@ -619,7 +621,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               data-slot="code-collapse-trigger"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] max-md:min-h-[44px]"
             >
               <ChevronDown
                 size={13}

@@ -17,6 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { transformSync } from "esbuild";
+import { getToneLocaleMeta } from "../packages/core/src/index.ts";
 import { assertPathInsideDir, isDirectExecution } from "./_shared/fs.ts";
 import {
   buildPageJsonLd,
@@ -33,11 +34,13 @@ const CLIENT_DIST = join(WEB_ROOT, "dist/client");
 const PRERENDER_DIST = join(WEB_ROOT, "dist/prerender");
 const PUBLIC_MANIFEST_PATH = join(WEB_ROOT, "public/r/tone/manifest.json");
 
-const FORBIDDEN_SKELETON_MARKERS = [
+export const FORBIDDEN_SKELETON_MARKERS = [
   'aria-label="Loading"',
   'aria-label="Loading specification"',
   'aria-label="Loading preview"',
   'aria-label="加载预览中"',
+  "Loading block...",
+  "加载业务区块...",
 ] as const;
 
 interface PrerenderModule {
@@ -65,23 +68,38 @@ export function injectPageMetaAndHtml(
   const safeOgImage = escapeXml(meta.ogImageUrl);
   const safeRobots = escapeXml(meta.robots);
   const safeMarkdownUrl = escapeXml(meta.markdownAlternateUrl);
+  const isIndexable = meta.status === 200 && !meta.robots.startsWith("noindex");
   const jsonLd = buildPageJsonLd(meta, CANONICAL_PRODUCTION_ORIGIN);
 
-  const hreflangTags =
-    meta.status === 200
-      ? [
-          ...meta.alternates.map(
-            (alt) =>
-              `    <link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`
-          ),
-          `    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.defaultAlternateUrl)}" />`,
-        ].join("\n")
-      : "";
+  const hreflangTags = isIndexable
+    ? [
+        ...meta.alternates.map(
+          (alt) =>
+            `    <link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`
+        ),
+        `    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.defaultAlternateUrl)}" />`,
+      ].join("\n")
+    : "";
+
+  const ogLocaleAlternateTags = isIndexable
+    ? meta.alternates
+        .filter((alt) => alt.locale !== meta.locale)
+        .map(
+          (alt) =>
+            `    <meta property="og:locale:alternate" content="${escapeXml(getToneLocaleMeta(alt.locale).ogLocale)}" />`
+        )
+        .join("\n")
+    : "";
 
   const cjkStylesheetTag =
     meta.htmlLang === "zh-CN"
       ? `    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" media="print" data-tone-async-stylesheet="true" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk.css" /></noscript>`
       : "";
+
+  const canonicalBlock =
+    meta.status === 200 && safeCanonical
+      ? `<link rel="canonical" href="${safeCanonical}" />${hreflangTags ? `\n${hreflangTags}` : ""}${cjkStylesheetTag ? `\n${cjkStylesheetTag}` : ""}`
+      : cjkStylesheetTag.trimStart();
 
   let html = templateHtml;
   html = replaceTagAttr(
@@ -102,8 +120,8 @@ export function injectPageMetaAndHtml(
   );
   html = replaceTagAttr(
     html,
-    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
-    `<link rel="canonical" href="${safeCanonical}" />${hreflangTags ? `\n${hreflangTags}` : ""}${cjkStylesheetTag ? `\n${cjkStylesheetTag}` : ""}`
+    /\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+    canonicalBlock ? `\n    ${canonicalBlock}` : ""
   );
   html = replaceTagAttr(
     html,
@@ -113,12 +131,14 @@ export function injectPageMetaAndHtml(
   html = replaceTagAttr(
     html,
     /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:locale" content="${meta.ogLocale}" />`
+    `<meta property="og:locale" content="${meta.ogLocale}" />${ogLocaleAlternateTags ? `\n${ogLocaleAlternateTags}` : ""}`
   );
   html = replaceTagAttr(
     html,
-    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:url" content="${safeCanonical}" />`
+    /\s*<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+    meta.status === 200 && safeCanonical
+      ? `\n    <meta property="og:url" content="${safeCanonical}" />`
+      : ""
   );
   html = replaceTagAttr(
     html,
@@ -152,15 +172,64 @@ export function injectPageMetaAndHtml(
   );
   html = replaceTagAttr(
     html,
-    /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
-    `<script type="application/ld+json">${jsonLd}</script>`
+    /\s*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
+    jsonLd ? `\n    <script type="application/ld+json">${jsonLd}</script>` : ""
   );
   html = replaceTagAttr(html, /<div\s+id="root"><\/div>/, `<div id="root">${appHtml}</div>`);
   return html;
 }
 
+export function minifyPrerenderedHtml(html: string): string {
+  const preserved: string[] = [];
+  const masked = html.replace(
+    /<(pre|code|textarea|script|style)(?=[\s>])[^>]*>[\s\S]*?<\/\1>/gi,
+    (match) => {
+      const idx = preserved.length;
+      preserved.push(match);
+      return `<!--__TONE_KEEP_${idx}__-->`;
+    }
+  );
+  const compacted = masked
+    .replace(/>\s*\n\s*</g, "><")
+    .replace(/[ \t]*\n[ \t]*/g, "\n")
+    .replace(/\n{2,}/g, "\n");
+  return compacted.replace(
+    /<!--__TONE_KEEP_(\d+)__-->/g,
+    (_m, idx) => preserved[Number(idx)] ?? ""
+  );
+}
+
+const FAST_PRERENDER_CORE_PATHS = new Set<string>([
+  "/",
+  "/en",
+  "/zh",
+  "/en/components",
+  "/zh/components",
+  "/en/patterns",
+  "/zh/patterns",
+  "/en/system",
+  "/zh/system",
+  "/en/ai",
+  "/zh/ai",
+  "/en/showcase",
+  "/zh/showcase",
+  "/en/about",
+  "/zh/about",
+  "/en/comparisons",
+  "/zh/comparisons",
+  "/en/comparisons/genui",
+  "/zh/comparisons/genui",
+]);
+
+function shouldPrerenderFullSsr(entry: { routePath: string; isNotFound?: boolean }, fast: boolean) {
+  if (!fast) return true;
+  if (entry.isNotFound) return true;
+  return FAST_PRERENDER_CORE_PATHS.has(entry.routePath);
+}
+
 async function main() {
   const startedAt = Date.now();
+  const isFastMode = process.argv.includes("--fast");
   const templatePath = join(CLIENT_DIST, "index.html");
   const templateCachePath = join(WEB_ROOT, "dist", ".prerender-template.html");
   if (!existsSync(templatePath)) {
@@ -227,37 +296,50 @@ async function main() {
     const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
     mod.seedPrerenderManifest(manifestJson);
 
-    // 3. Prerender all static routes
+    // 3. Prerender all static routes (in --fast mode, full SSR runs on core en/zh routes + meta-complete SPA shell on the rest)
     const routes = listAllStaticRoutes();
     const skeletonFailures: string[] = [];
     const renderFailures: string[] = [];
+    let fullSsrCount = 0;
+    let writtenCount = 0;
+    let skippedCount = 0;
 
     for (const entry of routes) {
       try {
-        const appHtml = await mod.renderStaticRoute(entry.routePath);
-        if (!entry.isNotFound) {
-          for (const marker of FORBIDDEN_SKELETON_MARKERS) {
-            if (appHtml.includes(marker)) {
-              skeletonFailures.push(
-                `${entry.routePath} matched forbidden skeleton marker ${marker}`
-              );
-              break;
+        const useFullSsr = shouldPrerenderFullSsr(entry, isFastMode);
+        let appHtml = "";
+        if (useFullSsr) {
+          appHtml = await mod.renderStaticRoute(entry.routePath);
+          fullSsrCount++;
+          if (!entry.isNotFound) {
+            for (const marker of FORBIDDEN_SKELETON_MARKERS) {
+              if (appHtml.includes(marker)) {
+                skeletonFailures.push(
+                  `${entry.routePath} matched forbidden skeleton marker ${marker}`
+                );
+                break;
+              }
             }
-          }
-          if (appHtml.trim().length < 500) {
-            skeletonFailures.push(
-              `${entry.routePath} produced suspiciously short HTML (${appHtml.length} chars)`
-            );
+            if (appHtml.trim().length < 500) {
+              skeletonFailures.push(
+                `${entry.routePath} produced suspiciously short HTML (${appHtml.length} chars)`
+              );
+            }
           }
         }
         const meta = resolvePageMeta(
           new URL(entry.routePath, CANONICAL_PRODUCTION_ORIGIN),
           CANONICAL_PRODUCTION_ORIGIN
         );
-        const finalHtml = injectPageMetaAndHtml(templateHtml, meta, appHtml);
+        const finalHtml = minifyPrerenderedHtml(injectPageMetaAndHtml(templateHtml, meta, appHtml));
         const outPath = assertPathInsideDir(CLIENT_DIST, entry.outputRelPath, "prerender output");
-        mkdirSync(dirname(outPath), { recursive: true });
-        writeFileSync(outPath, finalHtml, "utf-8");
+        if (existsSync(outPath) && readFileSync(outPath, "utf-8") === finalHtml) {
+          skippedCount++;
+        } else {
+          mkdirSync(dirname(outPath), { recursive: true });
+          writeFileSync(outPath, finalHtml, "utf-8");
+          writtenCount++;
+        }
       } catch (err) {
         renderFailures.push(
           `${entry.routePath}: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`
@@ -298,8 +380,12 @@ async function main() {
     const contentNote = contentStats
       ? `, ${contentStats.loadedPairs} localized content chunks`
       : "";
+    const modeNote = isFastMode
+      ? `, fast mode: ${fullSsrCount} full SSR + ${routes.length - fullSsrCount} meta shells`
+      : "";
+    const writeNote = `, ${writtenCount} written / ${skippedCount} unchanged`;
     console.log(
-      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons${contentNote}).`
+      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons${contentNote}${modeNote}${writeNote}).`
     );
   } finally {
     // 4. Clean temporary server prerender bundle so dist/ holds ONLY pure-static client assets

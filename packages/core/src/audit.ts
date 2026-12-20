@@ -14,6 +14,8 @@ export interface ComplianceRuleViolation {
   level: Rfc2119Level;
   pattern: string;
   message: string;
+  /** Crisp, drop-in mechanical repair instruction for AI agents (never requires guessing). */
+  fixHint?: string;
   line?: number;
   snippet?: string;
   matches?: string[];
@@ -138,21 +140,21 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
     level: "SHOULD",
     pattern: "tailwind-default-geometry",
     summary:
-      "Replace raw Tailwind default radii (rounded-md..3xl) and shadows (shadow-xs..2xl) with --tone-radius-* / --tone-shadow-* tokens",
+      "Replace raw Tailwind default radii (rounded-md..3xl), shadows (shadow-xs..2xl), stale superellipse(1.35), and non-circular rounded-full capsules with --tone-radius-* / --tone-radius-pill / --tone-shadow-* tokens",
   },
   {
     id: "TONE-019",
     level: "SHOULD",
     pattern: "styled-raw-native-control",
     summary:
-      "Adopt Tone* components over heavily hand-styled native controls and blocking window.alert/confirm/prompt dialogs, and guard Enter-to-submit inputs with CJK IME isComposing checks",
+      "Adopt Tone* components over heavily hand-styled native controls and blocking alert/confirm/prompt dialogs (use ToneToaster + Undo or ToneConfirmDialog), and guard Enter-to-submit inputs with CJK IME isComposing checks",
   },
   {
     id: "TONE-020",
     level: "SHOULD",
     pattern: "nested-border-wireframe",
     summary:
-      "Eliminate nested bordered rounded containers (border-in-border wireframe cards) in favor of recessed surface hierarchy",
+      "Eliminate nested bordered rounded containers (border-in-border wireframe cards) and vertical-centering jump hazards (my-auto / place-items-center / items-center / justify-center) on containers wrapping ToneTabs, ToneCollapsible, ToneAccordion, ToneCollapse, or role=tablist",
   },
   {
     id: "TONE-021",
@@ -471,6 +473,95 @@ interface ViolationLocation {
   line?: number;
   snippet?: string;
   matches?: string[];
+  fixHint?: string;
+}
+
+function buildViolationFixHint(ruleId: string, matches?: readonly string[]): string {
+  const joined = matches?.join(" ") ?? "";
+  switch (ruleId) {
+    case "TONE-001":
+      return "Replace `transition-all` with `transition-colors` (or `transition-[background-color,border-color,color,box-shadow,transform]`), or run `tone.mjs fix <file> --write`.";
+    case "TONE-002":
+      return "Remove serif / Songti / Cal Sans font utilities and use `font-sans` (`--tone-font-sans`), `font-display` (`--tone-font-display`), or `font-mono` (`--tone-font-mono`).";
+    case "TONE-003":
+      return "Replace `font-bold` / `font-extrabold` / `font-black` / `700..900` with `font-semibold` (600) or `font-medium` (500), or run `tone.mjs fix <file> --write`.";
+    case "TONE-004":
+      return "Add `tone-focus` (or `focus-visible:outline-none focus-visible:shadow-[var(--tone-shadow-focus)]`) wherever `outline-none` is used.";
+    case "TONE-005":
+      return "Replace arbitrary z-index with semantic layer token: `z-[var(--tone-z-sticky)]` (20), `z-[var(--tone-z-popover)]` (50), `z-[var(--tone-z-modal)]` (60), or `z-[var(--tone-z-tooltip)]` (80).";
+    case "TONE-006":
+      return "Replace raw `var(--tone-neutral-*)` with Tier-2 semantic tokens: `var(--tone-bg)`, `var(--tone-bg-surface)`, `var(--tone-bg-subtle)`, `var(--tone-ink)`, `var(--tone-ink-secondary)`, or `var(--tone-border)`.";
+    case "TONE-007":
+      return 'Remove `variant="glass"` / `surface="glass"` / `backdrop-blur-*` / `.tone-glass-vessel` from layout cards & controls; use opaque `bg-[var(--tone-bg-surface)]` (reserve `.tone-glass-bar` / `.tone-glass-floating` for overlays only).';
+    case "TONE-008":
+      return 'Remove removed WebGL2 liquid-glass APIs (`ToneLiquid*`, `data-tone-glass-*`) and use standard opaque Tone primitives or overlay-only `<ToneGlass tier="floating">`.';
+    case "TONE-009":
+      return "Raise sub-12px font sizes to `text-[12px]` (badges/kbd) or `text-[14px]` / `text-[15px]` (copy), and delete `uppercase tracking-*` micro eyebrows.";
+    case "TONE-010":
+      return 'Remove `tonenote.chendahuang.com/fonts/*` hotlinks and self-host via `npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/fonts.json` (or `data-tone-font="system"`).';
+    case "TONE-011":
+      return "Run `tone.mjs fix <file> --write` to auto-migrate Tailwind palette classes to `--tone-*` tokens (`bg-[var(--tone-bg-surface)]`, `bg-[var(--tone-primary)]`, `text-[var(--tone-ink)]`, `border-[var(--tone-border)]`).";
+    case "TONE-012":
+      return "Remove `opacity-*` / alpha modifiers from `--tone-ink-muted` / `--tone-ink-faint`; use `text-[var(--tone-ink-muted)]` directly or `text-[var(--tone-ink-disabled)]` for disabled state.";
+    case "TONE-013":
+      return "Delete filler subtitles, `01 ·` numbered eyebrows, `uppercase tracking-wider`, and placeholder clichés (`Acme` / `Lorem ipsum`); raise essential `<p>` copy to `text-[14px]` (`--tone-text-caption`).";
+    case "TONE-014":
+      return 'Replace `@radix-ui/*` with `@base-ui/react` (or Tone UI primitives) and replace `asChild` with Base UI `render={<a href="..." />}`.';
+    case "TONE-015":
+      return "Replace hardcoded `#hex` / `rgb()` / `hsl()` literals with `--tone-*` tokens (`var(--tone-bg)`, `var(--tone-bg-surface)`, `var(--tone-ink)`, `var(--tone-primary)`, `var(--tone-border)`); inspect `tone.mjs tokens --slice colors`.";
+    case "TONE-016":
+      return "Replace `--tone-ink-on-primary` / `--tone-bevel-primary` on colored surfaces (`--tone-accent*`, `--tone-danger*`, `--tone-success*`) with `--tone-ink-on-accent` / `--tone-ink-on-danger` and `--tone-bevel-solid`.";
+    case "TONE-017":
+      return "Replace undefined `var(--tone-*)` with declared tokens; inspect valid slices via `tone.mjs tokens --slice colors` or `tone.mjs tokens --list`.";
+    case "TONE-018":
+      return "Run `tone.mjs fix <file> --write` to replace Tailwind default radii/shadows, upgrade `superellipse(1.35)` -> `superellipse(1.06)`, and swap non-circular `rounded-full` -> `rounded-[var(--tone-radius-pill)]`.";
+    case "TONE-019": {
+      const hints: string[] = [];
+      if (/\b(?:alert|confirm|prompt)\b/i.test(joined)) {
+        hints.push(
+          "Replace blocking `alert()`/`confirm()`/`prompt()` with `toneToast` + Undo or `<ToneConfirmDialog />`."
+        );
+      }
+      if (/onKeyDown|@keydown\.enter/i.test(joined)) {
+        hints.push(
+          "Guard Enter submit with `if (e.nativeEvent.isComposing || e.keyCode === 229) return;`."
+        );
+      }
+      if (/<(?:button|input|select|textarea)>/i.test(joined) || hints.length === 0) {
+        hints.push(
+          "Replace heavily hand-styled native controls with `<ToneButton>`, `<ToneInput>`, `<ToneSelect>`, `<ToneTextarea>` (or `.tone-btn` / `.tone-input`)."
+        );
+      }
+      return hints.join(" ");
+    }
+    case "TONE-020": {
+      const hints: string[] = [];
+      if (/>/.test(joined) && !/->/.test(joined)) {
+        hints.push(
+          'Remove the inner card border/shadow and use borderless recessed `bg-[var(--tone-bg-subtle)]` (or `<ToneCard variant="subtle">`).'
+        );
+      }
+      if (/->/.test(joined)) {
+        hints.push(
+          "Replace vertical centering (`items-center` / `justify-center` / `my-auto`) around Tabs/Collapsible with top-anchoring (`items-start justify-start`)."
+        );
+      }
+      return (
+        hints.join(" ") ||
+        'Remove nested bordered containers (`<ToneCard variant="subtle">` / `bg-[var(--tone-bg-subtle)]`) and top-anchor expandable regions (`items-start`).'
+      );
+    }
+    case "TONE-021":
+      return 'Use canonical variants only: ToneButton (`primary|secondary|ghost|destructive|link|accent`), ToneCard (`default|subtle`, radius `md|lg`), ToneBadge (`tone="neutral|accent|info|success|warning|destructive|ai"`, no `variant`/`dot`), ToneInput/Select (`default|ghost`).';
+    case "TONE-022":
+      return "Remove deep `[&_[data-slot=...]]` / `[&_[role=...]]` skin overrides and hand-rolled `.tone-glass-pill-active` buttons; use `<ToneTabs>`, `<ToneSegmentedControl>`, or `<ToneSelect>` directly.";
+    case "TONE-023":
+      return "Remove `drop-shadow(0 0 ...)` glows and inline `backdropFilter` styles; use `shadow-[var(--tone-shadow-card)]` or overlay-only `.tone-glass-floating`.";
+    case "TONE-024":
+      return 'Remove pastel status boxes (`--tone-*-soft` + `--tone-*-border`), `.tone-badge-dot`, pulsing dots, and `<Sparkles>`/`<Wand2>`; use `<ToneBadge tone="...">` or chromeless 1.5px linear icons.';
+    default:
+      return "Run `tone.mjs fix <file> --write` and inspect `tone.mjs plan` for canonical Tone UI tokens and components.";
+  }
 }
 
 const RUNTIME_CSS_VARS_ALLOWLIST = new Set([
@@ -1108,6 +1199,20 @@ const IME_TEXT_INPUT_TAGS = new Set([
   "ToneInput",
   "ToneTextarea",
   "TonePromptComposer",
+  "ToneSearchInput",
+  "ToneTagInput",
+]);
+const NON_TEXT_INPUT_TYPES = new Set([
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "range",
+  "color",
+  "file",
+  "hidden",
+  "image",
 ]);
 const BANNED_BADGE_TONES = new Set(["default", "secondary", "outline", "seal", "danger"]);
 const BANNED_ACCORDION_VARIANTS = new Set(["glass", "cards", "bordered"]);
@@ -1424,6 +1529,289 @@ const VOID_HTML_TAGS = new Set([
 const TW_DEFAULT_GEOMETRY_RE =
   /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:md|lg|xl|2xl|3xl)|shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
 
+const STALE_SUPERELLIPSE_135_RE = /\bsuperellipse\(\s*1\.35\s*\)/gi;
+const CODE_STALE_SUPERELLIPSE_135_RE =
+  /(?<![A-Za-z0-9_-])(?:corner-shape|cornerShape|--tone-corner-shape(?:-[a-z0-9-]+)?)["']?\s*[:=]\s*["'`]?[^"'`;}\n]*?(\bsuperellipse\(\s*1\.35\s*\))/gi;
+const ROUNDED_FULL_TOKEN_RE =
+  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*rounded-full)(?=$|[\s"'`,;)])/;
+const HORIZONTAL_PX_PADDING_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/;
+const SQUARE_CIRCLE_SIZE_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:size-(?:[0-9.]+|\[[^\]]+\])|aspect-square|tone-corner-round)(?=$|[\s"'`,;)])/;
+const WIDTH_DIM_TOKEN_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*w-([0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
+const HEIGHT_DIM_TOKEN_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*h-([0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
+
+function hasSquareCircleSizing(classText: string): boolean {
+  if (SQUARE_CIRCLE_SIZE_RE.test(classText)) return true;
+  const widths = new Set<string>();
+  WIDTH_DIM_TOKEN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = WIDTH_DIM_TOKEN_RE.exec(classText)) !== null) {
+    widths.add(m[1]!);
+  }
+  if (widths.size === 0) return false;
+  HEIGHT_DIM_TOKEN_RE.lastIndex = 0;
+  while ((m = HEIGHT_DIM_TOKEN_RE.exec(classText)) !== null) {
+    if (widths.has(m[1]!)) return true;
+  }
+  return false;
+}
+
+function isNonCircularRoundedFullPill(classText: string): boolean {
+  if (!ROUNDED_FULL_TOKEN_RE.test(classText)) return false;
+  if (!HORIZONTAL_PX_PADDING_RE.test(classText)) return false;
+  if (hasSquareCircleSizing(classText)) return false;
+  return true;
+}
+
+interface G2GeometryAuditFindings {
+  count: number;
+  stale135Found: boolean;
+  nonCircularPillFound: boolean;
+  matches: string[];
+  firstLine?: number;
+  firstSnippet?: string;
+}
+
+function findG2GeometryViolations(
+  codeClean: string,
+  cssClean: string,
+  classExprs: readonly LocatedSpan[]
+): G2GeometryAuditFindings {
+  let count = 0;
+  let stale135Found = false;
+  let nonCircularPillFound = false;
+  const matches: string[] = [];
+  const seen = new Set<string>();
+  let firstLine: number | undefined;
+  let firstSnippet: string | undefined;
+
+  const record = (src: string, index: number, label: string) => {
+    count++;
+    if (firstLine === undefined) {
+      firstLine = lineNumberAt(src, index);
+      firstSnippet = lineSnippetAt(src, firstLine);
+    }
+    if (!seen.has(label)) {
+      seen.add(label);
+      if (matches.length < 6) matches.push(label);
+    }
+  };
+
+  if (cssClean) {
+    STALE_SUPERELLIPSE_135_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = STALE_SUPERELLIPSE_135_RE.exec(cssClean)) !== null) {
+      stale135Found = true;
+      record(cssClean, m.index, "superellipse(1.35)");
+    }
+
+    const applyRe = /@apply\s+([^;{}]+);/g;
+    let am: RegExpExecArray | null;
+    while ((am = applyRe.exec(cssClean)) !== null) {
+      if (isNonCircularRoundedFullPill(am[1]!)) {
+        nonCircularPillFound = true;
+        record(cssClean, am.index, "rounded-full (non-circular capsule)");
+      }
+    }
+  }
+
+  if (codeClean) {
+    CODE_STALE_SUPERELLIPSE_135_RE.lastIndex = 0;
+    let cm: RegExpExecArray | null;
+    while ((cm = CODE_STALE_SUPERELLIPSE_135_RE.exec(codeClean)) !== null) {
+      stale135Found = true;
+      record(codeClean, cm.index, "superellipse(1.35)");
+    }
+
+    for (const expr of classExprs) {
+      STALE_SUPERELLIPSE_135_RE.lastIndex = 0;
+      let sm: RegExpExecArray | null;
+      while ((sm = STALE_SUPERELLIPSE_135_RE.exec(expr.text)) !== null) {
+        stale135Found = true;
+        record(codeClean, expr.index + sm.index, "superellipse(1.35)");
+      }
+
+      if (isNonCircularRoundedFullPill(expr.text)) {
+        const rfMatch = ROUNDED_FULL_TOKEN_RE.exec(expr.text);
+        nonCircularPillFound = true;
+        record(
+          codeClean,
+          expr.index + (rfMatch?.index ?? 0),
+          "rounded-full (non-circular capsule)"
+        );
+      }
+    }
+  }
+
+  return {
+    count,
+    stale135Found,
+    nonCircularPillFound,
+    matches,
+    ...(firstLine !== undefined ? { firstLine } : {}),
+    ...(firstSnippet ? { firstSnippet } : {}),
+  };
+}
+
+const IME_ENTER_KEY_RE = /\.(?:key|code)\s*(?:===?|!==?)\s*["']Enter["']/;
+const IME_SUBMIT_ACTION_RE =
+  /\b(?:submit|onSubmit|send|onSend|handleSend|handleSubmit|handleEnter|handleConfirm|handleSave|handleSearch|handleAdd|handleCreate|handleCommit|addTag|commit|confirm|onConfirm|onEnter|onSearch|onSave|onAdd|requestSubmit|save|create|reply|post|apply|execute|runQuery|triggerSearch)\b/i;
+const IME_SAFE_GUARD_RE =
+  /\b(?:isComposing|isImeComposing|useToneIme|createToneIme|composingRef|isComposingRef|compositionRef|effectivelyComposing)\b|\b(?:keyCode|which)\s*(?:===?|!==?)\s*229\b|\b229\b/;
+const VUE_ENTER_KEYDOWN_ATTR_RE = /^(?:@|v-on:)keydown\.enter(?:\.|$)/i;
+const STANDARD_KEYDOWN_ATTRS = new Set([
+  "onKeyDown",
+  "onKeyPress",
+  "on:keydown",
+  "@keydown",
+  "v-on:keydown",
+]);
+
+function extractLocalFunctionBody(codeClean: string, fnName: string): string | null {
+  const escaped = fnName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const declRe = new RegExp(
+    `(?:function\\s+${escaped}\\s*\\(|(?:const|let|var)\\s+${escaped}\\s*=\\s*(?:useCallback\\s*\\(\\s*)?(?:async\\s*)?(?:function\\s*)?\\()`,
+    "g"
+  );
+  const match = declRe.exec(codeClean);
+  if (!match) return null;
+
+  const searchStart = match.index + match[0].length;
+  const maxEnd = Math.min(codeClean.length, searchStart + 4_000);
+  // Find parameter list closing paren, then scan the function body (block `{...}` or expression)
+  let i = searchStart;
+  let parenDepth = 1;
+  let quote: '"' | "'" | "`" | null = null;
+  while (i < maxEnd && parenDepth > 0) {
+    const ch = codeClean[i]!;
+    if (quote) {
+      if (ch === "\\" && i + 1 < maxEnd) {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+    } else if (ch === "(") {
+      parenDepth++;
+    } else if (ch === ")") {
+      parenDepth--;
+    }
+    i++;
+  }
+
+  // Advance past optional return type annotation & `=>`
+  const bodyOpenIdx = codeClean.indexOf("{", i);
+  const arrowIdx = codeClean.indexOf("=>", i);
+  if (arrowIdx !== -1 && arrowIdx < maxEnd && (bodyOpenIdx === -1 || arrowIdx < bodyOpenIdx)) {
+    let j = arrowIdx + 2;
+    while (j < maxEnd && /\s/.test(codeClean[j]!)) j++;
+    if (codeClean[j] !== "{") {
+      const semi = codeClean.indexOf(";", j);
+      const nl = codeClean.indexOf("\n", j);
+      const end = semi !== -1 && semi < maxEnd ? semi : nl !== -1 && nl < maxEnd ? nl : maxEnd;
+      return codeClean.slice(j, end);
+    }
+  }
+
+  if (bodyOpenIdx === -1 || bodyOpenIdx >= maxEnd) return null;
+  let k = bodyOpenIdx + 1;
+  let braceDepth = 1;
+  quote = null;
+  while (k < maxEnd && braceDepth > 0) {
+    const ch = codeClean[k]!;
+    if (quote) {
+      if (ch === "\\" && k + 1 < maxEnd) {
+        k += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+    } else if (ch === "{") {
+      braceDepth++;
+    } else if (ch === "}") {
+      braceDepth--;
+    }
+    k++;
+  }
+  return codeClean.slice(bodyOpenIdx, k);
+}
+
+interface ImeHandlerAuditFindings {
+  hits: string[];
+  firstLine?: number;
+  firstSnippet?: string;
+}
+
+function findUnguardedImeEnterHandlers(
+  codeClean: string,
+  jsxOpeningTags: readonly JsOpeningTag[]
+): ImeHandlerAuditFindings {
+  const hits: string[] = [];
+  let firstLine: number | undefined;
+  let firstSnippet: string | undefined;
+
+  for (const tag of jsxOpeningTags) {
+    if (!IME_TEXT_INPUT_TAGS.has(tag.tagName)) continue;
+
+    if (tag.tagName === "input") {
+      const typeAttr = tag.attrs.find((a) => a.normalizedName === "type");
+      const inputType = typeAttr?.stringValue?.trim().toLowerCase();
+      if (inputType && NON_TEXT_INPUT_TYPES.has(inputType)) continue;
+    }
+
+    const hasCompositionAttrs = tag.attrs.some(
+      (a) =>
+        a.normalizedName === "onCompositionStart" ||
+        a.name === "@compositionstart" ||
+        a.name === "v-on:compositionstart"
+    );
+
+    for (const attr of tag.attrs) {
+      const isVueEnterShorthand = VUE_ENTER_KEYDOWN_ATTR_RE.test(attr.name);
+      const isStandardKeydown =
+        STANDARD_KEYDOWN_ATTRS.has(attr.normalizedName) || STANDARD_KEYDOWN_ATTRS.has(attr.name);
+      if (!isVueEnterShorthand && !isStandardKeydown) continue;
+
+      let body = attr.rawValue;
+      const bareIdentMatch =
+        /^\{\s*(?:this\.)?([A-Za-z_$][A-Za-z0-9_$]*)\s*\}$/.exec(body) ??
+        /^["']\s*([A-Za-z_$][A-Za-z0-9_$]*)(?:\s*\([^)]*\))?\s*["']$/.exec(body);
+      if (bareIdentMatch) {
+        const resolved = extractLocalFunctionBody(codeClean, bareIdentMatch[1]!);
+        if (resolved) {
+          body = `${body}\n${resolved}`;
+        }
+      }
+
+      const checksEnter = isVueEnterShorthand || IME_ENTER_KEY_RE.test(body);
+      const triggersSubmit = IME_SUBMIT_ACTION_RE.test(body);
+      const hasSafeGuard =
+        IME_SAFE_GUARD_RE.test(body) || (hasCompositionAttrs && /\bcomposing\b/i.test(body));
+
+      if (checksEnter && triggersSubmit && !hasSafeGuard) {
+        const line = lineNumberAt(codeClean, attr.index);
+        if (firstLine === undefined) {
+          firstLine = line;
+          firstSnippet = lineSnippetAt(codeClean, line);
+        }
+        const hit = `<${tag.tagName} ${attr.name}>`;
+        if (!hits.includes(hit)) hits.push(hit);
+      }
+    }
+  }
+
+  return {
+    hits,
+    ...(firstLine !== undefined ? { firstLine } : {}),
+    ...(firstSnippet ? { firstSnippet } : {}),
+  };
+}
+
 const TONE_CONTROL_CONTRACT_RE =
   /\btone-(?:btn|button|input|select|textarea|field|control|trigger|chip|tab|pill|switch|checkbox|radio|toggle|menu-item|nav-item|icon-btn)\b/;
 
@@ -1512,6 +1900,553 @@ function isBorderedRoundedCardTag(tagName: string, rawTag: string): boolean {
   );
 
   return hasPerimeterBorder && hasBoxRadius;
+}
+
+interface BlockingNativeDialogFindings {
+  hits: string[];
+  firstLine?: number;
+  firstSnippet?: string;
+}
+
+/**
+ * Masks string literals (`"..."`, `'...'`, and static template segments of `` `...` ``)
+ * with spaces while preserving newlines, character offsets, and `${...}` template
+ * expressions so JS call detectors never match copy inside strings.
+ */
+function maskStringLiteralsPreserveOffsets(source: string): string {
+  const chars = source.split("");
+  const len = chars.length;
+  let i = 0;
+
+  const maskRange = (start: number, end: number) => {
+    for (let k = start; k < end; k++) {
+      if (chars[k] !== "\n" && chars[k] !== "\r") chars[k] = " ";
+    }
+  };
+
+  while (i < len) {
+    const ch = source[i]!;
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      const start = i;
+      i++;
+      while (i < len) {
+        const c = source[i]!;
+        if (c === "\n") break;
+        if (c === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        i++;
+        if (c === quote) break;
+      }
+      maskRange(start + 1, Math.max(start + 1, i - 1));
+      continue;
+    }
+    if (ch === "`") {
+      i++;
+      let segStart = i;
+      while (i < len) {
+        const c = source[i]!;
+        if (c === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        if (c === "`") {
+          maskRange(segStart, i);
+          i++;
+          break;
+        }
+        if (c === "$" && source[i + 1] === "{") {
+          maskRange(segStart, i);
+          i += 2;
+          let depth = 1;
+          let innerQuote: '"' | "'" | null = null;
+          let innerStart = -1;
+          while (i < len && depth > 0) {
+            const ic = source[i]!;
+            if (innerQuote) {
+              if (ic === "\\" && i + 1 < len) {
+                i += 2;
+                continue;
+              }
+              if (ic === innerQuote) {
+                maskRange(innerStart + 1, i);
+                innerQuote = null;
+              }
+            } else if (ic === '"' || ic === "'") {
+              innerQuote = ic;
+              innerStart = i;
+            } else if (ic === "{") {
+              depth++;
+            } else if (ic === "}") {
+              depth--;
+            }
+            i++;
+          }
+          segStart = i;
+          continue;
+        }
+        i++;
+      }
+      continue;
+    }
+    i++;
+  }
+
+  return chars.join("");
+}
+
+function isUiTemplateFile(filePath: string | undefined, codeClean: string): boolean {
+  if (filePath) {
+    const lower = filePath.toLowerCase();
+    if (/\.(?:tsx|jsx|vue|svelte|html|htm)$/.test(lower)) return true;
+  }
+  return (
+    /<[A-Za-z][A-Za-z0-9._-]*(?:\s|\/?>)/.test(codeClean) ||
+    /\b(?:onClick|onSubmit|onChange|addEventListener|@click|v-on:click)\b/.test(codeClean)
+  );
+}
+
+/**
+ * Detects blocking native browser dialogs (`window.alert/confirm/prompt`,
+ * `globalThis.alert/confirm/prompt`, `self.alert/confirm/prompt`, and bare
+ * `alert()`/`confirm()`/`prompt()` calls in React/Vue/TSX/Svelte/HTML UI files).
+ */
+function findBlockingNativeDialogs(
+  codeClean: string,
+  filePath?: string
+): BlockingNativeDialogFindings {
+  const hits: string[] = [];
+  let firstLine: number | undefined;
+  let firstSnippet: string | undefined;
+
+  const record = (index: number, label: string) => {
+    if (firstLine === undefined) {
+      firstLine = lineNumberAt(codeClean, index);
+      firstSnippet = lineSnippetAt(codeClean, firstLine);
+    }
+    if (!hits.includes(label)) hits.push(label);
+  };
+
+  const masked = maskStringLiteralsPreserveOffsets(codeClean);
+
+  // 1. Qualified browser globals (`window.alert(`, `globalThis.confirm(`, `self.prompt(`)
+  const qualifiedRe = /\b(window|globalThis|self)\.(alert|confirm|prompt)\s*\(/g;
+  let m: RegExpExecArray | null;
+  while ((m = qualifiedRe.exec(masked)) !== null) {
+    record(m.index, `${m[1]}.${m[2]}()`);
+  }
+
+  // 2. Bare `alert(` / `confirm(` / `prompt(` in React/Vue/TSX/Svelte/HTML UI code
+  if (isUiTemplateFile(filePath, codeClean)) {
+    const locallyBound = new Set<string>();
+    for (const fnName of ["alert", "confirm", "prompt"] as const) {
+      const localDeclRe = new RegExp(
+        `(?:\\b(?:function|const|let|var)\\s+(?:\\{[^}]*\\b)?${fnName}\\b|\\bimport\\s+[^{;]*\\{[^}]*\\b${fnName}\\b|\\bimport\\s+${fnName}\\b)`
+      );
+      if (localDeclRe.test(masked)) {
+        locallyBound.add(fnName);
+      }
+    }
+
+    const bareCallRe = /\b(alert|confirm|prompt)\(/g;
+    while ((m = bareCallRe.exec(masked)) !== null) {
+      const fnName = m[1]!;
+      if (locallyBound.has(fnName)) continue;
+
+      const idx = m.index;
+      const beforeRaw = masked.slice(Math.max(0, idx - 32), idx);
+      const beforeTrim = beforeRaw.trimEnd();
+      const prevChar = beforeTrim.length > 0 ? beforeTrim[beforeTrim.length - 1]! : "";
+
+      // Skip member access (`obj.confirm(` / `obj?.confirm(`), declarations, and method signatures
+      if (prevChar === "." || prevChar === "@") continue;
+      if (
+        /\b(?:function|async|new|class|interface|type|get|set|public|private|protected)$/.test(
+          beforeTrim
+        )
+      ) {
+        continue;
+      }
+
+      // Require a valid JS statement/expression boundary before bare calls to exclude raw JSX prose
+      const validBoundary =
+        beforeTrim.length === 0 ||
+        /[;{}(),!?:=&|]/.test(prevChar) ||
+        beforeTrim.endsWith("=>") ||
+        /\b(?:return|else|void|await|throw|case)$/.test(beforeTrim);
+      if (!validBoundary) continue;
+
+      // Skip TS/JS method declarations whose closing `)` is immediately followed by `:` or `{`
+      let depth = 1;
+      let j = idx + fnName.length + 1;
+      while (j < masked.length && depth > 0) {
+        if (masked[j] === "(") depth++;
+        else if (masked[j] === ")") depth--;
+        j++;
+      }
+      const afterClose = masked.slice(j, j + 16).trimStart();
+      if (afterClose.startsWith("{") || (afterClose.startsWith(":") && !beforeTrim.includes("?"))) {
+        continue;
+      }
+
+      record(idx, `${fnName}()`);
+    }
+
+    // 3. Inline HTML/Vue/Svelte event handler attributes (`@click="confirm('...')"`, `onclick="alert('...')"`)
+    const inlineHandlerRe =
+      /(?:^|[\s<])(?:@[a-zA-Z0-9_.:-]+|v-on:[a-zA-Z0-9_.:-]+|on[a-z]+)\s*=\s*(["'])([\s\S]*?)\1/g;
+    while ((m = inlineHandlerRe.exec(codeClean)) !== null) {
+      const attrVal = m[2] ?? "";
+      const innerMatch =
+        /(?:^|[\s;(!=&|?])((?:window\.|globalThis\.|self\.)?(?:alert|confirm|prompt))\s*\(/.exec(
+          attrVal
+        );
+      if (innerMatch) {
+        const callName = innerMatch[1]!;
+        record(m.index + (innerMatch.index ?? 0), `${callName}()`);
+      }
+    }
+  }
+
+  return {
+    hits,
+    ...(firstLine !== undefined ? { firstLine } : {}),
+    ...(firstSnippet ? { firstSnippet } : {}),
+  };
+}
+
+interface VerticalCenteringJumpHit {
+  containerTag: string;
+  targetTag: string;
+  hazard: string;
+  line: number;
+  snippet: string;
+}
+
+const ANCHOR_SENSITIVE_DISCLOSURE_TAGS = new Set([
+  "ToneCollapsible",
+  "ToneAccordion",
+  "ToneCollapse",
+]);
+
+const ANCHOR_SENSITIVE_TABS_TAGS = new Set(["ToneTabs"]);
+
+interface CenteringContainerFlags {
+  hasMyAuto: boolean;
+  placeCenterToken: string | null;
+  hasFlexCol: boolean;
+  hasJustifyCenter: boolean;
+  hasItemsCenter: boolean;
+  hasJustifyBetween: boolean;
+  hasInlineFlex: boolean;
+  isOutOfFlow: boolean;
+}
+
+/**
+ * Extracts only top-level `className` / `class` / `:class` / `v-bind:class` attribute values
+ * from a single JSX/HTML/Vue opening tag, ignoring nested JSX passed inside prop expressions
+ * such as `actions={<div className="flex items-center">...</div>}`.
+ */
+function extractOwnClassText(rawTag: string): string {
+  const openMatch = /^<[A-Za-z][A-Za-z0-9._-]*/.exec(rawTag);
+  if (!openMatch) return "";
+  let i = openMatch[0].length;
+  const len = rawTag.length;
+  const parts: string[] = [];
+
+  while (i < len) {
+    while (i < len && /\s/.test(rawTag[i]!)) i++;
+    if (i >= len || rawTag[i] === ">" || (rawTag[i] === "/" && rawTag[i + 1] === ">")) break;
+
+    // Skip JSX spread attributes `{...props}`
+    if (rawTag[i] === "{") {
+      let depth = 1;
+      let quote: '"' | "'" | "`" | null = null;
+      i++;
+      while (i < len && depth > 0) {
+        const ch = rawTag[i]!;
+        if (quote) {
+          if (ch === "\\" && i + 1 < len) {
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'" || ch === "`") {
+          quote = ch;
+        } else if (ch === "{") {
+          depth++;
+        } else if (ch === "}") {
+          depth--;
+        }
+        i++;
+      }
+      continue;
+    }
+
+    const nameStart = i;
+    while (i < len && /[A-Za-z0-9_.:@-]/.test(rawTag[i]!)) i++;
+    const attrName = rawTag.slice(nameStart, i);
+    if (!attrName) {
+      i++;
+      continue;
+    }
+
+    while (i < len && /\s/.test(rawTag[i]!)) i++;
+    if (rawTag[i] !== "=") continue;
+    i++;
+    while (i < len && /\s/.test(rawTag[i]!)) i++;
+    if (i >= len) break;
+
+    const valStart = i;
+    const first = rawTag[i]!;
+    if (first === '"' || first === "'") {
+      i++;
+      while (i < len) {
+        if (rawTag[i] === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        if (rawTag[i] === first) {
+          i++;
+          break;
+        }
+        i++;
+      }
+    } else if (first === "{") {
+      let depth = 1;
+      let quote: '"' | "'" | "`" | null = null;
+      i++;
+      while (i < len && depth > 0) {
+        const ch = rawTag[i]!;
+        if (quote) {
+          if (ch === "\\" && i + 1 < len) {
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'" || ch === "`") {
+          quote = ch;
+        } else if (ch === "{") {
+          depth++;
+        } else if (ch === "}") {
+          depth--;
+        }
+        i++;
+      }
+    } else {
+      while (i < len && !/[\s/>]/.test(rawTag[i]!)) i++;
+    }
+
+    if (
+      attrName === "className" ||
+      attrName === "class" ||
+      attrName === ":class" ||
+      attrName === "v-bind:class"
+    ) {
+      parts.push(rawTag.slice(valStart, i));
+    }
+  }
+
+  return parts.join(" ");
+}
+
+function inspectCenteringClasses(rawTag: string, tagName: string): CenteringContainerFlags {
+  const cls = extractOwnClassText(rawTag);
+  const isFloatingTag =
+    tagName === "ToneGlass" ||
+    tagName === "ToneDialog" ||
+    tagName === "TonePopover" ||
+    tagName === "ToneSheet" ||
+    tagName === "ToneDrawer";
+  if (!cls) {
+    return {
+      hasMyAuto: false,
+      placeCenterToken: null,
+      hasFlexCol: false,
+      hasJustifyCenter: false,
+      hasItemsCenter: false,
+      hasJustifyBetween: false,
+      hasInlineFlex: false,
+      isOutOfFlow: isFloatingTag,
+    };
+  }
+  const bp = "(?:(?:sm|md|lg|xl|2xl):)?";
+  const hasMyAuto = new RegExp(`(?:^|[\\s"'\`])${bp}my-auto(?=$|[\\s"'\`])`).test(cls);
+  const placeMatch = new RegExp(
+    `(?:^|[\\s"'\`])${bp}(place-items-center|place-content-center|content-center)(?=$|[\\s"'\`])`
+  ).exec(cls);
+  const hasFlexCol = new RegExp(`(?:^|[\\s"'\`])${bp}flex-col(?:-reverse)?(?=$|[\\s"'\`])`).test(
+    cls
+  );
+  const hasJustifyCenter = new RegExp(`(?:^|[\\s"'\`])${bp}justify-center(?=$|[\\s"'\`])`).test(
+    cls
+  );
+  const hasItemsCenter = new RegExp(`(?:^|[\\s"'\`])${bp}items-center(?=$|[\\s"'\`])`).test(cls);
+  const hasJustifyBetween = new RegExp(`(?:^|[\\s"'\`])${bp}justify-between(?=$|[\\s"'\`])`).test(
+    cls
+  );
+  const hasInlineFlex = new RegExp(`(?:^|[\\s"'\`])${bp}inline-flex(?=$|[\\s"'\`])`).test(cls);
+  const isOutOfFlow =
+    isFloatingTag || new RegExp(`(?:^|[\\s"'\`])${bp}(?:absolute|fixed)(?=$|[\\s"'\`])`).test(cls);
+  return {
+    hasMyAuto,
+    placeCenterToken: placeMatch?.[1] ?? null,
+    hasFlexCol,
+    hasJustifyCenter,
+    hasItemsCenter,
+    hasJustifyBetween,
+    hasInlineFlex,
+    isOutOfFlow,
+  };
+}
+
+function classifyVerticalJumpHazard(
+  flags: CenteringContainerFlags,
+  kind: "disclosure" | "tabs"
+): string | null {
+  if (flags.hasMyAuto) return "my-auto";
+  if (flags.placeCenterToken) return flags.placeCenterToken;
+  if (flags.hasFlexCol && flags.hasJustifyCenter) return "flex-col justify-center";
+  if (flags.hasItemsCenter && flags.hasJustifyCenter && !flags.hasFlexCol) {
+    return "items-center justify-center";
+  }
+  if (flags.hasItemsCenter && !flags.hasFlexCol) {
+    if (kind === "disclosure") return "items-center";
+    if (!flags.hasJustifyBetween && !flags.hasInlineFlex) return "items-center";
+  }
+  return null;
+}
+
+/**
+ * Detects P1-09 vertical-centering anchor jump hazards (`my-auto`, `place-items-center`,
+ * `items-center`, `flex-col justify-center`) on containers wrapping interactive
+ * `ToneTabs`, `ToneCollapsible`, `ToneAccordion`, `ToneCollapse`, or `role="tablist"`.
+ */
+function detectVerticalCenteringJumpHazards(codeClean: string): VerticalCenteringJumpHit[] {
+  const hits: VerticalCenteringJumpHit[] = [];
+  const stack: Array<{ tagName: string; index: number; flags: CenteringContainerFlags }> = [];
+  const len = codeClean.length;
+  let i = 0;
+
+  while (i < len) {
+    const lt = codeClean.indexOf("<", i);
+    if (lt === -1) break;
+
+    if (codeClean[lt + 1] === "/") {
+      const closeMatch = /^<\/([A-Za-z][A-Za-z0-9._-]*)\s*>/.exec(codeClean.slice(lt));
+      if (closeMatch) {
+        const closeName = closeMatch[1]!;
+        for (let k = stack.length - 1; k >= Math.max(0, stack.length - 12); k--) {
+          if (stack[k]!.tagName === closeName) {
+            stack.length = k;
+            break;
+          }
+        }
+        i = lt + closeMatch[0].length;
+        continue;
+      }
+      i = lt + 2;
+      continue;
+    }
+
+    const prevChar = lt > 0 ? codeClean[lt - 1]! : "";
+    if (/[A-Za-z0-9_$\])]/.test(prevChar)) {
+      i = lt + 1;
+      continue;
+    }
+
+    const openMatch = /^<([A-Za-z][A-Za-z0-9._-]*)(?=[\s/>])/.exec(codeClean.slice(lt));
+    if (!openMatch) {
+      i = lt + 1;
+      continue;
+    }
+
+    const tagName = openMatch[1]!;
+    let j = lt + openMatch[0].length;
+    let braceDepth = 0;
+    let quote: '"' | "'" | "`" | null = null;
+    let foundClose = false;
+
+    while (j < len) {
+      const ch = codeClean[j]!;
+      if (quote) {
+        if (ch === "\\" && j + 1 < len) {
+          j += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      } else if (ch === "{") {
+        braceDepth++;
+      } else if (ch === "}") {
+        if (braceDepth > 0) braceDepth--;
+      } else if (ch === ">" && braceDepth === 0) {
+        foundClose = true;
+        break;
+      }
+      j++;
+    }
+
+    if (!foundClose) {
+      i = lt + 1;
+      continue;
+    }
+
+    const rawTag = codeClean.slice(lt, j + 1);
+    const selfClosing = /\/\s*>$/.test(rawTag) || VOID_HTML_TAGS.has(tagName.toLowerCase());
+    const ownFlags = inspectCenteringClasses(rawTag, tagName);
+    const isDisclosureTarget = ANCHOR_SENSITIVE_DISCLOSURE_TAGS.has(tagName);
+    const isTabsTarget =
+      ANCHOR_SENSITIVE_TABS_TAGS.has(tagName) || /\brole\s*=\s*["']tablist["']/.test(rawTag);
+
+    if (isDisclosureTarget || isTabsTarget) {
+      const targetKind: "disclosure" | "tabs" = isDisclosureTarget ? "disclosure" : "tabs";
+      const targetLabel =
+        isTabsTarget && !ANCHOR_SENSITIVE_TABS_TAGS.has(tagName)
+          ? `<${tagName} role="tablist">`
+          : `<${tagName}>`;
+
+      if (ownFlags.hasMyAuto) {
+        const line = lineNumberAt(codeClean, lt);
+        hits.push({
+          containerTag: tagName,
+          targetTag: targetLabel,
+          hazard: "my-auto",
+          line,
+          snippet: lineSnippetAt(codeClean, line),
+        });
+      } else if (!ownFlags.isOutOfFlow) {
+        const minIdx = Math.max(0, stack.length - 4);
+        for (let k = stack.length - 1; k >= minIdx; k--) {
+          const anc = stack[k]!;
+          if (anc.flags.isOutOfFlow) break;
+          const hazard = classifyVerticalJumpHazard(anc.flags, targetKind);
+          if (hazard) {
+            const line = lineNumberAt(codeClean, anc.index);
+            hits.push({
+              containerTag: anc.tagName,
+              targetTag: targetLabel,
+              hazard,
+              line,
+              snippet: lineSnippetAt(codeClean, line),
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    if (!selfClosing) {
+      stack.push({ tagName, index: lt, flags: ownFlags });
+    }
+
+    i = j + 1;
+  }
+
+  return hits;
 }
 
 function detectNestedBorderCards(codeClean: string): NestedBorderCardHit[] {
@@ -1669,6 +2604,22 @@ function inspectAlignmentSignalsFromClean(
     }
   }
 
+  // 1b. Apple G² continuous capsule discipline: stale superellipse(1.35) & non-circular rounded-full pills
+  const g2Geom = findG2GeometryViolations(codeClean, cssClean, classExprs);
+  if (g2Geom.count > 0) {
+    rawGeometryCount += g2Geom.count;
+    if (firstGeometryLine === undefined && g2Geom.firstLine !== undefined) {
+      firstGeometryLine = g2Geom.firstLine;
+      firstGeometrySnippet = g2Geom.firstSnippet;
+    }
+    for (const hit of g2Geom.matches) {
+      if (!seenGeom.has(hit)) {
+        seenGeom.add(hit);
+        if (rawGeometryMatches.length < 6) rawGeometryMatches.push(hit);
+      }
+    }
+  }
+
   // 2. Heavily hand-styled raw native controls (`<button>`, `<input>`, `<select>`, `<textarea>`)
   const rawStyledControls: RawStyledControlHit[] = [];
   for (const block of jsxStylingBlocks) {
@@ -1740,11 +2691,13 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     message: string,
     loc?: ViolationLocation
   ) => {
+    const fixHint = loc?.fixHint ?? buildViolationFixHint(ruleId, loc?.matches);
     violations.push({
       ruleId,
       level,
       pattern,
       message,
+      ...(fixHint ? { fixHint } : {}),
       ...(loc?.line !== undefined ? { line: loc.line } : {}),
       ...(loc?.snippet ? { snippet: loc.snippet } : {}),
       ...(loc?.matches && loc.matches.length > 0 ? { matches: loc.matches } : {}),
@@ -2653,6 +3606,7 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
           line: firstUnknownLine,
           snippet: firstUnknownSnippet,
           matches: unknownTokens,
+          fixHint: `Replace undefined variable(s): ${suggestionParts.join(", ")}; list valid tokens via \`tone.mjs tokens --slice colors\`.`,
         }
       );
     }
@@ -3012,6 +3966,20 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     }
   }
 
+  const g2GeomStandalone = isTone
+    ? findG2GeometryViolations(codeClean, cssClean, classExprs)
+    : null;
+  const imeHandlersStandalone =
+    isTone && !isPrimitiveImpl && codeClean
+      ? findUnguardedImeEnterHandlers(codeClean, jsxOpeningTags)
+      : null;
+  const blockingDialogsStandalone =
+    isTone && !isPrimitiveImpl && codeClean
+      ? findBlockingNativeDialogs(codeClean, input.filePath)
+      : null;
+  const verticalJumpHazardsStandalone =
+    isTone && !isPrimitiveImpl && codeClean ? detectVerticalCenteringJumpHazards(codeClean) : [];
+
   if (runAlignmentRules) {
     const alignLevel: Rfc2119Level = input.mode === "align" ? "MUST" : "SHOULD";
     const signals = inspectAlignmentSignalsFromClean(
@@ -3021,13 +3989,23 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       jsxStylingBlocks
     );
 
-    // TONE-018: Raw Tailwind default radii & shadows bypassing --tone-radius-* / --tone-shadow-*
+    // TONE-018: Raw Tailwind default radii & shadows, stale superellipse(1.35), and non-circular rounded-full capsules
     if (signals.rawGeometryMatches.length > 0) {
+      const geomHints: string[] = [];
+      if (g2GeomStandalone?.stale135Found) {
+        geomHints.push("upgrade stale `superellipse(1.35)` to G² capsule `superellipse(1.06)`");
+      }
+      if (g2GeomStandalone?.nonCircularPillFound) {
+        geomHints.push(
+          "replace non-circular `rounded-full` capsules with `rounded-[var(--tone-radius-pill)]` (reserve `rounded-full` strictly for 1:1 circles)"
+        );
+      }
+      const extraHint = geomHints.length > 0 ? ` (${geomHints.join("; ")})` : "";
       pushViolation(
         "TONE-018",
         alignLevel,
         "tailwind-default-geometry",
-        `${alignLevel} replace raw Tailwind default geometry utilities (${signals.rawGeometryMatches.join(", ")}) with Tone UI radius/shadow tokens (\`rounded-[var(--tone-radius-md)]\`, \`shadow-[var(--tone-shadow-card)]\`, etc.) or run \`tone.mjs fix --write\`.`,
+        `${alignLevel} replace raw Tailwind default geometry utilities or stale G² capsule styles (${signals.rawGeometryMatches.join(", ")}) with Tone UI radius/shadow tokens (\`rounded-[var(--tone-radius-md)]\`, \`rounded-[var(--tone-radius-pill)]\`, \`shadow-[var(--tone-shadow-card)]\`, etc.)${extraHint} or run \`tone.mjs fix --write\`.`,
         {
           line: signals.firstGeometryLine,
           snippet: signals.firstGeometrySnippet,
@@ -3036,8 +4014,8 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       );
     }
 
-    // TONE-019: Heavily hand-styled raw native controls, blocking window.alert/confirm/prompt,
-    // and Enter-to-submit text inputs missing CJK IME `isComposing` guard.
+    // TONE-019: Heavily hand-styled raw native controls, blocking alert/confirm/prompt dialogs (P1-10),
+    // and Enter-to-submit text inputs missing CJK IME `isComposing` / `isImeComposing` guard (P1-11).
     // Official Tone UI primitives (`/* @tone-ui-primitive */` or repo module paths) intentionally wrap native controls.
     if (!isPrimitiveImpl) {
       const nativeControlParts: string[] = [];
@@ -3065,46 +4043,30 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
         nativeControlMatches.push(...uniqueTags);
       }
 
-      if (codeClean) {
-        const blockingDialogRe = /\bwindow\.(alert|confirm|prompt)\s*\(/g;
-        const blockingMatch = blockingDialogRe.exec(codeClean);
-        if (blockingMatch) {
-          const line = lineNumberAt(codeClean, blockingMatch.index);
-          if (nativeControlLine === undefined) {
-            nativeControlLine = line;
-            nativeControlSnippet = lineSnippetAt(codeClean, line);
-          }
-          const callLabel = `window.${blockingMatch[1]}()`;
-          nativeControlParts.push(
-            `replace blocking \`${callLabel}\` with \`ToneToast\` (Undo), \`ToneAlertDialog\`, or \`ToneDialog\``
-          );
-          nativeControlMatches.push(callLabel);
+      if (blockingDialogsStandalone && blockingDialogsStandalone.hits.length > 0) {
+        if (nativeControlLine === undefined) {
+          nativeControlLine = blockingDialogsStandalone.firstLine;
+          nativeControlSnippet = blockingDialogsStandalone.firstSnippet;
         }
+        const callList = blockingDialogsStandalone.hits.map((h) => `\`${h}\``).join(", ");
+        nativeControlParts.push(
+          `replace blocking native ${callList} with \`ToneToaster\` + Undo (reversible) or \`ToneConfirmDialog\` / \`ToneAlertDialog\` (irreversible)`
+        );
+        for (const hit of blockingDialogsStandalone.hits) {
+          if (!nativeControlMatches.includes(hit)) nativeControlMatches.push(hit);
+        }
+      }
 
-        for (const tag of jsxOpeningTags) {
-          if (!IME_TEXT_INPUT_TAGS.has(tag.tagName)) continue;
-          for (const attr of tag.attrs) {
-            if (attr.normalizedName !== "onKeyDown") continue;
-            const body = attr.rawValue;
-            if (
-              /\.key\s*===\s*["']Enter["']/.test(body) &&
-              /\b(?:submit|onSubmit|send|onSend|handleSend|handleSubmit|addTag|commit)\b/i.test(
-                body
-              ) &&
-              !/\b(?:isComposing|useToneIme|createToneIme|keyCode\s*===?\s*229|229)\b/.test(body)
-            ) {
-              const line = lineNumberAt(codeClean, attr.index);
-              if (nativeControlLine === undefined) {
-                nativeControlLine = line;
-                nativeControlSnippet = lineSnippetAt(codeClean, line);
-              }
-              const hit = `<${tag.tagName} onKeyDown>`;
-              nativeControlParts.push(
-                `guard CJK IME composition (\`e.nativeEvent.isComposing\`) before submitting on \`Enter\` inside \`${hit}\``
-              );
-              if (!nativeControlMatches.includes(hit)) nativeControlMatches.push(hit);
-            }
-          }
+      if (imeHandlersStandalone && imeHandlersStandalone.hits.length > 0) {
+        if (nativeControlLine === undefined) {
+          nativeControlLine = imeHandlersStandalone.firstLine;
+          nativeControlSnippet = imeHandlersStandalone.firstSnippet;
+        }
+        for (const hit of imeHandlersStandalone.hits) {
+          nativeControlParts.push(
+            `guard CJK IME composition (\`e.nativeEvent.isComposing || e.keyCode === 229\` or \`isImeComposing(e)\`) before submitting on \`Enter\` inside \`${hit}\``
+          );
+          if (!nativeControlMatches.includes(hit)) nativeControlMatches.push(hit);
         }
       }
 
@@ -3123,18 +4085,133 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       }
     }
 
-    // TONE-020: Nested bordered rounded containers (border-in-border wireframe clutter)
-    if (signals.nestedBorderCards.length > 0) {
-      const firstNested = signals.nestedBorderCards[0]!;
+    // TONE-020: Nested bordered rounded containers & P1-09 vertical-centering jump hazards on Tabs/Collapsible containers
+    if (signals.nestedBorderCards.length > 0 || verticalJumpHazardsStandalone.length > 0) {
+      const containerParts: string[] = [];
+      const containerMatches: string[] = [];
+      let containerLine: number | undefined;
+      let containerSnippet: string | undefined;
+
+      if (signals.nestedBorderCards.length > 0) {
+        const firstNested = signals.nestedBorderCards[0]!;
+        containerLine = firstNested.line;
+        containerSnippet = firstNested.snippet;
+        containerParts.push(
+          `NOT nest a bordered rounded container (\`<${firstNested.innerTag}>\`) inside another bordered container (\`<${firstNested.outerTag}>\`); use borderless recessed \`bg-[var(--tone-bg-subtle)]\` surface hierarchy instead`
+        );
+        containerMatches.push(`<${firstNested.outerTag}> > <${firstNested.innerTag}>`);
+      }
+
+      if (verticalJumpHazardsStandalone.length > 0) {
+        const firstJump = verticalJumpHazardsStandalone[0]!;
+        if (containerLine === undefined) {
+          containerLine = firstJump.line;
+          containerSnippet = firstJump.snippet;
+        }
+        containerParts.push(
+          `NOT vertically center container \`<${firstJump.containerTag}>\` with \`${firstJump.hazard}\` around ${firstJump.targetTag} (P1-09: content height changes will shift the trigger vertically; top-anchor with \`items-start\` / \`justify-start\` / \`mb-auto\`)`
+        );
+        for (const hit of verticalJumpHazardsStandalone.slice(0, 4)) {
+          const label = `${hit.hazard} -> ${hit.targetTag}`;
+          if (!containerMatches.includes(label)) containerMatches.push(label);
+        }
+      }
+
       pushViolation(
         "TONE-020",
         alignLevel,
         "nested-border-wireframe",
-        `${alignLevel} NOT nest a bordered rounded container (\`<${firstNested.innerTag}>\`) inside another bordered container (\`<${firstNested.outerTag}>\`); use borderless recessed \`bg-[var(--tone-bg-subtle)]\` surface hierarchy instead.`,
+        `${alignLevel} ${containerParts.join("; ")}.`,
         {
-          line: firstNested.line,
-          snippet: firstNested.snippet,
-          matches: [`<${firstNested.outerTag}> > <${firstNested.innerTag}>`],
+          line: containerLine,
+          snippet: containerSnippet,
+          matches: containerMatches,
+        }
+      );
+    }
+  } else {
+    // Standard mode advisory guards for G² continuous capsule, P1-10 native dialogs, P1-11 CJK IME safety, and P1-09 vertical jump hazards (non-breaking SHOULD warnings)
+    if (g2GeomStandalone && g2GeomStandalone.count > 0) {
+      const hints: string[] = [];
+      if (g2GeomStandalone.stale135Found) {
+        hints.push(
+          "upgrade deprecated `superellipse(1.35)` to Apple G² capsule `superellipse(1.06)`"
+        );
+      }
+      if (g2GeomStandalone.nonCircularPillFound) {
+        hints.push(
+          "replace non-circular `rounded-full` capsules with `rounded-[var(--tone-radius-pill)]` (reserve `rounded-full` strictly for 1:1 circles)"
+        );
+      }
+      pushViolation(
+        "TONE-018",
+        "SHOULD",
+        "tailwind-default-geometry",
+        `SHOULD ${hints.join(" and ")} (${g2GeomStandalone.matches.join(", ")}); run \`tone.mjs fix --write\` to autofix safely.`,
+        {
+          line: g2GeomStandalone.firstLine,
+          snippet: g2GeomStandalone.firstSnippet,
+          matches: g2GeomStandalone.matches,
+        }
+      );
+    }
+
+    const std019Parts: string[] = [];
+    const std019Matches: string[] = [];
+    let std019Line: number | undefined;
+    let std019Snippet: string | undefined;
+
+    if (blockingDialogsStandalone && blockingDialogsStandalone.hits.length > 0) {
+      std019Line = blockingDialogsStandalone.firstLine;
+      std019Snippet = blockingDialogsStandalone.firstSnippet;
+      const callList = blockingDialogsStandalone.hits.map((h) => `\`${h}\``).join(", ");
+      std019Parts.push(
+        `replace blocking native ${callList} with \`ToneToaster\` + Undo (reversible) or \`ToneConfirmDialog\` / \`ToneAlertDialog\` (irreversible)`
+      );
+      std019Matches.push(...blockingDialogsStandalone.hits);
+    }
+
+    if (imeHandlersStandalone && imeHandlersStandalone.hits.length > 0) {
+      if (std019Line === undefined) {
+        std019Line = imeHandlersStandalone.firstLine;
+        std019Snippet = imeHandlersStandalone.firstSnippet;
+      }
+      std019Parts.push(
+        `guard CJK IME composition (\`e.nativeEvent.isComposing || e.keyCode === 229\` or \`isImeComposing(e)\`) before submitting on \`Enter\` inside ${imeHandlersStandalone.hits.map((h) => `\`${h}\``).join(", ")}`
+      );
+      for (const hit of imeHandlersStandalone.hits) {
+        if (!std019Matches.includes(hit)) std019Matches.push(hit);
+      }
+    }
+
+    if (std019Parts.length > 0) {
+      pushViolation(
+        "TONE-019",
+        "SHOULD",
+        "styled-raw-native-control",
+        `SHOULD ${std019Parts.join("; ")}.`,
+        {
+          line: std019Line,
+          snippet: std019Snippet,
+          matches: std019Matches,
+        }
+      );
+    }
+
+    if (verticalJumpHazardsStandalone.length > 0) {
+      const firstJump = verticalJumpHazardsStandalone[0]!;
+      const matches = [
+        ...new Set(verticalJumpHazardsStandalone.map((h) => `${h.hazard} -> ${h.targetTag}`)),
+      ].slice(0, 6);
+      pushViolation(
+        "TONE-020",
+        "SHOULD",
+        "nested-border-wireframe",
+        `SHOULD NOT vertically center container \`<${firstJump.containerTag}>\` with \`${firstJump.hazard}\` around ${firstJump.targetTag} (P1-09: content height changes will shift the trigger vertically; top-anchor with \`items-start\` / \`justify-start\` / \`mb-auto\`).`,
+        {
+          line: firstJump.line,
+          snippet: firstJump.snippet,
+          matches,
         }
       );
     }

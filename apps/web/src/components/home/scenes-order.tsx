@@ -227,7 +227,28 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
 
               <ToneButton size="sm" variant="secondary" sound={false} onClick={toggleDoneSelected}>
                 <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isSelectedDone ? t("已完成", "Done") : t("标记完成", "Mark done")}</span>
+                <span className="inline-grid text-start">
+                  <span
+                    aria-hidden={!isSelectedDone || undefined}
+                    className={
+                      isSelectedDone
+                        ? "col-start-1 row-start-1"
+                        : "invisible col-start-1 row-start-1"
+                    }
+                  >
+                    {t("已完成", "Done")}
+                  </span>
+                  <span
+                    aria-hidden={isSelectedDone || undefined}
+                    className={
+                      isSelectedDone
+                        ? "invisible col-start-1 row-start-1"
+                        : "col-start-1 row-start-1"
+                    }
+                  >
+                    {t("标记完成", "Mark done")}
+                  </span>
+                </span>
               </ToneButton>
             </div>
 
@@ -260,7 +281,7 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
                       paddingLeft: "var(--tone-card-p)",
                       paddingRight: "var(--tone-card-p)",
                     }}
-                    className={`tone-focus tone-pressable flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 text-left transition-[min-height,padding,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${
+                    className={`tone-focus tone-pressable flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 text-start transition-[transform,min-height,padding,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${
                       isSelected
                         ? "bg-[var(--tone-bg-selected)]"
                         : "bg-transparent hover:bg-[var(--tone-bg-hover)]"
@@ -272,7 +293,7 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
 
                     <div className="flex shrink-0 items-center gap-4 sm:gap-6">
                       <ToneBadge tone={resolvedTone}>{resolvedStatus}</ToneBadge>
-                      <span className="tone-tabular w-[56px] text-right text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular w-[56px] text-end text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {t(row.timeZh, row.timeEn)}
                       </span>
                     </div>
@@ -286,7 +307,7 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
 
       {/* Quiet Control Bar: Scoped Polarity + 3-Tier Density */}
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl<SpecimenPolarity>
             ariaLabel={t("明暗模式", "Appearance")}
             size="sm"
@@ -310,7 +331,7 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
           />
         </div>
 
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl<DensityTier>
             ariaLabel={t("信息密度", "Density")}
             size="sm"
@@ -593,7 +614,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
         <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[164px_1fr]">
           {/* Anchored Persistent Mini Sidebar */}
           <LayoutGroup id={navGroupId}>
-            <div className="flex flex-row gap-1 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-2 sm:flex-col sm:border-r sm:border-b-0 sm:p-3">
+            <div className="flex flex-row gap-1 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-2 sm:flex-col sm:border-e sm:border-b-0 sm:p-3">
               {navItems.map((item) => {
                 const isActive = route === item.id;
                 return (
@@ -602,7 +623,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                     type="button"
                     aria-current={isActive && !detailId ? "page" : undefined}
                     onClick={() => handleSelectSidebarRoute(item.id)}
-                    className={`tone-focus tone-nav-item relative flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:flex-initial sm:justify-start ${
+                    className={`tone-focus tone-nav-item relative flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:h-9 sm:min-h-0 sm:flex-initial sm:justify-start ${
                       isActive
                         ? "font-semibold text-[var(--tone-ink)]"
                         : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -666,8 +687,14 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                         variant="secondary"
                         sound={false}
                         onClick={handlePopBack}
+                        className="tone-touch-target"
                       >
-                        <ArrowLeft size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                        <ArrowLeft
+                          size={12}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          className="tone-rtl-flip"
+                        />
                         <span>{t("返回", "Back")}</span>
                       </ToneButton>
                       <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -704,8 +731,30 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                         variant={unreadOnly ? "primary" : "secondary"}
                         sound={false}
                         onClick={handleToggleFilter}
+                        className="tone-touch-target"
                       >
-                        <span>{unreadOnly ? t("全部", "All") : t("仅看未读", "Unread")}</span>
+                        <span className="inline-grid text-center">
+                          <span
+                            aria-hidden={!unreadOnly || undefined}
+                            className={
+                              unreadOnly
+                                ? "col-start-1 row-start-1"
+                                : "invisible col-start-1 row-start-1"
+                            }
+                          >
+                            {t("全部", "All")}
+                          </span>
+                          <span
+                            aria-hidden={unreadOnly || undefined}
+                            className={
+                              unreadOnly
+                                ? "invisible col-start-1 row-start-1"
+                                : "col-start-1 row-start-1"
+                            }
+                          >
+                            {t("仅看未读", "Unread")}
+                          </span>
+                        </span>
                       </ToneButton>
                     </div>
 
@@ -715,7 +764,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                           key={item.id}
                           type="button"
                           onClick={() => handleDrillIn(item.id)}
-                          className="tone-focus tone-pressable flex h-[60px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-4 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                          className="tone-focus tone-pressable flex h-[60px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-4 text-start hover:bg-[var(--tone-bg-hover)]"
                         >
                           <div className="min-w-0">
                             <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -731,6 +780,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                               size={14}
                               strokeWidth={TONE_ICON_STROKE}
                               absoluteStrokeWidth
+                              className="tone-rtl-flip"
                             />
                           </div>
                         </button>
@@ -792,7 +842,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
 
       {/* Quiet Control Bar: Spatial Route Transition Modes */}
       <div className="flex flex-wrap items-center justify-start gap-3">
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl<SpatialModeKey>
             ariaLabel={t("转场方式", "Transition")}
             size="sm"
@@ -1092,7 +1142,7 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
                       variant="secondary"
                       sound={false}
                       onClick={() => handleArchiveItem(item, idx)}
-                      className="shrink-0"
+                      className="tone-touch-target shrink-0"
                     >
                       <Archive size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{t("归档", "Archive")}</span>
@@ -1130,7 +1180,13 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
                   </span>
                 </div>
 
-                <ToneButton size="xs" variant="primary" sound={false} onClick={handleUndoArchive}>
+                <ToneButton
+                  size="xs"
+                  variant="primary"
+                  sound={false}
+                  onClick={handleUndoArchive}
+                  className="tone-touch-target"
+                >
                   <Undo2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{t("撤销", "Undo")}</span>
                 </ToneButton>
@@ -1152,7 +1208,7 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
       </div>
 
       {/* Right / Bottom Panel — Minimalist Micro-Acoustics Bench */}
-      <div className="tone-precision-grid flex min-w-0 flex-col justify-between gap-5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-5 sm:p-8 lg:border-t-0 lg:border-l">
+      <div className="tone-precision-grid flex min-w-0 flex-col justify-between gap-5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-5 sm:p-8 lg:border-s lg:border-t-0">
         {/* Oscilloscope Card + Corner Mute Switch */}
         <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 pt-3.5 pb-4 shadow-[var(--tone-shadow-xs)]">
           <div className="mb-1 flex items-center justify-end gap-2">

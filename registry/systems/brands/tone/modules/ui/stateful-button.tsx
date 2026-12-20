@@ -28,7 +28,8 @@ export type ToneStatefulButtonVariant = Extract<
 >;
 
 /**
- * Width-morphing stateful button (idle -> loading -> success stroke draw -> idle).
+ * Width-locked stateful button (idle -> loading -> success stroke draw -> idle)
+ * with zero horizontal layout jitter across state transitions.
  */
 export function ToneStatefulButton({
   ref,
@@ -57,7 +58,7 @@ export function ToneStatefulButton({
   errorLabel?: string;
   onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
   variant?: ToneStatefulButtonVariant;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   locale?: ToneLocale;
   className?: string;
 }) {
@@ -69,13 +70,16 @@ export function ToneStatefulButton({
   const enterTx = resolveToneTransition(TONE_ENTER_TRANSITION, motionMode);
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const shakeTx = resolveToneTransition(TONE_ERROR_SHAKE.transition, motionMode);
+  const resolvedLoadingLabel = loadingLabel ?? idleLabel;
+  const resolvedSuccessLabel = successLabel ?? (isZh ? "已完成" : "Done");
+  const resolvedErrorLabel = errorLabel ?? (isZh ? "重试" : "Retry");
   const label =
     status === "loading"
-      ? (loadingLabel ?? idleLabel)
+      ? resolvedLoadingLabel
       : status === "success"
-        ? (successLabel ?? (isZh ? "已完成" : "Done"))
+        ? resolvedSuccessLabel
         : status === "error"
-          ? (errorLabel ?? (isZh ? "重试" : "Retry"))
+          ? resolvedErrorLabel
           : idleLabel;
 
   const glassCtx = useToneGlassContext();
@@ -87,28 +91,41 @@ export function ToneStatefulButton({
 
   const sizeCls =
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] px-3.5 text-[length:var(--tone-text-sm)]"
-      : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
+      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
+      : size === "lg"
+        ? "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
 
-  const iconMotion = reduced
-    ? {
-        initial: { opacity: 0 },
-        animate: { opacity: 1 },
-        exit: { opacity: 0, transition: exitTx },
-        transition: enterTx,
-      }
-    : {
-        initial: { opacity: 0, scale: 0.65 },
-        animate: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.65, transition: exitTx },
-        transition: enterTx,
-      };
+  const iconMotion =
+    motionMode === "instant"
+      ? {
+          initial: false as const,
+          animate: { opacity: 1 },
+          exit: undefined,
+          transition: enterTx,
+        }
+      : reduced
+        ? {
+            initial: { opacity: 0 },
+            animate: { opacity: 1 },
+            exit: { opacity: 0, transition: exitTx },
+            transition: enterTx,
+          }
+        : {
+            initial: { opacity: 0, scale: 0.65 },
+            animate: { opacity: 1, scale: 1 },
+            exit: { opacity: 0, scale: 0.65, transition: exitTx },
+            transition: enterTx,
+          };
 
   return (
     <motion.button
       ref={ref}
       type="button"
-      layout={!reduced}
+      data-status={status}
+      data-variant={effectiveVariant}
+      data-size={size}
+      aria-busy={status === "loading" || undefined}
       animate={!reduced && status === "error" ? { x: TONE_ERROR_SHAKE.x } : { x: 0 }}
       whileTap={
         !reduced && status !== "loading" && !disabled
@@ -119,7 +136,6 @@ export function ToneStatefulButton({
           : undefined
       }
       transition={{
-        layout: springTx,
         x: shakeTx,
         scale: springTx,
       }}
@@ -127,54 +143,83 @@ export function ToneStatefulButton({
       onClick={(e) => onClick?.(e)}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "tone-focus relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-visible rounded-[var(--tone-radius-md)] border font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:cursor-wait",
+        "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:cursor-wait",
         variantCls,
         sizeCls,
         className
       )}
       {...rest}
     >
-      <AnimatePresence mode="popLayout" initial={false}>
-        {status === "loading" && (
-          <motion.span
-            key="spin"
-            {...iconMotion}
-            className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+      <span className="relative inline-grid items-center justify-items-center">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap select-none"
+        >
+          <span>{idleLabel}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap select-none"
+        >
+          <span className="inline-block h-3.5 w-3.5 shrink-0" />
+          <span>{resolvedLoadingLabel}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap select-none"
+        >
+          <span className="inline-block h-3.5 w-3.5 shrink-0" />
+          <span>{resolvedSuccessLabel}</span>
+        </span>
+        {(errorLabel !== undefined || status === "error") && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap select-none"
           >
-            <ToneSpinner
-              size="sm"
-              role="presentation"
-              aria-hidden="true"
-              className="text-current"
-            />
-          </motion.span>
+            <span className="inline-block h-3.5 w-3.5 shrink-0" />
+            <span>{resolvedErrorLabel}</span>
+          </span>
         )}
-        {status === "success" && (
-          <motion.span
-            key="ok"
-            {...iconMotion}
-            className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
-          >
-            <ToneIconCheck size={14} active />
-          </motion.span>
-        )}
-        {status === "error" && (
-          <motion.span
-            key="err"
-            {...iconMotion}
-            className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
-          >
-            <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </motion.span>
-        )}
-      </AnimatePresence>
-      <motion.span
-        layout={reduced ? false : "position"}
-        transition={springTx}
-        className="inline-flex items-center"
-      >
-        <ToneTextMorph text={label} />
-      </motion.span>
+        <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {status === "loading" && (
+              <motion.span
+                key="spin"
+                {...iconMotion}
+                className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+              >
+                <ToneSpinner
+                  size="sm"
+                  role="presentation"
+                  aria-hidden="true"
+                  className="text-current"
+                />
+              </motion.span>
+            )}
+            {status === "success" && (
+              <motion.span
+                key="ok"
+                {...iconMotion}
+                className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+              >
+                <ToneIconCheck size={14} active />
+              </motion.span>
+            )}
+            {status === "error" && (
+              <motion.span
+                key="err"
+                {...iconMotion}
+                className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+              >
+                <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </motion.span>
+            )}
+          </AnimatePresence>
+          <span className="inline-flex items-center">
+            <ToneTextMorph text={label} />
+          </span>
+        </span>
+      </span>
     </motion.button>
   );
 }

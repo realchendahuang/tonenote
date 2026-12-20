@@ -35,6 +35,12 @@
   font-size: var(--tone-text-sm, 0.8125rem);
 }
 
+.tone-badge[data-radius="pill"],
+.tone-badge.tone-radius-pill {
+  border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
+}
+
 .tone-badge[data-tone="neutral"]:not([data-iconic="true"]) {
   background-color: var(--tone-bg-subtle);
   color: var(--tone-ink-secondary);

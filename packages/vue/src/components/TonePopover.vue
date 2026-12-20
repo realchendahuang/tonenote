@@ -177,7 +177,7 @@ function handleWrapClick() {
 }
 
 function handleTriggerKeyDown(e: KeyboardEvent) {
-  if (hasFocusableChild.value) return;
+  if (hasFocusableChild.value || e.isComposing || e.keyCode === 229) return;
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     toggle();
@@ -269,7 +269,7 @@ onUnmounted(() => {
       >
         <button
           type="button"
-          class="tone-btn"
+          class="tone-btn tone-pressable tone-touch-target"
           data-variant="secondary"
           :aria-expanded="open ? 'true' : 'false'"
           :aria-controls="contentId"

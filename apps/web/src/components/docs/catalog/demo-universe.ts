@@ -93,10 +93,10 @@ export interface AlderSiteRow {
   readonly nameZh: string;
   readonly nameEn: string;
   readonly region: string;
-  readonly firmware: string;
+  readonly version: string;
   readonly uptime: string;
   readonly p95Ms: number;
-  readonly outputMw: string;
+  readonly wordCount: string;
   readonly status: "online" | "degraded";
 }
 
@@ -107,10 +107,10 @@ export const ALDER_SITES: readonly AlderSiteRow[] = [
     nameZh: "产品设计规范手册",
     nameEn: "Design Handbook v3",
     region: "cn-east-1",
-    firmware: "3.4.2",
+    version: "3.4.2",
     uptime: "99.47%",
     p95Ms: 37,
-    outputMw: "1,284 字",
+    wordCount: "1,284",
     status: "online",
   },
   {
@@ -119,10 +119,10 @@ export const ALDER_SITES: readonly AlderSiteRow[] = [
     nameZh: "Q4 版本发布说明",
     nameEn: "Q4 Release Notes",
     region: "jp-east-1",
-    firmware: "3.4.2",
+    version: "3.4.2",
     uptime: "99.12%",
     p95Ms: 29,
-    outputMw: "962 字",
+    wordCount: "962",
     status: "online",
   },
   {
@@ -131,10 +131,10 @@ export const ALDER_SITES: readonly AlderSiteRow[] = [
     nameZh: "移动端输入适配方案",
     nameEn: "Mobile Input Spec",
     region: "eu-west-3",
-    firmware: "3.5.0-rc2",
+    version: "3.5.0-rc2",
     uptime: "96.84%",
     p95Ms: 84,
-    outputMw: "2,180 字",
+    wordCount: "2,180",
     status: "degraded",
   },
   {
@@ -143,10 +143,10 @@ export const ALDER_SITES: readonly AlderSiteRow[] = [
     nameZh: "新成员入职指南",
     nameEn: "Onboarding Guide",
     region: "cn-north-1",
-    firmware: "3.4.1",
+    version: "3.4.1",
     uptime: "99.38%",
     p95Ms: 23,
-    outputMw: "1,742 字",
+    wordCount: "1,742",
     status: "online",
   },
   {
@@ -155,10 +155,10 @@ export const ALDER_SITES: readonly AlderSiteRow[] = [
     nameZh: "开放接口文档索引",
     nameEn: "Public API Index",
     region: "eu-north-1",
-    firmware: "3.4.2",
+    version: "3.4.2",
     uptime: "98.91%",
     p95Ms: 31,
-    outputMw: "3,390 字",
+    wordCount: "3,390",
     status: "online",
   },
 ] as const;
@@ -171,20 +171,18 @@ export const ALDER_ENDPOINTS = [
 ] as const;
 
 export const ALDER_METRICS = {
-  onlineInverters: 1482,
-  onlineInvertersDelta: "+1.83%",
-  yesterdayMwh: 418.6,
-  yesterdayMwhLabel: "418.6 MWh",
-  yesterdayMwhDelta: "+6.42%",
-  monthMwhLabel: "1,742 MWh",
-  monthMwhDelta: "+9.14%",
-  arbitrageNetUsd: 48390,
-  arbitrageDeltaNum: 3.17,
-  arbitrageDeltaLabel: "+3.17%",
-  telemetryP95Ms: 37,
-  telemetryP95Delta: "-4.6%",
-  fleetTotalStations: 148,
-  fleetSyncBatch: 46,
+  activeDocs: 1482,
+  activeDocsDelta: "+1.83%",
+  yesterdayViewsLabel: "14,820",
+  yesterdayViewsDelta: "+6.42%",
+  monthViewsLabel: "62,480",
+  monthViewsDelta: "+11.27%",
+  monthlyRevenueUsd: 48390,
+  monthlyRevenueDeltaNum: 8.64,
+  syncP95Ms: 37,
+  syncP95Delta: "-14 ms",
+  workspaceTotal: 148,
+  workspaceSyncBatch: 46,
 } as const;
 
 export const ALDER_TIMESTAMPS = {
@@ -197,9 +195,9 @@ export const ALDER_TIMESTAMPS = {
 
 export const ALDER_FLEET_COUNTS: Record<string, number> = {
   all: 148,
-  storage: 46,
-  wind: 38,
-  solar: 64,
+  guides: 46,
+  specs: 38,
+  notes: 64,
 };
 
 export interface AlderTicket {
@@ -317,7 +315,7 @@ export const ALDER_DOCS = {
     metaZh: "季度报告 · PDF / MD",
     metaEn: "Quarterly Report · PDF / MD",
   },
-  telemetrySpec: {
+  syncSpec: {
     zh: "文档同步与冲突合并协议（REST / WebSocket）",
     en: "Doc Sync & Merge Spec (REST / WebSocket)",
     url: "https://tonenote.app/docs/sync-protocol",

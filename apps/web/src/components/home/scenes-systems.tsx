@@ -38,10 +38,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, RotateCw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { type HomeSceneProps, useIsCompactViewport } from "@/components/home/scene-kit";
 import { SiteCopyButton } from "@/components/site/code";
-import { SYSTEM_TOPICS } from "@/components/system/system-topics";
 import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
@@ -402,10 +400,10 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                   {t("可用率", "SLA")}
                 </span>
                 <span
-                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  className={`tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     activeIndex !== null
-                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
+                      ? "text-[var(--tone-accent-ink)]"
+                      : "text-[var(--tone-ink-muted)]"
                   }`}
                 >
                   {activeLabel ?? horizon.toUpperCase()}
@@ -436,10 +434,10 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                   {t("构成占比", "Mix")}
                 </span>
                 <span
-                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  className={`tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     activeIndex !== null
-                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
+                      ? "text-[var(--tone-accent-ink)]"
+                      : "text-[var(--tone-ink-muted)]"
                   }`}
                 >
                   {activeLabel ?? horizon.toUpperCase()}
@@ -517,7 +515,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                     }
                   }}
                   onClick={() => handleToggleMoment(idx)}
-                  className={`tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] sm:min-w-[34px] sm:px-2.5 sm:text-[length:calc(13px*var(--tone-font-scale,1))] ${
+                  className={`tone-touch-target tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] sm:min-w-[34px] sm:px-2.5 sm:text-[length:calc(13px*var(--tone-font-scale,1))] ${
                     isActive
                       ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
                       : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -935,8 +933,8 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                 />
                 <ToneThinkingShimmer
                   text={t(
-                    "正在推导 OKLCH 对比度与 52 条三层规则…",
-                    "Deriving OKLCH contrast & 52 rules…"
+                    "正在推导 OKLCH 对比度与合规规则…",
+                    "Deriving OKLCH contrast & compliance rules…"
                   )}
                   className="truncate"
                 />
@@ -1032,7 +1030,7 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   setTreePhase("active");
                 }}
                 aria-label={t("重置审批", "Reset approval")}
-                className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               >
                 <RotateCw className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               </motion.button>
@@ -1054,7 +1052,7 @@ const AI_MODELS: ReadonlyArray<ToneModelOption> = [
   { value: "gpt-5", label: "GPT-5", group: "Flagship", contextWindow: "400K" },
 ];
 
-const SKILL_INSTALL_CMD = "npx skills add realchendahuang/tonenote";
+const SKILL_INSTALL_CMD = "curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh";
 const WORKBENCH_MAX_TOKENS = 128_000;
 
 export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
@@ -1188,7 +1186,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
   return (
     <div className="flex w-full flex-col gap-3.5 sm:gap-6">
       {/* Live AI-Native Workbench Stage */}
-      <div className="flex flex-col gap-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)] sm:gap-5 sm:p-8 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
+      <div className="flex flex-col gap-3.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4 sm:gap-5 sm:p-6">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2.5 sm:pb-3">
           <span className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
             {tokenTelemetry.modelLabel}
@@ -1235,7 +1233,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
 
       {/* Whisper-Quiet Single Install & Explore Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex max-w-full min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1 pr-1 pl-3.5">
+        <div className="flex max-w-full min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1 ps-3.5 pe-1">
           <span
             aria-hidden="true"
             className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] select-none"
@@ -1253,32 +1251,40 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             to={getLocalizedComponentsRoute(locale)}
             onPointerEnter={() => preloadRouteSection("components")}
             onFocus={() => preloadRouteSection("components")}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
-            <span>
-              {COMPONENT_CATALOG_INDEX.length} {t("组件", "Components")}
-            </span>
-            <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            <span>{t("组件", "Components")}</span>
+            <ArrowUpRight
+              className="tone-rtl-flip size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
           </Link>
           <Link
             to={getLocalizedSystemRoute(locale)}
             onPointerEnter={() => preloadRouteSection("system")}
             onFocus={() => preloadRouteSection("system")}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
-            <span>
-              {SYSTEM_TOPICS.length} {t("规范", "Specs")}
-            </span>
-            <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            <span>{t("规范", "Specs")}</span>
+            <ArrowUpRight
+              className="tone-rtl-flip size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
           </Link>
           <Link
             to={getLocalizedAiRoute(locale)}
             onPointerEnter={() => preloadRouteSection("ai")}
             onFocus={() => preloadRouteSection("ai")}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
           >
             <span>AI</span>
-            <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            <ArrowUpRight
+              className="tone-rtl-flip size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
           </Link>
         </div>
       </div>

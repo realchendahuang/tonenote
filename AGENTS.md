@@ -1,6 +1,6 @@
 # ToneNote / Tone UI — Project Agent Instructions
 
-This repository hosts **Tone UI (`TN-BRAND-111`, v1.2)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
+This repository hosts **Tone UI (`TN-BRAND-111`, v1.3)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
 
 ## 1. Source-of-Truth Boundaries (Zero-Drift Architecture)
 
@@ -50,8 +50,13 @@ Update all four places together — missing `scripts/site-meta.ts` prevents SSG 
   - Combined parallel gate: `pnpm run build && pnpm run verify:gate` (runs both `verify:visual` 16 `TONE-VIS-*` and `verify:motion` 12 `TONE-MOT-*` suites in parallel on one shared preview server).
   - Individual suites: `pnpm run verify:visual` / `pnpm run verify:motion`.
 - Golden visual screenshot regression: `pnpm run verify:snapshots` (refresh intentional UI diffs with `pnpm run verify:snapshots:update`)
-- **Tiered Cloudflare deployment**:
-  - **Fast iteration (`pnpm run deploy:fast`)**: For copy, link, metadata, or small localized tweaks during rapid iteration — runs `typecheck + lint + build + wrangler deploy` (incremental asset upload, ~30s total).
-  - **Full gated deploy (`pnpm deploy`)**: Mandatory for layout/token/CSS/component/motion/registry architecture changes, final sign-off at the end of an iteration series, and before cutting any release (`build && validate:registry --strict && verify:gate && wrangler deploy`).
+- **Agile tiered Cloudflare deployment (anti-slowdown rules — mandatory)**:
+  1. **Local HMR first**: During iterative UI/copy/style polish, run `pnpm --filter @tonenote/web dev` (`<200ms` HMR) instead of deploying after every micro-edit.
+  2. **Default fast deploy (`pnpm run deploy:fast`)**: Runs `@tonenote/web typecheck + oxlint + build:fast + wrangler deploy`. `build:fast` intentionally skips redundant `build:registry` (run `pnpm run build:registry` manually only when editing `packages/tokens`, `registry/`, `SKILL.md`, or route metadata), minifies HTML, renders full SSR on 20 core `en`/`zh` routes + byte-stable `<head>` meta-complete SPA shells on the remaining 2,282 routes (preserving HTTP `200` on every URL), and skips disk writes for unchanged HTML files. Pair with targeted single-file Vitest runs rather than the full 59-file suite on small edits.
+  3. **Never ping-pong between `build` (full ~229 MB) and `build:fast` (~20 MB) locally**: Switching modes rewrites all 2,282 non-core HTML files and forces Wrangler to re-upload them (`+40–350s`). Keep local iteration on `build:fast` / `deploy:fast`.
+  4. **Never run `verify:gate` separately right before `pnpm run deploy`**: `pnpm run deploy` already embeds `verify:gate` (avoids duplicating the ~72s browser gate).
+  5. **Full gated deploy (`pnpm run deploy`)**: Reserve for releases, token/CSS/registry/motion architecture changes, or final end-of-series sign-off (`build` full 10-locale minified SSR + `validate:registry --strict` + `verify:gate` + `wrangler deploy`).
+  6. **Preserve stable asset entrypoints**: Keep `modulePreload: false` and non-hashed `/app/index.js` + `/app/style.css` in `apps/web/vite.config.ts`; never inject volatile per-chunk `<link rel="modulepreload">` tags into prerendered HTML (doing so invalidates all 2,302 static HTML pages on every edit).
+  7. **Remote CI builds (recommended zero-upload-wait path)**: Connect Cloudflare Workers Git Builds to `main` (`pnpm run build` -> `apps/web/dist/client`) so full 10-locale SSR builds and edge-local asset uploads run inside Cloudflare instead of over local uplink.
 - After deploying, verify HTTP `200` on newly added routes, `/r/tone/*.json`, `/r/tone/docs/*.md`, and `/packs/tone/SKILL.md`.
 - **Versioning & Release Scope**: Only design-system deliverable changes (tokens, CSS/components, SDK/json-render, native exports, `SKILL.md`/`DESIGN.md`, `tone.mjs` audit rules) bump SemVer (`TONE_UI_VERSION`) and cut a GitHub Release (`v1.x.y`, marked `Latest`). Documentation-site-only updates deploy continuously without bumping version. Offline binary font packs use independent `fonts-v*` tags (`--latest=false`).

@@ -12,6 +12,8 @@ export const DEFAULT_LOCALE: Locale = "en";
 export type LocalizedHomeRoute = `/${Locale}`;
 export type LocalizedComponentsRoute = `/${Locale}/components`;
 export type LocalizedComponentDetailRoute = `/${Locale}/components/$name`;
+export type LocalizedPatternsRoute = `/${Locale}/patterns`;
+export type LocalizedPatternDetailRoute = `/${Locale}/patterns/$name`;
 export type LocalizedSystemRoute = `/${Locale}/system`;
 export type LocalizedSystemTopicRoute = `/${Locale}/system/$topic`;
 export type LocalizedAboutRoute = `/${Locale}/about`;
@@ -46,6 +48,14 @@ export function getLocalizedComponentsRoute(locale: Locale): LocalizedComponents
 
 export function getLocalizedComponentDetailRoute(locale: Locale): LocalizedComponentDetailRoute {
   return `/${locale}/components/$name`;
+}
+
+export function getLocalizedPatternsRoute(locale: Locale): LocalizedPatternsRoute {
+  return `/${locale}/patterns`;
+}
+
+export function getLocalizedPatternDetailRoute(locale: Locale): LocalizedPatternDetailRoute {
+  return `/${locale}/patterns/$name`;
 }
 
 export function getLocalizedSystemRoute(locale: Locale): LocalizedSystemRoute {

@@ -701,10 +701,10 @@ describe("build/CLI/SEO security & zero-drift regressions", () => {
       new URL("https://tonenote.chendahuang.com/zh-tw/system/tokens")
     );
     expect(zhTwTopicMeta.description).toMatch(/[\u4e00-\u9fff]/);
-    expect(zhTwTopicMeta.title).toContain("系統");
+    expect(zhTwTopicMeta.title).toContain("設計規範");
 
     const llms = renderLlmsTxt();
-    expect(llms).toMatch(/TONE-MOT-001–\d{3}/);
+    expect(llms).toMatch(/`TONE-MOT-001`–`\d{3}`/);
 
     const nativeFallbacksTs = renderNativeFallbacksGeneratedTs();
     expect(nativeFallbacksTs).toContain('"pressRelease"');

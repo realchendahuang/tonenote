@@ -317,9 +317,9 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                 }
                 onSelect?.(node.id);
               }}
-              style={{ paddingLeft: `${depth * 14 + 8}px` }}
+              style={{ paddingInlineStart: `${depth * 14 + 8}px` }}
               className={toneCn(
-                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)]",
+                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pe-2.5 text-start text-[length:var(--tone-text-caption)]",
                 isSelected
                   ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -347,7 +347,12 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                     transition={springTx}
                     className="inline-flex shrink-0 text-[var(--tone-ink-faint)]"
                   >
-                    <ChevronRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <ChevronRight
+                      size={12}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      className={!isOpen ? "tone-rtl-flip" : undefined}
+                    />
                   </motion.span>
                 ) : (
                   <span className="inline-block w-3 shrink-0" />
@@ -411,7 +416,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                 </span>
               </span>
               {node.badge && (
-                <span className="relative z-10 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                <span className="tone-tabular relative z-10 inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                   {node.badge}
                 </span>
               )}
@@ -422,7 +427,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                 <div role="group" className="relative">
                   <span
                     aria-hidden="true"
-                    style={{ left: `${depth * 14 + 13}px` }}
+                    style={{ insetInlineStart: `${depth * 14 + 13}px` }}
                     className="pointer-events-none absolute top-0.5 bottom-1.5 w-px bg-[var(--tone-border-subtle)]"
                   />
                   {renderNodes(node.children, depth + 1, node.id)}
@@ -490,7 +495,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                 style={{
                   position: "absolute",
                   top: 0,
-                  left: 0,
+                  insetInlineStart: 0,
                   width: "100%",
                   transform: `translateY(${vRow.start}px)`,
                 }}
@@ -504,9 +509,9 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                     if (isBranch) setExpandedFor(node.id, !isOpen);
                     onSelect?.(node.id);
                   }}
-                  style={{ paddingLeft: `${depth * 14 + 8}px` }}
+                  style={{ paddingInlineStart: `${depth * 14 + 8}px` }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)]",
+                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pe-2.5 text-start text-[length:var(--tone-text-caption)]",
                     isSelected
                       ? "tone-nav-item-active"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -525,6 +530,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                           size={12}
                           strokeWidth={TONE_ICON_STROKE}
                           absoluteStrokeWidth
+                          className={!isOpen ? "tone-rtl-flip" : undefined}
                         />
                       </span>
                     ) : (
@@ -586,7 +592,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                     </span>
                   </span>
                   {node.badge && (
-                    <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                       {node.badge}
                     </span>
                   )}

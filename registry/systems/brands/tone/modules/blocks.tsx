@@ -88,7 +88,7 @@ import {
   type ToneNotificationItem,
   type TonePermissionMap,
 } from "./patterns";
-import { triggerToneHaptic, useToneLocale } from "./runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale } from "./runtime";
 import { ToneAppShell, TonePageHeader, ToneSettingsSection } from "./shells";
 import { ToneAlert } from "./ui/alert";
 import { ToneApprovalCard } from "./ui/approval-card";
@@ -242,7 +242,7 @@ export function ToneAuthGlassBlock({
   return (
     <div
       className={toneCn(
-        "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail)] p-5 sm:p-8",
+        "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] p-5 sm:p-8",
         className
       )}
     >
@@ -265,7 +265,6 @@ export function ToneAuthGlassBlock({
             </>
           )}
         </div>
-        <ToneBadge tone="success">TLS 1.3</ToneBadge>
       </div>
 
       <div className="relative z-10 w-full max-w-[388px] pt-6">
@@ -294,6 +293,11 @@ export function ToneAuthGlassBlock({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (isImeComposing(e) && e.key === "Enter") {
+                      e.preventDefault();
+                    }
+                  }}
                   placeholder="zhiyao@tonenote.app"
                   autoComplete="email"
                 />
@@ -351,7 +355,7 @@ export function ToneAuthGlassBlock({
                     verifyCode("842916");
                   }}
                   style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="tone-focus cursor-pointer font-medium text-[var(--tone-accent-ink)] hover:underline"
+                  className="tone-focus tone-touch-target cursor-pointer font-medium text-[var(--tone-accent-ink)] hover:underline"
                 >
                   {isZh ? "填入演示码 842916" : "Fill demo code 842916"}
                 </button>
@@ -379,7 +383,7 @@ export function ToneAuthGlassBlock({
           {step === "success" && (
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[var(--tone-success-ink)]">
                   <CheckCircle2 size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -503,6 +507,7 @@ function ToneSettingsWorkspaceInner({
     >
       <ToneAppShell
         contained={contained}
+        mainAs={contained ? "div" : "main"}
         sidebarWidth={184}
         locale={activeLocale}
         mobileTitle={isZh ? "工作区设置" : "Workspace Settings"}
@@ -554,7 +559,7 @@ function ToneSettingsWorkspaceInner({
           />
         }
         header={
-          <div className="flex h-12 items-center justify-between gap-3 px-5">
+          <div className="flex w-full min-w-0 items-center justify-between gap-3">
             <span
               style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
               className="truncate text-[var(--tone-ink-muted)]"
@@ -569,6 +574,7 @@ function ToneSettingsWorkspaceInner({
       >
         <div className="space-y-6">
           <TonePageHeader
+            headingAs={contained ? "h2" : "h1"}
             breadcrumb={
               <ToneBreadcrumb
                 items={[
@@ -697,7 +703,7 @@ function ToneSettingsWorkspaceInner({
                         setGlassEnabled(checked);
                         sound.play(checked ? "toggle-on" : "toggle-off");
                       }}
-                      label={isZh ? "浮层玻璃" : "Overlay Glass"}
+                      label={isZh ? "毛玻璃浮层" : "Overlay Glass"}
                     />
                     <ToneSwitch
                       checked={sound.enabled}
@@ -798,7 +804,7 @@ function ToneSettingsWorkspaceInner({
                     </>
                   }
                 >
-                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
                     {[
                       { device: "MacBook Pro · Safari 19", loc: "HKG · Current", active: true },
                       {
@@ -1110,7 +1116,7 @@ export function ToneAiWorkspaceBlock({
       )}
     >
       {/* Left Thread Sidebar */}
-      <aside className="flex flex-col border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 lg:border-r lg:border-b-0">
+      <aside className="flex flex-col border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 lg:border-e lg:border-b-0">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ToneIcon icon={Cpu} size="sm" weight="duotone" />
@@ -1118,7 +1124,7 @@ export function ToneAiWorkspaceBlock({
               style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-ink)]"
             >
-              {isZh ? "Agent 会话" : "Agent Threads"}
+              {isZh ? "智能体会话" : "Agent Threads"}
             </span>
           </div>
           <ToneButton
@@ -1142,7 +1148,7 @@ export function ToneAiWorkspaceBlock({
                 onClick={() => setActiveThreadId(t.id)}
                 style={{ fontSize: "var(--tone-text-caption)" }}
                 className={toneCn(
-                  "tone-focus flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] lg:w-full",
+                  "tone-focus flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-micro)] lg:w-full [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                   active
                     ? "tone-nav-item-active text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -1216,7 +1222,7 @@ export function ToneAiWorkspaceBlock({
             locale={activeLocale}
           />
 
-          <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+          <div className="px-0.5">
             <ToneStreamMarkdown
               mode="streaming"
               isAnimating={streaming}
@@ -1248,11 +1254,7 @@ export function ToneAiWorkspaceBlock({
               <ToneChatMessage role="user" content={turn.user} />
               <ToneChatMessage
                 role="assistant"
-                content={
-                  <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-                    <ToneStreamMarkdown mode="static">{turn.assistant}</ToneStreamMarkdown>
-                  </div>
-                }
+                content={<ToneStreamMarkdown mode="static">{turn.assistant}</ToneStreamMarkdown>}
               />
             </div>
           ))}
@@ -1613,6 +1615,8 @@ export interface ToneEditorialPortalBlockProps {
   entries?: ReadonlyArray<TonePortalDirectoryEntry>;
   /** Optional custom maintainer list */
   maintainers?: ReadonlyArray<{ name: string; src?: string }>;
+  /** Heading level for the hero title (default `"h1"`) */
+  headingAs?: "h1" | "h2" | "h3";
   locale?: ToneLocale;
   className?: string;
 }
@@ -1693,6 +1697,7 @@ export function ToneEditorialPortalBlock({
   title,
   entries,
   maintainers,
+  headingAs = "h1",
   locale,
   className = "",
 }: ToneEditorialPortalBlockProps) {
@@ -1754,7 +1759,7 @@ export function ToneEditorialPortalBlock({
               ].map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5"
+                  className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5"
                 >
                   <div
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -1805,7 +1810,7 @@ export function ToneEditorialPortalBlock({
         meta: "3 Targets",
         stage: (
           <div className="space-y-4">
-            <div className="divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+            <div className="divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
               {[
                 { target: "SwiftUI · iOS 26", file: "ToneTokens.swift", status: "Ready" },
                 { target: "Jetpack Compose", file: "ToneTheme.kt", status: "Ready" },
@@ -1866,7 +1871,7 @@ export function ToneEditorialPortalBlock({
                 },
               ]}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-4 py-3">
               <span
                 style={{ fontSize: "var(--tone-text-sm)" }}
                 className="text-[var(--tone-ink-secondary)]"
@@ -1921,6 +1926,7 @@ export function ToneEditorialPortalBlock({
     >
       {/* 1. Architectural Brand Hero */}
       <ToneEditorialHero
+        headingAs={headingAs}
         locale={activeLocale}
         maxWidth="xl"
         size="md"
@@ -2258,8 +2264,8 @@ export function ToneBillingTeamBlock({
           ariaLabel={isZh ? "管理模块" : "Admin sections"}
           items={[
             { value: "billing", label: isZh ? "配额与方案" : "Plan & Usage" },
-            { value: "rbac", label: isZh ? "RBAC 权限" : "RBAC Matrix" },
-            { value: "keys", label: "API Keys", badge: apiKeys.length },
+            { value: "rbac", label: isZh ? "权限" : "Roles" },
+            { value: "keys", label: isZh ? "密钥" : "API Keys", badge: apiKeys.length },
           ]}
         />
       </div>
@@ -2373,7 +2379,6 @@ export function ToneBillingTeamBlock({
                   monthlyPrice: 29,
                   yearlyPrice: 24,
                   unit: isZh ? "/席位·月" : "/seat/mo",
-                  badge: isZh ? "当前主力" : "Recommended",
                   featured: true,
                   ctaLabel:
                     selectedPlan === "pro"
@@ -2578,7 +2583,7 @@ export function ToneOnboardingWizardBlock({
   return (
     <div
       className={toneCn(
-        "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail)] p-5 sm:p-8",
+        "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] p-5 sm:p-8",
         className
       )}
     >
@@ -2587,10 +2592,10 @@ export function ToneOnboardingWizardBlock({
         {WIZARD_STEPS.map((s, idx) => (
           <div
             key={s}
-            className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--tone-bg-muted)]"
+            className="h-1 flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]"
           >
             <div
-              className="h-full w-full rounded-full bg-[var(--tone-primary)] transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
+              className="h-full w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
               style={{
                 transform: idx <= stepIdx ? "scaleX(1)" : "scaleX(0)",
                 transformOrigin: "left center",
@@ -2665,7 +2670,7 @@ export function ToneOnboardingWizardBlock({
                         triggerToneHaptic("selection");
                       }}
                       className={toneCn(
-                        "tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3.5 py-3 text-left transition-colors",
+                        "tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3.5 py-3 text-start transition-colors [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                         active
                           ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]"
                           : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]"
@@ -2946,7 +2951,7 @@ export function ToneAgentStudioBlock({
         language: "ts",
         code: `export const pool = createWalPool("./data/runtime.db", {\n  busyTimeoutMs: 5000,\n});`,
         preview: (
-          <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span
                 style={{ fontSize: "var(--tone-text-caption)" }}
@@ -3020,7 +3025,7 @@ export function ToneAgentStudioBlock({
           },
         ],
         preview: (
-          <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span
                 style={{ fontSize: "var(--tone-text-caption)" }}
@@ -3030,7 +3035,7 @@ export function ToneAgentStudioBlock({
               </span>
               <ToneBadge tone="success">P95 39ms (−53%)</ToneBadge>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2 text-center">
               {[
                 { k: "P95", v: "39ms" },
                 { k: "TLS Reuse", v: "96.8%" },
@@ -3038,17 +3043,17 @@ export function ToneAgentStudioBlock({
               ].map((m) => (
                 <div
                   key={m.k}
-                  className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2.5"
+                  className="min-w-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2"
                 >
                   <div
                     style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="text-[var(--tone-ink-muted)]"
+                    className="truncate text-[var(--tone-ink-muted)]"
                   >
                     {m.k}
                   </div>
                   <div
                     style={{ fontSize: "var(--tone-text-caption)" }}
-                    className="tone-tabular mt-0.5 font-semibold text-[var(--tone-ink)]"
+                    className="tone-tabular mt-0.5 truncate font-semibold text-[var(--tone-ink)]"
                   >
                     {m.v}
                   </div>
@@ -3138,36 +3143,43 @@ export function ToneAgentStudioBlock({
   return (
     <div
       data-slot="card"
-      className={toneCn("tone-card flex h-[640px] w-full flex-col overflow-hidden", className)}
+      className={toneCn(
+        "tone-card flex h-[880px] w-full min-w-0 flex-col overflow-hidden md:h-[640px]",
+        className
+      )}
     >
       {/* Top Studio Bar with DynamicPill + TokenMeter + Artifact/Graph Switch */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <ToneIcon icon={Cpu} size="sm" weight="duotone" />
-          <span
-            style={{ fontSize: "var(--tone-text-caption)" }}
-            className="truncate font-semibold text-[var(--tone-ink)]"
-          >
-            {title ?? (isZh ? "Agent 协作工作室" : "Agent Studio")}
-          </span>
-          <ToneDynamicPill
-            status={streaming ? "loading" : "success"}
-            label={
-              streaming
-                ? isZh
-                  ? "正在更新 Artifact…"
-                  : "Updating artifact…"
-                : isZh
-                  ? "Artifact v2 已校验"
-                  : "Artifact v2 verified"
-            }
-            detail="396ms"
-            progress={streaming ? 65 : 100}
-            locale={activeLocale}
-          />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 sm:px-4">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <ToneIcon icon={Cpu} size="sm" weight="duotone" className="shrink-0" />
+            <span
+              style={{ fontSize: "var(--tone-text-caption)" }}
+              className="truncate font-semibold text-[var(--tone-ink)]"
+            >
+              {title ?? (isZh ? "智能体工作室" : "Agent Studio")}
+            </span>
+          </div>
+          <div className="max-w-full min-w-0">
+            <ToneDynamicPill
+              status={streaming ? "loading" : "success"}
+              label={
+                streaming
+                  ? isZh
+                    ? "正在更新产物…"
+                    : "Updating artifact…"
+                  : isZh
+                    ? "产物 v2 已校验"
+                    : "Artifact v2 verified"
+              }
+              detail="396ms"
+              progress={streaming ? 65 : 100}
+              locale={activeLocale}
+            />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <ToneTokenMeter
             usedTokens={activeTokens}
             maxTokens={128_000}
@@ -3191,8 +3203,8 @@ export function ToneAgentStudioBlock({
             onChange={setRightPanelMode}
             ariaLabel={isZh ? "右侧画布模式" : "Right studio panel"}
             options={[
-              { value: "artifact", label: "Artifact" },
-              { value: "graph", label: isZh ? "DAG 拓扑" : "DAG Graph" },
+              { value: "artifact", label: isZh ? "产物" : "Artifact" },
+              { value: "graph", label: isZh ? "编排图" : "DAG Graph" },
             ]}
           />
         </div>
@@ -3293,10 +3305,10 @@ export function ToneAgentStudioBlock({
                 className="h-full"
               >
                 {rightPanelMode === "artifact" ? (
-                  <div className="h-full p-3">
+                  <div className="h-full p-2 sm:p-3">
                     <ToneArtifactCanvas
                       title="sqlite-wal.ts"
-                      typeLabel="Artifact"
+                      typeLabel={isZh ? "产物" : "Artifact"}
                       versions={artifactVersions}
                       defaultVersionId="v2"
                       defaultViewMode={defaultArtifactView}
@@ -3306,9 +3318,9 @@ export function ToneAgentStudioBlock({
                     />
                   </div>
                 ) : (
-                  <div className="h-full p-3">
+                  <div className="h-full p-2 sm:p-3">
                     <ToneAgentGraph
-                      title={isZh ? "多 Agent 并行排障 DAG" : "Multi-Agent Triage DAG"}
+                      title={isZh ? "多智能体并行排障" : "Multi-Agent Triage DAG"}
                       nodes={[
                         {
                           id: "n1",
@@ -3368,10 +3380,10 @@ export function ToneAgentStudioBlock({
           }
           third={
             showContext ? (
-              <div className="h-full p-3">
+              <div className="h-full p-2 sm:p-3">
                 <ToneArtifactCanvas
                   title="sqlite-wal.ts"
-                  typeLabel="Artifact"
+                  typeLabel={isZh ? "产物" : "Artifact"}
                   versions={artifactVersions}
                   defaultVersionId="v2"
                   defaultViewMode={defaultArtifactView}
@@ -3391,11 +3403,17 @@ export function ToneAgentStudioBlock({
 /* --- 10. ToneKnowledgeDocsBlock (DocTree + DocumentHeader + SelectionToolbar + SlashMenu + Annotations) --- */
 
 export interface ToneKnowledgeDocsBlockProps {
+  /** Heading level for the document title (default `"h1"`) */
+  headingAs?: "h1" | "h2" | "h3";
   locale?: ToneLocale;
   className?: string;
 }
 
-export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledgeDocsBlockProps) {
+export function ToneKnowledgeDocsBlock({
+  headingAs = "h1",
+  locale,
+  className = "",
+}: ToneKnowledgeDocsBlockProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh";
 
@@ -3496,13 +3514,13 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   const tocItems = [
     {
       id: "sec-principle",
-      label: isZh ? "01. 单写者租约与只读复用" : "01. Single-Writer Lease & Read Reuse",
+      label: isZh ? "单写者租约与只读复用" : "Single-Writer Lease & Read Reuse",
     },
     {
       id: "sec-tokens",
-      label: isZh ? "02. Busy 超时回退与连接回收" : "02. Busy Backoff & Connection Drain",
+      label: isZh ? "Busy 超时回退与连接回收" : "Busy Backoff & Connection Drain",
     },
-    { id: "sec-refs", label: isZh ? "03. 压测基准与参考" : "03. Benchmarks & References" },
+    { id: "sec-refs", label: isZh ? "压测基准与参考" : "Benchmarks & References" },
   ];
 
   const handleAddAnnotation = (note: string, selectedText: string) => {
@@ -3526,16 +3544,20 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
   return (
     <div
       data-slot="card"
-      className={toneCn("tone-card h-[620px] w-full overflow-hidden", className)}
+      className={toneCn(
+        "tone-card h-[960px] w-full min-w-0 overflow-hidden lg:h-[620px]",
+        className
+      )}
     >
       <ToneSplitPane
         className="h-full rounded-none border-0"
+        stackBelow={780}
         defaultRatio={0.22}
         defaultThirdRatio={0.28}
         collapsible="both"
         locale={activeLocale}
         first={
-          <div className="flex h-full flex-col bg-[var(--tone-bg-sidebar)] p-3">
+          <div className="flex h-full min-w-0 flex-col bg-[var(--tone-bg-sidebar)] p-3">
             <div className="mb-2.5 flex items-center justify-between px-1">
               <span
                 style={{ fontSize: "var(--tone-text-caption)" }}
@@ -3556,9 +3578,10 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
           </div>
         }
         second={
-          <div className="tone-scrollbar relative h-full overflow-y-auto bg-[var(--tone-bg)] p-5 sm:p-7">
+          <div className="tone-scrollbar relative h-full min-w-0 overflow-y-auto bg-[var(--tone-bg)] p-4 sm:p-7">
             <div className="mx-auto max-w-[65ch] space-y-6">
               <ToneDocumentHeader
+                headingAs={headingAs}
                 locale={activeLocale}
                 title={docTitle}
                 onTitleChange={setDocTitle}
@@ -3621,7 +3644,6 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       group: "AI",
                       label: isZh ? "AI 句级审校建议" : "AI Inline Review",
                       icon: <Cpu size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
-                      badge: "AI",
                     },
                   ]}
                   onSelect={(item) => {
@@ -3719,7 +3741,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
           </div>
         }
         third={
-          <div className="flex h-full flex-col bg-[var(--tone-bg-sidebar)] p-3">
+          <div className="flex h-full min-w-0 flex-col bg-[var(--tone-bg-sidebar)] p-3">
             <div className="mb-2.5">
               <ToneSegmentedControl<"annotations" | "toc">
                 size="sm"
@@ -3780,7 +3802,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               ) : (
                 <nav
                   aria-label={isZh ? "文档目录" : "Table of contents"}
-                  className="space-y-1 border-l border-[var(--tone-border)] pl-3"
+                  className="space-y-1 border-s border-[var(--tone-border)] ps-3"
                 >
                   {tocItems.map((item, idx) => (
                     <div
@@ -4222,12 +4244,20 @@ export function ToneIssueWorkspaceBlock({
             onChange={setView}
             ariaLabel={isZh ? "工作台视图" : "Workspace view"}
             options={[
-              { value: "table", label: isZh ? "表格" : "Grid", icon: <Table2 size={12} /> },
-              { value: "kanban", label: isZh ? "看板" : "Board", icon: <LayoutGrid size={12} /> },
+              {
+                value: "table",
+                label: isZh ? "表格" : "Grid",
+                icon: <Table2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+              },
+              {
+                value: "kanban",
+                label: isZh ? "看板" : "Board",
+                icon: <LayoutGrid size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+              },
               {
                 value: "activity",
                 label: isZh ? "审计流" : "Activity",
-                icon: <ListChecks size={12} />,
+                icon: <ListChecks size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
               },
             ]}
           />

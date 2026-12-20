@@ -78,6 +78,12 @@
   padding: 0 var(--tone-input-px-lg, 14px);
 }
 
+.tone-input[data-radius="pill"],
+.tone-input-group[data-radius="pill"] {
+  border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
+}
+
 .tone-textarea {
   min-height: 5.5rem;
   padding: 0.625rem 0.75rem;
@@ -106,7 +112,7 @@
 .tone-textarea:focus-visible {
   outline: none;
   border-color: var(--tone-control-accent, var(--tone-accent));
-  box-shadow: var(--tone-shadow-input-focus);
+  box-shadow: var(--tone-shadow-input-focus), var(--tone-input-trough);
 }
 
 .tone-input[data-invalid="true"],
@@ -121,7 +127,7 @@
 .tone-textarea[data-invalid="true"]:is(:focus, :focus-visible),
 .tone-textarea[aria-invalid="true"]:is(:focus, :focus-visible) {
   border-color: var(--tone-danger);
-  box-shadow: var(--tone-shadow-danger-focus);
+  box-shadow: var(--tone-shadow-danger-focus), var(--tone-input-trough);
 }
 
 .tone-input:disabled,
@@ -205,4 +211,13 @@
 
 .tone-input-group-addon:last-child {
   border-inline-start: 1px solid var(--tone-border);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .tone-input,
+  .tone-input[data-size="sm"],
+  .tone-input[data-size="md"],
+  .tone-input[data-size="lg"] {
+    min-height: 2.75rem;
+  }
 }

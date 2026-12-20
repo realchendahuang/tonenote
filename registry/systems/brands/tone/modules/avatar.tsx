@@ -227,22 +227,19 @@ export function ToneAvatar({
     xs: {
       box: "h-6 w-6",
       text: "text-[length:var(--tone-text-xs)]",
-      dot:
-        shape === "squircle"
-          ? "h-1.5 w-1.5 -bottom-0.5 -right-0.5"
-          : "h-1.5 w-1.5 bottom-0 right-0",
+      dot: shape === "squircle" ? "h-1.5 w-1.5 -bottom-0.5 -end-0.5" : "h-1.5 w-1.5 bottom-0 end-0",
       squircle: "rounded-[var(--tone-radius-sm)]",
     },
     sm: {
       box: "h-7 w-7",
       text: "text-[length:var(--tone-text-xs)]",
-      dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -right-0.5" : "h-2 w-2 bottom-0 right-0",
+      dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -end-0.5" : "h-2 w-2 bottom-0 end-0",
       squircle: "rounded-[var(--tone-radius-md)]",
     },
     md: {
       box: "h-8 w-8",
       text: "text-[length:var(--tone-text-sm)]",
-      dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -right-0.5" : "h-2 w-2 bottom-0 right-0",
+      dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -end-0.5" : "h-2 w-2 bottom-0 end-0",
       squircle: "rounded-[var(--tone-radius-md)]",
     },
     lg: {
@@ -250,20 +247,19 @@ export function ToneAvatar({
       text: "text-[length:var(--tone-text-caption)]",
       dot:
         shape === "squircle"
-          ? "h-2.5 w-2.5 -bottom-0.5 -right-0.5"
-          : "h-2.5 w-2.5 bottom-[1px] right-[1px]",
+          ? "h-2.5 w-2.5 -bottom-0.5 -end-0.5"
+          : "h-2.5 w-2.5 bottom-[1px] end-[1px]",
       squircle: "rounded-[var(--tone-radius-lg)]",
     },
     xl: {
       box: "h-12 w-12",
       text: "text-[length:var(--tone-text-base)]",
-      dot: shape === "squircle" ? "h-3 w-3 -bottom-0.5 -right-0.5" : "h-3 w-3 bottom-0.5 right-0.5",
+      dot: shape === "squircle" ? "h-3 w-3 -bottom-0.5 -end-0.5" : "h-3 w-3 bottom-0.5 end-0.5",
       squircle: "rounded-[var(--tone-radius-xl)]",
     },
   }[size];
 
-  const radiusClass =
-    shape === "squircle" ? sizeConfig.squircle : "rounded-full [corner-shape:round]";
+  const radiusClass = shape === "squircle" ? sizeConfig.squircle : "rounded-full";
 
   const isCompact = compactInitials ?? (size === "xs" || size === "sm");
   const initials = React.useMemo(
@@ -286,6 +282,8 @@ export function ToneAvatar({
   return (
     <span ref={ref} className={toneCn("relative inline-flex shrink-0", className)} {...rest}>
       <BaseAvatar.Root
+        data-tone-avatar="true"
+        data-shape={shape}
         className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} select-none ${sizeConfig.box}`}
       >
         {src && (
@@ -370,7 +368,7 @@ export function ToneAvatarGroup({
         : size === "lg"
           ? "rounded-[var(--tone-radius-lg)]"
           : "rounded-[var(--tone-radius-md)]"
-      : "rounded-full [corner-shape:round]";
+      : "rounded-full";
 
   return (
     <div ref={ref} className={toneCn("inline-flex items-center -space-x-1.5", className)} {...rest}>
@@ -389,6 +387,8 @@ export function ToneAvatarGroup({
       ))}
       {extra > 0 && (
         <span
+          data-tone-avatar="true"
+          data-shape={shape}
           className={`tone-tabular inline-flex items-center justify-center ${radiusClass} border border-[var(--tone-border)] bg-[var(--tone-bg-muted)] font-medium text-[var(--tone-ink-secondary)] ring-2 ring-[var(--tone-bg-surface)] ${sizeClass}`}
         >
           +{extra}

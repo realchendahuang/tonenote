@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, readFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   formatCubicBezier,
   TONE_CANVAS_PRESETS_SCHEMA,
@@ -14,11 +15,244 @@ import {
   TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../packages/tokens/src/index.ts";
-import { hoistTopLevelCssRules } from "./_shared/css.ts";
-import { isDirectExecution, writeTextIfChanged } from "./_shared/fs.ts";
+import { extractCssRootAndDarkVars, hoistTopLevelCssRules } from "./_shared/css.ts";
+import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 
 const DARK_SELECTORS =
   '.dark,\n[data-theme="dark"],\n[data-tn-mode="dark"],\n[data-tone-mode="dark"]';
+const COMPACT_DARK_SELECTORS =
+  '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
+
+const GLASS_CLARITY_BLURS = {
+  clear: {
+    barBlur: "10px",
+    blur: "6px",
+    blurClear: "4px",
+    floatingBlur: "8px",
+    mediaBlur: "8px",
+  },
+  frosted: {
+    barBlur: "24px",
+    blur: "20px",
+    blurClear: "12px",
+    floatingBlur: "26px",
+    mediaBlur: "22px",
+  },
+  tinted: {
+    barBlur: "30px",
+    blur: "26px",
+    blurClear: "18px",
+    floatingBlur: "30px",
+    mediaBlur: "26px",
+  },
+} as const;
+
+export const TONE_TOKEN_SLICE_IDS = [
+  "colors",
+  "geometry",
+  "typography",
+  "elevation",
+  "glass",
+  "motion",
+] as const;
+
+export type ToneTokenSliceId = (typeof TONE_TOKEN_SLICE_IDS)[number];
+
+export const TONE_TOKEN_SLICE_MAX_BYTES = 12_288;
+export const TONE_TOKEN_SLICES_INDEX_MAX_BYTES = 2_560;
+
+export const TONE_STYLE_SLICE_IDS = [
+  "00-layers",
+  "01-tokens",
+  "02-base-typography",
+  "02b-prose",
+  "02c-layout-utilities",
+  "03-surfaces-glass",
+  "04-controls-tactile",
+  "05-motion-transitions",
+  "06-prose-code",
+  "07-a11y-print",
+] as const;
+
+export type ToneStyleSliceId = (typeof TONE_STYLE_SLICE_IDS)[number];
+
+export interface ToneStyleSliceSpec {
+  readonly id: ToneStyleSliceId;
+  readonly file: string;
+  readonly sourceFile: string;
+  readonly url: string;
+  readonly purpose: string;
+  readonly whenToLoad: string;
+}
+
+export const TONE_STYLE_SLICE_SPECS: readonly ToneStyleSliceSpec[] = [
+  {
+    id: "00-layers",
+    file: "00-layers.css",
+    sourceFile: "00-layers.css",
+    url: "/packs/tone/styles/00-layers.css",
+    purpose:
+      "CSS @layer order declaration (tone.tokens, tone.base, tone.components, tone.utilities) and Tailwind v4 integration contract.",
+    whenToLoad:
+      "Always first when assembling modular Tone CSS or verifying cascade layer precedence.",
+  },
+  {
+    id: "01-tokens",
+    file: "01-tokens.css",
+    sourceFile: "01-tokens.generated.css",
+    url: "/packs/tone/styles/01-tokens.css",
+    purpose:
+      "Complete Light + Dark :root/.dark CSS custom properties (all 6 semantic token slices, shadcn aliases & glass clarity presets).",
+    whenToLoad:
+      "Only when bundling the full token sheet; prefer 1-8 KB /packs/tone/tokens/<slice>.css for targeted AI tasks.",
+  },
+  {
+    id: "02-base-typography",
+    file: "02-base-typography.css",
+    sourceFile: "02-base-typography.css",
+    url: "/packs/tone/styles/02-base-typography.css",
+    purpose:
+      "Density tiers (compact/default/spacious), 12-20px optical font scaling, 3-tier weights, parametric G² radius scales & CJK rhythm.",
+    whenToLoad:
+      "Implementing density toggles, dynamic font-size controls, bilingual zh/en tracking, or studio theme scoping.",
+  },
+  {
+    id: "02b-prose",
+    file: "02b-prose.css",
+    sourceFile: "02b-prose.css",
+    url: "/packs/tone/styles/02b-prose.css",
+    purpose:
+      "Long-form editorial Markdown & AI response typography (.tone-prose headings, lists, blockquotes, tables & inline code).",
+    whenToLoad:
+      "Rendering Markdown documentation, articles, knowledge bases, or streaming AI prose responses.",
+  },
+  {
+    id: "02c-layout-utilities",
+    file: "02c-layout-utilities.css",
+    sourceFile: "02c-layout-utilities.css",
+    url: "/packs/tone/styles/02c-layout-utilities.css",
+    purpose:
+      "Adaptive thin scrollbars, mobile safe-area inset utilities, touch target helpers & layout stage utilities.",
+    whenToLoad:
+      "Working on mobile safe-area padding, scrollbars, sticky footers, or responsive layout shells.",
+  },
+  {
+    id: "03-surfaces-glass",
+    file: "03-surfaces-glass.css",
+    sourceFile: "03-surfaces-glass.css",
+    url: "/packs/tone/styles/03-surfaces-glass.css",
+    purpose:
+      "3-primitive overlay-only CSS frosted glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) & solid fallbacks.",
+    whenToLoad:
+      "Styling floating overlays, sticky chrome bars, popovers, dialogs, or active liquid-droplet pills.",
+  },
+  {
+    id: "04-controls-tactile",
+    file: "04-controls-tactile.css",
+    sourceFile: "04-controls-tactile.css",
+    url: "/packs/tone/styles/04-controls-tactile.css",
+    purpose:
+      "Tactile pressable controls, .tone-focus rings, matte button bevels, input troughs & switch/control surfaces.",
+    whenToLoad:
+      "Styling buttons, inputs, form controls, focus-visible rings, or tactile hover/press feedback.",
+  },
+  {
+    id: "05-motion-transitions",
+    file: "05-motion-transitions.css",
+    sourceFile: "05-motion-transitions.css",
+    url: "/packs/tone/styles/05-motion-transitions.css",
+    purpose:
+      "Overlay enter/exit keyframes, stacked toast physics, smooth accordion/collapsible disclosures & Spatial View Transitions.",
+    whenToLoad:
+      "Animating modals, sheets, toasts, disclosures, or route-level View Transitions (180ms/120ms, 14px travel).",
+  },
+  {
+    id: "06-prose-code",
+    file: "06-prose-code.css",
+    sourceFile: "06-prose-code.css",
+    url: "/packs/tone/styles/06-prose-code.css",
+    purpose:
+      "ScrollArea edge fade masks (@property), 40px architectural optical grids, code block surfaces & file dropzone styling.",
+    whenToLoad:
+      "Building code viewers, scrollable masked regions, architectural stage backdrops, or upload dropzones.",
+  },
+  {
+    id: "07-a11y-print",
+    file: "07-a11y-print.css",
+    sourceFile: "07-a11y-print.css",
+    url: "/packs/tone/styles/07-a11y-print.css",
+    purpose:
+      "prefers-reduced-motion degradation, forced-colors / high-contrast rules, progressive G² corner-shape rules & print stylesheet.",
+    whenToLoad:
+      "Auditing reduced-motion compliance, corner-shape progressive enhancement, high-contrast modes, or print layouts.",
+  },
+] as const;
+
+export interface ToneStyleSliceIndexEntry {
+  id: ToneStyleSliceId;
+  file: string;
+  url: string;
+  bytes: number;
+  purpose: string;
+  whenToLoad: string;
+}
+
+export interface ToneStyleSlicesIndex {
+  schemaVersion: "1.0.0";
+  baseUrl: string;
+  monolithCssUrl: string;
+  totalBytes: number;
+  slices: ToneStyleSliceIndexEntry[];
+}
+
+export interface ToneTokenSliceJsonPayload {
+  schemaVersion: "1.0.0";
+  id: ToneTokenSliceId;
+  title: string;
+  whenToLoad: string;
+  prefixes: readonly string[];
+  contract: Readonly<Record<string, string>>;
+  tokens: Record<string, string | { light: string; dark: string }>;
+  extras?: Record<string, unknown>;
+}
+
+export interface ToneTokenSliceArtifact {
+  id: ToneTokenSliceId;
+  title: string;
+  cssUrl: string;
+  jsonUrl: string;
+  css: string;
+  json: string;
+  jsonData: ToneTokenSliceJsonPayload;
+  cssBytes: number;
+  jsonBytes: number;
+  tokenCount: number;
+  prefixes: readonly string[];
+  whenToLoad: string;
+}
+
+export interface ToneTokenSliceIndexEntry {
+  id: ToneTokenSliceId;
+  title: string;
+  cssUrl: string;
+  jsonUrl: string;
+  cssBytes: number;
+  jsonBytes: number;
+  tokenCount: number;
+  prefixes: readonly string[];
+  whenToLoad: string;
+}
+
+export interface ToneTokenSlicesIndex {
+  schemaVersion: "1.0.0";
+  baseUrl: string;
+  monolithCssUrl: string;
+  monolithJsonUrl: string;
+  totalTokens: number;
+  totalCssBytes: number;
+  totalJsonBytes: number;
+  slices: ToneTokenSliceIndexEntry[];
+}
 
 const SHADCN_SEMANTIC_ALIAS_BLOCK = `  --background: var(--tone-bg);
   --foreground: var(--tone-ink);
@@ -69,26 +303,7 @@ export function renderGeneratedTokensCss(): string {
   const mot = TONE_MOTION_SCHEMA;
   const motLin = TONE_MOTION_RESOLVED.cssLinear;
 
-  const clarityBlurs = {
-    clear: {
-      barBlur: "10px",
-      blur: "6px",
-      blurClear: "4px",
-      floatingBlur: "8px",
-    },
-    frosted: {
-      barBlur: "24px",
-      blur: "20px",
-      blurClear: "12px",
-      floatingBlur: "26px",
-    },
-    tinted: {
-      barBlur: "30px",
-      blur: "26px",
-      blurClear: "18px",
-      floatingBlur: "30px",
-    },
-  } as const;
+  const clarityBlurs = GLASS_CLARITY_BLURS;
 
   const clarityBlocks = (["clear", "frosted", "tinted"] as const)
     .map((key) => {
@@ -101,13 +316,16 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-bg-elevated: ${lc.bgElevated};
   --tone-glass-floating-bg: ${lc.floatingBg};
   --tone-glass-bar-bg: ${lc.barBg};
+  --tone-glass-media-bg: ${lc.mediaBg};
   --tone-glass-bar-blur: ${b.barBlur};
   --tone-glass-bar-saturate: ${lc.saturate};
   --tone-glass-blur: ${b.blur};
   --tone-glass-blur-clear: ${b.blurClear};
   --tone-glass-floating-blur: ${b.floatingBlur};
+  --tone-glass-media-blur: ${b.mediaBlur};
   --tone-glass-saturate: ${lc.saturate};
   --tone-glass-floating-saturate: ${lc.saturate};
+  --tone-glass-media-saturate: ${lc.mediaSaturate};
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -123,9 +341,11 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-bg-elevated: ${dc.bgElevated};
   --tone-glass-floating-bg: ${dc.floatingBg};
   --tone-glass-bar-bg: ${dc.barBg};
+  --tone-glass-media-bg: ${dc.mediaBg};
   --tone-glass-bar-saturate: ${dc.saturate};
   --tone-glass-saturate: ${dc.saturate};
   --tone-glass-floating-saturate: ${dc.saturate};
+  --tone-glass-media-saturate: ${dc.mediaSaturate};
 }`;
     })
     .join("\n\n");
@@ -564,6 +784,9 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-pill-active-shadow: ${glL.pillActiveShadow};
   --tone-glass-pill-blur: ${glL.pillBlur};
   --tone-glass-pill-saturate: ${glL.pillSaturate};
+  --tone-glass-pill-specular: ${glL.pillSpecular};
+  --tone-glass-pill-specular-bottom: ${glL.pillSpecularBottom};
+  --tone-glass-pill-rim-edge: ${glL.pillRimEdge};
   --tone-glass-dialog-shadow: ${glL.dialogShadow};
 
   /* Floating Overlay Chrome Primitive (.tone-glass-floating) */
@@ -573,6 +796,13 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-floating-saturate: ${glL.floating.saturate};
   --tone-glass-floating-border: ${glL.floating.border};
   --tone-glass-floating-shadow: ${glL.floating.shadow};
+
+  /* Optional Media-Only Frosted Glass Primitive (.tone-glass-media) */
+  --tone-glass-media-bg: ${glL.media.bg};
+  --tone-glass-media-border: ${glL.media.border};
+  --tone-glass-media-blur: ${glL.media.blur};
+  --tone-glass-media-saturate: ${glL.media.saturate};
+  --tone-glass-media-shadow: ${glL.media.shadow};
 
   /* Clean Nested Overlay Glass Steps */
   --tone-glass-nested-bg: ${glL.nested.bg};
@@ -795,6 +1025,9 @@ ${DARK_SELECTORS} {
   --tone-glass-pill-active-shadow: ${glD.pillActiveShadow};
   --tone-glass-pill-blur: ${glD.pillBlur};
   --tone-glass-pill-saturate: ${glD.pillSaturate};
+  --tone-glass-pill-specular: ${glD.pillSpecular};
+  --tone-glass-pill-specular-bottom: ${glD.pillSpecularBottom};
+  --tone-glass-pill-rim-edge: ${glD.pillRimEdge};
   --tone-glass-dialog-shadow: ${glD.dialogShadow};
 
   /* Dark Floating Overlay Chrome Primitive (.tone-glass-floating) */
@@ -804,6 +1037,13 @@ ${DARK_SELECTORS} {
   --tone-glass-floating-saturate: ${glD.floating.saturate};
   --tone-glass-floating-border: ${glD.floating.border};
   --tone-glass-floating-shadow: ${glD.floating.shadow};
+
+  /* Dark Optional Media-Only Frosted Glass Primitive (.tone-glass-media) */
+  --tone-glass-media-bg: ${glD.media.bg};
+  --tone-glass-media-border: ${glD.media.border};
+  --tone-glass-media-blur: ${glD.media.blur};
+  --tone-glass-media-saturate: ${glD.media.saturate};
+  --tone-glass-media-shadow: ${glD.media.shadow};
 
   /* Dark Clean Nested Overlay Glass Steps */
   --tone-glass-nested-bg: ${glD.nested.bg};
@@ -982,6 +1222,582 @@ export function assembleLayeredTokensCss(
     .join("\n");
 }
 
+const TOKEN_SLICE_META: Readonly<
+  Record<
+    ToneTokenSliceId,
+    {
+      title: string;
+      headerNote: string;
+      prefixes: readonly string[];
+      whenToLoad: string;
+      contract: Readonly<Record<string, string>>;
+    }
+  >
+> = {
+  colors: {
+    title: "Neutral Colors & Statuses",
+    headerNote:
+      "Polarity: pair --tone-ink-on-primary with --tone-primary ONLY; pair --tone-ink-on-{accent,success,warning,danger,info,ai} with colored fills.",
+    prefixes: [
+      "--tone-neutral-",
+      "--tone-bg",
+      "--tone-ink",
+      "--tone-primary",
+      "--tone-accent",
+      "--tone-border",
+      "--tone-success",
+      "--tone-warning",
+      "--tone-danger",
+      "--tone-info",
+      "--tone-ai",
+      "--tone-chart-",
+    ],
+    whenToLoad: "Surfaces, inks, borders, CTAs & statuses.",
+    contract: {
+      ratio: "90% neutral ground / 9% ink & borders / 1% functional accent",
+      polarity:
+        "Never pair --tone-ink-on-primary with non-inverting colored fills; use --tone-ink-on-{accent,success,warning,danger,info,ai}.",
+    },
+  },
+  geometry: {
+    title: "G² Radii, Controls & Spacing",
+    headerNote:
+      "G² corners: rects use --tone-corner-shape superellipse(1.75); capsules use --tone-radius-pill superellipse(1.06); 1:1 circles use round.",
+    prefixes: [
+      "--tone-radius-",
+      "--tone-corner-",
+      "--tone-control-h",
+      "--tone-space-",
+      "--tone-gap-",
+      "--tone-bp-",
+      "--tone-icon-",
+    ],
+    whenToLoad: "G² radii, control heights, spacing & safe areas.",
+    contract: {
+      rectCornerShape: "superellipse(1.75)",
+      capsuleCornerShape: "superellipse(1.06) via --tone-radius-pill",
+      circleCornerShape: "round (1:1 aspect only)",
+    },
+  },
+  typography: {
+    title: "Fonts, Weights & 12px Floor",
+    headerNote:
+      "Typography contract: weights 400/500/600 only for UI; strict 12px floor (--tone-text-xs); self-host fonts via /r/tone/fonts.json.",
+    prefixes: [
+      "--tone-font-",
+      "--tone-text-",
+      "--tone-weight-",
+      "--tone-leading-",
+      "--tone-tracking-",
+    ],
+    whenToLoad: "Font stacks, >=12px scale & 400/500/600 weights.",
+    contract: {
+      weights: "400 / 500 / 600 only",
+      floor: "12px minimum (--tone-text-xs)",
+      numerals: "tabular-nums on metrics and tables",
+    },
+  },
+  elevation: {
+    title: "Shadows, Specular Top & Z-Index",
+    headerNote:
+      "Elevation: pure neutral contour shadows in Light; dark top specular catchlight (--tone-specular-top) + monotonic surface lift in Dark.",
+    prefixes: ["--tone-shadow-", "--tone-specular-", "--tone-bevel-", "--tone-z-"],
+    whenToLoad: "Shadows, dark specular edge, bevels & z-index.",
+    contract: {
+      darkTopEdge: "inset 0 1px 0 rgba(255, 255, 255, 0.06) via --tone-specular-top",
+      bevelPolarity: "Never pair --tone-bevel-primary with colored fills; use --tone-bevel-solid.",
+    },
+  },
+  glass: {
+    title: "Overlay Glass & Fallbacks",
+    headerNote:
+      "Overlay-only glass: .tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active ONLY; ordinary layout cards stay solid.",
+    prefixes: ["--tone-glass-", "--tone-blur-edge-"],
+    whenToLoad: "Floating overlays, bars & active glass pills ONLY.",
+    contract: {
+      primitives: ".tone-glass-bar | .tone-glass-floating | .tone-glass-pill-active",
+      solidFallback: "var(--tone-bg-popover) / var(--tone-bg-surface)",
+    },
+  },
+  motion: {
+    title: "Springs, <=250ms & 14px Travel",
+    headerNote:
+      "Motion budgets: UI <=250ms, faster exits, 14px spatial page travel (180ms enter / 120ms exit, 0px sibling); honor prefers-reduced-motion.",
+    prefixes: ["--tone-dur-", "--tone-ease-", "--tone-press-scale", "--tone-page-travel"],
+    whenToLoad: "Transitions (<=250ms), springs & 14px travel.",
+    contract: {
+      uiMaxMs: "250ms",
+      pageEnterMs: "180ms",
+      pageExitMs: "120ms",
+      pageTravelPx: "14px",
+    },
+  },
+};
+
+export function classifyToneTokenSlice(varName: string): ToneTokenSliceId {
+  if (varName.startsWith("--tone-glass-") || varName.startsWith("--tone-blur-edge-")) {
+    return "glass";
+  }
+  if (
+    varName === "--tone-specular-top" ||
+    varName === "--tone-input-trough" ||
+    varName.startsWith("--tone-shadow-") ||
+    varName.startsWith("--tone-bevel-") ||
+    varName.endsWith("-shadow") ||
+    varName.startsWith("--tone-z-")
+  ) {
+    return "elevation";
+  }
+  if (
+    varName.startsWith("--tone-dur-") ||
+    varName.startsWith("--tone-ease-") ||
+    varName.startsWith("--tone-press-scale") ||
+    varName === "--tone-marquee-duration" ||
+    varName === "--tone-page-travel"
+  ) {
+    return "motion";
+  }
+  if (
+    varName.startsWith("--tone-font-") ||
+    varName.startsWith("--tone-leading-") ||
+    varName.startsWith("--tone-tracking-") ||
+    varName.startsWith("--tone-weight-") ||
+    varName.startsWith("--tone-text-") ||
+    varName === "--tone-ui-font-size"
+  ) {
+    return "typography";
+  }
+  if (
+    varName.startsWith("--tone-radius-") ||
+    varName.startsWith("--tone-corner-") ||
+    varName.startsWith("--tone-parent-") ||
+    varName.startsWith("--tone-control-h") ||
+    varName === "--tone-control-gap" ||
+    varName.startsWith("--tone-btn-") ||
+    varName.startsWith("--tone-input-px-") ||
+    varName === "--tone-switch-w" ||
+    varName === "--tone-switch-h" ||
+    varName === "--tone-switch-pad" ||
+    varName === "--tone-switch-thumb" ||
+    varName === "--tone-switch-travel" ||
+    varName.startsWith("--tone-checkbox-") ||
+    varName.startsWith("--tone-radio-") ||
+    varName.startsWith("--tone-space-") ||
+    varName.startsWith("--tone-gap-") ||
+    varName === "--tone-stack-gap" ||
+    varName === "--tone-page-px" ||
+    varName === "--tone-page-max-w" ||
+    varName === "--tone-grid-gutter" ||
+    varName.startsWith("--tone-bp-") ||
+    varName.startsWith("--tone-container-") ||
+    varName.startsWith("--tone-section-") ||
+    varName.startsWith("--tone-measure-") ||
+    varName.startsWith("--tone-icon-") ||
+    varName.startsWith("--tone-titlebar-") ||
+    varName.startsWith("--tone-traffic-") ||
+    varName.startsWith("--tone-safe-") ||
+    varName.startsWith("--tone-mobile-") ||
+    varName.startsWith("--tone-sheet-") ||
+    varName.startsWith("--tone-keyboard-") ||
+    varName === "--tone-row-py" ||
+    varName === "--tone-card-p"
+  ) {
+    return "geometry";
+  }
+  if (
+    varName.startsWith("--tone-neutral-") ||
+    varName === "--tone-bg" ||
+    varName.startsWith("--tone-bg-") ||
+    varName.startsWith("--tone-canvas-") ||
+    varName === "--tone-ink" ||
+    varName.startsWith("--tone-ink-") ||
+    varName === "--tone-opacity-disabled" ||
+    varName === "--tone-primary" ||
+    varName.startsWith("--tone-primary-") ||
+    varName === "--tone-secondary" ||
+    varName.startsWith("--tone-secondary-") ||
+    varName === "--tone-accent" ||
+    varName.startsWith("--tone-accent-") ||
+    varName.startsWith("--tone-selection-") ||
+    varName === "--tone-border" ||
+    varName.startsWith("--tone-border-") ||
+    varName === "--tone-ring" ||
+    varName.startsWith("--tone-ring-") ||
+    varName === "--tone-success" ||
+    varName.startsWith("--tone-success-") ||
+    varName === "--tone-warning" ||
+    varName.startsWith("--tone-warning-") ||
+    varName === "--tone-danger" ||
+    varName.startsWith("--tone-danger-") ||
+    varName === "--tone-info" ||
+    varName.startsWith("--tone-info-") ||
+    varName === "--tone-ai" ||
+    varName.startsWith("--tone-ai-") ||
+    varName.startsWith("--tone-chart-") ||
+    varName === "--tone-switch-track" ||
+    varName === "--tone-switch-thumb-checked" ||
+    varName === "--tone-control-track" ||
+    varName === "--tone-control-thumb" ||
+    varName === "--tone-control-thumb-border" ||
+    varName === "--tone-control-accent" ||
+    varName === "--tone-rail" ||
+    varName === "--tone-rivet" ||
+    varName === "--tone-optical-grid-line" ||
+    varName === "--tone-scrim" ||
+    varName === "--tone-grid-line" ||
+    varName === "--tone-stage-frame-mark" ||
+    varName.startsWith("--tone-spectrum-")
+  ) {
+    return "colors";
+  }
+  throw new Error(
+    `[build-tokens] Unclassified --tone-* token "${varName}". Assign it in classifyToneTokenSlice().`
+  );
+}
+
+function renderCompactGlassClarityCss(): string {
+  const glL = TONE_GLASS_SCHEMA.light;
+  const glD = TONE_GLASS_SCHEMA.dark;
+  const darkWhere =
+    ':where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])';
+  return (["clear", "frosted", "tinted"] as const)
+    .map((key) => {
+      const lc = glL.clarity[key];
+      const dc = glD.clarity[key];
+      const b = GLASS_CLARITY_BLURS[key];
+      return `[data-tone-glass-clarity="${key}"] {
+  --tone-glass-bg: ${lc.bg};
+  --tone-glass-bg-clear: ${lc.bgClear};
+  --tone-glass-bg-elevated: ${lc.bgElevated};
+  --tone-glass-floating-bg: ${lc.floatingBg};
+  --tone-glass-bar-bg: ${lc.barBg};
+  --tone-glass-media-bg: ${lc.mediaBg};
+  --tone-glass-bar-blur: ${b.barBlur};
+  --tone-glass-bar-saturate: ${lc.saturate};
+  --tone-glass-blur: ${b.blur};
+  --tone-glass-blur-clear: ${b.blurClear};
+  --tone-glass-floating-blur: ${b.floatingBlur};
+  --tone-glass-media-blur: ${b.mediaBlur};
+  --tone-glass-saturate: ${lc.saturate};
+  --tone-glass-floating-saturate: ${lc.saturate};
+  --tone-glass-media-saturate: ${lc.mediaSaturate};
+}
+${darkWhere} [data-tone-glass-clarity="${key}"],
+${darkWhere}[data-tone-glass-clarity="${key}"] {
+  --tone-glass-bg: ${dc.bg};
+  --tone-glass-bg-clear: ${dc.bgClear};
+  --tone-glass-bg-elevated: ${dc.bgElevated};
+  --tone-glass-floating-bg: ${dc.floatingBg};
+  --tone-glass-bar-bg: ${dc.barBg};
+  --tone-glass-media-bg: ${dc.mediaBg};
+  --tone-glass-bar-saturate: ${dc.saturate};
+  --tone-glass-saturate: ${dc.saturate};
+  --tone-glass-floating-saturate: ${dc.saturate};
+  --tone-glass-media-saturate: ${dc.mediaSaturate};
+}`;
+    })
+    .join("\n\n");
+}
+
+function renderGlassSolidFallbackCss(): string {
+  return `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --tone-glass-bg: var(--tone-bg-surface);
+    --tone-glass-bg-elevated: var(--tone-bg-popover);
+    --tone-glass-bar-bg: var(--tone-bg);
+    --tone-glass-floating-bg: var(--tone-bg-popover);
+    --tone-glass-media-bg: var(--tone-bg-popover);
+  }
+}`;
+}
+
+function renderMotionLinearSupportsCss(): string {
+  const motLin = TONE_MOTION_RESOLVED.cssLinear;
+  return `@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --tone-ease-spring: ${motLin.spring};
+    --tone-ease-spring-snappy: ${motLin.springSnappy};
+    --tone-ease-spring-tactile: ${motLin.springTactile};
+    --tone-ease-spring-soft: ${motLin.springSoft};
+    --tone-ease-press-release: ${motLin.pressRelease};
+    --tone-ease-dialog-spring: ${formatCubicBezier(TONE_MOTION_SCHEMA.easings.dialogSpring)};
+  }
+}`;
+}
+
+let cachedTokenSlices: Record<ToneTokenSliceId, ToneTokenSliceArtifact> | null = null;
+
+/**
+ * Pure, zero-FS emitter deriving all 6 compact semantic token slices (CSS + JSON)
+ * directly from `renderGeneratedTokensCss()` and `packages/tokens/src/schema/*`
+ * so zero drift is structurally guaranteed against `01-tokens.generated.css`.
+ */
+export function renderToneTokenSlices(): Record<ToneTokenSliceId, ToneTokenSliceArtifact> {
+  if (cachedTokenSlices) return cachedTokenSlices;
+
+  const { light, dark } = extractCssRootAndDarkVars(renderGeneratedTokensCss());
+  const lightBuckets: Record<ToneTokenSliceId, Array<[string, string]>> = {
+    colors: [],
+    geometry: [],
+    typography: [],
+    elevation: [],
+    glass: [],
+    motion: [],
+  };
+  const darkBuckets: Record<ToneTokenSliceId, Array<[string, string]>> = {
+    colors: [],
+    geometry: [],
+    typography: [],
+    elevation: [],
+    glass: [],
+    motion: [],
+  };
+
+  for (const [name, value] of light) {
+    if (!name.startsWith("--tone-")) continue;
+    lightBuckets[classifyToneTokenSlice(name)].push([name, value]);
+  }
+  for (const [name, value] of dark) {
+    if (!name.startsWith("--tone-")) continue;
+    darkBuckets[classifyToneTokenSlice(name)].push([name, value]);
+  }
+
+  const slices = {} as Record<ToneTokenSliceId, ToneTokenSliceArtifact>;
+
+  for (const id of TONE_TOKEN_SLICE_IDS) {
+    const meta = TOKEN_SLICE_META[id];
+    const lightEntries = lightBuckets[id];
+    const darkEntries = darkBuckets[id];
+    const darkMap = new Map<string, string>(darkEntries);
+
+    const cssParts: string[] = [
+      `/* Tone UI Token Slice: ${id} — ${meta.title}`,
+      ` * ${meta.headerNote}`,
+      " * Auto-generated by scripts/build-tokens.ts (zero-drift SSOT) */",
+      "",
+      ":root {",
+      ...(id === "colors" ? ["  color-scheme: light;"] : []),
+      ...lightEntries.map(([name, value]) => `  ${name}: ${value};`),
+      "}",
+    ];
+
+    if (darkEntries.length > 0) {
+      cssParts.push(
+        "",
+        `${COMPACT_DARK_SELECTORS} {`,
+        ...(id === "colors" ? ["  color-scheme: dark;"] : []),
+        ...darkEntries.map(([name, value]) => `  ${name}: ${value};`),
+        "}"
+      );
+    }
+
+    if (id === "glass") {
+      cssParts.push("", renderCompactGlassClarityCss(), "", renderGlassSolidFallbackCss());
+    } else if (id === "motion") {
+      cssParts.push("", renderMotionLinearSupportsCss());
+    }
+
+    const css = `${cssParts.join("\n")}\n`;
+
+    const tokensJson: Record<string, string | { light: string; dark: string }> = {};
+    for (const [name, lightVal] of lightEntries) {
+      const darkVal = darkMap.get(name);
+      tokensJson[name] =
+        darkVal !== undefined && darkVal !== lightVal
+          ? { light: lightVal, dark: darkVal }
+          : lightVal;
+    }
+    for (const [name, darkVal] of darkEntries) {
+      if (!(name in tokensJson)) {
+        tokensJson[name] = { light: light.get(name) ?? darkVal, dark: darkVal };
+      }
+    }
+
+    let extras: Record<string, unknown> | undefined;
+    if (id === "glass") {
+      extras = {
+        clarity: {
+          light: TONE_GLASS_SCHEMA.light.clarity,
+          dark: TONE_GLASS_SCHEMA.dark.clarity,
+          blurs: GLASS_CLARITY_BLURS,
+        },
+        solidFallback: {
+          "--tone-glass-bg": "var(--tone-bg-surface)",
+          "--tone-glass-bg-elevated": "var(--tone-bg-popover)",
+          "--tone-glass-bar-bg": "var(--tone-bg)",
+          "--tone-glass-floating-bg": "var(--tone-bg-popover)",
+          "--tone-glass-media-bg": "var(--tone-bg-popover)",
+        },
+      };
+    } else if (id === "motion") {
+      extras = {
+        springs: TONE_MOTION_RESOLVED.metrics,
+        cssLinear: TONE_MOTION_RESOLVED.cssLinear,
+      };
+    }
+
+    const jsonData: ToneTokenSliceJsonPayload = {
+      schemaVersion: "1.0.0",
+      id,
+      title: meta.title,
+      whenToLoad: meta.whenToLoad,
+      prefixes: meta.prefixes,
+      contract: meta.contract,
+      tokens: tokensJson,
+      ...(extras ? { extras } : {}),
+    };
+
+    const json = `${JSON.stringify(jsonData)}\n`;
+    const cssBytes = Buffer.byteLength(css, "utf-8");
+    const jsonBytes = Buffer.byteLength(json, "utf-8");
+
+    slices[id] = {
+      id,
+      title: meta.title,
+      cssUrl: `/packs/tone/tokens/${id}.css`,
+      jsonUrl: `/packs/tone/tokens/${id}.json`,
+      css,
+      json,
+      jsonData,
+      cssBytes,
+      jsonBytes,
+      tokenCount: Object.keys(tokensJson).length,
+      prefixes: meta.prefixes,
+      whenToLoad: meta.whenToLoad,
+    };
+  }
+
+  cachedTokenSlices = slices;
+  return slices;
+}
+
+export function renderToneTokenSlice(id: ToneTokenSliceId): ToneTokenSliceArtifact {
+  return renderToneTokenSlices()[id];
+}
+
+export function renderToneTokenSlicesIndex(): ToneTokenSlicesIndex {
+  const all = renderToneTokenSlices();
+  const entries: ToneTokenSliceIndexEntry[] = TONE_TOKEN_SLICE_IDS.map((id) => {
+    const s = all[id];
+    return {
+      id: s.id,
+      title: s.title,
+      cssUrl: s.cssUrl,
+      jsonUrl: s.jsonUrl,
+      cssBytes: s.cssBytes,
+      jsonBytes: s.jsonBytes,
+      tokenCount: s.tokenCount,
+      prefixes: s.prefixes,
+      whenToLoad: s.whenToLoad,
+    };
+  });
+
+  return {
+    schemaVersion: "1.0.0",
+    baseUrl: "/packs/tone/tokens",
+    monolithCssUrl: "/packs/tone/tokens.css",
+    monolithJsonUrl: "/packs/tone/tokens.json",
+    totalTokens: entries.reduce((sum, s) => sum + s.tokenCount, 0),
+    totalCssBytes: entries.reduce((sum, s) => sum + s.cssBytes, 0),
+    totalJsonBytes: entries.reduce((sum, s) => sum + s.jsonBytes, 0),
+    slices: entries,
+  };
+}
+
+export function renderToneStyleSlicesIndex(
+  byteSizes: Readonly<Record<ToneStyleSliceId, number>>
+): ToneStyleSlicesIndex {
+  const slices: ToneStyleSliceIndexEntry[] = TONE_STYLE_SLICE_SPECS.map((spec) => ({
+    id: spec.id,
+    file: spec.file,
+    url: spec.url,
+    bytes: byteSizes[spec.id],
+    purpose: spec.purpose,
+    whenToLoad: spec.whenToLoad,
+  }));
+
+  return {
+    schemaVersion: "1.0.0",
+    baseUrl: "/packs/tone/styles",
+    monolithCssUrl: "/packs/tone/tokens.css",
+    totalBytes: slices.reduce((sum, s) => sum + s.bytes, 0),
+    slices,
+  };
+}
+
+/**
+ * Publishes the 6 compact semantic token slices (`/packs/tone/tokens/`) and the
+ * 10 modular CSS architecture slices (`/packs/tone/styles/`) plus their machine
+ * indexes (`index.json`) into `tonePackDir`.
+ */
+export function emitToneModularSlices(
+  tonePackDir: string,
+  stylesSourceDir: string
+): {
+  tokensIndex: ToneTokenSlicesIndex;
+  stylesIndex: ToneStyleSlicesIndex;
+} {
+  const tokensOutDir = join(tonePackDir, "tokens");
+  const stylesOutDir = join(tonePackDir, "styles");
+  mkdirSync(tokensOutDir, { recursive: true });
+  mkdirSync(stylesOutDir, { recursive: true });
+
+  const tokenSlices = renderToneTokenSlices();
+  const keepTokenFiles = new Set<string>(["index.json"]);
+  for (const id of TONE_TOKEN_SLICE_IDS) {
+    const slice = tokenSlices[id];
+    if (slice.cssBytes > TONE_TOKEN_SLICE_MAX_BYTES) {
+      throw new Error(
+        `[build-tokens] Token slice "${id}.css" (${slice.cssBytes} B) exceeds ${TONE_TOKEN_SLICE_MAX_BYTES} B cap.`
+      );
+    }
+    if (slice.jsonBytes > TONE_TOKEN_SLICE_MAX_BYTES) {
+      throw new Error(
+        `[build-tokens] Token slice "${id}.json" (${slice.jsonBytes} B) exceeds ${TONE_TOKEN_SLICE_MAX_BYTES} B cap.`
+      );
+    }
+    writeTextIfChanged(join(tokensOutDir, `${id}.css`), slice.css);
+    writeTextIfChanged(join(tokensOutDir, `${id}.json`), slice.json);
+    keepTokenFiles.add(`${id}.css`);
+    keepTokenFiles.add(`${id}.json`);
+  }
+
+  const tokensIndex = renderToneTokenSlicesIndex();
+  const tokensIndexText = `${JSON.stringify(tokensIndex)}\n`;
+  const tokensIndexBytes = Buffer.byteLength(tokensIndexText, "utf-8");
+  if (tokensIndexBytes > TONE_TOKEN_SLICES_INDEX_MAX_BYTES) {
+    throw new Error(
+      `[build-tokens] tokens/index.json (${tokensIndexBytes} B) exceeds ${TONE_TOKEN_SLICES_INDEX_MAX_BYTES} B cap.`
+    );
+  }
+  writeTextIfChanged(join(tokensOutDir, "index.json"), tokensIndexText);
+  pruneStaleFiles(
+    tokensOutDir,
+    keepTokenFiles,
+    (name) => name.endsWith(".css") || name.endsWith(".json")
+  );
+
+  const styleByteSizes = {} as Record<ToneStyleSliceId, number>;
+  const keepStyleFiles = new Set<string>(["index.json"]);
+  for (const spec of TONE_STYLE_SLICE_SPECS) {
+    const sourcePath = join(stylesSourceDir, spec.sourceFile);
+    const cssText = readFileSync(sourcePath, "utf-8");
+    styleByteSizes[spec.id] = Buffer.byteLength(cssText, "utf-8");
+    writeTextIfChanged(join(stylesOutDir, spec.file), cssText);
+    keepStyleFiles.add(spec.file);
+  }
+
+  const stylesIndex = renderToneStyleSlicesIndex(styleByteSizes);
+  writeTextIfChanged(join(stylesOutDir, "index.json"), `${JSON.stringify(stylesIndex)}\n`);
+  pruneStaleFiles(
+    stylesOutDir,
+    keepStyleFiles,
+    (name) => name.endsWith(".css") || name.endsWith(".json")
+  );
+
+  return { tokensIndex, stylesIndex };
+}
+
 export function buildSingleSourceTokens(rootDir: string): {
   changed: string[];
   checkedCanvases: number;
@@ -1016,7 +1832,11 @@ export function buildSingleSourceTokens(rootDir: string): {
   return { changed, checkedCanvases: validation.checkedCanvases };
 }
 
-if (isDirectExecution(import.meta.url)) {
+const isDirectBuildTokensCli =
+  isDirectExecution(import.meta.url) &&
+  basename(fileURLToPath(import.meta.url)).startsWith("build-tokens");
+
+if (isDirectBuildTokensCli) {
   const rootDir = resolve(import.meta.dirname, "..");
   const result = buildSingleSourceTokens(rootDir);
   console.log(

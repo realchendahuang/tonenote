@@ -50,12 +50,14 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  ArrowRight,
   Bell,
   Bold,
   Bookmark,
   CalendarClock,
-  ChevronDown,
+  Check,
   ChevronLeft,
+  ChevronRight,
   CloudSun,
   Crosshair,
   FileEdit,
@@ -64,10 +66,7 @@ import {
   Link2,
   MoreHorizontal,
   Navigation,
-  Pause,
-  Pencil,
   Pin,
-  Play,
   Redo2,
   Send,
   Wrench,
@@ -75,6 +74,7 @@ import {
   Trash2,
   Underline,
   Undo2,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
@@ -84,7 +84,6 @@ import type { ComponentDocEntry } from "./types";
 
 function ButtonDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-core", locale);
-  const [playing, setPlaying] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const loadingTimerRef = React.useRef<number | null>(null);
 
@@ -97,17 +96,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
   }, []);
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-6 py-2">
-      <ToneButton
-        variant="primary"
-        size="lg"
-        onClick={() => setPlaying((prev) => !prev)}
-        className="px-6 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium"
-      >
-        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        <span>{playing ? t("暂停", "Pause") : t("播放", "Play")}</span>
-      </ToneButton>
-
+    <div className="flex w-full max-w-xl flex-col items-center gap-3 py-2">
       <div className="flex flex-wrap items-center justify-center gap-2">
         <ToneButton variant="primary">{t("主按钮", "Primary")}</ToneButton>
         <ToneButton variant="secondary">{t("次级", "Secondary")}</ToneButton>
@@ -129,7 +118,35 @@ function ButtonDemo({ locale }: { locale: Locale }) {
             }, 1100);
           }}
         >
-          {loading ? t("发布中", "Shipping") : t("加载态", "Loading")}
+          {t("加载态", "Loading")}
+        </ToneButton>
+        <ToneButton variant="primary" disabled>
+          {t("禁用", "Disabled")}
+        </ToneButton>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneButton variant="secondary" size="xs">
+          xs
+        </ToneButton>
+        <ToneButton variant="secondary" size="sm">
+          sm
+        </ToneButton>
+        <ToneButton variant="secondary" size="md">
+          md
+        </ToneButton>
+        <ToneButton variant="secondary" size="lg">
+          lg
+        </ToneButton>
+        <ToneButton variant="secondary" size="icon" aria-label={t("发送", "Send")}>
+          <Send className="h-4 w-4" />
+        </ToneButton>
+        <ToneButton variant="primary" size="sm">
+          <Send className="h-3.5 w-3.5" />
+          <span>{t("发送", "Send")}</span>
+        </ToneButton>
+        <ToneButton variant="secondary" size="sm">
+          <span>{t("下一步", "Continue")}</span>
+          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
         </ToneButton>
       </div>
     </div>
@@ -138,45 +155,73 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 
 function ButtonGroupDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-core", locale);
-  const [lastAction, setLastAction] = React.useState<string>("archive");
+  const [orientation, setOrientation] = React.useState<"horizontal" | "vertical">("horizontal");
+  const [lastAction, setLastAction] = React.useState<"back" | "archive" | "report" | "more">(
+    "archive"
+  );
+  const actionLabels = {
+    back: t("返回", "Back"),
+    archive: t("归档", "Archive"),
+    report: t("举报", "Report"),
+    more: t("更多操作", "More actions"),
+  };
+
   return (
     <div className="flex flex-col items-center gap-4 py-4">
+      <ToneSegmentedControl
+        size="sm"
+        value={orientation}
+        onChange={setOrientation}
+        ariaLabel={t("排列方向", "Orientation")}
+        options={[
+          { value: "horizontal", label: "horizontal" },
+          { value: "vertical", label: "vertical" },
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <ToneButton
           variant="secondary"
           size="icon"
-          aria-label={t("返回", "Back")}
+          aria-label={actionLabels.back}
+          aria-pressed={lastAction === "back"}
           onClick={() => setLastAction("back")}
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
         </ToneButton>
 
-        <ToneButtonGroup attached>
+        <ToneButtonGroup attached orientation={orientation}>
           <ToneButton
             variant="ghost"
             aria-pressed={lastAction === "archive"}
             onClick={() => setLastAction("archive")}
           >
-            {t("归档", "Archive")}
+            {actionLabels.archive}
           </ToneButton>
           <ToneButton
             variant="ghost"
             aria-pressed={lastAction === "report"}
             onClick={() => setLastAction("report")}
           >
-            {t("举报", "Report")}
+            {actionLabels.report}
+          </ToneButton>
+          <ToneButton variant="ghost" disabled>
+            {t("导出", "Export")}
           </ToneButton>
         </ToneButtonGroup>
 
         <ToneButton
           variant="secondary"
           size="icon"
-          aria-label={t("更多操作", "More actions")}
+          aria-label={actionLabels.more}
+          aria-pressed={lastAction === "more"}
           onClick={() => setLastAction("more")}
         >
           <MoreHorizontal className="h-4 w-4" />
         </ToneButton>
       </div>
+      <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        {lastAction} · {actionLabels[lastAction]}
+      </span>
     </div>
   );
 }
@@ -217,81 +262,113 @@ function BadgeDemo({ locale }: { locale: Locale }) {
 
 function CardDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-core", locale);
-  return (
-    <div className="flex w-full max-w-[480px] items-stretch justify-center gap-4 py-4">
-      <ToneCard
-        variant="default"
-        className="flex w-[176px] shrink-0 flex-col justify-between p-4 text-left"
-      >
-        <div>
-          <div className="flex items-center justify-between gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            <span className="inline-flex items-center gap-1">
-              <span>{t("格尔木 B3", "Golmud B3")}</span>
-              <Navigation className="h-3 w-3 fill-current opacity-80" />
-            </span>
-            <ToneBadge tone="neutral">default</ToneBadge>
-          </div>
-          <div className="tone-tabular mt-1 text-[length:calc(42px*var(--tone-font-scale,1))] leading-none font-light tracking-[-0.04em] text-[var(--tone-ink)]">
-            14.3°
-          </div>
-        </div>
-        <div className="mt-5 space-y-0.5">
-          <CloudSun className="h-4 w-4 text-[var(--tone-ink)]" />
-          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            {t("晴 · 西北风 6.8 m/s", "Clear · NW 6.8 m/s")}
-          </div>
-          <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            H:17.2° L:3.4°
-          </div>
-        </div>
-      </ToneCard>
+  const [pinned, setPinned] = React.useState(false);
 
-      <ToneCard
-        variant="subtle"
-        className="flex min-w-0 flex-1 flex-col justify-between p-4 text-left"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
+  return (
+    <div className="w-full max-w-[480px] space-y-3 py-4">
+      <div className="flex flex-col items-stretch justify-center gap-4 sm:flex-row">
+        <ToneCard
+          variant="default"
+          className="flex shrink-0 flex-col justify-between p-4 text-start sm:w-[176px]"
+        >
+          <div>
+            <div className="flex items-center justify-between gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              <span className="inline-flex items-center gap-1">
+                <span>{t("格尔木 B3", "Golmud B3")}</span>
+                <Navigation className="h-3 w-3 fill-current opacity-80" />
+              </span>
+            </div>
+            <div className="tone-tabular mt-1 text-[length:calc(42px*var(--tone-font-scale,1))] leading-none font-light tracking-[-0.04em] text-[var(--tone-ink)]">
+              14.3°
+            </div>
+          </div>
+          <div className="mt-5 space-y-0.5">
+            <CloudSun className="h-4 w-4 text-[var(--tone-ink)]" />
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("晴 · 西北风 6.8 m/s", "Clear · NW 6.8 m/s")}
+            </div>
+            <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              H:17.2° L:3.4°
+            </div>
+          </div>
+        </ToneCard>
+
+        <ToneCard
+          variant="subtle"
+          className="flex min-w-0 flex-1 flex-col justify-between p-4 text-start"
+        >
+          <div className="flex items-start justify-between gap-2">
             <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
               {t("星期二", "Tuesday")}
             </span>
-            <ToneBadge tone="neutral">subtle</ToneBadge>
+            <span className="tone-tabular text-2xl leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
+              19
+            </span>
           </div>
-          <span className="tone-tabular text-2xl leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
-            19
-          </span>
-        </div>
-        <div className="mt-4 space-y-2.5">
-          <div className="flex items-start gap-2.5">
-            <CalendarClock
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tone-accent-ink)]"
-              strokeWidth={1.5}
-            />
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-                {t("调频策略评审", "Frequency policy review")}
+          <div className="mt-4 space-y-2.5">
+            <div className="flex items-start gap-2.5">
+              <CalendarClock
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tone-accent-ink)]"
+                strokeWidth={1.5}
+              />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
+                  {t("调频策略评审", "Frequency policy review")}
+                </div>
+                <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t("09:40 · 青海调度室", "09:40 · Qinghai Ops")}
+                </div>
               </div>
-              <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t("09:40 · 青海调度室", "09:40 · Qinghai Ops")}
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Wrench
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tone-warning-ink)]"
+                strokeWidth={1.5}
+              />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
+                  {t("文档维护窗口", "Maintenance window")}
+                </div>
+                <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  14:15 · #docs-ops
+                </div>
               </div>
             </div>
           </div>
-          <div className="flex items-start gap-2.5">
-            <Wrench
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tone-warning-ink)]"
-              strokeWidth={1.5}
+        </ToneCard>
+      </div>
+
+      <button
+        type="button"
+        aria-pressed={pinned}
+        onClick={() => setPinned((v) => !v)}
+        className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-lg)] text-start"
+      >
+        <ToneCard
+          interactive
+          className={[
+            "flex items-center justify-between gap-3 px-4 py-3",
+            pinned ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]" : "",
+          ].join(" ")}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Pin
+              className={[
+                "h-3.5 w-3.5 shrink-0",
+                pinned
+                  ? "fill-current text-[var(--tone-accent-ink)]"
+                  : "text-[var(--tone-ink-muted)]",
+              ].join(" ")}
             />
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-                {t("文档维护窗口", "Maintenance window")}
-              </div>
-              <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                14:15 · #docs-ops
-              </div>
-            </div>
+            <span className="truncate text-sm font-medium text-[var(--tone-ink)]">
+              {t("设计规范手册 v3", "Design Handbook v3")}
+            </span>
           </div>
-        </div>
-      </ToneCard>
+          <ToneBadge tone={pinned ? "accent" : "neutral"}>
+            {pinned ? t("已置顶", "Pinned") : t("置顶", "Pin")}
+          </ToneBadge>
+        </ToneCard>
+      </button>
     </div>
   );
 }
@@ -470,7 +547,7 @@ function ToolbarDemo({ locale }: { locale: Locale }) {
         >
           Release checklist v2.4
         </span>
-        <span className="ml-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <span className="ms-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           rev #{historyStep}
         </span>
       </div>
@@ -590,7 +667,7 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
   const [activeAnimIcons, setActiveAnimIcons] = React.useState<Partial<Record<string, boolean>>>({
     bookmark: true,
     heart: true,
-    sparkles: true,
+    layers: true,
   });
 
   const weightSpecimens = [
@@ -666,6 +743,7 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
   const [variant, setVariant] = React.useState<ToneSplitButtonVariant>("primary");
   const [notifyChannel, setNotifyChannel] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
+  const [lastAction, setLastAction] = React.useState("");
   const timerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -681,9 +759,11 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
       window.clearTimeout(timerRef.current);
     }
     setLoading(true);
+    setLastAction(t("正在发布…", "Publishing…"));
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       setLoading(false);
+      setLastAction(t("已发布", "Published"));
     }, 850);
   };
 
@@ -704,7 +784,7 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
         />
       </div>
 
-      <div className="flex flex-col items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+      <div className="flex flex-col items-center gap-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
         <ToneSplitButton
           variant={variant}
           loading={loading}
@@ -716,14 +796,14 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
               label: t("存为草稿", "Save as draft"),
               shortcut: "⌘S",
               icon: <FileEdit className="h-3.5 w-3.5" />,
-              onSelect: () => {},
+              onSelect: () => setLastAction(t("已存为草稿", "Saved as draft")),
             },
             {
               id: "schedule",
               label: t("定时发布", "Schedule release"),
               description: t("明日 09:00 UTC+8", "Tomorrow 09:00 UTC"),
               icon: <CalendarClock className="h-3.5 w-3.5" />,
-              onSelect: () => {},
+              onSelect: () => setLastAction(t("已排期明日 09:00", "Scheduled for 09:00")),
             },
             { type: "separator" },
             {
@@ -739,13 +819,18 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
               label: t("丢弃待发变更", "Discard draft"),
               icon: <Trash2 className="h-3.5 w-3.5" />,
               destructive: true,
-              onSelect: () => {},
+              onSelect: () => setLastAction(t("已丢弃待发变更", "Draft discarded")),
             },
           ]}
         >
           <Send className="h-3.5 w-3.5" />
           <span>{t("立即发布", "Publish")}</span>
         </ToneSplitButton>
+        {lastAction ? (
+          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {lastAction}
+          </span>
+        ) : null}
       </div>
     </div>
   );
@@ -949,9 +1034,6 @@ function CarouselDemo({ locale }: { locale: Locale }) {
             <div className="flex min-h-[148px] flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
               <div className="flex items-center justify-between gap-2">
                 <ToneBadge tone="neutral">{plate.tag}</ToneBadge>
-                <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {plate.code}
-                </span>
               </div>
               <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {plate.title}
@@ -963,6 +1045,658 @@ function CarouselDemo({ locale }: { locale: Locale }) {
           </ToneCarouselSlide>
         ))}
       </ToneCarousel>
+    </div>
+  );
+}
+
+function ButtonThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [loading, setLoading] = React.useState(false);
+  const [clicks, setClicks] = React.useState(0);
+  const [active, setActive] = React.useState(false);
+  const [confirmed, setConfirmed] = React.useState(false);
+  const loadTimerRef = React.useRef<number | null>(null);
+  const confirmTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
+      if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="grid grid-cols-2 items-center justify-items-stretch gap-1.5">
+      <ToneButton
+        variant="primary"
+        size="sm"
+        loading={loading}
+        onClick={() => {
+          if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
+          setLoading(true);
+          loadTimerRef.current = window.setTimeout(() => {
+            loadTimerRef.current = null;
+            setLoading(false);
+          }, 650);
+        }}
+      >
+        {t("主按钮", "Primary")}
+      </ToneButton>
+      <ToneButton variant="secondary" size="sm" onClick={() => setClicks((c) => c + 1)}>
+        {clicks > 0 ? `${t("次级", "Secondary")} ${clicks}` : t("次级", "Secondary")}
+      </ToneButton>
+      <ToneButton
+        variant="ghost"
+        size="sm"
+        aria-pressed={active}
+        onClick={() => setActive((v) => !v)}
+      >
+        {active ? <Check className="h-3 w-3" /> : null}
+        <span>{t("幽灵", "Ghost")}</span>
+      </ToneButton>
+      <ToneButton
+        variant="destructive"
+        size="sm"
+        onClick={() => {
+          if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
+          setConfirmed(true);
+          confirmTimerRef.current = window.setTimeout(() => {
+            confirmTimerRef.current = null;
+            setConfirmed(false);
+          }, 900);
+        }}
+      >
+        {confirmed ? t("已确认", "Confirmed") : t("危险", "Destructive")}
+      </ToneButton>
+    </div>
+  );
+}
+
+function ButtonGroupThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [selected, setSelected] = React.useState<"archive" | "report">("archive");
+
+  return (
+    <ToneButtonGroup attached>
+      <ToneButton
+        variant="ghost"
+        aria-pressed={selected === "archive"}
+        size="sm"
+        onClick={() => setSelected("archive")}
+      >
+        {t("归档", "Archive")}
+      </ToneButton>
+      <ToneButton
+        variant="ghost"
+        aria-pressed={selected === "report"}
+        size="sm"
+        onClick={() => setSelected("report")}
+      >
+        {t("举报", "Report")}
+      </ToneButton>
+    </ToneButtonGroup>
+  );
+}
+
+const BADGE_CYCLE = [
+  "success",
+  "warning",
+  "info",
+  "accent",
+  "destructive",
+  "ai",
+  "neutral",
+] as const;
+
+function BadgeThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [toneIdx, setToneIdx] = React.useState(0);
+  const [showTag, setShowTag] = React.useState(true);
+  const tone = BADGE_CYCLE[toneIdx] ?? "success";
+  const toneLabel: Record<(typeof BADGE_CYCLE)[number], string> = {
+    success: t("正常", "Active"),
+    warning: t("待处理", "Pending"),
+    info: t("信息", "Info"),
+    accent: "Accent",
+    destructive: t("异常", "Failed"),
+    ai: "AI",
+    neutral: t("中性", "Neutral"),
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <button
+        type="button"
+        onClick={() => setToneIdx((i) => (i + 1) % BADGE_CYCLE.length)}
+        className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-pill)]"
+      >
+        <ToneBadge tone={tone}>{toneLabel[tone]}</ToneBadge>
+      </button>
+      {showTag ? (
+        <ToneBadge tone="neutral" className="gap-1">
+          <span>v1.0</span>
+          <button
+            type="button"
+            aria-label={t("移除", "Dismiss")}
+            onClick={() => setShowTag(false)}
+            className="tone-focus inline-flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+          >
+            <X className="h-2.5 w-2.5" />
+          </button>
+        </ToneBadge>
+      ) : (
+        <ToneButton variant="ghost" size="xs" onClick={() => setShowTag(true)}>
+          v1.0
+        </ToneButton>
+      )}
+    </div>
+  );
+}
+
+function CardThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [selected, setSelected] = React.useState(false);
+
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={() => setSelected((v) => !v)}
+      className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-lg)] text-start"
+    >
+      <ToneCard
+        interactive
+        className={[
+          "w-44 p-3",
+          selected ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]" : "",
+        ].join(" ")}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+            {t("存储配额", "Quota")}
+          </span>
+          <ToneBadge tone={selected ? "accent" : "success"}>
+            {selected ? t("已选", "Selected") : t("正常", "OK")}
+          </ToneBadge>
+        </div>
+        <div className="tone-tabular mt-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {selected ? "32.8 / 50 GB" : "14.2 / 50 GB"}
+        </div>
+      </ToneCard>
+    </button>
+  );
+}
+
+function SeparatorThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
+
+  return (
+    <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-semibold text-[var(--tone-ink)]">
+          {t(ALDER_BRAND.zh, ALDER_BRAND.en)}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOrientation((o) => (o === "vertical" ? "horizontal" : "vertical"))}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+        >
+          {orientation === "vertical" ? t("竖", "V") : t("横", "H")}
+        </button>
+      </div>
+      <ToneSeparator className="my-2" />
+      {orientation === "vertical" ? (
+        <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
+          <span>{t("文档", "Docs")}</span>
+          <ToneSeparator orientation="vertical" />
+          <span>{t("检索", "Search")}</span>
+          <ToneSeparator orientation="vertical" />
+          <span>{t("归档", "Archive")}</span>
+        </div>
+      ) : (
+        <div className="space-y-1 text-[var(--tone-ink-muted)]">
+          <div>{t("文档", "Docs")}</div>
+          <ToneSeparator orientation="horizontal" />
+          <div>{t("检索", "Search")}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KbdThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [pressedKey, setPressedKey] = React.useState<"search" | "submit" | null>(null);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const flash = (key: "search" | "submit") => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setPressedKey(key);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setPressedKey(null);
+    }, 320);
+  };
+
+  return (
+    <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]">
+      <button
+        type="button"
+        onClick={() => flash("search")}
+        className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:bg-[var(--tone-bg-hover)]"
+      >
+        <span className="text-[var(--tone-ink-muted)]">{t("搜索", "Search")}</span>
+        <span
+          className={[
+            "inline-flex gap-0.5 transition-transform duration-[var(--tone-dur-control)]",
+            pressedKey === "search" ? "translate-y-[1px] scale-95" : "",
+          ].join(" ")}
+        >
+          <ToneKbd inverted={pressedKey === "search"}>⌘</ToneKbd>
+          <ToneKbd inverted={pressedKey === "search"}>K</ToneKbd>
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => flash("submit")}
+        className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:bg-[var(--tone-bg-hover)]"
+      >
+        <span className="text-[var(--tone-ink-muted)]">{t("提交", "Submit")}</span>
+        <span
+          className={[
+            "inline-flex transition-transform duration-[var(--tone-dur-control)]",
+            pressedKey === "submit" ? "translate-y-[1px] scale-95" : "",
+          ].join(" ")}
+        >
+          <ToneKbd inverted={pressedKey !== "submit"}>↵</ToneKbd>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function LabelThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const inputId = React.useId();
+  const [value, setValue] = React.useState(ALDER_MEMBERS[0].email);
+
+  return (
+    <div className="w-48 space-y-1.5 text-start">
+      <ToneLabel htmlFor={inputId} required>
+        {t("工作邮箱", "Work email")}
+      </ToneLabel>
+      <ToneInput
+        id={inputId}
+        locale={locale}
+        size="sm"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    </div>
+  );
+}
+
+function StatefulButtonThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
+  const timerRef = React.useRef<number | null>(null);
+
+  const clearTimer = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearTimer, [clearTimer]);
+
+  return (
+    <ToneStatefulButton
+      locale={locale}
+      size="sm"
+      status={status}
+      idleLabel={t("发布", "Publish")}
+      loadingLabel={t("发布中…", "Saving…")}
+      successLabel={t("已上线", "Shipped")}
+      errorLabel={t("失败", "Failed")}
+      onClick={() => {
+        if (status === "loading") return;
+        clearTimer();
+        setStatus("loading");
+        timerRef.current = window.setTimeout(() => {
+          setStatus("success");
+          timerRef.current = window.setTimeout(() => {
+            timerRef.current = null;
+            setStatus("idle");
+          }, 1200);
+        }, 700);
+      }}
+    />
+  );
+}
+
+function ToolbarThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [bold, setBold] = React.useState(true);
+  const [italic, setItalic] = React.useState(false);
+  const [linked, setLinked] = React.useState(false);
+  const [step, setStep] = React.useState(1);
+
+  return (
+    <ToneToolbar ariaLabel={t("格式工具栏", "Formatting toolbar")}>
+      <ToneToolbarGroup>
+        <ToneToolbarButton
+          aria-label={t("撤销", "Undo")}
+          onClick={() => setStep((s) => Math.max(0, s - 1))}
+          disabled={step === 0}
+        >
+          <Undo2 className="h-3 w-3" />
+        </ToneToolbarButton>
+        <ToneToolbarButton
+          active={bold}
+          aria-label={t("粗体", "Bold")}
+          onClick={() => {
+            setBold((v) => !v);
+            setStep((s) => s + 1);
+          }}
+        >
+          <Bold className="h-3 w-3" />
+        </ToneToolbarButton>
+        <ToneToolbarButton
+          active={italic}
+          aria-label={t("斜体", "Italic")}
+          onClick={() => {
+            setItalic((v) => !v);
+            setStep((s) => s + 1);
+          }}
+        >
+          <Italic className="h-3 w-3" />
+        </ToneToolbarButton>
+        <ToneToolbarButton
+          active={linked}
+          aria-label={t("链接", "Link")}
+          onClick={() => {
+            setLinked((v) => !v);
+            setStep((s) => s + 1);
+          }}
+        >
+          <Link2 className="h-3 w-3" />
+        </ToneToolbarButton>
+      </ToneToolbarGroup>
+    </ToneToolbar>
+  );
+}
+
+function AspectRatioThumb() {
+  const [ratio, setRatio] = React.useState<"16/9" | "4/3" | "1/1">("16/9");
+  const frameWidth = ratio === "16/9" ? "w-32" : ratio === "4/3" ? "w-24" : "w-16";
+  const numeric = ratio === "16/9" ? 16 / 9 : ratio === "4/3" ? 4 / 3 : 1;
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className={frameWidth}>
+        <ToneAspectRatio
+          ratio={numeric}
+          className="tone-precision-grid relative overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
+        >
+          <div className="flex h-full items-center justify-center">
+            <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {ratio.replace("/", ":")}
+            </span>
+          </div>
+        </ToneAspectRatio>
+      </div>
+      <ToneSegmentedControl
+        size="sm"
+        value={ratio}
+        onChange={setRatio}
+        ariaLabel="Aspect ratio"
+        options={[
+          { value: "16/9", label: "16:9" },
+          { value: "4/3", label: "4:3" },
+          { value: "1/1", label: "1:1" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function ScrollAreaThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const rows = [
+    { ver: "v1.0.4", meta: t("最新", "latest"), latest: true },
+    { ver: "v1.0.3", meta: t("2天前", "2d"), latest: false },
+    { ver: "v1.0.2", meta: t("4天前", "4d"), latest: false },
+    { ver: "v1.0.1", meta: t("6天前", "6d"), latest: false },
+    { ver: "v1.0.0", meta: t("1周前", "1w"), latest: false },
+    { ver: "v0.9.8", meta: t("2周前", "2w"), latest: false },
+  ];
+
+  return (
+    <div
+      data-tone-interactive="true"
+      className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
+    >
+      <ToneScrollArea className="h-[88px] w-full" scrollbarVisibility="always">
+        <div className="divide-y divide-[var(--tone-border-subtle)] px-2.5 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-snug">
+          {rows.map((row) => (
+            <div key={row.ver} className="flex items-center justify-between py-1">
+              <span
+                className={row.latest ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"}
+              >
+                {row.ver}
+              </span>
+              <span
+                className={
+                  row.latest ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]"
+                }
+              >
+                {row.meta}
+              </span>
+            </div>
+          ))}
+        </div>
+      </ToneScrollArea>
+    </div>
+  );
+}
+
+function AnimatedIconThumb() {
+  const [activeMap, setActiveMap] = React.useState<Partial<Record<string, boolean>>>({
+    layers: true,
+  });
+  const [hoverName, setHoverName] = React.useState<string | null>(null);
+
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {(["bell", "layers", "heart", "zap"] as const).map((name) => {
+        const isActive = activeMap[name] ?? false;
+        return (
+          <button
+            key={name}
+            type="button"
+            aria-label={name}
+            aria-pressed={isActive}
+            onMouseEnter={() => setHoverName(name)}
+            onMouseLeave={() => setHoverName((cur) => (cur === name ? null : cur))}
+            onClick={() => setActiveMap((prev) => ({ ...prev, [name]: !prev[name] }))}
+            className={[
+              "tone-focus tone-pressable flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
+              isActive
+                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
+                : "border-[var(--tone-border)] hover:border-[var(--tone-border-strong)]",
+            ].join(" ")}
+          >
+            <ToneAnimatedIcon
+              name={name}
+              size={15}
+              active={isActive}
+              hovered={hoverName === name}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function SplitButtonThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const [loading, setLoading] = React.useState(false);
+  const [status, setStatus] = React.useState("");
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <ToneSplitButton
+        variant="primary"
+        size="sm"
+        loading={loading}
+        locale={locale}
+        onPrimaryClick={() => {
+          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+          setLoading(true);
+          timerRef.current = window.setTimeout(() => {
+            timerRef.current = null;
+            setLoading(false);
+            setStatus(t("已发布", "Published"));
+          }, 650);
+        }}
+        items={[
+          {
+            id: "draft",
+            label: t("存为草稿", "Save draft"),
+            shortcut: "⌘S",
+            onSelect: () => setStatus(t("已存草稿", "Draft saved")),
+          },
+          {
+            id: "schedule",
+            label: t("定时发布", "Schedule"),
+            onSelect: () => setStatus(t("已排期", "Scheduled")),
+          },
+          { type: "separator" },
+          {
+            id: "discard",
+            label: t("丢弃", "Discard"),
+            destructive: true,
+            onSelect: () => setStatus(t("已丢弃", "Discarded")),
+          },
+        ]}
+      >
+        {status || t("立即发布", "Publish")}
+      </ToneSplitButton>
+    </div>
+  );
+}
+
+function InlineEditThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const defaultTitle = t("Q3 路线图", "Q3 Roadmap");
+  const prevDefaultRef = React.useRef(defaultTitle);
+  const [value, setValue] = React.useState(defaultTitle);
+
+  React.useEffect(() => {
+    const prev = prevDefaultRef.current;
+    if (prev !== defaultTitle) {
+      setValue((cur) => (cur === prev ? defaultTitle : cur));
+      prevDefaultRef.current = defaultTitle;
+    }
+  }, [defaultTitle]);
+
+  return (
+    <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-start">
+      <ToneInlineEdit
+        value={value}
+        size="sm"
+        locale={locale}
+        placeholder={t("输入标题…", "Enter title...")}
+        onSave={setValue}
+      />
+    </div>
+  );
+}
+
+function RatingThumb({ locale }: { locale: Locale }) {
+  const [score, setScore] = React.useState(4.5);
+
+  return (
+    <div className="flex items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+      <ToneRating
+        locale={locale}
+        value={score}
+        onChange={setScore}
+        allowHalf
+        clearable
+        size="sm"
+        showValue
+      />
+    </div>
+  );
+}
+
+function CarouselThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-core", locale);
+  const slides = ["hnd1", "sin1", "fra1", "sfo1"];
+  const [index, setIndex] = React.useState(0);
+  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
+  const next = () => setIndex((i) => (i + 1) % slides.length);
+
+  return (
+    <div className="flex w-48 flex-col items-center gap-1.5">
+      <div className="flex h-16 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2">
+        <button
+          type="button"
+          aria-label={t("上一张", "Previous slide")}
+          onClick={prev}
+          className="tone-focus tone-pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
+        >
+          <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+        </button>
+        <div className="flex flex-col items-center">
+          <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            0{index + 1} / 0{slides.length}
+          </span>
+          <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {slides[index]}
+          </span>
+        </div>
+        <button
+          type="button"
+          aria-label={t("下一张", "Next slide")}
+          onClick={next}
+          className="tone-focus tone-pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
+        >
+          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
+        </button>
+      </div>
+      <div className="flex items-center gap-1">
+        {slides.map((slide, idx) => (
+          <button
+            key={slide}
+            type="button"
+            aria-label={`${idx + 1} / ${slides.length}`}
+            aria-pressed={idx === index}
+            onClick={() => setIndex(idx)}
+            className={[
+              "tone-focus h-1.5 cursor-pointer rounded-[var(--tone-radius-pill)] transition-transform duration-[var(--tone-dur-control)]",
+              idx === index ? "w-4 bg-[var(--tone-ink)]" : "w-1.5 bg-[var(--tone-border-strong)]",
+            ].join(" ")}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -1014,22 +1748,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ButtonDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex max-w-[240px] flex-wrap items-center justify-center gap-1.5">
-        <ToneButton variant="primary" size="sm">
-          {resolveLocaleCopy(locale, "components-core", "主按钮", "Primary")}
-        </ToneButton>
-        <ToneButton variant="secondary" size="sm">
-          {resolveLocaleCopy(locale, "components-core", "次级", "Secondary")}
-        </ToneButton>
-        <ToneButton variant="ghost" size="sm">
-          {resolveLocaleCopy(locale, "components-core", "幽灵", "Ghost")}
-        </ToneButton>
-        <ToneButton variant="destructive" size="sm">
-          {resolveLocaleCopy(locale, "components-core", "危险", "Destructive")}
-        </ToneButton>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ButtonThumb locale={locale} />,
   },
   {
     slug: "button-group",
@@ -1068,16 +1787,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ButtonGroupDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <ToneButtonGroup attached>
-        <ToneButton variant="ghost" aria-pressed size="sm">
-          {resolveLocaleCopy(locale, "components-core", "归档", "Archive")}
-        </ToneButton>
-        <ToneButton variant="ghost" size="sm">
-          {resolveLocaleCopy(locale, "components-core", "举报", "Report")}
-        </ToneButton>
-      </ToneButtonGroup>
-    ),
+    renderThumbnail: (locale) => <ButtonGroupThumb locale={locale} />,
   },
   {
     slug: "badge",
@@ -1128,17 +1838,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BadgeDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <ToneBadge tone="success">
-          {resolveLocaleCopy(locale, "components-core", "正常", "Active")}
-        </ToneBadge>
-        <ToneBadge tone="warning">
-          {resolveLocaleCopy(locale, "components-core", "待处理", "Pending")}
-        </ToneBadge>
-        <ToneBadge tone="neutral">v1.0</ToneBadge>
-      </div>
-    ),
+    renderThumbnail: (locale) => <BadgeThumb locale={locale} />,
   },
   {
     slug: "card",
@@ -1190,21 +1890,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CardDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
-        <div className="flex items-center justify-between">
-          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {resolveLocaleCopy(locale, "components-core", "存储配额", "Quota")}
-          </span>
-          <ToneBadge tone="success">
-            {resolveLocaleCopy(locale, "components-core", "正常", "OK")}
-          </ToneBadge>
-        </div>
-        <div className="mt-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          14.2 / 50 GB
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <CardThumb locale={locale} />,
   },
   {
     slug: "separator",
@@ -1222,11 +1908,11 @@ export function Example() {
       <div className="font-medium">ToneNote</div>
       <ToneSeparator />
       <div className="flex h-5 items-center gap-3 text-[14px]">
-        <span>Sites</span>
+        <span>Docs</span>
         <ToneSeparator orientation="vertical" />
-        <span>Telemetry</span>
+        <span>Search</span>
         <ToneSeparator orientation="vertical" />
-        <span>Reports</span>
+        <span>Archive</span>
       </div>
     </div>
   );
@@ -1253,29 +1939,15 @@ export function Example() {
         </div>
         <ToneSeparator className="my-3.5" />
         <div className="flex h-5 items-center gap-3 text-sm font-medium text-[var(--tone-ink-secondary)]">
-          <span>{resolveLocaleCopy(locale, "components-core", "场站", "Sites")}</span>
+          <span>{resolveLocaleCopy(locale, "components-core", "文档", "Docs")}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{resolveLocaleCopy(locale, "components-core", "遥测", "Telemetry")}</span>
+          <span>{resolveLocaleCopy(locale, "components-core", "检索", "Search")}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{resolveLocaleCopy(locale, "components-core", "季报", "Reports")}</span>
+          <span>{resolveLocaleCopy(locale, "components-core", "归档", "Archive")}</span>
         </div>
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="font-semibold text-[var(--tone-ink)]">
-          {resolveLocaleCopy(locale, "components-meta", ALDER_BRAND.zh, ALDER_BRAND.en)}
-        </div>
-        <ToneSeparator className="my-2" />
-        <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
-          <span>{resolveLocaleCopy(locale, "components-core", "场站", "Sites")}</span>
-          <ToneSeparator orientation="vertical" />
-          <span>{resolveLocaleCopy(locale, "components-core", "遥测", "Feed")}</span>
-          <ToneSeparator orientation="vertical" />
-          <span>{resolveLocaleCopy(locale, "components-core", "告警", "Ops")}</span>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SeparatorThumb locale={locale} />,
   },
   {
     slug: "kbd",
@@ -1343,25 +2015,7 @@ export function Example() {
         ))}
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-core", "搜索", "Search")}
-          </span>
-          <span className="inline-flex gap-0.5">
-            <ToneKbd>⌘</ToneKbd>
-            <ToneKbd>K</ToneKbd>
-          </span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-core", "提交", "Submit")}
-          </span>
-          <ToneKbd inverted>↵</ToneKbd>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <KbdThumb locale={locale} />,
   },
   {
     slug: "label",
@@ -1425,14 +2079,7 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div className="w-48 space-y-1.5 text-left">
-        <ToneLabel required>
-          {resolveLocaleCopy(locale, "components-core", "工作邮箱", "Work email")}
-        </ToneLabel>
-        <ToneInput locale={locale} size="sm" defaultValue={ALDER_MEMBERS[0].email} readOnly />
-      </div>
-    ),
+    renderThumbnail: (locale) => <LabelThumb locale={locale} />,
   },
   {
     slug: "copy-button",
@@ -1448,7 +2095,7 @@ export function Example() {
   return (
     <div className="flex items-center gap-2">
       <ToneCopyButton value="npx shadcn@latest add @tone/button" />
-      <ToneCopyButton value="ag_live_7d3c" variant="ghost" />
+      <ToneCopyButton value="tn_live_7d3c" variant="ghost" />
     </div>
   );
 }`,
@@ -1481,9 +2128,9 @@ export function Example() {
         </div>
         <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
           <code className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            ag_live_7d3c9b4a
+            tn_live_7d3c9b4a
           </code>
-          <ToneCopyButton value="ag_live_7d3c9b4a" variant="ghost" size="sm" locale={locale} />
+          <ToneCopyButton value="tn_live_7d3c9b4a" variant="ghost" size="sm" locale={locale} />
         </div>
       </div>
     ),
@@ -1545,23 +2192,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <StatefulButtonDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex items-center gap-2">
-        <ToneStatefulButton
-          locale={locale}
-          size="sm"
-          status="idle"
-          idleLabel={resolveLocaleCopy(locale, "components-core", "发布", "Publish")}
-        />
-        <ToneStatefulButton
-          locale={locale}
-          size="sm"
-          status="success"
-          idleLabel={resolveLocaleCopy(locale, "components-core", "发布", "Publish")}
-          successLabel={resolveLocaleCopy(locale, "components-core", "已上线", "Shipped")}
-        />
-      </div>
-    ),
+    renderThumbnail: (locale) => <StatefulButtonThumb locale={locale} />,
   },
   {
     slug: "toggle",
@@ -1702,24 +2333,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ToolbarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <ToneToolbar>
-        <ToneToolbarGroup>
-          <ToneToolbarButton aria-label="Undo">
-            <Undo2 className="h-3 w-3" />
-          </ToneToolbarButton>
-          <ToneToolbarButton active aria-label="Bold">
-            <Bold className="h-3 w-3" />
-          </ToneToolbarButton>
-          <ToneToolbarButton aria-label="Italic">
-            <Italic className="h-3 w-3" />
-          </ToneToolbarButton>
-          <ToneToolbarButton aria-label="Link">
-            <Link2 className="h-3 w-3" />
-          </ToneToolbarButton>
-        </ToneToolbarGroup>
-      </ToneToolbar>
-    ),
+    renderThumbnail: (locale) => <ToolbarThumb locale={locale} />,
   },
   {
     slug: "aspect-ratio",
@@ -1761,21 +2375,7 @@ export function Example() {
       },
     ],
     renderDemo: () => <AspectRatioDemo />,
-    renderThumbnail: () => (
-      <div className="tone-precision-grid relative flex h-20 w-36 items-center justify-center overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <svg
-          viewBox="0 0 144 80"
-          className="absolute inset-0 h-full w-full text-[var(--tone-border-strong)]"
-          aria-hidden="true"
-        >
-          <line x1="0" y1="0" x2="144" y2="80" stroke="currentColor" strokeWidth="0.75" />
-          <line x1="144" y1="0" x2="0" y2="80" stroke="currentColor" strokeWidth="0.75" />
-        </svg>
-        <span className="relative z-10 rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          16 : 9
-        </span>
-      </div>
-    ),
+    renderThumbnail: () => <AspectRatioThumb />,
   },
   {
     slug: "scroll-area",
@@ -1922,25 +2522,7 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: (locale) => (
-      <div className="relative h-[88px] w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-snug">
-        <div className="flex justify-between py-0.5 text-[var(--tone-ink)]">
-          <span>v1.0.4</span>
-          <span className="text-[var(--tone-accent-ink)]">
-            {resolveLocaleCopy(locale, "components-core", "最新", "latest")}
-          </span>
-        </div>
-        <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
-          <span>v1.0.3</span>
-          <span>{resolveLocaleCopy(locale, "components-core", "2天前", "2d")}</span>
-        </div>
-        <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
-          <span>v1.0.2</span>
-          <span>{resolveLocaleCopy(locale, "components-core", "4天前", "4d")}</span>
-        </div>
-        <span className="absolute top-2 right-1 h-8 w-1 rounded-full bg-[var(--tone-border-strong)]" />
-      </div>
-    ),
+    renderThumbnail: (locale) => <ScrollAreaThumb locale={locale} />,
   },
   {
     slug: "animated-icon",
@@ -1951,10 +2533,10 @@ export function Example() {
     registryItem: "icons",
     keywords: ["icon", "svg", "motion", "spring", "lucide", "图标", "动效图标"],
     wideStage: true,
-    code: `import { ToneAnimatedIcon, TONE_ANIMATED_ICONS } from "@/components/tone/icons";
+    code: `import { ToneAnimatedIcon } from "@/components/tone/icons";
 
 export function Example() {
-  return <ToneAnimatedIcon name="sparkles" size={20} active />;
+  return <ToneAnimatedIcon name="layers" size={20} active />;
 }`,
     props: [
       {
@@ -1972,18 +2554,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AnimatedIconDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="grid grid-cols-4 gap-2">
-        {(["bell", "sparkles", "heart", "zap"] as const).map((name) => (
-          <span
-            key={name}
-            className="flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]"
-          >
-            <ToneAnimatedIcon name={name} size={15} active={name === "sparkles"} />
-          </span>
-        ))}
-      </div>
-    ),
+    renderThumbnail: () => <AnimatedIconThumb />,
   },
   {
     slug: "split-button",
@@ -1993,21 +2564,23 @@ export function Example() {
     category: "core",
     registryItem: "split-button",
     keywords: ["button", "dropdown", "actions", "menu", "split", "分段按钮", "下拉操作"],
-    code: `import { ToneSplitButton } from "@/components/ui/split-button";
+    code: `import * as React from "react";
+import { ToneSplitButton } from "@/components/ui/split-button";
 
 export function Example() {
+  const [status, setStatus] = React.useState("idle");
   return (
     <ToneSplitButton
       variant="primary"
-      onPrimaryClick={() => console.log("publish")}
+      onPrimaryClick={() => setStatus("published")}
       items={[
-        { id: "draft", label: "Save as draft", shortcut: "⌘S" },
-        { id: "schedule", label: "Schedule release" },
+        { id: "draft", label: "Save as draft", shortcut: "⌘S", onSelect: () => setStatus("draft") },
+        { id: "schedule", label: "Schedule release", onSelect: () => setStatus("scheduled") },
         { type: "separator" },
-        { id: "discard", label: "Discard draft", destructive: true },
+        { id: "discard", label: "Discard draft", destructive: true, onSelect: () => setStatus("discarded") },
       ]}
     >
-      Publish
+      {status === "published" ? "Published" : "Publish"}
     </ToneSplitButton>
   );
 }`,
@@ -2055,17 +2628,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SplitButtonDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="inline-flex h-9 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
-        <span className="inline-flex items-center px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
-          {resolveLocaleCopy(locale, "components-core", "立即发布", "Publish")}
-        </span>
-        <span className="w-px bg-current opacity-25" />
-        <span className="inline-flex w-8 items-center justify-center">
-          <ChevronDown className="h-3.5 w-3.5" />
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SplitButtonThumb locale={locale} />,
   },
   {
     slug: "inline-edit",
@@ -2075,15 +2638,17 @@ export function Example() {
     category: "core",
     registryItem: "inline-edit",
     keywords: ["editable", "rename", "inplace", "text", "click-to-edit", "行内编辑", "原地修改"],
-    code: `import { ToneInlineEdit } from "@/components/ui/inline-edit";
+    code: `import * as React from "react";
+import { ToneInlineEdit } from "@/components/ui/inline-edit";
 
 export function Example() {
+  const [title, setTitle] = React.useState("Q3 Infrastructure Roadmap");
   return (
     <ToneInlineEdit
-      defaultValue="Q3 Infrastructure Roadmap"
+      value={title}
       size="lg"
       validate={(v) => (v.length < 3 ? "At least 3 characters" : null)}
-      onSave={(next) => console.log("saved:", next)}
+      onSave={setTitle}
     />
   );
 }`,
@@ -2129,14 +2694,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <InlineEditDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left">
-        <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {resolveLocaleCopy(locale, "components-core", "Q3 路线图", "Q3 Roadmap")}
-        </span>
-        <Pencil className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
-      </div>
-    ),
+    renderThumbnail: (locale) => <InlineEditThumb locale={locale} />,
   },
   {
     slug: "rating",
@@ -2212,11 +2770,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RatingDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-        <ToneRating locale={locale} value={4.5} allowHalf readOnly size="sm" showValue />
-      </div>
-    ),
+    renderThumbnail: (locale) => <RatingThumb locale={locale} />,
   },
   {
     slug: "carousel",
@@ -2284,26 +2838,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CarouselDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-48 flex-col items-center gap-1.5">
-        <div className="flex h-16 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[length:calc(14px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-muted)]">
-            ‹
-          </span>
-          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            01 / 04
-          </span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[length:calc(14px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-muted)]">
-            ›
-          </span>
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="h-1 w-3.5 rounded-full bg-[var(--tone-ink)]" />
-          <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
-          <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <CarouselThumb locale={locale} />,
   },
   {
     slug: "audio-player",
@@ -2398,7 +2933,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div className="w-52">
+      <div className="w-56">
         <ToneAudioPlayer locale={locale} size="sm" duration={64} playbackRates={[1]} />
       </div>
     ),

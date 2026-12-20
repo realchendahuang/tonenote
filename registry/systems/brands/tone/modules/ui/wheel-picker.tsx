@@ -763,7 +763,13 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
         data-tone-wheel-picker="true"
         role="group"
         aria-label={isZh ? "滚轮选择器" : "Wheel picker"}
-        style={{ fontFamily: "var(--tone-font-sans)" }}
+        style={
+          {
+            fontFamily: "var(--tone-font-sans)",
+            "--tone-parent-radius": "var(--tone-radius-xl)",
+            "--tone-parent-pad": "8px",
+          } as React.CSSProperties
+        }
         className={toneCn(
           "relative w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)]",
           className
@@ -790,7 +796,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
           <div
             aria-hidden="true"
             style={{ height: itemHeight }}
-            className="pointer-events-none absolute inset-x-2 top-1/2 z-0 -translate-y-1/2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]"
+            className="pointer-events-none absolute inset-x-2 top-1/2 z-0 -translate-y-1/2 rounded-[var(--tone-radius-concentric)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]"
           />
 
           {/* Top & bottom optical edge fades */}
@@ -860,7 +866,7 @@ export function ToneWheelPickerSheet({
   defaultValue,
   onChange,
   onConfirm,
-  itemHeight = 40,
+  itemHeight = 44,
   visibleCount = 5,
   haptic = true,
   sound = false,

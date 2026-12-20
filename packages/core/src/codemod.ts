@@ -43,6 +43,98 @@ const EXACT_UTILITY_MAP: ReadonlyMap<string, UtilityMapping> = new Map([
   ["bg-slate-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
   ["bg-zinc-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
   ["bg-neutral-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-gray-200", { to: "bg-[var(--tone-bg-muted)]", isColor: true }],
+  ["bg-slate-200", { to: "bg-[var(--tone-bg-muted)]", isColor: true }],
+  ["bg-zinc-200", { to: "bg-[var(--tone-bg-muted)]", isColor: true }],
+  ["bg-neutral-200", { to: "bg-[var(--tone-bg-muted)]", isColor: true }],
+
+  // AI-slop indigo/violet/purple/blue primaries -> Pure Architectural Neutral primary/accent tokens
+  ["bg-indigo-600", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-indigo-500", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-violet-600", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-violet-500", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-purple-600", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-purple-500", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-blue-600", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-blue-500", { to: "bg-[var(--tone-primary)]", isColor: true }],
+  ["bg-indigo-700", { to: "bg-[var(--tone-primary-hover)]", isColor: true }],
+  ["bg-violet-700", { to: "bg-[var(--tone-primary-hover)]", isColor: true }],
+  ["bg-purple-700", { to: "bg-[var(--tone-primary-hover)]", isColor: true }],
+  ["bg-blue-700", { to: "bg-[var(--tone-primary-hover)]", isColor: true }],
+
+  ["text-indigo-600", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-indigo-500", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-violet-600", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-violet-500", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-purple-600", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-purple-500", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-blue-600", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+  ["text-blue-500", { to: "text-[var(--tone-accent-ink)]", isColor: true }],
+
+  ["border-indigo-500", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-indigo-600", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-violet-500", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-violet-600", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-purple-500", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-purple-600", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-blue-500", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+  ["border-blue-600", { to: "border-[var(--tone-border-strong)]", isColor: true }],
+
+  ["ring-indigo-500", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-indigo-600", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-violet-500", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-violet-600", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-purple-500", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-purple-600", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-blue-500", { to: "ring-[var(--tone-ring)]", isColor: true }],
+  ["ring-blue-600", { to: "ring-[var(--tone-ring)]", isColor: true }],
+
+  // Common pastel status boxes -> calm neutral recessed surface (honors P0-05 90/9/1 zero pastel boxes)
+  ["bg-green-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-emerald-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-red-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-rose-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-yellow-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-amber-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-blue-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-sky-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-indigo-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-violet-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-purple-50", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-green-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-emerald-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-red-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-rose-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-yellow-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-amber-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-blue-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-sky-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-indigo-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-violet-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+  ["bg-purple-100", { to: "bg-[var(--tone-bg-subtle)]", isColor: true }],
+
+  // Pastel status borders & inks
+  ["border-green-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-emerald-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-red-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-rose-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-yellow-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-amber-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-blue-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-indigo-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-violet-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["border-purple-200", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["text-green-600", { to: "text-[var(--tone-success-ink)]", isColor: true }],
+  ["text-green-700", { to: "text-[var(--tone-success-ink)]", isColor: true }],
+  ["text-emerald-600", { to: "text-[var(--tone-success-ink)]", isColor: true }],
+  ["text-emerald-700", { to: "text-[var(--tone-success-ink)]", isColor: true }],
+  ["text-red-600", { to: "text-[var(--tone-danger-ink)]", isColor: true }],
+  ["text-red-700", { to: "text-[var(--tone-danger-ink)]", isColor: true }],
+  ["text-rose-600", { to: "text-[var(--tone-danger-ink)]", isColor: true }],
+  ["text-rose-700", { to: "text-[var(--tone-danger-ink)]", isColor: true }],
+  ["text-amber-600", { to: "text-[var(--tone-warning-ink)]", isColor: true }],
+  ["text-amber-700", { to: "text-[var(--tone-warning-ink)]", isColor: true }],
+  ["text-yellow-700", { to: "text-[var(--tone-warning-ink)]", isColor: true }],
 
   // Ink 4-tier ladder
   ["text-black", { to: "text-[var(--tone-ink)]", isColor: true }],
@@ -74,6 +166,10 @@ const EXACT_UTILITY_MAP: ReadonlyMap<string, UtilityMapping> = new Map([
   ["text-neutral-500", { to: "text-[var(--tone-ink-muted)]", isColor: true }],
 
   // Warm hairlines
+  ["border-gray-100", { to: "border-[var(--tone-border-subtle)]", isColor: true }],
+  ["border-slate-100", { to: "border-[var(--tone-border-subtle)]", isColor: true }],
+  ["border-zinc-100", { to: "border-[var(--tone-border-subtle)]", isColor: true }],
+  ["border-neutral-100", { to: "border-[var(--tone-border-subtle)]", isColor: true }],
   ["border-gray-200", { to: "border-[var(--tone-border)]", isColor: true }],
   ["border-gray-300", { to: "border-[var(--tone-border)]", isColor: true }],
   ["border-slate-200", { to: "border-[var(--tone-border)]", isColor: true }],
@@ -82,6 +178,10 @@ const EXACT_UTILITY_MAP: ReadonlyMap<string, UtilityMapping> = new Map([
   ["border-zinc-300", { to: "border-[var(--tone-border)]", isColor: true }],
   ["border-neutral-200", { to: "border-[var(--tone-border)]", isColor: true }],
   ["border-neutral-300", { to: "border-[var(--tone-border)]", isColor: true }],
+  ["divide-gray-200", { to: "divide-[var(--tone-border)]", isColor: true }],
+  ["divide-slate-200", { to: "divide-[var(--tone-border)]", isColor: true }],
+  ["divide-zinc-200", { to: "divide-[var(--tone-border)]", isColor: true }],
+  ["divide-neutral-200", { to: "divide-[var(--tone-border)]", isColor: true }],
 
   // Geometry (squircle radius tokens)
   ["rounded-md", { to: "rounded-[var(--tone-radius-sm)]", isColor: false }],
@@ -102,8 +202,13 @@ const EXACT_UTILITY_MAP: ReadonlyMap<string, UtilityMapping> = new Map([
   ["font-bold", { to: "font-semibold", isColor: false }],
   ["font-extrabold", { to: "font-semibold", isColor: false }],
   ["font-black", { to: "font-semibold", isColor: false }],
+  ["font-[700]", { to: "font-semibold", isColor: false }],
+  ["font-[800]", { to: "font-semibold", isColor: false }],
+  ["font-[900]", { to: "font-semibold", isColor: false }],
   ["transition-all", { to: "transition-colors", isColor: false }],
 ]);
+
+const CODEMOD_SUB12_TEXT_RE = /^text-\[(?:length:)?(\d+(?:\.\d+)?|\.\d+)(px|rem)\](\/\S+)?$/i;
 
 const CLASS_HELPER_NAMES = new Set(["cn", "clsx", "twMerge", "cva"]);
 
@@ -597,14 +702,125 @@ function splitVariantPrefix(token: string): { prefix: string; base: string; hasD
   };
 }
 
+const CODEMOD_PX_PADDING_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/;
+const CODEMOD_SQUARE_SIZE_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:size-(?:[0-9.]+|\[[^\]]+\])|aspect-square|tone-corner-round)(?=$|[\s"'`,;)])/;
+const CODEMOD_WIDTH_DIM_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*w-([0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
+const CODEMOD_HEIGHT_DIM_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*h-([0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
+const CODEMOD_STALE_SUPERELLIPSE_135_RE = /\bsuperellipse\(\s*1\.35\s*\)/gi;
+const CODEMOD_CODE_STALE_SUPERELLIPSE_135_RE =
+  /((?<![A-Za-z0-9_-])(?:corner-shape|cornerShape|--tone-corner-shape(?:-[a-z0-9-]+)?)["']?\s*[:=]\s*["'`]?[^"'`;}\n]*?)(\bsuperellipse\(\s*1\.35\s*\))/gi;
+
+function isNonCircularPillClassSpan(text: string): boolean {
+  if (!CODEMOD_PX_PADDING_RE.test(text)) return false;
+  if (CODEMOD_SQUARE_SIZE_RE.test(text)) return false;
+  const widths = new Set<string>();
+  CODEMOD_WIDTH_DIM_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = CODEMOD_WIDTH_DIM_RE.exec(text)) !== null) {
+    widths.add(m[1]!);
+  }
+  if (widths.size > 0) {
+    CODEMOD_HEIGHT_DIM_RE.lastIndex = 0;
+    while ((m = CODEMOD_HEIGHT_DIM_RE.exec(text)) !== null) {
+      if (widths.has(m[1]!)) return false;
+    }
+  }
+  return true;
+}
+
+function recordReplacement(
+  counts: Map<string, ToneCodemodReplacement>,
+  from: string,
+  to: string
+): void {
+  const key = `${from}\0${to}`;
+  const existing = counts.get(key);
+  if (existing) {
+    existing.count += 1;
+  } else {
+    counts.set(key, { from, to, count: 1 });
+  }
+}
+
+const SLOP_PRIMARY_BG_BASES = new Set([
+  "bg-indigo-600",
+  "bg-indigo-500",
+  "bg-violet-600",
+  "bg-violet-500",
+  "bg-purple-600",
+  "bg-purple-500",
+  "bg-blue-600",
+  "bg-blue-500",
+]);
+
+function hasNonDarkSlopPrimaryBg(text: string): boolean {
+  for (const raw of text.split(/\s+/)) {
+    if (!raw || raw.includes("--tone-")) continue;
+    const { base, hasDark } = splitVariantPrefix(raw);
+    if (hasDark) continue;
+    const core = base.startsWith("!") ? base.slice(1) : base;
+    if (SLOP_PRIMARY_BG_BASES.has(core)) return true;
+  }
+  return false;
+}
+
 function transformClassSpanText(text: string, counts: Map<string, ToneCodemodReplacement>): string {
+  const rewritePillRoundedFull = isNonCircularPillClassSpan(text);
+  // When an AI-slop indigo/violet/purple/blue CTA background migrates to inverting `--tone-primary`
+  // (`#09090b` Light / `#fafafa` Dark), pair any sibling `text-white` with `--tone-ink-on-primary`
+  // so Dark Mode never renders white text on a white primary button.
+  const pairWhiteOnConvertedPrimary = hasNonDarkSlopPrimaryBg(text);
   return text.replace(/\S+/g, (token) => {
+    // Upgrade stale arbitrary `[corner-shape:superellipse(1.35)]` class utilities first
+    if (/superellipse\(\s*1\.35\s*\)/i.test(token)) {
+      const upgraded = token.replace(CODEMOD_STALE_SUPERELLIPSE_135_RE, "superellipse(1.06)");
+      if (upgraded !== token) {
+        recordReplacement(counts, token, upgraded);
+        return upgraded;
+      }
+    }
+
     // Never rewrite existing `--tone-*` arbitrary utilities
     if (token.includes("--tone-")) return token;
 
     const { prefix, base, hasDark } = splitVariantPrefix(token);
     const important = base.startsWith("!") ? "!" : "";
     const core = important ? base.slice(1) : base;
+
+    if (core === "rounded-full" && rewritePillRoundedFull) {
+      const replacement = `${prefix}${important}rounded-[var(--tone-radius-pill)]`;
+      recordReplacement(counts, token, replacement);
+      return replacement;
+    }
+
+    if (core === "text-white" && pairWhiteOnConvertedPrimary && !hasDark) {
+      const replacement = `${prefix}${important}text-[var(--tone-ink-on-primary)]`;
+      recordReplacement(counts, token, replacement);
+      return replacement;
+    }
+
+    const sub12Match = CODEMOD_SUB12_TEXT_RE.exec(core);
+    if (sub12Match) {
+      const numeric = Number.parseFloat(sub12Match[1]!);
+      const unit = sub12Match[2]!.toLowerCase();
+      const slash = sub12Match[3] ?? "";
+      const isSubFloor =
+        Number.isFinite(numeric) &&
+        numeric > 0 &&
+        ((unit === "px" && numeric < 12) || (unit === "rem" && numeric < 0.75));
+      if (isSubFloor) {
+        const replacement = `${prefix}${important}text-[12px]${slash}`;
+        if (replacement !== token) {
+          recordReplacement(counts, token, replacement);
+          return replacement;
+        }
+      }
+    }
+
     const mapping = EXACT_UTILITY_MAP.get(core);
     if (!mapping) return token;
     if (mapping.isColor && hasDark) return token;
@@ -612,21 +828,60 @@ function transformClassSpanText(text: string, counts: Map<string, ToneCodemodRep
     const replacement = `${prefix}${important}${mapping.to}`;
     if (replacement === token) return token;
 
-    const key = `${token}\0${replacement}`;
-    const existing = counts.get(key);
-    if (existing) {
-      existing.count += 1;
-    } else {
-      counts.set(key, { from: token, to: replacement, count: 1 });
-    }
+    recordReplacement(counts, token, replacement);
     return replacement;
   });
 }
 
 /**
+ * Replaces stale `superellipse(1.35)` capsule curves with Apple G² `superellipse(1.06)`
+ * across unmasked CSS and code `corner-shape` / `cornerShape` / `--tone-corner-shape` contexts.
+ */
+function upgradeStaleSuperellipse135(
+  source: string,
+  mask: Uint8Array,
+  isCss: boolean,
+  counts: Map<string, ToneCodemodReplacement>
+): string {
+  if (!/superellipse\(\s*1\.35\s*\)/i.test(source)) return source;
+
+  let out = "";
+  let i = 0;
+  const len = source.length;
+  while (i < len) {
+    if (mask[i] === 1) {
+      let maskedEnd = i + 1;
+      while (maskedEnd < len && mask[maskedEnd] === 1) maskedEnd++;
+      out += source.slice(i, maskedEnd);
+      i = maskedEnd;
+      continue;
+    }
+    let activeEnd = i + 1;
+    while (activeEnd < len && mask[activeEnd] === 0) activeEnd++;
+    const chunk = source.slice(i, activeEnd);
+    if (isCss) {
+      out += chunk.replace(CODEMOD_STALE_SUPERELLIPSE_135_RE, (matched) => {
+        recordReplacement(counts, matched, "superellipse(1.06)");
+        return "superellipse(1.06)";
+      });
+    } else {
+      out += chunk.replace(
+        CODEMOD_CODE_STALE_SUPERELLIPSE_135_RE,
+        (_full, lead: string, stale: string) => {
+          recordReplacement(counts, stale, "superellipse(1.06)");
+          return `${lead}superellipse(1.06)`;
+        }
+      );
+    }
+    i = activeEnd;
+  }
+  return out;
+}
+
+/**
  * Deterministically migrates repetitive Tailwind default colors, radii, shadows,
- * heavy font weights, and `transition-all` inside class contexts to Tone UI
- * semantic tokens (`--tone-*`).
+ * heavy font weights, `transition-all`, stale `superellipse(1.35)` curves, and
+ * unambiguous non-circular `rounded-full` capsules to Tone UI semantic tokens (`--tone-*`).
  */
 export function applyToneCodemod(content: string, ext: string): ToneCodemodResult {
   if (!content) {
@@ -634,13 +889,9 @@ export function applyToneCodemod(content: string, ext: string): ToneCodemodResul
   }
 
   const normalizedExt = ext.trim().toLowerCase().replace(/^\./, "");
+  const isCss = normalizedExt === "css";
   const mask = buildIgnoredMask(content);
-  const spans =
-    normalizedExt === "css" ? findCssApplySpans(content, mask) : findCodeClassSpans(content, mask);
-
-  if (spans.length === 0) {
-    return { code: content, changed: false, replacements: [] };
-  }
+  const spans = isCss ? findCssApplySpans(content, mask) : findCodeClassSpans(content, mask);
 
   const counts = new Map<string, ToneCodemodReplacement>();
   let out = "";
@@ -672,6 +923,12 @@ export function applyToneCodemod(content: string, ext: string): ToneCodemodResul
   }
 
   out += content.slice(cursor);
+
+  // Recompute ignored mask only when needed for the stale superellipse(1.35) pass
+  if (/superellipse\(\s*1\.35\s*\)/i.test(out)) {
+    const nextMask = out === content ? mask : buildIgnoredMask(out);
+    out = upgradeStaleSuperellipse135(out, nextMask, isCss, counts);
+  }
 
   const replacements = [...counts.values()].sort(
     (a, b) => b.count - a.count || a.from.localeCompare(b.from)

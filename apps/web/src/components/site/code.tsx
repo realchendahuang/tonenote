@@ -2,6 +2,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import type { Locale, ToneComponentContract } from "@tonenote/core";
 import { Check, Copy, X } from "lucide-react";
 import * as React from "react";
+import { copyTextWithFallback } from "@/lib/clipboard";
 import { useLocaleCopy } from "@/lib/i18n";
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
@@ -137,34 +138,6 @@ function highlightCode(code: string, lang: SiteCodeLang): React.ReactNode[] {
   return out;
 }
 
-async function copyTextWithFallback(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fall through to execCommand fallback for HTTP / denied permissions / WebViews.
-    }
-  }
-  if (typeof document === "undefined") return false;
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    textarea.setSelectionRange(0, text.length);
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Ghost icon copy button with blur/scale cross-fade (`.icon-swap`) matching
  * liquidglass.onemorethink.dev.
@@ -172,10 +145,14 @@ async function copyTextWithFallback(text: string): Promise<boolean> {
 export function SiteCopyButton({
   text,
   locale,
+  ariaLabel,
+  errorAriaLabel,
   className = "",
 }: {
   text: string;
   locale: Locale;
+  ariaLabel?: string;
+  errorAriaLabel?: string;
   className?: string;
 }) {
   const t = useLocaleCopy("components-meta", locale);
@@ -193,8 +170,8 @@ export function SiteCopyButton({
 
   const label =
     status === "error"
-      ? t("复制失败，请手动复制", "Copy failed — please copy manually")
-      : t("复制代码", "Copy code");
+      ? (errorAriaLabel ?? t("复制失败，请手动复制", "Copy failed — please copy manually"))
+      : (ariaLabel ?? t("复制代码", "Copy code"));
 
   return (
     <>
@@ -202,7 +179,7 @@ export function SiteCopyButton({
         type="button"
         onClick={handleCopy}
         aria-label={label}
-        title={status === "error" ? label : undefined}
+        title={status === "error" ? label : ariaLabel}
         className={`tone-touch-target tone-focus tone-pressable inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] ${className}`}
       >
         <span aria-hidden="true" className="icon-swap">
@@ -395,7 +372,7 @@ export function SiteInstallCommand({
           style={
             tabsFadeMask ? { maskImage: tabsFadeMask, WebkitMaskImage: tabsFadeMask } : undefined
           }
-          className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain py-0.5"
+          className="tone-no-scrollbar -mx-1.5 -my-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain px-1.5 py-1.5"
         >
           {showFrameworkTabs ? (
             <ToneSegmentedControl<FrameworkTab>

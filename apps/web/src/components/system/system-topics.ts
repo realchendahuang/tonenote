@@ -77,8 +77,6 @@ export interface SystemTopic {
   order: number;
   titleZh: string;
   titleEn: string;
-  specZh: string;
-  specEn: string;
   platforms: readonly SystemPlatform[];
   iconName: SystemIconName;
   keywords: readonly string[];
@@ -151,8 +149,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 1,
     titleZh: "设计原则与品质基准",
     titleEn: "Principles & Craft",
-    specZh: "7 条 P0 公理 · 4 条 P1 底线 · 10 项基准",
-    specEn: "7 P0 axioms · 4 P1 rules · 10 benchmarks",
     platforms: ALL_PLATFORMS,
     iconName: "Compass",
     keywords: [
@@ -205,8 +201,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 2,
     titleZh: "品牌标志与图形",
     titleEn: "Brand & Graphics",
-    specZh: "G² 徽标 0.25× 留白 · 40px 网格与深色压暗",
-    specEn: "G² mark 0.25× clearspace · 40px grid & dim",
     platforms: ALL_PLATFORMS,
     iconName: "Stamp",
     keywords: [
@@ -243,8 +237,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 3,
     titleZh: "Token 与换肤",
     titleEn: "Tokens & Theming",
-    specZh: "三层语义链 · OKLCH 实时派生",
-    specEn: "3-tier tokens · OKLCH derivation",
     platforms: ALL_PLATFORMS,
     iconName: "SlidersHorizontal",
     keywords: [
@@ -268,8 +260,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 4,
     titleZh: "色彩与深色模式",
     titleEn: "Color & Dark Mode",
-    specZh: "90/9/1 · WCAG AA · 深色明度递升与顶高光",
-    specEn: "90/9/1 · WCAG AA · monotonic dark & top rim",
     platforms: ALL_PLATFORMS,
     iconName: "Palette",
     keywords: [
@@ -302,8 +292,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 5,
     titleZh: "字体与排版",
     titleEn: "Typography",
-    specZh: "400 / 500 / 600 · 硬底 12px · 等宽数字",
-    specEn: "400 / 500 / 600 · 12px floor · tabular",
     platforms: ALL_PLATFORMS,
     iconName: "Type",
     keywords: [
@@ -330,8 +318,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 6,
     titleZh: "布局与密度",
     titleEn: "Layout & Density",
-    specZh: "4px 步进 · 65ch · 30 / 36 / 44px 密度",
-    specEn: "4px grid · 65ch · 30 / 36 / 44px density",
     platforms: ALL_PLATFORMS,
     iconName: "LayoutGrid",
     keywords: [
@@ -364,8 +350,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 7,
     titleZh: "几何、阴影与层级",
     titleEn: "Shape, Elevation & Layering",
-    specZh: "G² 曲率 · 纯中性轮廓影 · 0→80 语义栈",
-    specEn: "G² radii · neutral shadows · 0–80 z-ladder",
     platforms: ALL_PLATFORMS,
     iconName: "Squircle",
     keywords: [
@@ -407,8 +391,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 8,
     titleZh: "材质与玻璃",
     titleEn: "Materials",
-    specZh: "3 原语 · 仅限浮层与激活胶囊",
-    specEn: "3 primitives · overlays & active pills only",
     platforms: WEB_IOS_ANDROID,
     iconName: "Layers",
     keywords: [
@@ -431,8 +413,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 9,
     titleZh: "图标与符号",
     titleEn: "Icons & Symbols",
-    specZh: "1.5px 等宽描边 · 跨三端符号映射",
-    specEn: "1.5px stroke · Lucide / SF / Material",
     platforms: ALL_PLATFORMS,
     iconName: "Shapes",
     keywords: [
@@ -454,8 +434,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 10,
     titleZh: "文案与格式",
     titleEn: "Writing & Format",
-    specZh: "动宾按钮 · 零眉标废话 · 真负号 −",
-    specEn: "Verb-object CTAs · zero filler · true −",
     platforms: ALL_PLATFORMS,
     iconName: "PenLine",
     keywords: [
@@ -483,8 +461,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 11,
     titleZh: "交互与加载状态",
     titleEn: "States & Loading",
-    specZh: "8 态优先级 · 150ms 乐观 · 200ms 骨架屏",
-    specEn: "8-state order · 150ms optimistic · 200ms skeleton",
     platforms: ALL_PLATFORMS,
     iconName: "ToggleRight",
     keywords: [
@@ -515,8 +491,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 12,
     titleZh: "键盘、焦点与指针",
     titleEn: "Keyboard & Focus",
-    specZh: "⌘K / Esc 栈 · IME 防护 · 双环焦点",
-    specEn: "⌘K / Esc stack · IME safe · double-ring focus",
     platforms: WEB_IOS_ANDROID,
     iconName: "Keyboard",
     keywords: [
@@ -548,8 +522,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 13,
     titleZh: "触控与手势",
     titleEn: "Touch & Gestures",
-    specZh: "≥ 44px 热区 · 16px 移动端输入下限",
-    specEn: "≥ 44px hit target · 16px mobile input",
     platforms: ALL_PLATFORMS,
     iconName: "Hand",
     keywords: [
@@ -573,8 +545,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 14,
     titleZh: "动效与页面转场",
     titleEn: "Motion & Transitions",
-    specZh: "≤ 250ms · 退出提速 35% · 同级 0px / 钻取 14px",
-    specEn: "≤ 250ms · faster exits · 0px peer / 14px drill",
     platforms: ALL_PLATFORMS,
     iconName: "Wind",
     keywords: [
@@ -609,8 +579,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 15,
     titleZh: "数据可视化",
     titleEn: "Charting Data",
-    specZh: "3 灰 + 5 语义色 · 形状符号双编码",
-    specEn: "3 neutral + 5 ink · dual-encoded",
     platforms: ALL_PLATFORMS,
     iconName: "BarChart3",
     keywords: [
@@ -631,8 +599,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 16,
     titleZh: "表单与输入",
     titleEn: "Entering Data",
-    specZh: "失焦校验 · 报错即改即消 · 统一凹槽",
-    specEn: "Blur-first validation · unified field trough",
     platforms: ALL_PLATFORMS,
     iconName: "TextCursorInput",
     keywords: ["form", "input", "validation", "entering data", "field", "表单", "数据输入", "校验"],
@@ -645,8 +611,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 17,
     titleZh: "反馈、通知与微声",
     titleEn: "Feedback & Acoustics",
-    specZh: "无粉彩框 · 4 级通知 · 6 组静音默认微声",
-    specEn: "Zero pastel boxes · 4 tiers · 6 silent cues",
     platforms: ALL_PLATFORMS,
     iconName: "Bell",
     keywords: [
@@ -678,8 +642,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 18,
     titleZh: "弹窗、确认与容错",
     titleEn: "Modality & Recovery",
-    specZh: "22px 浮层玻璃 · 可逆给撤销 · 不可逆确认",
-    specEn: "22px glass · undo reversible · confirm permanent",
     platforms: ALL_PLATFORMS,
     iconName: "AppWindow",
     keywords: [
@@ -712,8 +674,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 19,
     titleZh: "搜索与命令",
     titleEn: "Searching",
-    specZh: "0ms 即时筛选 · 键盘漫游 · 可恢复空态",
-    specEn: "0ms filtering · keyboard roving · recovery",
     platforms: ALL_PLATFORMS,
     iconName: "Search",
     keywords: [
@@ -736,8 +696,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 20,
     titleZh: "设置、隐私与权限",
     titleEn: "Settings & Privacy",
-    specZh: "默认静默生效 · 密钥脱敏 · 按需授权",
-    specEn: "Silent defaults · masked secrets · scoped consent",
     platforms: ALL_PLATFORMS,
     iconName: "Settings",
     keywords: [
@@ -769,8 +727,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 21,
     titleZh: "引导与空状态",
     titleEn: "Onboarding & Empty",
-    specZh: "无虚线边框 · 一句事实配一个动作",
-    specEn: "Borderless well · one fact, one action",
     platforms: ALL_PLATFORMS,
     iconName: "Compass",
     keywords: [
@@ -792,8 +748,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 22,
     titleZh: "协作、分享与文件",
     titleEn: "Collaboration",
-    specZh: "权限分层 · 实时在线 · 链接分享",
-    specEn: "Role scopes · presence · share links",
     platforms: ALL_PLATFORMS,
     iconName: "Users",
     keywords: [
@@ -817,8 +771,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 23,
     titleZh: "生成式 AI 体验",
     titleEn: "Generative AI",
-    specZh: "去紫化单色 · 审批门 · 流式协议",
-    specEn: "De-purpled monochrome · approval gates",
     platforms: ALL_PLATFORMS,
     iconName: "Cpu",
     keywords: [
@@ -851,8 +803,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 24,
     titleZh: "无障碍与多语言",
     titleEn: "Accessibility & I18n",
-    specZh: "5 层偏好 · WCAG AA · RTL 镜像与 10 语言",
-    specEn: "5 OS layers · WCAG AA · RTL & 10 locales",
     platforms: ALL_PLATFORMS,
     iconName: "Accessibility",
     keywords: [
@@ -886,8 +836,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 25,
     titleZh: "打印与离线",
     titleEn: "Printing & Offline",
-    specZh: "强制白纸打印 · 断网队列与重试",
-    specEn: "White-paper print · offline retry queue",
     platforms: WEB_IOS_ANDROID,
     iconName: "Printer",
     keywords: [
@@ -910,8 +858,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 26,
     titleZh: "多端适配",
     titleEn: "Platforms & Delivery",
-    specZh: "Web Core · 6 端原生 Token · 52 规则",
-    specEn: "Web Core · 6 native bridges · 52 rules",
     platforms: ALL_PLATFORMS,
     iconName: "Smartphone",
     keywords: [
@@ -944,8 +890,6 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 27,
     titleZh: "组件架构",
     titleEn: "Component Architecture",
-    specZh: "Base UI render · data-slot · 源码归属",
-    specEn: "Base UI render · data-slot · source-owned",
     platforms: ALL_PLATFORMS,
     iconName: "Blocks",
     keywords: [

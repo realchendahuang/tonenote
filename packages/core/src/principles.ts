@@ -286,11 +286,12 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Animate explicit properties within 120–180ms, keep interactive tab and toggle anchors rock-steady at the top, keep live numerals steady with font-sans tone-tabular, and collapse cleanly under reduced motion.",
     zhCheck:
-      "禁用 transition-all，验证出入场、可打断、极速模式与零卡顿动效安全；通过 TONE-001 / TONE-MOT-001–003 / TONE-MOT-005–009 / TONE-MOT-011–012 校验（锚点稳定与等宽数字另需走查）。",
+      "禁用 transition-all 与 Tabs/Collapsible 容器垂直居中锚点跳动，验证出入场、可打断、极速模式与零卡顿动效安全；通过 TONE-001 / TONE-020 / TONE-MOT-001–003 / TONE-MOT-005–009 / TONE-MOT-011–012 校验。",
     enCheck:
-      "Ban transition-all and verify enter/exit, interruptibility, instant mode, and jank-free motion guards via TONE-001 / TONE-MOT-001–003 / TONE-MOT-005–009 / TONE-MOT-011–012.",
+      "Ban transition-all and vertical-centering anchor jumps on tabbed/collapsible containers, and verify enter/exit, interruptibility, instant mode, and jank-free motion guards via TONE-001 / TONE-020 / TONE-MOT-001–003 / TONE-MOT-005–009 / TONE-MOT-011–012.",
     rules: [
       "TONE-001",
+      "TONE-020",
       "TONE-MOT-001",
       "TONE-MOT-002",
       "TONE-MOT-003",
@@ -323,10 +324,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Pair reversible actions with an Undo ToneToast, guard destructive actions with clear consequence dialogs, and give empty/error states one direct recovery action.",
     zhCheck:
-      "核验空态/错态文案、危险确认按钮可见性与快速开关防卡死；关联规则：TONE-013 / TONE-VIS-DIALOG-ACTIONS / TONE-MOT-006（撤销条与原生 confirm 禁令另需走查）。",
+      "自动拦截原生 alert/confirm/prompt，核验空态/错态文案、危险确认按钮可见性与快速开关防卡死；通过 TONE-013 / TONE-019 / TONE-VIS-DIALOG-ACTIONS / TONE-MOT-006 校验。",
     enCheck:
-      "Verify actionable empty/error copy, unclipped confirmation actions, and rapid-toggle recovery. Related rules: TONE-013 / TONE-VIS-DIALOG-ACTIONS / TONE-MOT-006 (Undo pairing and window.confirm bans also require manual review).",
-    rules: ["TONE-013", "TONE-VIS-DIALOG-ACTIONS", "TONE-MOT-006"],
+      "Block native alert/confirm/prompt calls, verify actionable empty/error copy, unclipped confirmation actions, and rapid-toggle recovery via TONE-013 / TONE-019 / TONE-VIS-DIALOG-ACTIONS / TONE-MOT-006.",
+    rules: ["TONE-013", "TONE-019", "TONE-VIS-DIALOG-ACTIONS", "TONE-MOT-006"],
   },
   {
     id: "accessible-by-default",

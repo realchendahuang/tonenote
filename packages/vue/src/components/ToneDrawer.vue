@@ -180,7 +180,7 @@ onUnmounted(() => {
           <slot />
         </div>
         <div v-if="$slots.footer" class="tone-dialog-footer">
-          <slot name="footer" />
+          <slot name="footer" :close="close" />
         </div>
       </div>
     </template>

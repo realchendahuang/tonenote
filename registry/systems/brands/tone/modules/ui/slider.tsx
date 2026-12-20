@@ -204,14 +204,14 @@ export function ToneSlider<T extends ToneSliderValue = number>({
             background: gradientBg ?? "var(--tone-switch-track)",
           }}
           className={toneCn(
-            "relative overflow-hidden rounded-full shadow-[var(--tone-input-trough)]",
+            "relative overflow-hidden rounded-[var(--tone-radius-pill)] shadow-[var(--tone-input-trough)]",
             isVertical ? "h-full w-[6px]" : "h-[6px] w-full"
           )}
         >
           {!gradientBg && (
             <BaseSlider.Indicator
               style={{ backgroundColor: fillColor }}
-              className="rounded-full transition-[background-color] duration-[var(--tone-dur-micro)]"
+              className="rounded-[var(--tone-radius-pill)] transition-[background-color] duration-[var(--tone-dur-micro)]"
             />
           )}
         </BaseSlider.Track>
@@ -270,7 +270,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                     transition={tooltipEnterTx}
                     className={toneCn(
                       "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
-                      isVertical ? "right-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
+                      isVertical ? "end-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
                     )}
                   >
                     {fmt(val)}

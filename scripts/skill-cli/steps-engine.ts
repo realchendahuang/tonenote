@@ -337,7 +337,7 @@ export function assignUniqueGroupIds(groups: StepGroup[]): StepGroup[] {
  * Self-contained browser-side selector + visibility diagnostics bundle.
  * Written as raw JS source so esbuild minification never renames internal helpers.
  */
-export const BROWSER_FINDER_BUNDLE = `(() => {
+export const BROWSER_FINDER_BUNDLE = String.raw`(() => {
   function hiddenReason(el) {
     const describe = (e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "");
     for (let e = el; e; e = e.parentElement) {
@@ -386,7 +386,7 @@ export const BROWSER_FINDER_BUNDLE = `(() => {
 
     const quotedEnd = (start) => {
       for (let i = start + 1; i < source.length; i++) {
-        if (source[i] === "\\\\") { i++; continue; }
+        if (source[i] === "\\") { i++; continue; }
         if (source[i] === source[start]) return i;
       }
       unsupported();
@@ -394,17 +394,17 @@ export const BROWSER_FINDER_BUNDLE = `(() => {
 
     for (let i = 0; i < source.length;) {
       const c = source[i];
-      if (c === "\\\\") { css += source.slice(i, i + 2); i += 2; continue; }
+      if (c === "\\") { css += source.slice(i, i + 2); i += 2; continue; }
       if (c === '"' || c === "'") { const end = quotedEnd(i); css += source.slice(i, end + 1); i = end + 1; continue; }
       if (c === "[") {
         let end = i + 1;
         for (; end < source.length && source[end] !== "]"; end++) {
-          if (source[end] === "\\\\") end++;
+          if (source[end] === "\\") end++;
           else if (source[end] === '"' || source[end] === "'") end = quotedEnd(end);
         }
         const attr = source.slice(i, end + 1);
         css += attr.replace(
-          /^(\\[\\s*[^\\s~|^$*!=\\]]+\\s*[~|^$*]?=\\s*)(\\d[^\\s"'\\\\\\[\\]]*)(\\s*(?:[is]\\s*)?\\])$/,
+          /^(\[\s*[^\s~|^$*!=\]]+\s*[~|^$*]?=\s*)(\d[^\s"'\\\[\]]*)(\s*(?:[is]\s*)?\])$/,
           (_, prefix, value, suffix) => prefix + JSON.stringify(value) + suffix
         );
         i = end + 1;
@@ -412,31 +412,31 @@ export const BROWSER_FINDER_BUNDLE = `(() => {
       }
       if (source.startsWith(">>", i)) {
         if (depth || legacyText !== null) unsupported();
-        const m = /^>>\\s*nth\\s*=\\s*(-?\\d+)\\s*$/.exec(source.slice(i));
+        const m = /^>>\s*nth\s*=\s*(-?\d+)\s*$/.exec(source.slice(i));
         if (!m || !Number.isSafeInteger(Number(m[1]))) unsupported();
         nth = Number(m[1]);
         break;
       }
-      const pseudo = /^:(has-text|text-is)\\(/.exec(source.slice(i));
+      const pseudo = /^:(has-text|text-is)\(/.exec(source.slice(i));
       if (pseudo) {
         let end = i + pseudo[0].length;
         const start = end;
         for (; end < source.length && source[end] !== ")"; end++) {
-          if (source[end] === "\\\\") end++;
+          if (source[end] === "\\") end++;
           else if (source[end] === '"' || source[end] === "'") end = quotedEnd(end);
           else if (source[end] === "(") unsupported();
         }
         if (end >= source.length) unsupported();
         const argument = source.slice(start, end).trim();
-        const quoted = /^("|')[\\s\\S]*\\1$/.test(argument);
+        const quoted = /^("|')[\s\S]*\1$/.test(argument);
         if (!quoted && /["']/.test(argument)) unsupported();
-        const val = quoted ? argument.slice(1, -1).replace(/\\\\(["'\\\\])/g, "$1") : argument;
+        const val = quoted ? argument.slice(1, -1).replace(/\\(["'\\])/g, "$1") : argument;
         filters.push({ exact: pseudo[1] === "text-is", value: val });
         if (depth) unsupported();
         i = end + 1;
         continue;
       }
-      if (filters.length && depth === 0 && /[\\s>+~,]/.test(c) && source.slice(i).trim() && !source.slice(i).trimStart().startsWith(">>")) {
+      if (filters.length && depth === 0 && /[\s>+~,]/.test(c) && source.slice(i).trim() && !source.slice(i).trimStart().startsWith(">>")) {
         unsupported();
       }
       if (c === "(") depth++;
@@ -457,13 +457,13 @@ export const BROWSER_FINDER_BUNDLE = `(() => {
         : typeof el.innerText === "string"
           ? el.innerText
           : el.textContent || ""
-      ).trim().replace(/\\s+/g, " ");
+      ).trim().replace(/\s+/g, " ");
     let all = [...document.querySelectorAll(selector.kind === "css" ? selector.value : selector.css || "*")];
     if (selector.kind === "filtered-text") {
       all = all.filter((el) =>
         !el.closest("script,style,template,noscript,head") &&
         selector.filters.every((f) => {
-          const wanted = f.value.trim().replace(/\\s+/g, " ");
+          const wanted = f.value.trim().replace(/\s+/g, " ");
           return f.exact ? getText(el) === wanted : getText(el).includes(wanted);
         })
       );
@@ -482,7 +482,7 @@ export const BROWSER_FINDER_BUNDLE = `(() => {
     if (selector.kind === "css" || selector.kind === "filtered-text") {
       return includeHidden ? all : visible;
     }
-    const wanted = selector.value.trim().replace(/\\s+/g, " ");
+    const wanted = selector.value.trim().replace(/\s+/g, " ");
     const matchPool = (pool) => {
       const cleanPool = pool.filter((el) => !el.closest("script,style,template,noscript,head"));
       let found = cleanPool.filter((el) => getText(el) === wanted);

@@ -14,12 +14,14 @@ const props = withDefaults(
   defineProps<{
     tone?: ToneBadgeTone;
     size?: "sm" | "md";
+    radius?: "default" | "pill";
     /** Set `false` to hide the automatic semantic 1.5px linear micro-icon. */
     showIcon?: boolean;
   }>(),
   {
     tone: "neutral",
     size: "sm",
+    radius: "default",
     showIcon: true,
   }
 );
@@ -38,6 +40,7 @@ const iconPx = computed(() => (props.size === "md" ? 14 : 13));
     data-slot="badge"
     :data-tone="tone"
     :data-size="size"
+    :data-radius="radius === 'pill' ? 'pill' : undefined"
     :data-iconic="isIconic ? 'true' : undefined"
   >
     <span v-if="hasCustomIcon" class="tone-badge-icon" aria-hidden="true">

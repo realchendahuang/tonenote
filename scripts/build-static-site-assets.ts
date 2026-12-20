@@ -15,8 +15,8 @@
  * ========================================================================== */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { basename, join } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import * as esbuild from "esbuild";
 import ts from "typescript";
@@ -45,14 +45,21 @@ import {
 } from "../packages/core/src/index.ts";
 import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import { extractDeclaredCssVars } from "./_shared/css.ts";
-import { writeBufferIfChanged, writeTextIfChanged } from "./_shared/fs.ts";
+import { pruneStaleFiles, writeBufferIfChanged, writeTextIfChanged } from "./_shared/fs.ts";
 import { applySpanEdits, type SourceSpanEdit } from "./_shared/ts-ast.ts";
+import { buildEmbeddedOfflineDocsSnapshot } from "./build-progressive-docs.ts";
+import {
+  renderGeneratedTokensCss,
+  renderToneTokenSlices,
+  TONE_TOKEN_SLICE_IDS,
+} from "./build-tokens.ts";
 import {
   CANONICAL_PRODUCTION_ORIGIN,
+  listSitemapShardRelPaths,
   renderLlmsFullTxt,
   renderLlmsTxt,
   renderRobotsTxt,
-  renderSitemapXml,
+  renderSitemapBundle,
   renderStaticRedirects,
   renderStaticSystemsCatalogJson,
   renderSystemOgSvg,
@@ -222,7 +229,14 @@ function writeBinaryIfChanged(filePath: string, bytes: Uint8Array): void {
   writeBufferIfChanged(filePath, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 }
 
-function renderReviewSkillMd(origin: string): string {
+export function encodeDeflateB64Payload(text: string): string {
+  if (!text) return "";
+  const compressed = deflateRawSync(Buffer.from(text, "utf-8"), { level: 9 }).toString("base64");
+  const prefixed = `deflate-b64:${compressed}`;
+  return prefixed.length < text.length ? prefixed : text;
+}
+
+export function renderReviewSkillMd(origin: string): string {
   const p0List = TONE_PRINCIPLES.filter((p) => p.tier === "p0");
   const p1List = TONE_PRINCIPLES.filter((p) => p.tier === "p1");
   const p0Lines = p0List
@@ -238,8 +252,8 @@ name: tone-ui-review
 description: >-
   Review any interface screenshot, live URL, or frontend code in plain language against Tone UI's
   ${totalCount} Design Principles (${p0List.length} P0 Supreme Axioms + ${p1List.length} P1 Interaction & Inclusion Rules) — no component library lock-in.
-  Explains what the screen is trying to do, names visible issues and their user cost, asks 1-2
-  sharp questions, gives one 10-minute experiment, and protects what is already working well.
+  Supports both standalone human chat reviews and sanitized multi-agent blind review via tone.mjs handoff
+  (structured JSON verdicts, --validate-verdict, and a 2-round anti-oscillation circuit breaker).
 license: MIT
 ---
 
@@ -260,7 +274,7 @@ ${p0Lines}
 ## Tier P1 · ${p1List.length} Interaction & Inclusion Rules (Backed by ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks)
 ${p1Lines}
 
-## Reply Format (Always Follow This Shape)
+## Standalone Chat Reply Format (Default)
 
 ### Summary
 One plain sentence: what I think you're going for, who it's for, and the main job this screen needs to finish.
@@ -281,15 +295,67 @@ One concrete experiment small enough to test in ten minutes to see if the screen
 
 ---
 
-## Want Auto-Checks & Code Fixes Too?
-This standalone file reviews any interface with zero setup. If you also want **${TONE_TOTAL_AUDIT_RULE_COUNT} automated checks** (code + live Light/Dark browser visuals + motion) and optional code fixes or Tone UI components:
-- **Install full skill**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
+## Multi-Agent & CLI Blind Review (\`tone.mjs handoff\`)
+When running an isolated AI-to-AI visual critic or black-box UX walkthrough (\`Generator != Critic\`), build a mechanically sanitized packet (strips source code, git diffs, author rationale, and prior scores; records \`packetHash\` and \`withheld[]\`):
+
+\`\`\`bash
+# Visual blind critic packet (Light/Dark shots + audit receipt + 1-line anchor only)
+node ~/.agents/skills/tone-ui/scripts/tone.mjs handoff --to reviewer --review-pack .tone/review-pack --receipt .tone/audit-receipt.json --mode scored --round 1
+
+# Black-box UX walkthrough packet (live URL + viewport + fixtures + safety bounds only)
+node ~/.agents/skills/tone-ui/scripts/tone.mjs handoff --to ux --url http://localhost:3000 --viewport 1440x900 --round 1
+\`\`\`
+
+### Structured JSON Verdict Schema
+Return a JSON object (or fenced \`json\` block) validated deterministically by \`tone.mjs handoff --validate-verdict\`:
+
+\`\`\`json
+{
+  "decision": "pass | patch | redo",
+  "role": "reviewer | ux",
+  "round": 1,
+  "mode": "scored | unscored",
+  "executorId": "<isolated-agent-session-id>",
+  "model": "<model-name>",
+  "packetHash": "<from-handoff-packet>",
+  "evidenceRefs": ["light-desktop.webp", "dark-desktop.webp"],
+  "keep": ["<specific choices to preserve untouched>"],
+  "blockers": [
+    {
+      "severity": "veto | must | should",
+      "principleId": "P0-04",
+      "ruleId": "TONE-001",
+      "region": "<location>",
+      "fact": "<visible fact or observed action/result>",
+      "cost": "<user impact>",
+      "fixHint": "<concrete target>"
+    }
+  ],
+  "unverified": []
+}
+\`\`\`
+*(For \`role: "ux"\`, replace \`severity\` with \`frictionType: "blocked" | "misled" | "hesitated"\` and include \`task\` + \`outcome\`.)*
+
+### Deterministic Validation & 2-Round Anti-Oscillation Circuit Breaker (\`maxRounds: 2\`)
+\`\`\`bash
+node ~/.agents/skills/tone-ui/scripts/tone.mjs handoff --validate-verdict .tone/verdict.json --role reviewer --round 1
+\`\`\`
+- **Preservation locks**: fixing \`blockers[]\` must preserve every item in \`keep[]\`.
+- **2-round circuit breaker**: AI-to-AI review is hard-capped at \`maxRounds: 2\`. If \`round >= 2\` and \`decision !== "pass"\`, \`--validate-verdict\` exits with code \`2\` (\`circuitBreaker.triggered: true\`) — **freeze edits and escalate the concrete \`blockers[]\` vs \`keep[]\` trade-off to the human** instead of looping.
+- **Honest degradation**: missing isolated \`executorId\` -> declare \`未独立评审\`; no vision input -> \`未验证实际视觉\`; no live browser -> \`静态 UX 走查\`.
+
+---
+
+## Want Auto-Checks & One-Shot Self-Healing Fixes Too?
+This standalone file reviews any interface with zero setup. If you also want **${TONE_TOTAL_AUDIT_RULE_COUNT} automated checks** (code + live Light/Dark browser visuals + motion), offline scaffolding, and one-shot auto-fixes:
+- **Agent setup (prompt-first)**: ${origin}/en/ai (optional shell install: \`curl -fsSL ${origin}/skill/install.sh | sh\`)
+- **One-shot audit + auto-fix**: \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --fix --write --align --receipt\`
 - **Browser visual check (zero install)**: load \`${origin}/packs/tone/tone-inspector.js\` in DevTools console
-- **Interactive guide**: ${origin}/ai
+- **Multi-agent & AI docs**: ${origin}/r/tone/guides/multi-agent.md · ${origin}/en/ai
 `;
 }
 
-function deriveDistributionSkillMd(
+export function deriveDistributionSkillMd(
   sourceSkillMd: string,
   origin: string,
   contentHash: string
@@ -724,6 +790,9 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicDir, "llms-full.txt"),
     join(opts.publicDir, "robots.txt"),
     join(opts.publicDir, "sitemap.xml"),
+    join(opts.publicDir, "feed.xml"),
+    join(opts.publicDir, ".well-known/security.txt"),
+    ...listSitemapShardRelPaths().map((rel) => join(opts.publicDir, rel)),
     join(opts.publicDir, "_redirects"),
     join(opts.publicDir, "og/tone.svg"),
     join(opts.publicDir, "api/systems.json"),
@@ -747,6 +816,95 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicPacksDir, "tone/bundle.zip"),
   ];
   return required.every((p) => existsSync(p));
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function renderAtomFeedXml(manifestIndex: ToneNoteManifestIndex, origin: string): string {
+  const cleanOrigin = origin.replace(/\/+$/, "");
+  const updatedIso = Number.isNaN(Date.parse(manifestIndex.generatedAt))
+    ? "2026-12-20T00:00:00.000Z"
+    : new Date(manifestIndex.generatedAt).toISOString();
+  const repoUrl = "https://github.com/realchendahuang/tonenote";
+  const versionTag = `v${TONE_UI_VERSION}`;
+
+  const entries = [
+    {
+      id: `${cleanOrigin}/#release-${versionTag}`,
+      title: `Tone UI ${versionTag} (${SKILL_SYSTEM_ID}) — Pure-Static Design System & GenUI Stack`,
+      link: `${repoUrl}/releases/tag/${versionTag}`,
+      summary: `Single TypeScript token schema powering React 19, Vue 3, Vanilla CSS, Svelte 5 contracts, 6 native mobile token bridges, constrained Generative UI (@tone-ui/json-render), and ${TONE_TOTAL_AUDIT_RULE_COUNT} static/visual/motion compliance rules.`,
+    },
+    {
+      id: `${cleanOrigin}/en/ai#${versionTag}`,
+      title: `Tone UI ${versionTag} — AI Entrypoints, L0-L3 Progressive Docs & Skill Bundle`,
+      link: `${cleanOrigin}/en/ai`,
+      summary: `Prompt-first agent onboarding, L0 start card (/r/tone/start.md), root index (/llms.txt), single-source SKILL.md (/packs/tone/SKILL.md), and offline zero-dependency tone.mjs CLI.`,
+    },
+    {
+      id: `${cleanOrigin}/en/comparisons#${versionTag}`,
+      title: `Tone UI ${versionTag} — Honest Comparisons vs. Design Systems & GenUI Runtimes`,
+      link: `${cleanOrigin}/en/comparisons`,
+      summary: `Side-by-side comparison of Tone UI vs. shadcn/ui, Base UI, Oil UI, and Impeccable, plus companion GenUI comparison (/en/comparisons/genui) vs. OpenUI, Vercel json-render, Google A2UI v1.0, and AG-UI.`,
+    },
+    {
+      id: `${cleanOrigin}/en/system#${versionTag}`,
+      title: `Tone UI ${versionTag} — Visual System, Tokens, Motion & Accessibility Specifications`,
+      link: `${cleanOrigin}/en/system`,
+      summary: `Interactive Pure Architectural Neutral (#ffffff / #0a0a0b, sand optional preset), Pure Ink, OKLCH accents, Apple G2 continuous corners, solid-first surfaces, spatial navigation, and bilingual CJK typography specs.`,
+    },
+  ];
+
+  const entriesXml = entries
+    .map(
+      (entry) => `  <entry>
+    <id>${escapeXml(entry.id)}</id>
+    <title>${escapeXml(entry.title)}</title>
+    <link rel="alternate" type="text/html" href="${escapeXml(entry.link)}" />
+    <updated>${escapeXml(updatedIso)}</updated>
+    <summary>${escapeXml(entry.summary)}</summary>
+  </entry>`
+    )
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>${escapeXml(`${cleanOrigin}/feed.xml`)}</id>
+  <title>Tone UI — Releases &amp; Specification Changelog</title>
+  <subtitle>Pure-static design system, multi-framework registry, GenUI runtime, and AI skill updates from ${escapeXml(cleanOrigin)}.</subtitle>
+  <updated>${escapeXml(updatedIso)}</updated>
+  <link rel="self" type="application/atom+xml" href="${escapeXml(`${cleanOrigin}/feed.xml`)}" />
+  <link rel="alternate" type="text/html" href="${escapeXml(`${cleanOrigin}/en`)}" />
+  <author>
+    <name>Tone UI</name>
+    <uri>${escapeXml(repoUrl)}</uri>
+  </author>
+  <icon>${escapeXml(`${cleanOrigin}/icon-192.png`)}</icon>
+${entriesXml}
+</feed>
+`;
+}
+
+function renderSecurityTxt(origin: string, generatedAtIso: string): string {
+  const cleanOrigin = origin.replace(/\/+$/, "");
+  const baseMs = Date.parse(generatedAtIso);
+  const expiresDate = new Date(Number.isNaN(baseMs) ? Date.now() : baseMs);
+  expiresDate.setUTCFullYear(expiresDate.getUTCFullYear() + 1);
+  return [
+    "Contact: https://github.com/realchendahuang/tonenote/security/advisories/new",
+    `Expires: ${expiresDate.toISOString()}`,
+    "Preferred-Languages: en, zh",
+    `Canonical: ${cleanOrigin}/.well-known/security.txt`,
+    "Policy: https://github.com/realchendahuang/tonenote/security",
+    "",
+  ].join("\n");
 }
 
 export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void {
@@ -837,6 +995,12 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     rmSync(duplicateNativeDir, { recursive: true, force: true });
   }
 
+  // 4b. Derive single canonical distribution SKILL.md BEFORE zipping bundle.zip so
+  //     packs/tone/SKILL.md, bundle.zip:tone/SKILL.md, skill/SKILL.md,
+  //     .well-known/skills/tone-ui/SKILL.md, and skills/tone-ui/SKILL.md match byte-for-byte.
+  const bootstrapSkillMd = deriveDistributionSkillMd(tonePack.skillMd, origin, contentHash);
+  writeTextIfChanged(join(tonePackDir, "SKILL.md"), bootstrapSkillMd);
+
   // 5. Static DEFLATE `bundle.zip` under `/packs/tone/bundle.zip`
   const zipEntries: Array<{ name: string; content: string }> = [];
   const bundleFiles = [
@@ -913,25 +1077,53 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
       loader: "ts",
     },
     bundle: true,
-    minify: true,
+    treeShaking: true,
+    minifySyntax: true,
+    minifyWhitespace: true,
+    minifyIdentifiers: true,
+    legalComments: "none",
     format: "iife",
     platform: "browser",
     target: ["es2020"],
     write: false,
   });
   const inspectorCoreCode = inspectorCoreBuild.outputFiles[0]?.text ?? "";
+  const encodedInspectorCore = encodeDeflateB64Payload(inspectorCoreCode);
 
   // 6b. Read & minify offline single-file comparator template for `tone.mjs compare`
   const compareTemplatePath = join(rootDir, "scripts/skill-cli/compare-template.html");
   const compareTemplateHtml = existsSync(compareTemplatePath)
     ? minifyCompareTemplateHtml(readFileSync(compareTemplatePath, "utf-8"))
     : "";
+  const encodedCompareTemplate = encodeDeflateB64Payload(compareTemplateHtml);
+
+  // 6c. Pre-deflate offline token slices & L0/L1/L2 embedded docs snapshots so `tone.mjs`
+  //     stays zero-dependency & 100% offline while tree-shaking build-only generators cleanly.
+  const tokenSlicesMap = renderToneTokenSlices();
+  const encodedTokenSlices = encodeDeflateB64Payload(
+    JSON.stringify({
+      tokensCss: renderGeneratedTokensCss(),
+      slices: Object.fromEntries(
+        TONE_TOKEN_SLICE_IDS.map((id) => {
+          const slice = tokenSlicesMap[id];
+          return [id, { css: slice.css, jsonData: slice.jsonData }];
+        })
+      ),
+    })
+  );
+  const encodedEmbeddedDocs = encodeDeflateB64Payload(
+    JSON.stringify(buildEmbeddedOfflineDocsSnapshot(origin, TONE_UI_VERSION))
+  );
 
   const skillCliEntry = join(rootDir, "scripts/skill-cli/entry.ts");
   const builtCli = esbuild.buildSync({
     entryPoints: [skillCliEntry],
     bundle: true,
-    minify: true,
+    treeShaking: true,
+    minifySyntax: true,
+    minifyWhitespace: true,
+    minifyIdentifiers: true,
+    legalComments: "none",
     format: "esm",
     platform: "node",
     target: ["node18"],
@@ -946,13 +1138,14 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
       __TONE_ORIGIN__: JSON.stringify(origin),
       __TONE_BUILD_HASH__: JSON.stringify(contentHash),
       __TONE_DECLARED_VARS__: JSON.stringify(declaredToneVars),
-      __TONE_INSPECTOR_CORE__: JSON.stringify(inspectorCoreCode),
-      __TONE_COMPARE_TEMPLATE__: JSON.stringify(compareTemplateHtml),
+      __TONE_INSPECTOR_CORE__: JSON.stringify(encodedInspectorCore),
+      __TONE_COMPARE_TEMPLATE__: JSON.stringify(encodedCompareTemplate),
+      __TONE_TOKEN_SLICES__: JSON.stringify(encodedTokenSlices),
+      __TONE_EMBEDDED_DOCS__: JSON.stringify(encodedEmbeddedDocs),
     },
   });
   const toneMjsCode = minifyEmbeddedBrowserProbesInBundle(builtCli.outputFiles[0]?.text ?? "");
 
-  const bootstrapSkillMd = deriveDistributionSkillMd(tonePack.skillMd, origin, contentHash);
   const installSh = renderInstallScript(origin, contentHash);
   const skillSha256 = createHash("sha256").update(bootstrapSkillMd, "utf8").digest("hex");
   const cliSha256 = createHash("sha256").update(toneMjsCode, "utf8").digest("hex");
@@ -988,11 +1181,11 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   writeTextIfChanged(join(publicDir, "skill/tone.mjs"), toneMjsCode);
   writeTextIfChanged(join(publicDir, "skill/install.sh"), installSh);
   writeTextIfChanged(join(publicDir, "skill/review.md"), renderReviewSkillMd(origin));
-  // Mirror canonical skill package into repo-root `skills/tone-ui/` for `npx skills add realchendahuang/tonenote`
+  // Mirror canonical skill package into repo-root `skills/tone-ui/` for optional GitHub skill installs
   writeTextIfChanged(join(rootDir, "skills/tone-ui/SKILL.md"), bootstrapSkillMd);
   writeTextIfChanged(join(rootDir, "skills/tone-ui/scripts/tone.mjs"), toneMjsCode);
 
-  // 7. Root SEO, LLMs index, OG card SVG, static CLI catalog JSON, comparisons Markdown & redirects
+  // 7. Root SEO, LLMs index, Atom changelog feed, security.txt, OG card SVG, static CLI catalog JSON, comparisons Markdown & redirects
   const comparisonsSourcePath = join(
     rootDir,
     "docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md"
@@ -1016,10 +1209,21 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   writeTextIfChanged(join(publicDir, "llms.txt"), renderLlmsTxt(origin));
   writeTextIfChanged(join(publicDir, "llms-full.txt"), renderLlmsFullTxt(manifestIndex, origin));
   writeTextIfChanged(join(publicDir, "robots.txt"), renderRobotsTxt(origin));
+  writeTextIfChanged(join(publicDir, "feed.xml"), renderAtomFeedXml(manifestIndex, origin));
   writeTextIfChanged(
-    join(publicDir, "sitemap.xml"),
-    renderSitemapXml(manifestIndex.generatedAt, origin)
+    join(publicDir, ".well-known/security.txt"),
+    renderSecurityTxt(origin, manifestIndex.generatedAt)
   );
+  const sitemapBundle = renderSitemapBundle(manifestIndex.generatedAt, origin);
+  writeTextIfChanged(join(publicDir, "sitemap.xml"), sitemapBundle.indexXml);
+  const sitemapsDir = join(publicDir, "sitemaps");
+  mkdirSync(sitemapsDir, { recursive: true });
+  const activeSitemapFiles = new Set<string>();
+  for (const shard of sitemapBundle.shards) {
+    writeTextIfChanged(join(publicDir, shard.relPath), shard.xml);
+    activeSitemapFiles.add(basename(shard.relPath));
+  }
+  pruneStaleFiles(sitemapsDir, activeSitemapFiles);
   writeTextIfChanged(
     join(publicDir, "api/systems.json"),
     renderStaticSystemsCatalogJson(manifestIndex, origin)

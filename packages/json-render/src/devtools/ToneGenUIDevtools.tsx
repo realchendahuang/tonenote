@@ -94,6 +94,306 @@ export interface ToneDevtoolsRenderPreviewProps {
   readonly runtimeSnapshot: ToneRendererRuntimeSnapshot;
 }
 
+export type ToneDevtoolsLocale = "en" | "zh";
+
+export interface ToneDevtoolsLabels {
+  readonly defaultTitle: string;
+  readonly componentCount: string;
+  readonly converged: string;
+  readonly diverged: string;
+  readonly validSpec: string;
+  readonly issueCount: string;
+  readonly sourceEditorAria: string;
+  readonly sourceTextareaAria: string;
+  readonly inspectorPanelsAria: string;
+  readonly tablistAria: string;
+  readonly formatJson: string;
+  readonly tabRender: string;
+  readonly tabStream: string;
+  readonly tabTree: string;
+  readonly tabValidation: string;
+  readonly tabPrompt: string;
+  readonly approvalRequired: string;
+  readonly approve: string;
+  readonly reject: string;
+  readonly livePreview: string;
+  readonly streaming: string;
+  readonly settled: string;
+  readonly waitingForRoot: string;
+  readonly actionSandbox: string;
+  readonly destructiveGate: string;
+  readonly destructiveGateAria: string;
+  readonly gatePrompt: string;
+  readonly gateDeny: string;
+  readonly gateAllow: string;
+  readonly delay: string;
+  readonly delayAria: string;
+  readonly clearLog: string;
+  readonly emptyActionLog: string;
+  readonly colAction: string;
+  readonly colRisk: string;
+  readonly colApproval: string;
+  readonly colDuration: string;
+  readonly colParams: string;
+  readonly liveStateJson: string;
+  readonly streamReplay: string;
+  readonly chunkSummary: string;
+  readonly strategy: string;
+  readonly strategyAria: string;
+  readonly seed: string;
+  readonly seedAria: string;
+  readonly speed: string;
+  readonly speedAria: string;
+  readonly speedInstant: string;
+  readonly play: string;
+  readonly pause: string;
+  readonly step: string;
+  readonly runToEnd: string;
+  readonly reset: string;
+  readonly stepProgress: string;
+  readonly chunkTimeline: string;
+  readonly colIdx: string;
+  readonly colChunk: string;
+  readonly colBytes: string;
+  readonly colElements: string;
+  readonly colPatches: string;
+  readonly colDiags: string;
+  readonly elementTree: string;
+  readonly expandAll: string;
+  readonly collapseAll: string;
+  readonly expandNodeAria: string;
+  readonly collapseNodeAria: string;
+  readonly noRootElement: string;
+  readonly selectedElement: string;
+  readonly missing: string;
+  readonly cycle: string;
+  readonly validationTitle: string;
+  readonly validateFormFields: string;
+  readonly zeroViolations: string;
+  readonly violationCount: string;
+  readonly allChecksPassed: string;
+  readonly promptCompiler: string;
+  readonly promptModeAria: string;
+  readonly characters: string;
+  readonly estTokens: string;
+  readonly savingsVsVerbose: string;
+  readonly localTelemetry: string;
+  readonly clearHistory: string;
+  readonly avgTtft: string;
+  readonly avgDuration: string;
+  readonly errorsStreamRender: string;
+  readonly actionsApprovals: string;
+  readonly componentUsage: string;
+  readonly sourceEventBus: string;
+  readonly sourceActiveSpec: string;
+  readonly noComponentsYet: string;
+}
+
+const DEFAULT_DEVTOOLS_LABELS_EN: ToneDevtoolsLabels = {
+  defaultTitle: "Tone GenUI DevTools",
+  componentCount: "{count} components",
+  converged: "converged",
+  diverged: "diverged",
+  validSpec: "Valid Spec",
+  issueCount: "{count} Issue(s)",
+  sourceEditorAria: "GenUI Source Editor",
+  sourceTextareaAria: "Spec or JSONL Source",
+  inspectorPanelsAria: "GenUI Inspector Panels",
+  tablistAria: "DevTools Panels",
+  formatJson: "Format JSON",
+  tabRender: "Render",
+  tabStream: "Stream",
+  tabTree: "Tree",
+  tabValidation: "Validation",
+  tabPrompt: "Prompt",
+  approvalRequired: "Approval Required: {action} ({risk})",
+  approve: "Approve",
+  reject: "Reject",
+  livePreview: "Live Preview",
+  streaming: "Streaming",
+  settled: "Settled",
+  waitingForRoot: "Waiting for root element...",
+  actionSandbox: "Action Sandbox & Log",
+  destructiveGate: "Destructive Gate:",
+  destructiveGateAria: "Destructive Approval Mode",
+  gatePrompt: "Interactive Prompt",
+  gateDeny: "Fail-Closed Deny",
+  gateAllow: "Auto-Approve",
+  delay: "Delay:",
+  delayAria: "Mock Action Delay",
+  clearLog: "Clear Log",
+  emptyActionLog: "Trigger any action in the preview to capture mock dispatch logs.",
+  colAction: "Action",
+  colRisk: "Risk",
+  colApproval: "Approval",
+  colDuration: "Duration",
+  colParams: "Params",
+  liveStateJson: "Live State JSON",
+  streamReplay: "Deterministic Stream Replay",
+  chunkSummary: "{status} ({chunks} chunks · {ms}ms sim)",
+  strategy: "Strategy:",
+  strategyAria: "Chunk Strategy",
+  seed: "Seed:",
+  seedAria: "PRNG Seed",
+  speed: "Speed:",
+  speedAria: "Replay Speed",
+  speedInstant: "Instant",
+  play: "Play",
+  pause: "Pause",
+  step: "Step",
+  runToEnd: "Run to End",
+  reset: "Reset",
+  stepProgress: "Step {current} / {total}",
+  chunkTimeline: "Chunk Evolution Timeline ({count} chunks)",
+  colIdx: "Idx",
+  colChunk: "Chunk",
+  colBytes: "Bytes",
+  colElements: "Elements",
+  colPatches: "Patches",
+  colDiags: "Diags",
+  elementTree: "ElementNode Tree ({count} elements)",
+  expandAll: "Expand All",
+  collapseAll: "Collapse All",
+  expandNodeAria: "Expand {id}",
+  collapseNodeAria: "Collapse {id}",
+  noRootElement: "No root element in current spec.",
+  selectedElement: "Selected Element: {id}",
+  missing: "MISSING",
+  cycle: "CYCLE",
+  validationTitle: "Structural & Security Checks",
+  validateFormFields: "Validate Form Fields",
+  zeroViolations: "0 Violations",
+  violationCount: "{count} Violation(s)",
+  allChecksPassed:
+    "All structural, catalog schema, URL allowlist, prototype-safety, and form checks passed.",
+  promptCompiler: "System Prompt Compiler",
+  promptModeAria: "Prompt Mode",
+  characters: "Characters",
+  estTokens: "Est. Tokens",
+  savingsVsVerbose: "Savings vs Verbose",
+  localTelemetry: "Local EventBus Telemetry",
+  clearHistory: "Clear History",
+  avgTtft: "Avg TTFT",
+  avgDuration: "Avg Duration",
+  errorsStreamRender: "Errors (Stream/Render)",
+  actionsApprovals: "Actions / Approvals",
+  componentUsage: "Component Usage ({source})",
+  sourceEventBus: "EventBus",
+  sourceActiveSpec: "Active Spec",
+  noComponentsYet: "No components observed yet.",
+};
+
+const DEFAULT_DEVTOOLS_LABELS_ZH: ToneDevtoolsLabels = {
+  defaultTitle: "Tone GenUI 调试台",
+  componentCount: "{count} 个组件",
+  converged: "已收敛",
+  diverged: "未收敛",
+  validSpec: "校验通过",
+  issueCount: "{count} 项问题",
+  sourceEditorAria: "GenUI 源码编辑器",
+  sourceTextareaAria: "Spec 或 JSONL 源码",
+  inspectorPanelsAria: "GenUI 检查面板",
+  tablistAria: "调试面板",
+  formatJson: "格式化",
+  tabRender: "预览",
+  tabStream: "流回放",
+  tabTree: "节点树",
+  tabValidation: "校验",
+  tabPrompt: "提示词",
+  approvalRequired: "需审批：{action}（{risk}）",
+  approve: "批准",
+  reject: "拒绝",
+  livePreview: "实时预览",
+  streaming: "流式输出中",
+  settled: "已完成",
+  waitingForRoot: "等待根节点…",
+  actionSandbox: "动作沙盒与日志",
+  destructiveGate: "高危门禁",
+  destructiveGateAria: "高危动作审批模式",
+  gatePrompt: "交互审批",
+  gateDeny: "默认拒绝",
+  gateAllow: "自动放行",
+  delay: "延迟",
+  delayAria: "模拟动作延迟",
+  clearLog: "清空日志",
+  emptyActionLog: "点击预览中的任意动作即可记录模拟调用日志。",
+  colAction: "动作",
+  colRisk: "风险",
+  colApproval: "审批",
+  colDuration: "耗时",
+  colParams: "参数",
+  liveStateJson: "实时状态 JSON",
+  streamReplay: "确定性流式回放",
+  chunkSummary: "{status}（{chunks} 分片 · 模拟 {ms}ms）",
+  strategy: "切分策略",
+  strategyAria: "分片策略",
+  seed: "种子",
+  seedAria: "随机种子",
+  speed: "倍速",
+  speedAria: "回放速度",
+  speedInstant: "即时",
+  play: "播放",
+  pause: "暂停",
+  step: "单步",
+  runToEnd: "直达末尾",
+  reset: "重置",
+  stepProgress: "第 {current} / {total} 步",
+  chunkTimeline: "分片演进时间线（{count}）",
+  colIdx: "序号",
+  colChunk: "分片",
+  colBytes: "字节",
+  colElements: "节点",
+  colPatches: "补丁",
+  colDiags: "诊断",
+  elementTree: "节点树（{count}）",
+  expandAll: "全部展开",
+  collapseAll: "全部收起",
+  expandNodeAria: "展开 {id}",
+  collapseNodeAria: "收起 {id}",
+  noRootElement: "当前 Spec 缺少根节点。",
+  selectedElement: "已选节点：{id}",
+  missing: "缺失",
+  cycle: "循环引用",
+  validationTitle: "结构与安全检查",
+  validateFormFields: "校验表单字段",
+  zeroViolations: "0 项违规",
+  violationCount: "{count} 项违规",
+  allChecksPassed: "结构、Schema、URL 白名单、原型安全与表单校验全部通过。",
+  promptCompiler: "系统提示词编译",
+  promptModeAria: "提示词模式",
+  characters: "字符数",
+  estTokens: "预估 Token",
+  savingsVsVerbose: "相比冗长版节省",
+  localTelemetry: "本地事件总线统计",
+  clearHistory: "清空记录",
+  avgTtft: "平均首帧",
+  avgDuration: "平均耗时",
+  errorsStreamRender: "错误（流 / 渲染）",
+  actionsApprovals: "动作 / 审批",
+  componentUsage: "组件使用分布（{source}）",
+  sourceEventBus: "事件总线",
+  sourceActiveSpec: "当前 Spec",
+  noComponentsYet: "暂无组件观测记录。",
+};
+
+function resolveDevtoolsLabels(
+  locale: string | undefined,
+  overrides: Partial<ToneDevtoolsLabels> | undefined
+): ToneDevtoolsLabels {
+  const normalized = (locale ?? "en").trim().toLowerCase();
+  const base =
+    normalized === "zh" || normalized.startsWith("zh-")
+      ? DEFAULT_DEVTOOLS_LABELS_ZH
+      : DEFAULT_DEVTOOLS_LABELS_EN;
+  return overrides ? { ...base, ...overrides } : base;
+}
+
+function fmtLabel(template: string, vars: Readonly<Record<string, string | number>>): string {
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key: string) =>
+    Object.hasOwn(vars, key) ? String(vars[key]) : match
+  );
+}
+
 export interface ToneGenUIDevtoolsProps {
   readonly initialSource?: string;
   readonly initialSpec?: ToneSpec;
@@ -107,6 +407,8 @@ export interface ToneGenUIDevtoolsProps {
   readonly className?: string;
   readonly style?: React.CSSProperties;
   readonly title?: string;
+  readonly locale?: string;
+  readonly labels?: Partial<ToneDevtoolsLabels>;
 }
 
 interface PendingApprovalPrompt {
@@ -451,16 +753,11 @@ const STYLES = {
     color: "var(--tone-ink)",
     letterSpacing: "var(--tone-tracking-heading)",
   },
-  subtitleBadge: {
-    display: "inline-flex",
-    alignItems: "center",
-    padding: "2px 8px",
-    borderRadius: "var(--tone-radius-pill)",
-    border: "1px solid var(--tone-border)",
-    backgroundColor: "var(--tone-bg-subtle)",
+  metaText: {
     color: "var(--tone-ink-muted)",
     fontSize: "var(--tone-text-xs)",
     fontFamily: "var(--tone-font-mono)",
+    fontVariantNumeric: "tabular-nums" as const,
   },
   bodyGrid: {
     display: "grid",
@@ -535,31 +832,46 @@ const STYLES = {
     flex: 1,
     width: "100%",
     minHeight: "340px",
-    padding: "12px",
+    padding: "12px 14px",
     border: "none",
     outline: "none",
     resize: "vertical" as const,
+    whiteSpace: "pre" as const,
+    overflowX: "auto" as const,
+    tabSize: 2,
     backgroundColor: "var(--tone-bg-input)",
     color: "var(--tone-ink)",
     fontFamily: "var(--tone-font-mono)",
+    fontSize: "var(--tone-text-xs)",
     lineHeight: "var(--tone-leading-normal)",
     boxSizing: "border-box" as const,
   },
   panelScroll: {
     flex: 1,
-    padding: "12px 14px",
+    padding: "14px 16px",
     overflow: "auto" as const,
     display: "flex",
     flexDirection: "column" as const,
-    gap: "12px",
+    gap: "16px",
   },
   sectionCard: {
-    borderRadius: "var(--tone-radius-md)",
-    backgroundColor: "var(--tone-bg-subtle)",
-    padding: "12px",
+    paddingBottom: "16px",
+    borderBottom: "1px solid var(--tone-border-subtle)",
     display: "flex",
     flexDirection: "column" as const,
-    gap: "8px",
+    gap: "10px",
+  },
+  sectionCardLast: {
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: "10px",
+  },
+  metricCell: {
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: "2px",
+    paddingTop: "8px",
+    borderTop: "1px solid var(--tone-border-subtle)",
   },
   sectionTitle: {
     margin: 0,
@@ -1402,6 +1714,7 @@ function ElementTreeRow({
   selectedId,
   onToggle,
   onSelect,
+  labels,
 }: {
   readonly spec: ToneSpec;
   readonly elementKey: string;
@@ -1412,6 +1725,7 @@ function ElementTreeRow({
   readonly selectedId: string | null;
   readonly onToggle: (id: string) => void;
   readonly onSelect: (id: string) => void;
+  readonly labels: ToneDevtoolsLabels;
 }): React.ReactNode {
   const isCycle = ancestors.has(elementKey);
   const exists = Object.hasOwn(spec.elements, elementKey);
@@ -1455,7 +1769,9 @@ function ElementTreeRow({
         {hasChildren ? (
           <button
             type="button"
-            aria-label={isCollapsed ? `Expand ${elementKey}` : `Collapse ${elementKey}`}
+            aria-label={fmtLabel(isCollapsed ? labels.expandNodeAria : labels.collapseNodeAria, {
+              id: elementKey,
+            })}
             onClick={(e) => {
               e.stopPropagation();
               onToggle(elementKey);
@@ -1495,10 +1811,10 @@ function ElementTreeRow({
         {element ? (
           <span style={STYLES.statusBadge("neutral")}>{element.type}</span>
         ) : (
-          <span style={STYLES.statusBadge("danger")}>MISSING</span>
+          <span style={STYLES.statusBadge("danger")}>{labels.missing}</span>
         )}
 
-        {isCycle ? <span style={STYLES.statusBadge("danger")}>CYCLE</span> : null}
+        {isCycle ? <span style={STYLES.statusBadge("danger")}>{labels.cycle}</span> : null}
 
         {element?.slot ? <span style={STYLES.statusBadge("info")}>slot:{element.slot}</span> : null}
 
@@ -1542,6 +1858,7 @@ function ElementTreeRow({
               selectedId={selectedId}
               onToggle={onToggle}
               onSelect={onSelect}
+              labels={labels}
             />
           ))}
         </div>
@@ -1553,6 +1870,10 @@ function ElementTreeRow({
 // ── Main Offline DevTools Component ──────────────────────────────────────────
 
 export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactElement {
+  const labels = React.useMemo(
+    () => resolveDevtoolsLabels(props.locale, props.labels),
+    [props.locale, props.labels]
+  );
   const catalog: ToneDevtoolsCatalog =
     props.catalog ?? (toneCatalog as unknown as ToneDevtoolsCatalog);
   const presets = props.presets ?? DEFAULT_TONE_DEVTOOLS_PRESETS;
@@ -1909,10 +2230,11 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
       {/* Top Bar */}
       <header style={STYLES.header}>
         <div style={STYLES.titleGroup}>
-          <h2 style={STYLES.title}>{props.title ?? "Tone GenUI DevTools"}</h2>
-          <span style={STYLES.subtitleBadge}>100% Offline</span>
-          <span style={STYLES.subtitleBadge}>
-            {Object.keys(catalog.components).length} components
+          <h2 style={STYLES.title}>{props.title ?? labels.defaultTitle}</h2>
+          <span style={STYLES.metaText}>
+            {fmtLabel(labels.componentCount, {
+              count: Object.keys(catalog.components).length,
+            })}
           </span>
         </div>
 
@@ -1921,7 +2243,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
             data-tone-devtools-convergence-badge={convergence.status}
             style={STYLES.statusBadge(convergence.converged ? "success" : "danger")}
           >
-            {convergence.converged ? "converged" : "diverged"}
+            {convergence.converged ? labels.converged : labels.diverged}
           </span>
           <span
             data-tone-devtools-validation-summary={
@@ -1930,8 +2252,8 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
             style={STYLES.statusBadge(validationFindings.length === 0 ? "success" : "danger")}
           >
             {validationFindings.length === 0
-              ? "Valid Spec"
-              : `${validationFindings.length} Issue(s)`}
+              ? labels.validSpec
+              : fmtLabel(labels.issueCount, { count: validationFindings.length })}
           </span>
         </div>
       </header>
@@ -1939,7 +2261,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
       {/* Main Split Body */}
       <div style={STYLES.bodyGrid}>
         {/* Left Pane: Source Editor + Presets */}
-        <section aria-label="GenUI Source Editor" style={STYLES.leftPane}>
+        <section aria-label={labels.sourceEditorAria} style={STYLES.leftPane}>
           <div style={STYLES.toolbar}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
               {presets.map((preset) => (
@@ -1957,13 +2279,14 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <button type="button" onClick={handleFormatJson} style={STYLES.chipButton(false)}>
-                Format JSON
+                {labels.formatJson}
               </button>
               <span
                 style={{
                   fontSize: "var(--tone-text-xs)",
                   fontFamily: "var(--tone-font-mono)",
                   color: "var(--tone-ink-faint)",
+                  fontVariantNumeric: "tabular-nums",
                 }}
               >
                 {lineCount}L · {source.length}c
@@ -1972,7 +2295,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
           </div>
 
           <textarea
-            aria-label="Spec or JSONL Source"
+            aria-label={labels.sourceTextareaAria}
             data-tone-devtools-editor="source"
             className="tone-mobile-no-zoom"
             value={source}
@@ -1983,22 +2306,22 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
         </section>
 
         {/* Right Pane: 5 Inspection Panels */}
-        <section aria-label="GenUI Inspector Panels" style={STYLES.rightPane}>
+        <section aria-label={labels.inspectorPanelsAria} style={STYLES.rightPane}>
           <div style={STYLES.tabBarWrap}>
-            <div role="tablist" aria-label="DevTools Panels" style={STYLES.tabBar}>
+            <div role="tablist" aria-label={labels.tablistAria} style={STYLES.tabBar}>
               {(
                 [
-                  { id: "render", label: "Render" },
-                  { id: "stream", label: "Stream" },
-                  { id: "tree", label: "Tree" },
+                  { id: "render", label: labels.tabRender },
+                  { id: "stream", label: labels.tabStream },
+                  { id: "tree", label: labels.tabTree },
                   {
                     id: "validation",
                     label:
                       validationFindings.length > 0
-                        ? `Validation (${validationFindings.length})`
-                        : "Validation",
+                        ? `${labels.tabValidation} (${validationFindings.length})`
+                        : labels.tabValidation,
                   },
-                  { id: "prompt", label: "Prompt" },
+                  { id: "prompt", label: labels.tabPrompt },
                 ] as const
               ).map((tab) => (
                 <button
@@ -2032,9 +2355,13 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                 <div
                   data-tone-devtools-approval-prompt="active"
                   style={{
-                    ...STYLES.sectionCard,
+                    padding: "10px 12px",
+                    borderRadius: "var(--tone-radius-md)",
                     border: "1px solid var(--tone-danger-border)",
                     backgroundColor: "var(--tone-bg-surface)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
                   }}
                 >
                   <div
@@ -2043,11 +2370,14 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: "8px",
+                      flexWrap: "wrap",
                     }}
                   >
                     <strong style={{ color: "var(--tone-warning-ink)" }}>
-                      Approval Required: {pendingApproval.request.action} (
-                      {pendingApproval.request.risk})
+                      {fmtLabel(labels.approvalRequired, {
+                        action: pendingApproval.request.action,
+                        risk: pendingApproval.request.risk,
+                      })}
                     </strong>
                     <div style={{ display: "flex", gap: "6px" }}>
                       <button
@@ -2063,7 +2393,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                         }}
                         style={STYLES.chipButton(true)}
                       >
-                        Approve
+                        {labels.approve}
                       </button>
                       <button
                         type="button"
@@ -2078,7 +2408,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                         }}
                         style={STYLES.chipButton(false)}
                       >
-                        Reject
+                        {labels.reject}
                       </button>
                     </div>
                   </div>
@@ -2098,9 +2428,9 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     gap: "8px",
                   }}
                 >
-                  <h3 style={STYLES.sectionTitle}>Live Preview</h3>
+                  <h3 style={STYLES.sectionTitle}>{labels.livePreview}</h3>
                   <span style={STYLES.statusBadge(activeIsStreaming ? "info" : "neutral")}>
-                    {activeIsStreaming ? "Streaming" : "Settled"}
+                    {activeIsStreaming ? labels.streaming : labels.settled}
                   </span>
                 </div>
 
@@ -2157,7 +2487,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                   </div>
                 ) : (
                   <div style={{ color: "var(--tone-ink-muted)", fontSize: "var(--tone-text-xs)" }}>
-                    Waiting for root element...
+                    {labels.waitingForRoot}
                   </div>
                 )}
               </div>
@@ -2173,22 +2503,22 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     gap: "8px",
                   }}
                 >
-                  <h3 style={STYLES.sectionTitle}>Proxy Mock Action Sandbox &amp; Log</h3>
+                  <h3 style={STYLES.sectionTitle}>{labels.actionSandbox}</h3>
                   <div
-                    style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}
+                    style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}
                   >
                     <label
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
-                        gap: "4px",
+                        gap: "6px",
                         fontSize: "var(--tone-text-xs)",
                         color: "var(--tone-ink-muted)",
                       }}
                     >
-                      Destructive Gate:
+                      {labels.destructiveGate}
                       <select
-                        aria-label="Destructive Approval Mode"
+                        aria-label={labels.destructiveGateAria}
                         className="tone-mobile-no-zoom"
                         value={approvalMode}
                         onChange={(e) =>
@@ -2196,23 +2526,23 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                         }
                         style={STYLES.inputControl}
                       >
-                        <option value="prompt">Interactive Prompt</option>
-                        <option value="deny">Fail-Closed Deny</option>
-                        <option value="allow">Auto-Approve</option>
+                        <option value="prompt">{labels.gatePrompt}</option>
+                        <option value="deny">{labels.gateDeny}</option>
+                        <option value="allow">{labels.gateAllow}</option>
                       </select>
                     </label>
                     <label
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
-                        gap: "4px",
+                        gap: "6px",
                         fontSize: "var(--tone-text-xs)",
                         color: "var(--tone-ink-muted)",
                       }}
                     >
-                      Delay:
+                      {labels.delay}
                       <select
-                        aria-label="Mock Action Delay"
+                        aria-label={labels.delayAria}
                         className="tone-mobile-no-zoom"
                         value={String(mockDelayMs)}
                         onChange={(e) => setMockDelayMs(Number(e.target.value))}
@@ -2228,25 +2558,25 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       onClick={() => mockSandbox.clearLogs()}
                       style={STYLES.chipButton(false)}
                     >
-                      Clear Log
+                      {labels.clearLog}
                     </button>
                   </div>
                 </div>
 
                 {actionLogs.length === 0 ? (
                   <div style={{ color: "var(--tone-ink-muted)", fontSize: "var(--tone-text-xs)" }}>
-                    Trigger any button or action in the preview to capture mock dispatch logs.
+                    {labels.emptyActionLog}
                   </div>
                 ) : (
                   <div style={{ overflowX: "auto" }}>
                     <table style={STYLES.table} data-tone-devtools-action-log="table">
                       <thead>
                         <tr>
-                          <th style={STYLES.th}>Action</th>
-                          <th style={STYLES.th}>Risk</th>
-                          <th style={STYLES.th}>Approval</th>
-                          <th style={STYLES.th}>Duration</th>
-                          <th style={STYLES.th}>Params</th>
+                          <th style={STYLES.th}>{labels.colAction}</th>
+                          <th style={STYLES.th}>{labels.colRisk}</th>
+                          <th style={STYLES.th}>{labels.colApproval}</th>
+                          <th style={STYLES.th}>{labels.colDuration}</th>
+                          <th style={STYLES.th}>{labels.colParams}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2297,8 +2627,8 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
               </div>
 
               {/* Live State JSON */}
-              <div style={STYLES.sectionCard}>
-                <h3 style={STYLES.sectionTitle}>Live State JSON</h3>
+              <div style={STYLES.sectionCardLast}>
+                <h3 style={STYLES.sectionTitle}>{labels.liveStateJson}</h3>
                 <pre data-tone-devtools-state="json" style={STYLES.preBlock}>
                   {JSON.stringify(runtimeSnapshot.state, null, 2)}
                 </pre>
@@ -2326,14 +2656,17 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     gap: "8px",
                   }}
                 >
-                  <h3 style={STYLES.sectionTitle}>Deterministic Stream Replay</h3>
+                  <h3 style={STYLES.sectionTitle}>{labels.streamReplay}</h3>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <span
                       data-tone-devtools-stream-convergence={convergence.status}
                       style={STYLES.statusBadge(convergence.converged ? "success" : "danger")}
                     >
-                      {convergence.status} ({convergence.chunkCount} chunks ·{" "}
-                      {convergence.totalSimulatedMs}ms sim)
+                      {fmtLabel(labels.chunkSummary, {
+                        status: convergence.converged ? labels.converged : labels.diverged,
+                        chunks: convergence.chunkCount,
+                        ms: convergence.totalSimulatedMs,
+                      })}
                     </span>
                   </div>
                 </div>
@@ -2350,14 +2683,14 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: "6px",
                       fontSize: "var(--tone-text-xs)",
                       color: "var(--tone-ink-muted)",
                     }}
                   >
-                    Strategy:
+                    {labels.strategy}
                     <select
-                      aria-label="Chunk Strategy"
+                      aria-label={labels.strategyAria}
                       data-tone-devtools-strategy="select"
                       className="tone-mobile-no-zoom"
                       value={strategy}
@@ -2376,14 +2709,14 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: "6px",
                       fontSize: "var(--tone-text-xs)",
                       color: "var(--tone-ink-muted)",
                     }}
                   >
-                    Seed:
+                    {labels.seed}
                     <input
-                      aria-label="PRNG Seed"
+                      aria-label={labels.seedAria}
                       data-tone-devtools-seed="input"
                       type="number"
                       className="tone-mobile-no-zoom"
@@ -2397,14 +2730,14 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: "6px",
                       fontSize: "var(--tone-text-xs)",
                       color: "var(--tone-ink-muted)",
                     }}
                   >
-                    Speed:
+                    {labels.speed}
                     <select
-                      aria-label="Replay Speed"
+                      aria-label={labels.speedAria}
                       className="tone-mobile-no-zoom"
                       value={String(speedFactor)}
                       onChange={(e) => setSpeedFactor(Number(e.target.value))}
@@ -2412,7 +2745,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     >
                       {REPLAY_SPEEDS.map((sp) => (
                         <option key={sp.label} value={String(sp.factor)}>
-                          {sp.label}
+                          {sp.factor === 0 ? labels.speedInstant : sp.label}
                         </option>
                       ))}
                     </select>
@@ -2428,7 +2761,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     onClick={handlePlayPause}
                     style={STYLES.chipButton(isReplaying)}
                   >
-                    {isReplaying ? "Pause" : "Play"}
+                    {isReplaying ? labels.pause : labels.play}
                   </button>
                   <button
                     type="button"
@@ -2439,7 +2772,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     }}
                     style={STYLES.chipButton(false)}
                   >
-                    Step
+                    {labels.step}
                   </button>
                   <button
                     type="button"
@@ -2447,7 +2780,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     onClick={handleRunToEnd}
                     style={STYLES.chipButton(false)}
                   >
-                    Run to End
+                    {labels.runToEnd}
                   </button>
                   <button
                     type="button"
@@ -2455,7 +2788,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     onClick={handleResetReplay}
                     style={STYLES.chipButton(false)}
                   >
-                    Reset
+                    {labels.reset}
                   </button>
                   <span
                     data-tone-devtools-replay-progress="text"
@@ -2463,9 +2796,13 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       fontFamily: "var(--tone-font-mono)",
                       fontSize: "var(--tone-text-xs)",
                       color: "var(--tone-ink-muted)",
+                      fontVariantNumeric: "tabular-nums",
                     }}
                   >
-                    Step {replayStep ?? convergence.chunkCount} / {convergence.chunkCount}
+                    {fmtLabel(labels.stepProgress, {
+                      current: replayStep ?? convergence.chunkCount,
+                      total: convergence.chunkCount,
+                    })}
                   </span>
                 </div>
 
@@ -2475,21 +2812,21 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
               </div>
 
               {/* Chunk-by-chunk Evolution Timeline Table */}
-              <div style={STYLES.sectionCard}>
+              <div style={STYLES.sectionCardLast}>
                 <h3 style={STYLES.sectionTitle}>
-                  Chunk Evolution Timeline ({convergence.timeline.length} chunks)
+                  {fmtLabel(labels.chunkTimeline, { count: convergence.timeline.length })}
                 </h3>
                 <div style={{ maxHeight: "320px", overflow: "auto" }}>
                   <table style={STYLES.table} data-tone-devtools-timeline="table">
                     <thead>
                       <tr>
-                        <th style={STYLES.th}>Idx</th>
-                        <th style={STYLES.th}>Chunk</th>
-                        <th style={STYLES.th}>Bytes</th>
-                        <th style={STYLES.th}>Delay</th>
-                        <th style={STYLES.th}>Elements</th>
-                        <th style={STYLES.th}>Patches</th>
-                        <th style={STYLES.th}>Diags</th>
+                        <th style={STYLES.th}>{labels.colIdx}</th>
+                        <th style={STYLES.th}>{labels.colChunk}</th>
+                        <th style={STYLES.th}>{labels.colBytes}</th>
+                        <th style={STYLES.th}>{labels.colDuration}</th>
+                        <th style={STYLES.th}>{labels.colElements}</th>
+                        <th style={STYLES.th}>{labels.colPatches}</th>
+                        <th style={STYLES.th}>{labels.colDiags}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2545,17 +2882,26 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
               data-tone-devtools-panel="tree"
               style={STYLES.panelScroll}
             >
-              <div style={STYLES.sectionCard}>
+              <div
+                style={
+                  selectedNodeId && Object.hasOwn(activeSpec.elements, selectedNodeId)
+                    ? STYLES.sectionCard
+                    : STYLES.sectionCardLast
+                }
+              >
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: "8px",
+                    flexWrap: "wrap",
                   }}
                 >
                   <h3 style={STYLES.sectionTitle}>
-                    ElementNode Tree ({Object.keys(activeSpec.elements ?? {}).length} elements)
+                    {fmtLabel(labels.elementTree, {
+                      count: Object.keys(activeSpec.elements ?? {}).length,
+                    })}
                   </h3>
                   <div style={{ display: "flex", gap: "6px" }}>
                     <button
@@ -2563,7 +2909,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       onClick={() => setCollapsedNodes(new Set())}
                       style={STYLES.chipButton(false)}
                     >
-                      Expand All
+                      {labels.expandAll}
                     </button>
                     <button
                       type="button"
@@ -2572,7 +2918,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       }
                       style={STYLES.chipButton(false)}
                     >
-                      Collapse All
+                      {labels.collapseAll}
                     </button>
                   </div>
                 </div>
@@ -2588,17 +2934,20 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     selectedId={selectedNodeId}
                     onToggle={handleTreeToggle}
                     onSelect={setSelectedNodeId}
+                    labels={labels}
                   />
                 ) : (
                   <div style={{ color: "var(--tone-ink-muted)", fontSize: "var(--tone-text-xs)" }}>
-                    No root element in current spec.
+                    {labels.noRootElement}
                   </div>
                 )}
               </div>
 
               {selectedNodeId && Object.hasOwn(activeSpec.elements, selectedNodeId) ? (
-                <div style={STYLES.sectionCard}>
-                  <h3 style={STYLES.sectionTitle}>Selected Element: {selectedNodeId}</h3>
+                <div style={STYLES.sectionCardLast}>
+                  <h3 style={STYLES.sectionTitle}>
+                    {fmtLabel(labels.selectedElement, { id: selectedNodeId })}
+                  </h3>
                   <pre style={STYLES.preBlock}>
                     {JSON.stringify(activeSpec.elements[selectedNodeId], null, 2)}
                   </pre>
@@ -2616,16 +2965,17 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
               data-tone-devtools-panel="validation"
               style={STYLES.panelScroll}
             >
-              <div style={STYLES.sectionCard}>
+              <div style={STYLES.sectionCardLast}>
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: "8px",
+                    flexWrap: "wrap",
                   }}
                 >
-                  <h3 style={STYLES.sectionTitle}>Structural &amp; Security Compliance</h3>
+                  <h3 style={STYLES.sectionTitle}>{labels.validationTitle}</h3>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                     <button
                       type="button"
@@ -2636,7 +2986,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       }}
                       style={STYLES.chipButton(false)}
                     >
-                      Validate Form Fields
+                      {labels.validateFormFields}
                     </button>
                     <span
                       style={STYLES.statusBadge(
@@ -2644,8 +2994,8 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       )}
                     >
                       {validationFindings.length === 0
-                        ? "0 Violations"
-                        : `${validationFindings.length} Violation(s)`}
+                        ? labels.zeroViolations
+                        : fmtLabel(labels.violationCount, { count: validationFindings.length })}
                     </span>
                   </div>
                 </div>
@@ -2654,28 +3004,25 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                   <div
                     data-tone-devtools-validation-empty="true"
                     style={{
-                      padding: "10px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-surface)",
-                      color: "var(--tone-ink)",
+                      padding: "12px 0",
+                      borderTop: "1px solid var(--tone-border-subtle)",
+                      color: "var(--tone-ink-secondary)",
                       fontSize: "var(--tone-text-xs)",
                     }}
                   >
-                    All structural, catalog schema, URL allowlist, prototype-safety, and form checks
-                    passed.
+                    {labels.allChecksPassed}
                   </div>
                 ) : (
                   <div
                     data-tone-devtools-validation-list="true"
-                    style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                    style={{ display: "flex", flexDirection: "column", gap: "8px" }}
                   >
                     {validationFindings.map((item) => (
                       <div
                         key={item.id}
                         data-tone-devtools-finding-code={item.code}
                         style={{
-                          padding: "8px 10px",
+                          padding: "10px 12px",
                           borderRadius: "var(--tone-radius-sm)",
                           border: "1px solid var(--tone-danger-border)",
                           backgroundColor: "var(--tone-bg-surface)",
@@ -2724,7 +3071,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     gap: "8px",
                   }}
                 >
-                  <h3 style={STYLES.sectionTitle}>System Prompt Compiler</h3>
+                  <h3 style={STYLES.sectionTitle}>{labels.promptCompiler}</h3>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                     <button
                       type="button"
@@ -2743,7 +3090,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       verbose
                     </button>
                     <select
-                      aria-label="Prompt Mode"
+                      aria-label={labels.promptModeAria}
                       className="tone-mobile-no-zoom"
                       value={promptMode}
                       onChange={(e) => setPromptMode(e.target.value as "standalone" | "chat")}
@@ -2789,73 +3136,55 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                   style={{
                     display: "grid",
                     gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-                    gap: "8px",
+                    gap: "12px",
                   }}
                 >
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Characters
+                      {labels.characters}
                     </div>
                     <div
                       data-tone-devtools-prompt-chars="value"
                       style={{
                         fontFamily: "var(--tone-font-mono)",
                         fontWeight: "var(--tone-weight-semibold)",
+                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
                       {promptAnalysis.chars}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Est. Tokens
+                      {labels.estTokens}
                     </div>
                     <div
                       data-tone-devtools-prompt-tokens="value"
                       style={{
                         fontFamily: "var(--tone-font-mono)",
                         fontWeight: "var(--tone-weight-semibold)",
+                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
                       {promptAnalysis.tokens}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Savings vs Verbose
+                      {labels.savingsVsVerbose}
                     </div>
                     <div
                       data-tone-devtools-prompt-savings="value"
                       style={{
                         fontFamily: "var(--tone-font-mono)",
                         fontWeight: "var(--tone-weight-semibold)",
+                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
                       {promptAnalysis.savingsPct}%
@@ -2872,7 +3201,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
               </div>
 
               {/* Local EventBus Telemetry Card */}
-              <div style={STYLES.sectionCard} data-tone-devtools-telemetry="card">
+              <div style={STYLES.sectionCardLast} data-tone-devtools-telemetry="card">
                 <div
                   style={{
                     display: "flex",
@@ -2881,7 +3210,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     gap: "8px",
                   }}
                 >
-                  <h3 style={STYLES.sectionTitle}>Local EventBus Telemetry</h3>
+                  <h3 style={STYLES.sectionTitle}>{labels.localTelemetry}</h3>
                   <button
                     type="button"
                     onClick={() => {
@@ -2890,7 +3219,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     }}
                     style={STYLES.chipButton(false)}
                   >
-                    Clear History
+                    {labels.clearHistory}
                   </button>
                 </div>
 
@@ -2898,78 +3227,70 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                   style={{
                     display: "grid",
                     gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
-                    gap: "8px",
+                    gap: "12px",
                   }}
                 >
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Avg TTFT
+                      {labels.avgTtft}
                     </div>
-                    <div style={{ fontFamily: "var(--tone-font-mono)" }}>
+                    <div
+                      style={{
+                        fontFamily: "var(--tone-font-mono)",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
                       {telemetryStats.avgTtftMs !== null
                         ? `${Math.round(telemetryStats.avgTtftMs)}ms`
                         : "—"}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Avg Duration
+                      {labels.avgDuration}
                     </div>
-                    <div style={{ fontFamily: "var(--tone-font-mono)" }}>
+                    <div
+                      style={{
+                        fontFamily: "var(--tone-font-mono)",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
                       {telemetryStats.avgDurationMs !== null
                         ? `${Math.round(telemetryStats.avgDurationMs)}ms`
                         : "—"}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Errors (Stream/Render)
+                      {labels.errorsStreamRender}
                     </div>
-                    <div style={{ fontFamily: "var(--tone-font-mono)" }}>
+                    <div
+                      style={{
+                        fontFamily: "var(--tone-font-mono)",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
                       {telemetryStats.totalStreamErrors} / {telemetryStats.totalRenderErrors}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      padding: "8px",
-                      borderRadius: "var(--tone-radius-sm)",
-                      border: "1px solid var(--tone-border)",
-                      backgroundColor: "var(--tone-bg-subtle)",
-                    }}
-                  >
+                  <div style={STYLES.metricCell}>
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}
                     >
-                      Actions / Approvals
+                      {labels.actionsApprovals}
                     </div>
-                    <div style={{ fontFamily: "var(--tone-font-mono)" }}>
+                    <div
+                      style={{
+                        fontFamily: "var(--tone-font-mono)",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
                       {totalActionCount} ({telemetryStats.approvalsApproved} ok /{" "}
                       {telemetryStats.approvalsRejected} no)
                     </div>
@@ -2979,14 +3300,17 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                 {/* Component Usage Distribution Bars */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <div style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-muted)" }}>
-                    Component Usage Distribution (
-                    {componentUsageEntries.fromBus ? "EventBus" : "Active Spec"})
+                    {fmtLabel(labels.componentUsage, {
+                      source: componentUsageEntries.fromBus
+                        ? labels.sourceEventBus
+                        : labels.sourceActiveSpec,
+                    })}
                   </div>
                   {componentUsageEntries.entries.length === 0 ? (
                     <div
                       style={{ fontSize: "var(--tone-text-xs)", color: "var(--tone-ink-faint)" }}
                     >
-                      No components observed yet.
+                      {labels.noComponentsYet}
                     </div>
                   ) : (
                     componentUsageEntries.entries.map(([compName, count]) => {
@@ -3029,6 +3353,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                               fontFamily: "var(--tone-font-mono)",
                               textAlign: "right",
                               color: "var(--tone-ink-secondary)",
+                              fontVariantNumeric: "tabular-nums",
                             }}
                           >
                             {count}

@@ -42,6 +42,7 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
     <ToneSegmentedControl
       ariaLabel={isZh ? "界面密度" : "Interface density"}
       size="sm"
+      locale={locale}
       value={normalizedValue}
       onChange={(v) => {
         const next = isLegacyComfortable && v === "default" ? "comfortable" : v;

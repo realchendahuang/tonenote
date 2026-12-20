@@ -135,9 +135,14 @@ export function TonePagination({
           disabled={safePage <= 1}
           aria-label={isZh ? "首页" : "First page"}
           onClick={() => onPageChange(1)}
-          className="rounded-[var(--tone-radius-pill)] [corner-shape:round]"
+          className="tone-touch-target rounded-full"
         >
-          <ChevronsLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <ChevronsLeft
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="tone-rtl-flip"
+          />
         </ToneButton>
         <ToneButton
           variant="ghost"
@@ -145,9 +150,14 @@ export function TonePagination({
           disabled={safePage <= 1}
           aria-label={isZh ? "上一页" : "Previous page"}
           onClick={() => onPageChange(safePage - 1)}
-          className="rounded-[var(--tone-radius-pill)] [corner-shape:round]"
+          className="tone-touch-target rounded-full"
         >
-          <ChevronLeft size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <ChevronLeft
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="tone-rtl-flip"
+          />
         </ToneButton>
 
         {showPageNumbers && (
@@ -184,7 +194,7 @@ export function TonePagination({
                     onMouseEnter={() => setHoveredPage(tok)}
                     onClick={() => onPageChange(tok)}
                     className={toneCn(
-                      "tone-focus tone-tabular relative inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-touch-target tone-tabular relative inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "font-semibold text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -222,9 +232,14 @@ export function TonePagination({
           disabled={safePage >= safeCount}
           aria-label={isZh ? "下一页" : "Next page"}
           onClick={() => onPageChange(safePage + 1)}
-          className="rounded-[var(--tone-radius-pill)] [corner-shape:round]"
+          className="tone-touch-target rounded-full"
         >
-          <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <ChevronRight
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="tone-rtl-flip"
+          />
         </ToneButton>
         <ToneButton
           variant="ghost"
@@ -232,9 +247,14 @@ export function TonePagination({
           disabled={safePage >= safeCount}
           aria-label={isZh ? "末页" : "Last page"}
           onClick={() => onPageChange(safeCount)}
-          className="rounded-[var(--tone-radius-pill)] [corner-shape:round]"
+          className="tone-touch-target rounded-full"
         >
-          <ChevronsRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <ChevronsRight
+            size={14}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            className="tone-rtl-flip"
+          />
         </ToneButton>
       </div>
     </nav>

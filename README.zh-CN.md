@@ -54,7 +54,7 @@ npx skills add realchendahuang/tonenote
 
 <p align="center">
   <a href="https://tonenote.chendahuang.com/zh">在线官网 →</a> ·
-  <a href="https://tonenote.chendahuang.com/zh/components">194 项组件</a> ·
+  <a href="https://tonenote.chendahuang.com/zh/components">组件</a> ·
   <a href="https://tonenote.chendahuang.com/zh/system/principles">11 条原则</a> ·
   <a href="https://tonenote.chendahuang.com/zh/ai">给 AI 用</a>
 </p>
@@ -119,17 +119,17 @@ _以下截图会自动跟随你当前的 GitHub 亮色或暗色主题切换。_
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-components-dark.webp" />
         <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-components-light.webp" />
-        <img src="./docs/assets/preview-zh-components-light.webp" alt="194 项可交互组件演示" width="100%" />
+        <img src="./docs/assets/preview-zh-components-light.webp" alt="可交互组件演示" width="100%" />
       </picture>
-      <br /><sub>194 项可交互组件演示</sub>
+      <br /><sub>可交互组件演示</sub>
     </td>
     <td width="50%" align="center">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-principles-dark.webp" />
         <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-principles-light.webp" />
-        <img src="./docs/assets/preview-zh-principles-light.webp" alt="正反例交互翻转卡与 27 项设计规范" width="100%" />
+        <img src="./docs/assets/preview-zh-principles-light.webp" alt="正反例交互翻转卡与设计规范" width="100%" />
       </picture>
-      <br /><sub>正反例翻转卡 · 5 大分组、27 项规范</sub>
+      <br /><sub>正反例翻转卡 · 5 大分组设计规范</sub>
     </td>
   </tr>
   <tr>
@@ -156,7 +156,7 @@ _以下截图会自动跟随你当前的 GitHub 亮色或暗色主题切换。_
 
 ## 交出去之前，自己先看一遍
 
-52 条自动化检查会替你盯着对比度、套娃边框、卡顿动效、手机端热区和套话文案。下面是对上面那张**「改前」**示例真实跑一遍离线审计的结果，以及改干净之后的样子：
+自动化检查会替你盯着对比度、套娃边框、卡顿动效、手机端热区和套话文案。下面是对上面那张**「改前」**示例真实跑一遍离线审计的结果，以及改干净之后的样子：
 
 ```text
 $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
@@ -173,8 +173,9 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 [tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
 ```
 
-- **晨光与深夜，都刚刚好。** 默认纯白（`#ffffff`）与不刺眼的纯黑（`#0a0a0b`），也可以随手换成暖沙、冷石或纸面质感，配上纯墨单色或 5 套温润校准的强调色。
+- **晨光与深夜，都刚刚好。** 默认纯白（`#ffffff`）与不刺眼的纯黑（`#0a0a0b`），支持暖沙、冷石、纸面画布与 5 套校准强调色，并统一采用 Apple G² 连续曲率圆角（卡片与控件 `superellipse(1.75)`、胶囊 `superellipse(1.06)`、正圆 `round`）。
 - **把中文也当成主角。** 从第一行代码起就为双语排印认真打算——自托管 Instrument Sans、Inter、IBM Plex Mono，以及 MiSans、HarmonyOS Sans、OPPO Sans，行距、字重和留白都顺眼耐读。
+- **三层 AI 工程体验，100% 离线（`<10ms`）。** `<= 4 KB` 精简 Skill、零依赖离线 CLI（`tone.mjs plan`、`scaffold`、`handoff`、`tokens --slice`、`audit --fix`）、按需加载的 Token 与 CSS 模块切片（`/packs/tone/{tokens,styles}/index.json`），以及 `30 KB` 索引化 `DESIGN.md`——让编程代理只取当前页面真正需要的上下文。
 - **一份心意，带去所有屏幕。** 无论是 React 19、Vue 3、零构建 HTML 和文档站，还是 iOS、Android、Flutter、React Native、鸿蒙与微信小程序，都能带着同一种气质出门。
 
 ---
@@ -214,13 +215,17 @@ Tone UI 并不想赢下所有场景。如果你需要极致的个性张扬、最
 
 ### 离线 Skill CLI（`tone.mjs`）
 
-零 npm 依赖本地运行（需 `Node.js 18+`；真机浏览器验收需 `Node.js 22+` 和本机 Chrome/Chromium/Edge），绝不上传源码。
+零 npm 依赖本地运行（需 `Node.js 18+`；离线 `plan`、`scaffold`、`tokens --slice` 与 `audit` 均在 `<10ms` 内完成；真机浏览器验收需 `Node.js 22+` 和本机 Chrome/Chromium/Edge），绝不上传源码。
 
 ```bash
+node ~/.agents/skills/tone-ui/scripts/tone.mjs plan "SaaS 账单与设置页" --offline
+node ~/.agents/skills/tone-ui/scripts/tone.mjs scaffold settings --stack react
+node ~/.agents/skills/tone-ui/scripts/tone.mjs tokens --slice geometry --offline
+node ~/.agents/skills/tone-ui/scripts/tone.mjs css --slice 03-surfaces-glass
 node ~/.agents/skills/tone-ui/scripts/tone.mjs principles [p0|p1|<code|id>]
 node ~/.agents/skills/tone-ui/scripts/tone.mjs scan src/ --write-plan
-node ~/.agents/skills/tone-ui/scripts/tone.mjs fix src/ --write
-node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt
+node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --fix --write --align --receipt
+node ~/.agents/skills/tone-ui/scripts/tone.mjs handoff --to reviewer --review-pack .tone/review-pack
 node ~/.agents/skills/tone-ui/scripts/tone.mjs verify http://localhost:3000 --review-pack --sheet --motion
 node ~/.agents/skills/tone-ui/scripts/tone.mjs compare .tone/verify
 node ~/.agents/skills/tone-ui/scripts/tone.mjs init --target auto --gate
@@ -239,12 +244,12 @@ npx @tonenote/cli skill install --global
 
 ### 支持的技术栈
 
-| 技术栈                                | 内容                                                                                                                                                                 |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **React 19 + Tailwind CSS v4**        | **234** 项 Registry（**116** 原子 UI、**14** 模块切片、**10** Blocks）、`@tone-ui/sdk`、**59 组件** `@tone-ui/json-render`（基于 `@base-ui/react` + `motion/react`） |
-| **Vue 3 / Nuxt**                      | **38** 个官方 SFC（`/r/tone-vue/registry.json` 共 **43** 项）、Tailwind v4 桥接、OKLCH Composables、GenUI、Takumi OG                                                 |
-| **Vanilla / HTMX / 文档站 / SolidJS** | `tone.min.css`、`tone-vanilla.js`、`tone-sdk.js`、`tone-inspector.js`、VitePress / Starlight / Fumadocs 主题桥接                                                     |
-| **原生端与小程序**                    | SwiftUI、Jetpack Compose、Flutter、React Native、鸿蒙 ArkUI、微信小程序 WXSS（`/r/tone/native/*`）                                                                   |
+| 技术栈                                | 内容                                                                                                                          |
+| :------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------- |
+| **React 19 + Tailwind CSS v4**        | 完整 Registry（原子 UI、模块切片与 Blocks）、`@tone-ui/sdk`、`@tone-ui/json-render`（基于 `@base-ui/react` + `motion/react`） |
+| **Vue 3 / Nuxt**                      | **38** 个官方 SFC（`/r/tone-vue/registry.json` 共 **43** 项）、Tailwind v4 桥接、OKLCH Composables、GenUI、Takumi OG          |
+| **Vanilla / HTMX / 文档站 / SolidJS** | `tone.min.css`、`tone-vanilla.js`、`tone-sdk.js`、`tone-inspector.js`、VitePress / Starlight / Fumadocs 主题桥接              |
+| **原生端与小程序**                    | SwiftUI、Jetpack Compose、Flutter、React Native、鸿蒙 ArkUI、微信小程序 WXSS（`/r/tone/native/*`）                            |
 
 ```bash
 # Vue 3
@@ -268,7 +273,7 @@ curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o tone.wxss
 }
 ```
 
-常用端点（`https://tonenote.chendahuang.com`）：`/r/tone/start.md` · `/r/tone/lite.md` · `/r/tone/llms.txt` · `/packs/tone/SKILL.md` · `/packs/tone/DESIGN.md` · `/r/tone/catalog.json` · `/packs/tone/tokens.json`（W3C DTCG）· `/packs/tone/figma-variables.json` · [OpenUI × AG-UI 示例](./examples/openui-tone-ui/README.md)。
+常用端点（`https://tonenote.chendahuang.com`）：`/r/tone/start.md` · `/r/tone/retrieval-map.json` · `/r/tone/lite.md` · `/packs/tone/tokens/index.json`（6 组切片，2.7–10 KB）· `/packs/tone/styles/index.json`（10 组 CSS 切片）· `/r/tone/recipes/index.md`（8 套样板，含 `ai-chat` 与 `pricing`）· `/r/tone/llms.txt` · `/packs/tone/SKILL.md` · `/skill/review.md` · `/packs/tone/DESIGN.md`（约 `30 KB` 索引版）· `/r/tone/catalog.json` · `/packs/tone/tokens.json`（W3C DTCG）· `/packs/tone/figma-variables.json` · [OpenUI × AG-UI 示例](./examples/openui-tone-ui/README.md)。
 
 ### 本地开发
 
@@ -288,7 +293,7 @@ pnpm run deploy                         # 完整构建、校验与 Cloudflare �
 
 ### 相关文档
 
-- [设计宪法（`DESIGN.md`）](./registry/systems/brands/tone/DESIGN.md) · [原则真源（`principles.ts`）](./packages/core/src/principles.ts) · [更新日志](./CHANGELOG.md) · [贡献指南](./CONTRIBUTING.zh-CN.md)
+- [设计宪法（`DESIGN.md`，约 30 KB 索引版）](./registry/systems/brands/tone/DESIGN.md) · [原则真源（`principles.ts`）](./packages/core/src/principles.ts) · [更新日志](./CHANGELOG.md) · [贡献指南](./CONTRIBUTING.zh-CN.md)
 
 </details>
 

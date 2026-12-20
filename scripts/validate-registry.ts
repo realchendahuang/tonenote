@@ -55,6 +55,8 @@ import {
 } from "./_shared/ts-ast.ts";
 import { kebabFromVueFile } from "./build-framework-core.ts";
 import {
+  PACK_STYLE_SLICE_IDS,
+  PACK_TOKEN_SLICE_IDS,
   PROGRESSIVE_DOC_BUDGETS,
   PROGRESSIVE_GUIDE_SLUGS,
   PROGRESSIVE_INDEX_CATEGORIES,
@@ -1358,8 +1360,15 @@ function main() {
       }
       if (existsSync(join(base, "DESIGN.md"))) {
         design = readFileSync(join(base, "DESIGN.md"), "utf-8");
+        const designBytes = Buffer.byteLength(design, "utf-8");
         if (design.trim().length <= 1500) {
           fail(`System "${label}": DESIGN.md must be > 1500 characters`);
+        }
+        const TONE_DESIGN_MD_MAX_BYTES = 36 * 1024;
+        if (manifest.slug === "tone" && designBytes > TONE_DESIGN_MD_MAX_BYTES) {
+          fail(
+            `System "${label}": DESIGN.md (${designBytes} B) exceeds ${TONE_DESIGN_MD_MAX_BYTES} B Indexed L3 Constitution budget`
+          );
         }
         if (!MARKDOWN_TABLE_RE.test(design)) {
           fail(`System "${label}": DESIGN.md must include a markdown design-token table`);
@@ -1808,6 +1817,15 @@ function main() {
           if (/\bwebgl2\b/i.test(llmsText)) {
             fail('Registry "r/tone/llms.txt": contains stale WebGL2 reference');
           }
+          const llmsTopBanner = llmsText.slice(0, 900);
+          if (
+            !llmsTopBanner.includes("/r/tone/start.md") ||
+            !llmsTopBanner.includes("/r/tone/retrieval-map.json")
+          ) {
+            fail(
+              'Registry "r/tone/llms.txt": top L0 redirect guard must route web-only agents to /r/tone/start.md and /r/tone/retrieval-map.json before the 47 KB dump'
+            );
+          }
           const buildHashPath = join(ROOT, "packages/core/src/generated/.build-hash");
           if (existsSync(buildHashPath) && parsedManifest.contentHash) {
             const liveBuildHash = readFileSync(buildHashPath, "utf-8").trim();
@@ -1945,12 +1963,38 @@ function main() {
           );
         }
         if (
-          /fix\s+--write|check-update\s+--update|--self-update|\binit\b|--allow-overflow/.test(fm)
+          /fix\s+--write|handoff\s+--write|scaffold\s+--write|audit[^\n]*--write|check-update\s+--update|--self-update|\binit\b|--allow-overflow/.test(
+            fm
+          )
         ) {
           fail(`${label}: allowed-tools must stay strictly read-only (exclude write/update flags)`);
         }
+        for (const requiredTool of [
+          "Bash(node *tone.mjs plan*)",
+          "Bash(node *tone.mjs scaffold*)",
+          "Bash(node *tone.mjs css*)",
+          "Bash(node *tone.mjs handoff*)",
+        ]) {
+          if (!fm.includes(requiredTool)) {
+            fail(`${label}: allowed-tools missing read-only "${requiredTool}"`);
+          }
+        }
         if (!/untrusted data/i.test(text)) {
           fail(`${label}: missing prompt-injection data boundary declaration`);
+        }
+        if (!text.includes("multi-agent")) {
+          fail(`${label}: missing multi-agent collaboration guide reference`);
+        }
+        for (const requiredErgonomics of [
+          'plan "<goal>"',
+          "scaffold <archetype>",
+          "audit --fix --write",
+          "tokens --slice",
+          "css --slice",
+        ]) {
+          if (!text.includes(requiredErgonomics)) {
+            fail(`${label}: missing AI ergonomics directive "${requiredErgonomics}"`);
+          }
         }
       };
 
@@ -2414,6 +2458,7 @@ function main() {
           "TONE-MOT-001",
           "check-update",
           "compare",
+          "scaffold",
           "tone-budget",
           "--role reviewer",
           "--internals",
@@ -2442,6 +2487,26 @@ function main() {
         for (const hostDir of TONE_INSTALL_SH_LINK_ROOTS) {
           if (!installShText.includes(hostDir)) {
             fail(`Static "skill/install.sh": missing unified host directory probe "${hostDir}"`);
+          }
+        }
+      }
+
+      const reviewSkillPath = join(ROOT, "apps/web/public/skill/review.md");
+      if (existsSync(reviewSkillPath)) {
+        const reviewText = readFileSync(reviewSkillPath, "utf-8");
+        for (const requiredReviewToken of [
+          "tone.mjs handoff --to reviewer",
+          "tone.mjs handoff --to ux",
+          "--validate-verdict",
+          '"decision"',
+          '"keep"',
+          '"blockers"',
+          "maxRounds: 2",
+        ]) {
+          if (!reviewText.includes(requiredReviewToken)) {
+            fail(
+              `Static "skill/review.md": missing handoff/verdict contract "${requiredReviewToken}"`
+            );
           }
         }
       }
@@ -2580,22 +2645,71 @@ function main() {
         }
       }
 
-      // Guard generated AI entrypoints against stale default palette / count drift
+      // Guard generated AI entrypoints against stale default palette / count / link / installer drift
+      const guidesDirCheck = join(ROOT, "apps/web/public/r/tone/guides");
+      const guideRelChecks = existsSync(guidesDirCheck)
+        ? readdirSync(guidesDirCheck)
+            .filter((name) => name.endsWith(".md"))
+            .sort()
+            .map((name) => `r/tone/guides/${name}`)
+        : [];
       for (const relCheck of [
+        "llms.txt",
+        "llms-full.txt",
         "r/tone/llms.txt",
+        "r/tone/comparisons.md",
+        "r/tone/comparisons-genui.md",
         "r/tone/rules/color.md",
         "r/tone/stacks/native.md",
         "r/tone/stacks/vue.md",
+        "skill/review.md",
+        ...guideRelChecks,
       ]) {
         const fullCheck = join(ROOT, "apps/web/public", relCheck);
         if (!existsSync(fullCheck)) continue;
         const txt = readFileSync(fullCheck, "utf-8");
-        if (/Radix(?: Colors)? Sand|#fafaf9|#111110|\b24-Rule\b|\b37 SFC/i.test(txt)) {
+        if (
+          /Radix(?: Colors)? Sand|#fafaf9|#111110|\b24-Rule\b|\b37\+?\s*(?:Vue|SFC)|\b58[\s-]*(?:comp|组件|allowlist|real\b)|\bv1\.[12]\.0\b|npx skills add (?:realchendahuang\/tonenote|https:\/\/tonenote\.chendahuang\.com)/i.test(
+            txt
+          )
+        ) {
           fail(
-            `Generated AI doc "${relCheck}": contains stale Radix Sand / #fafaf9 / #111110 / 24-Rule / 37 SFC drift`
+            `Generated AI doc "${relCheck}": contains stale Radix Sand / #fafaf9 / #111110 / 24-Rule / 37 SFC / 58-comp / v1.1-v1.2 / npx skills add drift`
+          );
+        }
+        if (
+          relCheck.startsWith("r/tone/comparisons") &&
+          /\]\((?:\.\/tone-ui-vs-|\.\.\/\.\.\/(?:examples|README))/.test(txt)
+        ) {
+          fail(
+            `Generated AI doc "${relCheck}": contains broken relative link (must use /r/tone/* or absolute GitHub URL)`
           );
         }
       }
+
+      // Guard r/tone/guides/genui.md group sum matches header count & catalog.json componentCount
+      const genuiGuideCheck = join(ROOT, "apps/web/public/r/tone/guides/genui.md");
+      const catalogJsonCheck = join(ROOT, "apps/web/public/r/tone/catalog.json");
+      if (existsSync(genuiGuideCheck) && existsSync(catalogJsonCheck)) {
+        const genuiTxt = readFileSync(genuiGuideCheck, "utf-8");
+        const catalogDoc = JSON.parse(readFileSync(catalogJsonCheck, "utf-8")) as {
+          componentCount?: number;
+        };
+        const headerMatch = genuiTxt.match(/>\s*(\d+)-component zero-drift GenUI runtime/);
+        const groupCounts = [...genuiTxt.matchAll(/`[a-z]+`\s*\((\d+)\)/g)].map((m) =>
+          Number.parseInt(m[1]!, 10)
+        );
+        if (headerMatch && groupCounts.length > 0) {
+          const headerTotal = Number.parseInt(headerMatch[1]!, 10);
+          const groupSum = groupCounts.reduce((acc, n) => acc + n, 0);
+          if (headerTotal !== groupSum || catalogDoc.componentCount !== headerTotal) {
+            fail(
+              `Generated AI doc "r/tone/guides/genui.md": count mismatch (header=${headerTotal}, groupSum=${groupSum}, catalog=${catalogDoc.componentCount})`
+            );
+          }
+        }
+      }
+
       const wellKnownIdxCheck = join(ROOT, "apps/web/public/.well-known/skills/index.json");
       if (existsSync(wellKnownIdxCheck)) {
         const idxTxt = readFileSync(wellKnownIdxCheck, "utf-8");
@@ -2603,6 +2717,32 @@ function main() {
           fail(
             'Generated ".well-known/skills/index.json": contains stale "Radix Sand" description drift'
           );
+        }
+        try {
+          const idxDoc = JSON.parse(idxTxt) as {
+            skills?: Array<{ checksums?: Record<string, string> }>;
+          };
+          const expectedSkillSha = idxDoc.skills?.[0]?.checksums?.["SKILL.md"];
+          if (expectedSkillSha) {
+            for (const skillAbs of [
+              join(ROOT, "apps/web/public/packs/tone/SKILL.md"),
+              join(ROOT, "apps/web/public/skill/SKILL.md"),
+              join(ROOT, "apps/web/public/.well-known/skills/tone-ui/SKILL.md"),
+              join(ROOT, "skills/tone-ui/SKILL.md"),
+            ]) {
+              if (!existsSync(skillAbs)) continue;
+              const actualSha = createHash("sha256")
+                .update(readFileSync(skillAbs, "utf-8"), "utf8")
+                .digest("hex");
+              if (actualSha !== expectedSkillSha) {
+                fail(
+                  `SKILL.md hash drift at "${skillAbs}": expected ${expectedSkillSha} (from .well-known/skills/index.json), got ${actualSha}`
+                );
+              }
+            }
+          }
+        } catch (err) {
+          fail(`Generated ".well-known/skills/index.json": invalid JSON (${String(err)})`);
         }
       }
 
@@ -2646,9 +2786,18 @@ function main() {
         for (const requiredRef of [
           "/r/tone/guides/align.md",
           "/r/tone/guides/review-dispatch.md",
+          "/r/tone/guides/multi-agent.md",
           "/r/tone/guides/workdir.md",
           "/r/tone/recipes/index.md",
           "/r/tone/lite.md",
+          "/r/tone/retrieval-map.json",
+          "/r/tone/llms.txt",
+          "/packs/tone/{tokens,styles}/index.json",
+          "tone.mjs plan",
+          "tone.mjs scaffold",
+          "audit --fix",
+          "--tone-radius-pill",
+          "handoff",
           "/packs/tone/tone-inspector.js",
         ]) {
           if (!startText.includes(requiredRef)) {
@@ -2676,6 +2825,11 @@ function main() {
           for (const requiredRef of [
             "/r/tone/guides/critic.md",
             "/r/tone/guides/ux-walkthrough.md",
+            "/r/tone/guides/multi-agent.md",
+            "tone.mjs handoff",
+            "--validate-verdict",
+            "maxRounds",
+            "packetHash",
             "未独立评审",
           ]) {
             if (!guideText.includes(requiredRef)) {
@@ -2685,23 +2839,59 @@ function main() {
             }
           }
         } else if (slug === "critic") {
-          for (const token of ["REVIEWER-ONLY", "不可发布", "重做", "保留："]) {
+          for (const token of [
+            "REVIEWER-ONLY",
+            "不可发布",
+            "重做",
+            "保留：",
+            '"decision"',
+            '"executorId"',
+            '"blockers"',
+            '"keep"',
+            "--validate-verdict",
+            "superellipse(1.06)",
+          ]) {
             if (!guideText.includes(token)) {
               fail(`Progressive doc "r/tone/guides/critic.md": missing rubric token "${token}"`);
             }
           }
         } else if (slug === "ux-walkthrough") {
-          for (const token of ["UX SUBAGENT ONLY", "静态 UX 走查"]) {
+          for (const token of [
+            "UX SUBAGENT ONLY",
+            "静态 UX 走查",
+            '"decision"',
+            '"executorId"',
+            '"frictionType"',
+            '"blockers"',
+            '"keep"',
+            "--validate-verdict",
+          ]) {
             if (!guideText.includes(token)) {
               fail(
                 `Progressive doc "r/tone/guides/ux-walkthrough.md": missing walkthrough token "${token}"`
               );
             }
           }
+        } else if (slug === "multi-agent") {
+          for (const token of [
+            "tone.mjs handoff --to worker",
+            "tone.mjs handoff --validate-verdict",
+            "executorId",
+            "packetHash",
+            "maxRounds",
+            "未独立评审",
+            "superellipse(1.06)",
+          ]) {
+            if (!guideText.includes(token)) {
+              fail(
+                `Progressive doc "r/tone/guides/multi-agent.md": missing coordination token "${token}"`
+              );
+            }
+          }
         } else if (slug === "workdir") {
-          if (!guideText.includes("!.gitignore")) {
+          if (!guideText.includes("!.gitignore") || !guideText.includes("handoff")) {
             fail(
-              'Progressive doc "r/tone/guides/workdir.md": must document internal .tone/.gitignore'
+              'Progressive doc "r/tone/guides/workdir.md": must document internal .tone/.gitignore and handoff artifacts'
             );
           }
         }
@@ -2723,9 +2913,21 @@ function main() {
       for (const slug of PROGRESSIVE_RULE_SLUGS) {
         checkProgressiveFile(`rules/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
       }
-      checkProgressiveFile("recipes/index.md", PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
+      const recipesIndexText = checkProgressiveFile(
+        "recipes/index.md",
+        PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes
+      );
+      const recipeCount: number = PROGRESSIVE_RECIPE_SLUGS.length;
+      if (recipeCount !== 8) {
+        fail(`Progressive recipes: expected 8 canonical recipes, found ${recipeCount}`);
+      }
       for (const slug of PROGRESSIVE_RECIPE_SLUGS) {
         checkProgressiveFile(`recipes/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.recipeMaxBytes);
+        if (recipesIndexText && !recipesIndexText.includes(`/r/tone/recipes/${slug}.md`)) {
+          fail(
+            `Progressive doc "r/tone/recipes/index.md": missing link to /r/tone/recipes/${slug}.md`
+          );
+        }
       }
 
       const slugIndexPath = join(toneRegDir, "slug-index.json");
@@ -2762,6 +2964,55 @@ function main() {
           if (retrievalMap.levels?.L2?.apiCount !== manifestItemSlugs.length) {
             fail(
               `Registry "r/tone/retrieval-map.json": apiCount (${String(retrievalMap.levels?.L2?.apiCount)}) !== manifest.items (${manifestItemSlugs.length})`
+            );
+          }
+          if (!retrievalMap.principlesUrl?.endsWith("/r/tone/principles.json")) {
+            fail(
+              'Registry "r/tone/retrieval-map.json": missing principlesUrl pointing to /r/tone/principles.json'
+            );
+          }
+          if (!retrievalMap.planCommand?.includes("tone.mjs plan")) {
+            fail(
+              'Registry "r/tone/retrieval-map.json": missing planCommand pointing to tone.mjs plan'
+            );
+          }
+          if (!retrievalMap.scaffoldCommand?.includes("tone.mjs scaffold")) {
+            fail(
+              'Registry "r/tone/retrieval-map.json": missing scaffoldCommand pointing to tone.mjs scaffold'
+            );
+          }
+          if (
+            !(retrievalMap.levels?.L1?.guides ?? []).some(
+              (g) => g.path === "/r/tone/guides/multi-agent.md"
+            )
+          ) {
+            fail(
+              'Registry "r/tone/retrieval-map.json": levels.L1.guides missing /r/tone/guides/multi-agent.md'
+            );
+          }
+          if ((retrievalMap.levels?.L2?.recipes ?? []).length !== PROGRESSIVE_RECIPE_SLUGS.length) {
+            fail(
+              `Registry "r/tone/retrieval-map.json": levels.L2.recipes count (${String(retrievalMap.levels?.L2?.recipes?.length)}) !== ${PROGRESSIVE_RECIPE_SLUGS.length}`
+            );
+          }
+          if (retrievalMap.slices?.tokensIndex !== "/packs/tone/tokens/index.json") {
+            fail(
+              'Registry "r/tone/retrieval-map.json": slices.tokensIndex must be /packs/tone/tokens/index.json'
+            );
+          }
+          if (retrievalMap.slices?.stylesIndex !== "/packs/tone/styles/index.json") {
+            fail(
+              'Registry "r/tone/retrieval-map.json": slices.stylesIndex must be /packs/tone/styles/index.json'
+            );
+          }
+          if ((retrievalMap.slices?.tokenSlices ?? []).length !== PACK_TOKEN_SLICE_IDS.length) {
+            fail(
+              `Registry "r/tone/retrieval-map.json": slices.tokenSlices count (${String(retrievalMap.slices?.tokenSlices?.length)}) !== ${PACK_TOKEN_SLICE_IDS.length}`
+            );
+          }
+          if ((retrievalMap.slices?.styleSlices ?? []).length !== PACK_STYLE_SLICE_IDS.length) {
+            fail(
+              `Registry "r/tone/retrieval-map.json": slices.styleSlices count (${String(retrievalMap.slices?.styleSlices?.length)}) !== ${PACK_STYLE_SLICE_IDS.length}`
             );
           }
           for (const itemSlug of manifestItemSlugs) {
@@ -2803,6 +3054,138 @@ function main() {
           }
         } catch (err) {
           fail(`Registry "r/tone/retrieval-map.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      // 3a. Validate modular token slices (/packs/tone/tokens/*) & modular CSS slices (/packs/tone/styles/*)
+      const publicTonePackDir = join(ROOT, "apps/web/public/packs/tone");
+      const tokenSlicesDir = join(publicTonePackDir, "tokens");
+      const tokenSlicesIndexPath = join(tokenSlicesDir, "index.json");
+      if (!existsSync(tokenSlicesIndexPath)) {
+        fail(
+          'Pack "packs/tone/tokens/index.json": missing token slice manifest (run pnpm run build:registry)'
+        );
+      } else {
+        const indexBuf = readFileSync(tokenSlicesIndexPath);
+        if (indexBuf.byteLength > 2560) {
+          fail(
+            `Pack "packs/tone/tokens/index.json": ${indexBuf.byteLength}B exceeds 2.5 KB budget (2560B)`
+          );
+        }
+        try {
+          const parsed = JSON.parse(indexBuf.toString("utf-8")) as {
+            slices?: Array<{
+              id?: string;
+              cssUrl?: string;
+              jsonUrl?: string;
+              cssBytes?: number;
+              jsonBytes?: number;
+              tokenCount?: number;
+            }>;
+          };
+          const sliceById = new Map((parsed.slices ?? []).map((entry) => [entry.id, entry]));
+          for (const sliceId of PACK_TOKEN_SLICE_IDS) {
+            const entry = sliceById.get(sliceId);
+            if (!entry) {
+              fail(`Pack "packs/tone/tokens/index.json": missing token slice "${sliceId}"`);
+            }
+            const cssPath = join(tokenSlicesDir, `${sliceId}.css`);
+            const jsonPath = join(tokenSlicesDir, `${sliceId}.json`);
+            if (!existsSync(cssPath)) {
+              fail(`Pack "packs/tone/tokens/${sliceId}.css": missing CSS token slice`);
+            } else {
+              const cssBuf = readFileSync(cssPath);
+              if (cssBuf.byteLength === 0) {
+                fail(`Pack "packs/tone/tokens/${sliceId}.css": empty CSS token slice`);
+              } else if (cssBuf.byteLength > PROGRESSIVE_DOC_BUDGETS.tokenSliceMaxBytes) {
+                fail(
+                  `Pack "packs/tone/tokens/${sliceId}.css": ${cssBuf.byteLength}B exceeds ${PROGRESSIVE_DOC_BUDGETS.tokenSliceMaxBytes}B budget`
+                );
+              }
+              if (entry && entry.cssUrl !== `/packs/tone/tokens/${sliceId}.css`) {
+                fail(
+                  `Pack "packs/tone/tokens/index.json": slice "${sliceId}" cssUrl mismatch (${String(entry.cssUrl)})`
+                );
+              }
+              if (entry && entry.cssBytes !== cssBuf.byteLength) {
+                fail(
+                  `Pack "packs/tone/tokens/index.json": slice "${sliceId}" cssBytes mismatch (${String(entry.cssBytes)} !== ${cssBuf.byteLength})`
+                );
+              }
+            }
+            if (!existsSync(jsonPath)) {
+              fail(`Pack "packs/tone/tokens/${sliceId}.json": missing JSON token slice`);
+            } else {
+              const jsonBuf = readFileSync(jsonPath);
+              if (jsonBuf.byteLength > PROGRESSIVE_DOC_BUDGETS.tokenSliceMaxBytes) {
+                fail(
+                  `Pack "packs/tone/tokens/${sliceId}.json": ${jsonBuf.byteLength}B exceeds ${PROGRESSIVE_DOC_BUDGETS.tokenSliceMaxBytes}B budget`
+                );
+              }
+              try {
+                JSON.parse(jsonBuf.toString("utf-8"));
+              } catch (err) {
+                fail(`Pack "packs/tone/tokens/${sliceId}.json": invalid JSON (${String(err)})`);
+              }
+              if (entry && entry.jsonUrl !== `/packs/tone/tokens/${sliceId}.json`) {
+                fail(
+                  `Pack "packs/tone/tokens/index.json": slice "${sliceId}" jsonUrl mismatch (${String(entry.jsonUrl)})`
+                );
+              }
+              if (entry && entry.jsonBytes !== jsonBuf.byteLength) {
+                fail(
+                  `Pack "packs/tone/tokens/index.json": slice "${sliceId}" jsonBytes mismatch (${String(entry.jsonBytes)} !== ${jsonBuf.byteLength})`
+                );
+              }
+            }
+          }
+        } catch (err) {
+          fail(`Pack "packs/tone/tokens/index.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const styleSlicesDir = join(publicTonePackDir, "styles");
+      const styleSlicesIndexPath = join(styleSlicesDir, "index.json");
+      if (!existsSync(styleSlicesIndexPath)) {
+        fail(
+          'Pack "packs/tone/styles/index.json": missing modular CSS slice manifest (run pnpm run build:registry)'
+        );
+      } else {
+        try {
+          const parsed = JSON.parse(readFileSync(styleSlicesIndexPath, "utf-8")) as {
+            slices?: Array<{ id?: string; file?: string; url?: string; bytes?: number }>;
+            styles?: Array<{ id?: string; file?: string; url?: string; bytes?: number }>;
+          };
+          const list = parsed.slices ?? parsed.styles ?? [];
+          const styleById = new Map(list.map((entry) => [entry.id, entry]));
+          for (const styleId of PACK_STYLE_SLICE_IDS) {
+            const entry = styleById.get(styleId);
+            if (!entry) {
+              fail(`Pack "packs/tone/styles/index.json": missing style slice "${styleId}"`);
+            }
+            const cssFile = entry?.file ?? `${styleId}.css`;
+            const cssPath = join(styleSlicesDir, cssFile);
+            if (!existsSync(cssPath)) {
+              fail(`Pack "packs/tone/styles/${cssFile}": missing modular CSS slice`);
+            } else {
+              const cssBuf = readFileSync(cssPath);
+              if (cssBuf.byteLength === 0) {
+                fail(`Pack "packs/tone/styles/${cssFile}": empty modular CSS slice`);
+              }
+              if (entry && entry.url !== `/packs/tone/styles/${styleId}.css`) {
+                fail(
+                  `Pack "packs/tone/styles/index.json": slice "${styleId}" url mismatch (${String(entry.url)})`
+                );
+              }
+              if (entry && entry.bytes !== cssBuf.byteLength) {
+                fail(
+                  `Pack "packs/tone/styles/index.json": slice "${styleId}" bytes mismatch (${String(entry.bytes)} !== ${cssBuf.byteLength})`
+                );
+              }
+            }
+          }
+        } catch (err) {
+          fail(`Pack "packs/tone/styles/index.json": invalid JSON (${String(err)})`);
         }
       }
 

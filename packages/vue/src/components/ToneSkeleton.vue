@@ -1,7 +1,7 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    variant?: "default" | "circle";
+    variant?: "default" | "circle" | "pill";
     width?: string;
     height?: string;
   }>(),

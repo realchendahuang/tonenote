@@ -54,7 +54,7 @@ npx skills add realchendahuang/tonenote
 
 <p align="center">
   <a href="https://tonenote.chendahuang.com/en">Live Site →</a> ·
-  <a href="https://tonenote.chendahuang.com/en/components">194 Components</a> ·
+  <a href="https://tonenote.chendahuang.com/en/components">Components</a> ·
   <a href="https://tonenote.chendahuang.com/en/system/principles">11 Principles</a> ·
   <a href="https://tonenote.chendahuang.com/en/ai">For AI</a>
 </p>
@@ -119,17 +119,17 @@ That's why we built **Tone UI (v1.3)**. We distilled the choices left after cutt
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-components-dark.webp" />
         <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-components-light.webp" />
-        <img src="./docs/assets/preview-components-light.webp" alt="194 interactive component demos" width="100%" />
+        <img src="./docs/assets/preview-components-light.webp" alt="Interactive component demos" width="100%" />
       </picture>
-      <br /><sub>194 live interactive component demos</sub>
+      <br /><sub>Live interactive component demos</sub>
     </td>
     <td width="50%" align="center">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-principles-dark.webp" />
         <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-principles-light.webp" />
-        <img src="./docs/assets/preview-principles-light.webp" alt="Do / Avoid flip cards & 27 specs" width="100%" />
+        <img src="./docs/assets/preview-principles-light.webp" alt="Do / Avoid flip cards & design specs" width="100%" />
       </picture>
-      <br /><sub>Do / Avoid cards · 27 design specs in 5 groups</sub>
+      <br /><sub>Do / Avoid cards · design specs in 5 groups</sub>
     </td>
   </tr>
   <tr>
@@ -173,8 +173,9 @@ $ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
 [tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
 ```
 
-- **Easy at noon and at midnight.** Crisp pure white (`#ffffff`) and glare-free obsidian (`#0a0a0b`) by default, with optional warm sand, cool slate, and paper canvases plus 5 calibrated accent palettes.
+- **Easy at noon and at midnight.** Crisp pure white (`#ffffff`) and glare-free obsidian (`#0a0a0b`) by default, optional sand/slate/paper canvases, 5 calibrated accents, and canonical Apple G² continuous corners (`superellipse(1.75)` on cards and controls, `superellipse(1.06)` capsules, `round` on 1:1 circles).
 - **Built for both English and Chinese from day one.** Self-hosted Instrument Sans, Inter, IBM Plex Mono, and selectable Chinese typefaces (MiSans, HarmonyOS Sans, OPPO Sans), tuned so spacing, weight, and rhythm simply feel right.
+- **Three-tier AI ergonomics, 100% offline (`<10ms`).** A `<= 4 KB` Skill, a zero-dependency CLI (`tone.mjs plan`, `scaffold`, `handoff`, `tokens --slice`, `audit --fix`), modular token and CSS slices (`/packs/tone/{tokens,styles}/index.json`), and a `30 KB` indexed `DESIGN.md` — so agents load only what the screen needs.
 - **One spirit, every screen.** Full React 19 and Vue 3 libraries, zero-build CSS for HTML and docs sites, constrained Generative UI, and matching token exports for iOS, Android, Flutter, React Native, HarmonyOS, and WeChat Mini Programs.
 
 ---
@@ -214,13 +215,17 @@ Tone UI isn't trying to win every project. If you want bold visual personality, 
 
 ### Offline Skill CLI (`tone.mjs`)
 
-Runs locally with zero npm dependencies (`Node.js 18+`; browser checks use `Node.js 22+` and local Chrome/Chromium/Edge). Never uploads your source code.
+Runs locally with zero npm dependencies (`Node.js 18+`; offline `plan`, `scaffold`, `tokens --slice`, and `audit` complete in `<10ms`; browser checks use `Node.js 22+` and local Chrome/Chromium/Edge). Never uploads your source code.
 
 ```bash
+node ~/.agents/skills/tone-ui/scripts/tone.mjs plan "SaaS billing & settings" --offline
+node ~/.agents/skills/tone-ui/scripts/tone.mjs scaffold settings --stack react
+node ~/.agents/skills/tone-ui/scripts/tone.mjs tokens --slice geometry --offline
+node ~/.agents/skills/tone-ui/scripts/tone.mjs css --slice 03-surfaces-glass
 node ~/.agents/skills/tone-ui/scripts/tone.mjs principles [p0|p1|<code|id>]
 node ~/.agents/skills/tone-ui/scripts/tone.mjs scan src/ --write-plan
-node ~/.agents/skills/tone-ui/scripts/tone.mjs fix src/ --write
-node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt
+node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --fix --write --align --receipt
+node ~/.agents/skills/tone-ui/scripts/tone.mjs handoff --to reviewer --review-pack .tone/review-pack
 node ~/.agents/skills/tone-ui/scripts/tone.mjs verify http://localhost:3000 --review-pack --sheet --motion
 node ~/.agents/skills/tone-ui/scripts/tone.mjs compare .tone/verify
 node ~/.agents/skills/tone-ui/scripts/tone.mjs init --target auto --gate
@@ -241,7 +246,7 @@ npx @tonenote/cli skill install --global
 
 | Stack | Highlights |
 | :--- | :--- |
-| **React 19 + Tailwind CSS v4** | **234** registry items (**116** atomic UI, **14** modular slices, **10** blocks), `@tone-ui/sdk`, **59-component** `@tone-ui/json-render` (built on `@base-ui/react` + `motion/react`) |
+| **React 19 + Tailwind CSS v4** | Full Registry (atomic UI, modular slices & blocks), `@tone-ui/sdk`, `@tone-ui/json-render` (built on `@base-ui/react` + `motion/react`) |
 | **Vue 3 / Nuxt** | **38** official SFCs (**43** items in `/r/tone-vue/registry.json`), Tailwind v4 bridge, OKLCH composables, GenUI, Takumi OG |
 | **Vanilla / HTMX / Docs / SolidJS** | `tone.min.css`, `tone-vanilla.js`, `tone-sdk.js`, `tone-inspector.js`, VitePress / Starlight / Fumadocs bridges |
 | **Native & Mini Program** | SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, WeChat WXSS (`/r/tone/native/*`) |
@@ -268,7 +273,7 @@ Add `@tone` to `components.json` for short installs:
 }
 ```
 
-Key endpoints (`https://tonenote.chendahuang.com`): `/r/tone/start.md` · `/r/tone/lite.md` · `/r/tone/llms.txt` · `/packs/tone/SKILL.md` · `/packs/tone/DESIGN.md` · `/r/tone/catalog.json` · `/packs/tone/tokens.json` (W3C DTCG) · `/packs/tone/figma-variables.json` · [OpenUI × AG-UI example](./examples/openui-tone-ui/README.md).
+Key endpoints (`https://tonenote.chendahuang.com`): `/r/tone/start.md` · `/r/tone/retrieval-map.json` · `/r/tone/lite.md` · `/packs/tone/tokens/index.json` (6 slices, 2.7–10 KB) · `/packs/tone/styles/index.json` (10 CSS slices) · `/r/tone/recipes/index.md` (8 recipes incl. `ai-chat` & `pricing`) · `/r/tone/llms.txt` · `/packs/tone/SKILL.md` · `/skill/review.md` · `/packs/tone/DESIGN.md` (`~30 KB` indexed) · `/r/tone/catalog.json` · `/packs/tone/tokens.json` (W3C DTCG) · `/packs/tone/figma-variables.json` · [OpenUI × AG-UI example](./examples/openui-tone-ui/README.md).
 
 ### Local development
 
@@ -288,7 +293,7 @@ pnpm run deploy                         # Full build, checks & Cloudflare deploy
 
 ### Documentation
 
-- [Design Constitution (`DESIGN.md`)](./registry/systems/brands/tone/DESIGN.md) · [Principles source (`principles.ts`)](./packages/core/src/principles.ts) · [Changelog](./CHANGELOG.md) · [Contributing](./CONTRIBUTING.md)
+- [Design Constitution (`DESIGN.md`, ~30 KB indexed)](./registry/systems/brands/tone/DESIGN.md) · [Principles source (`principles.ts`)](./packages/core/src/principles.ts) · [Changelog](./CHANGELOG.md) · [Contributing](./CONTRIBUTING.md)
 
 </details>
 

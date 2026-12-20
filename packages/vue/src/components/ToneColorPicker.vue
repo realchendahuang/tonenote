@@ -461,12 +461,22 @@ function switchFormat(nextFmt: ToneColorFormat) {
   emit("update:format", nextFmt);
 }
 
+function isRtlContext(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  if (el.closest('[dir="rtl"]')) return true;
+  if (el.closest('[dir="ltr"]')) return false;
+  return typeof window !== "undefined" && window.getComputedStyle(el).direction === "rtl";
+}
+
 function handleFormatKeyDown(e: KeyboardEvent, idx: number) {
+  if (e.isComposing || e.keyCode === 229) return;
   const list = availableFormats.value;
+  const rtl = isRtlContext(rootRef.value);
   let nextIdx: number | null = null;
-  if (e.key === "ArrowRight" || e.key === "ArrowDown") nextIdx = (idx + 1) % list.length;
-  else if (e.key === "ArrowLeft" || e.key === "ArrowUp")
-    nextIdx = (idx - 1 + list.length) % list.length;
+  if (e.key === "ArrowRight") nextIdx = (idx + (rtl ? -1 : 1) + list.length) % list.length;
+  else if (e.key === "ArrowLeft") nextIdx = (idx + (rtl ? 1 : -1) + list.length) % list.length;
+  else if (e.key === "ArrowDown") nextIdx = (idx + 1) % list.length;
+  else if (e.key === "ArrowUp") nextIdx = (idx - 1 + list.length) % list.length;
   else if (e.key === "Home") nextIdx = 0;
   else if (e.key === "End") nextIdx = list.length - 1;
   if (nextIdx !== null) {
@@ -546,6 +556,7 @@ function endDrag(e: PointerEvent) {
 }
 
 function handleSvKeyDown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   const delta = e.shiftKey ? 1 : 5;
   if (e.key === "ArrowLeft") {
     e.preventDefault();
@@ -569,6 +580,7 @@ function handleSvKeyDown(e: KeyboardEvent) {
 }
 
 function handleHueKeyDown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   const delta = e.shiftKey ? 1 : 10;
   if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
     e.preventDefault();
@@ -586,6 +598,7 @@ function handleHueKeyDown(e: KeyboardEvent) {
 }
 
 function handleAlphaKeyDown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   const delta = e.shiftKey ? 0.01 : 0.05;
   if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
     e.preventDefault();
@@ -606,6 +619,11 @@ function handleDraftEnter(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
   commitDraftInput();
+}
+
+function handleDraftEscape(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
+  draftInput.value = formattedValue.value;
 }
 
 function commitDraftInput() {
@@ -765,8 +783,10 @@ onUnmounted(() => {
       ref="contentRef"
       role="dialog"
       aria-label="Color picker"
-      class="tone-color-picker-popover tone-glass-floating"
+      class="tone-color-picker-popover tone-glass-floating tone-popup-motion"
       :data-state="visualState"
+      :data-side="effectiveSide"
+      data-tone-glass="floating"
       data-tone-glass-host=""
       data-tone-glass-surface="true"
       :style="positionStyle"
@@ -905,7 +925,7 @@ onUnmounted(() => {
             :ref="(el) => (formatBtnRefs[idx] = el as HTMLButtonElement | null)"
             type="button"
             role="radio"
-            class="tone-color-picker-format-btn"
+            class="tone-color-picker-format-btn tone-touch-target"
             :tabindex="activeFormat === fmt ? 0 : -1"
             :aria-checked="activeFormat === fmt ? 'true' : 'false'"
             @click="switchFormat(fmt)"
@@ -923,12 +943,12 @@ onUnmounted(() => {
             class="tone-color-picker-input"
             @blur="commitDraftInput"
             @keydown.enter="handleDraftEnter"
-            @keydown.escape="draftInput = formattedValue"
+            @keydown.escape="handleDraftEscape"
           />
           <button
             v-if="showCopy"
             type="button"
-            class="tone-color-picker-icon-btn"
+            class="tone-color-picker-icon-btn tone-touch-target"
             :aria-label="copied ? 'Copied' : 'Copy color'"
             @click="handleCopy"
           >

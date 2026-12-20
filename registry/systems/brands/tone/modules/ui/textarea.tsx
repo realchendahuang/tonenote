@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
+import { isImeComposing } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -23,6 +24,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
       value,
       defaultValue,
       onChange,
+      onKeyDown,
       style,
       className = "",
       "aria-invalid": ariaInvalidProp,
@@ -84,6 +86,13 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
           onChange={(e) => {
             if (value === undefined) setUncontrolledLen(e.target.value.length);
             onChange?.(e);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && isImeComposing(e)) {
+              e.preventDefault();
+              return;
+            }
+            onKeyDown?.(e);
           }}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(

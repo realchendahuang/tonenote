@@ -24,6 +24,7 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneListCell } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import type { Locale } from "@tonenote/core";
+import { Bell, BellOff } from "lucide-react";
 import * as React from "react";
 import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n";
 import {
@@ -71,6 +72,37 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function ShortcutRecorderThumb({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
+  const [binding, setBinding] = React.useState("mod+k");
+  const [conflictKey, setConflictKey] = React.useState<string | null>(null);
+  const conflictTarget = "mod+shift+i";
+
+  return (
+    <div className="w-full max-w-[236px] space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
+      <div className="flex items-center justify-between gap-2 text-[length:calc(12px*var(--tone-font-scale,1))]">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {t("命令面板", "Command palette")}
+        </span>
+        <span className="font-mono text-[length:calc(11px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
+          {conflictKey ? t("冲突", "Conflict") : "⌘⇧I"}
+        </span>
+      </div>
+      <ToneShortcutRecorder
+        value={binding}
+        onChange={(next) => {
+          setConflictKey(null);
+          setBinding(next);
+        }}
+        conflictKeys={[conflictTarget]}
+        onConflict={(keys) => setConflictKey(keys)}
+        locale={locale}
+        className="w-full"
+      />
+    </div>
+  );
+}
+
 interface InspectorState {
   service: string;
   status: string;
@@ -80,11 +112,11 @@ interface InspectorState {
 }
 
 const INITIAL_INSPECTOR_STATE: InspectorState = {
-  service: "edge-gateway",
+  service: "docs-sync",
   status: "healthy",
   timeoutMs: 1200,
   canary: true,
-  tags: ["workers", "h2"],
+  tags: ["handbook", "sync"],
 };
 
 function PropertyInspectorDemo({ locale }: { locale: Locale }) {
@@ -119,7 +151,7 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
           value: draft.status,
           dirty: draft.status !== saved.status,
           options: [
-            { value: "healthy", label: t("健康", "Healthy"), dotColor: "var(--tone-success)" },
+            { value: "healthy", label: t("正常", "Healthy"), dotColor: "var(--tone-success)" },
             {
               value: "degraded",
               label: t("降级", "Degraded"),
@@ -143,7 +175,7 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "runtime",
-      title: t("流量策略", "Traffic Policy"),
+      title: t("同步策略", "Sync Policy"),
       fields: [
         {
           id: "timeoutMs",
@@ -156,16 +188,16 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
         },
         {
           id: "canary",
-          label: t("灰度放量", "Canary"),
+          label: t("灰度同步", "Canary"),
           kind: "boolean",
           value: draft.canary,
           dirty: draft.canary !== saved.canary,
         },
         {
           id: "region",
-          label: t("集群", "Cluster"),
+          label: t("区域", "Region"),
           kind: "readonly",
-          value: "ap-northeast-1",
+          value: "cn-east-1",
           mono: true,
         },
       ],
@@ -195,8 +227,8 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-sm">
       <TonePropertyInspector
-        title="edge-gateway"
-        headerAction={<ToneBadge tone="success">v2.4</ToneBadge>}
+        title="docs-sync"
+        headerAction={<ToneBadge tone="success">v3.4</ToneBadge>}
         sections={sections}
         dirty={dirty}
         locale={locale}
@@ -209,6 +241,7 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
 }
 
 function MasterDetailDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
   const tMeta = useLocaleCopy("components-meta", locale);
   const [selectedId, setSelectedId] = React.useState<string | null>("t-1");
   const active = ALDER_TICKETS.find((ticket) => ticket.id === selectedId) ?? null;
@@ -261,7 +294,11 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                           : "info"
                     }
                   >
-                    {active.status}
+                    {active.status === "done"
+                      ? t("已完成", "Done")
+                      : active.status === "review"
+                        ? t("待审阅", "Review")
+                        : t("待处理", "Open")}
                   </ToneBadge>
                 </div>
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -275,7 +312,8 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                 {tMeta(active.summaryZh, active.summaryEn)}
               </p>
               <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                scope: {active.scope}
+                {t("范围：", "Scope: ")}
+                {active.scope}
               </div>
             </div>
           ) : null
@@ -295,14 +333,14 @@ function createInitialNotifications(
       id: "n1",
       category: "approval",
       actor: alderMemberName("zhiyao", locale),
-      title: t("请求审批格尔木 B3 固件 3.4.2", "Requested approval for firmware 3.4.2"),
+      title: t("请求审阅《文档同步协议 v3.4》", "Requested review for Doc Sync Spec v3.4"),
       body: t(
-        "包含低温充电倍率限幅与 36 台 PCS 控制器同步策略。",
-        "Includes sub-zero C-rate throttling across 36 PCS units."
+        "包含游标分页上限与弱网 90 秒重连防抖说明。",
+        "Includes 100-row cursor cap and 90s reconnect debounce notes."
       ),
       timestamp: tMeta(ALDER_TIMESTAMPS.justNow.zh, ALDER_TIMESTAMPS.justNow.en),
       read: false,
-      actionLabel: t("批准下发", "Approve"),
+      actionLabel: t("批准发布", "Approve"),
     },
     {
       id: "n2",
@@ -310,8 +348,8 @@ function createInitialNotifications(
       actor: alderMemberName("mina", locale),
       title: t("在 TN-214 中提到了你", "Mentioned you in TN-214"),
       body: t(
-        "请确认 -12°C 阈值曲线与北海道风场安全回退阈值是否一致。",
-        "Please confirm -12°C threshold matches Hokkaido safety fallback."
+        "请确认 iOS 软键盘升起时的底部工具栏间距。",
+        "Please confirm bottom toolbar inset when the iOS keyboard opens."
       ),
       timestamp: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
       read: false,
@@ -319,15 +357,15 @@ function createInitialNotifications(
     {
       id: "n3",
       category: "system",
-      title: t("场站遥测巡检全部通过", "Station telemetry checks passed"),
-      body: t("46 座场站 · 0 异常 · 37 ms P95", "46 stations · 0 faults · 37 ms P95"),
+      title: t("知识库外链巡检全部通过", "Docs link audit passed"),
+      body: t("148 份文档 · 0 死链 · 37 ms P95", "148 docs · 0 broken links · 37 ms P95"),
       timestamp: tMeta(ALDER_TIMESTAMPS.yesterday.zh, ALDER_TIMESTAMPS.yesterday.en),
       read: true,
     },
     {
       id: "n4",
       category: "update",
-      title: t("鹿特丹港区网关证书已自动续期", "Rotterdam gateway TLS cert renewed"),
+      title: t("handbook.tonenote.app 证书已自动续期", "handbook.tonenote.app TLS cert renewed"),
       timestamp: tMeta(ALDER_TIMESTAMPS.nov28.zh, ALDER_TIMESTAMPS.nov28.en),
       read: true,
     },
@@ -341,10 +379,15 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
     createInitialNotifications(locale, t, tMeta)
   );
   const [quietHours, setQuietHours] = React.useState(false);
+  const [tab, setTab] = React.useState<"all" | "unread">("all");
 
   React.useEffect(() => {
     setItems(createInitialNotifications(locale, t, tMeta));
   }, [locale, t, tMeta]);
+
+  const markRead = (id: string) =>
+    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, read: true } : it)));
+  const markAllRead = () => setItems((prev) => prev.map((it) => ({ ...it, read: true })));
 
   const enriched = items.map((item) =>
     item.id === "n1" && item.actionLabel
@@ -362,10 +405,11 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
   );
 
   const unread = items.filter((i) => !i.read).length;
+  const visible = tab === "unread" ? enriched.filter((it) => !it.read) : enriched;
 
   return (
-    <div className="w-full max-w-md">
-      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
+    <div className="w-full max-w-md space-y-2.5">
+      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
         <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
           {tMeta(ALDER_BRAND.studioZh, ALDER_BRAND.studioEn)}
         </div>
@@ -383,12 +427,121 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
             items={enriched}
             quietHours={quietHours}
             onQuietHoursChange={setQuietHours}
-            onMarkRead={(id) =>
-              setItems((prev) => prev.map((it) => (it.id === id ? { ...it, read: true } : it)))
-            }
-            onMarkAllRead={() => setItems((prev) => prev.map((it) => ({ ...it, read: true })))}
+            onMarkRead={markRead}
+            onMarkAllRead={markAllRead}
             locale={locale}
           />
+        </div>
+      </div>
+
+      {/* Inline expanded preview so users can read and triage notifications on load */}
+      <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
+          <div className="flex items-center gap-1.5">
+            {(
+              [
+                { id: "all", label: t("全部", "All") },
+                { id: "unread", label: t("未读", "Unread") },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={tab === opt.id}
+                onClick={() => setTab(opt.id)}
+                className={
+                  tab === opt.id
+                    ? "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+                    : "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                }
+              >
+                {opt.label}
+                {opt.id === "unread" && unread > 0 ? (
+                  <span className="tone-tabular ms-1 text-[var(--tone-accent-ink)]">{unread}</span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-pressed={quietHours}
+              aria-label={t("切换勿扰模式", "Toggle quiet hours")}
+              onClick={() => setQuietHours((q) => !q)}
+              className={
+                quietHours
+                  ? "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }
+            >
+              {quietHours ? (
+                <BellOff className="size-3.5" strokeWidth={1.6} />
+              ) : (
+                <Bell className="size-3.5" strokeWidth={1.6} />
+              )}
+            </button>
+            {unread > 0 ? (
+              <ToneButton size="sm" variant="ghost" onClick={markAllRead}>
+                {t("全部已读", "Mark all read")}
+              </ToneButton>
+            ) : null}
+          </div>
+        </div>
+        <div className="divide-y divide-[var(--tone-border-subtle)]">
+          {visible.length === 0 ? (
+            <div className="px-4 py-6 text-center text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {t("暂无未读通知", "No unread notifications")}
+            </div>
+          ) : (
+            visible.map((item) => (
+              <div
+                key={item.id}
+                className={
+                  item.read
+                    ? "px-3.5 py-2.5 text-start"
+                    : "bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-start"
+                }
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      {!item.read ? (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]"
+                        />
+                      ) : null}
+                      <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                        {item.title}
+                      </span>
+                    </div>
+                    {item.body ? (
+                      <p className="mt-0.5 line-clamp-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {item.body}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="tone-tabular shrink-0 text-[length:calc(11.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
+                    {item.timestamp}
+                  </span>
+                </div>
+                {item.actionLabel || !item.read ? (
+                  <div className="mt-2 flex items-center justify-end gap-2">
+                    {!item.read && !item.onAction ? (
+                      <ToneButton size="sm" variant="ghost" onClick={() => markRead(item.id)}>
+                        {t("标为已读", "Mark read")}
+                      </ToneButton>
+                    ) : null}
+                    {item.actionLabel && item.onAction ? (
+                      <ToneButton size="sm" variant="primary" onClick={item.onAction}>
+                        {item.actionLabel}
+                      </ToneButton>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>
@@ -405,17 +558,17 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
         id: "a1",
         dateGroup: t("今天", "Today"),
         actor: tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en),
-        action: t("更新了低温充电倍率限幅", "updated sub-zero C-rate cap"),
-        target: "qinghai-b3-pcs",
-        scope: "dispatch",
+        action: t("调整分页上限", "updated page cap"),
+        target: "handbook-v3",
+        scope: t("文档", "Docs"),
         tone: "info",
         timestamp: "09:14",
         changes: [
-          { field: "charge_c_rate", before: "0.65C", after: "0.42C" },
+          { field: "page_cap", before: "50", after: "100" },
           { field: "debounce_sec", before: "30", after: "90" },
         ],
         metadata: {
-          actorRole: "architect",
+          actorRole: t("产品负责人", "Product Lead"),
           commit: ALDER_BRAND.commitHash,
           region: ALDER_BRAND.region,
         },
@@ -423,21 +576,21 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
       {
         id: "a2",
         dateGroup: t("今天", "Today"),
-        actor: "Telemetry Sync",
-        action: t("完成华东储能场站遥测核验", "verified storage telemetry batch"),
-        target: "handbook.tonenote.app",
-        scope: "telemetry",
+        actor: t("文档同步", "Docs Sync"),
+        action: t("完成外链巡检", "audited links"),
+        target: "docs-index",
+        scope: t("巡检", "Audit"),
         tone: "success",
         timestamp: "08:52",
-        metadata: { stations: 46, p95Ms: 37 },
+        metadata: { docs: 148, p95Ms: 37 },
       },
       {
         id: "a3",
         dateGroup: t("昨天", "Yesterday"),
         actor: tMeta(ALDER_MEMBERS[2].zh, ALDER_MEMBERS[2].en),
-        action: t("吊销了过期边缘网关密钥", "revoked expired ingest key"),
+        action: t("吊销过期密钥", "revoked key"),
         target: "tn_stg_19e4",
-        scope: "security",
+        scope: t("安全", "Security"),
         tone: "warning",
         timestamp: "16:42",
       },
@@ -446,8 +599,13 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full max-w-lg">
-      <ToneActivityFeed items={items} searchable locale={locale} />
+    <div className="w-full max-w-lg min-w-0 break-words">
+      <ToneActivityFeed
+        items={items}
+        searchable
+        locale={locale}
+        className="min-w-0 [&_code]:max-w-full [&_code]:break-all"
+      />
     </div>
   );
 }
@@ -467,25 +625,25 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
       id: "k2",
       columnId: "doing",
       code: "TN-214",
-      title: t("校准格尔木 B3 低温充电倍率阈值", "Calibrate Golmud B3 sub-zero C-rate"),
+      title: t("优化移动端编辑器键盘弹出间距", "Refine mobile editor keyboard inset"),
       priority: "high",
       assignee: alderMemberName("zhiyao", locale),
-      tags: ["storage", "pcs"],
+      tags: ["editor", "ios"],
     },
     {
       id: "k3",
       columnId: "doing",
       code: "TN-227",
-      title: t("验证北海道风场固件签名回滚通道", "Verify Hokkaido wind rollback signing"),
+      title: t("统一双语术语表与校对检查项", "Align bilingual glossary review checks"),
       priority: "urgent",
       assignee: alderMemberName("mina", locale),
-      tags: ["firmware"],
+      tags: ["i18n"],
     },
     {
       id: "k4",
       columnId: "done",
       code: "TN-223",
-      title: t("核对鹿特丹港区微网峰谷电价切换日志", "Audit Rotterdam tariff switch logs"),
+      title: t("核对团队月度导出配额与账单明细", "Audit team export quota and billing ledger"),
       priority: "low",
       assignee: alderMemberName("alexandrina", locale),
       tags: ["audit"],
@@ -534,7 +692,7 @@ function KanbanBoardDemo({ locale }: { locale: Locale }) {
             {
               id: `k-${Date.now()}`,
               columnId,
-              code: `AG-${230 + prev.length}`,
+              code: `TN-${230 + prev.length}`,
               title,
               priority: "medium",
             },
@@ -544,12 +702,6 @@ function KanbanBoardDemo({ locale }: { locale: Locale }) {
     </div>
   );
 }
-
-const PERMISSION_ROLES: readonly TonePermissionRole[] = [
-  { id: "owner", label: "Owner" },
-  { id: "maintainer", label: "Maintainer" },
-  { id: "viewer", label: "Viewer" },
-];
 
 const INITIAL_PERMISSIONS: TonePermissionMap = {
   owner: {
@@ -588,32 +740,41 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [matrix, setMatrix] = React.useState<TonePermissionMap>(INITIAL_PERMISSIONS);
 
+  const roles = React.useMemo<readonly TonePermissionRole[]>(
+    () => [
+      { id: "owner", label: t("所有者", "Owner") },
+      { id: "maintainer", label: t("编辑者", "Maintainer") },
+      { id: "viewer", label: t("只读成员", "Viewer") },
+    ],
+    [t]
+  );
+
   const resources = React.useMemo<TonePermissionResource[]>(
     () => [
       {
         id: "reg:read",
-        group: t("遥测", "Telemetry"),
-        label: t("读取场站实时遥测", "Read station telemetry"),
+        group: t("文档", "Docs"),
+        label: t("读取团队知识库文档", "Read workspace docs"),
       },
       {
         id: "reg:publish",
-        group: t("调度", "Dispatch"),
-        label: t("下发充放电限幅策略", "Push charge policies"),
+        group: t("协作", "Review"),
+        label: t("合并行内批注与修订", "Merge inline revisions"),
       },
       {
         id: "deploy:preview",
         group: t("发布", "Release"),
-        label: t("创建灰度演练窗口", "Stage release dry-run"),
+        label: t("创建灰度预览链接", "Create preview links"),
       },
       {
         id: "deploy:prod",
         group: t("发布", "Release"),
-        label: t("发布至团队工作区", "Roll out to workspaces"),
+        label: t("发布至公开手册空间", "Publish to handbook"),
       },
       {
         id: "keys:manage",
         group: t("安全", "Security"),
-        label: t("轮换与吊销网关密钥", "Rotate & revoke ingest keys"),
+        label: t("轮换与吊销同步密钥", "Rotate & revoke sync keys"),
       },
     ],
     [t]
@@ -622,7 +783,7 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full">
       <TonePermissionMatrix
-        roles={PERMISSION_ROLES}
+        roles={roles}
         resources={resources}
         value={matrix}
         inherited={INHERITED_PERMISSIONS}
@@ -637,30 +798,30 @@ function createInitialApiKeys(t: LocaleCopyFn, tMeta: LocaleCopyFn): ToneApiKeyI
   return [
     {
       id: "key-1",
-      name: t("边缘遥测写入网关", "Edge Telemetry Ingest"),
-      prefix: "ag_live_7d3c",
-      secret: "ag_live_7d3c9b41e0a8f215d60e",
-      scope: "read-write",
+      name: t("文档同步写入密钥", "Doc Sync Ingest Key"),
+      prefix: "tn_live_7d3c",
+      secret: "tn_live_7d3c9b41e0a8f215d60e",
+      scope: t("读写", "read-write"),
       lastUsed: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
       expiresAt: "2027-06-15",
       status: "active",
     },
     {
       id: "key-2",
-      name: t("季度研报只读通道", "Quarterly Report Reader"),
-      prefix: "ag_read_41f8",
-      secret: "ag_read_41f877b29e0411ac9b20",
-      scope: "read-only",
+      name: t("季报只读访问密钥", "Quarterly Report Reader"),
+      prefix: "tn_live_41f8",
+      secret: "tn_live_41f877b29e0411ac9b20",
+      scope: t("只读", "read-only"),
       lastUsed: tMeta(ALDER_TIMESTAMPS.yesterday.zh, ALDER_TIMESTAMPS.yesterday.en),
       expiresAt: "2026-12-28",
       status: "expiring",
     },
     {
       id: "key-3",
-      name: t("测试场站模拟器", "Staging Site Simulator"),
-      prefix: "ag_stg_19e4",
-      secret: "ag_stg_19e433f8901c22e47d11",
-      scope: "read-only",
+      name: t("预发工作区测试密钥", "Staging Workspace Key"),
+      prefix: "tn_stg_19e4",
+      secret: "tn_stg_19e433f8901c22e47d11",
+      scope: t("只读", "read-only"),
       lastUsed: tMeta(ALDER_TIMESTAMPS.nov28.zh, ALDER_TIMESTAMPS.nov28.en),
       expiresAt: "2026-11-30",
       status: "expired",
@@ -677,23 +838,28 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
     setKeys(createInitialApiKeys(t, tMeta));
   }, [t, tMeta]);
 
+  const scopes = React.useMemo(
+    () => [
+      { value: t("读写", "read-write"), label: t("读写", "read-write") },
+      { value: t("只读", "read-only"), label: t("只读", "read-only") },
+      { value: t("发布", "deploy"), label: t("发布", "deploy") },
+    ],
+    [t]
+  );
+
   return (
     <div className="w-full">
       <ToneApiKeyList
         items={keys}
         locale={locale}
-        scopes={[
-          { value: "read-write", label: "read-write" },
-          { value: "read-only", label: "read-only" },
-          { value: "deploy", label: "deploy" },
-        ]}
+        scopes={scopes}
         onCreate={({ name, scope }) => {
           const suffix = Math.random().toString(16).slice(2, 10);
           const created: ToneApiKeyItem = {
             id: `key-${Date.now()}`,
             name,
-            prefix: `tk_live_${suffix.slice(0, 4)}`,
-            secret: `tk_live_${suffix}c49e10ab`,
+            prefix: `tn_live_${suffix.slice(0, 4)}`,
+            secret: `tn_live_${suffix}c49e10ab`,
             scope,
             lastUsed: t("刚刚", "Just now"),
             expiresAt: "2027-12-06",
@@ -709,8 +875,8 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
               const nextHex = Math.random().toString(16).slice(2, 10);
               return {
                 ...k,
-                prefix: `tk_live_${nextHex.slice(0, 4)}`,
-                secret: `tk_live_${nextHex}a81d44f0`,
+                prefix: `tn_live_${nextHex.slice(0, 4)}`,
+                secret: `tn_live_${nextHex}a81d44f0`,
                 lastUsed: t("刚轮换", "Rotated now"),
                 status: "active",
               };
@@ -731,47 +897,49 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "starter",
-        name: "Starter",
+        name: t("免费", "Free"),
         monthlyPrice: 0,
         yearlyPrice: 0,
         unit: t("/月", "/mo"),
         ctaLabel:
           activeTierId === "starter" ? t("当前方案", "Selected") : t("免费开始", "Start free"),
         features: [
-          t("全部开源基础组件", "All open-source UI primitives"),
-          t("CLI 本地源码安装", "CLI source install"),
-          t("社区讨论支持", "Community support"),
+          t("不限个人笔记与 Markdown 导出", "Unlimited personal notes & MD export"),
+          t("7 天历史版本与离线快照", "7-day history & offline snapshots"),
+          t("基础全文检索", "Core full-text search"),
         ],
       },
       {
         id: "pro",
-        name: "Pro",
+        name: t("专业", "Pro"),
         monthlyPrice: 39,
         yearlyPrice: 29,
         unit: t("/席位/月", "/seat/mo"),
-        badge: t("推荐", "Popular"),
         featured: true,
         ctaLabel:
-          activeTierId === "pro" ? t("已选择 Pro", "Selected") : t("升级 Pro", "Upgrade to Pro"),
+          activeTierId === "pro"
+            ? t("已选择专业版", "Selected")
+            : t("升级专业版", "Upgrade to Pro"),
         features: [
-          t("含 AI / 图表 / SaaS 全部专业套件", "Full AI, Charts & SaaS suites"),
-          t("私有组件库与多品牌主题", "Private registry & brand themes"),
-          t("远程 MCP 文档索引", "Remote MCP docs index"),
+          t("实时协同编辑与行内批注", "Live co-editing & inline annotations"),
+          t("90 天历史版本与双语校对流", "90-day history & bilingual review"),
+          t("团队权限与公开手册域名", "Team roles & custom handbook domain"),
         ],
       },
       {
         id: "enterprise",
-        name: "Enterprise",
-        monthlyPrice: t("定制", "Custom"),
-        yearlyPrice: t("定制", "Custom"),
+        name: t("团队", "Team"),
+        monthlyPrice: 129,
+        yearlyPrice: 99,
+        unit: t("/席位/月", "/seat/mo"),
         ctaLabel:
           activeTierId === "enterprise"
-            ? t("已选择", "Selected")
-            : t("联系架构团队", "Contact sales"),
+            ? t("已选择团队版", "Selected")
+            : t("升级团队版", "Upgrade to Team"),
         features: [
-          t("SSO / SCIM 权限矩阵同步", "SSO / SCIM permission sync"),
-          t("私有化镜像与审计日志", "Self-hosted mirror & audit logs"),
-          t("专属设计工程顾问", "Dedicated design engineering"),
+          t("无限历史版本与审计日志", "Unlimited history & audit logs"),
+          t("SSO / SCIM 成员与权限同步", "SSO / SCIM member & role sync"),
+          t("独立同步节点与专属支持", "Dedicated sync node & support"),
         ],
       },
     ],
@@ -782,18 +950,26 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "r1",
-        label: t("垂直业务套件", "Vertical suites"),
+        label: t("行内批注与审阅", "Inline annotations"),
         values: { starter: false, pro: true, enterprise: true },
       },
       {
         id: "r2",
-        label: t("私有组件注册表", "Private registry"),
-        values: { starter: false, pro: "3 workspaces", enterprise: "Unlimited" },
+        label: t("团队文档空间", "Team workspaces"),
+        values: {
+          starter: false,
+          pro: t("3 个空间", "3 workspaces"),
+          enterprise: t("不限", "Unlimited"),
+        },
       },
       {
         id: "r3",
-        label: t("审计日志留存", "Audit log retention"),
-        values: { starter: "7d", pro: "90d", enterprise: "365d+" },
+        label: t("历史版本留存", "Version history"),
+        values: {
+          starter: t("7 天", "7d"),
+          pro: t("90 天", "90d"),
+          enterprise: t("不限", "Unlimited"),
+        },
       },
     ],
     [t]
@@ -862,21 +1038,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ShortcutRecorderDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          Palette
-        </span>
-        <span className="inline-flex items-center gap-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
-            ⌘
-          </kbd>
-          <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
-            K
-          </kbd>
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <ShortcutRecorderThumb locale={locale} />,
   },
   {
     slug: "property-inspector",
@@ -902,11 +1064,11 @@ export function Example() {
   const [timeoutMs, setTimeoutMs] = React.useState(1200);
   return (
     <TonePropertyInspector
-      title="edge-gateway"
+      title="docs-sync"
       sections={[
         {
-          id: "runtime",
-          title: "Runtime",
+          id: "sync",
+          title: "Sync Policy",
           fields: [
             { id: "timeout", label: "Timeout", kind: "number", value: timeoutMs, unit: "ms", mono: true },
           ],
@@ -945,21 +1107,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          edge-gateway
-        </div>
-        <div className="flex justify-between">
-          <span className="text-[var(--tone-ink-muted)]">Status</span>
-          <span className="text-[var(--tone-success-ink)]">● Healthy</span>
-        </div>
-        <div className="flex justify-between font-mono">
-          <span className="text-[var(--tone-ink-muted)]">Timeout</span>
-          <span className="text-[var(--tone-ink)]">1200 ms</span>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "master-detail",
@@ -1020,20 +1167,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
-            TN-214
-          </div>
-          <div className="px-1.5 font-mono text-[var(--tone-ink-muted)]">TN-219</div>
-        </div>
-        <div className="col-span-3 space-y-1.5 p-2 text-left">
-          <div className="truncate font-medium text-[var(--tone-ink)]">Golmud B3 C-rate</div>
-          <div className="h-1.5 w-16 rounded-full bg-[var(--tone-border)]" />
-        </div>
-      </div>
-    ),
   },
   {
     slug: "notification-center",
@@ -1048,7 +1181,7 @@ import * as React from "react";
 
 export function Example() {
   const [items, setItems] = React.useState([
-    { id: "1", category: "approval" as const, title: "Approve firmware 3.4.2 rollout", timestamp: "Today 09:14", read: false },
+    { id: "1", category: "approval" as const, title: "Approve Doc Sync Spec v3.4 rollout", timestamp: "Today 09:14", read: false },
   ]);
 
   return (
@@ -1088,21 +1221,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <NotificationCenterDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          Notifications
-        </span>
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink-on-accent)]">
-          2
-        </span>
-      </div>
-    ),
   },
   {
     slug: "activity-feed",
     name: "Activity Feed",
-    nameZh: "活动时间流",
+    nameZh: "变更动态",
     exportName: "ToneActivityFeed",
     category: "blocks",
     registryItem: "patterns",
@@ -1118,10 +1241,10 @@ export function Example() {
           id: "1",
           dateGroup: "Today",
           actor: "Shen Zhiyao",
-          action: "updated C-rate cap",
-          target: "qinghai-b3-pcs",
+          action: "updated cursor page cap",
+          target: "handbook-v3",
           timestamp: "09:14",
-          changes: [{ field: "charge_c_rate", before: "0.65C", after: "0.42C" }],
+          changes: [{ field: "page_cap", before: "50", after: "100" }],
         },
       ]}
     />
@@ -1149,27 +1272,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="flex justify-between text-[var(--tone-ink)]">
-          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
-            Shen Zhiyao
-          </span>
-          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            09:14
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
-            0.65C
-          </span>
-          <span>→</span>
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 text-[var(--tone-success-ink)]">
-            0.42C
-          </span>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "kanban-board",
@@ -1186,7 +1288,7 @@ import * as React from "react";
 export function Example() {
   const [cards, setCards] = React.useState([
     { id: "1", columnId: "todo", code: "TN-219", title: "Add 90s offline reconnect alert debounce", priority: "medium" as const },
-    { id: "2", columnId: "doing", code: "TN-214", title: "Calibrate Golmud B3 sub-zero C-rate", priority: "high" as const },
+    { id: "2", columnId: "doing", code: "TN-214", title: "Refine mobile editor keyboard inset", priority: "high" as const },
   ]);
 
   return (
@@ -1237,24 +1339,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <KanbanBoardDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
-        {[2, 2, 1].map((count, colIdx) => (
-          <div
-            key={colIdx}
-            className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-1"
-          >
-            <div className="h-1 w-6 rounded-full bg-[var(--tone-border-strong)]" />
-            {Array.from({ length: count }, (_, cardIdx) => (
-              <div
-                key={cardIdx}
-                className="h-3.5 rounded-[3px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    ),
   },
   {
     slug: "permission-matrix",
@@ -1312,25 +1396,11 @@ export function Example() {
       {
         name: "onSave",
         type: "(next: TonePermissionMap) => void",
-        descriptionZh: "传入后自动追踪草稿变更并在底部浮现浮层玻璃保存条。",
+        descriptionZh: "传入后自动追踪草稿变更，并在底部浮现毛玻璃浮层保存条。",
         descriptionEn: "Enables draft diff tracking with floating Overlay Glass save bar.",
       },
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="grid grid-cols-3 pb-1 text-[var(--tone-ink-muted)]">
-          <span>Scope</span>
-          <span className="text-center">Admin</span>
-          <span className="text-center">User</span>
-        </div>
-        <div className="grid grid-cols-3 border-t border-[var(--tone-border-subtle)] py-1">
-          <span className="text-[var(--tone-ink)]">Deploy</span>
-          <span className="text-center text-[var(--tone-success-ink)]">✓</span>
-          <span className="text-center text-[var(--tone-ink-muted)]">–</span>
-        </div>
-      </div>
-    ),
   },
   {
     slug: "api-key-list",
@@ -1348,9 +1418,9 @@ export function Example() {
   const [items, setItems] = React.useState([
     {
       id: "1",
-      name: "Production Edge CI",
-      prefix: "tk_live_9f2a",
-      secret: "tk_live_9f2a8c41e0b7d312f68a",
+      name: "Doc Sync Ingest Key",
+      prefix: "tn_live_9f2a",
+      secret: "tn_live_9f2a8c41e0b7d312f68a",
       scope: "read-write",
       status: "active" as const,
     },
@@ -1390,17 +1460,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ApiKeyListDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-between">
-          <span className="font-sans text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            Edge CI
-          </span>
-          <span className="text-[var(--tone-success-ink)]">● active</span>
-        </div>
-        <div className="text-[var(--tone-ink-muted)]">tk_live_9f2a••••</div>
-      </div>
-    ),
   },
   {
     slug: "pricing-table",
@@ -1428,8 +1487,8 @@ export function Example() {
       defaultBilling="yearly"
       yearlySavingsLabel="Save 25%"
       tiers={[
-        { id: "starter", name: "Starter", monthlyPrice: 0, yearlyPrice: 0, ctaLabel: "Start free", features: ["Core UI"] },
-        { id: "pro", name: "Pro", monthlyPrice: 39, yearlyPrice: 29, featured: true, badge: "Popular", ctaLabel: "Upgrade", features: ["All Pro Suites"] },
+        { id: "starter", name: "Free", monthlyPrice: 0, yearlyPrice: 0, ctaLabel: "Start free", features: ["Core docs"] },
+        { id: "pro", name: "Pro", monthlyPrice: 39, yearlyPrice: 29, featured: true, ctaLabel: "Upgrade", features: ["Team workspaces"] },
       ]}
     />
   );
@@ -1462,18 +1521,5 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="grid w-52 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-center font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
-          $0
-        </div>
-        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] py-1.5 font-semibold text-[var(--tone-ink)] ring-1 ring-[var(--tone-primary)]">
-          $29
-        </div>
-        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
-          $99
-        </div>
-      </div>
-    ),
   },
 ];

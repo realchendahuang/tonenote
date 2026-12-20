@@ -32,6 +32,7 @@ import {
   loadComparisonsPage,
   loadComponentsPage,
   loadOverviewPage,
+  loadPatternsPage,
   loadShowcasePage,
   loadSystemPage,
   type ResolvedRoutePageCache,
@@ -40,6 +41,7 @@ import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
 const LazyOverviewPage = React.lazy(loadOverviewPage);
 const LazyComponentsPage = React.lazy(loadComponentsPage);
+const LazyPatternsPage = React.lazy(loadPatternsPage);
 const LazySystemPage = React.lazy(loadSystemPage);
 const LazyAboutPage = React.lazy(loadAboutPage);
 const LazyAiPage = React.lazy(loadAiPage);
@@ -66,6 +68,7 @@ function createSyncFirstPage<K extends keyof ResolvedRoutePageCache, P extends o
 export interface AppRoutePages {
   OverviewPage: React.ComponentType;
   ComponentsPage: React.ComponentType<{ initialComponent?: string }>;
+  PatternsPage: React.ComponentType<{ initialPattern?: string }>;
   SystemPage: React.ComponentType<{ topicSlug?: string }>;
   AboutPage: React.ComponentType;
   AiPage: React.ComponentType;
@@ -76,6 +79,7 @@ export interface AppRoutePages {
 const DEFAULT_LAZY_PAGES: AppRoutePages = {
   OverviewPage: createSyncFirstPage("OverviewPage", LazyOverviewPage),
   ComponentsPage: createSyncFirstPage("ComponentsPage", LazyComponentsPage),
+  PatternsPage: createSyncFirstPage("PatternsPage", LazyPatternsPage),
   SystemPage: createSyncFirstPage("SystemPage", LazySystemPage),
   AboutPage: createSyncFirstPage("AboutPage", LazyAboutPage),
   AiPage: createSyncFirstPage("AiPage", LazyAiPage),
@@ -300,6 +304,22 @@ function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   };
 }
 
+export interface AiSearch {
+  lang?: string;
+  tab?: string;
+  stage?: string;
+  [key: string]: unknown;
+}
+
+function validateAiSearch(search: Record<string, unknown>): AiSearch {
+  return {
+    ...search,
+    lang: asSearchParam(search.lang),
+    tab: asSearchParam(search.tab),
+    stage: asSearchParam(search.stage),
+  };
+}
+
 function validateSystemDetailSearch(search: Record<string, unknown>): SystemDetailSearch {
   return {
     ...search,
@@ -355,6 +375,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   const {
     OverviewPage,
     ComponentsPage,
+    PatternsPage,
     SystemPage,
     AboutPage,
     AiPage,
@@ -382,6 +403,16 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: () => <ComponentsPage />,
   });
 
+  const patternsRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/patterns",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
+    },
+    component: () => <PatternsPage />,
+  });
+
   const componentDetailRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/components/$name",
@@ -392,6 +423,19 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: () => {
       const { name } = componentDetailRoute.useParams() as { name: string };
       return <ComponentsPage initialComponent={name} />;
+    },
+  });
+
+  const patternDetailRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/patterns/$name",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
+    },
+    component: () => {
+      const { name } = patternDetailRoute.useParams() as { name: string };
+      return <PatternsPage initialPattern={name} />;
     },
   });
 
@@ -431,7 +475,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   const aiRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/ai",
-    validateSearch: validateHomeSearch,
+    validateSearch: validateAiSearch,
     beforeLoad: ({ location, search }) => {
       redirectLegacyLang(location, search.lang);
     },
@@ -544,6 +588,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     indexRoute,
     componentsRoute,
     componentDetailRoute,
+    patternsRoute,
+    patternDetailRoute,
     systemRoute,
     systemTopicRoute,
     aboutRoute,

@@ -85,8 +85,19 @@ export default defineConfig(({ isSsrBuild }) => ({
                   priority: 30,
                 },
                 {
-                  name: "floating-ui-vendor",
-                  test: /node_modules[\\/]@floating-ui/,
+                  // Consolidate @base-ui runtime/overlay primitives used by AppShell (Dialog, Drawer,
+                  // Popover, Menu, Field, Input) + @floating-ui into one cacheable chunk so app/index.js
+                  // avoids cascading through 26+ depth-2/3 micro-chunks (lazy widgets like Slider,
+                  // Select, Combobox, Tabs stay split in their own route chunks).
+                  name: "base-ui-shell",
+                  test: /node_modules[\\/](?:@floating-ui[\\/]|@base-ui[\\/]utils[\\/]|@base-ui[\\/]react[\\/](?:internals|utils|floating-ui-react|composite|dialog|alert-dialog|drawer|popover|menu|field|input|direction-provider|csp-provider|use-render|merge-props)[\\/])/,
+                  priority: 29,
+                },
+                {
+                  // Consolidate Tone UI primitives & site i18n/routing helpers already statically imported
+                  // by AppShell into one chunk, eliminating ~17 extra HTTP requests & depth-2 hops per load.
+                  name: "tone-shell",
+                  test: /(?:registry[\\/]systems[\\/]brands[\\/]tone[\\/]modules[\\/](?:cn|format|icons|motion-tokens|portal|runtime|visual-viewport|ui[\\/](?:button|dialog|field|input|presence|sheet))\.tsx?|apps[\\/]web[\\/]src[\\/](?:lib[\\/](?:locale-url|use-isomorphic-layout-effect|i18n(?:[\\/]index|[\\/]content-engine)?)|routes[\\/]route-loaders)\.tsx?)$/,
                   priority: 28,
                 },
                 {
@@ -95,18 +106,32 @@ export default defineConfig(({ isSsrBuild }) => ({
                   priority: 27,
                 },
                 {
-                  name: "shiki-vendor",
-                  test: /node_modules[\\/](?:shiki|@shikijs[\\/]core|@shikijs[\\/]engine-javascript|@shikijs[\\/]types)/,
-                  priority: 26,
+                  // Isolate bundled TypeScript/TSX Shiki grammars (~345 KB) into an immutable vendor chunk
+                  // so `code-block-*.js` stays lightweight (~11 KB) and caches independently across releases.
+                  name: "shiki-langs-ts",
+                  test: /node_modules[\\/]@shikijs[\\/]langs[\\/].*(?:tsx|typescript)\./,
+                  priority: 27,
+                },
+                {
+                  // Keep tiny HAST serializer utilities shared between Shiki and Streamdown isolated so
+                  // neither `code-block` pulls `parse5`/character-entities nor `streamdown` pulls Shiki.
+                  name: "hast-shared",
+                  test: /node_modules[\\/](?:hast-util-(?:to-html|whitespace|is-element)|property-information|html-void-elements|stringify-entities|comma-separated-tokens|space-separated-tokens|web-namespaces|zwitch|ccount)[\\/]/,
+                  priority: 27,
                 },
                 {
                   name: "html-parser-vendor",
-                  test: /node_modules[\\/](?:parse5|hast-[^\\/]+|rehype-[^\\/]+|property-information|html-url-attributes|decode-named-character-reference|character-entities|comma-separated-tokens|space-separated-tokens|web-namespaces|zwitch)[\\/]/,
+                  test: /node_modules[\\/](?:parse5|hast-[^\\/]+|rehype-[^\\/]+|html-url-attributes|decode-named-character-reference|character-entities)[\\/]/,
                   priority: 26,
                 },
                 {
                   name: "markdown-parser-vendor",
-                  test: /node_modules[\\/](?:micromark(?:-[^\\/]+)?|mdast-[^\\/]+|remark-[^\\/]+|unified|unist-[^\\/]+|vfile(?:-[^\\/]+)?|marked|remend|bail|trough|is-plain-obj|devlop|ccount|escape-string-regexp|markdown-table|longest-streak|trim-lines)[\\/]/,
+                  test: /node_modules[\\/](?:micromark(?:-[^\\/]+)?|mdast-[^\\/]+|remark-[^\\/]+|unified|unist-[^\\/]+|vfile(?:-[^\\/]+)?|marked|remend|bail|trough|is-plain-obj|devlop|escape-string-regexp|markdown-table|longest-streak|trim-lines)[\\/]/,
+                  priority: 26,
+                },
+                {
+                  name: "shiki-vendor",
+                  test: /node_modules[\\/](?:shiki|@shikijs[\\/](?:core|engine-javascript|types|primitive|vscode-textmate))[\\/]/,
                   priority: 26,
                 },
                 {

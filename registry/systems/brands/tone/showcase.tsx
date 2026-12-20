@@ -2343,7 +2343,7 @@ function V12CraftSection({
         frameless
         title={isZh ? "10 套生产级场景模板 (L4 Blocks)" : "10 Production Business Blocks (L4)"}
         action={
-          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
             <ToneSegmentedControl
               size="sm"
               value={blockTab}
@@ -7511,7 +7511,7 @@ function ToneShowcaseInner({
                 />
               }
               header={
-                <div className="flex h-12 items-center justify-between gap-3 px-5">
+                <div className="flex w-full min-w-0 items-center justify-between gap-3">
                   <span
                     style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                     className="truncate text-[var(--tone-ink-muted)]"

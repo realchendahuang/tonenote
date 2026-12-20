@@ -73,6 +73,14 @@ describe("Tone UI CSS Gravity Floor (auto-floor.css) & Tailwind v4 @theme Bridge
     for (const selector of bareTags) {
       expect(autoFloorCss).toContain(selector);
     }
+
+    // Bare UI links stay un-underlined inside .tone-app; prose underlines live strictly on .tone-prose a
+    expect(autoFloorCss).toMatch(
+      /:where\(\.tone-app a\)\s*\{[\s\S]*?text-decoration-line:\s*none;/
+    );
+    expect(autoFloorCss).toMatch(
+      /:where\(\.tone-app \.tone-prose a\)\s*\{[\s\S]*?text-decoration-line:\s*underline;/
+    );
   });
 
   it("ships coarse-grained layout slot recipes in auto-floor.css and delegates borderless empty wells to feedback.css / 04-controls-tactile.css", () => {

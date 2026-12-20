@@ -129,7 +129,7 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
         data-tone-surface={reduceTransparency ? "solid" : undefined}
         data-tone-motion={reduceMotion ? "instant" : undefined}
         data-tone-font-size={fontScale}
-        className="relative min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-stage)] p-3.5 shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border)] sm:p-6 lg:p-8"
+        className="relative min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-stage)] p-3.5 sm:p-6 lg:p-8"
       >
         <div
           aria-hidden="true"
@@ -238,21 +238,41 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
                 <ToneButton
                   variant={sent ? "secondary" : "primary"}
                   size="sm"
+                  className="tone-touch-target"
                   onClick={() => {
                     markInteracted();
                     setSent((prev) => !prev);
                   }}
                 >
-                  <span>{sent ? copy.sentBtn : copy.sendBtn}</span>
-                  {!sent ? (
-                    <ArrowRight
-                      size={14}
-                      strokeWidth={TONE_ICON_STROKE}
-                      absoluteStrokeWidth
-                      aria-hidden="true"
-                      className="tone-rtl-flip shrink-0"
-                    />
-                  ) : null}
+                  <span className="inline-grid">
+                    <span
+                      aria-hidden={!sent || undefined}
+                      className={
+                        sent
+                          ? "col-start-1 row-start-1 inline-flex items-center justify-center"
+                          : "invisible col-start-1 row-start-1 inline-flex items-center justify-center"
+                      }
+                    >
+                      {copy.sentBtn}
+                    </span>
+                    <span
+                      aria-hidden={sent || undefined}
+                      className={
+                        sent
+                          ? "invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5"
+                          : "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5"
+                      }
+                    >
+                      <span>{copy.sendBtn}</span>
+                      <ArrowRight
+                        size={14}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                        className="tone-rtl-flip shrink-0"
+                      />
+                    </span>
+                  </span>
                 </ToneButton>
               </ToneGlass>
             </div>
@@ -263,7 +283,7 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
       {/* Controls Bar */}
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
             <ToneSegmentedControl<ScriptId>
               ariaLabel={t("语言与排版方向", "Script and direction")}
               size="sm"
@@ -629,7 +649,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
             <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
               {t("季度报告", "Quarterly Report")}
             </span>
-            <ToneBadge tone="success" size="sm">
+            <ToneBadge tone={previewPublished ? "success" : "neutral"} size="sm">
               {previewPublished ? t("已发布", "Published") : t("就绪", "Ready")}
             </ToneBadge>
           </div>
@@ -637,9 +657,27 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
           <ToneButton
             variant={previewPublished ? "secondary" : "primary"}
             size="xs"
+            className="tone-touch-target"
             onClick={() => setPreviewPublished((prev) => !prev)}
           >
-            {previewPublished ? t("撤回", "Undo") : t("发布", "Publish")}
+            <span className="inline-grid text-center">
+              <span
+                aria-hidden={!previewPublished || undefined}
+                className={
+                  previewPublished ? "col-start-1 row-start-1" : "invisible col-start-1 row-start-1"
+                }
+              >
+                {t("撤回", "Undo")}
+              </span>
+              <span
+                aria-hidden={previewPublished || undefined}
+                className={
+                  previewPublished ? "invisible col-start-1 row-start-1" : "col-start-1 row-start-1"
+                }
+              >
+                {t("发布", "Publish")}
+              </span>
+            </span>
           </ToneButton>
         </div>
 

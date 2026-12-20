@@ -85,7 +85,7 @@ function renderTimelineItemContent(item: ToneTimelineItem) {
           borderColor: node.border,
           color: node.ink,
         }}
-        className="absolute top-0 -left-8 flex h-6 w-6 items-center justify-center rounded-full border"
+        className="absolute -start-8 top-0 flex h-6 w-6 items-center justify-center rounded-full border"
       >
         {item.icon ? (
           item.icon
@@ -130,10 +130,10 @@ export function ToneTimeline({ items, animateOnMount = false, className = "" }: 
   const renderItemContent = renderTimelineItemContent;
 
   return (
-    <div className={toneCn("relative pl-8", className)}>
+    <div className={toneCn("relative ps-8", className)}>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-2.5 bottom-2.5 left-[11px] w-px bg-[var(--tone-border)]"
+        className="pointer-events-none absolute start-[11px] top-2.5 bottom-2.5 w-px bg-[var(--tone-border)]"
       />
       {animateOnMount ? (
         <div className="space-y-3.5">

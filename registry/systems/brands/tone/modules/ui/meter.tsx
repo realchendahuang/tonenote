@@ -201,7 +201,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
                   left: `${t.pct}%`,
                   backgroundColor: METER_FILL_MAP[t.tone ?? "neutral"] ?? METER_FILL_MAP.neutral,
                 }}
-                className="absolute -inset-y-[2px] w-[1.5px] -translate-x-1/2 rounded-full ring-1 ring-[var(--tone-bg-surface)]"
+                className="absolute -inset-y-[2px] w-[1.5px] -translate-x-1/2 rounded-[var(--tone-radius-pill)] ring-1 ring-[var(--tone-bg-surface)]"
               />
             ))}
           </div>
@@ -216,7 +216,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
                 style={{
                   backgroundColor: METER_FILL_MAP[t.tone ?? "neutral"] ?? METER_FILL_MAP.neutral,
                 }}
-                className="h-2.5 w-[2px] shrink-0 rounded-[1px]"
+                className="h-2.5 w-[2px] shrink-0 rounded-[var(--tone-radius-pill)]"
               />
               <span>{t.label}</span>
             </span>

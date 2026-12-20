@@ -479,10 +479,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               if (e.target === e.currentTarget) setFocusedVal(node.value);
             }}
             onKeyDown={(e) => handleTreeKeyDown(e, node, parentValue)}
-            className="tone-focus rounded-[var(--tone-radius-sm)] outline-none"
+            className="tone-focus rounded-[var(--tone-radius-md)] outline-none"
           >
             <div
-              style={{ paddingLeft: `${depth * (touch ? 18 : 14) + 6}px` }}
+              style={{ paddingInlineStart: `${depth * (touch ? 18 : 14) + 6}px` }}
               onClick={() => {
                 if (node.disabled) return;
                 setFocusedVal(node.value);
@@ -490,7 +490,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 selectNode(node);
               }}
               className={toneCn(
-                "tone-focus flex items-center gap-1 rounded-[var(--tone-radius-sm)] pr-2 transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                "tone-focus flex items-center gap-1 rounded-[var(--tone-radius-md)] pe-2 transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                 isSelected
                   ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -507,7 +507,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   }}
                   className={toneCn(
                     "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-active)] hover:text-[var(--tone-ink)]",
-                    touch ? "h-8 w-8" : "h-5 w-5"
+                    touch ? "h-10 w-10" : "h-5 w-5"
                   )}
                 >
                   <ChevronRight
@@ -523,13 +523,13 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               ) : (
                 <span
                   aria-hidden="true"
-                  className={touch ? "inline-block w-8 shrink-0" : "inline-block w-5 shrink-0"}
+                  className={touch ? "inline-block w-10 shrink-0" : "inline-block w-5 shrink-0"}
                 />
               )}
 
               <div
                 className={toneCn(
-                  "flex min-w-0 flex-1 items-center justify-between gap-2 text-left",
+                  "flex min-w-0 flex-1 items-center justify-between gap-2 text-start",
                   touch
                     ? "min-h-[44px] py-2 text-[length:var(--tone-text-base)]"
                     : "py-1.5 text-[length:var(--tone-text-caption)]",
@@ -594,7 +594,10 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               aria-label={resolvedSearchPlaceholder}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (isImeComposing(e)) return;
+                if (isImeComposing(e)) {
+                  if (e.key === "Enter") e.preventDefault();
+                  return;
+                }
                 if (e.key === "ArrowDown") {
                   const firstEnabled = visibleEntries.find((entry) => !entry.node.disabled);
                   if (firstEnabled) {
@@ -612,7 +615,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 type="button"
                 aria-label={isZh ? "清空搜索" : "Clear search"}
                 onClick={() => setQuery("")}
-                className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -646,7 +649,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             <button
               type="button"
               onClick={() => clearSelection()}
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {isZh ? "清除" : "Clear"}
             </button>
@@ -689,7 +692,8 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   : "var(--tone-control-h-md)",
           }}
           className={toneCn(
-            "tone-field-surface flex w-full items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1 text-left",
+            "tone-field-surface flex w-full items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-start",
+            multiple ? "py-1" : "py-0",
             size === "sm"
               ? "text-[length:var(--tone-text-sm)]"
               : size === "lg"
@@ -731,7 +735,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       disabled={disabled}
                       aria-label={isZh ? `移除 ${info.node.label}` : `Remove ${info.node.label}`}
                       onClick={() => selectNode(info.node)}
-                      className="tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                     >
                       <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -766,7 +770,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 if (!disabled) setOpen((v) => !v);
               }}
               className={toneCn(
-                "tone-input-focus flex min-w-[48px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left outline-none",
+                "tone-input-focus flex min-w-[48px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-start outline-none",
                 disabled ? "cursor-not-allowed" : "cursor-pointer"
               )}
             >
@@ -1359,12 +1363,12 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
           data-disabled={disabled ? "true" : undefined}
           data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-surface flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3.5 text-left",
+            "tone-field-surface flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] text-start",
             size === "sm"
-              ? "h-[var(--tone-control-h-sm)] text-[length:var(--tone-text-sm)]"
+              ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
               : size === "lg"
-                ? "h-[var(--tone-control-h-lg)] text-[length:var(--tone-text-base)]"
-                : "h-[var(--tone-control-h-md)] text-[length:var(--tone-text-caption)]"
+                ? "h-[var(--tone-control-h-lg)] px-3.5 text-[length:var(--tone-text-base)]"
+                : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]"
           )}
         >
           <button
@@ -1390,7 +1394,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
               if (!disabled) setOpen((v) => !v);
             }}
             className={toneCn(
-              "tone-input-focus flex min-w-0 flex-1 items-center gap-1.5 truncate py-1 text-left outline-none",
+              "tone-input-focus flex min-w-0 flex-1 items-center gap-1.5 truncate py-1 text-start outline-none",
               disabled ? "cursor-not-allowed" : "cursor-pointer"
             )}
           >
@@ -1459,9 +1463,14 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       setDrillDir(-1);
                       setActivePath((prev) => prev.slice(0, Math.max(0, mobileDepth - 1)));
                     }}
-                    className="tone-pressable tone-press-icon tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-pressable tone-press-icon tone-focus inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
-                    <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <ArrowLeft
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      className="tone-rtl-flip"
+                    />
                   </button>
                 )}
                 <button
@@ -1472,7 +1481,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                     setActivePath([]);
                   }}
                   className={toneCn(
-                    "tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                    "tone-focus inline-flex min-h-[36px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                     mobileDepth === 0
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -1486,7 +1495,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       size={11}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
-                      className="shrink-0 text-[var(--tone-ink-faint)]"
+                      className="tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
                     />
                     <button
                       type="button"
@@ -1495,7 +1504,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                         if (idx + 1 < mobileDepth) setDrillDir(-1);
                         setActivePath(activePath.slice(0, idx + 1));
                       }}
-                      className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex min-h-[36px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-medium text-[var(--tone-ink)]"
                     >
                       {crumb.label}
                     </button>
@@ -1539,7 +1548,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                           }}
                           onClick={() => handleOptionSelect(mobileDepth, opt)}
                           className={toneCn(
-                            "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                            "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:var(--tone-text-base)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                             isSelected
                               ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                               : isHighlighted
@@ -1557,7 +1566,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                               size={15}
                               strokeWidth={TONE_ICON_STROKE}
                               absoluteStrokeWidth
-                              className="shrink-0 text-[var(--tone-ink-faint)]"
+                              className="tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
                             />
                           ) : isSelected ? (
                             <Check
@@ -1708,7 +1717,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                         }}
                                         onClick={() => handleOptionSelect(colIdx, opt, false)}
                                         className={toneCn(
-                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                           isActive
                                             ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1728,7 +1737,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                             size={13}
                                             strokeWidth={TONE_ICON_STROKE}
                                             absoluteStrokeWidth
-                                            className="shrink-0 text-[var(--tone-ink-faint)]"
+                                            className="tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
                                           />
                                         ) : isLeafSelected ? (
                                           <Check

@@ -127,7 +127,7 @@ export function ArchitecturalOpticalBackdrop({
                 key={idx}
                 style={{ height: `${h}px` }}
                 className={[
-                  "w-1.5 rounded-t-[2px]",
+                  "w-1.5 rounded-t-[var(--tone-radius-sm)]",
                   idx === 3 ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
                 ].join(" ")}
               />
@@ -277,6 +277,7 @@ export function OpticalDemoStage({
   defaultMode = "architectural",
   heightClass = "h-[320px]",
   showControls = true,
+  showPolarityToggle = false,
   scrollable = true,
   renderOverlay,
   renderScrollContent,
@@ -287,6 +288,7 @@ export function OpticalDemoStage({
   defaultMode?: OpticalPlaneMode;
   heightClass?: string;
   showControls?: boolean;
+  showPolarityToggle?: boolean;
   scrollable?: boolean;
   renderOverlay: (state: OpticalDemoStageRenderState) => React.ReactNode;
   renderScrollContent?: (state: OpticalDemoStageRenderState) => React.ReactNode;
@@ -330,18 +332,25 @@ export function OpticalDemoStage({
   return (
     <div ref={stageRef} className={["w-full max-w-xl min-w-0 space-y-3", className].join(" ")}>
       {showControls ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <ToneSegmentedControl<OpticalPlaneMode>
-            size="sm"
-            locale={locale}
-            ariaLabel={t("舞台明暗", "Stage polarity")}
-            value={effectivePlaneMode}
-            onChange={setPlaneModeOverride}
-            options={[
-              { value: "architectural", label: t("浅色舞台", "Light") },
-              { value: "obsidian", label: t("深色舞台", "Dark") },
-            ]}
-          />
+        <div
+          className={[
+            "flex flex-wrap items-center gap-2",
+            showPolarityToggle ? "justify-between" : "justify-end",
+          ].join(" ")}
+        >
+          {showPolarityToggle ? (
+            <ToneSegmentedControl<OpticalPlaneMode>
+              size="sm"
+              locale={locale}
+              ariaLabel={t("舞台明暗", "Stage polarity")}
+              value={effectivePlaneMode}
+              onChange={setPlaneModeOverride}
+              options={[
+                { value: "architectural", label: t("浅色舞台", "Light") },
+                { value: "obsidian", label: t("深色舞台", "Dark") },
+              ]}
+            />
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-1.5">
             <ToneSegmentedControl<ToneGlassClarity>
@@ -410,7 +419,7 @@ export function OpticalDemoStage({
                       key={i}
                       style={{ height: `${Math.round(pct * 0.42)}px` }}
                       className={[
-                        "w-2 rounded-t-[2px]",
+                        "w-2 rounded-t-[var(--tone-radius-sm)]",
                         i === 3 || i === 7
                           ? "bg-[var(--tone-accent)]"
                           : i % 2 === 0
@@ -475,11 +484,11 @@ export function OpticalDemoStage({
                       <span>{node.service}</span>
                     </span>
                     <div className="flex items-center gap-3">
-                      <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-[var(--tone-bg-muted)] sm:block">
+                      <div className="hidden h-1.5 w-20 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] sm:block">
                         <div
                           style={{ width: `${node.load}%` }}
                           className={[
-                            "h-full rounded-full",
+                            "h-full rounded-[var(--tone-radius-pill)]",
                             node.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-ink)]/70",
                           ].join(" ")}
                         />

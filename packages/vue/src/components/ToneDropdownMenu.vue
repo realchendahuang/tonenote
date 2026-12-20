@@ -105,6 +105,7 @@ function toggle() {
 }
 
 function handleTriggerKeyDown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.key === "ArrowDown") {
     e.preventDefault();
     openMenu(findFirstEnabled());
@@ -180,7 +181,7 @@ onUnmounted(() => {
       <button
         ref="triggerRef"
         type="button"
-        class="tone-btn"
+        class="tone-btn tone-pressable tone-touch-target"
         data-variant="secondary"
         aria-haspopup="menu"
         :aria-expanded="open ? 'true' : 'false'"

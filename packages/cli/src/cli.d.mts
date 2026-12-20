@@ -249,9 +249,16 @@ export interface ParsedCliOptions {
   agentExplicit: boolean;
   target?: string;
   targetExplicit: boolean;
+  hosts?: string;
+  hostsExplicit: boolean;
+  pm?: string;
   framework?: string;
   frameworkExplicit: boolean;
   global: boolean;
+  skill: boolean;
+  gate: boolean;
+  script: boolean;
+  gitHook: boolean;
   dryRun: boolean;
   stream: boolean;
   repairPrompt: boolean;

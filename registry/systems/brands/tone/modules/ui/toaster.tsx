@@ -409,7 +409,9 @@ function ToneToastRow({
                     item.action?.onClick();
                     onDismiss(item.id);
                   }}
-                  render={<ToneButton variant="secondary" size="xs" />}
+                  render={
+                    <ToneButton variant="secondary" size="xs" className="tone-touch-target" />
+                  }
                 >
                   {item.action.label}
                 </BaseToast.Action>

@@ -80,6 +80,7 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
     normalized === "apps/web/src/routes/about-page.tsx" ||
     normalized === "apps/web/src/routes/showcase-page.tsx" ||
     normalized === "apps/web/src/components/site/docs-shell.tsx" ||
+    normalized === "apps/web/src/components/site/content-shell.tsx" ||
     normalized === "apps/web/src/routes/route-loaders.ts"
   ) {
     return "shallow";
@@ -94,8 +95,7 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
 
   if (
     normalized === "apps/web/src/routes/ai-page.tsx" ||
-    normalized === "apps/web/src/components/site/ai-progressive-stage.tsx" ||
-    normalized === "apps/web/src/components/site/ai-sdk-demos.tsx"
+    normalized === "apps/web/src/components/site/ai-progressive-stage.tsx"
   ) {
     return "ai";
   }
@@ -109,13 +109,15 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
     normalized === "apps/web/src/components/system/system-topics.ts" ||
     normalized === "apps/web/src/components/system/system-overview.tsx" ||
     normalized === "apps/web/src/components/system/system-shell.tsx" ||
+    normalized === "apps/web/src/components/system/system-thumbnails.tsx" ||
     normalized === "apps/web/src/components/system/system-stage-primitives.tsx"
   ) {
     return "system-meta";
   }
   if (
     normalized === "apps/web/src/components/system/group-brand.tsx" ||
-    normalized === "apps/web/src/components/system/principles-essay.tsx"
+    normalized === "apps/web/src/components/system/principles-essay.tsx" ||
+    normalized.startsWith("apps/web/src/components/system/principles/")
   ) {
     return "system-brand";
   }
@@ -143,10 +145,12 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
 
   if (
     normalized === "apps/web/src/routes/components-page.tsx" ||
+    normalized === "apps/web/src/routes/patterns-page.tsx" ||
+    normalized === "apps/web/src/components/docs/catalog-detail-view.tsx" ||
     normalized === "apps/web/src/components/docs/catalog-index.ts" ||
+    normalized === "apps/web/src/components/docs/catalog/pattern-thumbnails.tsx" ||
     normalized === "apps/web/src/components/docs/catalog/types.ts" ||
     normalized === "apps/web/src/components/docs/catalog/demo-universe.ts" ||
-    normalized === "apps/web/src/components/docs/specimen-bento-wall.tsx" ||
     normalized === "apps/web/src/components/docs/optical-demo-stage.tsx" ||
     normalized === "apps/web/src/components/site/code.tsx" ||
     normalized === "apps/web/src/components/site/liquid-demos.tsx" ||
@@ -202,6 +206,7 @@ interface ExtractedString {
 
 interface RawOccurrence {
   section?: ContentSectionId;
+  shortId?: string;
   file: string;
   line: number;
   pattern: string;
@@ -751,31 +756,34 @@ function extractExternalArrayFields(
       node.initializer
     ) {
       const init = unwrapParens(node.initializer);
-      if (ts.isArrayLiteralExpression(init)) {
-        for (const el of init.elements) {
-          const obj = unwrapParens(el as ts.Expression);
-          if (!ts.isObjectLiteralExpression(obj)) continue;
-          let zhVal: ExtractedString | null = null;
-          let enVal: ExtractedString | null = null;
-          for (const prop of obj.properties) {
-            if (!ts.isPropertyAssignment(prop)) continue;
-            const name = getPropertyName(prop);
-            if (name === zhField) zhVal = extractStringValue(prop.initializer, sf);
-            if (name === enField) enVal = extractStringValue(prop.initializer, sf);
-          }
-          if (zhVal && enVal && zhVal.text !== enVal.text) {
-            for (const sec of targetSections) {
-              results.push({
-                section: sec,
-                file: repoRelPath,
-                line: getLine(obj),
-                pattern: `external:${exportConstName}.${zhField}/${enField}`,
-                zh: zhVal.text,
-                en: enVal.text,
-                interpolated: zhVal.interpolated || enVal.interpolated,
-                placeholders: Array.from(new Set([...enVal.placeholders, ...zhVal.placeholders])),
-              });
-            }
+      const objects: ts.Node[] = ts.isArrayLiteralExpression(init)
+        ? [...init.elements]
+        : ts.isObjectLiteralExpression(init)
+          ? [init]
+          : [];
+      for (const el of objects) {
+        const obj = unwrapParens(el as ts.Expression);
+        if (!ts.isObjectLiteralExpression(obj)) continue;
+        let zhVal: ExtractedString | null = null;
+        let enVal: ExtractedString | null = null;
+        for (const prop of obj.properties) {
+          if (!ts.isPropertyAssignment(prop)) continue;
+          const name = getPropertyName(prop);
+          if (name === zhField) zhVal = extractStringValue(prop.initializer, sf);
+          if (name === enField) enVal = extractStringValue(prop.initializer, sf);
+        }
+        if (zhVal && enVal && zhVal.text !== enVal.text) {
+          for (const sec of targetSections) {
+            results.push({
+              section: sec,
+              file: repoRelPath,
+              line: getLine(obj),
+              pattern: `external:${exportConstName}.${zhField}/${enField}`,
+              zh: zhVal.text,
+              en: enVal.text,
+              interpolated: zhVal.interpolated || enVal.interpolated,
+              placeholders: Array.from(new Set([...enVal.placeholders, ...zhVal.placeholders])),
+            });
           }
         }
       }
@@ -796,14 +804,14 @@ function extractExternalArrayFields(
 function extractEvaluatedStreamSample(): RawOccurrence[] {
   const demoUniversePath = join(WEB_SRC, "components/docs/catalog/demo-universe.ts");
   const demoSrc = readFileSync(demoUniversePath, "utf-8");
-  const batchMatch = demoSrc.match(/fleetSyncBatch:\s*(\d+)/);
-  const invertersMatch = demoSrc.match(/onlineInverters:\s*(\d+)/);
-  const p95Match = demoSrc.match(/telemetryP95Ms:\s*(\d+)/);
-  if (!batchMatch?.[1] || !invertersMatch?.[1] || !p95Match?.[1]) return [];
+  const batchMatch = demoSrc.match(/workspaceSyncBatch:\s*(\d+)/);
+  const docsMatch = demoSrc.match(/activeDocs:\s*(\d+)/);
+  const p95Match = demoSrc.match(/syncP95Ms:\s*(\d+)/);
+  if (!batchMatch?.[1] || !docsMatch?.[1] || !p95Match?.[1]) return [];
 
-  const stationBatch = Number(batchMatch[1]);
-  const onlineInverters = Number(invertersMatch[1]).toLocaleString("en-US");
-  const telemetryP95Ms = Number(p95Match[1]);
+  const syncBatch = Number(batchMatch[1]);
+  const activeDocs = Number(docsMatch[1]).toLocaleString("en-US");
+  const syncP95Ms = Number(p95Match[1]);
 
   const streamPath = join(WEB_SRC, "components/docs/catalog/heavy-demos-stream.tsx");
   const streamSrc = readFileSync(streamPath, "utf-8");
@@ -822,10 +830,9 @@ function extractEvaluatedStreamSample(): RawOccurrence[] {
     let out = node.head.text;
     for (const span of node.templateSpans) {
       const code = span.expression.getText(sf).trim();
-      if (code === "STATION_BATCH") out += String(stationBatch);
-      else if (code.startsWith("ALDER_METRICS.onlineInverters.toLocaleString("))
-        out += onlineInverters;
-      else if (code === "ALDER_METRICS.telemetryP95Ms") out += String(telemetryP95Ms);
+      if (code === "SYNC_BATCH") out += String(syncBatch);
+      else if (code.startsWith("ALDER_METRICS.activeDocs.toLocaleString(")) out += activeDocs;
+      else if (code === "ALDER_METRICS.syncP95Ms") out += String(syncP95Ms);
       else return null;
       out += span.literal.text;
     }
@@ -864,6 +871,74 @@ function extractEvaluatedStreamSample(): RawOccurrence[] {
   ];
 }
 
+/**
+ * Extracts a short-ID keyed `{ zh, en }` base copy table (e.g. `COMPARISONS_BASE_COPY`)
+ * so secondary locale dictionaries store compact short IDs instead of full English paragraphs.
+ */
+function extractShortIdTable(
+  repoRelPath: string,
+  exportConstName: string,
+  section: ContentSectionId
+): RawOccurrence[] {
+  const absPath = join(ROOT, repoRelPath);
+  if (!existsSync(absPath)) return [];
+  const sourceText = readFileSync(absPath, "utf-8");
+  const sf = ts.createSourceFile(
+    absPath,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS
+  );
+  const results: RawOccurrence[] = [];
+  const getLine = (node: ts.Node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+
+  function visit(node: ts.Node): void {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === exportConstName &&
+      node.initializer
+    ) {
+      const init = unwrapParens(node.initializer);
+      if (ts.isObjectLiteralExpression(init)) {
+        for (const prop of init.properties) {
+          if (!ts.isPropertyAssignment(prop)) continue;
+          const shortId = getPropertyName(prop);
+          const entryObj = unwrapParens(prop.initializer);
+          if (!shortId || !ts.isObjectLiteralExpression(entryObj)) continue;
+          let zhVal: ExtractedString | null = null;
+          let enVal: ExtractedString | null = null;
+          for (const field of entryObj.properties) {
+            if (!ts.isPropertyAssignment(field)) continue;
+            const fieldName = getPropertyName(field);
+            if (fieldName === "zh") zhVal = extractStringValue(field.initializer, sf);
+            if (fieldName === "en") enVal = extractStringValue(field.initializer, sf);
+          }
+          if (zhVal && enVal && zhVal.text !== enVal.text) {
+            results.push({
+              section,
+              shortId,
+              file: repoRelPath,
+              line: getLine(prop),
+              pattern: `short-id:${exportConstName}`,
+              zh: zhVal.text,
+              en: enVal.text,
+              interpolated: zhVal.interpolated || enVal.interpolated,
+              placeholders: Array.from(new Set([...enVal.placeholders, ...zhVal.placeholders])),
+            });
+          }
+        }
+      }
+      return;
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sf);
+  return results;
+}
+
 function buildSectionCatalog(occurrences: RawOccurrence[]): {
   entries: CatalogEntry[];
   homonymEnKeys: string[];
@@ -871,6 +946,7 @@ function buildSectionCatalog(occurrences: RawOccurrence[]): {
 } {
   const zhByEn = new Map<string, Set<string>>();
   for (const occ of occurrences) {
+    if (occ.shortId) continue;
     let set = zhByEn.get(occ.en);
     if (!set) {
       set = new Set();
@@ -885,8 +961,8 @@ function buildSectionCatalog(occurrences: RawOccurrence[]): {
 
   const byPair = new Map<string, CatalogEntry>();
   for (const occ of occurrences) {
-    const disambiguatedKey = `${occ.en}\u0000${occ.zh}`;
-    const canonicalKey = homonymEnSet.has(occ.en) ? disambiguatedKey : occ.en;
+    const disambiguatedKey = occ.shortId ?? `${occ.en}\u0000${occ.zh}`;
+    const canonicalKey = occ.shortId ?? (homonymEnSet.has(occ.en) ? disambiguatedKey : occ.en);
     let entry = byPair.get(disambiguatedKey);
     if (!entry) {
       entry = {
@@ -1091,7 +1167,82 @@ async function main(): Promise<void> {
       "labelEn",
       ["home"]
     ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "AI_PROMPT_GROUPS",
+      "zhTitle",
+      "enTitle",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "AI_FLAGSHIP_PROMPT",
+      "zhTitle",
+      "enTitle",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "AI_PROMPT_ITEMS",
+      "zhTitle",
+      "enTitle",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "BUILD_SCREEN_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "BLIND_REVIEW_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "THEME_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "DOCS_BRIDGE_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "EXPORT_TOKEN_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "CONSTRAINED_GENUI_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
+    ...extractExternalArrayFields(
+      "apps/web/src/data/ai-prompts.ts",
+      "OPEN_GENUI_PROTOCOL_OPTIONS",
+      "zhLabel",
+      "enLabel",
+      ["ai"]
+    ),
     ...extractEvaluatedStreamSample(),
+    ...extractShortIdTable(
+      "apps/web/src/lib/i18n/content/comparisons-schema.ts",
+      "COMPARISONS_BASE_COPY",
+      "comparisons"
+    ),
   ];
 
   for (const occ of externalOccurrences) {

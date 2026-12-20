@@ -13,6 +13,7 @@ import {
   seedToneManifestForPrerender,
 } from "./routes/components-page";
 import { OverviewPage } from "./routes/overview-page";
+import { PatternsPage, preloadPatternsPrerenderData } from "./routes/patterns-page";
 import { ensureRouteContentLocales } from "./routes/route-loaders";
 import { ShowcasePage } from "./routes/showcase-page";
 import { preloadSystemPrerenderData, SystemPage } from "./routes/system-page";
@@ -20,6 +21,7 @@ import { preloadSystemPrerenderData, SystemPage } from "./routes/system-page";
 const EAGER_PAGES: AppRoutePages = {
   OverviewPage,
   ComponentsPage,
+  PatternsPage,
   SystemPage,
   AboutPage,
   AiPage,
@@ -49,10 +51,15 @@ export async function renderStaticRoute(pathname: string): Promise<string> {
   await Promise.all([ensureSiteMessages(locale), ensureRouteContentLocales(locale, pathname)]);
   if (stripped === "/components") {
     await preloadComponentsPrerenderData();
+  } else if (stripped === "/patterns") {
+    await preloadPatternsPrerenderData();
   } else {
     const compMatch = stripped.match(/^\/components\/([^/]+)$/);
+    const patMatch = stripped.match(/^\/patterns\/([^/]+)$/);
     if (compMatch?.[1]) {
       await preloadComponentsPrerenderData(compMatch[1]);
+    } else if (patMatch?.[1]) {
+      await preloadPatternsPrerenderData(patMatch[1]);
     }
   }
   const sysMatch = stripped.match(/^\/system\/([^/]+)$/);

@@ -156,7 +156,7 @@ export function ToneToggleGroup<T extends string = string>({
                     transform: !reduced && isDown ? `scale(${TONE_PRESS.icon})` : undefined,
                   }}
                   className={toneCn(
-                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+                    "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
                     isDown
                       ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                       : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
@@ -166,7 +166,7 @@ export function ToneToggleGroup<T extends string = string>({
                 >
                   {isHovered && (
                     <motion.span
-                      layoutId={`${groupId}-hover`}
+                      layoutId={reduced ? undefined : `${groupId}-hover`}
                       layoutDependency={hoveredVal}
                       transition={hoverSpring}
                       aria-hidden="true"
@@ -180,15 +180,23 @@ export function ToneToggleGroup<T extends string = string>({
                         <motion.span
                           key={`${item.value}-cap`}
                           aria-hidden="true"
-                          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.82 }}
+                          initial={
+                            motionMode === "instant"
+                              ? false
+                              : reduced
+                                ? { opacity: 0 }
+                                : { opacity: 0, scale: 0.82 }
+                          }
                           animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
                           exit={
-                            reduced
-                              ? { opacity: 0, transition: exitTx }
-                              : { opacity: 0, scale: 0.86, transition: exitTx }
+                            motionMode === "instant"
+                              ? undefined
+                              : reduced
+                                ? { opacity: 0, transition: exitTx }
+                                : { opacity: 0, scale: 0.86, transition: exitTx }
                           }
                           transition={activeSpring}
-                          className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
+                          className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
                         />
                       )}
                     </AnimatePresence>
@@ -196,11 +204,11 @@ export function ToneToggleGroup<T extends string = string>({
                     isSelected && (
                       <motion.span
                         key="single-active"
-                        layoutId={`${groupId}-active`}
+                        layoutId={reduced ? undefined : `${groupId}-active`}
                         layoutDependency={activeValues[0] ?? ""}
                         transition={activeSpring}
                         aria-hidden="true"
-                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
+                        className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
                       />
                     )
                   )}

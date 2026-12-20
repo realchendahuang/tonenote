@@ -248,7 +248,7 @@ export function TonePromptComposer({
               { ...TONE_SPRING_SNAPPY, opacity: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } },
               motionMode
             )}
-            className="tone-glass-floating absolute right-0 bottom-full left-0 z-[var(--tone-z-popover)] mb-2 overflow-hidden rounded-[var(--tone-radius-lg)] border"
+            className="tone-glass-floating absolute inset-x-0 bottom-full z-[var(--tone-z-popover)] mb-2 overflow-hidden rounded-[var(--tone-radius-lg)] border"
           >
             <ToneGlassSurfaceProvider tier="floating">
               <div className="tone-scrollbar relative z-10 max-h-56 overflow-y-auto rounded-[inherit] p-1.5">
@@ -279,7 +279,7 @@ export function TonePromptComposer({
                             commitTriggerSelection(idx);
                           }}
                           className={toneCn(
-                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                             active
                               ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -321,7 +321,7 @@ export function TonePromptComposer({
                             commitTriggerSelection(idx);
                           }}
                           className={toneCn(
-                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                             active
                               ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -360,7 +360,7 @@ export function TonePromptComposer({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                 transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                className="group relative inline-flex max-w-[200px] items-center gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1 pr-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
+                className="group relative inline-flex max-w-[200px] items-center gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1 pe-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
               >
                 {att.kind === "image" && att.previewUrl ? (
                   <img
@@ -395,7 +395,7 @@ export function TonePromptComposer({
                     data-slot="composer-chip-remove"
                     aria-label={isZh ? `移除附件 ${att.name}` : `Remove attachment ${att.name}`}
                     onClick={() => onRemoveAttachment(att.id)}
-                    className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -422,7 +422,7 @@ export function TonePromptComposer({
                 <ToneBadge
                   tone="neutral"
                   style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="gap-1.5 pr-1.5"
+                  className="gap-1.5 pe-1.5"
                 >
                   {renderMentionKindIcon(m.kind)}
                   <span>{m.label}</span>
@@ -504,6 +504,7 @@ export function TonePromptComposer({
             <ToneButton
               variant="ghost"
               size="icon-sm"
+              className="tone-touch-target"
               onClick={onAddAttachment}
               aria-label={isZh ? "添加附件" : "Add attachment"}
               title={isZh ? "添加附件" : "Add attachment"}
@@ -542,6 +543,7 @@ export function TonePromptComposer({
         <ToneButton
           variant="primary"
           size="icon-sm"
+          className="tone-touch-target"
           onClick={streaming ? onStop : onSubmit}
           disabled={!canSend}
           aria-label={streaming ? (isZh ? "停止" : "Stop") : isZh ? "发送" : "Send"}

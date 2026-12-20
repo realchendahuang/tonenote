@@ -4,7 +4,7 @@ import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 
 export type ToneAudioPlayerSize = "sm" | "md";
 export type ToneAudioPlayerTone = "primary" | "accent";
@@ -235,7 +235,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
               playing ? (isZh ? "暂停播放" : "Pause audio") : isZh ? "开始播放" : "Play audio"
             }
             className={toneCn(
-              "tone-focus tone-pressable tone-press-icon inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] [corner-shape:round]",
+              "tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full",
               size === "sm" ? "size-8" : "size-9",
               playBtnClass
             )}
@@ -278,6 +278,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             onPointerUp={() => setDragging(false)}
             onPointerCancel={() => setDragging(false)}
             onKeyDown={(e) => {
+              if (isImeComposing(e)) return;
               const step = e.shiftKey ? 10 : 5;
               if (e.key === "ArrowRight") {
                 e.preventDefault();
@@ -297,8 +298,8 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
               }
             }}
             className={toneCn(
-              "tone-focus group relative flex min-w-0 flex-1 cursor-pointer touch-none items-center gap-[3px] rounded-[var(--tone-radius-sm)] px-1 select-none",
-              size === "sm" ? "h-7" : "h-9"
+              "tone-focus tone-touch-target group relative flex min-w-0 flex-1 cursor-pointer touch-none items-center overflow-hidden rounded-[var(--tone-radius-sm)] px-1 select-none",
+              size === "sm" ? "h-7 gap-[2px]" : "h-9 gap-[3px]"
             )}
           >
             {peaks.map((amp, idx) => {
@@ -314,7 +315,8 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                   aria-hidden="true"
                   style={{ height: `${Math.round(pulseBoost * 100)}%` }}
                   className={toneCn(
-                    "min-w-[2px] flex-1 rounded-[var(--tone-radius-pill)] transition-[background-color,height] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                    "flex-1 rounded-[var(--tone-radius-pill)] transition-[background-color,height] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                    size === "sm" ? "min-w-[1.5px]" : "min-w-[2px]",
                     isPlayed
                       ? activeBarClass
                       : "bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-faint)]"
@@ -336,7 +338,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                 type="button"
                 onClick={cycleRate}
                 aria-label={isZh ? "切换播放倍速" : "Cycle playback speed"}
-                className="tone-focus tone-pressable tone-tabular inline-flex h-7 min-w-[38px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-tabular tone-touch-target inline-flex h-7 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 {currentRate}×
               </button>
@@ -347,7 +349,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                 type="button"
                 onClick={() => setMuted((prev) => !prev)}
                 aria-label={muted ? (isZh ? "取消静音" : "Unmute") : isZh ? "静音" : "Mute"}
-                className="tone-focus tone-pressable tone-press-icon inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 {muted ? (
                   <VolumeX size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

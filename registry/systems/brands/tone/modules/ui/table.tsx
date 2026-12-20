@@ -61,7 +61,7 @@ export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(func
           ref={ref}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(
-            "tone-tabular w-full caption-bottom border-collapse text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)]",
+            "tone-tabular w-full caption-bottom border-collapse text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)]",
             className
           )}
           {...rest}
@@ -173,7 +173,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
         aria-sort={ariaSort}
         className={toneCn(
           padClass,
-          "text-left align-middle text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)]",
+          "text-start align-middle text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)]",
           className
         )}
         {...rest}
@@ -182,7 +182,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
           <button
             type="button"
             onClick={onSort}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+            className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
           >
             <span>{children}</span>
             {sortDirection === "asc" || sortDirection === "desc" ? (

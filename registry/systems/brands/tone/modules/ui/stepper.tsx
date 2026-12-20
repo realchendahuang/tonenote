@@ -135,7 +135,7 @@ export function ToneStepper({
               {!isLast && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute start-[11.25px] top-[30px] bottom-[6px] w-[1.5px] overflow-hidden rounded-full bg-[var(--tone-border)]"
+                  className="pointer-events-none absolute start-[11.25px] top-[30px] bottom-[6px] w-[1.5px] overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]"
                 >
                   <motion.div
                     initial={false}
@@ -153,7 +153,7 @@ export function ToneStepper({
                 onClick={() => clickable && onStepClick?.(idx)}
                 className={toneCn(
                   "tone-focus flex min-w-0 flex-1 items-start gap-3 rounded-[var(--tone-radius-md)] text-start transition-colors duration-[var(--tone-dur-micro)]",
-                  clickable ? "cursor-pointer" : "cursor-default",
+                  clickable ? "tone-touch-target cursor-pointer" : "cursor-default",
                   step.disabled && "opacity-45"
                 )}
               >
@@ -211,8 +211,8 @@ export function ToneStepper({
               aria-current={status === "active" ? "step" : undefined}
               onClick={() => clickable && onStepClick?.(idx)}
               className={toneCn(
-                "tone-focus group flex shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-left",
-                clickable ? "cursor-pointer" : "cursor-default",
+                "tone-focus group flex shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-start",
+                clickable ? "tone-touch-target cursor-pointer" : "cursor-default",
                 step.disabled && "opacity-45"
               )}
             >
@@ -246,7 +246,7 @@ export function ToneStepper({
               </span>
             </button>
             {idx < steps.length - 1 && (
-              <div className="mx-2.5 mt-3 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-full bg-[var(--tone-border)]">
+              <div className="mx-2.5 mt-3 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]">
                 <motion.div
                   initial={false}
                   animate={{ scaleX: idx < currentIndex ? 1 : 0 }}

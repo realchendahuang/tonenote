@@ -42,7 +42,6 @@ import {
   ArrowRight,
   Check,
   Copy,
-  Layers,
   Moon,
   Plus,
   RefreshCw,
@@ -327,7 +326,6 @@ function TokensTopic({ locale }: { locale: Locale }) {
   const chainTiers = [
     {
       id: "primitive" as const,
-      step: "01",
       titleZh: "原始色阶",
       titleEn: "Raw scale",
       rows: [
@@ -350,7 +348,6 @@ function TokensTopic({ locale }: { locale: Locale }) {
     },
     {
       id: "semantic" as const,
-      step: "02",
       titleZh: "语义变量",
       titleEn: "Semantic",
       rows: [
@@ -373,7 +370,6 @@ function TokensTopic({ locale }: { locale: Locale }) {
     },
     {
       id: "component" as const,
-      step: "03",
       titleZh: "组件覆盖",
       titleEn: "Component",
       rows: [
@@ -431,47 +427,52 @@ function TokensTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)]/70 pb-2.5">
-          <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 md:[mask-image:none] md:pe-0">
+        <div className="flex w-full flex-col gap-2 border-b border-[var(--tone-border)]/70 pb-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="tone-no-scrollbar tone-scroll-fade-r -mx-3 -my-3 max-w-[calc(100%+1.5rem)] min-w-0 overflow-x-auto px-3 py-3 pe-6 md:mx-0 md:my-0 md:max-w-full md:overflow-x-auto md:[mask-image:none] md:p-0 md:pe-0">
             <ToneSegmentedControl
               ariaLabel={t("配色来源", "Palette family")}
               size="sm"
               value={activeFamily.id}
               onChange={handleSelectFamily}
+              className="flex-nowrap"
               options={TONE_PALETTE_FAMILIES.map((family) => ({
                 value: family.id,
                 label: t(family.nameZh, family.nameEn),
               }))}
             />
           </div>
-          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          <span className="shrink-0 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink-muted)]">
             {activeFamily.repo}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <ToneSegmentedControl
-            ariaLabel={t("选择预设主题色", "Select accent preset")}
-            size="sm"
-            value={derived.presetId ?? ""}
-            onChange={(presetId) => {
-              if (presetId) updateThemeConfig({ accent: presetId });
-            }}
-            className="flex-wrap"
-            options={activeFamily.presets.map((preset) => {
-              const swatchHex = isDark
-                ? preset.calibrated.dark.accent
-                : preset.calibrated.light.accent;
-              return {
-                value: preset.id,
-                icon: preset.isMono ? (
+        <div
+          className="flex w-full flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label={t("选择预设主题色", "Select accent preset")}
+        >
+          {activeFamily.presets.map((preset) => {
+            const selected = (derived.presetId ?? "") === preset.id;
+            const swatchHex = isDark
+              ? preset.calibrated.dark.accent
+              : preset.calibrated.light.accent;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => updateThemeConfig({ accent: preset.id })}
+                className={[
+                  "tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+                  selected
+                    ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                    : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                {preset.isMono ? (
                   <span
                     aria-hidden="true"
                     className="inline-flex size-2.5 shrink-0 overflow-hidden rounded-full ring-1 ring-[var(--tone-border-strong)]"
-                    title={t(
-                      "纯墨：浅色 #09090B · 深色自动反转为 #FAFAFA",
-                      "Pure Ink: #09090B in light · auto-inverts to #FAFAFA in dark"
-                    )}
                   >
                     <span
                       style={{ backgroundColor: preset.calibrated.light.accent }}
@@ -484,14 +485,15 @@ function TokensTopic({ locale }: { locale: Locale }) {
                   </span>
                 ) : (
                   <span
+                    aria-hidden="true"
                     style={{ backgroundColor: swatchHex }}
                     className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--tone-border)]"
                   />
-                ),
-                label: t(preset.labelZh, preset.labelEn),
-              };
-            })}
-          />
+                )}
+                <span>{t(preset.labelZh, preset.labelEn)}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -517,7 +519,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
               swatches={[]}
               locale={locale}
               aria-label={t("自定义品牌色彩（种子色）", "Custom brand color (seed)")}
-              className="w-[168px]"
+              className="w-full max-w-[168px] min-w-[140px]"
             />
           </div>
 
@@ -529,11 +531,11 @@ function TokensTopic({ locale }: { locale: Locale }) {
             variant="secondary"
             size="xs"
             onClick={handleCopyCss}
-            className="tone-touch-target"
+            className="tone-touch-target min-w-[92px]"
           >
             {cssCopyState === "copied" ? (
               <>
-                <Check className="size-3.5 text-[var(--tone-success)]" />
+                <Check className="size-3.5 text-[var(--tone-success-ink)]" />
                 <span>{t("已复制", "Copied")}</span>
               </>
             ) : cssCopyState === "error" ? (
@@ -555,6 +557,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
               size="xs"
               onClick={resetThemeConfig}
               title={t("恢复纯墨默认", "Reset to graphite")}
+              className="tone-touch-target"
             >
               <RotateCcw className="size-3" />
               <span>{t("重置", "Reset")}</span>
@@ -565,7 +568,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="token-chain"
-        tocLabel={t("三层变量与实时预览", "Token chain & live stage")}
+        label={t("三层变量与实时预览", "Token chain & live stage")}
       >
         <div className="space-y-5" style={activeVars as React.CSSProperties}>
           {/* 3-Tier Interactive Reference Chain */}
@@ -602,7 +605,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                     ) : null}
                   </button>
 
-                  <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg)]">
+                  <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] pt-1">
                     {tier.rows.map((row) => {
                       const key = `${tier.id}-${row.k}`;
                       const copied = copiedKey === key;
@@ -614,11 +617,11 @@ function TokensTopic({ locale }: { locale: Locale }) {
                             setActiveTier(tier.id);
                             copy(key, row.k.startsWith("--") ? `var(${row.k})` : row.v);
                           }}
-                          className="tone-focus flex min-h-[40px] w-full min-w-0 cursor-pointer items-center gap-2 px-2 py-2 text-left hover:bg-[var(--tone-bg-hover)]"
+                          className="tone-focus flex min-h-[44px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                         >
                           <span
                             style={{ backgroundColor: row.sw }}
-                            className="size-2.5 shrink-0 rounded-[3px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                            className="size-3 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                           />
                           <span className="min-w-0 flex-1">
                             <code className="block truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
@@ -642,19 +645,12 @@ function TokensTopic({ locale }: { locale: Locale }) {
             <ToneCard className="p-4">
               <ToneCardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]">
-                      <Layers className="size-3" />
-                    </span>
-                    <ToneCardTitle className="text-[length:calc(15px*var(--tone-font-scale,1))]">
-                      {projectName || "Tone Workspace"}
-                    </ToneCardTitle>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <ToneBadge tone="accent">
-                      {derived.presetId ?? derived.accentHex.toUpperCase()}
-                    </ToneBadge>
-                  </div>
+                  <ToneCardTitle className="text-[length:calc(15px*var(--tone-font-scale,1))]">
+                    {projectName || "Tone Workspace"}
+                  </ToneCardTitle>
+                  <ToneBadge tone="accent">
+                    {derived.presetId ?? derived.accentHex.toUpperCase()}
+                  </ToneBadge>
                 </div>
               </ToneCardHeader>
 
@@ -689,31 +685,15 @@ function TokensTopic({ locale }: { locale: Locale }) {
                 <ToneProgress value={rollout} tone="accent" />
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
+                  <span
+                    aria-live="polite"
+                    className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
+                  >
+                    {stageNotice ?? ""}
+                  </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <ToneButton
-                      variant="primary"
-                      size="sm"
-                      onClick={() =>
-                        setStageNotice(t("已保存工作区配置", "Workspace settings saved"))
-                      }
-                    >
-                      {t("保存更改", "Save changes")}
-                    </ToneButton>
-                    <ToneButton
                       variant="secondary"
-                      size="sm"
-                      onClick={() =>
-                        setStageNotice(
-                          t("已应用 {v0}", "Applied {v0}", {
-                            v0: derived.presetId ?? derived.accentHex.toUpperCase(),
-                          })
-                        )
-                      }
-                    >
-                      {t("应用主题", "Apply theme")}
-                    </ToneButton>
-                    <ToneButton
-                      variant="ghost"
                       size="sm"
                       onClick={() => {
                         void copyTextWithFallback(themeUrl).then((ok) => {
@@ -728,24 +708,15 @@ function TokensTopic({ locale }: { locale: Locale }) {
                       {t("复制链接", "Copy link")}
                     </ToneButton>
                     <ToneButton
-                      variant="secondary"
+                      variant="primary"
                       size="sm"
                       onClick={() =>
-                        setStageNotice(
-                          t("当前发布进度 {rollout}%", "Previewing {rollout}% rollout", {
-                            rollout,
-                          })
-                        )
+                        setStageNotice(t("已保存工作区配置", "Workspace settings saved"))
                       }
                     >
-                      {t("预览", "Preview")}
+                      {t("保存更改", "Save changes")}
                     </ToneButton>
                   </div>
-                  {stageNotice ? (
-                    <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {stageNotice}
-                    </span>
-                  ) : null}
                 </div>
               </ToneCardContent>
             </ToneCard>
@@ -976,7 +947,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
         id: "success",
         name: t("成功", "Success"),
         bg: "var(--tone-success-solid)",
-        hex: resolvedColors["--tone-success-solid"] || (isDark ? "#3AA99F" : "#24837B"),
+        hex:
+          resolvedColors["--tone-success-solid"] ||
+          TONE_STATUS_SCHEMA[isDark ? "dark" : "light"].success.solid.toUpperCase(),
         fg: "var(--tone-ink-on-success)",
         sub: "color-mix(in srgb, var(--tone-ink-on-success) 78%, transparent)",
         ring: "rgba(0,0,0,0.08)",
@@ -985,7 +958,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
         id: "danger",
         name: t("危险", "Danger"),
         bg: "var(--tone-danger-solid)",
-        hex: resolvedColors["--tone-danger-solid"] || (isDark ? "#DC6054" : "#AF3029"),
+        hex:
+          resolvedColors["--tone-danger-solid"] ||
+          TONE_STATUS_SCHEMA[isDark ? "dark" : "light"].danger.solid.toUpperCase(),
         fg: "var(--tone-ink-on-danger)",
         sub: "color-mix(in srgb, var(--tone-ink-on-danger) 80%, transparent)",
         ring: "rgba(0,0,0,0.08)",
@@ -1037,18 +1012,20 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
     },
     {
       token: "--tone-ai-solid",
-      value: resolvedColors["--tone-ai-solid"] || "#5B5BD6",
+      value:
+        resolvedColors["--tone-ai-solid"] ||
+        TONE_STATUS_SCHEMA[isDark ? "dark" : "light"].ai.solid.toUpperCase(),
       note: t("AI 专用靛紫色（Radix Iris）", "Dedicated Radix Iris AI semantic"),
       swatch: "var(--tone-ai-solid)",
     },
   ];
 
+  const activeSolidWcag = isDark ? derivedTheme.wcag.darkSolid : derivedTheme.wcag.lightSolid;
+  const activeInkWcag = isDark ? derivedTheme.wcag.darkInk : derivedTheme.wcag.lightInk;
+
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-          {t("强调色", "Accent color")}
-        </span>
         <ToneSegmentedControl
           ariaLabel={t("切换品牌强调色", "Switch brand accent")}
           size="sm"
@@ -1075,22 +1052,19 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
 
       <SystemStageFrame
         id="color-workspace"
-        tocLabel={t("色彩层级与 14 阶色板", "Color layers & 14-step scale")}
+        label={t("色彩层级与 14 阶色板", "Color layers & 14-step scale")}
       >
         <div className="space-y-6">
-          {/* Composed 90/9/1 Workspace: Sidebar + Card + List + Buttons + 5 Semantic Status Strips */}
-          <div className="grid min-w-0 grid-cols-1 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg)] p-3 shadow-[var(--tone-shadow-xs)] md:grid-cols-12">
+          {/* Composed 90/9/1 Workspace: Flush Split Window (Zero Nested Card Matryoshka) */}
+          <div className="grid min-w-0 grid-cols-1 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] md:grid-cols-12 md:divide-x md:divide-[var(--tone-border-subtle)]">
             {/* Sidebar (90% neutral ground + 1% selected state) */}
-            <aside className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-sidebar)] p-3 md:col-span-4">
+            <aside className="flex flex-col justify-between gap-4 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-3.5 md:col-span-4 md:border-b-0">
               <div className="space-y-1">
-                <div className="px-2 pb-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                  {t("侧栏", "Sidebar")}
-                </div>
                 {(
                   [
-                    { id: "tokens", zh: "颜色", en: "Colors", count: "14" },
-                    { id: "audit", zh: "对比度", en: "Contrast", count: "AA" },
-                    { id: "exports", zh: "导出", en: "Export", count: "5" },
+                    { id: "tokens", zh: "颜色", en: "Colors" },
+                    { id: "audit", zh: "对比度", en: "Contrast" },
+                    { id: "exports", zh: "导出", en: "Export" },
                   ] as const
                 ).map((item) => {
                   const active = selectedNav === item.id;
@@ -1100,101 +1074,188 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                       type="button"
                       onClick={() => setSelectedNav(item.id)}
                       className={[
-                        "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium transition-colors",
+                        "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium transition-colors sm:min-h-0",
                         active
                           ? "tone-nav-item-active"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                       ].join(" ")}
                     >
                       <span className="truncate">{t(item.zh, item.en)}</span>
-                      <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {item.count}
-                      </span>
                     </button>
                   );
                 })}
               </div>
-              <div className="tone-tabular rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] px-2.5 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                90% Neutral · 9% Ink · 1% Accent
+              <div className="tone-tabular border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {t("90% 中性底 · 9% 墨色 · 1% 强调", "90% Neutral · 9% Ink · 1% Accent")}
               </div>
             </aside>
 
-            {/* Main Surface Card + List + Buttons + 5 Semantic Strips */}
-            <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] md:col-span-8">
+            {/* Main Surface Panel (Single Primary CTA + Hairline Rows) */}
+            <div className="space-y-3 bg-[var(--tone-bg-surface)] p-4 md:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {selectedNav === "tokens"
-                      ? t("状态提示与按钮", "Status messages & buttons")
-                      : selectedNav === "audit"
-                        ? t("WCAG 2.1 AA 对比度校准", "WCAG 2.1 AA contrast check")
-                        : t("多端色板同步导出", "Cross-platform palette export")}
-                  </div>
+                <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {selectedNav === "tokens"
+                    ? t("状态提示与按钮", "Status messages & buttons")
+                    : selectedNav === "audit"
+                      ? t("WCAG 2.1 AA 对比度校准", "WCAG 2.1 AA contrast check")
+                      : t("多端色板同步导出", "Cross-platform palette export")}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <ToneButton
                     variant="secondary"
                     size="xs"
-                    onClick={() => setSelectedNav("tokens")}
+                    onClick={() => setSelectedNav(selectedNav === "exports" ? "tokens" : "exports")}
                   >
-                    {t("次要", "Secondary")}
+                    {selectedNav === "exports" ? t("颜色", "Colors") : t("导出", "Export")}
                   </ToneButton>
-                  <ToneButton variant="primary" size="xs" onClick={() => setSelectedNav("audit")}>
-                    {t("主要", "Primary")}
+                  <ToneButton
+                    variant={derivedTheme.presetId !== "obsidian" ? "accent" : "primary"}
+                    size="xs"
+                    onClick={() => copy("workspace-css", derivedTheme.css)}
+                    className="min-w-[82px]"
+                  >
+                    {copiedKey === "workspace-css"
+                      ? t("已复制", "Copied")
+                      : t("复制 CSS", "Copy CSS")}
                   </ToneButton>
-                  {derivedTheme.presetId !== "obsidian" ? (
-                    <ToneButton
-                      variant="accent"
-                      size="xs"
-                      onClick={() => setSelectedNav("exports")}
-                    >
-                      {t("强调", "Accent")}
-                    </ToneButton>
-                  ) : (
-                    <ToneButton variant="ghost" size="xs" onClick={() => setSelectedNav("exports")}>
-                      {t("幽灵", "Ghost")}
-                    </ToneButton>
-                  )}
                 </div>
               </div>
 
-              {/* 5 Semantic Status Strips — Surface Chromatic Silence + 1.5px Iconic Stroke */}
-              <div className="space-y-1.5">
-                {SEMANTIC_STATUS_GROUPS.map((st) => {
-                  const hex = resolvedColors[st.solid] || "";
-                  const copied = copiedKey === `strip-${st.id}`;
-                  const isDestructive = st.id === "danger";
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => copy(`strip-${st.id}`, hex || `var(${st.solid})`)}
-                      className={`tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)] ${
-                        isDestructive
-                          ? "border-[var(--tone-danger-border)]"
-                          : "border-[var(--tone-border)]"
-                      }`}
+              {selectedNav === "tokens" ? (
+                /* 5 Semantic Status Rows — Hairline Separated on Solid Surface */
+                <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
+                  {SEMANTIC_STATUS_GROUPS.map((st) => {
+                    const hex = resolvedColors[st.solid] || "";
+                    const copied = copiedKey === `strip-${st.id}`;
+                    const isDestructive = st.id === "danger";
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => copy(`strip-${st.id}`, hex || `var(${st.solid})`)}
+                        className="tone-focus flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <ToneBadge tone={isDestructive ? "destructive" : st.id}>
+                            {t(st.zh, st.en)}
+                          </ToneBadge>
+                          <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                            {t(st.msgZh, st.msgEn)}
+                          </span>
+                        </span>
+                        <span className="tone-tabular inline-flex shrink-0 items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                          <span
+                            aria-hidden="true"
+                            style={{ backgroundColor: `var(${st.solid})` }}
+                            className="size-3 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                          />
+                          <span>{copied ? "✓" : hex || st.id}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : selectedNav === "audit" ? (
+                <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
+                  {[
+                    {
+                      pair: "--tone-ink / --tone-bg",
+                      ratio: "≥15:1",
+                      grade: "AAA",
+                      swatchBg: "var(--tone-bg)",
+                      swatchFg: "var(--tone-ink)",
+                    },
+                    {
+                      pair: "--tone-accent-ink / --tone-bg",
+                      ratio: activeInkWcag.formatted,
+                      grade: activeInkWcag.grade,
+                      swatchBg: "var(--tone-bg)",
+                      swatchFg: "var(--tone-accent-ink)",
+                    },
+                    {
+                      pair: "--tone-ink-on-accent / --tone-accent-solid",
+                      ratio: activeSolidWcag.formatted,
+                      grade: activeSolidWcag.grade,
+                      swatchBg: "var(--tone-accent-solid)",
+                      swatchFg: "var(--tone-ink-on-accent)",
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.pair}
+                      className="flex min-h-[44px] items-center justify-between gap-3 py-2"
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
-                        <ToneBadge tone={isDestructive ? "destructive" : st.id}>
-                          {t(st.zh, st.en)}
-                        </ToneBadge>
-                        <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                          {t(st.msgZh, st.msgEn)}
-                        </span>
-                      </span>
-                      <span className="tone-tabular inline-flex shrink-0 items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         <span
                           aria-hidden="true"
-                          style={{ backgroundColor: `var(${st.solid})` }}
-                          className="h-2.5 w-2.5 shrink-0 rounded-[3px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
-                        />
-                        <span>{copied ? "✓" : hex || st.id}</span>
+                          style={{ backgroundColor: item.swatchBg, color: item.swatchFg }}
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] text-[length:calc(12px*var(--tone-font-scale,1))] font-semibold ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                        >
+                          Aa
+                        </span>
+                        <code className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                          {item.pair}
+                        </code>
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <span className="tone-tabular shrink-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {item.grade} · {item.ratio}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3 border-t border-[var(--tone-border-subtle)] pt-3">
+                  <div className="flex h-3 w-full overflow-hidden rounded-[var(--tone-radius-pill)] ring-1 ring-[var(--tone-border)]">
+                    <div className="h-full w-[90%] bg-[var(--tone-bg-subtle)]" />
+                    <div className="h-full w-[9%] bg-[var(--tone-ink-muted)]" />
+                    <div className="h-full w-[1%] min-w-[6px] bg-[var(--tone-accent-solid)]" />
+                  </div>
+                  <div className="divide-y divide-[var(--tone-border-subtle)]">
+                    {[
+                      {
+                        token: "--tone-bg",
+                        val:
+                          resolvedColors["--tone-bg"] ||
+                          (isDark
+                            ? TONE_DEFAULT_CANVAS_SCHEMA.dark.bg.toUpperCase()
+                            : TONE_DEFAULT_CANVAS_SCHEMA.light.bg.toUpperCase()),
+                      },
+                      {
+                        token: "--tone-ink",
+                        val:
+                          resolvedColors["--tone-ink"] ||
+                          (isDark
+                            ? TONE_DEFAULT_CANVAS_SCHEMA.dark.ink.toUpperCase()
+                            : TONE_DEFAULT_CANVAS_SCHEMA.light.ink.toUpperCase()),
+                      },
+                      {
+                        token: "--tone-accent-solid",
+                        val:
+                          resolvedColors["--tone-accent-solid"] ||
+                          (isDark
+                            ? derivedTheme.darkVars["--tone-accent-solid"].toUpperCase()
+                            : derivedTheme.lightVars["--tone-accent-solid"].toUpperCase()),
+                      },
+                    ].map((row) => {
+                      const copied = copiedKey === `exp-${row.token}`;
+                      return (
+                        <button
+                          key={row.token}
+                          type="button"
+                          onClick={() => copy(`exp-${row.token}`, `${row.token}: ${row.val};`)}
+                          className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                        >
+                          <code className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                            {row.token}
+                          </code>
+                          <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                            {copied ? t("已复制", "Copied") : row.val}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1245,9 +1306,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
           </div>
 
           {/* Interactive Surface Elevation Hierarchy + Ink & Border Matrix */}
-          <div className="space-y-4">
+          <div className="space-y-5 border-t border-[var(--tone-border-subtle)] pt-5">
             {/* Nested Surface Diagram */}
-            <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+            <div className="flex min-w-0 flex-col justify-between gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("层级关系", "Surface layers")}
@@ -1312,7 +1373,10 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                   <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                     <span className="font-medium">{t("卡片表面", "Surface")}</span>
                     <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
-                      {resolvedColors["--tone-bg-surface"] || "#FFFFFF"}
+                      {resolvedColors["--tone-bg-surface"] ||
+                        (isDark
+                          ? TONE_DEFAULT_CANVAS_SCHEMA.dark.surface.toUpperCase()
+                          : TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase())}
                     </span>
                   </div>
                   <div
@@ -1345,7 +1409,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                       onFocus={() => setActiveSurfaceLayer(layer.token)}
                       onClick={() => copy(layer.token, resolvedColors[layer.token] || layer.token)}
                       className={[
-                        "tone-focus cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left ring-1 transition-colors",
+                        "tone-focus min-h-[44px] cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left ring-1 transition-colors",
                         active
                           ? "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] ring-[var(--tone-accent)]"
                           : "bg-[var(--tone-bg)] ring-transparent hover:bg-[var(--tone-bg-surface)]",
@@ -1363,9 +1427,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
               </div>
             </div>
 
-            {/* Ink & Border 4-Step Compact Matrix */}
-            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+            {/* Ink & Border 4-Step Compact Matrix — Hairline Grouped */}
+            <div className="grid min-w-0 grid-cols-1 gap-6 border-t border-[var(--tone-border-subtle)] pt-5 sm:grid-cols-2">
+              <div className="space-y-1.5">
                 <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("文字层级", "Text layers")}
                 </span>
@@ -1378,12 +1442,12 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         key={sw.token}
                         type="button"
                         onClick={() => copy(sw.token, val)}
-                        className="tone-focus -mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus -mx-1.5 flex min-h-[44px] w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
                             style={{ backgroundColor: `var(${sw.token})` }}
-                            className="size-3.5 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                            className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                           />
                           <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                             {copied ? t("已复制", "Copied") : t(sw.roleZh, sw.roleEn)}
@@ -1398,7 +1462,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                 </div>
               </div>
 
-              <div className="space-y-1.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+              <div className="space-y-1.5">
                 <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("描边层级", "Border layers")}
                 </span>
@@ -1411,12 +1475,12 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         key={sw.token}
                         type="button"
                         onClick={() => copy(sw.token, val)}
-                        className="tone-focus -mx-1.5 flex w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus -mx-1.5 flex min-h-[44px] w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
                             style={{ border: `2px solid var(${sw.token})` }}
-                            className="size-3.5 shrink-0 rounded-[4px] bg-[var(--tone-bg)]"
+                            className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] bg-[var(--tone-bg)]"
                           />
                           <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                             {copied ? t("已复制", "Copied") : t(sw.roleZh, sw.roleEn)}
@@ -1434,7 +1498,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
           </div>
 
           {/* 14-Step Radix Sand Neutral Scale */}
-          <div className="space-y-2">
+          <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t("14 阶中性色", "14-step neutral scale")}
@@ -1485,6 +1549,7 @@ interface DualPaneDemoProps {
   polarity: "light" | "dark";
   locale: Locale;
   scopedStyle: React.CSSProperties;
+  accentId: string;
   accentHex: string;
   wcagText: string;
   titleInput: string;
@@ -1493,12 +1558,14 @@ interface DualPaneDemoProps {
   onAutoDeployChange: (val: boolean) => void;
   deployCount: number;
   onDeployClick: () => void;
+  onResetClick: () => void;
 }
 
 function DualPolarityPane({
   polarity,
   locale,
   scopedStyle,
+  accentId,
   accentHex,
   wcagText,
   titleInput,
@@ -1507,6 +1574,7 @@ function DualPolarityPane({
   onAutoDeployChange,
   deployCount,
   onDeployClick,
+  onResetClick,
 }: DualPaneDemoProps) {
   const t = useLocaleCopy("system-foundations", locale);
   const isDark = polarity === "dark";
@@ -1532,23 +1600,20 @@ function DualPolarityPane({
         </span>
       </div>
 
-      {/* Composed Card (Surface + Specular Top Highlight in Dark) */}
+      {/* Composed Card (Surface + Specular Top Highlight in Dark — Zero Nested Box Matryoshka) */}
       <div
         style={{
           boxShadow: isDark
             ? "var(--tone-specular-top), var(--tone-shadow-xs)"
             : "var(--tone-shadow-xs)",
         }}
-        className="space-y-3.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-xs)]"
+        className="space-y-3.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
             {t("版本发布", "Release")}
           </span>
-          <div className="flex items-center gap-1.5">
-            <ToneBadge tone="success">{t("正常", "Healthy")}</ToneBadge>
-            <ToneBadge tone="ai">AI</ToneBadge>
-          </div>
+          <ToneBadge tone="success">{t("正常", "Healthy")}</ToneBadge>
         </div>
 
         {/* Synced Input */}
@@ -1560,21 +1625,16 @@ function DualPolarityPane({
           aria-label={t("版本名称", "Release name")}
         />
 
-        {/* Synced Switch */}
-        <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-          <ToneSwitch
-            checked={autoDeploy}
-            onCheckedChange={onAutoDeployChange}
-            label={t("检查通过后自动发布", "Auto-publish when checks pass")}
-          />
-          <ToneBadge tone={autoDeploy ? "accent" : "neutral"}>
-            {autoDeploy ? t("开启", "ON") : t("关闭", "OFF")}
-          </ToneBadge>
-        </div>
+        {/* Synced Switch (no redundant ON/OFF repeat badge) */}
+        <ToneSwitch
+          checked={autoDeploy}
+          onCheckedChange={onAutoDeployChange}
+          label={t("检查通过后自动发布", "Auto-publish when checks pass")}
+        />
 
-        {/* Synced Compact Table Showing Elevated / Surface Layers */}
-        <div className="overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg)]">
-          <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+        {/* Synced Compact Surface Ladder (Hairline Divided) */}
+        <div className="border-y border-[var(--tone-border-subtle)]">
+          <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] py-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
             <span className="col-span-5">{t("面板层级", "Surface")}</span>
             <span className="col-span-4">{t("色值", "HEX")}</span>
             <span className="col-span-3 text-right">{t("层级", "Level")}</span>
@@ -1586,7 +1646,6 @@ function DualPolarityPane({
               hex: isDark
                 ? TONE_DEFAULT_CANVAS_SCHEMA.dark.bg.toUpperCase()
                 : TONE_DEFAULT_CANVAS_SCHEMA.light.bg.toUpperCase(),
-              tone: "neutral" as const,
               tag: "L0",
             },
             {
@@ -1595,7 +1654,6 @@ function DualPolarityPane({
               hex: isDark
                 ? TONE_DEFAULT_CANVAS_SCHEMA.dark.surface.toUpperCase()
                 : TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase(),
-              tone: "info" as const,
               tag: "L1",
             },
             {
@@ -1604,13 +1662,12 @@ function DualPolarityPane({
               hex: isDark
                 ? TONE_DEFAULT_CANVAS_SCHEMA.dark.stage.toUpperCase()
                 : TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase(),
-              tone: "warning" as const,
               tag: "L2",
             },
           ].map((row) => (
             <div
               key={row.roleEn}
-              className="grid grid-cols-12 items-center border-b border-[var(--tone-border-subtle)] px-2.5 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] last:border-b-0"
+              className="grid grid-cols-12 items-center border-b border-[var(--tone-border-subtle)] py-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] last:border-b-0"
             >
               <span className="col-span-5 font-medium text-[var(--tone-ink)]">
                 {t(row.roleZh, row.roleEn)}
@@ -1627,13 +1684,18 @@ function DualPolarityPane({
           ))}
         </div>
 
-        {/* Synced Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <ToneButton variant="primary" size="xs" onClick={onDeployClick}>
-            {t("发布", "Publish")}
+        {/* Synced Actions: Secondary Left, Single Focal CTA Right */}
+        <div className="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
+          <ToneButton variant="secondary" size="xs" onClick={onResetClick}>
+            {t("重置", "Reset")}
           </ToneButton>
-          <ToneButton variant="accent" size="xs" onClick={onDeployClick}>
-            {t("再次发布 #{deployCount}", "Publish again #{deployCount}", { deployCount })}
+          <ToneButton
+            variant={accentId === "obsidian" ? "primary" : "accent"}
+            size="xs"
+            onClick={onDeployClick}
+            className="tone-tabular"
+          >
+            {t("发布", "Publish")} #{deployCount}
           </ToneButton>
         </div>
       </div>
@@ -1643,10 +1705,14 @@ function DualPolarityPane({
 
 function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-foundations", locale);
-  const { mode } = useGallery();
+  const { mode, themeConfig, updateThemeConfig } = useGallery();
   const isDark = mode === "dark";
+  const accentId = themeConfig.accent ?? "obsidian";
+  const setAccentId = React.useCallback(
+    (next: string) => updateThemeConfig({ accent: next }),
+    [updateThemeConfig]
+  );
   const defaultReleaseTitle = t("2025 春季版本 2.4", "Spring Release 2.4");
-  const [accentId, setAccentId] = React.useState<string>("obsidian");
   const [titleInput, setTitleInput] = React.useState(defaultReleaseTitle);
   const [autoDeploy, setAutoDeploy] = React.useState(true);
   const [deployCount, setDeployCount] = React.useState(4);
@@ -1701,6 +1767,12 @@ function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?
     },
   ];
 
+  const handleResetDemo = () => {
+    setTitleInput(defaultReleaseTitle);
+    setAutoDeploy(true);
+    setDeployCount(4);
+  };
+
   const controlBar = (
     <SystemControlBar>
       <ToneSegmentedControl
@@ -1723,7 +1795,6 @@ function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?
           };
         })}
       />
-      <ToneBadge tone="success">{t("两侧实时同步", "Mirrored live")}</ToneBadge>
     </SystemControlBar>
   );
 
@@ -1734,6 +1805,7 @@ function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?
           polarity="light"
           locale={locale}
           scopedStyle={lightScope}
+          accentId={accentId}
           accentHex={derived.lightVars["--tone-accent"].toUpperCase()}
           wcagText={`${derived.wcag.lightInk.grade} ${derived.wcag.lightInk.formatted}`}
           titleInput={titleInput}
@@ -1742,12 +1814,14 @@ function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?
           onAutoDeployChange={setAutoDeploy}
           deployCount={deployCount}
           onDeployClick={() => setDeployCount((n) => n + 1)}
+          onResetClick={handleResetDemo}
         />
 
         <DualPolarityPane
           polarity="dark"
           locale={locale}
           scopedStyle={darkScope}
+          accentId={accentId}
           accentHex={derived.darkVars["--tone-accent"].toUpperCase()}
           wcagText={`${derived.wcag.darkInk.grade} ${derived.wcag.darkInk.formatted}`}
           titleInput={titleInput}
@@ -1756,11 +1830,12 @@ function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?
           onAutoDeployChange={setAutoDeploy}
           deployCount={deployCount}
           onDeployClick={() => setDeployCount((n) => n + 1)}
+          onResetClick={handleResetDemo}
         />
       </div>
 
       {/* Calibration Comparison Strip */}
-      <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 border-t border-[var(--tone-border-subtle)] pt-4 sm:grid-cols-4">
         {[
           {
             labelZh: "画布底色",
@@ -1815,13 +1890,7 @@ function DarkModeTopic({ locale, embedded = false }: { locale: Locale; embedded?
         <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           {t("深色模式", "Dark Mode")}
         </h2>
-        {controlBar}
         <SystemStageFrame id="dual-polarity-stage">{stageContent}</SystemStageFrame>
-        <SystemSpecFooter
-          id="reference-tokens-dark-mode"
-          tokensTitle={t("深色模式变量", "Dark Mode Tokens")}
-          tokens={tokens}
-        />
       </section>
     );
   }
@@ -1883,12 +1952,10 @@ function TypographyTopic({ locale }: { locale: Locale }) {
       roleEn: "Default body",
       sampleZh: "清晰舒展的正文与段落阅读体验",
       sampleEn: "Comfortable default body copy",
-      badge: t("默认", "Default"),
-      badgeTone: "accent" as const,
     },
     {
       token: "--tone-text-caption",
-      px: Math.max(basePx - 1, 14),
+      px: Math.max(basePx - 1, 13),
       roleZh: "常规控件 · 卡片",
       roleEn: "Controls & cards",
       sampleZh: "按钮、表单项、侧边栏与卡片正文",
@@ -1896,7 +1963,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-text-sm",
-      px: Math.max(basePx - 2, 13),
+      px: Math.max(basePx - 2, 12),
       roleZh: "次级 · 表格",
       roleEn: "Secondary & tables",
       sampleZh: "表格单元格、时间戳与代码读数",
@@ -1922,12 +1989,12 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-text-caption",
-      value: `${Math.max(basePx - 1, 14)}px (floor 14px)`,
+      value: `${Math.max(basePx - 1, 13)}px (floor 13px)`,
       note: t("常规控件、表单与卡片文字", "Standard controls, forms & cards"),
     },
     {
       token: "--tone-text-sm",
-      value: `${Math.max(basePx - 2, 13)}px (floor 13px)`,
+      value: `${Math.max(basePx - 2, 12)}px (floor 12px)`,
       note: t("表格、次级标签与代码读数", "Tables, secondary metadata & code"),
     },
     {
@@ -1974,7 +2041,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl
             ariaLabel={t("基准字号缩放", "Base UI font scale")}
             size="sm"
@@ -2003,6 +2070,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
             variant="secondary"
             size="xs"
             onClick={() => setScenarioIdx((n) => (n + 1) % FINANCIAL_SCENARIOS.length)}
+            className="tone-touch-target"
           >
             <RefreshCw className="size-3" />
             <span>{t("换一组数字", "New numbers")}</span>
@@ -2012,7 +2080,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="type-specimen"
-        tocLabel={t("字号阶梯、等宽与字重", "Type floor, tabular & weights")}
+        label={t("字号阶梯、等宽与字重", "Type floor, tabular & weights")}
       >
         <div data-tone-font-size={fontScale} className="space-y-4">
           {/* Built-in 4-Role SIL OFL 1.1 Typeface Architecture */}
@@ -2049,7 +2117,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 roleZh: "精选可变中文（可切换）",
                 roleEn: "Curated Variable CJK",
                 family: "MiSans VF / HarmonyOS / OPPO",
-                token: "100% · Theme Studio",
+                token: "size-adjust: 100%",
                 sampleZh: "克制清晰、挺拔耐读",
                 sampleEn: "简体中文 · 4 套大厂预设",
                 style: {
@@ -2139,7 +2207,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: ToneProse Editorial Card + CLI Code Line + Shortcuts */}
             <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
-              <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5">
+              <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5">
                 <ToneProse size="sm" lang={locale}>
                   <h3>{t("中英混排", "Latin and CJK")}</h3>
                   <p>
@@ -2165,12 +2233,12 @@ function TypographyTopic({ locale }: { locale: Locale }) {
               </div>
 
               {/* CLI Mono Line & Kbd Strip */}
-              <div className="space-y-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+              <div className="space-y-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <span className="font-mono">--tone-font-mono</span>
                   <span className="font-mono">0123456789</span>
                 </div>
-                <div className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2">
+                <div className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2">
                   <code
                     style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
                     className="whitespace-nowrap text-[var(--tone-ink)]"
@@ -2243,7 +2311,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
               </div>
 
               {/* 400 / 500 / 600 Weight Ladder */}
-              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg)]">
+              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
                 {[
                   {
                     weight: 400,
@@ -2386,7 +2454,7 @@ const SPACING_RULER = [
 
 function SpacingGuideBadge({ px, label }: { px: number; label?: string }) {
   return (
-    <span className="tone-tabular inline-flex items-center gap-1 rounded-[4px] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]">
+    <span className="tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]">
       <span>{px}px</span>
       {label ? <span className="text-[var(--tone-ink-muted)]">{label}</span> : null}
     </span>
@@ -2410,13 +2478,13 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
     },
     {
       token: "--tone-gap-field",
-      value: "12px",
-      note: t("表单字段与控件组间距", "Form field & control rhythm"),
+      value: "12px (8 / 12 / 16)",
+      note: t("表单字段与控件组间距（默认档）", "Form field & control rhythm (default tier)"),
     },
     {
       token: "--tone-card-p",
-      value: "20px",
-      note: t("标准卡片内边距", "Standard card internal padding"),
+      value: "20px (14 / 20 / 24)",
+      note: t("标准卡片内边距（默认档）", "Standard card internal padding (default tier)"),
     },
     {
       token: "--tone-gap-section",
@@ -2433,7 +2501,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
           <ToneSegmentedControl
             ariaLabel={t("切换响应式断点", "Switch responsive breakpoint")}
             size="sm"
@@ -2475,7 +2543,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                 {Array.from({ length: meta.cols }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-full rounded-[4px] bg-[var(--tone-accent)]/[0.06] ring-1 ring-[var(--tone-accent)]/12"
+                    className="h-full rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent)]/[0.06] ring-1 ring-[var(--tone-accent)]/12"
                   />
                 ))}
               </div>
@@ -2485,13 +2553,15 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
               {/* 1. Page Header Skeleton */}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center gap-2">
-                  <Layers className="size-4 text-[var(--tone-ink-muted)]" />
                   <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                     {t(meta.sceneZh, meta.sceneEn)}
                   </span>
+                  <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {meta.widthLabel}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  {showGuides ? <SpacingGuideBadge px={6} label="inline" /> : null}
+                  {showGuides ? <SpacingGuideBadge px={6} label={t("行内", "inline")} /> : null}
                 </div>
               </div>
 
@@ -2500,11 +2570,11 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                 className={[
                   "flex items-center justify-center transition-[height,margin,background-color,border-color]",
                   showGuides
-                    ? "my-1.5 h-7 rounded border border-dashed border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/60"
+                    ? "my-1.5 h-7 rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/60"
                     : "h-6",
                 ].join(" ")}
               >
-                {showGuides ? <SpacingGuideBadge px={24} label="section" /> : null}
+                {showGuides ? <SpacingGuideBadge px={24} label={t("区块", "section")} /> : null}
               </div>
 
               {/* 2. Responsive Grid Cards */}
@@ -2566,11 +2636,11 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                 className={[
                   "flex items-center justify-center transition-[height,margin,background-color,border-color]",
                   showGuides
-                    ? "my-1.5 h-7 rounded border border-dashed border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/50"
+                    ? "my-1.5 h-7 rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/50"
                     : "h-4",
                 ].join(" ")}
               >
-                {showGuides ? <SpacingGuideBadge px={16} label="gutter" /> : null}
+                {showGuides ? <SpacingGuideBadge px={16} label={t("栏距", "gutter")} /> : null}
               </div>
 
               {/* 3. Form Field Group + 65ch Prose Block */}
@@ -2580,7 +2650,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                     <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                       {t("表单字段", "Form fields")}
                     </span>
-                    {showGuides ? <SpacingGuideBadge px={12} label="field" /> : null}
+                    {showGuides ? <SpacingGuideBadge px={12} label={t("字段", "field")} /> : null}
                   </div>
                   <div className="space-y-3">
                     <ToneInput
@@ -2593,21 +2663,28 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                       }}
                       aria-label={t("域名示例", "Domain sample")}
                     />
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <ToneButton variant="primary" size="xs" onClick={() => setDomainSaved(true)}>
-                        {domainSaved ? t("已保存", "Saved") : t("保存", "Save")}
-                      </ToneButton>
-                      <ToneButton
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => {
-                          setDomainValue("tonenote.chendahuang.com");
-                          setDomainSaved(false);
-                        }}
-                      >
-                        {t("重置", "Reset")}
-                      </ToneButton>
-                      {showGuides ? <SpacingGuideBadge px={6} /> : null}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div>{showGuides ? <SpacingGuideBadge px={6} /> : null}</div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <ToneButton
+                          variant="secondary"
+                          size="xs"
+                          onClick={() => {
+                            setDomainValue("tonenote.chendahuang.com");
+                            setDomainSaved(false);
+                          }}
+                        >
+                          {t("重置", "Reset")}
+                        </ToneButton>
+                        <ToneButton
+                          variant="primary"
+                          size="xs"
+                          onClick={() => setDomainSaved(true)}
+                          className="min-w-[68px]"
+                        >
+                          {domainSaved ? t("已保存", "Saved") : t("保存", "Save")}
+                        </ToneButton>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2639,7 +2716,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
           </div>
 
           {/* 4px Spacing Scale Ruler */}
-          <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+          <div className="border-t border-[var(--tone-border-subtle)] pt-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t("间距刻度", "Spacing scale")}
@@ -2648,7 +2725,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                 --tone-space-1 .. 16
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
               {SPACING_RULER.map((sp) => {
                 const copied = copiedKey === sp.token;
                 return (
@@ -2656,7 +2733,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                     key={sp.token}
                     type="button"
                     onClick={() => copy(sp.token, `var(${sp.token})`)}
-                    className="tone-focus flex w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-sm)] px-1.5 py-1.5 text-left hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-sm)] px-1.5 py-1.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)] sm:min-h-[36px]"
                   >
                     <span className="tone-tabular w-12 shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {copied ? "✓" : `${sp.px}px`}
@@ -2664,7 +2741,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                     <div className="min-w-0 flex-1">
                       <div
                         style={{ width: `${Math.max(6, Math.min(100, (sp.px / 64) * 100))}%` }}
-                        className="h-2 rounded-full bg-[var(--tone-primary)]/80"
+                        className="h-2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]/80"
                       />
                     </div>
                     <code className="shrink-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -2764,6 +2841,17 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
   const { copiedKey, copy } = useCopyToken();
   const [density, setDensity] = React.useState<DensityMode>("default");
   const [filterText, setFilterText] = React.useState("");
+  const [rows, setRows] = React.useState<
+    Array<{
+      id: string;
+      zh: string;
+      en: string;
+      tone: "success" | "info" | "warning" | "ai";
+      tagZh: string;
+      tagEn: string;
+      ms: string;
+    }>
+  >(() => [...DENSITY_ROWS]);
   const [selectedId, setSelectedId] = React.useState<string>("TN-201");
   const [emailNotify, setEmailNotify] = React.useState(true);
   const [webhookUrl, setWebhookUrl] = React.useState("https://api.tonenote.dev/hooks");
@@ -2771,7 +2859,25 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
 
   const spec = DENSITY_SPECS[density];
 
-  const visibleRows = DENSITY_ROWS.filter((r) => {
+  const handleAddRow = () => {
+    const nextNum = 201 + rows.length;
+    const nextId = `TN-${nextNum}`;
+    setRows((prev) => [
+      {
+        id: nextId,
+        zh: "新建设计评审",
+        en: "New design review",
+        tone: "info",
+        tagZh: "进行中",
+        tagEn: "In progress",
+        ms: "17:10",
+      },
+      ...prev,
+    ]);
+    setSelectedId(nextId);
+  };
+
+  const visibleRows = rows.filter((r) => {
     if (!filterText.trim()) return true;
     const q = filterText.trim().toLowerCase();
     return (
@@ -2806,15 +2912,15 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
 
   const controlBar = (
     <SystemControlBar>
-      <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+      <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
         <ToneSegmentedControl
           ariaLabel={t("切换信息密度档位", "Switch density tier")}
           size="sm"
           value={density}
           onChange={setDensity}
           options={[
-            { value: "compact", label: t("紧凑 Compact · 30px", "Compact · 30px") },
-            { value: "default", label: t("默认 Default · 36px", "Default · 36px") },
+            { value: "compact", label: t("紧凑 · 30px", "Compact · 30px") },
+            { value: "default", label: t("默认 · 36px", "Default · 36px") },
             { value: "spacious", label: t("宽松 · 44px", "Spacious · 44px") },
           ]}
         />
@@ -2836,7 +2942,7 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
             key={item.k}
             type="button"
             onClick={() => copy(item.k, `var(${item.k})`)}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus min-h-[44px] cursor-pointer rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
           >
             <div className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               {copiedKey === item.k ? t("已复制", "Copied") : item.k}
@@ -2865,17 +2971,14 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
             onChange={(e) => setFilterText(e.target.value)}
             leadingIcon={<Search className="size-3.5" />}
             placeholder={t("搜索任务...", "Search tasks...")}
+            clearable
+            onClear={() => setFilterText("")}
             wrapperClassName="min-w-[160px] flex-1"
           />
-          <div className="flex items-center gap-2">
-            <ToneButton variant="secondary" onClick={() => setFilterText("")}>
-              {t("清空", "Clear")}
-            </ToneButton>
-            <ToneButton variant="primary">
-              <Plus className="size-3.5" />
-              <span>{t("新建", "New")}</span>
-            </ToneButton>
-          </div>
+          <ToneButton variant="secondary" onClick={handleAddRow}>
+            <Plus className="size-3.5" />
+            <span>{t("新建", "New")}</span>
+          </ToneButton>
         </div>
 
         {/* 2. Data List + 3. Settings Form */}
@@ -2962,6 +3065,8 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
               <ToneButton
                 variant="secondary"
                 onClick={() => {
+                  setRows([...DENSITY_ROWS]);
+                  setSelectedId("TN-201");
                   setWebhookUrl("https://api.tonenote.dev/hooks");
                   setEmailNotify(true);
                   setDensitySaved(false);
@@ -2969,7 +3074,11 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
               >
                 {t("重置", "Reset")}
               </ToneButton>
-              <ToneButton variant="primary" onClick={() => setDensitySaved(true)}>
+              <ToneButton
+                variant="primary"
+                onClick={() => setDensitySaved(true)}
+                className="min-w-[88px]"
+              >
                 {densitySaved ? t("已保存", "Saved") : t("保存变更", "Save Changes")}
               </ToneButton>
             </div>

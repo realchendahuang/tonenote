@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { createToneIndicatorTracker } from "@tonenote/core/motion";
 import { triggerToneSound } from "@tonenote/core/sound";
-import { computed, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
 export interface ToneSegmentedOption {
   value: string;
@@ -25,6 +26,25 @@ const emit = defineEmits<{
 
 const groupRef = ref<HTMLElement | null>(null);
 const buttonRefs = ref<Array<HTMLButtonElement | null>>([]);
+let indicatorTracker: { sync: () => void; destroy: () => void } | null = null;
+
+onMounted(() => {
+  if (groupRef.value) {
+    indicatorTracker = createToneIndicatorTracker(groupRef.value);
+  }
+});
+
+onUnmounted(() => {
+  indicatorTracker?.destroy();
+  indicatorTracker = null;
+});
+
+watch(
+  () => [props.modelValue, props.options.length],
+  () => {
+    void nextTick(() => indicatorTracker?.sync());
+  }
+);
 
 const tabStopIndex = computed(() => {
   const activeIdx = props.options.findIndex(
@@ -50,6 +70,7 @@ function select(value: string, focusIdx?: number) {
 }
 
 function handleKeyDown(e: KeyboardEvent, idx: number) {
+  if (e.isComposing || e.keyCode === 229) return;
   const enabled = props.options.map((opt, i) => (opt.disabled ? -1 : i)).filter((i) => i >= 0);
   if (enabled.length === 0) return;
 
@@ -84,7 +105,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
       "
       type="button"
       role="radio"
-      class="tone-segmented-item tone-focus"
+      class="tone-segmented-item tone-focus tone-touch-target"
       :disabled="opt.disabled"
       :aria-checked="modelValue === opt.value ? 'true' : 'false'"
       :data-state="modelValue === opt.value ? 'active' : 'inactive'"

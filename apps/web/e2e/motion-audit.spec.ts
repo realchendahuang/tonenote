@@ -161,6 +161,11 @@ test.describe("Tone UI Real-Browser Motion Safety Gate (Light + Dark × Desktop 
       baseURL,
     }) => {
       test.setTimeout(90_000);
+      const nativeDialogs: string[] = [];
+      page.on("dialog", async (dialog) => {
+        nativeDialogs.push(`${target.route}: ${dialog.type()}("${dialog.message().slice(0, 80)}")`);
+        await dialog.dismiss().catch(() => {});
+      });
       const origin = baseURL ?? "http://127.0.0.1:4197";
       const fullUrl = new URL(target.route, origin).href;
       const cdp = await page.context().newCDPSession(page);
@@ -194,6 +199,10 @@ test.describe("Tone UI Real-Browser Motion Safety Gate (Light + Dark × Desktop 
         });
 
         const hardErrors = formatHardErrors(report.findings);
+        expect(
+          nativeDialogs,
+          `${target.route} zero native window.alert/confirm/prompt dialogs (P1-10)`
+        ).toEqual([]);
         expect(
           hardErrors,
           `${target.route} motion hard errors (warnings=${report.warningCount})`

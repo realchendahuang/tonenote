@@ -684,10 +684,11 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const glassBarBlocks = [
       ...tokensCss.matchAll(/(?:^|\n)\s*\.tone-glass-bar\s*\{([\s\S]*?)\}/g),
     ].map((m) => m[1]!);
-    expect(glassBarBlocks.length).toBeGreaterThanOrEqual(2);
+    expect(glassBarBlocks.length).toBe(1);
     for (const block of glassBarBlocks) {
       expect(block).toContain("background-image: none;");
       expect(block).not.toContain("var(--tone-glass-fill)");
+      expect(block).not.toContain("backdrop-filter:");
       expect(block).not.toContain("brightness(");
     }
 
@@ -696,10 +697,11 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
         /(?:^|\n)\s*\.tone-scroll-header\[data-scrolled="true"\]\s*\{([\s\S]*?)\}/g
       ),
     ].map((m) => m[1]!);
-    expect(scrollHeaderBlocks.length).toBeGreaterThanOrEqual(2);
+    expect(scrollHeaderBlocks.length).toBe(1);
     for (const block of scrollHeaderBlocks) {
       expect(block).toContain("background-image: none;");
       expect(block).not.toContain("var(--tone-glass-fill)");
+      expect(block).not.toContain("backdrop-filter:");
       expect(block).not.toContain("brightness(");
     }
 

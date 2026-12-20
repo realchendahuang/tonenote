@@ -6,16 +6,13 @@ const dict: ContentDictionary = {
   "Boosts borders, ink & focus outline": "테두리, 잉크 대비 및 이중 포커스 링 강화",
   "OS high-contrast tokens + explicit borders": "OS 고대비 토큰 + 명시적 컨트롤 테두리",
   "Polite for sync, alert for critical errors": "일반 확인은 polite, 치명적 오류는 alert 사용",
-  "Less motion": "동작 줄이기",
-  "Solid backgrounds": "불투명 배경",
+  Preferences: "환경 설정",
   "High contrast": "고대비",
   "Follow system colors": "시스템 색상 따르기",
   Reset: "초기화",
-  Preferences: "환경 설정",
   "Production release": "프로덕션 릴리스",
-  "WCAG AA Pass": "WCAG AA 충족",
-  "Saving...": "저장 중…",
   "Save settings": "설정 저장",
+  "Saving...": "저장 중…",
   "Notification URL": "알림 URL",
   "Auto check": "자동 검사",
   "ARIA live announcements": "ARIA 실시간 안내",
@@ -24,6 +21,18 @@ const dict: ContentDictionary = {
   "Settings saved (#{liveCount})": "설정이 저장되었습니다 ({liveCount}번째 안내)",
   "Signing key expired (#{liveCount})": "서명 키가 만료되었습니다 ({liveCount}번째 경고)",
   "Reference Tokens": "참조 토큰",
+  Back: "뒤로",
+  "Workspace Settings": "워크스페이스 설정",
+  "Design tokens": "디자인 토큰 동기화",
+  Reviewed: "검토 완료",
+  "Token updates are reviewed and ready to ship":
+    "디자인 토큰 업데이트 검토가 완료되어 배포할 준비가 되었습니다",
+  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
+    "이번 릴리스의 색상 및 간격 토큰이 대비 검증을 통과했습니다. 승인하면 웹과 네이티브 저장소에 일괄 동기화됩니다.",
+  "Contrast checked": "대비 검증 통과",
+  "Approve & Publish": "승인 및 배포",
+  "See changes": "변경 내용 보기",
+  "Keep reviewing": "계속 검토",
   "Mirrors directional arrows & chevrons only": "화살표 및 셰브런 등 방향성 아이콘만 좌우 반전",
   "Replaces physical left/right spacing": "물리적 좌우 여백(pl/pr/ml/mr) 대체",
   "Accent borders & alignment follow dir": "시작 강조선과 텍스트 정렬이 dir에 따라 자동 전환",
@@ -32,6 +41,7 @@ const dict: ContentDictionary = {
   "Arabic (RTL)": "아랍어 (RTL)",
   "Long copy (DE)": "긴 텍스트 (DE)",
   "Bidi layout": "양방향 레이아웃",
+  "RTL & I18n Tokens": "RTL과 국제화 변수",
   "Component reuses": "컴포넌트 재사용 횟수",
   "Accessibility checks passed": "접근성 검사 통과 항목",
   "Median response (ms)": "중앙값 응답 시간 (ms)",
@@ -50,25 +60,25 @@ const dict: ContentDictionary = {
   "Offline\u0000断网": "오프라인",
   Report: "리포트",
   "Offline\u0000离线只读": "오프라인 읽기 전용",
-  Live: "실시간 연결",
-  "{queuedEdits} queued": "{queuedEdits}건 대기 중",
+  "Real-time": "실시간",
   "Queue note (+1)": "로컬 메모 추가 (+1)",
   "Publish (online only)": "게시 (온라인 전용)",
   "Print\u0000打印预览": "인쇄 미리보기",
   Export: "내보내기",
+  Exported: "내보냄",
   "You are offline · Showing cached snapshot":
     "오프라인 상태입니다 · 캐시된 스냅샷을 표시 중입니다",
   Retry: "다시 시도",
   "Reconnect & Sync": "다시 연결 및 동기화",
   "{queuedEdits} locally queued edits will sync automatically once online{v1}.":
     "로컬 대기열에 저장된 {queuedEdits}건의 편집 내역은 온라인 복구 시 자동으로 동기화됩니다{v1}.",
+  " (retried {retryAttempts}×)": " ({retryAttempts}회 재시도)",
   "Tone UI Quality Report · Nov 2026": "Tone UI 품질 리포트 · 2026년 11월",
   "Page 1 of 1": "1 / 1페이지",
   "Q4 Design System Quality Report": "Q4 디자인 시스템 품질 리포트",
   "Period: 2026-11-01 — 2026-11-30": "기간: 2026-11-01 — 2026-11-30",
   "Status: Passed": "상태: 통과",
   "Cached 3m ago": "3분 전 캐시됨",
-  "Real-time": "실시간",
   Metric: "지표",
   "This month": "이번 달",
   Change: "변동",
@@ -78,25 +88,23 @@ const dict: ContentDictionary = {
   "Equal-weight Decline and Allow": "거부와 허용 버튼의 시각적 비중을 동일하게 유지",
   "Telemetry & AI grants revocable anytime": "원격 측정 및 AI 권한은 언제든 즉시 철회 가능",
   "Turn off all sharing": "모든 공유 끄기",
-  "Ask again": "다시 묻기",
+  Undo: "실행 취소",
   enabled: "개 활성화됨",
   Privacy: "개인정보 보호",
   "Keys stay hidden by default": "키와 전화번호는 기본적으로 숨김 처리됩니다",
   "Auto-mask in {remaskLeft}s": "{remaskLeft}초 후 자동 마스킹",
-  Masked: "마스킹됨",
   "Production key · Read-only": "프로덕션 키 · 읽기 전용",
   "Hide API key": "API 키 숨기기",
   "Reveal API key": "API 키 표시",
-  Hide: "숨기기",
   Reveal: "표시",
-  Copied: "복사됨",
+  Hide: "숨기기",
   "Copy\u0000复制": "복사",
+  Copied: "복사됨",
   "Recovery phone": "복구용 전화번호",
   "Hold to reveal": "길게 눌러 표시",
   "Clipboard on paste": "붙여넣기 시 클립보드 읽기",
   Granted: "허용됨",
   Declined: "거부됨",
-  Pending: "대기 중",
   "Once allowed, pasted color values are recognized on your device. Turn it off anytime.":
     "허용하면 붙여넣은 색상 값을 기기 내에서 자동으로 인식합니다. 언제든지 끌 수 있습니다.",
   "No problem — you can type color values by hand, nothing is limited.":
@@ -116,23 +124,63 @@ const dict: ContentDictionary = {
   "Sync changes to your own service": "자체 서비스로 변경 사항 동기화",
   "On · Pushes on change": "켜짐 · 변경 시 푸시",
   "Off · No external calls": "꺼짐 · 외부 전송 없음",
+  "base.json installs Sand tokens, 3-tier density & G² radii":
+    "base.json이 Sand 토큰, 3단계 밀도 및 G² 모서리 곡률을 설치합니다",
+  "L1–L4 copy clean source directly into src/components/ui/":
+    "L1–L4가 깔끔한 소스를 src/components/ui/에 직접 복사합니다",
+  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
+    "정적 themes/<preset>.json 또는 오프라인 tone.mjs theme가 라이트·다크 AA 조합을 산출합니다",
+  "Built on @base-ui/react with keyboard & ARIA semantics":
+    "@base-ui/react 기반에 키보드 탐색과 ARIA 시맨틱이 내장되어 있습니다",
   "Registry Index": "레지스트리 색인",
   "Base Tokens": "기본 토큰",
   "Theme Preset": "테마 프리셋",
+  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
+    "동적 UIColor/NSColor trait이 라이트·다크 sRGB를 자동 전환합니다",
+  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
+    "표면에는 .continuous 연속 곡률을 적용하고 플로팅 크롬은 .glassEffect()와 브리지합니다",
+  "Standalone SwiftPM GenUI package (packages/native-swift) ships 59 SwiftUI components & Flat Element Map renderer":
+    "독립 SwiftPM 네이티브 GenUI 패키지(packages/native-swift)가 59개 SwiftUI 컴포넌트와 Flat Element Map 렌더러를 내장합니다",
+  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
+    "음향·촉각 큐가 UIFeedbackGenerator에 1:1 매핑되며 웹 토큰과 드리프트 없이 일치합니다",
   "SwiftUI Tokens": "SwiftUI 토큰",
-  "58-Comp SwiftPM Package": "58개 컴포넌트 SwiftPM 패키지",
+  "SwiftPM GenUI Package": "SwiftPM GenUI 패키지",
+  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
+    "Material 3 라이트·다크 ColorScheme과 concentricRadius() 헬퍼를 내보냅니다",
+  "RenderEffect blur on API 31+; solid opaque fallback below":
+    "API 31+에서는 RenderEffect 블러를 적용하고 하위 버전에서는 솔리드 폴백으로 전환합니다",
+  "Standalone Gradle Compose GenUI package (packages/native-kotlin) verified under Light/Dark Skiko rendering":
+    "독립 Gradle Compose GenUI 패키지(packages/native-kotlin)가 Skiko 라이트·다크 렌더링 검증을 통과했습니다",
+  "Tactile cues map directly to Compose HapticFeedbackType":
+    "촉각 큐가 Compose HapticFeedbackType에 직접 매핑됩니다",
   "Compose Theme": "Compose 테마",
-  "58-Comp Compose Package": "58개 컴포넌트 Compose 패키지",
+  "Compose GenUI Package": "Compose GenUI 패키지",
   "WeChat Mini Program": "WeChat 미니 프로그램",
+  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
+    "page 노드에 --tone-* 토큰을 선언하며 다크 모드 미디어 쿼리와 .tone-dark 수동 전환을 지원합니다",
+  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
+    "단일 @import로 .tone-card, .tone-optical-grid 및 안전 영역 토큰을 제공합니다",
+  "Standalone Mini Program GenUI package (packages/native-miniprogram) with native components & state binding":
+    "독립 미니프로그램 GenUI 패키지(packages/native-miniprogram)가 네이티브 컴포넌트와 양방향 상태 바인딩을 지원합니다",
+  "Zero build plugin required; renders the same declarative ToneSpec JSON":
+    "별도 빌드 플러그인 없이 동일한 선언적 ToneSpec JSON을 그대로 렌더링합니다",
   "WXSS Styles": "WXSS 스타일시트",
-  "58-Comp MiniProgram Package": "58개 컴포넌트 미니 프로그램 패키지",
+  "MiniProgram GenUI Package": "미니프로그램 GenUI 패키지",
+  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
+    "Style Dictionary 파이프라인용 W3C DTCG 2025.10 및 라이트·다크 Figma Variables를 내보냅니다",
+  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
+    "순수 정적 OpenUI 라이브러리(openui-library.json), Google A2UI 1.0 카탈로그(a2ui-catalog.json) 및 L2 GenUI 가이드를 배포합니다",
+  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
+    "8개 채널 Anti-LCD IM/이메일 컴파일러 엔진(Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)을 기본 포함합니다",
+  "Zero-server llms.txt + static/visual/motion CLI (zero-Playwright CDP) + W3C WebMCP bridge":
+    "서버리스 llms.txt 직독 + 정적/시각/모션 3계층 무-Playwright CDP CLI(tone.mjs verify --motion / compare / spring) + W3C WebMCP 브리지",
   "GenUI Guide": "GenUI 가이드",
   "OpenUI Library": "OpenUI 라이브러리",
   "A2UI 1.0 Catalog": "A2UI 1.0 카탈로그",
   "8 IM/Email Channels": "8개 메신저·이메일 채널",
   "W3C DTCG JSON": "W3C DTCG JSON",
   "Figma Variables": "Figma 변수",
-  "52-Rule Catalog": "52개 규칙 카탈로그",
+  "Audit Rule Catalog": "감사 규칙 카탈로그",
   "packages/native-swift + adaptive sRGB / .continuous / .glassEffect":
     "packages/native-swift + 적응형 sRGB / .continuous / .glassEffect",
   "packages/native-kotlin + M3 ColorScheme + concentricRadius":
@@ -143,8 +191,8 @@ const dict: ContentDictionary = {
     "VitePress, Starlight 및 Fumadocs용 하드코딩 제로 시맨틱 CSS 브리지",
   "packages/native-miniprogram + page vars & .tone-dark":
     "packages/native-miniprogram + page 변수 및 .tone-dark",
-  "Single-source 58-comp OpenUI & Google A2UI 1.0 manifests":
-    "단일 소스 58개 컴포넌트 OpenUI 및 Google A2UI 1.0 매니페스트",
+  "Single-source OpenUI & Google A2UI 1.0 manifests":
+    "단일 소스 OpenUI · Google A2UI 1.0 정적 매니페스트",
   "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email":
     "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram 및 이메일",
   "2025.10 exchange standard + Light/Dark modes & codeSyntax":
@@ -167,8 +215,7 @@ const dict: ContentDictionary = {
   "Compound sub-part hierarchy, semantic data-slot map, and minimal JSX skeleton.":
     "복합 하위 파트 계층, 시맨틱 data-slot 구조 및 최소 JSX 스켈레톤을 제시합니다.",
   "Props & Types": "Props 및 타입",
-  "Auto-extracted from TypeScript AST and JSDoc comments with zero manual drift.":
-    "TypeScript AST와 JSDoc 주석에서 자동 추출하여 문서 불일치를 원천 차단합니다.",
+  "Auto-extracted from TypeScript AST and JSDoc.": "TypeScript AST와 JSDoc에서 자동 추출합니다.",
   Accessibility: "접근성",
   "Documents ARIA roles, keyboard maps, focus recovery, and CJK IME safety.":
     "ARIA 역할, 키보드 맵, 포커스 복구 및 CJK IME 안전성을 명세합니다.",
@@ -185,12 +232,16 @@ const dict: ContentDictionary = {
   "Cross-framework class & data-* contract": "프레임워크 간 공통 클래스 및 data-* 계약",
   "AST-generated component docs & props": "AST 기반 컴포넌트 문서 및 Props 자동 생성",
   "Composition over Prop Soup": "Prop 남발 대신 조합 우선",
+  Badge: "배지",
+  Action: "동작",
+  Footer: "푸터",
   "Release · v1.0": "릴리스 · v1.0",
   Ready: "준비 완료",
   Edit: "편집",
   "Each sub-part composes independently—adding or removing slots requires zero new boolean props.":
     "각 하위 파트가 독립적으로 조합되므로 슬롯을 추가하거나 제거할 때 불리언 prop을 늘릴 필요가 없습니다.",
   Publish: "게시",
+  Published: "게시됨",
   "Headless behavior & ARIA": "헤드리스 동작 및 ARIA",
   "Styled + data-slot unit": "시맨틱 스타일 + data-slot 단위",
   "Composed domain pattern": "조합형 도메인 패턴",
@@ -239,7 +290,7 @@ const dict: ContentDictionary = {
   Submitted: "제출됨",
   "Blocked Enter during composition: {value}": "조합 중 Enter 입력이 차단되었습니다: {value}",
   "Submitted cleanly: {value}": "정상 제출되었습니다: {value}",
-  "Press Enter to verify guard": "Enter를 눌러 보호 동작을 확인하십시오",
+  "Press Enter to verify guard": "Enter를 눌러 보호 동작을 확인해 주세요",
   "Full keyboard map": "전체 키보드 맵",
   "Double-ring focus": "이중 포커스 링",
   "Synced with data-*": "data-* 속성 동기화",
@@ -249,62 +300,6 @@ const dict: ContentDictionary = {
   "Component Docs Anatomy": "컴포넌트 문서 6단계 구조",
   "Component docs sections": "컴포넌트 문서 섹션",
   "Reference Contracts": "참조 계약",
-  Back: "뒤로",
-  "Workspace Settings": "워크스페이스 설정",
-  "Design tokens": "디자인 토큰 동기화",
-  Reviewed: "검토 완료",
-  "Token updates are reviewed and ready to ship":
-    "디자인 토큰 업데이트 검토가 완료되어 배포할 준비가 되었습니다",
-  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
-    "이번 릴리스의 색상 및 간격 토큰이 대비 검증을 통과했습니다. 승인하면 웹과 네이티브 저장소에 일괄 동기화됩니다.",
-  "Contrast checked": "대비 검증 통과",
-  "Approve & Publish": "승인 및 배포",
-  "See changes": "변경 내용 보기",
-  "Keep reviewing": "계속 검토",
-  " (retried {retryAttempts}×)": " ({retryAttempts}회 재시도)",
-  "base.json installs Sand tokens, 3-tier density & G² radii":
-    "base.json이 Sand 토큰, 3단계 밀도 및 G² 모서리 곡률을 설치합니다",
-  "L1–L4 copy clean source directly into src/components/ui/":
-    "L1–L4가 깔끔한 소스를 src/components/ui/에 직접 복사합니다",
-  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
-    "정적 themes/<preset>.json 또는 오프라인 tone.mjs theme가 라이트·다크 AA 조합을 산출합니다",
-  "Built on @base-ui/react with keyboard & ARIA semantics":
-    "@base-ui/react 기반에 키보드 탐색과 ARIA 시맨틱이 내장되어 있습니다",
-  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
-    "동적 UIColor/NSColor trait이 라이트·다크 sRGB를 자동 전환합니다",
-  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
-    "표면에는 .continuous 연속 곡률을 적용하고 플로팅 크롬은 .glassEffect()와 브리지합니다",
-  "Standalone SwiftPM GenUI package (packages/native-swift) ships 58 SwiftUI components & Flat Element Map renderer":
-    "독립 SwiftPM GenUI 패키지(packages/native-swift)가 58개 SwiftUI 컴포넌트와 Flat Element Map 렌더러를 제공합니다",
-  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
-    "음향·촉각 큐가 UIFeedbackGenerator에 1:1 매핑되며 웹 토큰과 드리프트 없이 일치합니다",
-  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
-    "Material 3 라이트·다크 ColorScheme과 concentricRadius() 헬퍼를 내보냅니다",
-  "RenderEffect blur on API 31+; solid opaque fallback below":
-    "API 31+에서는 RenderEffect 블러를 적용하고 하위 버전에서는 솔리드 폴백으로 전환합니다",
-  "Standalone Gradle Compose GenUI package (packages/native-kotlin) ships 58 components verified under Light/Dark Skiko rendering":
-    "독립 Gradle Compose GenUI 패키지(packages/native-kotlin)가 라이트·다크 Skiko 렌더링으로 검증된 58개 컴포넌트를 제공합니다",
-  "Tactile cues map directly to Compose HapticFeedbackType":
-    "촉각 큐가 Compose HapticFeedbackType에 직접 매핑됩니다",
-  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
-    "page 노드에 --tone-* 토큰을 선언하며 다크 모드 미디어 쿼리와 .tone-dark 수동 전환을 지원합니다",
-  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
-    "단일 @import로 .tone-card, .tone-optical-grid 및 안전 영역 토큰을 제공합니다",
-  "Standalone Mini Program GenUI package (packages/native-miniprogram) covers 58 native components & state binding":
-    "독립 미니프로그램 GenUI 패키지(packages/native-miniprogram)가 58개 네이티브 컴포넌트와 상태 바인딩을 지원합니다",
-  "Zero build plugin required; renders the same declarative ToneSpec JSON":
-    "별도 빌드 플러그인 없이 동일한 선언적 ToneSpec JSON을 그대로 렌더링합니다",
-  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
-    "Style Dictionary 파이프라인용 W3C DTCG 2025.10 및 라이트·다크 Figma Variables를 내보냅니다",
-  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
-    "순수 정적 OpenUI 라이브러리(openui-library.json), Google A2UI 1.0 카탈로그(a2ui-catalog.json) 및 L2 GenUI 가이드를 배포합니다",
-  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
-    "8개 채널 Anti-LCD IM/이메일 컴파일러 엔진(Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)을 기본 포함합니다",
-  "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
-    "서버리스 llms.txt + 52개 3계층 CLI(무Playwright CDP 기반 정적 24 + 시각 16 + 모션 12) + W3C WebMCP 브리지를 제공합니다",
-  "Auto-extracted from TypeScript AST and JSDoc.": "TypeScript AST와 JSDoc에서 자동 추출합니다.",
-  "RTL & I18n Tokens": "RTL과 국제화 변수",
-  "Privacy & Trust Tokens": "개인정보와 신뢰 변수",
 };
 
 export default dict;

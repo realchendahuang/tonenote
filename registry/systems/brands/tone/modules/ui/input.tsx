@@ -5,7 +5,13 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { resolveToneTransition, TONE_ERROR_SHAKE, TONE_EXIT_TRANSITION } from "../motion-tokens";
-import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  isImeComposing,
+  mergeRefs,
+  useIsomorphicLayoutEffect,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -49,6 +55,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     value,
     defaultValue,
     onChange,
+    onKeyDown,
     "aria-invalid": ariaInvalidProp,
     "aria-describedby": ariaDescribedbyProp,
     ...rest
@@ -110,6 +117,14 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     onChange?.(e);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && isImeComposing(e)) {
+      e.preventDefault();
+      return;
+    }
+    onKeyDown?.(e);
+  };
+
   const handleClear = () => {
     if (!isControlled && innerRef.current) {
       innerRef.current.value = "";
@@ -139,18 +154,18 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     return () => ro.disconnect();
   }, [trailingSlotCount, canClear, togglePassword, Boolean(resolvedTrailing)]);
 
-  const fallbackPaddingRightClass =
+  const fallbackPaddingEndClass =
     trailingSlotCount === 0
       ? resolvedLeading
-        ? "pr-3"
+        ? "pe-3"
         : ""
       : resolvedTrailing && (canClear || togglePassword)
-        ? "pr-24"
+        ? "pe-24"
         : trailingSlotCount >= 2
-          ? "pr-16"
+          ? "pe-16"
           : resolvedTrailing
-            ? "pr-14"
-            : "pr-9";
+            ? "pe-14"
+            : "pe-9";
 
   const prevErrorRef = React.useRef(hasError);
   const [shakeScope, animateShake] = useAnimate();
@@ -174,7 +189,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         {resolvedLeading && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 z-20 inline-flex items-center text-[var(--tone-ink-faint)]"
+            className="pointer-events-none absolute start-3.5 z-20 inline-flex items-center text-[var(--tone-ink-faint)]"
           >
             {resolvedLeading}
           </span>
@@ -191,6 +206,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           value={value}
           defaultValue={defaultValue}
           onChange={handleChange}
+          onKeyDown={handleKeyDown}
           data-invalid={hasError ? "true" : undefined}
           data-disabled={effectiveDisabled ? "true" : undefined}
           aria-invalid={hasError ? true : ariaInvalidProp}
@@ -198,7 +214,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           style={{
             fontFamily: "var(--tone-font-sans)",
             ...(measuredTrailingPx !== null && trailingSlotCount > 0
-              ? { paddingRight: `${measuredTrailingPx}px` }
+              ? { paddingInlineEnd: `${measuredTrailingPx}px` }
               : {}),
             ...style,
           }}
@@ -215,15 +231,15 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                 ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-50"
                 : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-50"
               : "tone-field-surface",
-            resolvedLeading ? "pl-9" : "px-3.5",
-            trailingSlotCount > 0 ? fallbackPaddingRightClass : "",
+            resolvedLeading ? "ps-9" : size === "sm" ? "px-3" : "px-3.5",
+            trailingSlotCount > 0 ? fallbackPaddingEndClass : "",
             className
           )}
         />
         {(trailingSlotCount > 0 || clearable) && (
           <span
             ref={trailingRef}
-            className="absolute right-2.5 z-10 inline-flex shrink-0 items-center gap-1.5 [@media(hover:none),(pointer:coarse)]:gap-2"
+            className="absolute end-2.5 z-10 inline-flex shrink-0 items-center gap-1.5 [@media(hover:none),(pointer:coarse)]:gap-2"
           >
             <AnimatePresence initial={false}>
               {canClear && (

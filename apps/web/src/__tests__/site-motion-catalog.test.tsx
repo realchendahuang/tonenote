@@ -50,7 +50,7 @@ describe("/system/motion lab & ToneNote catalog integrity", () => {
     expect(ALDER_SITES.length).toBeGreaterThanOrEqual(5);
     expect(ALDER_TICKETS.every((t) => t.code.startsWith("TN-"))).toBe(true);
     expect(ALDER_AI_MODELS.every((m) => !/Tone 4\.5/i.test(m.label))).toBe(true);
-    expect(ALDER_METRICS.onlineInverters).toBe(1482);
+    expect(ALDER_METRICS.activeDocs).toBe(1482);
   });
 
   it("keeps catalog demos free of stale library counts, Workers claims, Tone 4.5, and repeated +14.2% copy", () => {

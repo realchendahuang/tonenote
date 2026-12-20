@@ -18,7 +18,7 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
       sm: "rounded-[var(--tone-radius-sm)]",
       md: "rounded-[var(--tone-radius-md)]",
       lg: "rounded-[var(--tone-radius-lg)]",
-      full: "rounded-full",
+      full: "rounded-[var(--tone-radius-pill)]",
     }[rounded];
 
     if (variant === "text") {

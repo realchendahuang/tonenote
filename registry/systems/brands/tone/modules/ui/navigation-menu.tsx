@@ -80,7 +80,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                           if (!safeItemHref || safeItemHref === "#") e.preventDefault();
                           item.onSelect?.();
                         }}
-                        className="tone-pressable tone-focus relative inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                        className="tone-pressable tone-focus tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                       >
                         {isHovered && (
                           <motion.span
@@ -101,7 +101,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                   <BaseNavigationMenu.Item key={item.id} value={item.id}>
                     <BaseNavigationMenu.Trigger
                       onMouseEnter={() => setHoveredId(item.id)}
-                      className="tone-pressable tone-focus group relative inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)]"
+                      className="tone-pressable tone-focus tone-touch-target group relative inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)]"
                     >
                       {isHovered && (
                         <motion.span
@@ -137,10 +137,10 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                                     if (!safeLinkHref || safeLinkHref === "#") e.preventDefault();
                                     link.onSelect?.();
                                   }}
-                                  className="tone-focus flex items-start gap-2.5 rounded-[var(--tone-radius-md)] p-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                                  className="tone-focus flex items-start gap-2.5 rounded-[var(--tone-radius-concentric)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                                 >
                                   {link.icon && (
-                                    <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+                                    <span className="mt-0.5 inline-flex shrink-0 text-[var(--tone-ink-muted)]">
                                       {link.icon}
                                     </span>
                                   )}
@@ -192,7 +192,15 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                     data-tone-floating-popup="true"
                     data-tone-glass-host=""
                     data-tone-glass-surface="true"
-                    style={{ fontFamily: "var(--tone-font-sans)" }}
+                    style={
+                      {
+                        fontFamily: "var(--tone-font-sans)",
+                        "--tone-parent-radius": "var(--tone-radius-lg)",
+                        "--tone-parent-pad": "8px",
+                        "--tone-radius-concentric":
+                          "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 8px), var(--tone-radius-sm)))",
+                      } as React.CSSProperties
+                    }
                     className="tone-glass-floating tone-popup-motion tone-nav-popup relative overflow-visible rounded-[var(--tone-radius-lg)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                   >
                     <ToneGlassSurfaceProvider tier="floating">

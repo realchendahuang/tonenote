@@ -20,7 +20,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../runtime";
+import { isImeComposing, useToneLocale } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -152,7 +152,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
         ...(hasError ? { "aria-invalid": "true" } : {}),
         class: toneCn(
           "tone-prose max-w-none px-3.5 py-3 text-[length:var(--tone-text-base)] leading-[1.68] text-[var(--tone-ink)] outline-none",
-          "[&_p.is-editor-empty:first-child::before]:pointer-events-none [&_p.is-editor-empty:first-child::before]:float-left [&_p.is-editor-empty:first-child::before]:h-0 [&_p.is-editor-empty:first-child::before]:text-[var(--tone-ink-faint)] [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]"
+          "[&_p.is-editor-empty:first-child::before]:pointer-events-none [&_p.is-editor-empty:first-child::before]:float-start [&_p.is-editor-empty:first-child::before]:h-0 [&_p.is-editor-empty:first-child::before]:text-[var(--tone-ink-faint)] [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]"
         ),
       }),
       [effectiveId, resolvedAriaLabel, resolvedLabelledBy, describedBy, hasError]
@@ -331,7 +331,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
       : (enabledToolbarIndices[0] ?? 0);
 
     const handleToolbarKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (enabledToolbarIndices.length === 0) return;
+      if (isImeComposing(e) || enabledToolbarIndices.length === 0) return;
       const pos = enabledToolbarIndices.indexOf(activeToolbarTabIdx);
       let nextIdx: number | null = null;
       if (e.key === "ArrowRight") {
@@ -387,22 +387,14 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={action.onRun}
                     className={toneCn(
-                      "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)]",
+                      "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                       action.active
-                        ? "text-[var(--tone-ink)]"
+                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border)] ring-inset"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                       isDisabled && "cursor-not-allowed opacity-40 hover:bg-transparent"
                     )}
                   >
-                    {action.active && (
-                      <span
-                        aria-hidden="true"
-                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center justify-center">
-                      {action.icon}
-                    </span>
+                    <span className="inline-flex items-center justify-center">{action.icon}</span>
                   </button>
                 );
               })}
@@ -411,6 +403,9 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
 
           <div
             style={{ minHeight: resolvedMinHeight }}
+            onKeyDown={(e) => {
+              if (isImeComposing(e)) e.stopPropagation();
+            }}
             onClick={(e) => {
               if (e.target === e.currentTarget && editable) editor?.commands.focus("end");
             }}

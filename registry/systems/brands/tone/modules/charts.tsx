@@ -63,7 +63,7 @@ function resolveHeatmapCellInk(
   // Default sequential palette (--tone-chart-seq-1..5):
   // Steps 0..2 guarantee >=5.2:1 against --tone-ink in both light & dark modes;
   // Step 3 (--tone-chart-seq-4, #e54d2e in both modes) uses dark ink (--tone-ink-on-warning:
-  // #1a1a17 Light 4.51:1 / #111110 Dark 4.89:1) so dark mode stays >=4.5:1 AA;
+  // #09090b Light 5.15:1 / #0a0a0b Dark 5.12:1) so dark mode stays >=4.5:1 AA;
   // Step 4 (--tone-chart-seq-5) pairs with --tone-ink-on-primary (Light 4.90:1 / Dark 8.97:1).
   if (!colorVar) {
     if (seqBucket >= 4) return "var(--tone-ink-on-primary)";
@@ -526,7 +526,7 @@ function ChartFrame({
           .map((s) => `${s.label} ${valueFormatter(s.data[c.hoverIdx!])}`)
           .join(", ")}`
       : "";
-  const dot = c.bar ? "rounded-[2px]" : "rounded-full";
+  const dot = c.bar ? "rounded-[calc(var(--tone-radius-sm)*0.35)]" : "rounded-full";
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     pointerDownRef.current = true;
@@ -641,7 +641,7 @@ function ChartFrame({
               type="button"
               aria-pressed={!c.hiddenIds.has(s.id)}
               onClick={() => c.toggle(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: c.hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className={`h-2 w-2 ${dot}`} style={{ backgroundColor: s.color }} />
@@ -1714,7 +1714,7 @@ export function ToneSparkline({
             className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 overflow-hidden rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight text-ellipsis whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
-              <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
+              <span className="me-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
             )}
             <span className="font-semibold">{activeValueText}</span>
           </motion.span>
@@ -1921,7 +1921,7 @@ export function ToneDonutChart({
               style={{
                 backgroundColor: hoveredId === a.id ? "var(--tone-bg-hover)" : "transparent",
               }}
-              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors"
+              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]"
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <span
@@ -1934,7 +1934,7 @@ export function ToneDonutChart({
                 <span className="font-semibold text-[var(--tone-ink)]">
                   {valueFormatter(a.value)}
                 </span>
-                <span className="w-10 text-right text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                <span className="w-10 text-end text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   {Math.round(a.share * 100)}%
                 </span>
               </span>
@@ -2064,7 +2064,7 @@ export function ToneHeatmapGrid({
           {HEATMAP_OPACITIES.map((op, lvl) => (
             <span
               key={lvl}
-              className="relative h-2.5 w-2.5 overflow-hidden rounded-[2px] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
+              className="relative h-2.5 w-2.5 overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.35)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
             >
               {op > 0 && (
                 <span
@@ -2120,7 +2120,7 @@ export function ToneHeatmapGrid({
                     }}
                     onBlur={() => setHovered(null)}
                     onKeyDown={(e) => {
-                      if (data.length === 0) return;
+                      if (isImeComposing(e) || data.length === 0) return;
                       let targetIdx: number | null = null;
                       if (e.key === "ArrowDown") targetIdx = Math.min(data.length - 1, cellIdx + 1);
                       else if (e.key === "ArrowUp") targetIdx = Math.max(0, cellIdx - 1);
@@ -2134,7 +2134,7 @@ export function ToneHeatmapGrid({
                         focusHeatmapCell(targetIdx);
                       }
                     }}
-                    className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
+                    className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.5)] border bg-[var(--tone-bg-muted)] ${
                       reduced ? "" : "transition-transform duration-[var(--tone-dur-micro)]"
                     } ${active ? "z-10" : ""}`}
                     style={{
@@ -2714,6 +2714,7 @@ export function ToneBreakdownBar({
   };
 
   const handleSegmentKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    if (isImeComposing(e)) return;
     const n = interactiveSegments.length;
     if (!n) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
@@ -2846,9 +2847,8 @@ export function ToneBreakdownBar({
               style={{
                 width: `${widthPct}%`,
                 backgroundColor: seg.color,
-                transformOrigin: "left center",
               }}
-              className="tone-focus h-full min-w-[4px] shrink-0 cursor-pointer border-0 p-0 first:rounded-l-[var(--tone-radius-pill)] last:rounded-r-[var(--tone-radius-pill)]"
+              className="tone-focus h-full min-w-[4px] shrink-0 origin-left cursor-pointer border-0 p-0 first:rounded-s-[var(--tone-radius-pill)] last:rounded-e-[var(--tone-radius-pill)] rtl:origin-right"
             />
           );
         })}
@@ -2872,7 +2872,7 @@ export function ToneBreakdownBar({
                 onBlur={() => setHoveredId((cur) => (cur === seg.id ? null : cur))}
                 onClick={() => handleSegmentClick(seg)}
                 style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-sans)" }}
-                className={`tone-focus tone-tap-highlight-none inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 py-1 transition-colors ${
+                className={`tone-focus tone-tap-highlight-none tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 py-1 transition-colors duration-[var(--tone-dur-micro)] ${
                   isSelected
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -3225,10 +3225,13 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
-              <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: s.color }} />
+              <span
+                className="h-2 w-2 rounded-[calc(var(--tone-radius-sm)*0.35)]"
+                style={{ backgroundColor: s.color }}
+              />
               <span className="font-medium text-[var(--tone-ink-secondary)]">{s.label}</span>
             </button>
           ))}
@@ -3238,11 +3241,14 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className="inline-flex items-center">
-                <span className="h-[2px] w-3 rounded-full" style={{ backgroundColor: s.color }} />
+                <span
+                  className="h-[2px] w-3 rounded-[var(--tone-radius-pill)]"
+                  style={{ backgroundColor: s.color }}
+                />
               </span>
               <span className="font-medium text-[var(--tone-ink-secondary)]">{s.label}</span>
             </button>
@@ -3674,7 +3680,7 @@ export function ToneComboChart({
                       <div key={s.id} className="flex items-center justify-between gap-2">
                         <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
                           <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-[2px]"
+                            className="h-1.5 w-1.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.35)]"
                             style={{ backgroundColor: s.color }}
                           />
                           <span className="truncate">{s.label}</span>
@@ -3846,7 +3852,7 @@ export function ToneMatrixHeatmap({
           {HEATMAP_OPACITIES.map((op, lvl) => (
             <span
               key={lvl}
-              className="relative h-2.5 w-3.5 overflow-hidden rounded-[2px] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
+              className="relative h-2.5 w-3.5 overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.35)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)]"
             >
               {colorVar ? (
                 op > 0 && (
@@ -3911,7 +3917,7 @@ export function ToneMatrixHeatmap({
               >
                 <div
                   role="rowheader"
-                  className={`truncate pr-2 text-right text-[length:var(--tone-text-sm)] transition-colors ${
+                  className={`truncate pe-2 text-end text-[length:var(--tone-text-sm)] transition-colors ${
                     rowActive
                       ? "font-semibold text-[var(--tone-ink)]"
                       : "font-medium text-[var(--tone-ink-muted)]"
@@ -3950,6 +3956,7 @@ export function ToneMatrixHeatmap({
                       }}
                       onBlur={() => setHovered(null)}
                       onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
                         let nx = xIdx;
                         let ny = yIdx;
                         if (e.key === "ArrowRight") nx = Math.min(xLabels.length - 1, xIdx + 1);
@@ -4109,7 +4116,7 @@ export function ToneFunnelChart({
         <div className="flex flex-wrap items-center gap-4 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-2 w-2 rounded-[2px]"
+              className="h-2 w-2 rounded-[calc(var(--tone-radius-sm)*0.35)]"
               style={{ backgroundColor: "var(--tone-chart-1)" }}
             />
             <span className="font-medium text-[var(--tone-ink-secondary)]">
@@ -4118,7 +4125,7 @@ export function ToneFunnelChart({
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-2 w-2 rounded-[2px]"
+              className="h-2 w-2 rounded-[calc(var(--tone-radius-sm)*0.35)]"
               style={{ backgroundColor: "var(--tone-chart-3)" }}
             />
             <span className="font-medium text-[var(--tone-ink-secondary)]">
@@ -4153,7 +4160,7 @@ export function ToneFunnelChart({
           const isDimmed = hoveredId !== null && hoveredId !== stage.id;
 
           const inner = (
-            <div className="w-full space-y-1.5 text-left">
+            <div className="w-full space-y-1.5 text-start">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -4205,9 +4212,8 @@ export function ToneFunnelChart({
                     style={{
                       width: `${widthPct}%`,
                       backgroundColor: barColor,
-                      transformOrigin: "left center",
                     }}
-                    className="h-full rounded-[var(--tone-radius-md)]"
+                    className="h-full origin-left rounded-[var(--tone-radius-md)] rtl:origin-right"
                   />
                 </div>
                 {comparePct !== null && (
@@ -4231,9 +4237,8 @@ export function ToneFunnelChart({
                       style={{
                         width: `${comparePct}%`,
                         backgroundColor: "var(--tone-chart-3)",
-                        transformOrigin: "left center",
                       }}
-                      className="h-full rounded-[var(--tone-radius-pill)]"
+                      className="h-full origin-left rounded-[var(--tone-radius-pill)] rtl:origin-right"
                     />
                   </div>
                 )}
@@ -4244,7 +4249,7 @@ export function ToneFunnelChart({
           return (
             <div key={stage.id} className="space-y-1.5">
               {showStepRates && idx > 0 && (
-                <div className="tone-tabular flex items-center gap-1.5 pl-6 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                <div className="tone-tabular flex items-center gap-1.5 ps-6 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   <svg
                     width="10"
                     height="10"
@@ -4588,7 +4593,7 @@ export function ToneChartCard({
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-[min(100%,11rem)] flex-1 space-y-1">
           <h3 className="truncate text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
             {title}
           </h3>
@@ -4619,7 +4624,7 @@ export function ToneChartCard({
         </div>
 
         {(controls || canToggleTable || onExportCsv) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
             {controls}
             {canToggleTable && (
               <ToneSegmentedControl<"chart" | "table">
@@ -4744,8 +4749,8 @@ export function ToneChartCard({
             className="min-h-[180px]"
           />
         ) : activeView === "table" && tableData ? (
-          <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
-            <table className="w-full border-collapse text-left text-[length:var(--tone-text-sm)]">
+          <div className="tone-scrollbar overflow-x-auto border-y border-[var(--tone-border-subtle)]">
+            <table className="w-full border-collapse text-start text-[length:var(--tone-text-sm)]">
               <thead>
                 <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                   {tableData.headers.map((h, idx) => (
@@ -4753,7 +4758,7 @@ export function ToneChartCard({
                       key={`${h}-${idx}`}
                       scope="col"
                       className={`px-3 py-2 font-medium text-[var(--tone-ink-secondary)] ${
-                        idx > 0 ? "text-right" : "text-left"
+                        idx > 0 ? "text-end" : "text-start"
                       }`}
                     >
                       {h}
@@ -4772,7 +4777,7 @@ export function ToneChartCard({
                         key={cIdx}
                         className={`tone-tabular px-3 py-2 ${
                           cIdx > 0
-                            ? "text-right text-[var(--tone-ink)]"
+                            ? "text-end text-[var(--tone-ink)]"
                             : "font-medium text-[var(--tone-ink)]"
                         }`}
                       >

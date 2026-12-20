@@ -27,7 +27,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneSidebarNav } from "@registry/systems/brands/tone/modules/ui/sidebar-nav";
 import { ToneStepper } from "@registry/systems/brands/tone/modules/ui/stepper";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { ToneTabs } from "@registry/systems/brands/tone/modules/ui/tabs";
+import { ToneTabPanel, ToneTabs } from "@registry/systems/brands/tone/modules/ui/tabs";
 import { ToneToc, type ToneTocItem } from "@registry/systems/brands/tone/modules/ui/toc";
 import { ToneTreeView } from "@registry/systems/brands/tone/modules/ui/tree-view";
 import type { Locale } from "@tonenote/core";
@@ -40,28 +40,77 @@ import type { ComponentDocEntry } from "./types";
 
 function TabsDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
-  const [tab, setTab] = React.useState<"overview" | "tokens" | "api">("overview");
+  const [tab, setTab] = React.useState<"overview" | "tokens" | "api" | "audit">("overview");
+  const [size, setSize] = React.useState<"sm" | "md">("sm");
+  const [orientation, setOrientation] = React.useState<"horizontal" | "vertical">("horizontal");
 
   return (
-    <div className="w-full max-w-md space-y-4">
-      <ToneTabs
-        value={tab}
-        onChange={setTab}
-        items={[
-          { value: "overview", label: t("概览", "Overview") },
-          { value: "tokens", label: "Tokens", badge: 12 },
-          { value: "api", label: "API" },
-        ]}
-      />
-      <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-        {tab === "overview"
-          ? t(
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneSegmentedControl
+          size="sm"
+          value={size}
+          onChange={setSize}
+          ariaLabel={t("选项卡尺寸", "Tab size")}
+          options={[
+            { value: "sm", label: "sm" },
+            { value: "md", label: "md" },
+          ]}
+        />
+        <ToneSegmentedControl
+          size="sm"
+          value={orientation}
+          onChange={setOrientation}
+          ariaLabel={t("排列方向", "Orientation")}
+          options={[
+            { value: "horizontal", label: t("水平", "Horizontal") },
+            { value: "vertical", label: t("垂直", "Vertical") },
+          ]}
+        />
+      </div>
+
+      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+        <ToneTabs
+          value={tab}
+          onChange={setTab}
+          size={size}
+          orientation={orientation}
+          locale={locale}
+          items={[
+            { value: "overview", label: t("概览", "Overview") },
+            { value: "tokens", label: "Tokens", badge: 12 },
+            { value: "api", label: "API" },
+            { value: "audit", label: t("审计", "Audit"), disabled: true },
+          ]}
+        >
+          <ToneTabPanel
+            value="overview"
+            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+          >
+            {t(
               "概览面板：展示模块结构与核心指标。",
               "Overview panel: module summary and core metrics."
-            )
-          : tab === "tokens"
-            ? t("12 个语义化 CSS 自定义变量实时生效。", "12 semantic CSS custom properties active.")
-            : t("完整 TypeScript 泛型 Props 定义。", "Full TypeScript generic prop contracts.")}
+            )}
+          </ToneTabPanel>
+          <ToneTabPanel
+            value="tokens"
+            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+          >
+            {t("12 个语义化 CSS 自定义变量实时生效。", "12 semantic CSS custom properties active.")}
+          </ToneTabPanel>
+          <ToneTabPanel
+            value="api"
+            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+          >
+            {t("完整 TypeScript 泛型 Props 定义。", "Full TypeScript generic prop contracts.")}
+          </ToneTabPanel>
+          <ToneTabPanel
+            value="audit"
+            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+          >
+            {t("审计记录面板。", "Audit trail panel.")}
+          </ToneTabPanel>
+        </ToneTabs>
       </div>
     </div>
   );
@@ -103,7 +152,7 @@ function SegmentedControlDemo({ locale }: { locale: Locale }) {
             trend={direction}
             locale="en"
             suffix="km"
-            suffixClassName="ml-1.5 text-lg font-medium tracking-normal text-[var(--tone-ink-muted)]"
+            suffixClassName="ms-1.5 text-lg font-medium tracking-normal text-[var(--tone-ink-muted)]"
           />
         </div>
         <div className="relative mt-1.5 h-5 overflow-hidden text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -187,22 +236,22 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
             },
             {
               id: "resources",
-              label: t("遥测与研报", "Telemetry & Reports"),
+              label: t("同步与报告", "Sync & Reports"),
               links: [
                 {
-                  title: t("场站遥测接口", "Station Telemetry"),
+                  title: t("文档版本历史接口", "Revisions API"),
                   badge: "API",
-                  description: "/v1/sites/qinghai-b3/telemetry",
-                  onSelect: () => setActiveTarget("/v1/sites/qinghai-b3/telemetry"),
+                  description: "/v1/docs/handbook-v3/revisions",
+                  onSelect: () => setActiveTarget("/v1/docs/handbook-v3/revisions"),
                 },
                 {
-                  title: t("Q3 峰谷调频季报", "Q3 Tariff Report"),
-                  description: "/reports/2026-q3-tariff",
-                  onSelect: () => setActiveTarget("/reports/2026-q3-tariff"),
+                  title: t("Q4 版本发布说明", "Q4 Release Notes"),
+                  description: "/docs/2026-q4-release",
+                  onSelect: () => setActiveTarget("/docs/2026-q4-release"),
                 },
               ],
             },
-            { id: "releases", label: "v3.4", onSelect: () => setActiveTarget("Firmware v3.4.2") },
+            { id: "releases", label: "v3.4", onSelect: () => setActiveTarget("ToneNote v3.4.2") },
           ]}
         />
       </div>
@@ -302,9 +351,7 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
         <ToneButton size="sm" variant="secondary" onClick={() => setDepth(3)}>
           {t("恢复路径", "Restore")}
         </ToneButton>
-      ) : (
-        <ToneBadge tone="neutral">v1.0</ToneBadge>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -312,19 +359,20 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
 function AppShellDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
   const tMeta = useLocaleCopy("components-meta", locale);
-  const [nav, setNav] = React.useState<"overview" | "deploys" | "settings">("overview");
+  const [nav, setNav] = React.useState<"overview" | "releases" | "settings">("overview");
   const navItems = [
     { id: "overview" as const, zh: "总览", en: "Overview" },
-    { id: "deploys" as const, zh: "部署", en: "Deployments" },
+    { id: "releases" as const, zh: "发布", en: "Releases" },
     { id: "settings" as const, zh: "设置", en: "Settings" },
   ];
   const activeNav = navItems.find((i) => i.id === nav);
 
   return (
-    <div className="h-64 w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
+    <div className="min-h-64 w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] sm:h-64">
       <ToneAppShell
         locale={locale}
         contained
+        mainAs="div"
         sidebarWidth={172}
         sidebarHeader={
           <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
@@ -341,7 +389,7 @@ function AppShellDemo({ locale }: { locale: Locale }) {
                   type="button"
                   onClick={() => setNav(item.id)}
                   className={[
-                    "tone-focus flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
+                    "tone-focus flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start transition-colors",
                     active
                       ? "tone-nav-item-active"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -354,42 +402,44 @@ function AppShellDemo({ locale }: { locale: Locale }) {
           </div>
         }
         header={
-          <div className="flex w-full items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))]">
-            <span className="font-medium text-[var(--tone-ink)]">
+          <div className="flex w-full min-w-0 items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
+            <span className="truncate font-medium text-[var(--tone-ink)]">
               {activeNav ? t(activeNav.zh, activeNav.en) : null}
             </span>
-            <ToneBadge tone="success">Online</ToneBadge>
+            <ToneBadge tone="success">{t("在线", "Online")}</ToneBadge>
           </div>
         }
       >
         {nav === "overview" ? (
-          <div className="grid grid-cols-2 gap-3 p-4 text-[length:calc(14px*var(--tone-font-scale,1))]">
-            <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+          <div className="grid grid-cols-1 gap-3 p-4 text-[length:calc(14px*var(--tone-font-scale,1))] sm:grid-cols-2">
+            <div className="min-w-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
               <div className="text-[var(--tone-ink-muted)]">
-                {t("昨日并网出力", "Grid Dispatch")}
+                {t("昨日阅读", "Yesterday's views")}
               </div>
-              <div className="tone-tabular mt-1 text-base font-semibold">
-                {ALDER_METRICS.yesterdayMwhLabel}
+              <div className="tone-tabular mt-1 text-base font-semibold whitespace-nowrap">
+                {ALDER_METRICS.yesterdayViewsLabel}
               </div>
             </div>
-            <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+            <div className="min-w-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
               <div className="text-[var(--tone-ink-muted)]">
-                {t("遥测 P95 延迟", "Telemetry P95")}
+                {t("同步 P95 延迟", "Sync P95 latency")}
               </div>
-              <div className="tone-tabular mt-1 text-base font-semibold">
-                {ALDER_METRICS.telemetryP95Ms} ms
+              <div className="tone-tabular mt-1 text-base font-semibold whitespace-nowrap">
+                {ALDER_METRICS.syncP95Ms} ms
               </div>
             </div>
           </div>
-        ) : nav === "deploys" ? (
+        ) : nav === "releases" ? (
           <div className="space-y-2 p-4 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-            <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-              <span>v3.4.2 · qinghai-b3</span>
-              <span className="text-[var(--tone-success-ink)]">live</span>
+            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
+              <span className="truncate">v3.4.2 · handbook-v3</span>
+              <span className="shrink-0 font-sans text-[var(--tone-success-ink)]">
+                {t("已发布", "Live")}
+              </span>
             </div>
-            <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-              <span>v3.5.0-rc2 · rotterdam</span>
-              <span className="font-sans text-[var(--tone-ink-muted)]">
+            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
+              <span className="truncate">v3.5.0-rc2 · mobile-draft</span>
+              <span className="shrink-0 font-sans text-[var(--tone-ink-muted)]">
                 {tMeta(ALDER_TIMESTAMPS.yesterday.zh, ALDER_TIMESTAMPS.yesterday.en)}
               </span>
             </div>
@@ -398,7 +448,7 @@ function AppShellDemo({ locale }: { locale: Locale }) {
           <div className="p-4">
             <ToneSwitch
               defaultChecked
-              label={t("开启低温充电限幅保护", "Enable sub-zero charge guard")}
+              label={t("开启弱网离线自动保存", "Enable offline auto-save")}
             />
           </div>
         )}
@@ -460,12 +510,13 @@ function StepperDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function TreeViewDemo() {
+function TreeViewDemo({ locale }: { locale: Locale }) {
   const [selected, setSelected] = React.useState("button");
   return (
     <div className="w-full max-w-xs">
       <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
         <ToneTreeView
+          locale={locale}
           selectedId={selected}
           onSelect={setSelected}
           defaultExpanded={["src", "ui"]}
@@ -539,17 +590,22 @@ function SidebarNavDemo({ locale }: { locale: Locale }) {
 
 function PageHeaderDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
-  const [deploys, setDeploys] = React.useState(14);
+  const tMeta = useLocaleCopy("components-meta", locale);
+  const [releases, setReleases] = React.useState(14);
   return (
     <div className="w-full rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-4">
       <TonePageHeader
-        title={t("部署记录", "Deployments")}
-        status={<ToneBadge tone="success">{t("运行正常", "Healthy")}</ToneBadge>}
-        meta={t("共 {deploys} 次发布 · 最近 2 分钟前", "{deploys} deploys · 2m ago", { deploys })}
+        headingAs="h2"
+        title={t("文档发布记录", "Release history")}
+        status={<ToneBadge tone="success">{t("已发布", "Live")}</ToneBadge>}
+        meta={t("共 {releases} 次发布 · {when}", "{releases} releases · {when}", {
+          releases,
+          when: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
+        })}
         actions={
           <div className="flex gap-2">
-            <ToneButton size="sm" onClick={() => setDeploys((n) => n + 1)}>
-              {t("新建部署", "New deploy")}
+            <ToneButton size="sm" onClick={() => setReleases((n) => n + 1)}>
+              {t("发布修订", "Publish revision")}
             </ToneButton>
           </div>
         }
@@ -576,11 +632,6 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-lg">
       <ToneSettingsSection
         title={t("自动保存", "Auto-save")}
-        status={
-          <ToneBadge tone={autoSave ? "success" : "neutral"}>
-            {autoSave ? t("已启用", "Active") : t("已关闭", "Off")}
-          </ToneBadge>
-        }
         footer={
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
@@ -593,7 +644,7 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
             </span>
             <ToneButton
               size="sm"
-              variant="secondary"
+              variant="primary"
               onClick={() => {
                 if (saveTimerRef.current !== null) {
                   window.clearTimeout(saveTimerRef.current);
@@ -692,13 +743,122 @@ function TocDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function AccordionDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [mode, setMode] = React.useState<"single" | "multiple">("single");
+  const [openIds, setOpenIds] = React.useState<string[]>(["tokens"]);
+
+  return (
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex justify-center">
+        <ToneSegmentedControl
+          size="sm"
+          value={mode}
+          onChange={(next) => {
+            setMode(next);
+            if (next === "single" && openIds.length > 1) {
+              setOpenIds(openIds.slice(0, 1));
+            }
+          }}
+          ariaLabel={t("展开模式", "Accordion mode")}
+          options={[
+            { value: "single", label: t("单开", "Single") },
+            { value: "multiple", label: t("多开", "Multiple") },
+          ]}
+        />
+      </div>
+      <ToneAccordion
+        type={mode}
+        value={openIds}
+        onValueChange={setOpenIds}
+        items={[
+          {
+            id: "tokens",
+            title: t("支持深色模式吗？", "Does it support dark mode?"),
+            meta: t("主题", "Theme"),
+            content: t(
+              "支持浅色与深色两套配色，也可按需替换强调色和圆角风格。",
+              "Yes. Both light and dark themes are built in, and accents can be customized."
+            ),
+          },
+          {
+            id: "base-ui",
+            title: t("支持键盘操作吗？", "Is it keyboard accessible?"),
+            meta: t("交互", "Keys"),
+            content: t(
+              "常用表单、菜单和弹窗均内置键盘导航与焦点高亮，开箱即用。",
+              "Forms, menus, and dialogs include keyboard navigation and focus rings out of the box."
+            ),
+          },
+          {
+            id: "legacy",
+            title: t("旧版样式迁移（已归档）", "Legacy stylesheet notes (archived)"),
+            meta: t("禁用", "Disabled"),
+            disabled: true,
+            content: t("已由语义化变量取代。", "Replaced by semantic design tokens."),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function CollapsibleDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [open, setOpen] = React.useState(true);
+
+  return (
+    <div className="w-full max-w-sm space-y-2.5">
+      <div className="flex items-center justify-end">
+        <ToneButton size="xs" variant="secondary" onClick={() => setOpen((v) => !v)}>
+          {open ? t("全部收起", "Collapse log") : t("展开输出", "Expand log")}
+        </ToneButton>
+      </div>
+      <div className="divide-y divide-[var(--tone-border)] border-y border-[var(--tone-border)]">
+        <ToneCollapsible
+          open={open}
+          onOpenChange={setOpen}
+          className="py-1"
+          trigger={
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("同步输出 (3 行)", "Sync output (3 lines)")}
+            </span>
+          }
+        >
+          <div className="space-y-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+            <div>✓ handbook-v3 index (46 docs)</div>
+            <div>✓ markdown checksums matched</div>
+            <div>✓ verified in 0.9s (37 ms P95)</div>
+          </div>
+        </ToneCollapsible>
+        <ToneCollapsible
+          defaultOpen={false}
+          className="py-1"
+          trigger={
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+              {t("高级同步参数", "Advanced sync options")}
+            </span>
+          }
+        >
+          <div className="text-[length:calc(13px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-muted)]">
+            {t(
+              "默认启用增量校验，仅上传正文哈希变更的文档分片。",
+              "Incremental checks upload only document chunks whose content hash changed."
+            )}
+          </div>
+        </ToneCollapsible>
+      </div>
+    </div>
+  );
+}
+
 function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
   const [selected, setSelected] = React.useState(isChineseLocale(locale) ? "zh" : "en");
 
   return (
-    <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
-      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+    <div className="grid w-full max-w-lg grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div className="flex flex-col items-start gap-2.5">
         <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
           {t("贴靠下拉浮层", "Anchored Popover")}
         </span>
@@ -724,7 +884,7 @@ function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+      <div className="flex flex-col items-start gap-2.5">
         <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
           {t("居中轻弹窗", "Centered Dialog")}
         </span>
@@ -748,7 +908,7 @@ function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+      <div className="flex flex-col items-start gap-2.5">
         <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
           {t("原位分段直切", "Segmented Pill")}
         </span>
@@ -762,7 +922,7 @@ function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
         />
       </div>
 
-      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+      <div className="flex flex-col items-start gap-2.5">
         <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
           {t("紧凑单列菜单", "Compact Menu")}
         </span>
@@ -775,6 +935,650 @@ function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
           align="start"
           locale={locale}
         />
+      </div>
+    </div>
+  );
+}
+
+/* ── Live Stateful Thumbnails ── */
+
+function TabsThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [tab, setTab] = React.useState<"overview" | "tokens">("overview");
+  return (
+    <ToneTabs
+      locale={locale}
+      value={tab}
+      onChange={setTab}
+      items={[
+        { value: "overview", label: t("概览", "Overview") },
+        { value: "tokens", label: t("令牌", "Tokens") },
+      ]}
+    />
+  );
+}
+
+function SegmentedControlThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [view, setView] = React.useState<"list" | "board" | "grid">("board");
+  return (
+    <ToneSegmentedControl
+      locale={locale}
+      size="sm"
+      value={view}
+      onChange={setView}
+      ariaLabel={t("视图切换", "View mode")}
+      options={[
+        { value: "list", label: t("列表", "List") },
+        { value: "board", label: t("看板", "Board") },
+        { value: "grid", label: t("网格", "Grid") },
+      ]}
+    />
+  );
+}
+
+function NavigationMenuThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [target, setTarget] = React.useState(t("令牌", "Tokens"));
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-1">
+        <ToneNavigationMenu
+          locale={locale}
+          items={[
+            {
+              id: "sys",
+              label: t("样式", "Styles"),
+              links: [
+                {
+                  title: t("令牌", "Tokens"),
+                  onSelect: () => setTarget(t("令牌", "Tokens")),
+                },
+                {
+                  title: t("动效", "Motion"),
+                  onSelect: () => setTarget(t("动效", "Motion")),
+                },
+              ],
+            },
+            {
+              id: "docs",
+              label: t("文档", "Docs"),
+              onSelect: () => setTarget(t("文档", "Docs")),
+            },
+          ]}
+        />
+      </div>
+      <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        {target}
+      </span>
+    </div>
+  );
+}
+
+function MenubarThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [cmd, setCmd] = React.useState(t("文件 → 就绪", "File → Ready"));
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1 py-0.5">
+        <ToneMenubar
+          locale={locale}
+          menus={[
+            {
+              id: "file",
+              label: t("文件", "File"),
+              items: [
+                {
+                  id: "new",
+                  label: t("新建", "New"),
+                  shortcut: "⌘N",
+                  onSelect: () => setCmd(t("文件 → 新建", "File → New")),
+                },
+                {
+                  id: "save",
+                  label: t("保存", "Save"),
+                  shortcut: "⌘S",
+                  onSelect: () => setCmd(t("文件 → 保存", "File → Save")),
+                },
+              ],
+            },
+            {
+              id: "edit",
+              label: t("编辑", "Edit"),
+              items: [
+                {
+                  id: "undo",
+                  label: t("撤销", "Undo"),
+                  shortcut: "⌘Z",
+                  onSelect: () => setCmd(t("编辑 → 撤销", "Edit → Undo")),
+                },
+              ],
+            },
+            {
+              id: "view",
+              label: t("视图", "View"),
+              items: [
+                {
+                  id: "zoom",
+                  label: t("重置缩放", "Reset Zoom"),
+                  onSelect: () => setCmd(t("视图 → 重置", "View → Reset")),
+                },
+              ],
+            },
+          ]}
+        />
+      </div>
+      <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        {cmd}
+      </span>
+    </div>
+  );
+}
+
+function BreadcrumbThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [depth, setDepth] = React.useState(3);
+  const items = [
+    { label: t("文档", "Docs"), onClick: () => setDepth(1) },
+    { label: t("界面", "UI"), onClick: () => setDepth(2) },
+    { label: "Button" },
+  ].slice(0, depth);
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <ToneBreadcrumb locale={locale} items={items} />
+      {depth < 3 ? (
+        <ToneButton size="xs" variant="secondary" onClick={() => setDepth(3)}>
+          {t("恢复", "Restore")}
+        </ToneButton>
+      ) : null}
+    </div>
+  );
+}
+
+function PaginationThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [page, setPage] = React.useState(2);
+  const total = 12;
+  const pages: Array<number | "gap"> =
+    page <= 3
+      ? [1, 2, 3, "gap", total]
+      : page >= total - 2
+        ? [1, "gap", total - 2, total - 1, total]
+        : [1, "gap", page, "gap", total];
+
+  return (
+    <nav
+      aria-label={t("分页预览", "Pagination preview")}
+      className="flex items-center gap-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]"
+    >
+      <button
+        type="button"
+        disabled={page <= 1}
+        aria-label={t("上一页", "Previous page")}
+        onClick={() => setPage((p) => Math.max(1, p - 1))}
+        className="tone-focus flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        ‹
+      </button>
+      {pages.map((entry, idx) =>
+        entry === "gap" ? (
+          <span key={`gap-${idx}`} className="px-0.5 text-[var(--tone-ink-muted)]">
+            …
+          </span>
+        ) : (
+          <button
+            key={entry}
+            type="button"
+            aria-current={page === entry ? "page" : undefined}
+            onClick={() => setPage(entry)}
+            className={[
+              "tone-focus tone-tabular flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
+              page === entry
+                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+            ].join(" ")}
+          >
+            {entry}
+          </button>
+        )
+      )}
+      <button
+        type="button"
+        disabled={page >= total}
+        aria-label={t("下一页", "Next page")}
+        onClick={() => setPage((p) => Math.min(total, p + 1))}
+        className="tone-focus flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        ›
+      </button>
+    </nav>
+  );
+}
+
+function AccordionThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  return (
+    <div className="w-56">
+      <ToneAccordion
+        type="single"
+        defaultValue={["dark"]}
+        items={[
+          {
+            id: "dark",
+            title: t("深色模式", "Dark mode"),
+            content: t("自动适配浅色与深色。", "Auto-switches light and dark."),
+          },
+          {
+            id: "keys",
+            title: t("快捷键", "Shortcuts"),
+            content: t("内置方向键与 Esc。", "Arrow keys and Esc built in."),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function CollapsibleThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  return (
+    <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-start">
+      <ToneCollapsible
+        defaultOpen
+        trigger={
+          <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            {t("同步输出", "Sync output")}
+          </span>
+        }
+      >
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
+          {t("✓ 已同步 46 篇", "✓ 46 synced")}
+        </div>
+      </ToneCollapsible>
+    </div>
+  );
+}
+
+function StepperThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [step, setStep] = React.useState(1);
+  const labels = [t("仓库", "Repo"), t("构建", "Build"), t("部署", "Deploy")];
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
+        {labels.map((label, idx) => {
+          const done = idx < step;
+          const active = idx === step;
+          return (
+            <React.Fragment key={label}>
+              <button
+                type="button"
+                aria-label={`${idx + 1}. ${label}`}
+                aria-current={active ? "step" : undefined}
+                onClick={() => setStep(idx)}
+                className={[
+                  "tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
+                  done
+                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    : active
+                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] font-semibold text-[var(--tone-ink)] ring-2 ring-[var(--tone-bg-selected)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)]",
+                ].join(" ")}
+              >
+                {done ? "✓" : idx + 1}
+              </button>
+              {idx < labels.length - 1 ? (
+                <span
+                  className={[
+                    "h-0.5 w-6 rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)]",
+                    idx < step ? "bg-[var(--tone-primary)]" : "bg-[var(--tone-border)]",
+                  ].join(" ")}
+                />
+              ) : null}
+            </React.Fragment>
+          );
+        })}
+      </div>
+      <div className="flex items-center gap-2 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <button
+          type="button"
+          disabled={step === 0}
+          onClick={() => setStep((s) => Math.max(0, s - 1))}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+        >
+          {t("上一步", "Prev")}
+        </button>
+        <span className="font-medium text-[var(--tone-ink)]">{labels[step]}</span>
+        <button
+          type="button"
+          disabled={step === labels.length - 1}
+          onClick={() => setStep((s) => Math.min(labels.length - 1, s + 1))}
+          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
+        >
+          {t("下一步", "Next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function TreeViewThumbnail({ locale }: { locale: Locale }) {
+  const [selected, setSelected] = React.useState("button");
+  const [expanded, setExpanded] = React.useState(true);
+  return (
+    <div className="w-52 space-y-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((v) => !v)}
+        className="tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+      >
+        <ChevronDown
+          className={[
+            "h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)]",
+            expanded ? "rotate-0" : "-rotate-90 rtl:rotate-90",
+          ].join(" ")}
+        />
+        <Folder className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">src/ui</span>
+      </button>
+      {expanded ? (
+        <div className="space-y-0.5 ps-5">
+          {[
+            { id: "button", name: "button.tsx" },
+            { id: "tokens", name: "tokens.css" },
+          ].map((file) => (
+            <button
+              key={file.id}
+              type="button"
+              aria-pressed={selected === file.id}
+              aria-label={`${resolveLocaleCopy(locale, "components-nav", "选择", "Select")} ${file.name}`}
+              onClick={() => setSelected(file.id)}
+              className={[
+                "tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-start transition-colors duration-[var(--tone-dur-micro)]",
+                selected === file.id
+                  ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              <ToneFileIcon fileName={file.name} className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{file.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SidebarNavThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [active, setActive] = React.useState("inbox");
+  return (
+    <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
+      <ToneSidebarNav
+        locale={locale}
+        activeId={active}
+        onSelect={setActive}
+        groups={[
+          {
+            items: [
+              { id: "inbox", label: t("收件箱", "Inbox"), badge: 4 },
+              { id: "projects", label: t("项目", "Projects") },
+              { id: "settings", label: t("设置", "Settings") },
+            ],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function clampSplitRatio(next: number) {
+  return Math.min(0.75, Math.max(0.25, next));
+}
+
+function SplitPaneThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const [ratio, setRatio] = React.useState(0.36);
+
+  const updateFromClientX = (clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const isRtl = typeof window !== "undefined" && window.getComputedStyle(el).direction === "rtl";
+    const offset = isRtl ? rect.right - clientX : clientX - rect.left;
+    setRatio(clampSplitRatio(offset / rect.width));
+  };
+
+  const firstPct = Math.round(ratio * 100);
+  const secondPct = 100 - firstPct;
+
+  return (
+    <div
+      ref={containerRef}
+      data-tone-interactive="true"
+      className="relative flex h-20 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(13px*var(--tone-font-scale,1))] select-none"
+    >
+      <div
+        style={{ width: `${firstPct}%` }}
+        className="tone-tabular flex shrink-0 items-center justify-center bg-[var(--tone-bg-subtle)] font-mono text-[var(--tone-ink-muted)]"
+      >
+        {firstPct}%
+      </div>
+      <div
+        role="separator"
+        tabIndex={0}
+        aria-orientation="vertical"
+        aria-label={t("调整分栏比例", "Resize split pane")}
+        aria-valuemin={25}
+        aria-valuemax={75}
+        aria-valuenow={firstPct}
+        onDoubleClick={() => setRatio(0.36)}
+        onKeyDown={(e) => {
+          const isRtl =
+            containerRef.current &&
+            typeof window !== "undefined" &&
+            window.getComputedStyle(containerRef.current).direction === "rtl";
+          const step = isRtl ? -0.05 : 0.05;
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            setRatio((r) => clampSplitRatio(r - step));
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setRatio((r) => clampSplitRatio(r + step));
+          }
+        }}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          updateFromClientX(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          updateFromClientX(e.clientX);
+        }}
+        onPointerUp={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }}
+        className="tone-focus relative z-10 -mx-1 flex w-2.5 shrink-0 cursor-col-resize items-center justify-center"
+      >
+        <span className="h-full w-0.5 bg-[var(--tone-accent)]" />
+      </div>
+      <div className="tone-tabular flex min-w-0 flex-1 items-center justify-center font-mono text-[var(--tone-ink)]">
+        {secondPct}%
+      </div>
+    </div>
+  );
+}
+
+function AppShellThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [nav, setNav] = React.useState<"docs" | "sync">("docs");
+  return (
+    <div className="flex h-24 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="w-16 space-y-1 border-e border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-1.5">
+        {(["docs", "sync"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setNav(id)}
+            className={[
+              "tone-focus flex w-full cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+              nav === id
+                ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]",
+            ].join(" ")}
+          >
+            {id === "docs" ? t("文档", "Docs") : t("同步", "Sync")}
+          </button>
+        ))}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          <span className="truncate">{nav === "docs" ? t("文档", "Docs") : t("同步", "Sync")}</span>
+          <Check
+            className="h-3.5 w-3.5 shrink-0 text-[var(--tone-success-ink)]"
+            strokeWidth={1.5}
+          />
+        </div>
+        <div className="flex flex-1 items-center px-2.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {nav === "docs" ? "46 docs" : "37 ms"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PageHeaderThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [published, setPublished] = React.useState(false);
+  return (
+    <div className="flex w-52 items-center justify-between border-b border-[var(--tone-border)] pb-2.5 text-start">
+      <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+        {t("文档发布记录", "Releases")}
+      </div>
+      <ToneButton
+        size="xs"
+        variant={published ? "secondary" : "primary"}
+        onClick={() => setPublished((v) => !v)}
+      >
+        {published ? t("已发布", "Live") : t("发布", "Publish")}
+      </ToneButton>
+    </div>
+  );
+}
+
+function SettingsSectionThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const [enabled, setEnabled] = React.useState(true);
+  return (
+    <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
+      <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
+        <span className="font-semibold text-[var(--tone-ink)]">{t("自动保存", "Auto-save")}</span>
+        <ToneSwitch
+          checked={enabled}
+          onCheckedChange={setEnabled}
+          aria-label={t("自动保存", "Auto-save")}
+        />
+      </div>
+    </div>
+  );
+}
+
+function TocThumbnail({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-nav", locale);
+  const motionMode = useToneMotionMode();
+  const [activeId, setActiveId] = React.useState("overview");
+  const railId = React.useId();
+  const entries = [
+    { id: "overview", label: t("快速概览", "Overview"), nested: false },
+    { id: "auth", label: t("身份认证", "Auth"), nested: true },
+    { id: "webhooks", label: t("事件回调", "Webhooks"), nested: true },
+  ];
+
+  return (
+    <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))]">
+      <div className="space-y-0.5 border-s border-[var(--tone-border)] ps-2.5">
+        {entries.map((entry) => {
+          const active = entry.id === activeId;
+          return (
+            <button
+              key={entry.id}
+              type="button"
+              aria-current={active ? "true" : undefined}
+              onClick={() => setActiveId(entry.id)}
+              className={[
+                "tone-focus relative flex w-full cursor-pointer items-center rounded-[var(--tone-radius-sm)] py-0.5 text-start transition-colors duration-[var(--tone-dur-micro)]",
+                entry.nested ? "ps-2" : "",
+                active
+                  ? "font-medium text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              {active ? (
+                <motion.span
+                  layoutId={motionMode === "normal" ? `${railId}-rail` : undefined}
+                  transition={{ duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT }}
+                  aria-hidden="true"
+                  className="absolute -start-[11.5px] top-0.5 bottom-0.5 w-[2px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
+                />
+              ) : null}
+              <span className="truncate">{entry.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function LocaleSwitcherThumbnail({ locale }: { locale: Locale }) {
+  const [selected, setSelected] = React.useState(() => (isChineseLocale(locale) ? "zh" : "en"));
+  const previewItems = [
+    { value: "zh", glyph: "简", label: "简体中文" },
+    { value: "en", glyph: "Aa", label: "English" },
+    { value: "ja", glyph: "あ", label: "日本語" },
+    { value: "ko", glyph: "한", label: "한국어" },
+  ] as const;
+
+  return (
+    <div className="w-56 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
+      <div className="grid grid-cols-2 gap-1">
+        {previewItems.map((item) => {
+          const active = item.value === selected;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setSelected(item.value)}
+              className={[
+                "tone-focus flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-1.5 py-1.5 text-start text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+                active
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                  : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+              ].join(" ")}
+            >
+              <span
+                className={[
+                  "inline-flex size-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-semibold",
+                  active
+                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                    : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                {item.glyph}
+              </span>
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -828,15 +1632,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TabsDemo locale={locale} />,
-    renderThumbnail: () => (
-      <ToneTabs
-        defaultValue="overview"
-        items={[
-          { value: "overview", label: "Overview" },
-          { value: "tokens", label: "Tokens" },
-        ]}
-      />
-    ),
+    renderThumbnail: (locale) => <TabsThumbnail locale={locale} />,
   },
   {
     slug: "segmented-control",
@@ -885,18 +1681,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SegmentedControlDemo locale={locale} />,
-    renderThumbnail: () => (
-      <ToneSegmentedControl
-        size="sm"
-        value="board"
-        onChange={() => {}}
-        options={[
-          { value: "list", label: "List" },
-          { value: "board", label: "Board" },
-          { value: "grid", label: "Grid" },
-        ]}
-      />
-    ),
+    renderThumbnail: (locale) => <SegmentedControlThumbnail locale={locale} />,
   },
   {
     slug: "navigation-menu",
@@ -941,12 +1726,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <NavigationMenuDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="inline-flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <span className="font-medium text-[var(--tone-ink)]">System ▾</span>
-        <span className="text-[var(--tone-ink-muted)]">Docs ▾</span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <NavigationMenuThumbnail locale={locale} />,
   },
   {
     slug: "menubar",
@@ -995,15 +1775,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MenubarDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)] px-2.5 py-1 font-medium text-[var(--tone-ink)]">
-          File
-        </span>
-        <span className="px-2.5 py-1 text-[var(--tone-ink-muted)]">Edit</span>
-        <span className="px-2.5 py-1 text-[var(--tone-ink-muted)]">View</span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <MenubarThumbnail locale={locale} />,
   },
   {
     slug: "breadcrumb",
@@ -1041,9 +1813,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BreadcrumbDemo locale={locale} />,
-    renderThumbnail: () => (
-      <ToneBreadcrumb items={[{ label: "Docs" }, { label: "UI" }, { label: "Button" }]} />
-    ),
+    renderThumbnail: (locale) => <BreadcrumbThumbnail locale={locale} />,
   },
   {
     slug: "pagination",
@@ -1075,23 +1845,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PaginationDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex items-center gap-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--tone-ink-secondary)]">
-          1
-        </span>
-        <span className="tone-glass-pill-active flex h-7 w-7 items-center justify-center rounded-full font-semibold text-[var(--tone-ink)]">
-          2
-        </span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--tone-ink-secondary)]">
-          3
-        </span>
-        <span className="px-1 text-[var(--tone-ink-muted)]">…</span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--tone-ink-secondary)]">
-          12
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <PaginationThumbnail locale={locale} />,
   },
   {
     slug: "accordion",
@@ -1129,48 +1883,8 @@ export function Example() {
         descriptionEn: "Single or multiple expanded.",
       },
     ],
-    renderDemo: (locale) => {
-      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-nav", zh, en);
-      return (
-        <div className="w-full max-w-md">
-          <ToneAccordion
-            defaultValue={["tokens"]}
-            items={[
-              {
-                id: "tokens",
-                title: t("支持深色模式吗？", "Does it support dark mode?"),
-                meta: t("主题", "Theme"),
-                content: t(
-                  "支持浅色与深色两套配色，也可按需替换强调色和圆角风格。",
-                  "Yes. Both light and dark themes are built in, and accents can be customized."
-                ),
-              },
-              {
-                id: "base-ui",
-                title: t("支持键盘操作吗？", "Is it keyboard accessible?"),
-                meta: t("交互", "Keys"),
-                content: t(
-                  "常用表单、菜单和弹窗均内置键盘导航与焦点高亮，开箱即用。",
-                  "Forms, menus, and dialogs include keyboard navigation and focus rings out of the box."
-                ),
-              },
-            ]}
-          />
-        </div>
-      );
-    },
-    renderThumbnail: () => (
-      <div className="w-52 divide-y divide-[var(--tone-border)] border-y border-[var(--tone-border)] text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-between py-2 font-medium text-[var(--tone-ink)]">
-          <span>Dark mode</span>
-          <ChevronDown className="h-3.5 w-3.5" />
-        </div>
-        <div className="flex items-center justify-between py-2 text-[var(--tone-ink-secondary)]">
-          <span>Shortcuts</span>
-          <ChevronDown className="h-3.5 w-3.5 -rotate-90" />
-        </div>
-      </div>
-    ),
+    renderDemo: (locale) => <AccordionDemo locale={locale} />,
+    renderThumbnail: (locale) => <AccordionThumbnail locale={locale} />,
   },
   {
     slug: "collapsible",
@@ -1204,40 +1918,8 @@ export function Example() {
         descriptionEn: "Initial open state.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-sm rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3">
-        <ToneCollapsible
-          defaultOpen
-          trigger={
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {resolveLocaleCopy(
-                locale,
-                "components-nav",
-                "构建输出 (3 行)",
-                "Build output (3 lines)"
-              )}
-            </span>
-          }
-        >
-          <div className="mt-2 space-y-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            <div>✓ qinghai-b3 telemetry (46 stations)</div>
-            <div>✓ tariff-rules.ts checksum matched</div>
-            <div>✓ verified in 0.9s (37 ms P95)</div>
-          </div>
-        </ToneCollapsible>
-      </div>
-    ),
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          <span>Sync output</span>
-          <ChevronDown className="h-3.5 w-3.5" />
-        </div>
-        <div className="mt-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-          ✓ 46 synced
-        </div>
-      </div>
-    ),
+    renderDemo: (locale) => <CollapsibleDemo locale={locale} />,
+    renderThumbnail: (locale) => <CollapsibleThumbnail locale={locale} />,
   },
   {
     slug: "stepper",
@@ -1276,21 +1958,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <StepperDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex items-center gap-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]">
-          ✓
-        </span>
-        <span className="h-0.5 w-6 bg-[var(--tone-primary)]" />
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border-strong)] font-semibold text-[var(--tone-ink)]">
-          2
-        </span>
-        <span className="h-0.5 w-6 bg-[var(--tone-border)]" />
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tone-border)] text-[var(--tone-ink-muted)]">
-          3
-        </span>
-      </div>
-    ),
+    renderThumbnail: (locale) => <StepperThumbnail locale={locale} />,
   },
   {
     slug: "tree-view",
@@ -1339,20 +2007,8 @@ export function Example() {
           "Custom icon renderer; defaults to auto-assigned ToneFileIcon semantic file icons in files mode.",
       },
     ],
-    renderDemo: () => <TreeViewDemo />,
-    renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-        <div className="flex items-center gap-1.5 text-[var(--tone-ink)]">
-          <Folder className="h-3.5 w-3.5" /> src/ui
-        </div>
-        <div className="flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)] py-0.5 pl-4 font-medium text-[var(--tone-ink)]">
-          <ToneFileIcon fileName="button.tsx" className="h-3.5 w-3.5 shrink-0" /> button.tsx
-        </div>
-        <div className="flex items-center gap-1.5 pl-4 text-[var(--tone-ink-muted)]">
-          <ToneFileIcon fileName="tone-tokens.css" className="h-3.5 w-3.5 shrink-0" /> tokens.css
-        </div>
-      </div>
-    ),
+    renderDemo: (locale) => <TreeViewDemo locale={locale} />,
+    renderThumbnail: (locale) => <TreeViewThumbnail locale={locale} />,
   },
   {
     slug: "sidebar-nav",
@@ -1391,18 +2047,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SidebarNavDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-48 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="tone-nav-item-active flex items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-1">
-          <span>Inbox</span>
-          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            4
-          </span>
-        </div>
-        <div className="px-2.5 py-1 text-[var(--tone-ink-secondary)]">Projects</div>
-        <div className="px-2.5 py-1 text-[var(--tone-ink-secondary)]">Settings</div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SidebarNavThumbnail locale={locale} />,
   },
   {
     slug: "split-pane",
@@ -1462,16 +2107,7 @@ export function Example() {
         }
       />
     ),
-    renderThumbnail: () => (
-      <div className="flex h-20 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex w-20 items-center justify-center border-r-2 border-[var(--tone-accent)] bg-[var(--tone-bg-subtle)] font-mono text-[var(--tone-ink-muted)]">
-          36%
-        </div>
-        <div className="flex flex-1 items-center justify-center font-mono text-[var(--tone-ink)]">
-          64%
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <SplitPaneThumbnail locale={locale} />,
   },
   {
     slug: "app-shell",
@@ -1512,30 +2148,12 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AppShellDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex h-24 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-        <div className="w-14 space-y-2 border-r border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-2">
-          <div className="h-2.5 w-8 rounded-sm bg-[var(--tone-ink)]/75" />
-          <div className="h-2 w-9 rounded-sm bg-[var(--tone-border-strong)]" />
-          <div className="h-2 w-7 rounded-sm bg-[var(--tone-border)]" />
-        </div>
-        <div className="flex flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            <span>Alder</span>
-            <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
-          </div>
-          <div className="grid flex-1 grid-cols-2 gap-1.5 p-2">
-            <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]" />
-            <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]" />
-          </div>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <AppShellThumbnail locale={locale} />,
   },
   {
     slug: "page-header",
     name: "Page Header",
-    nameZh: "页头栏",
+    nameZh: "页头",
     exportName: "TonePageHeader",
     category: "navigation",
     registryItem: "shells",
@@ -1548,10 +2166,10 @@ import { ToneButton } from "@/components/ui/button";
 export function Example() {
   return (
     <TonePageHeader
-      title="Deployments"
-      status={<ToneBadge tone="success">Healthy</ToneBadge>}
-      meta="Updated 2m ago"
-      actions={<ToneButton size="sm">New deploy</ToneButton>}
+      title="Release history"
+      status={<ToneBadge tone="success">Live</ToneBadge>}
+      meta="Today 09:14"
+      actions={<ToneButton size="sm">Publish revision</ToneButton>}
     />
   );
 }`,
@@ -1570,16 +2188,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PageHeaderDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="flex w-52 items-center justify-between border-b border-[var(--tone-border)] pb-2.5 text-left">
-        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          Deployments
-        </div>
-        <ToneButton size="sm" variant="primary">
-          Deploy
-        </ToneButton>
-      </div>
-    ),
+    renderThumbnail: (locale) => <PageHeaderThumbnail locale={locale} />,
   },
   {
     slug: "settings-section",
@@ -1614,15 +2223,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SettingsSectionDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
-        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))]">
-          <span className="font-semibold text-[var(--tone-ink)]">Auto-save</span>
-          <ToneBadge tone="success">Active</ToneBadge>
-        </div>
-        <div className="mt-2.5 h-2 w-28 rounded-sm bg-[var(--tone-border)]" />
-      </div>
-    ),
+    renderThumbnail: (locale) => <SettingsSectionThumbnail locale={locale} />,
   },
   {
     slug: "toc",
@@ -1688,22 +2289,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TocDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="space-y-1.5 border-l border-[var(--tone-border)] pl-2.5">
-          <div className="relative font-medium text-[var(--tone-ink)]">
-            <span className="absolute top-0 bottom-0 -left-[11.5px] w-[2px] rounded-full bg-[var(--tone-primary)]" />
-            {resolveLocaleCopy(locale, "components-nav", "快速概览", "Overview")}
-          </div>
-          <div className="pl-2 text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-nav", "身份认证", "Auth")}
-          </div>
-          <div className="pl-2 text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-nav", "事件回调", "Webhooks")}
-          </div>
-        </div>
-      </div>
-    ),
+    renderThumbnail: (locale) => <TocThumbnail locale={locale} />,
   },
   {
     slug: "locale-switcher",
@@ -1805,41 +2391,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <LocaleSwitcherDemo locale={locale} />,
-    renderThumbnail: (locale) => {
-      const zhActive = isChineseLocale(locale);
-      const previewItems = [
-        { glyph: "简", label: "简体中文", active: zhActive },
-        { glyph: "Aa", label: "English", active: !zhActive },
-        { glyph: "あ", label: "日本語", active: false },
-        { glyph: "한", label: "한국어", active: false },
-      ];
-      return (
-        <div className="w-56 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-sm)]">
-          <div className="grid grid-cols-2 gap-1">
-            {previewItems.map((item) => (
-              <div
-                key={item.glyph}
-                className={`flex items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-1.5 py-1.5 text-[length:calc(12px*var(--tone-font-scale,1))] ${
-                  item.active
-                    ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                    : "border-transparent text-[var(--tone-ink-secondary)]"
-                }`}
-              >
-                <span
-                  className={`inline-flex size-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-semibold ${
-                    item.active
-                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                      : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-                  }`}
-                >
-                  {item.glyph}
-                </span>
-                <span className="truncate">{item.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    },
+    renderThumbnail: (locale) => <LocaleSwitcherThumbnail locale={locale} />,
   },
 ];

@@ -20,9 +20,16 @@ import {
   writeFileAtomically,
 } from "../utils.mjs";
 import { pullPack } from "./pack.mjs";
+import {
+  applyToneGateHooks,
+  handleInitAgent,
+  handleSkill,
+  resolveUnifiedHostOption,
+} from "./skill.mjs";
 
 /**
  * @typedef {import("../cli.d.mts").AgentTarget} AgentTarget
+ * @typedef {import("../cli.d.mts").CodingAgentDetection} CodingAgentDetection
  * @typedef {import("../cli.d.mts").ParsedCliOptions} ParsedCliOptions
  * @typedef {import("../cli.d.mts").UpsertMarkerBlockOptions} UpsertMarkerBlockOptions
  */
@@ -114,9 +121,10 @@ async function detectProjectAgentTargets(cwd) {
  * @param {string} cwd
  * @param {string | null | undefined} rawAgent
  * @param {boolean} explicit
+ * @param {string} [flagName]
  * @returns {Promise<AgentTarget[]>}
  */
-async function resolveAgentTargets(cwd, rawAgent, explicit) {
+async function resolveAgentTargets(cwd, rawAgent, explicit, flagName = "--agent") {
   if (explicit) {
     const tokens = (rawAgent ?? "")
       .split(",")
@@ -124,13 +132,13 @@ async function resolveAgentTargets(cwd, rawAgent, explicit) {
       .filter(Boolean);
     if (tokens.length === 0) {
       throw new CliUsageError(
-        `Flag --agent requires one or more targets: ${INIT_HOST_TARGETS.join(", ")}.`
+        `Flag ${flagName} requires one or more targets: ${INIT_HOST_TARGETS.join(", ")}.`
       );
     }
     for (const token of tokens) {
       if (!VALID_AGENTS.has(token)) {
         throw new CliUsageError(
-          `Invalid --agent "${token}". Expected one of: ${INIT_HOST_TARGETS.join(", ")}.`
+          `Invalid ${flagName} "${token}". Expected one of: ${INIT_HOST_TARGETS.join(", ")}.`
         );
       }
     }
@@ -385,18 +393,96 @@ async function writeAgentIntegration({
 }
 
 /**
- * @param {{ args: string[]; options: ParsedCliOptions; fetchFn: typeof globalThis.fetch; cwd: string; stdout: (text: string) => void; timeoutMs: number }} ctx
+ * @param {{
+ *   args: string[];
+ *   options: ParsedCliOptions;
+ *   fetchFn: typeof globalThis.fetch;
+ *   cwd: string;
+ *   homeDir?: string;
+ *   cacheDir?: string;
+ *   stdout: (text: string) => void;
+ *   stderr?: (text: string) => void;
+ *   agentEnv?: CodingAgentDetection;
+ *   timeoutMs: number;
+ * }} ctx
  * @returns {Promise<number>}
  */
-export async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
-  if (args.length === 0) {
-    throw new CliUsageError("Missing required <slug>. Usage: tonenote init <slug>");
+export async function handleInit({
+  args,
+  options,
+  fetchFn,
+  cwd,
+  homeDir,
+  cacheDir,
+  stdout,
+  stderr,
+  agentEnv,
+  timeoutMs,
+}) {
+  const hostOpt = resolveUnifiedHostOption(options, "--agent");
+
+  // Mode 1: Global Skill Mode (`tonenote init --skill [--global|--dir <path>]`)
+  if (args.length === 0 && options.skill) {
+    return await handleSkill({
+      args: ["install"],
+      options,
+      fetchFn,
+      cwd,
+      homeDir: homeDir ?? process.cwd(),
+      cacheDir,
+      stdout,
+      stderr,
+      timeoutMs,
+    });
   }
+
+  // Mode 2: Offline Guardrail & Gate Mode (`tonenote init --gate [--target|--agent|--hosts auto] [--git-hook]`)
+  const wantsGuardrailGateMode =
+    args.length === 0 &&
+    (options.gate ||
+      options.script ||
+      options.gitHook ||
+      hostOpt.explicit ||
+      Boolean(options.file) ||
+      Boolean(options.lang) ||
+      options.dryRun);
+  if (wantsGuardrailGateMode) {
+    return await handleInitAgent({
+      options,
+      cwd,
+      homeDir: homeDir ?? process.cwd(),
+      stdout,
+      stderr: stderr ?? (() => {}),
+      agentEnv: agentEnv ?? {
+        detected: false,
+        isCodingAgent: false,
+        isCI: false,
+        isTTY: false,
+        nonInteractive: true,
+        agent: null,
+        matchedSignals: [],
+      },
+    });
+  }
+
+  if (args.length === 0) {
+    throw new CliUsageError(
+      "Missing required <slug>. Usage: tonenote init <slug> [--agent|--target|--hosts auto] (pack mode) | tonenote init --gate --target auto (guardrail/gate mode) | tonenote init --skill (global skill install)"
+    );
+  }
+
+  if (options.skill) {
+    throw new CliUsageError(
+      'Flag --skill cannot be combined with a pack <slug>. Run "tonenote init --skill" (global skill) or "tonenote init <slug>" (project pack).'
+    );
+  }
+
+  // Mode 3: Pack + Agent Mode (`tonenote init <slug> [options]`, with optional `--gate`/`--script`/`--git-hook`)
   const slug = validateSlug(args[0]);
   const format = options.format;
   validateFormat(format);
   const scenesSpec = parseScenesSpec(options.scenes, format, options.scenesExplicit);
-  const agents = await resolveAgentTargets(cwd, options.agent, options.agentExplicit);
+  const agents = await resolveAgentTargets(cwd, hostOpt.value, hostOpt.explicit, hostOpt.flagName);
 
   const origin = normalizeOrigin(options.origin, {
     allowInsecureHttp: options.allowInsecureHttp,
@@ -437,10 +523,26 @@ export async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutM
     agentResults.push(res);
   }
 
+  const gateActions =
+    options.script || options.gate || options.gitHook
+      ? await applyToneGateHooks({
+          cwd,
+          script: options.script,
+          gate: options.gate,
+          gitHook: options.gitHook,
+          pm: options.pm,
+          dryRun: false,
+        })
+      : [];
+
+  const siblingCommand = "node ~/.agents/skills/tone-ui/scripts/tone.mjs init --target auto --gate";
+
   if (options.json) {
     stdout(
       `${JSON.stringify(
         {
+          cli: "@tonenote/cli",
+          mode: "pack",
           slug: pullResult.slug,
           origin: pullResult.origin,
           dir: pullResult.dir,
@@ -452,7 +554,10 @@ export async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutM
           totalFiles: pullResult.totalFiles,
           totalBytes: pullResult.totalBytes,
           files: pullResult.files,
+          targets: agents,
           agents: agentResults,
+          ...(gateActions.length > 0 ? { gateActions } : {}),
+          siblingCommand,
         },
         null,
         2
@@ -466,8 +571,11 @@ export async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutM
     "",
     "Agent Integrations:",
     ...agentResults.map((a) => `  ✓ ${a.agent.padEnd(13)} ${a.file} (${a.action})`),
+    ...(gateActions.length > 0
+      ? ["", "Compliance Gates:", ...gateActions.map((g) => `  ✓ ${g.file} (${g.status})`)]
+      : []),
     "",
-    `Tip: run "tonenote status" to check for updates or "tonenote update ${pullResult.slug}" to refresh.`,
+    `Tip: run "tonenote status" to check for updates, "tonenote update ${pullResult.slug}" to refresh, or "tonenote init --gate --target auto" to lock offline Tone UI audit gates.`,
   ];
 
   stdout(`${lines.join("\n")}\n`);

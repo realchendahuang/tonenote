@@ -246,7 +246,7 @@ export const SCENE_CATALOG = [
     id: "tactile",
     act: 2,
     beats: 2,
-    systemTopic: "modality",
+    systemTopic: "touch-gestures",
     labelZh: "第 9 景 · 触觉确认",
     labelEn: "Scene 9 · Tactile Confirmation",
     labelJa: "シーン 9 · タクタイル確認",

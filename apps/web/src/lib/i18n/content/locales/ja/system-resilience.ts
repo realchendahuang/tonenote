@@ -7,16 +7,13 @@ const dict: ContentDictionary = {
   "Boosts borders, ink & focus outline": "境界線・インク・二重フォーカスリングを強化",
   "OS high-contrast tokens + explicit borders": "OS のハイコントラスト色と明示的な境界線",
   "Polite for sync, alert for critical errors": "通常通知は polite、重大エラーは alert を使用",
-  "Less motion": "モーション低減",
-  "Solid backgrounds": "不透明背景",
+  Preferences: "環境設定プレビュー",
   "High contrast": "ハイコントラスト",
   "Follow system colors": "システムカラーに従う",
   Reset: "既定に戻す",
-  Preferences: "環境設定プレビュー",
   "Production release": "本番リリース",
-  "WCAG AA Pass": "WCAG AA 準拠",
-  "Saving...": "保存中…",
   "Save settings": "設定を保存",
+  "Saving...": "保存中…",
   "Notification URL": "通知先 URL",
   "Auto check": "自動チェック",
   "ARIA live announcements": "ARIA ライブ読み上げ",
@@ -25,6 +22,18 @@ const dict: ContentDictionary = {
   "Settings saved (#{liveCount})": "設定を保存しました（{liveCount} 回目）",
   "Signing key expired (#{liveCount})": "署名キーの有効期限が切れました（{liveCount} 回目）",
   "Reference Tokens": "リファレンストークン",
+  Back: "戻る",
+  "Workspace Settings": "ワークスペース設定",
+  "Design tokens": "デザイントークン",
+  Reviewed: "レビュー済み",
+  "Token updates are reviewed and ready to ship":
+    "トークンの更新はレビュー済みで、公開できる状態です",
+  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
+    "今回のリリースに含まれるカラーと余白のトークンはコントラスト検証を通過しました。承認後、Web とネイティブ各リポジトリへ同期されます。",
+  "Contrast checked": "コントラスト検証済み",
+  "Approve & Publish": "承認して公開",
+  "See changes": "変更内容を見る",
+  "Keep reviewing": "レビューを続ける",
   "Mirrors directional arrows & chevrons only": "進む・戻るなど方向性のあるアイコンのみ反転",
   "Replaces physical left/right spacing": "物理的な左右余白（pl/pr/ml/mr）を論理プロパティへ置換",
   "Accent borders & alignment follow dir": "開始側の強調線とテキスト揃えが dir に連動",
@@ -32,6 +41,7 @@ const dict: ContentDictionary = {
   "Arabic (RTL)": "アラビア語（RTL）",
   "Long copy (DE)": "長文テキスト（DE）",
   "Bidi layout": "双方向レイアウト",
+  "RTL & I18n Tokens": "RTL と I18n 変数",
   "Component reuses": "コンポーネント再利用回数",
   "Accessibility checks passed": "アクセシビリティ検査合格数",
   "Median response (ms)": "応答時間中央値 (ms)",
@@ -50,25 +60,25 @@ const dict: ContentDictionary = {
   "Offline\u0000断网": "オフライン",
   Report: "月次レポート",
   "Offline\u0000离线只读": "オフライン（読み取り専用）",
-  Live: "接続中",
-  "{queuedEdits} queued": "同期待ち {queuedEdits} 件",
+  "Real-time": "リアルタイム",
   "Queue note (+1)": "ローカルメモを追加 (+1)",
   "Publish (online only)": "リモート公開（オンライン時のみ）",
   "Print\u0000打印预览": "印刷プレビュー",
   Export: "レポートを書き出し",
+  Exported: "書き出し済み",
   "You are offline · Showing cached snapshot":
     "オフラインです · ローカルのキャッシュスナップショットを表示しています",
   Retry: "再試行",
   "Reconnect & Sync": "再接続して同期",
   "{queuedEdits} locally queued edits will sync automatically once online{v1}.":
     "キューに保存された {queuedEdits} 件のローカル編集は、オンライン復帰後に自動同期されます{v1}。",
+  " (retried {retryAttempts}×)": "（{retryAttempts} 回再試行済み）",
   "Tone UI Quality Report · Nov 2026": "Tone UI 品質レポート · 2026 年 11 月",
   "Page 1 of 1": "1 / 1 ページ",
   "Q4 Design System Quality Report": "Q4 デザインシステム品質レポート",
   "Period: 2026-11-01 — 2026-11-30": "対象期間：2026-11-01 — 2026-11-30",
   "Status: Passed": "ステータス：すべて合格",
   "Cached 3m ago": "3 分前にキャッシュ",
-  "Real-time": "リアルタイム",
   Metric: "指標",
   "This month": "今月",
   Change: "変化",
@@ -79,25 +89,23 @@ const dict: ContentDictionary = {
   "Equal-weight Decline and Allow": "「許可」と「後で」を同等の重みにし、誘導的な強調を排除",
   "Telemetry & AI grants revocable anytime": "テレメトリおよび AI 権限はいつでも取り消し可能",
   "Turn off all sharing": "すべての共有をオフにする",
-  "Ask again": "もう一度確認する",
+  Undo: "元に戻す",
   enabled: "件有効",
   Privacy: "プライバシー",
   "Keys stay hidden by default": "キーと電話番号は既定で非表示",
   "Auto-mask in {remaskLeft}s": "{remaskLeft} 秒後に自動マスク",
-  Masked: "マスク済み",
   "Production key · Read-only": "本番キー · 読み取り専用",
   "Hide API key": "API キーを非表示",
   "Reveal API key": "API キーを表示",
-  Hide: "非表示",
   Reveal: "表示",
-  Copied: "コピーしました",
+  Hide: "非表示",
   "Copy\u0000复制": "コピー",
+  Copied: "コピーしました",
   "Recovery phone": "予備の電話番号",
   "Hold to reveal": "長押しで表示",
   "Clipboard on paste": "貼り付け時のクリップボード読み取り",
   Granted: "許可済み",
   Declined: "スキップ済み",
-  Pending: "未決定",
   "Once allowed, pasted color values are recognized on your device. Turn it off anytime.":
     "許可すると、貼り付けたカラー値を端末内で自動認識します。設定はいつでもオフにできます。",
   "No problem — you can type color values by hand, nothing is limited.":
@@ -117,23 +125,63 @@ const dict: ContentDictionary = {
   "Sync changes to your own service": "変更を自身のサービスへ同期",
   "On · Pushes on change": "オン · 変更時に自動送信",
   "Off · No external calls": "オフ · 外部通信なし",
+  "base.json installs Sand tokens, 3-tier density & G² radii":
+    "base.json で Sand トークン、3 段階密度、G² 角丸を一括導入",
+  "L1–L4 copy clean source directly into src/components/ui/":
+    "L1–L4 をクリーンなソースのまま src/components/ui/ へ直接配置",
+  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
+    "静的 themes/<preset>.json またはオフライン tone.mjs theme で AA 準拠の明暗ペアを導出",
+  "Built on @base-ui/react with keyboard & ARIA semantics":
+    "@base-ui/react 基盤でキーボード操作と ARIA セマンティクスを標準装備",
   "Registry Index": "レジストリ一覧",
   "Base Tokens": "基本トークンパッケージ",
   "Theme Preset": "テーマプリセット",
+  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
+    "UIColor / NSColor の動的 Trait でライト／ダーク sRGB を自動切替",
+  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
+    "サーフェスには .continuous 連続角丸を用い、浮遊クロームは .glassEffect() へ橋渡し",
+  "Standalone SwiftPM GenUI package (packages/native-swift) ships 59 SwiftUI components & Flat Element Map renderer":
+    "独立 SwiftPM GenUI パッケージ（packages/native-swift）に 59 の SwiftUI コンポーネントと Flat Element Map レンダラーを同梱",
+  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
+    "微細サウンド・触覚キューを UIFeedbackGenerator へ 1:1 対応付け、Web トークンとのドリフトをゼロに維持",
   "SwiftUI Tokens": "SwiftUI トークン",
-  "58-Comp SwiftPM Package": "58 コンポーネント SwiftPM パッケージ",
+  "SwiftPM GenUI Package": "SwiftPM GenUI パッケージ",
+  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
+    "Material 3 のライト／ダーク ColorScheme と concentricRadius() ヘルパーを出力",
+  "RenderEffect blur on API 31+; solid opaque fallback below":
+    "API 31 以上は RenderEffect ブラーを適用し、それ未満では自動でソリッドフォールバック",
+  "Standalone Gradle Compose GenUI package (packages/native-kotlin) verified under Light/Dark Skiko rendering":
+    "独立 Gradle Compose GenUI パッケージ（packages/native-kotlin）— Skiko のライト／ダーク描画で検証済み",
+  "Tactile cues map directly to Compose HapticFeedbackType":
+    "触覚キューを Compose HapticFeedbackType へ直接マッピング",
   "Compose Theme": "Compose テーマ",
-  "58-Comp Compose Package": "58 コンポーネント Compose パッケージ",
+  "Compose GenUI Package": "Compose GenUI パッケージ",
   "WeChat Mini Program": "WeChat ミニプログラム · WXSS",
+  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
+    "page 要素に --tone-* を宣言し、ダークモードメディアクエリと .tone-dark 手動切替の両方に対応",
+  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
+    "1 行の @import で .tone-card・.tone-optical-grid・セーフエリアトークンを導入",
+  "Standalone Mini Program GenUI package (packages/native-miniprogram) with native components & state binding":
+    "独立ミニプログラム GenUI パッケージ（packages/native-miniprogram）— ネイティブコンポーネントと状態バインディングに対応",
+  "Zero build plugin required; renders the same declarative ToneSpec JSON":
+    "ビルドプラグイン不要で、同一の宣言型 ToneSpec JSON をそのまま描画",
   "WXSS Styles": "WXSS スタイルシート",
-  "58-Comp MiniProgram Package": "58 コンポーネント ミニプログラムパッケージ",
+  "MiniProgram GenUI Package": "ミニプログラム GenUI パッケージ",
+  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
+    "W3C DTCG 2025.10 およびライト／ダーク Figma Variables を出力し、Style Dictionary パイプラインに直結",
+  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
+    "純静的な OpenUI ライブラリ（openui-library.json）、Google A2UI 1.0 カタログ（a2ui-catalog.json）、L2 GenUI ガイドを公開",
+  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
+    "8 チャネル Anti-LCD IM / メールコンパイラ（Feishu・DingTalk・WeCom・Slack・Discord・Teams・Telegram・Email）を標準搭載",
+  "Zero-server llms.txt + static/visual/motion CLI (zero-Playwright CDP) + W3C WebMCP bridge":
+    "サーバー不要の llms.txt + 静的／視覚／モーション三層 CLI（Playwright 不要 CDP）+ W3C WebMCP ブリッジ",
   "GenUI Guide": "GenUI ガイド",
   "OpenUI Library": "OpenUI ライブラリ",
   "A2UI 1.0 Catalog": "A2UI 1.0 カタログ",
   "8 IM/Email Channels": "8 種 IM / Email チャネル",
   "W3C DTCG JSON": "W3C DTCG JSON",
   "Figma Variables": "Figma Variables",
-  "52-Rule Catalog": "52 ルール準拠カタログ",
+  "Audit Rule Catalog": "監査ルールカタログ",
   "packages/native-swift + adaptive sRGB / .continuous / .glassEffect":
     "packages/native-swift + 適応型 sRGB / .continuous / .glassEffect",
   "packages/native-kotlin + M3 ColorScheme + concentricRadius":
@@ -144,8 +192,8 @@ const dict: ContentDictionary = {
     "VitePress・Starlight・Fumadocs 向けのハードコードなしセマンティック CSS ブリッジ",
   "packages/native-miniprogram + page vars & .tone-dark":
     "packages/native-miniprogram + page 変数・.tone-dark",
-  "Single-source 58-comp OpenUI & Google A2UI 1.0 manifests":
-    "58 コンポーネント単一ソースの OpenUI および Google A2UI 1.0 マニフェスト",
+  "Single-source OpenUI & Google A2UI 1.0 manifests":
+    "単一ソースの OpenUI・Google A2UI 1.0 静的マニフェスト",
   "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email":
     "Feishu / DingTalk / WeCom / Slack / Discord / Teams / Telegram / Email に対応",
   "2025.10 exchange standard + Light/Dark modes & codeSyntax":
@@ -168,8 +216,8 @@ const dict: ContentDictionary = {
   "Compound sub-part hierarchy, semantic data-slot map, and minimal JSX skeleton.":
     "複合サブパーツ階層、セマンティックな data-slot マップ、最小限の JSX 骨格を示します。",
   "Props & Types": "Props と型定義",
-  "Auto-extracted from TypeScript AST and JSDoc comments with zero manual drift.":
-    "TypeScript AST と JSDoc から自動抽出し、手動更新による乖離を防ぎます。",
+  "Auto-extracted from TypeScript AST and JSDoc.":
+    "ソースの TypeScript AST と JSDoc からインターフェース定義を自動抽出します。",
   Accessibility: "アクセシビリティ",
   "Documents ARIA roles, keyboard maps, focus recovery, and CJK IME safety.":
     "ARIA ロール、キーボード操作、フォーカス復帰、CJK IME 保護を明記します。",
@@ -187,12 +235,16 @@ const dict: ContentDictionary = {
   "AST-generated component docs & props":
     "ソース JSDoc からコンポーネント仕様書と Props を自動生成",
   "Composition over Prop Soup": "Prop の肥大化よりコンポジション",
+  Badge: "バッジ",
+  Action: "アクション",
+  Footer: "フッター",
   "Release · v1.0": "リリース · v1.0",
   Ready: "準備完了",
   Edit: "編集",
   "Each sub-part composes independently—adding or removing slots requires zero new boolean props.":
     "各サブパーツは独立して組み合わせられ、スロットの増減に新たな真偽値 Prop は不要です。",
   Publish: "変更を公開",
+  Published: "公開済み",
   "Headless behavior & ARIA": "ヘッドレス挙動と ARIA プリミティブ",
   "Styled + data-slot unit": "セマンティックトークン + data-slot 単位",
   "Composed domain pattern": "複数コンポーネントを組み合わせた業務ブロック",
@@ -252,63 +304,6 @@ const dict: ContentDictionary = {
   "Component Docs Anatomy": "コンポーネント仕様書の 6 セクション構成",
   "Component docs sections": "コンポーネント仕様書の構成",
   "Reference Contracts": "リファレンスコントラクト",
-  Back: "戻る",
-  "Workspace Settings": "ワークスペース設定",
-  "Design tokens": "デザイントークン",
-  Reviewed: "レビュー済み",
-  "Token updates are reviewed and ready to ship":
-    "トークンの更新はレビュー済みで、公開できる状態です",
-  "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories.":
-    "今回のリリースに含まれるカラーと余白のトークンはコントラスト検証を通過しました。承認後、Web とネイティブ各リポジトリへ同期されます。",
-  "Contrast checked": "コントラスト検証済み",
-  "Approve & Publish": "承認して公開",
-  "See changes": "変更内容を見る",
-  "Keep reviewing": "レビューを続ける",
-  " (retried {retryAttempts}×)": "（{retryAttempts} 回再試行済み）",
-  "base.json installs Sand tokens, 3-tier density & G² radii":
-    "base.json で Sand トークン、3 段階密度、G² 角丸を一括導入",
-  "L1–L4 copy clean source directly into src/components/ui/":
-    "L1–L4 をクリーンなソースのまま src/components/ui/ へ直接配置",
-  "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs":
-    "静的 themes/<preset>.json またはオフライン tone.mjs theme で AA 準拠の明暗ペアを導出",
-  "Built on @base-ui/react with keyboard & ARIA semantics":
-    "@base-ui/react 基盤でキーボード操作と ARIA セマンティクスを標準装備",
-  "Dynamic UIColor/NSColor traits switch light/dark sRGB":
-    "UIColor / NSColor の動的 Trait でライト／ダーク sRGB を自動切替",
-  "Surfaces use .continuous corners; floating chrome bridges .glassEffect()":
-    "サーフェスには .continuous 連続角丸を用い、浮遊クロームは .glassEffect() へ橋渡し",
-  "Standalone SwiftPM GenUI package (packages/native-swift) ships 58 SwiftUI components & Flat Element Map renderer":
-    "独立 SwiftPM GenUI パッケージ（packages/native-swift）に 58 種の SwiftUI コンポーネントと Flat Element Map レンダラーを同梱",
-  "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity":
-    "微細サウンド・触覚キューを UIFeedbackGenerator へ 1:1 対応付け、Web トークンとのドリフトをゼロに維持",
-  "Exports M3 light/dark ColorScheme & concentricRadius() helper":
-    "Material 3 のライト／ダーク ColorScheme と concentricRadius() ヘルパーを出力",
-  "RenderEffect blur on API 31+; solid opaque fallback below":
-    "API 31 以上は RenderEffect ブラーを適用し、それ未満では自動でソリッドフォールバック",
-  "Standalone Gradle Compose GenUI package (packages/native-kotlin) ships 58 components verified under Light/Dark Skiko rendering":
-    "独立 Gradle Compose GenUI パッケージ（packages/native-kotlin）が 58 コンポーネントを提供し、Skiko ライト／ダーク描画で検証済み",
-  "Tactile cues map directly to Compose HapticFeedbackType":
-    "触覚キューを Compose HapticFeedbackType へ直接マッピング",
-  "Declares --tone-* on page with dark-mode media & .tone-dark toggle":
-    "page 要素に --tone-* を宣言し、ダークモードメディアクエリと .tone-dark 手動切替の両方に対応",
-  "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import":
-    "1 行の @import で .tone-card・.tone-optical-grid・セーフエリアトークンを導入",
-  "Standalone Mini Program GenUI package (packages/native-miniprogram) covers 58 native components & state binding":
-    "独立ミニプログラム GenUI パッケージ（packages/native-miniprogram）が 58 種のネイティブコンポーネントと状態バインディングを網羅",
-  "Zero build plugin required; renders the same declarative ToneSpec JSON":
-    "ビルドプラグイン不要で、同一の宣言型 ToneSpec JSON をそのまま描画",
-  "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines":
-    "W3C DTCG 2025.10 およびライト／ダーク Figma Variables を出力し、Style Dictionary パイプラインに直結",
-  "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide":
-    "純静的な OpenUI ライブラリ（openui-library.json）、Google A2UI 1.0 カタログ（a2ui-catalog.json）、L2 GenUI ガイドを公開",
-  "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)":
-    "8 チャネル Anti-LCD IM / メールコンパイラ（Feishu・DingTalk・WeCom・Slack・Discord・Teams・Telegram・Email）を標準搭載",
-  "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
-    "サーバー不要の llms.txt + 52 ルール三層 CLI（静的 24 + Playwright 不要 CDP 視覚 16 + モーション 12）+ W3C WebMCP ブリッジ",
-  "Auto-extracted from TypeScript AST and JSDoc.":
-    "ソースの TypeScript AST と JSDoc からインターフェース定義を自動抽出します。",
-  "RTL & I18n Tokens": "RTL と I18n 変数",
-  "Privacy & Trust Tokens": "プライバシーと信頼変数",
 };
 
 export default dict;

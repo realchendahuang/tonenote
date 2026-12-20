@@ -74,6 +74,8 @@ export interface ToneAppShellProps {
   onMobileTabChange?: (id: string) => void;
   /** Optional explicit id for `<main>` landmark (used by built-in Skip-to-Content link) */
   mainId?: string;
+  /** Semantic element rendered for the main content well (default `"main"`; pass `"div"` in embedded previews) */
+  mainAs?: "main" | "div";
   /** Main content container max-width constraint (default `"xl"` via `--tone-container-xl`) */
   maxWidth?: "sm" | "md" | "lg" | "xl" | "full";
   /** Apply default page padding tokens to the main content well (default `true`) */
@@ -115,6 +117,7 @@ export function ToneAppShell({
   activeMobileTabId,
   onMobileTabChange,
   mainId: mainIdProp,
+  mainAs = "main",
   maxWidth = "xl",
   padded = true,
   forceMobile,
@@ -204,16 +207,18 @@ export function ToneAppShell({
       <ToneScrollHeader
         scrollTargetRef={contained ? scrollRef : undefined}
         progressiveBlur
+        borderedAtRest
         className={vtHeaderClass}
       >
-        {sheetInspectorTrigger ? (
-          <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
-            <div className="min-w-0 flex-1">{header}</div>
-            {sheetInspectorTrigger}
-          </div>
-        ) : (
-          header
-        )}
+        <div
+          className={[
+            "flex min-h-12 w-full min-w-0 items-center justify-between gap-2 py-1.5",
+            sheetInspectorTrigger ? "ps-4 pe-2 sm:ps-5" : "px-4 sm:px-5",
+          ].join(" ")}
+        >
+          <div className="min-w-0 flex-1">{header}</div>
+          {sheetInspectorTrigger}
+        </div>
       </ToneScrollHeader>
     ) : null;
 
@@ -243,9 +248,16 @@ export function ToneAppShell({
       <ToneScrollHeader
         scrollTargetRef={contained ? scrollRef : undefined}
         progressiveBlur
+        borderedAtRest
         className={vtHeaderClass}
       >
-        <div className="flex w-full min-w-0 items-center justify-between gap-2 px-2">
+        <div
+          className={[
+            "flex min-h-12 w-full min-w-0 items-center justify-between gap-2 py-1",
+            mobileMenuTrigger ? "ps-2" : "ps-4",
+            sheetInspectorTrigger ? "pe-2" : "pe-4",
+          ].join(" ")}
+        >
           {mobileMenuTrigger}
           <div className="min-w-0 flex-1">{header}</div>
           {sheetInspectorTrigger}
@@ -256,6 +268,7 @@ export function ToneAppShell({
     );
 
   const activeHeaderNode = isMobile ? mobileHeaderNode : desktopHeaderNode;
+  const MainTag = mainAs;
 
   return (
     <div
@@ -274,7 +287,7 @@ export function ToneAppShell({
       {/* Accessible Skip-to-Content Landmark Link */}
       <a
         href={`#${resolvedMainId}`}
-        className="tone-focus sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[var(--tone-z-toast)] focus:rounded-[var(--tone-radius-md)] focus:bg-[var(--tone-primary)] focus:px-3 focus:py-1.5 focus:text-[length:var(--tone-text-sm)] focus:font-medium focus:text-[var(--tone-ink-on-primary)] focus:shadow-[var(--tone-shadow-md)]"
+        className="tone-focus sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[var(--tone-z-toast)] focus:rounded-[var(--tone-radius-md)] focus:bg-[var(--tone-primary)] focus:px-3 focus:py-1.5 focus:text-[length:var(--tone-text-sm)] focus:font-medium focus:text-[var(--tone-ink-on-primary)] focus:shadow-[var(--tone-shadow-md)]"
       >
         {isZh ? "跳至主内容" : "Skip to main content"}
       </a>
@@ -289,17 +302,14 @@ export function ToneAppShell({
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
             enableViewTransition ? "tone-vt-persist-sidebar" : "",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-r border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
           ]
             .filter(Boolean)
             .join(" ")}
         >
           {sidebarHeader && (
-            <div
-              style={{ padding: "var(--tone-space-3)" }}
-              className="shrink-0 border-b border-[var(--tone-border-subtle)]"
-            >
-              {sidebarHeader}
+            <div className="flex min-h-12 shrink-0 items-center border-b border-[var(--tone-border-subtle)] px-4 py-1.5">
+              <div className="min-w-0 flex-1">{sidebarHeader}</div>
             </div>
           )}
           <div
@@ -328,7 +338,7 @@ export function ToneAppShell({
       >
         {activeHeaderNode}
 
-        <main
+        <MainTag
           id={resolvedMainId}
           tabIndex={-1}
           style={{
@@ -365,7 +375,7 @@ export function ToneAppShell({
             .join(" ")}
         >
           {children}
-        </main>
+        </MainTag>
 
         {showMobileBar && mobileTabs && onMobileTabChange && (
           <ToneBottomTabBar
@@ -396,13 +406,13 @@ export function ToneAppShell({
             contained ? "h-full" : "sticky top-0 h-dvh",
             "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
             desktopInspectorExpanded
-              ? "border-l border-[var(--tone-rail)] opacity-100"
-              : "pointer-events-none border-l-0 opacity-0",
+              ? "border-s border-[var(--tone-rail)] opacity-100"
+              : "pointer-events-none border-s-0 opacity-0",
           ].join(" ")}
         >
           <div style={{ width: inspectorWidth }} className="flex h-full min-h-0 flex-col">
             {(inspectorTitle || onInspectorClose) && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-3">
+              <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-1.5">
                 <span className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
                   {inspectorTitle}
                 </span>
@@ -411,7 +421,7 @@ export function ToneAppShell({
                     type="button"
                     aria-label={isZh ? "关闭检查器" : "Close inspector"}
                     onClick={onInspectorClose}
-                    className="tone-focus tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -478,6 +488,8 @@ export interface TonePageHeaderProps {
   breadcrumb?: React.ReactNode;
   /** Primary page heading styled with `.tone-display-heading` */
   title: React.ReactNode;
+  /** Semantic heading level for the title (default `"h1"`; pass `"h2"` or `"h3"` in embedded previews) */
+  headingAs?: "h1" | "h2" | "h3";
   /** Optional concise status indicator or badge rendered next to the title */
   status?: React.ReactNode;
   /** Optional concise business metadata (counts, environment, timestamps) */
@@ -492,12 +504,14 @@ export interface TonePageHeaderProps {
 export function TonePageHeader({
   breadcrumb,
   title,
+  headingAs = "h1",
   status,
   meta,
   actions,
   bordered = true,
   className = "",
 }: TonePageHeaderProps) {
+  const HeadingTag = headingAs;
   return (
     <div
       style={{
@@ -518,12 +532,12 @@ export function TonePageHeader({
       >
         <div style={{ gap: "var(--tone-space-1)" }} className="flex min-w-0 flex-1 flex-col">
           <div style={{ gap: "var(--tone-gap-inline)" }} className="flex flex-wrap items-center">
-            <h1
+            <HeadingTag
               style={{ fontSize: "var(--tone-text-2xl)" }}
               className="tone-display-heading min-w-0 text-[var(--tone-ink)]"
             >
               {title}
-            </h1>
+            </HeadingTag>
             {status && <span className="shrink-0">{status}</span>}
           </div>
           {meta && (

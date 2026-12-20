@@ -340,6 +340,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           aria-valuenow={currentValue}
           aria-valuetext={valueText}
           aria-disabled={effectiveDisabled || undefined}
+          aria-invalid={hasError || undefined}
           aria-label={resolvedAriaLabel}
           aria-labelledby={resolvedLabelledBy}
           aria-describedby={describedBy}

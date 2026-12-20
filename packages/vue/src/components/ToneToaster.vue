@@ -4,6 +4,7 @@ export interface ToneToastRecord {
   title: string;
   description?: string;
   variant?: "default" | "info" | "success" | "warning" | "destructive" | "ai";
+  actionLabel?: string;
 }
 
 withDefaults(
@@ -18,6 +19,7 @@ withDefaults(
 
 const emit = defineEmits<{
   dismiss: [id: string];
+  action: [id: string];
 }>();
 
 function resolveIconColor(variant?: ToneToastRecord["variant"]): string {
@@ -147,27 +149,39 @@ function resolveIconColor(variant?: ToneToastRecord["variant"]): string {
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          class="tone-overlay-close"
-          :aria-label="dismissLabel"
-          @click="emit('dismiss', item.id)"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+        <div style="display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0">
+          <button
+            v-if="item.actionLabel"
+            type="button"
+            class="tone-btn tone-pressable tone-touch-target"
+            data-variant="ghost"
+            data-size="xs"
+            @click="emit('action', item.id)"
           >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
+            {{ item.actionLabel }}
+          </button>
+          <button
+            type="button"
+            class="tone-overlay-close"
+            :aria-label="dismissLabel"
+            @click="emit('dismiss', item.id)"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>

@@ -293,6 +293,11 @@ export class MotionRecorder {
           .join(" ")
           .slice(0, 240);
         this.errors.push(`console.error: ${text}`);
+      } else if (msg.method === "Page.javascriptDialogOpening") {
+        const dialogType = typeof p.type === "string" ? p.type : "dialog";
+        const dialogMsg = typeof p.message === "string" ? p.message.slice(0, 120) : "";
+        this.errors.push(`native-dialog(${dialogType}): ${dialogMsg}`);
+        void this.session.send("Page.handleJavaScriptDialog", { accept: false }).catch(() => {});
       } else if (msg.method === "Animation.animationStarted") {
         const anim = p.animation as
           | {
@@ -969,7 +974,57 @@ async function auditToggle(
   ctx: MotionRunnerContext
 ): Promise<ToggleAuditItem> {
   const before = rec.animations.length;
+  // Measure document-relative trigger top before clicking so P1-09 vertical-centering jumps (> 1px)
+  // are caught reliably (skip accordion items that have an expanded sibling above them in the same accordion).
+  const beforeMeasure = await rec.session
+    .evaluate<{ top: number; eligible: boolean } | null>(`(() => {
+      const el = document.querySelector(${JSON.stringify(comp.selector)});
+      if (!el) return null;
+      let eligible = ${kind === "tabs"};
+      if (!eligible) {
+        let acc = el.closest('[data-slot="accordion"], .tone-accordion');
+        if (!acc) {
+          let cur = el.parentElement;
+          while (cur && cur.tagName !== "MAIN" && cur !== document.body) {
+            if (
+              cur.getAttribute("data-orientation") === "vertical" &&
+              cur.querySelectorAll("button[aria-expanded]").length >= 2
+            ) {
+              acc = cur;
+              break;
+            }
+            cur = cur.parentElement;
+          }
+        }
+        if (!acc) {
+          eligible = true;
+        } else {
+          const triggers = [...acc.querySelectorAll('button[aria-expanded], [data-slot="accordion-trigger"]')];
+          const idx = triggers.indexOf(el);
+          eligible = idx <= 0 || !triggers.slice(0, idx).some((t) => t.getAttribute("aria-expanded") === "true");
+        }
+      }
+      const r = el.getBoundingClientRect();
+      return { top: r.top + window.scrollY, eligible };
+    })()`)
+    .catch(() => null);
+
   const res = await runMotionAction(rec, parseMotionAction(`click:${comp.selector}`), ctx);
+
+  let triggerTopShiftPx: number | null = null;
+  if (beforeMeasure?.eligible) {
+    const afterTop = await rec.session
+      .evaluate<number | null>(`(() => {
+        const el = document.querySelector(${JSON.stringify(comp.selector)});
+        if (!el) return null;
+        return el.getBoundingClientRect().top + window.scrollY;
+      })()`)
+      .catch(() => null);
+    if (typeof afterTop === "number" && Number.isFinite(afterTop)) {
+      triggerTopShiftPx = Math.round(Math.abs(afterTop - beforeMeasure.top) * 10) / 10;
+    }
+  }
+
   return {
     kind,
     ...comp,
@@ -977,6 +1032,7 @@ async function auditToggle(
     endMs: finiteEndMs(res.animations),
     pressFeedback: res.pressFeedback,
     layout: layoutTargetsOf(rec.animations.slice(before)),
+    triggerTopShiftPx,
     sheet: res.sheet,
   };
 }

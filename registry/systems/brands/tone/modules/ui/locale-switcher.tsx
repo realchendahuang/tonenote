@@ -509,25 +509,29 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
       variant === "icon"
         ? toneCn(
             "tone-touch-target text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]",
-            size === "md" ? "size-9" : "size-8"
+            size === "md"
+              ? "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)]"
+              : "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)]"
           )
         : variant === "glyph"
           ? toneCn(
               "tone-touch-target border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] data-[open=true]:border-[var(--tone-border-strong)] data-[open=true]:bg-[var(--tone-bg-stage)]",
-              size === "md" ? "size-9" : "size-8"
+              size === "md"
+                ? "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)]"
+                : "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)]"
             )
           : variant === "ghost"
             ? toneCn(
                 "tone-touch-target gap-1.5 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]",
                 size === "md"
-                  ? "h-9 px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
-                  : "h-8 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  ? "h-[var(--tone-control-h-md)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  : "h-[var(--tone-control-h-sm)] px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
               )
             : toneCn(
-                "gap-2 border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] data-[open=true]:bg-[var(--tone-bg-stage)]",
+                "tone-touch-target gap-2 border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] data-[open=true]:bg-[var(--tone-bg-stage)]",
                 size === "md"
-                  ? "h-9 px-3 text-[length:calc(13px*var(--tone-font-scale,1))]"
-                  : "h-8 px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  ? "h-[var(--tone-control-h-md)] px-3 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  : "h-[var(--tone-control-h-sm)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
               ),
       className
     );
@@ -570,7 +574,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   handleSelect(opt.value);
                 }}
                 className={toneCn(
-                  "group tone-focus tone-pressable flex w-full items-center gap-2.5 rounded-[var(--tone-radius-lg)] border text-start transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-45",
+                  "group tone-focus tone-pressable tone-touch-target flex w-full items-center gap-2.5 rounded-[var(--tone-radius-lg)] border text-start transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-45",
                   compact ? "min-h-[40px] px-2 py-1.5" : "min-h-[48px] px-2.5 py-2",
                   selected
                     ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
@@ -696,7 +700,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   handleSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
+                  "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
                   size === "md" ? "h-8" : "h-7",
                   selected
                     ? "text-[var(--tone-ink)]"
@@ -705,7 +709,9 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
               >
                 {selected ? (
                   <motion.span
-                    layoutId={`tone-locale-seg-${segmentedLayoutId}`}
+                    layoutId={
+                      motionMode === "normal" ? `tone-locale-seg-${segmentedLayoutId}` : undefined
+                    }
                     transition={pillTransition}
                     aria-hidden="true"
                     className="absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
@@ -736,7 +742,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   data-open={open ? "true" : "false"}
                   aria-label={isZh ? "更多语言" : "More languages"}
                   className={toneCn(
-                    "tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-surface)] data-[open=true]:text-[var(--tone-ink)]",
+                    "tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-surface)] data-[open=true]:text-[var(--tone-ink)]",
                     size === "md" ? "size-8" : "size-7"
                   )}
                 >
@@ -777,9 +783,10 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                         style={
                           {
                             fontFamily: "var(--tone-font-sans)",
-                            "--tone-parent-radius": "16px",
+                            "--tone-parent-radius": "var(--tone-radius-xl)",
                             "--tone-parent-pad": "8px",
-                            "--tone-radius-concentric": "8px",
+                            "--tone-radius-concentric":
+                              "max(calc(var(--tone-radius-xl) - 8px), 2px)",
                           } as React.CSSProperties
                         }
                         className={toneCn(
@@ -862,9 +869,9 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                     style={
                       {
                         fontFamily: "var(--tone-font-sans)",
-                        "--tone-parent-radius": "16px",
+                        "--tone-parent-radius": "var(--tone-radius-xl)",
                         "--tone-parent-pad": "8px",
-                        "--tone-radius-concentric": "8px",
+                        "--tone-radius-concentric": "max(calc(var(--tone-radius-xl) - 8px), 2px)",
                       } as React.CSSProperties
                     }
                     className={toneCn(
@@ -935,9 +942,9 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                     style={
                       {
                         fontFamily: "var(--tone-font-sans)",
-                        "--tone-parent-radius": "14px",
+                        "--tone-parent-radius": "var(--tone-radius-lg)",
                         "--tone-parent-pad": "6px",
-                        "--tone-radius-concentric": "8px",
+                        "--tone-radius-concentric": "max(calc(var(--tone-radius-lg) - 6px), 2px)",
                       } as React.CSSProperties
                     }
                     className={toneCn(

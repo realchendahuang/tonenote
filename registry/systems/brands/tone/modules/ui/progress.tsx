@@ -147,9 +147,8 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
               style={{
                 backgroundColor: fill,
                 width: "100%",
-                transformOrigin: "left center",
               }}
-              className="h-full rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-sheet)]"
+              className="h-full origin-left rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-sheet)] rtl:origin-right"
             />
           )}
         </BaseProgress.Track>
