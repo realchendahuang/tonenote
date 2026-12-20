@@ -1,5 +1,6 @@
 import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
+import { useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
@@ -22,6 +23,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { motion } from "motion/react";
 import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { padTwo } from "./copy";
@@ -320,8 +322,42 @@ export function SingleFocusRestraintDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function GuideWaveform({ playing, instant }: { playing: boolean; instant: boolean }) {
+  const bars = [
+    { idle: 0.34, peaks: [0.34, 0.86, 0.44, 0.72, 0.34], duration: 1.05 },
+    { idle: 0.62, peaks: [0.62, 0.3, 0.94, 0.48, 0.62], duration: 0.92 },
+    { idle: 0.9, peaks: [0.9, 0.46, 0.78, 0.32, 0.9], duration: 1.16 },
+    { idle: 0.48, peaks: [0.48, 0.82, 0.36, 0.66, 0.48], duration: 0.98 },
+  ];
+
+  return (
+    <div
+      aria-hidden="true"
+      className="flex size-10 shrink-0 items-end justify-center gap-[3px] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2.5 py-2.5"
+    >
+      {bars.map((bar, idx) => (
+        <motion.span
+          key={idx}
+          className={`h-full w-[3px] origin-bottom rounded-[var(--tone-radius-pill)] ${
+            playing ? "bg-[var(--tone-ink)]" : "bg-[var(--tone-ink-secondary)]"
+          }`}
+          initial={false}
+          animate={playing && !instant ? { scaleY: bar.peaks } : { scaleY: bar.idle }}
+          transition={
+            playing && !instant
+              ? { duration: bar.duration, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 0.18 }
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-brand", locale);
+  const motionMode = useToneMotionMode();
+  const isInstant = motionMode === "instant";
   const [guidePlaying, setGuidePlaying] = React.useState(false);
   const [guideProgress, setGuideProgress] = React.useState(34);
   const [guideBookmarked, setGuideBookmarked] = React.useState(false);
@@ -335,20 +371,50 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
   const currentGuideTime = formatGuideTime(elapsedSeconds);
   const totalGuideTime = formatGuideTime(totalSeconds);
 
+  React.useEffect(() => {
+    if (!guidePlaying) return;
+    const stepPct = 100 / totalSeconds;
+    const timer = window.setInterval(() => {
+      setGuideProgress((prev) => {
+        const next = prev + stepPct;
+        if (next >= 100) {
+          setGuidePlaying(false);
+          return 100;
+        }
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [guidePlaying, totalSeconds]);
+
+  React.useEffect(() => {
+    if (!guideShared) return;
+    const timer = window.setTimeout(() => setGuideShared(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [guideShared]);
+
+  const togglePlay = () => {
+    if (!guidePlaying && guideProgress >= 100) {
+      setGuideProgress(0);
+    }
+    setGuidePlaying((v) => !v);
+  };
+
   return (
     <TactileFlipCard
       locale={locale}
       frontLabel={frontLabel}
       backLabel={backLabel}
       frontContent={
-        <div className="space-y-4">
+        <div className="space-y-5 pt-0.5 pb-1">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            <div className="flex min-w-0 items-center gap-3">
+              <GuideWaveform playing={guidePlaying} instant={isInstant} />
+              <div className="min-w-0 truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {t("伏见稻荷 · 千本鸟居", "Fushimi Inari · Senbon Torii")}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <ToneButton
                 variant="ghost"
                 size="icon-sm"
@@ -357,7 +423,9 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
                 }
                 aria-pressed={guideBookmarked}
                 onClick={() => setGuideBookmarked((v) => !v)}
-                className="tone-touch-target"
+                className={`tone-touch-target ${
+                  guideBookmarked ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
+                }`}
               >
                 <Bookmark
                   size={16}
@@ -371,8 +439,12 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
                 variant="ghost"
                 size="icon-sm"
                 aria-label={guideShared ? t("链接已复制", "Link copied") : t("分享", "Share")}
-                onClick={() => setGuideShared((v) => !v)}
-                className="tone-touch-target"
+                onClick={() => setGuideShared(true)}
+                className={`tone-touch-target ${
+                  guideShared
+                    ? "text-[var(--tone-success-ink)]"
+                    : "text-[var(--tone-ink-secondary)]"
+                }`}
               >
                 {guideShared ? (
                   <Check
@@ -393,29 +465,14 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <ToneSlider
-              min={0}
-              max={100}
-              value={guideProgress}
-              onValueChange={setGuideProgress}
-              formatValue={(v) => formatGuideTime(Math.round((v / 100) * totalSeconds))}
-              aria-label={t("播放进度", "Playback progress")}
-            />
-            <div className="tone-tabular flex items-center justify-between text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              <span>{currentGuideTime}</span>
-              <span>{totalGuideTime}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 sm:flex-nowrap sm:gap-x-4">
+            <div className="order-2 -ms-2 flex shrink-0 items-center gap-1 sm:order-none">
               <ToneButton
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t("上一段", "Previous segment")}
                 onClick={() => setGuideProgress((p) => Math.max(0, p - 20))}
-                className="tone-touch-target"
+                className="tone-touch-target text-[var(--tone-ink-secondary)]"
               >
                 <SkipBack
                   size={16}
@@ -428,21 +485,17 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
                 variant="primary"
                 size="icon"
                 aria-label={guidePlaying ? t("暂停", "Pause") : t("播放", "Play")}
-                onClick={() => setGuidePlaying((v) => !v)}
-                className="tone-touch-target rounded-full"
+                onClick={togglePlay}
+                className="tone-touch-target size-10 rounded-full"
               >
                 {guidePlaying ? (
-                  <Pause
-                    size={16}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
+                  <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />
                 ) : (
                   <Play
                     size={16}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
+                    fill="currentColor"
+                    strokeWidth={0}
+                    className="translate-x-[1px]"
                     aria-hidden="true"
                   />
                 )}
@@ -452,7 +505,7 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
                 size="icon-sm"
                 aria-label={t("下一段", "Next segment")}
                 onClick={() => setGuideProgress((p) => Math.min(100, p + 20))}
-                className="tone-touch-target"
+                className="tone-touch-target text-[var(--tone-ink-secondary)]"
               >
                 <SkipForward
                   size={16}
@@ -463,13 +516,36 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
               </ToneButton>
             </div>
 
+            <div className="order-1 flex w-full min-w-0 items-center gap-3 sm:order-none sm:w-auto sm:flex-1">
+              <span className="tone-tabular w-[4.2ch] shrink-0 text-end text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {currentGuideTime}
+              </span>
+              <div className="min-w-0 flex-1">
+                <ToneSlider
+                  min={0}
+                  max={100}
+                  tone="primary"
+                  showValue={false}
+                  value={guideProgress}
+                  onValueChange={setGuideProgress}
+                  formatValue={(v) => formatGuideTime(Math.round((v / 100) * totalSeconds))}
+                  aria-label={t("播放进度", "Playback progress")}
+                />
+              </div>
+              <span className="tone-tabular w-[4.2ch] shrink-0 text-start text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {totalGuideTime}
+              </span>
+            </div>
+
             <ToneButton
               variant="ghost"
               size="icon-sm"
               aria-label={guideMuted ? t("取消静音", "Unmute") : t("静音", "Mute")}
               aria-pressed={guideMuted}
               onClick={() => setGuideMuted((v) => !v)}
-              className="tone-touch-target"
+              className={`tone-touch-target order-3 shrink-0 sm:order-none ${
+                guideMuted ? "text-[var(--tone-ink-muted)]" : "text-[var(--tone-ink-secondary)]"
+              }`}
             >
               {guideMuted ? (
                 <VolumeX
@@ -508,6 +584,7 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
             <ToneSlider
               min={0}
               max={100}
+              showValue={false}
               value={guideProgress}
               onValueChange={setGuideProgress}
               aria-label={t("拖动调整播放进度", "Drag to seek playback")}
