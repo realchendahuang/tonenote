@@ -22,6 +22,7 @@ import {
   TrainFront,
   Volume2,
   VolumeX,
+  Wallet,
 } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
@@ -96,7 +97,7 @@ export function SpaceAndMaterialDemo({ locale }: { locale: Locale }) {
       }
       backContent={
         <div className="space-y-3">
-          <div className="relative aspect-[16/9] max-h-[340px] w-full overflow-hidden rounded-[var(--tone-radius-md)] border-2 border-[var(--tone-border-strong)] shadow-[var(--tone-shadow-md)]">
+          <div className="relative aspect-[16/9] max-h-[340px] w-full overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] shadow-[var(--tone-shadow-sm)]">
             <img
               src="/images/principles/kyoto-lane.webp"
               alt=""
@@ -111,7 +112,7 @@ export function SpaceAndMaterialDemo({ locale }: { locale: Locale }) {
               <ToneGlass
                 tier="floating"
                 rounded="md"
-                className="w-full max-w-[92%] border border-[var(--tone-border-strong)] p-3.5 text-[var(--tone-ink)] shadow-[var(--tone-shadow-md)]"
+                className="w-full max-w-[92%] border border-[var(--tone-border)] p-3.5 text-[var(--tone-ink)] shadow-[var(--tone-shadow-md)]"
               >
                 <p className="text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.6] font-medium">
                   {t(
@@ -123,22 +124,59 @@ export function SpaceAndMaterialDemo({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
-            <div className="grid grid-cols-2 gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-2">
-              <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
-                <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("已走行程", "Stops visited")}
+          <div className="overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+            <div className="flex items-center gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
+                <MapPin
+                  size={12}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="tone-tabular truncate">
+                {t("下一站 · 南禅寺水路阁 · 14:00", "Next · Nanzen-ji · 14:00")}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 p-2.5">
+              <div className="min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                <div className="flex items-center gap-2 border-b border-[var(--tone-border)] pb-2">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+                    <Footprints
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="truncate text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+                    {t("已走行程", "Stops visited")}
+                  </span>
                 </div>
-                <div className="tone-tabular mt-0.5 text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  <bdi dir="ltr">{t("5 / 12 处", "5 / 12")}</bdi>
+                <div className="mt-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+                  <div className="tone-tabular text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    <bdi dir="ltr">{t("5 / 12 处", "5 / 12")}</bdi>
+                  </div>
                 </div>
               </div>
-              <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
-                <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("剩余预算", "Budget left")}
+              <div className="min-w-0 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                <div className="flex items-center gap-2 border-b border-[var(--tone-border)] pb-2">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+                    <Wallet
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="truncate text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+                    {t("剩余预算", "Budget left")}
+                  </span>
                 </div>
-                <div className="tone-tabular mt-0.5 text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  ¥5,050
+                <div className="mt-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+                  <div className="tone-tabular text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    ¥5,050
+                  </div>
                 </div>
               </div>
             </div>
