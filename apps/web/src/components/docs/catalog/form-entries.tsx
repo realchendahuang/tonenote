@@ -1338,7 +1338,16 @@ function InputThumb({ locale }: { locale: Locale }) {
         }}
         onChange={(e) => setQuery(e.target.value)}
         leadingIcon={<Search className="h-3.5 w-3.5" />}
-        trailing={query ? undefined : <ToneKbd>⌘K</ToneKbd>}
+        trailing={
+          query ? undefined : (
+            <kbd
+              className="pointer-events-none pe-1 text-[length:var(--tone-text-xs)] leading-none font-medium whitespace-nowrap text-[var(--tone-ink-faint)] select-none"
+              style={{ fontFamily: "var(--tone-font-kbd)" }}
+            >
+              ⌘K
+            </kbd>
+          )
+        }
         clearable
         onClear={() => setQuery("")}
         placeholder={t("搜索...", "Search...")}
