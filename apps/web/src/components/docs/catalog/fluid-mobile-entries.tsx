@@ -2742,51 +2742,57 @@ function ActionSheetThumb({ locale }: { locale: Locale }) {
 
 function SwipeRowThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [open, setOpen] = React.useState(true);
+  const [openedSide, setOpenedSide] = React.useState<"left" | "right" | null>("right");
   const [status, setStatus] = React.useState<string | null>(null);
+  const downXRef = React.useRef<number | null>(null);
 
   return (
-    <div
-      data-tone-interactive
-      className="flex h-11 w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[length:calc(12.5px*var(--tone-font-scale,1))] shadow-[var(--tone-shadow-xs)]"
-    >
-      <button
-        type="button"
-        onClick={() => {
-          setStatus(null);
-          setOpen((v) => !v);
-        }}
-        className="tone-focus flex flex-1 cursor-pointer items-center justify-between truncate bg-[var(--tone-bg-surface)] px-2.5 text-start font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+    <div data-tone-interactive className="w-full max-w-[236px]">
+      <ToneSwipeRow
+        openedSide={openedSide}
+        onOpenedSideChange={setOpenedSide}
+        actionWidth={56}
+        className="shadow-[var(--tone-shadow-xs)]"
+        actions={[
+          {
+            id: "archive",
+            label: t("归档", "Arc"),
+            tone: "accent",
+            onClick: () => setStatus(t("已归档", "Archived")),
+          },
+          {
+            id: "delete",
+            label: t("删除", "Del"),
+            tone: "destructive",
+            onClick: () => setStatus(t("已删除", "Deleted")),
+          },
+        ]}
       >
-        <span className="truncate">{status ?? "Release v1.0"}</span>
-        {!open ? (
-          <span className="text-[12px] text-[var(--tone-ink-muted)]">{t("展开", "Swipe")}</span>
-        ) : null}
-      </button>
-      {open ? (
-        <>
-          <button
-            type="button"
-            onClick={() => {
-              setStatus(t("已归档", "Archived"));
-              setOpen(false);
-            }}
-            className="tone-focus flex cursor-pointer items-center bg-[var(--tone-accent)] px-2 font-medium text-[var(--tone-ink-on-accent)]"
-          >
-            {t("归档", "Arc")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStatus(t("已删除", "Deleted"));
-              setOpen(false);
-            }}
-            className="tone-focus flex cursor-pointer items-center bg-[var(--tone-danger)] px-2 font-medium text-[var(--tone-ink-on-danger)]"
-          >
-            {t("删除", "Del")}
-          </button>
-        </>
-      ) : null}
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            downXRef.current = e.clientX;
+          }}
+          onClick={(e) => {
+            const moved = downXRef.current !== null && Math.abs(e.clientX - downXRef.current) > 4;
+            downXRef.current = null;
+            if (moved) return;
+            if (openedSide === null) {
+              e.stopPropagation();
+              setStatus(null);
+              setOpenedSide("right");
+            }
+          }}
+          className="tone-focus flex h-12 w-full cursor-pointer items-center justify-between gap-2 bg-[var(--tone-bg-surface)] px-3.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          <span className="truncate">{status ?? "Release v1.0"}</span>
+          {openedSide === null ? (
+            <span className="shrink-0 text-[12px] font-normal text-[var(--tone-ink-muted)]">
+              {t("展开", "Swipe")}
+            </span>
+          ) : null}
+        </button>
+      </ToneSwipeRow>
     </div>
   );
 }
