@@ -34,9 +34,9 @@
     "fmt:check": "oxfmt --check",
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
     "check:full": "pnpm check && pnpm run build && pnpm run validate:registry -- --strict && pnpm run test:e2e && pnpm run verify:visual && pnpm run verify:motion && pnpm run verify:snapshots",
-    "deploy": "pnpm run build && pnpm run validate:registry -- --strict && pnpm run verify:gate && pnpm --filter @tonenote/web deploy",
-    "deploy:fast": "pnpm --filter @tonenote/web typecheck && pnpm lint && pnpm run build:fast && pnpm --filter @tonenote/web deploy",
-    "deploy:raw": "pnpm run build:fast && pnpm --filter @tonenote/web deploy"
+    "deploy": "pnpm run build && pnpm run validate:registry -- --strict && pnpm run verify:gate && pnpm --filter @tonenote/web exec wrangler deploy",
+    "deploy:fast": "pnpm --filter @tonenote/web typecheck && pnpm lint && pnpm run build:fast && pnpm --filter @tonenote/web exec wrangler deploy",
+    "deploy:raw": "pnpm run build:fast && pnpm --filter @tonenote/web exec wrangler deploy"
   },
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
