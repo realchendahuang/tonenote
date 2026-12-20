@@ -224,10 +224,36 @@ const FAST_PRERENDER_CORE_PATHS = new Set<string>([
   "/zh/comparisons/genui",
 ]);
 
+const ALL_LOCALES_HUB_SUFFIXES = [
+  "",
+  "/components",
+  "/patterns",
+  "/system",
+  "/ai",
+  "/showcase",
+  "/about",
+  "/comparisons",
+  "/comparisons/genui",
+] as const;
+
+const HYBRID_FULL_SSR_PATHS = new Set<string>([
+  "/",
+  ...ACTIVE_SITE_LOCALES.flatMap((locale) =>
+    ALL_LOCALES_HUB_SUFFIXES.map((suffix) => `/${locale}${suffix}`)
+  ),
+]);
+
 function shouldPrerenderFullSsr(entry: { routePath: string; isNotFound?: boolean }, fast: boolean) {
-  if (!fast) return true;
   if (entry.isNotFound) return true;
-  return FAST_PRERENDER_CORE_PATHS.has(entry.routePath);
+  if (fast) return FAST_PRERENDER_CORE_PATHS.has(entry.routePath);
+  if (process.env.TONE_FULL_ALL_LOCALES === "1") return true;
+  if (HYBRID_FULL_SSR_PATHS.has(entry.routePath)) return true;
+  return (
+    entry.routePath.startsWith("/en/") ||
+    entry.routePath.startsWith("/zh/") ||
+    entry.routePath === "/en" ||
+    entry.routePath === "/zh"
+  );
 }
 
 interface IndexedRoute {
@@ -606,10 +632,21 @@ async function main() {
       );
     }
 
-    // 3. Prerender all static routes (full SSR shards locales across worker_threads; --fast runs single-threaded)
+    // 3. Prerender all static routes (full SSR shards locales across worker_threads;
+    //    meta-complete SEO shells are written directly in the main thread in <100ms).
     const routes = listAllStaticRoutes();
-    const maxWorkers = resolvePrerenderWorkerCount(routes.length, isFastMode);
-    const shards = maxWorkers > 1 ? shardRoutesByLocale(routes, maxWorkers) : [];
+    const fullSsrRoutes: StaticRouteEntry[] = [];
+    const shellRoutes: StaticRouteEntry[] = [];
+    for (const entry of routes) {
+      if (shouldPrerenderFullSsr(entry, isFastMode)) {
+        fullSsrRoutes.push(entry);
+      } else {
+        shellRoutes.push(entry);
+      }
+    }
+
+    const maxWorkers = resolvePrerenderWorkerCount(fullSsrRoutes.length, isFastMode);
+    const shards = maxWorkers > 1 ? shardRoutesByLocale(fullSsrRoutes, maxWorkers) : [];
     const activeWorkerCount = shards.length > 1 ? shards.length : 1;
 
     let skeletonFailures: string[] = [];
@@ -619,17 +656,25 @@ async function main() {
     let skippedCount = 0;
     let loadedPairs: number | null = null;
 
+    for (const entry of shellRoutes) {
+      if (writePrerenderedRoute(entry, "", templateHtml)) {
+        writtenCount++;
+      } else {
+        skippedCount++;
+      }
+    }
+
     if (activeWorkerCount > 1) {
       const result = await renderRoutesInWorkers({
         entryJsPath,
         manifestPath: PUBLIC_MANIFEST_PATH,
-        routes,
+        routes: fullSsrRoutes,
         shards,
         templateHtml,
       });
       fullSsrCount = result.fullSsrCount;
-      writtenCount = result.writtenCount;
-      skippedCount = result.skippedCount;
+      writtenCount += result.writtenCount;
+      skippedCount += result.skippedCount;
       skeletonFailures = result.skeletonFailures;
       renderFailures = result.renderFailures;
       loadedPairs = result.loadedPairs;
@@ -638,15 +683,11 @@ async function main() {
       const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
       mod.seedPrerenderManifest(manifestJson);
 
-      for (const entry of routes) {
+      for (const entry of fullSsrRoutes) {
         try {
-          const useFullSsr = shouldPrerenderFullSsr(entry, isFastMode);
-          let appHtml = "";
-          if (useFullSsr) {
-            appHtml = await renderRouteSettled(mod, entry.routePath, Boolean(entry.isNotFound));
-            fullSsrCount++;
-            skeletonFailures.push(...validateRenderedHtml(entry, appHtml));
-          }
+          const appHtml = await renderRouteSettled(mod, entry.routePath, Boolean(entry.isNotFound));
+          fullSsrCount++;
+          skeletonFailures.push(...validateRenderedHtml(entry, appHtml));
           if (writePrerenderedRoute(entry, appHtml, templateHtml)) {
             writtenCount++;
           } else {
@@ -692,9 +733,12 @@ async function main() {
 
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
     const contentNote = loadedPairs !== null ? `, ${loadedPairs} localized content chunks` : "";
-    const modeNote = isFastMode
-      ? `, fast mode: ${fullSsrCount} full SSR + ${routes.length - fullSsrCount} meta shells`
-      : "";
+    const modeLabel = isFastMode
+      ? "fast mode"
+      : process.env.TONE_FULL_ALL_LOCALES === "1"
+        ? "full 10-locale SSR"
+        : "hybrid SSR";
+    const modeNote = `, ${modeLabel}: ${fullSsrCount} full SSR + ${routes.length - fullSsrCount} meta shells`;
     const workerNote = `, workers=${activeWorkerCount}, bundle=${ssrBuildSec}s`;
     const writeNote = `, ${writtenCount} written / ${skippedCount} unchanged`;
     console.log(

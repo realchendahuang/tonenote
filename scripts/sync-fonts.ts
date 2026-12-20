@@ -1312,9 +1312,26 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
 }
 
 if (isDirectExecution(import.meta.url)) {
-  void syncToneFonts().then((summary) => {
-    console.log(
-      `[sync-fonts] Built Tone UI static fonts: latin=${summary.latinFiles} (${(summary.latinBytes / 1024).toFixed(1)} KB), mono=${summary.monoFiles} (${(summary.monoBytes / 1024).toFixed(1)} KB), cjk=${summary.presetCount} presets / ${summary.cjkFiles} chunks (${(summary.cjkBytes / 1024 / 1024).toFixed(2)} MB), defaultHot=${summary.hotTierCount} tiers (${(summary.defaultHotBytes / 1024).toFixed(1)} KB), defaultCjkCss=${(summary.cjkCssBytes / 1024).toFixed(1)} KB, punctFaces=${summary.punctFaces}`
-    );
-  });
+  const manifestPath = join(FONTS_OUT_DIR, "manifest.json");
+  const stampDir = join(ROOT, ".tone");
+  const stampPath = join(stampDir, "sync-fonts.stamp");
+  const scriptStat = statSync(fileURLToPath(import.meta.url));
+  const fastStamp = `${scriptStat.size}:${Math.floor(scriptStat.mtimeMs)}`;
+  if (
+    !process.argv.includes("--force") &&
+    existsSync(manifestPath) &&
+    existsSync(join(FONTS_OUT_DIR, "tone-fonts-all.css")) &&
+    existsSync(stampPath) &&
+    readFileSync(stampPath, "utf-8").trim() === fastStamp
+  ) {
+    console.log("[sync-fonts] Up-to-date (fast stamp hit); skipping font copy.");
+  } else {
+    void syncToneFonts().then((summary) => {
+      mkdirSync(stampDir, { recursive: true });
+      writeTextIfChanged(stampPath, `${fastStamp}\n`);
+      console.log(
+        `[sync-fonts] Built Tone UI static fonts: latin=${summary.latinFiles} (${(summary.latinBytes / 1024).toFixed(1)} KB), mono=${summary.monoFiles} (${(summary.monoBytes / 1024).toFixed(1)} KB), cjk=${summary.presetCount} presets / ${summary.cjkFiles} chunks (${(summary.cjkBytes / 1024 / 1024).toFixed(2)} MB), defaultHot=${summary.hotTierCount} tiers (${(summary.defaultHotBytes / 1024).toFixed(1)} KB), defaultCjkCss=${(summary.cjkCssBytes / 1024).toFixed(1)} KB, punctFaces=${summary.punctFaces}`
+      );
+    });
+  }
 }

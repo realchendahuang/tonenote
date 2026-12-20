@@ -42,6 +42,10 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     ).toContainText("Patterns");
 
     await page.goto("/en/components/auth-glass-block", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/en\/patterns\/auth-glass-block$/);
+    await expect(page.getByRole("heading", { name: /Auth Glass/i }).first()).toBeVisible();
+
+    await page.goto("/en/components/nonexistent-widget", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: /Component not found/i })).toBeVisible();
 
     await page.goto("/en/components/sparkline", { waitUntil: "networkidle" });

@@ -28,7 +28,7 @@ metadata:
 - **Honesty**: Prefer `tone_ui_*`. No shots->`未验证实际视觉`; no browser->`交互未经浏览器验证`/`静态 UX 走查`; no subagent->`未独立评审`.
 
 ## Triage
-- **A Micro**: Edit (+`api <slug>`).
+- **A Micro-Edit**: Edit (+`api <slug>`).
 - **B New**: `tone.mjs plan "<goal>"`+`scaffold <archetype>`->`audit --fix --write --align`->`verify`+`handoff --to reviewer`(<=2r).
 - **C Align**: `guide align workdir`+`stack`+`scan`->1–3 files+`audit --fix`.
 - **D Audit**: `guide review-dispatch`(`--role reviewer`)->`handoff`->**STOP**.

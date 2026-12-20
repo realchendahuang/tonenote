@@ -588,7 +588,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         };
       });
       const catStrip = document.querySelector<HTMLElement>(
-        "article .tone-no-scrollbar[aria-label='Component categories']"
+        "article .tone-no-scrollbar:has([aria-label='Component categories'])"
       );
       const cs = catStrip ? getComputedStyle(catStrip) : null;
       return {

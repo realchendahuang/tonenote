@@ -18,22 +18,22 @@ export interface AiSiteStats {
 }
 
 export const AI_SITE_STATS: AiSiteStats = {
-  "onDemandBytes": 7710,
-  "fullDumpBytes": 265041,
-  "reactCatalogCount": 59,
-  "vueComponentCount": 38,
-  "catalogGroups": {
-    "layout": 6,
-    "feedback": 10,
-    "input": 10,
-    "navigation": 3,
-    "data": 6,
-    "charts": 11,
-    "overlay": 4,
-    "ai": 9
+  onDemandBytes: 7715,
+  fullDumpBytes: 265041,
+  reactCatalogCount: 59,
+  vueComponentCount: 38,
+  catalogGroups: {
+    layout: 6,
+    feedback: 10,
+    input: 10,
+    navigation: 3,
+    data: 6,
+    charts: 11,
+    overlay: 4,
+    ai: 9,
   },
-  "endpointBytes": {
-    "/packs/tone/SKILL.md": 3704,
+  endpointBytes: {
+    "/packs/tone/SKILL.md": 3709,
     "/r/tone/start.md": 2018,
     "/llms.txt": 10696,
     "/.well-known/skills/tone-ui/scripts/tone.mjs": 674359,
@@ -83,6 +83,6 @@ export const AI_SITE_STATS: AiSiteStats = {
     "/r/tone/native/ToneTokens.dart": 52256,
     "/r/tone/native/ToneTokens.rn.ts": 18790,
     "/r/tone/native/ToneTokens.ets": 16189,
-    "/r/tone/native/tone.wxss": 49420
-  }
+    "/r/tone/native/tone.wxss": 49420,
+  },
 };
