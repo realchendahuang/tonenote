@@ -36,7 +36,7 @@ export const AI_SITE_STATS: AiSiteStats = {
     "/packs/tone/SKILL.md": 3709,
     "/r/tone/start.md": 2018,
     "/llms.txt": 10696,
-    "/.well-known/skills/tone-ui/scripts/tone.mjs": 674359,
+    "/.well-known/skills/tone-ui/scripts/tone.mjs": 674682,
     "/packs/tone/tone.css": 301346,
     "/r/tone/registry.json": 290072,
     "/r/tone/audit-rules.json": 17139,

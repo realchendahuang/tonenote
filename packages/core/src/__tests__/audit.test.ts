@@ -555,5 +555,27 @@ describe("Tone UI Anti-Hodgepodge Compliance Locks (TONE-007 MUST, TONE-021..023
       );
       expect(imports).toBe('@import url("https://fonts.example.com/a.css");\n\n');
     });
+
+    it("exempts @font-face font-weight descriptors from TONE-003 while still flagging UI rules", () => {
+      const fontFaceOnly = auditBrandComplianceRules({
+        slug: "tone",
+        css: `@font-face {\n  font-family: "Tone CJK Local";\n  font-style: normal;\n  font-weight: 700 900;\n  src: local("PingFangSC-Semibold");\n}`,
+      });
+      expect(fontFaceOnly.violations.filter((v) => v.ruleId === "TONE-003")).toEqual([]);
+
+      const mixed = auditBrandComplianceRules({
+        slug: "tone",
+        css: `@font-face {\n  font-family: "Tone CJK Local";\n  font-weight: 700 900;\n}\n\n.hero-title {\n  font-weight: 700;\n}`,
+      });
+      const hit = mixed.violations.find((v) => v.ruleId === "TONE-003");
+      expect(hit).toBeDefined();
+      expect(hit?.line).toBe(7);
+
+      const singleRule = auditBrandComplianceRules({
+        slug: "tone",
+        css: `.foo { font-weight: 700; }`,
+      });
+      expect(singleRule.violations.some((v) => v.ruleId === "TONE-003")).toBe(true);
+    });
   });
 });

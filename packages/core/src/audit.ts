@@ -1431,6 +1431,37 @@ function maskPrintMediaBlocks(css: string): string {
   return out;
 }
 
+/**
+ * Masks `@font-face { ... }` descriptor blocks while preserving newlines because
+ * `font-weight: 700` / `700 900` inside `@font-face` defines a font-face weight range,
+ * not a UI style rule applying heavy weight.
+ */
+function maskFontFaceBlocks(css: string): string {
+  let out = "";
+  let i = 0;
+  const len = css.length;
+  while (i < len) {
+    if (css[i] === "@") {
+      const m = /^@font-face\b[^{]*\{/i.exec(css.slice(i));
+      if (m) {
+        let j = i + m[0].length;
+        let depth = 1;
+        while (j < len && depth > 0) {
+          if (css[j] === "{") depth++;
+          else if (css[j] === "}") depth--;
+          j++;
+        }
+        out += css.slice(i, j).replace(/[^\n]/g, " ");
+        i = j;
+        continue;
+      }
+    }
+    out += css[i]!;
+    i++;
+  }
+  return out;
+}
+
 function findClosestToneToken(
   unknownVar: string,
   declaredVars: ReadonlySet<string>
@@ -2741,17 +2772,22 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     );
   }
 
-  // TONE-003 (MUST, Tone UI): Ban heavy 700-900 font-weight bloat
+  // TONE-003 (MUST, Tone UI): Ban heavy 700-900 font-weight bloat (exempt @font-face descriptors)
   const heavyWeightRe =
     /\bfont-(?:bold|extrabold|black)\b|\bfont-\[\s*(?:700|800|900)\s*\]|\bfont-weight\s*:\s*(?:700|800|900|bold)\b|\bfontWeight\s*:\s*(?:["']?(?:700|800|900|bold)["']?)\b/i;
-  if (isTone && heavyWeightRe.test(combined)) {
-    pushViolation(
-      "TONE-003",
-      "MUST",
-      "heavy-font-weight",
-      "MUST keep Tone UI weights disciplined at `400 / 500 / 600`; avoid `font-bold`, `font-extrabold`, `font-black`, `font-[700..900]`, or `font-weight: 700/800/900/bold`.",
-      locateRegexInSources(sources, heavyWeightRe)
-    );
+  if (isTone) {
+    const cssWithoutFontFace = cssClean ? maskFontFaceBlocks(cssClean) : "";
+    const heavyWeightSources = [cssWithoutFontFace, codeClean].filter(Boolean);
+    const heavyWeightCombined = `${cssWithoutFontFace}\n${codeClean}`;
+    if (heavyWeightRe.test(heavyWeightCombined)) {
+      pushViolation(
+        "TONE-003",
+        "MUST",
+        "heavy-font-weight",
+        "MUST keep Tone UI weights disciplined at `400 / 500 / 600`; avoid `font-bold`, `font-extrabold`, `font-black`, `font-[700..900]`, or `font-weight: 700/800/900/bold`.",
+        locateRegexInSources(heavyWeightSources, heavyWeightRe)
+      );
+    }
   }
 
   // TONE-004 (MUST): Ban raw outline-none without scoped focus-visible recovery
