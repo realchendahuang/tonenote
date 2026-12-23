@@ -36,7 +36,7 @@ const TILT_SPRING = {
   mass: 0.6,
 };
 
-export const FlipButtonModeContext = React.createContext<"labeled" | "peel">("labeled");
+export const FlipButtonModeContext = React.createContext<"labeled" | "peel" | "stage">("labeled");
 export const FlipCardTitleContext = React.createContext<string>("");
 
 function PaperPeelCornerButton({
@@ -179,6 +179,7 @@ export function TactileFlipCard({
   const flipButtonMode = React.useContext(FlipButtonModeContext);
   const contextTitle = React.useContext(FlipCardTitleContext);
   const isPeel = flipButtonMode === "peel";
+  const isStage = flipButtonMode === "stage";
   const showLabeledButton = flipButtonMode === "labeled";
   const t = useLocaleCopy("system-brand", locale);
   const motionMode = useToneMotionMode();
@@ -259,6 +260,134 @@ export function TactileFlipCard({
       onClick={handleFlip}
     />
   ) : null;
+
+  if (isStage) {
+    const stageSwitch = (
+      <div
+        role="group"
+        aria-label={t("切换推荐与反例", "Switch recommended and avoid")}
+        data-no-flip=""
+        className="inline-flex items-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-hover)] p-0.5"
+      >
+        <button
+          type="button"
+          aria-pressed={!flipped}
+          aria-label={contextTitle ? `${contextTitle} · ${frontLabel}` : frontLabel}
+          onClick={() => {
+            if (flipped) handleFlip();
+          }}
+          className={[
+            "tone-focus tone-touch-target inline-flex min-h-7 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+            !flipped
+              ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+              : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+          ].join(" ")}
+        >
+          {frontLabel}
+        </button>
+        <button
+          type="button"
+          aria-pressed={flipped}
+          aria-label={contextTitle ? `${contextTitle} · ${backLabel}` : backLabel}
+          onClick={() => {
+            if (!flipped) handleFlip();
+          }}
+          className={[
+            "tone-focus tone-touch-target inline-flex min-h-7 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+            flipped
+              ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+              : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+          ].join(" ")}
+        >
+          {backLabel}
+        </button>
+      </div>
+    );
+
+    const stageFrontFace = (
+      <div
+        aria-hidden={flipped}
+        inert={flipped}
+        style={{
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          visibility: showFront ? "visible" : "hidden",
+        }}
+        className={[
+          "relative col-start-1 row-start-1 flex min-w-0 flex-col justify-center",
+          minHeightClass,
+          flipped ? "pointer-events-none" : "pointer-events-auto",
+        ].join(" ")}
+      >
+        <div
+          className={`min-w-0 cursor-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-subtle)] select-text sm:p-6 ${align === "start" ? "mb-auto" : "my-auto"}`}
+        >
+          {frontContent}
+        </div>
+      </div>
+    );
+
+    const stageBackFace = (
+      <div
+        aria-hidden={!flipped}
+        inert={!flipped}
+        style={{
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          transform: instantLike ? undefined : "rotateY(180deg)",
+          visibility: showBack ? "visible" : "hidden",
+        }}
+        className={[
+          "relative col-start-1 row-start-1 flex min-w-0 flex-col justify-center",
+          minHeightClass,
+          !flipped ? "pointer-events-none" : "pointer-events-auto",
+        ].join(" ")}
+      >
+        <div
+          className={`min-w-0 cursor-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-strong)] select-text sm:p-6 ${align === "start" ? "mb-auto" : "my-auto"}`}
+        >
+          {backContent}
+        </div>
+      </div>
+    );
+
+    return (
+      <div className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-4 sm:p-6">
+        <div className="mb-3.5 flex items-center justify-end gap-2">
+          {extraControl}
+          {stageSwitch}
+        </div>
+        {instantLike ? (
+          <div
+            ref={cardRef}
+            onClick={handleCardClick}
+            className="grid min-w-0 cursor-pointer select-none"
+          >
+            {stageFrontFace}
+            {stageBackFace}
+          </div>
+        ) : (
+          <div
+            ref={cardRef}
+            style={{ perspective: "1400px" }}
+            onClick={handleCardClick}
+            className="min-w-0 cursor-pointer select-none"
+          >
+            <motion.div
+              animate={{ rotateY: flipped ? 180 : 0 }}
+              transition={FLIP_SPRING}
+              onAnimationComplete={() => setIsFlipping(false)}
+              style={{ transformStyle: "preserve-3d" }}
+              className="relative grid min-w-0"
+            >
+              {stageFrontFace}
+              {stageBackFace}
+            </motion.div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const frontFace = (
     <div

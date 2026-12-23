@@ -8,7 +8,6 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import type { Locale } from "@tonenote/core";
 import {
-  AlertTriangle,
   Bookmark,
   Car,
   Check,
@@ -60,7 +59,7 @@ export function SpaceAndMaterialDemo({ locale }: { locale: Locale }) {
               <ToneGlass
                 media
                 rounded="pill"
-                className="inline-flex items-center gap-1.5 border-[var(--tone-glass-media-border)] px-3 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+                className="inline-flex items-center gap-1.5 border-[var(--tone-glass-media-border)] px-3 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
               >
                 <MapPin
                   size={12}
@@ -77,18 +76,18 @@ export function SpaceAndMaterialDemo({ locale }: { locale: Locale }) {
 
           <div className="grid grid-cols-2 divide-x divide-[var(--tone-border)] rtl:divide-x-reverse">
             <div className="pe-4">
-              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {t("已走行程", "Stops visited")}
               </div>
-              <div className="tone-tabular mt-1 text-[length:calc(21px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              <div className="tone-tabular mt-1 text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 <bdi dir="ltr">{t("5 / 12 处", "5 / 12")}</bdi>
               </div>
             </div>
             <div className="ps-5">
-              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {t("剩余预算", "Budget left")}
               </div>
-              <div className="tone-tabular mt-1 text-[length:calc(21px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              <div className="tone-tabular mt-1 text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 ¥5,050
               </div>
             </div>
@@ -219,31 +218,16 @@ export function SingleFocusRestraintDemo({ locale }: { locale: Locale }) {
                 <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("鸭川町屋 · 续住一晚", "Kamogawa Machiya · +1 night")}
                 </div>
-                <div className="tone-tabular mt-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                <div className="tone-tabular mt-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                   {t("10 月 16 日（周五）· ¥980", "Fri, Oct 16 · ¥980")}
                 </div>
-                <div
-                  className={`mt-1 inline-flex items-center gap-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium ${
-                    machiyaBooked
-                      ? "text-[var(--tone-success-ink)]"
-                      : "text-[var(--tone-warning-ink)]"
-                  }`}
-                >
-                  {machiyaBooked ? (
-                    <Check
-                      size={13}
-                      strokeWidth={TONE_ICON_STROKE}
-                      absoluteStrokeWidth
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <AlertTriangle
-                      size={13}
-                      strokeWidth={TONE_ICON_STROKE}
-                      absoluteStrokeWidth
-                      aria-hidden="true"
-                    />
-                  )}
+                <div className="mt-1 inline-flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-secondary)]">
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 shrink-0 rounded-full ${
+                      machiyaBooked ? "bg-[var(--tone-success)]" : "bg-[var(--tone-warning)]"
+                    }`}
+                  />
                   <span>
                     {machiyaBooked
                       ? t("已订妥，入住码已同步到行程", "Booked · check-in code added to trip")
@@ -258,7 +242,7 @@ export function SingleFocusRestraintDemo({ locale }: { locale: Locale }) {
                 variant="ghost"
                 size="sm"
                 onClick={() => setPolicyPreview((v) => !v)}
-                className="tone-touch-target"
+                className="tone-touch-target text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               >
                 {t("退改说明", "Policy")}
               </ToneButton>
@@ -293,7 +277,7 @@ export function SingleFocusRestraintDemo({ locale }: { locale: Locale }) {
           </div>
 
           {policyPreview ? (
-            <div className="border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            <div className="border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
               {t(
                 "入住前 24 小时可免费取消，无需预付押金。",
                 "Free cancellation up to 24 hours before check-in, no deposit required."
@@ -555,7 +539,7 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
             </div>
 
             <div className="order-1 flex w-full min-w-0 items-center gap-3 sm:order-none sm:w-auto sm:flex-1">
-              <span className="tone-tabular w-[4.2ch] shrink-0 text-end text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular w-[4.2ch] shrink-0 text-end text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {currentGuideTime}
               </span>
               <div className="min-w-0 flex-1">
@@ -570,7 +554,7 @@ export function IntuitionFirstDemo({ locale }: { locale: Locale }) {
                   aria-label={t("播放进度", "Playback progress")}
                 />
               </div>
-              <span className="tone-tabular w-[4.2ch] shrink-0 text-start text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular w-[4.2ch] shrink-0 text-start text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {totalGuideTime}
               </span>
             </div>
@@ -823,7 +807,7 @@ export function RecognitionAndClarityDemo({ locale }: { locale: Locale }) {
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
               {currentRoute.note}
             </span>
             <ToneButton

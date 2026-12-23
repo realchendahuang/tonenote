@@ -165,7 +165,7 @@ function HomeHero({ locale }: { locale: Locale }) {
           to={getLocalizedComponentsRoute(locale)}
           onPointerEnter={() => preloadRouteSection("components", locale)}
           onFocus={() => preloadRouteSection("components", locale)}
-          className="tone-focus tone-touch-target inline-flex min-h-9 items-center rounded-[var(--tone-radius-sm)] px-1 text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+          className="tone-focus tone-touch-target inline-flex min-h-9 items-center rounded-[var(--tone-radius-sm)] px-1 text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
         >
           <span>{t("查看组件", "Browse components")}</span>
         </Link>
@@ -510,7 +510,7 @@ export function OverviewPage(): React.ReactElement {
             >
               <span
                 aria-hidden="true"
-                className="tone-hover-reveal pointer-events-none absolute end-7 hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [@media(hover:hover)_and_(pointer:fine)]:block"
+                className="tone-hover-reveal pointer-events-none absolute end-7 hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] px-2 py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [@media(hover:hover)_and_(pointer:fine)]:block"
               >
                 {name}
               </span>

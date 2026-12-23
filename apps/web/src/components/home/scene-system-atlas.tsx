@@ -75,7 +75,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
       className="min-w-0 scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] border-t border-[var(--tone-border-subtle)] pt-10 sm:pt-12"
     >
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="tone-display-heading shrink-0 text-[length:calc(22px*var(--tone-font-scale,1))] leading-[1.24] text-[var(--tone-ink)] sm:text-[length:calc(26px*var(--tone-font-scale,1))]">
+        <h2 className="tone-display-heading shrink-0 text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.3] text-[var(--tone-ink)]">
           {atlasTitle}
         </h2>
 
@@ -106,15 +106,15 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
             <span className="flex min-w-0 items-center gap-2.5">
               <SystemTopicIcon
                 name={topic.iconName}
-                className="size-4 shrink-0 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
+                className="size-4 shrink-0 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
               />
-              <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+              <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                 {tSystemMeta(topic.titleZh, topic.titleEn)}
               </span>
             </span>
             <ArrowUpRight
               aria-hidden="true"
-              className="tone-hover-reveal tone-rtl-flip hidden size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-[translate,transform,opacity,color] duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] sm:block rtl:group-hover:-translate-x-0.5"
+              className="tone-hover-reveal tone-rtl-flip hidden size-3.5 shrink-0 text-[var(--tone-ink-secondary)] transition-[translate,transform,opacity,color] duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] sm:block rtl:group-hover:-translate-x-0.5"
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
             />

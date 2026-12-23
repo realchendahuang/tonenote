@@ -39,7 +39,7 @@ export function OccamsRazorDemo({ locale }: { locale: Locale }) {
             <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
               {t("航班延误提醒", "Flight delay alerts")}
             </div>
-            <div className="tone-tabular mt-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            <div className="tone-tabular mt-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
               {flightAlertOn
                 ? t(
                     "CA927 · 明天 08:40 飞往京都（关西），变动时推送",
@@ -182,14 +182,14 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {t("清水寺", "Kiyomizu-dera")}
                     </span>
-                    <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       09:30
                     </span>
                   </div>
-                  <div className="mt-0.5 truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="mt-0.5 truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     {t("东山区 · 步行 12 分钟", "Higashiyama · 12m walk")}
                   </div>
                 </div>
@@ -206,14 +206,14 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {t("南禅寺水路阁", "Nanzen-ji Aqueduct")}
                     </span>
-                    <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       14:00
                     </span>
                   </div>
-                  <div className="mt-0.5 truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="mt-0.5 truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     {t("左京区 · 地铁东西线", "Sakyo · Tozai Line")}
                   </div>
                 </div>
@@ -230,14 +230,14 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {t("鸭川晚步", "Kamogawa River walk")}
                     </span>
-                    <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       17:30
                     </span>
                   </div>
-                  <div className="mt-0.5 truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="mt-0.5 truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     {t("三条大桥南岸 · 看日落", "Sanjo Bridge · Sunset")}
                   </div>
                 </div>
@@ -259,7 +259,7 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
                   <div className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {t("鸭川町屋 · 二楼和室", "Kamogawa Machiya · 2F Tatami")}
                   </div>
-                  <div className="tone-tabular mt-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <div className="tone-tabular mt-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     {t(
                       "10 月 14–16 日（2 晚）· 15:00 后入住",
                       "Oct 14–16 (2 nights) · Check-in 15:00"
@@ -296,7 +296,7 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
               </ToneButton>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] pt-1 text-[length:calc(14px*var(--tone-font-scale,1))]">
+            <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] pt-1 text-[length:calc(15px*var(--tone-font-scale,1))]">
               <div className="flex items-center justify-between gap-3 py-2.5">
                 <span className="inline-flex min-w-0 items-center gap-2 font-medium text-[var(--tone-ink)]">
                   <TrainFront
@@ -304,11 +304,11 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
                     aria-hidden="true"
-                    className="shrink-0 text-[var(--tone-ink-muted)]"
+                    className="shrink-0 text-[var(--tone-ink-secondary)]"
                   />
                   <span className="truncate">{t("关西特快 HARUKA", "HARUKA Airport Express")}</span>
                 </span>
-                <span className="tone-tabular shrink-0 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                   ¥1,800
                 </span>
               </div>
@@ -319,17 +319,17 @@ export function SeparationOfConcernsDemo({ locale }: { locale: Locale }) {
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
                     aria-hidden="true"
-                    className="shrink-0 text-[var(--tone-ink-muted)]"
+                    className="shrink-0 text-[var(--tone-ink-secondary)]"
                   />
                   <span className="truncate">
                     {t("清水寺门票与抹茶", "Kiyomizu-dera & matcha")}
                   </span>
                 </span>
-                <span className="tone-tabular shrink-0 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                   ¥1,150
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <div className="flex items-center justify-between gap-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 <span>{t("今日已花", "Spent today")}</span>
                 <span className="tone-tabular font-medium text-[var(--tone-ink)]">¥2,950</span>
               </div>
@@ -461,7 +461,7 @@ export function ProgressiveDisclosureDemo({ locale }: { locale: Locale }) {
         <div className="space-y-3.5">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                 {t("出行偏好", "Getting around")}
               </span>
               <ToneSegmentedControl<"transit" | "walk">
@@ -498,7 +498,7 @@ export function ProgressiveDisclosureDemo({ locale }: { locale: Locale }) {
                 ]}
               />
             </div>
-            <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
               {travelPace === "transit"
                 ? t(
                     "明天去岚山 · 约 28 分钟，少走路",
@@ -516,7 +516,7 @@ export function ProgressiveDisclosureDemo({ locale }: { locale: Locale }) {
               type="button"
               aria-expanded={advancedOpen}
               onClick={() => setAdvancedOpen((v) => !v)}
-              className="tone-touch-target tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] py-1 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] py-1 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <FileText
@@ -524,7 +524,7 @@ export function ProgressiveDisclosureDemo({ locale }: { locale: Locale }) {
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
                   aria-hidden="true"
-                  className="shrink-0 text-[var(--tone-ink-muted)]"
+                  className="shrink-0 text-[var(--tone-ink-secondary)]"
                 />
                 <span className="truncate">
                   {t("证件与应急信息（护照 / 保险）", "Documents & emergency info")}
@@ -551,9 +551,9 @@ export function ProgressiveDisclosureDemo({ locale }: { locale: Locale }) {
                 aria-label={t("护照号", "Passport number")}
                 placeholder="E4829****"
               />
-              <div className="tone-tabular flex items-center justify-between text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <div className="tone-tabular flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 <span>{t("境外险保单", "Travel insurance")}</span>
-                <span className="font-mono text-[var(--tone-ink-secondary)]">JP-2026-8841</span>
+                <span className="font-mono text-[var(--tone-ink)]">JP-2026-8841</span>
               </div>
             </ToneCollapse>
           </div>

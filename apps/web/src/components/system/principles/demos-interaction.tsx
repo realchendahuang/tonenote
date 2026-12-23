@@ -27,14 +27,14 @@ export function ConsistencyAndConventionsDemo({ locale }: { locale: Locale }) {
       frontContent={
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+            <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
               ⌘K
             </kbd>
             <span>{t("搜景点", "Search stops")}</span>
-            <span aria-hidden="true" className="text-[var(--tone-ink-muted)]">
+            <span aria-hidden="true" className="text-[var(--tone-ink-secondary)]">
               ·
             </span>
-            <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+            <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
               Esc
             </kbd>
             <span>{t("关弹窗", "Dismiss")}</span>
@@ -42,13 +42,13 @@ export function ConsistencyAndConventionsDemo({ locale }: { locale: Locale }) {
 
           <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
             <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-              <span className="inline-flex min-w-0 items-center gap-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+              <span className="inline-flex min-w-0 items-center gap-2 text-[length:calc(15px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                 <MapPin
                   size={14}
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
                   aria-hidden="true"
-                  className="shrink-0 text-[var(--tone-ink-muted)]"
+                  className="shrink-0 text-[var(--tone-ink-secondary)]"
                 />
                 <span className="truncate">
                   {stopRemoved
@@ -98,13 +98,13 @@ export function ConsistencyAndConventionsDemo({ locale }: { locale: Locale }) {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5">
-              <span className="inline-flex min-w-0 items-center gap-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+              <span className="inline-flex min-w-0 items-center gap-2 text-[length:calc(15px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                 <Calendar
                   size={14}
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
                   aria-hidden="true"
-                  className="shrink-0 text-[var(--tone-ink-muted)]"
+                  className="shrink-0 text-[var(--tone-ink-secondary)]"
                 />
                 <span className="truncate">
                   {deleteBlocked
@@ -364,7 +364,7 @@ export function ResponsiveFeedbackDemo({ locale }: { locale: Locale }) {
                 className="h-[52px] w-[70px] shrink-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] object-cover sm:h-[60px] sm:w-[80px]"
               />
               <div className="min-w-0">
-                <div className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                <div className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {t("岚电 · 往岚山", "Randen tram · Arashiyama")}
                 </div>
                 <div
@@ -372,8 +372,8 @@ export function ResponsiveFeedbackDemo({ locale }: { locale: Locale }) {
                   className={[
                     "mt-0.5 truncate text-[length:calc(13px*var(--tone-font-scale,1))]",
                     goodRemindState === "saved"
-                      ? "text-[var(--tone-accent-ink)]"
-                      : "text-[var(--tone-ink-muted)]",
+                      ? "text-[var(--tone-ink)]"
+                      : "text-[var(--tone-ink-secondary)]",
                   ].join(" ")}
                 >
                   {goodStatusText}
@@ -448,7 +448,7 @@ export function ResponsiveFeedbackDemo({ locale }: { locale: Locale }) {
                   }}
                 />
               </button>
-              <span className="tone-tabular shrink-0 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {t("每 10 分钟一班", "Every 10 min")}
               </span>
             </div>
@@ -611,7 +611,7 @@ export function ForgivingRecoveryDemo({ locale }: { locale: Locale }) {
                 decoding="async"
                 className="h-[44px] w-[58px] shrink-0 rounded-[var(--tone-radius-sm)] object-cover opacity-50 grayscale"
               />
-              <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {t("已划掉「哲学之道」", "Crossed off Philosopher's Path")}
               </span>
             </div>
@@ -643,10 +643,10 @@ export function ForgivingRecoveryDemo({ locale }: { locale: Locale }) {
                 className="h-[54px] w-[72px] shrink-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] object-cover sm:h-[68px] sm:w-[90px]"
               />
               <div className="min-w-0">
-                <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {t("15:00 · 哲学之道", "15:00 · Philosopher's Path")}
                 </div>
-                <div className="mt-1 flex items-start gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.45] text-[var(--tone-ink-muted)]">
+                <div className="mt-1 flex items-start gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.45] text-[var(--tone-ink-secondary)]">
                   <CloudRain
                     size={13}
                     strokeWidth={TONE_ICON_STROKE}
@@ -822,10 +822,10 @@ export function AccessibleByDefaultDemo({ locale }: { locale: Locale }) {
               {t("记下", "Save")}
             </ToneButton>
           </form>
-          <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
             <div aria-live="polite">
               {imeGuardNote ? (
-                <div className="text-[var(--tone-accent-ink)]">
+                <div className="text-[var(--tone-ink)]">
                   {t(
                     "检测到中文输入法正在选词，等你选完字再保存。",
                     "IME composition detected; waiting until you confirm the phrase."
@@ -844,7 +844,7 @@ export function AccessibleByDefaultDemo({ locale }: { locale: Locale }) {
                 className="h-[42px] w-[56px] shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] object-cover"
               />
               <div className="min-w-0">
-                <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.55] text-[var(--tone-ink-secondary)]">
+                <div className="text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                   {savedNotes[0]}
                 </div>
               </div>

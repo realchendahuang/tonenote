@@ -115,31 +115,27 @@ function PrincipleEssayChapter({
             : "scroll-mt-24 border-t border-[var(--tone-border-subtle)] pt-10 sm:pt-12"
         }
       >
-        <header className="space-y-2.5">
-          <h3 className="tone-display-heading flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[length:calc(22px*var(--tone-font-scale,1))] leading-[1.24] text-[var(--tone-ink)] sm:text-[length:calc(25px*var(--tone-font-scale,1))]">
+        <header className="space-y-2">
+          <h3 className="tone-display-heading flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.3] text-[var(--tone-ink)]">
             <span
               aria-hidden="true"
               dir="ltr"
-              className="tone-tabular font-sans text-[length:calc(13.5px*var(--tone-font-scale,1))] font-normal tracking-normal text-[var(--tone-ink-muted)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]"
+              className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-normal tracking-normal text-[var(--tone-ink-secondary)]"
             >
               {indexLabel}
             </span>
             <span>{title}</span>
           </h3>
 
-          <p className="text-[length:calc(16.5px*var(--tone-font-scale,1))] leading-[1.58] font-medium [text-wrap:pretty] text-[var(--tone-ink)] sm:text-[length:calc(18px*var(--tone-font-scale,1))]">
+          <p className="text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.7] font-normal [text-wrap:pretty] text-[var(--tone-ink-secondary)]">
             {t(copy.zhThesis, copy.enThesis)}
           </p>
         </header>
 
-        <figure className="mt-5 sm:mt-6">
+        <figure className="mt-5">
           <FlipCardTitleContext.Provider value={title}>
             <PrincipleFigure principleId={principle.id} locale={locale} />
           </FlipCardTitleContext.Provider>
-
-          <figcaption className="mt-4 max-w-[68ch] text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.82] [text-wrap:pretty] text-[var(--tone-ink-secondary)] sm:text-[length:calc(15.5px*var(--tone-font-scale,1))]">
-            {t(copy.zhBody, copy.enBody)}
-          </figcaption>
         </figure>
       </article>
     );
@@ -253,21 +249,15 @@ export function PrinciplesTopic({
   if (isHome) {
     const allPrinciples = [...part1, ...part2, ...part3];
     return (
-      <FlipButtonModeContext.Provider value="peel">
-        <div className="min-w-0 border-t border-[var(--tone-border-subtle)] pt-8 sm:pt-10">
-          <header id="principles-intro" className="mb-7 space-y-2.5 sm:mb-9">
-            <h2 className="tone-display-heading text-[length:calc(24px*var(--tone-font-scale,1))] leading-[1.22] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[length:calc(28px*var(--tone-font-scale,1))]">
+      <FlipButtonModeContext.Provider value="stage">
+        <div className="min-w-0 border-t border-[var(--tone-border-subtle)] pt-10 sm:pt-12">
+          <header id="principles-intro" className="mb-6 sm:mb-8">
+            <h2 className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
               {t("我们的 11 条设计原则", "Our 11 Design Principles")}
             </h2>
-            <p className="text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.82] [text-wrap:pretty] text-[var(--tone-ink-secondary)]">
-              {t(
-                "我们把反复打磨中攒下的经验，整理成了这十一条设计原则，希望能帮大家更容易做出好用的产品。",
-                "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build."
-              )}
-            </p>
           </header>
 
-          <div className="min-w-0 space-y-10 sm:space-y-12">
+          <div className="min-w-0 space-y-12 sm:space-y-14">
             {allPrinciples.map((principle, idx) => (
               <PrincipleEssayChapter
                 key={principle.id}
