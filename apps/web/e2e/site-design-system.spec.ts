@@ -528,29 +528,30 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/en/components", { waitUntil: "networkidle" });
 
-    const desktopAudit = await page.evaluate(() => {
-      const grp = document.querySelector<HTMLElement>(
-        "[role='radiogroup'][aria-label='View mode']"
-      );
+    const docsNavPadY = await page.evaluate(() => {
+      const docsNav = document.querySelector<HTMLElement>("aside nav[aria-label='Documentation']");
+      const docsStyle = docsNav ? getComputedStyle(docsNav) : null;
+      return docsStyle
+        ? [parseFloat(docsStyle.paddingTop), parseFloat(docsStyle.paddingBottom)]
+        : [0, 0];
+    });
+    expect(docsNavPadY[0]).toBeGreaterThanOrEqual(4);
+    expect(docsNavPadY[1]).toBeGreaterThanOrEqual(4);
+
+    await page.goto("/en/components/button", { waitUntil: "networkidle" });
+    const btnFitsInsideGroup = await page.evaluate(() => {
+      const grp = document.querySelector<HTMLElement>("[role='radiogroup']");
       const btn = grp?.querySelector<HTMLElement>("button");
       const grpR = grp?.getBoundingClientRect();
       const btnR = btn?.getBoundingClientRect();
-      const docsNav = document.querySelector<HTMLElement>("aside nav[aria-label='Documentation']");
-      const docsStyle = docsNav ? getComputedStyle(docsNav) : null;
-      return {
-        btnFitsInsideGroup:
-          Boolean(grpR && btnR) &&
-          btnR!.height <= grpR!.height - 3.5 &&
-          btnR!.top >= grpR!.top + 1.5 &&
-          btnR!.bottom <= grpR!.bottom - 1.5,
-        docsNavPadY: docsStyle
-          ? [parseFloat(docsStyle.paddingTop), parseFloat(docsStyle.paddingBottom)]
-          : [0, 0],
-      };
+      return (
+        Boolean(grpR && btnR) &&
+        btnR!.height <= grpR!.height - 3.5 &&
+        btnR!.top >= grpR!.top + 1.5 &&
+        btnR!.bottom <= grpR!.bottom - 1.5
+      );
     });
-    expect(desktopAudit.btnFitsInsideGroup).toBe(true);
-    expect(desktopAudit.docsNavPadY[0]).toBeGreaterThanOrEqual(4);
-    expect(desktopAudit.docsNavPadY[1]).toBeGreaterThanOrEqual(4);
+    expect(btnFitsInsideGroup).toBe(true);
 
     await page.goto("/zh/system", { waitUntil: "networkidle" });
     const sysPadY = await page.evaluate(() => {

@@ -25,10 +25,10 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await page.goto("/en/components", { waitUntil: "networkidle" });
 
     await expect(page.getByRole("heading", { name: "Components" })).toBeVisible();
-    await expect(
-      page.getByRole("radiogroup", { name: "Component categories" }).first()
-    ).toBeVisible();
     await expect(page.locator("#system-catalog article").first()).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Component pagination" }).getByRole("link").first()
+    ).toBeVisible();
 
     await page.getByRole("link", { name: "Patterns" }).first().click();
     await expect(page).toHaveURL(/\/en\/patterns/);
