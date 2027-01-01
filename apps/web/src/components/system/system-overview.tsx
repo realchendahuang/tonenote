@@ -23,14 +23,14 @@ export function SystemOverview({
 
   return (
     <article id="system-overview" className={CONTENT_OVERVIEW_COL}>
-      <ContentPageHeader title={t("设计系统", "Design System")} />
+      <ContentPageHeader title={t("设计系统", "Design System")} className="border-b-0 pb-1" />
 
       <section
         id="system-catalog"
         aria-label={t("设计系统目录", "Design system directory")}
         className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))]"
       >
-        <div className="space-y-8">
+        <div className="space-y-10">
           {SYSTEM_GROUPS.map((group) => {
             const items = getTopicsByGroup(group.id);
 
@@ -40,11 +40,9 @@ export function SystemOverview({
                 id={`group-${group.id}`}
                 className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))] space-y-3"
               >
-                <div className="border-b border-[var(--tone-border)] pb-2.5">
-                  <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {t(group.titleZh, group.titleEn)}
-                  </h2>
-                </div>
+                <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {t(group.titleZh, group.titleEn)}
+                </h2>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((topic) => {
