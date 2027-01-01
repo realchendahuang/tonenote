@@ -813,23 +813,6 @@ export function DocsToc({
           </li>
         ))}
       </ul>
-      <a
-        href="#content"
-        className="tone-focus mt-5 inline-flex items-center rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-      >
-        {pickLocalized(locale, {
-          en: "Back to top",
-          zh: "返回顶部",
-          "zh-tw": "返回頂部",
-          ja: "トップへ戻る",
-          ko: "맨 위로",
-          fr: "Haut de page",
-          de: "Nach oben",
-          es: "Volver arriba",
-          pt: "Voltar ao topo",
-          ar: "العودة إلى الأعلى",
-        })}
-      </a>
       {after}
     </aside>
   );

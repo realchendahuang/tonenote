@@ -1,6 +1,5 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
-import { ArrowLeft } from "lucide-react";
 import * as React from "react";
 import { findComponentIndexEntry } from "@/components/docs/catalog-index";
 import {
@@ -17,7 +16,6 @@ import {
 } from "@/components/system/system-topic-showcase";
 import {
   getAdjacentTopics,
-  getSystemGroup,
   getSystemTopic,
   resolveSystemTopicSlug,
   type SystemTopic,
@@ -273,7 +271,6 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
     () => (resolvedTopicSlug ? getSystemTopic(resolvedTopicSlug) : undefined),
     [resolvedTopicSlug]
   );
-  const group = topic ? getSystemGroup(topic.group) : undefined;
 
   React.useEffect(() => {
     if (!shouldSyncDocumentTitle()) return;
@@ -338,24 +335,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
     <SystemShell activeTopic={topic} onPreloadTopic={preloadSystemTopic}>
       <div className={CONTENT_DETAIL_COL(true)}>
         <article className="min-w-0 space-y-10">
-          <ContentDetailHeader
-            breadcrumb={
-              <PlainLink
-                to={systemRoute}
-                search={{ cat: topic.group } as never}
-                className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-              >
-                <ArrowLeft
-                  aria-hidden="true"
-                  className="tone-rtl-flip size-3.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span>{group ? t(group.titleZh, group.titleEn) : topic.group}</span>
-              </PlainLink>
-            }
-            title={t(topic.titleZh, topic.titleEn)}
-          />
+          <ContentDetailHeader title={t(topic.titleZh, topic.titleEn)} />
 
           {SHOWCASE_AFTER_BODY.has(topic.slug) ? (
             <>

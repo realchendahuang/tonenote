@@ -1,7 +1,7 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
 import { TONE_COMPONENT_CONTRACTS, type Locale } from "@tonenote/core";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Code2, Copy, FileText } from "lucide-react";
+import { AlertCircle, Check, Code2, Copy, FileText } from "lucide-react";
 import * as React from "react";
 import {
   ORDERED_COMPONENT_INDEX,
@@ -38,7 +38,6 @@ import {
   getLocalizedPatternDetailRoute,
   getLocalizedPatternsRoute,
 } from "@/lib/locale-url";
-import { getComponentIndexCategoryLabel, getPatternCategoryLabel } from "@/lib/taxonomy";
 import { useGallery } from "@/state/gallery-store";
 
 interface RelatedTarget {
@@ -750,15 +749,6 @@ export function CatalogDetailView({
   const componentDetailRoute = getLocalizedComponentDetailRoute(locale);
   const patternDetailRoute = getLocalizedPatternDetailRoute(locale);
 
-  const patternCategoryId = isPattern ? getPatternCategory(indexEntry) : null;
-  const componentCategoryId = isPattern ? null : getComponentIndexCategory(indexEntry);
-  const categoryId = patternCategoryId ?? componentCategoryId;
-  const categoryLabel = patternCategoryId
-    ? getPatternCategoryLabel(patternCategoryId, locale)
-    : componentCategoryId
-      ? getComponentIndexCategoryLabel(componentCategoryId, locale)
-      : null;
-
   const tocItems = React.useMemo(
     () => [
       { id: "preview", label: t("预览", "Preview") },
@@ -787,60 +777,7 @@ export function CatalogDetailView({
     >
       <article className={CONTENT_DETAIL_COL(isWideStage)}>
         <ContentDetailHeader
-          breadcrumb={
-            categoryId && categoryLabel ? (
-              <PlainLink
-                to={indexRoute}
-                search={{ cat: categoryId } as never}
-                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-              >
-                <ArrowLeft
-                  aria-hidden="true"
-                  className="tone-rtl-flip size-3.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span>{categoryLabel}</span>
-              </PlainLink>
-            ) : undefined
-          }
           title={displayName}
-          actions={
-            <>
-              {prevEntry ? (
-                <PlainLink
-                  to={detailRoute}
-                  params={{ name: prevEntry.slug }}
-                  onPointerEnter={() => preloadCatalogSlug(prevEntry.slug)}
-                  onFocus={() => preloadCatalogSlug(prevEntry.slug)}
-                  aria-label={`${t("上一个", "Previous")}: ${t(prevEntry.nameZh, prevEntry.name)}`}
-                  className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <ArrowLeft
-                    className="tone-rtl-flip size-4"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
-                </PlainLink>
-              ) : null}
-              {nextEntry ? (
-                <PlainLink
-                  to={detailRoute}
-                  params={{ name: nextEntry.slug }}
-                  onPointerEnter={() => preloadCatalogSlug(nextEntry.slug)}
-                  onFocus={() => preloadCatalogSlug(nextEntry.slug)}
-                  aria-label={`${t("下一个", "Next")}: ${t(nextEntry.nameZh, nextEntry.name)}`}
-                  className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                >
-                  <ArrowRight
-                    className="tone-rtl-flip size-4"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
-                </PlainLink>
-              ) : null}
-            </>
-          }
           meta={
             <>
               <CopyAiSourcePill
