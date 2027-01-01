@@ -1430,135 +1430,7 @@ function ComponentArchitectureThumb({ locale }: { locale: Locale }) {
   );
 }
 
-/* ── New / Standalone Thumbnails (getting-started, sound-haptics, i18n-rtl, privacy) ── */
-
-type GettingStartedPillarId = "system" | "components" | "patterns" | "ai";
-
-function GettingStartedGlyph({ id }: { id: GettingStartedPillarId }) {
-  if (id === "system") {
-    return (
-      <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
-        <path
-          d="M 14 2.5 C 19.5 2.5, 22 5, 22 10 C 22 15, 19.5 17.5, 14 17.5 C 8.5 17.5, 6 15, 6 10 C 6 5, 8.5 2.5, 14 2.5 Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <circle cx="14" cy="10" r="2.2" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (id === "components") {
-    return (
-      <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
-        <rect
-          x="3"
-          y="4.5"
-          width="22"
-          height="11"
-          rx="5.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <circle cx="19.5" cy="10" r="3.2" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (id === "patterns") {
-    return (
-      <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
-        <rect
-          x="3"
-          y="3"
-          width="22"
-          height="14"
-          rx="3"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <line
-          x1="10"
-          y1="3"
-          x2="10"
-          y2="17"
-          stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-        />
-        <line
-          x1="10"
-          y1="10"
-          x2="25"
-          y2="10"
-          stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
-      <path
-        d="M 14 3 L 24 8.5 L 14 14 L 4 8.5 Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 5.5 12.5 L 14 17 L 22.5 12.5"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.55"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function GettingStartedThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [active, setActive] = React.useState<GettingStartedPillarId>("system");
-  const pillars = [
-    { id: "system" as const, label: t("规范", "System") },
-    { id: "components" as const, label: t("组件", "UI") },
-    { id: "patterns" as const, label: t("场景", "Patterns") },
-    { id: "ai" as const, label: "AI" },
-  ] as const;
-
-  return (
-    <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} grid grid-cols-2 gap-1.5 p-2`} role="group">
-        {pillars.map((pillar) => {
-          const isSelected = active === pillar.id;
-          return (
-            <button
-              key={pillar.id}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => setActive(pillar.id)}
-              className={`tone-focus flex min-h-[48px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-1.5 ${TR_COLORS} ${
-                isSelected
-                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              <GettingStartedGlyph id={pillar.id} />
-              <span className={`max-w-full truncate ${T12} leading-none font-medium`}>
-                {pillar.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+/* ── New / Standalone Thumbnails (sound-haptics, i18n-rtl, privacy) ── */
 
 function SoundHapticsThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
@@ -1683,7 +1555,7 @@ function PrivacyThumb({ locale }: { locale: Locale }) {
   );
 }
 
-/* ── Registry Switch (31/31) ── */
+/* ── Registry Switch (30/30) ── */
 
 export function SystemThumbnail({
   slug,
@@ -1693,9 +1565,7 @@ export function SystemThumbnail({
   locale: Locale;
 }): React.ReactElement {
   switch (slug) {
-    // brand (3)
-    case "getting-started":
-      return <GettingStartedThumb locale={locale} />;
+    // brand (2)
     case "principles":
       return <PrinciplesThumb locale={locale} />;
     case "identity":

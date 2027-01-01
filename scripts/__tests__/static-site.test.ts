@@ -314,9 +314,9 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(existsSync(join(PUBLIC_DIR, "r/tone/api/liquid-action-button.md"))).toBe(false);
 
     // Sitemap index stays lean (< 4 KB) and shards all 10 locales + AI docs under /sitemaps/*.xml (< 350 KB each),
-    // enumerating all 31 topics & all active catalog components while indexing only EN/ZH editions for comparisons.
+    // enumerating all 30 topics & all active catalog components while indexing only EN/ZH editions for comparisons.
     const sitemapIndex = readFileSync(join(PUBLIC_DIR, "sitemap.xml"), "utf-8");
-    expect(SYSTEM_TOPIC_SEO.length).toBe(31);
+    expect(SYSTEM_TOPIC_SEO.length).toBe(30);
     expect(COMPONENT_CATALOG_INDEX.length).toBeGreaterThanOrEqual(185);
     expect(sitemapIndex).toContain(
       '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -1309,13 +1309,13 @@ export function BadPanel() {
     expect(FORBIDDEN_SKELETON_MARKERS).toContain("加载业务区块...");
   });
 
-  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 31 /system/$topic routes", () => {
+  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 30 /system/$topic routes", () => {
     expect(ACTIVE_SITE_LOCALES).toHaveLength(10);
     const nonEnLocales = ACTIVE_SITE_LOCALES.filter((l) => l !== "en");
     const zhTwForbiddenSimplified =
       /(?:组件|默认|交互|屏幕|数据|代码|信息|支持|菜单|搜索|链接|优化|打印|光标|布局)/;
 
-    // 1. Verify SYSTEM_TOPIC_SEO_I18N has exact 1:1 coverage with SYSTEM_TOPIC_SEO (31 topics)
+    // 1. Verify SYSTEM_TOPIC_SEO_I18N has exact 1:1 coverage with SYSTEM_TOPIC_SEO (30 topics)
     const seoSlugs = SYSTEM_TOPIC_SEO.map((t) => t.slug).sort();
     const i18nSlugs = Object.keys(SYSTEM_TOPIC_SEO_I18N).sort();
     expect(i18nSlugs).toEqual(seoSlugs);

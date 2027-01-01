@@ -249,15 +249,6 @@ function SidebarTree({
             onClick={onNavigate}
             className={CONTENT_SIDEBAR_ROW(!activeTopic)}
           >
-            <LayoutGrid
-              aria-hidden="true"
-              className={[
-                "size-3.5 shrink-0",
-                !activeTopic ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]",
-              ].join(" ")}
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
             <span className="truncate">{t("总览", "Overview")}</span>
           </Link>
         ) : (

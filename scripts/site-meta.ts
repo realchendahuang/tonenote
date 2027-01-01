@@ -63,16 +63,7 @@ export interface SystemTopicSeoEntry {
 }
 
 export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
-  // Group 1 · Getting Started & Brand (3)
-  {
-    slug: "getting-started",
-    zhTitle: "快速开始与导览",
-    enTitle: "Getting Started",
-    zhDescription:
-      "Tone UI 四栏全站分工（/system 规范、/components 原子组件、/patterns 可复制组合场景、/ai 端点与 Skill）、CLI 快速接入与六大规范分组阅读导览。",
-    enDescription:
-      "Tone UI four-pillar architecture (/system specs, /components primitives, /patterns recipes, /ai endpoints & Skill), quick-start install commands, and 6-group guide.",
-  },
+  // Group 1 · Getting Started & Brand (2)
   {
     slug: "principles",
     zhTitle: "设计原则与品质基准",

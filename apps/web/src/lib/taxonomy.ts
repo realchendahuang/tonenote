@@ -163,18 +163,6 @@ export const SYSTEM_GROUP_LABELS: Readonly<Record<SystemGroupId, Localized10>> =
 
 /** Shared 10-locale titles for `/system/$topic` entries. */
 export const SYSTEM_TOPIC_TITLES: Readonly<Record<string, Localized10>> = {
-  "getting-started": {
-    en: "Getting Started",
-    zh: "快速开始与导览",
-    "zh-tw": "快速開始與導覽",
-    ja: "クイックスタートと案内",
-    ko: "빠른 시작 및 안내",
-    fr: "Démarrage rapide",
-    de: "Erste Schritte",
-    es: "Inicio rápido",
-    pt: "Primeiros passos",
-    ar: "البدء السريع",
-  },
   principles: {
     en: "Principles & Craft",
     zh: "设计原则与品质基准",

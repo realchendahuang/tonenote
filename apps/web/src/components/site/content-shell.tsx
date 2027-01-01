@@ -46,7 +46,7 @@ export const CONTENT_DETAIL_COL = (wide?: boolean): string =>
 
 export const CONTENT_SIDEBAR_ROW = (active: boolean): string =>
   [
-    "tone-focus flex h-8 min-h-[44px] w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] lg:min-h-0",
+    "tone-focus flex h-8 min-h-[44px] w-full shrink-0 items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] lg:min-h-0",
     active
       ? "tone-nav-item-active"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",

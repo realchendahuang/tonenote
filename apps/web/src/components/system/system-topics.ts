@@ -138,38 +138,7 @@ export const SYSTEM_GROUPS: readonly SystemGroupMeta[] = [
 ] as const;
 
 export const SYSTEM_TOPICS: readonly SystemTopic[] = [
-  // ── Group 1: Getting Started & Brand (01–03) ──
-  {
-    slug: "getting-started",
-    group: "brand",
-    chunk: "brand",
-    order: 1,
-    titleZh: "快速开始与导览",
-    titleEn: "Getting Started",
-    iconName: "Compass",
-    keywords: [
-      "getting started",
-      "quickstart",
-      "install",
-      "setup",
-      "guide",
-      "onboarding",
-      "site map",
-      "cli",
-      "shadcn",
-      "快速开始",
-      "入门",
-      "安装",
-      "导览",
-      "接入",
-      "分工",
-    ],
-    related: [
-      { kind: "component", slug: "button" },
-      { kind: "pattern", slug: "app-shell" },
-      { kind: "ai" },
-    ],
-  },
+  // ── Group 1: Getting Started & Brand (01–02) ──
   {
     slug: "principles",
     group: "brand",

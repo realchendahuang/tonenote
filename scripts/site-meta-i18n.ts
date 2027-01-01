@@ -326,50 +326,8 @@ export const COMPARISONS_GENUI_PAGE_SEO: {
 
 export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLocaleMap>> = {
   // =========================================================================
-  // Group 1 · Getting Started & Brand (3)
+  // Group 1 · Getting Started & Brand (2)
   // =========================================================================
-  "getting-started": {
-    ja: {
-      title: "クイックスタートと案内",
-      description:
-        "Tone UI の 4 本柱（/system 仕様・/components プリミティブ・/patterns 構成レシピ・/ai エンドポイントと Skill）、CLI 導入手順、6 グループ案内。",
-    },
-    "zh-tw": {
-      title: "快速開始與導覽",
-      description:
-        "Tone UI 四欄全站分工（/system 規範、/components 原子元件、/patterns 可複製組合場景、/ai 端點與 Skill）、CLI 快速接入與六大分組導覽。",
-    },
-    ko: {
-      title: "빠른 시작 및 안내",
-      description:
-        "Tone UI 4개 영역(/system 규격, /components 컴포넌트, /patterns 패턴, /ai 및 Skill), CLI 설치 명령과 6개 그룹 가이드를 안내합니다.",
-    },
-    fr: {
-      title: "Démarrage rapide",
-      description:
-        "Architecture en 4 volets (/system, /components, /patterns, /ai), commandes d'installation CLI et guide des 6 groupes de spécifications.",
-    },
-    de: {
-      title: "Erste Schritte",
-      description:
-        "Vier-Säulen-Struktur (/system, /components, /patterns, /ai), schnelle CLI-Installation und Leitfaden durch die 6 Spezifikationsgruppen.",
-    },
-    es: {
-      title: "Inicio rápido",
-      description:
-        "Arquitectura en 4 pilares (/system, /components, /patterns, /ai), instalación CLI y guía de los 6 grupos de especificaciones.",
-    },
-    pt: {
-      title: "Primeiros passos",
-      description:
-        "Arquitetura em 4 pilares (/system, /components, /patterns, /ai), instalação CLI e guia pelos 6 grupos de especificações.",
-    },
-    ar: {
-      title: "البدء السريع",
-      description:
-        "تقسيم الموقع إلى 4 ركائز (/system و/components و/patterns و/ai) مع أوامر التثبيت عبر CLI ودليل المجموعات الست.",
-    },
-  },
   principles: {
     ja: {
       title: "デザイン原則とクラフト基準",

@@ -73,10 +73,10 @@ const CHUNK_COMPONENTS: Record<
   architecture: ArchitectureGroupTopic,
 };
 
-describe("Tone UI Plan B system catalog architecture (6 groups · 31 topics)", () => {
-  it("enforces 6 balanced groups, 31 unique topics, unique topic icons, and zero cross-group chunk leaks", () => {
+describe("Tone UI Plan B system catalog architecture (6 groups · 30 topics)", () => {
+  it("enforces 6 balanced groups, 30 unique topics, unique topic icons, and zero cross-group chunk leaks", () => {
     expect(SYSTEM_GROUPS).toHaveLength(6);
-    expect(SYSTEM_TOPICS).toHaveLength(31);
+    expect(SYSTEM_TOPICS).toHaveLength(30);
 
     const groupCounts = new Map<string, number>();
     const slugs = new Set<string>();
@@ -102,7 +102,7 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 31 topics)", (
     }
 
     expect(Object.fromEntries(groupCounts)).toEqual({
-      brand: 3,
+      brand: 2,
       foundations: 6,
       interaction: 5,
       guidelines: 9,
@@ -139,7 +139,7 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 31 topics)", (
     }
   });
 
-  it("renders thumbnails and SSR bodies for all 31 topics without duplicate #reference-tokens", () => {
+  it("renders thumbnails and SSR bodies for all 30 topics without duplicate #reference-tokens", () => {
     for (const topic of SYSTEM_TOPICS) {
       const Comp = CHUNK_COMPONENTS[topic.chunk];
       for (const locale of ["zh", "en"] as const) {
