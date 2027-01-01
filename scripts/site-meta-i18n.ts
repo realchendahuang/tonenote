@@ -326,7 +326,7 @@ export const COMPARISONS_GENUI_PAGE_SEO: {
 
 export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLocaleMap>> = {
   // =========================================================================
-  // Group 1 · Getting Started & Brand (2)
+  // Group 1 · Principles & Brand (2)
   // =========================================================================
   principles: {
     ja: {
@@ -926,7 +926,7 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
 
   // =========================================================================
-  // Group 4 · Patterns (9)
+  // Group 4 · Guidelines & AI (6)
   // =========================================================================
   charting: {
     ja: {
@@ -1138,174 +1138,6 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
         "أسطح متدرّجة (Popover وDrawer وDialog وملء الشاشة) مع 3 مستويات حماية: تراجع Toast وتأكيد على الإلغاء وتأكيد بالكتابة أو السحب.",
     },
   },
-  searching: {
-    ja: {
-      title: "検索とコマンド",
-      description:
-        "即時フィルタリング、グローバル ⌘K コマンドメニュー、一致キーワードのハイライト、スコープ別グループ化、0 件時の建設的な次アクション提示。",
-    },
-    "zh-tw": {
-      title: "搜尋與命令",
-      description:
-        "即時篩選、全域 ⌘K 命令面板、關鍵字高亮標記、多條件分組範圍過濾，以及查無結果時提供明確下一步建議。",
-    },
-    ko: {
-      title: "검색 및 명령 팔레트",
-      description:
-        "즉시 필터링, 전역 ⌘K 명령 팔레트, 일치어 강조, 범위별 그룹화 및 검색 결과 없음 시 건설적인 복구 안내.",
-    },
-    fr: {
-      title: "Recherche et commandes",
-      description:
-        "Filtrage instantané, palette de commandes globale ⌘K, mise en évidence des correspondances, groupes filtrés et états sans résultat constructifs.",
-    },
-    de: {
-      title: "Suche & Befehle",
-      description:
-        "Sofortige Filterung, globales ⌘K-Befehlsmenü, Trefferhervorhebung, bereichsbezogene Gruppen und hilfreiche Rückfalloptionen bei leeren Ergebnissen.",
-    },
-    es: {
-      title: "Búsqueda y comandos",
-      description:
-        "Filtrado instantáneo, menú global de comandos ⌘K, resaltado de coincidencias, grupos acotados y recuperación útil ante búsquedas sin resultados.",
-    },
-    pt: {
-      title: "Busca e comandos",
-      description:
-        "Filtragem instantânea, menu global de comandos ⌘K, destaque de correspondências, grupos delimitados e recuperação útil quando não há resultados.",
-    },
-    ar: {
-      title: "البحث والأوامر",
-      description:
-        "تصفية فورية وقائمة أوامر شاملة ⌘K وإبراز المطابقات ومجموعات مصنّفة وحالات تعافٍ مفيدة عند انعدام النتائج.",
-    },
-  },
-  settings: {
-    ja: {
-      title: "設定と環境設定",
-      description:
-        "静かな既定値・即時トグル・明示的な保存バー・危険操作ゾーンの分離により、設定画面を簡潔に保つ設計。",
-    },
-    "zh-tw": {
-      title: "設定與偏好",
-      description:
-        "預設靜默生效、即時儲存開關、顯式未儲存底欄與獨立危險操作區，保持設定介面清晰克制。",
-    },
-    ko: {
-      title: "설정 및 환경설정",
-      description:
-        "조용한 기본값, 즉시 저장 토글, 명시적 저장 바 및 위험 작업 영역 분리로 간결한 설정 화면을 유지합니다.",
-    },
-    fr: {
-      title: "Paramètres et préférences",
-      description:
-        "Valeurs par défaut silencieuses, interrupteurs immédiats, barre de sauvegarde explicite et zone sensible isolée.",
-    },
-    de: {
-      title: "Einstellungen & Präferenzen",
-      description:
-        "Stille Standardwerte, Sofort-Schalter, explizite Speicherleiste und klar getrennte Gefahrenzone.",
-    },
-    es: {
-      title: "Ajustes y preferencias",
-      description:
-        "Valores silenciosos, interruptores inmediatos, guardado explícito y zona peligrosa aislada.",
-    },
-    pt: {
-      title: "Configurações e preferências",
-      description:
-        "Padrões silenciosos, interruptores imediatos, salvamento explícito e zona de perigo isolada.",
-    },
-    ar: {
-      title: "الإعدادات والتفضيلات",
-      description:
-        "قيم افتراضية هادئة ومفاتيح فورية وشريط حفظ صريح ومنطقة خطرة معزولة لإعدادات واضحة ومقتضبة.",
-    },
-  },
-  onboarding: {
-    ja: {
-      title: "オンボーディングと空状態",
-      description:
-        "空状態の定型構成（1.5px イラスト＋事実を述べる 1 行＋単一 CTA）、段階的開示（プログレッシブ・ディスクロージャー）、控えめな文脈ガイド。",
-    },
-    "zh-tw": {
-      title: "引導與空狀態",
-      description:
-        "空狀態結構（1.5px 單色插畫 + 一句精準說明 + 單一主操作按鈕）、漸進式揭露與不打擾使用者的情境引導。",
-    },
-    ko: {
-      title: "온보딩 및 빈 상태",
-      description:
-        "빈 상태 공식(1.5px 일러스트 + 사실 기반 한 줄 설명 + 단일 핵심 액션), 점진적 공개 및 방해 없는 맥락형 가이드.",
-    },
-    fr: {
-      title: "Accueil et états vides",
-      description:
-        "Formule d'état vide (illustration 1,5 px, une phrase factuelle, une action unique), dévoilement progressif et guidage contextuel discret.",
-    },
-    de: {
-      title: "Onboarding & Leerzustände",
-      description:
-        "Leerzustandsformel (1,5-px-Illustration, ein sachlicher Satz, eine Hauptaktion), schrittweise Offenlegung und unaufdringliche Kontexthinweise.",
-    },
-    es: {
-      title: "Bienvenida y estados vacíos",
-      description:
-        "Fórmula de estado vacío (ilustración de 1,5 px, una línea factual y una acción principal), revelación progresiva y guía contextual discreta.",
-    },
-    pt: {
-      title: "Onboarding e estados vazios",
-      description:
-        "Fórmula de estado vazio (ilustração de 1,5 px, uma frase factual e uma ação principal), revelação progressiva e orientação contextual discreta.",
-    },
-    ar: {
-      title: "التهيئة والحالات الفارغة",
-      description:
-        "صيغة الحالة الفارغة (رسم 1.5px وسطراً واقعياً واحداً وإجراءً رئيسياً واحداً) مع الكشف التدريجي والإرشاد السياقي الهادئ.",
-    },
-  },
-  collaboration: {
-    ja: {
-      title: "コラボレーション・共有・ファイル",
-      description:
-        "プレゼンス付きアバタースタック、ロール別権限管理の共有パネル、リンクコピー即時フィードバック、ファイルアップロード・エクスポート状態設計。",
-    },
-    "zh-tw": {
-      title: "協作、分享與檔案",
-      description:
-        "多人頭像堆疊與線上狀態、依角色控權的分享面板、複製連結即時回饋，以及結構化的檔案上傳與匯出進度狀態。",
-    },
-    ko: {
-      title: "협업, 공유 및 파일",
-      description:
-        "접속 상태 아바타 스택, 역할 기반 공유 권한 패널, 링크 복사 즉시 피드백 및 구조화된 파일 업로드·내보내기 상태.",
-    },
-    fr: {
-      title: "Collaboration, partage et fichiers",
-      description:
-        "Piles d'avatars de présence, panneau de partage par rôle, retour immédiat à la copie de lien et états structurés d'envoi et d'export de fichiers.",
-    },
-    de: {
-      title: "Kollaboration, Teilen & Dateien",
-      description:
-        "Präsenz-Avatarstapel, rollenbasierte Freigabedialoge, sofortiges Link-Kopier-Feedback und strukturierte Datei-Upload- und Exportzustände.",
-    },
-    es: {
-      title: "Colaboración, uso compartido y archivos",
-      description:
-        "Pilas de avatares con presencia, controles de acceso por rol, confirmación instantánea al copiar enlaces y estados estructurados de carga y exportación.",
-    },
-    pt: {
-      title: "Colaboração, compartilhamento e arquivos",
-      description:
-        "Pilhas de avatares de presença, controles de compartilhamento por função, feedback imediato ao copiar link e estados estruturados de envio e exportação de arquivos.",
-    },
-    ar: {
-      title: "التعاون والمشاركة والملفات",
-      description:
-        "تكديس صور الحضور، وضوابط المشاركة حسب الصلاحيات، وتأكيد نسخ الرابط فوراً، وحالات منظّمة لرفع الملفات وتصديرها.",
-    },
-  },
   "generative-ai": {
     ja: {
       title: "生成 AI 体験",
@@ -1350,7 +1182,7 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
 
   // =========================================================================
-  // Group 5 · Resilience & Platforms (4)
+  // Group 5 · Accessibility & I18n / Platforms (4)
   // =========================================================================
   accessibility: {
     ja: {
@@ -1433,90 +1265,6 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
       title: "التدويل وRTL",
       description:
         "عكس RTL بالخصائص المنطقية في CSS وعكس انتقائي للأيقونات وتنسيق 10 لغات وحماية تمدّد النصوص بنسبة +35%.",
-    },
-  },
-  privacy: {
-    ja: {
-      title: "プライバシー・マスク・権限",
-      description:
-        "API キーや機密項目の既定マスクと自動再マスク、拒否と許可が対等な権限要求、PIN テンキーと撤回可能な AI・テレメトリ同意。",
-    },
-    "zh-tw": {
-      title: "隱私、遮罩與權限",
-      description:
-        "API Key 與敏感欄位預設遮罩並自動重新遮蔽、拒絕與允許等權的權限視窗、防誤觸隱私鍵盤與可撤回的遙測／AI 授權開關。",
-    },
-    ko: {
-      title: "개인정보·마스킹 및 권한",
-      description:
-        "API 키와 민감 필드 기본 마스킹·자동 재마스킹, 거절과 허용이 동등한 권한 요청 및 철회 가능한 AI·텔레메트리 동의.",
-    },
-    fr: {
-      title: "Confidentialité et autorisations",
-      description:
-        "Identifiants masqués avec reverrouillage auto, invites d'autorisation équitables, pavé PIN et consentements IA réversibles.",
-    },
-    de: {
-      title: "Datenschutz & Berechtigungen",
-      description:
-        "Maskierte Zugangsdaten mit automatischer Neusperre, gleichgewichtige Freigaben, PIN-Tastatur und widerrufbare KI-Zustimmung.",
-    },
-    es: {
-      title: "Privacidad y permisos",
-      description:
-        "Credenciales ocultas con bloqueo automático, permisos equilibrados, teclado PIN y consentimiento de IA reversible.",
-    },
-    pt: {
-      title: "Privacidade e permissões",
-      description:
-        "Credenciais mascaradas com rebloqueio automático, permissões equilibradas, teclado PIN e consentimento de IA reversível.",
-    },
-    ar: {
-      title: "الخصوصية والأذونات",
-      description:
-        "إخفاء بيانات الاعتماد وإعادة قفلها تلقائياً مع طلبات أذونات متكافئة ولوحة مفاتيح PIN وموافقات ذكاء اصطناعي قابلة للعكس.",
-    },
-  },
-  printing: {
-    ja: {
-      title: "印刷とオフライン",
-      description:
-        "@media print による白紙黒字出力（.tone-no-print と break-inside: avoid）に加え、オフライン読み取り専用バナー、ローカル編集キュー、再試行コントロールを規定。",
-    },
-    "zh-tw": {
-      title: "列印與離線",
-      description:
-        "@media print 自動隱藏玻璃與陰影以輸出白底黑字（.tone-no-print 與 break-inside: avoid），搭配離線唯讀橫幅、本機編輯佇列與重試狀態。",
-    },
-    ko: {
-      title: "인쇄 및 오프라인",
-      description:
-        "@media print 백지 인쇄 스타일(.tone-no-print 및 break-inside: avoid)과 오프라인 읽기 전용 배너, 로컬 편집 큐 및 재시도 제어 규격.",
-    },
-    fr: {
-      title: "Impression et hors ligne",
-      description:
-        "Style @media print blanc (.tone-no-print, break-inside: avoid), bannières hors ligne en lecture seule, files locales et reprises.",
-    },
-    de: {
-      title: "Drucken & Offline",
-      description:
-        "@media print (.tone-no-print, break-inside: avoid) sowie Offline-Banner, lokale Bearbeitungswarteschlangen und Wiederholungsaktionen.",
-    },
-    es: {
-      title: "Impresión y modo offline",
-      description:
-        "Estilos @media print blancos (.tone-no-print, break-inside: avoid), avisos de solo lectura sin conexión, colas locales y reintentos.",
-    },
-    pt: {
-      title: "Impressão e modo offline",
-      description:
-        "Estilos @media print brancos (.tone-no-print, break-inside: avoid), banners offline somente leitura, filas locais e nova tentativa.",
-    },
-    ar: {
-      title: "الطباعة والعمل دون اتصال",
-      description:
-        "تنسيق طباعة أبيض نظيف عبر @media print (.tone-no-print وbreak-inside: avoid) مع لافتات القراءة فقط دون اتصال وطوابير التعديل المحلية وإعادة المحاولة.",
     },
   },
   platforms: {

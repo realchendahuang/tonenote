@@ -264,7 +264,7 @@ export const SCENE_CATALOG = [
     id: "keypad",
     act: 2,
     beats: 2,
-    systemTopic: "privacy",
+    systemTopic: "entering-data",
     labelZh: "第 10 景 · 密码键盘",
     labelEn: "Scene 10 · Keypad & PIN",
     labelJa: "シーン 10 · テンキーと PIN 保護",

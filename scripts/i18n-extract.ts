@@ -134,10 +134,7 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
   ) {
     return "system-interaction";
   }
-  if (
-    normalized === "apps/web/src/components/system/group-guidelines-core.tsx" ||
-    normalized === "apps/web/src/components/system/group-guidelines-flow.tsx"
-  ) {
+  if (normalized === "apps/web/src/components/system/group-guidelines-core.tsx") {
     return "system-guidelines";
   }
   if (normalized === "apps/web/src/components/system/group-resilience.tsx") {

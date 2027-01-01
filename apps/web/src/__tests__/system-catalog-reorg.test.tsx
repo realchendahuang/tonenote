@@ -43,7 +43,6 @@ import { BrandGroupTopic } from "@/components/system/group-brand";
 import { FoundationsCoreGroupTopic } from "@/components/system/group-foundations-core";
 import { FoundationsCraftGroupTopic } from "@/components/system/group-foundations-craft";
 import { GuidelinesCoreGroupTopic } from "@/components/system/group-guidelines-core";
-import { GuidelinesFlowGroupTopic } from "@/components/system/group-guidelines-flow";
 import { InteractionGroupTopic } from "@/components/system/group-interaction";
 import { ResilienceGroupTopic } from "@/components/system/group-resilience";
 import { SystemThumbnail } from "@/components/system/system-thumbnails";
@@ -68,15 +67,14 @@ const CHUNK_COMPONENTS: Record<
   "foundations-craft": FoundationsCraftGroupTopic,
   interaction: InteractionGroupTopic,
   "guidelines-core": GuidelinesCoreGroupTopic,
-  "guidelines-flow": GuidelinesFlowGroupTopic,
   resilience: ResilienceGroupTopic,
   architecture: ArchitectureGroupTopic,
 };
 
-describe("Tone UI Plan B system catalog architecture (6 groups · 30 topics)", () => {
-  it("enforces 6 balanced groups, 30 unique topics, unique topic icons, and zero cross-group chunk leaks", () => {
+describe("Tone UI Plan B system catalog architecture (6 groups · 24 topics)", () => {
+  it("enforces 6 balanced groups, 24 unique topics, unique topic icons, and zero cross-group chunk leaks", () => {
     expect(SYSTEM_GROUPS).toHaveLength(6);
-    expect(SYSTEM_TOPICS).toHaveLength(30);
+    expect(SYSTEM_TOPICS).toHaveLength(24);
 
     const groupCounts = new Map<string, number>();
     const slugs = new Set<string>();
@@ -105,8 +103,8 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 30 topics)", (
       brand: 2,
       foundations: 6,
       interaction: 5,
-      guidelines: 9,
-      resilience: 4,
+      guidelines: 5,
+      resilience: 2,
       architecture: 4,
     });
 
@@ -115,8 +113,22 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 30 topics)", (
       expect(getSystemTopic(target), `alias ${alias} -> unknown ${target}`).toBeDefined();
     }
     expect(LEGACY_SYSTEM_TOPIC_ALIASES["rtl-i18n"]).toBe("i18n-rtl");
-    expect("privacy" in LEGACY_SYSTEM_TOPIC_ALIASES).toBe(false);
+    expect("accessibility" in LEGACY_SYSTEM_TOPIC_ALIASES).toBe(false);
     expect("sound-haptics" in LEGACY_SYSTEM_TOPIC_ALIASES).toBe(false);
+    for (const removed of [
+      "searching",
+      "settings",
+      "onboarding",
+      "collaboration",
+      "privacy",
+      "printing",
+    ]) {
+      expect(getSystemTopic(removed), `removed topic ${removed} still registered`).toBeUndefined();
+      expect(
+        removed in LEGACY_SYSTEM_TOPIC_ALIASES,
+        `removed topic ${removed} must not have a legacy alias`
+      ).toBe(false);
+    }
 
     // Ensure generative-ai and platforms no longer duplicate the 8 GenUI keywords
     const platforms = getSystemTopic("platforms")!;
@@ -139,7 +151,7 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 30 topics)", (
     }
   });
 
-  it("renders thumbnails and SSR bodies for all 30 topics without duplicate #reference-tokens", () => {
+  it("renders thumbnails and SSR bodies for all 24 topics without duplicate #reference-tokens", () => {
     for (const topic of SYSTEM_TOPICS) {
       const Comp = CHUNK_COMPONENTS[topic.chunk];
       for (const locale of ["zh", "en"] as const) {

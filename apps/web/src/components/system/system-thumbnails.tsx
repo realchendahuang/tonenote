@@ -1,4 +1,3 @@
-import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import type { Locale } from "@tonenote/core";
 import {
@@ -6,10 +5,7 @@ import {
   Bell,
   Check,
   Cpu,
-  Eye,
-  EyeOff,
   FileText,
-  FolderPlus,
   Home,
   Layers,
   Lock,
@@ -25,14 +21,13 @@ import {
   Undo2,
   Volume2,
   VolumeX,
-  WifiOff,
   X,
 } from "lucide-react";
 import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 
 /**
- * Pure-DOM, zero-heavy-dependency interactive mini preview thumbnails for all 31
+ * Pure-DOM, zero-heavy-dependency interactive mini preview thumbnails for all 24
  * `/system` specification topics inside the `h-[172px]` `CatalogPreviewCard` stage.
  * Consumes `--tone-*` semantic tokens exclusively and stays reactive to Light/Dark & palettes.
  */
@@ -968,217 +963,6 @@ function ModalityThumb({ locale }: { locale: Locale }) {
   );
 }
 
-function SearchingThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [query, setQuery] = React.useState("");
-  const items = [
-    { id: "tokens", label: t("设计令牌", "Design Tokens") },
-    { id: "motion", label: t("动效物理", "Motion Physics") },
-  ];
-  const filtered = items.filter((item) =>
-    item.label.toLowerCase().includes(query.trim().toLowerCase())
-  );
-
-  return (
-    <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} overflow-hidden`}>
-        <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-2">
-          <Search
-            className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
-            strokeWidth={1.5}
-            absoluteStrokeWidth
-          />
-          <input
-            type="search"
-            value={query}
-            aria-label={t("筛选命令", "Filter commands")}
-            placeholder={t("搜索…", "Search…")}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === "Escape") setQuery("");
-            }}
-            className="tone-input-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-muted)] sm:text-[length:calc(13px*var(--tone-font-scale,1))]"
-          />
-          <ToneKbd variant="plain" className="shrink-0">
-            ⌘K
-          </ToneKbd>
-        </div>
-        <div className="divide-y divide-[var(--tone-border-subtle)]">
-          {filtered.length > 0 ? (
-            filtered.map((item) => (
-              <div
-                key={item.id}
-                className={`flex h-9 items-center px-3 ${T12} text-[var(--tone-ink-secondary)]`}
-              >
-                {item.label}
-              </div>
-            ))
-          ) : (
-            <div className={`flex h-9 items-center px-3 ${T12} text-[var(--tone-ink-muted)]`}>
-              {t("无匹配结果", "No results")}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SettingsThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [syncOn, setSyncOn] = React.useState(true);
-  const [auditOn, setAuditOn] = React.useState(false);
-  const [revealed, setRevealed] = React.useState(false);
-
-  const toggleRow = (label: string, checked: boolean, onToggle: () => void) => (
-    <div className="flex items-center justify-between gap-2 px-3 py-2">
-      <span className={`${T12} text-[var(--tone-ink)]`}>{label}</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        onClick={onToggle}
-        className={`tone-focus relative flex h-5 w-9 shrink-0 items-center rounded-[var(--tone-radius-pill)] border p-0.5 ${TR_COLORS} ${
-          checked
-            ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
-            : "border-[var(--tone-border-control)] bg-[var(--tone-bg-muted)]"
-        }`}
-      >
-        <span
-          aria-hidden="true"
-          className={`size-3.5 rounded-full bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] ${TR_LAYOUT} ${
-            checked ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0"
-          }`}
-        />
-      </button>
-    </div>
-  );
-
-  return (
-    <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} divide-y divide-[var(--tone-border-subtle)]`}>
-        {toggleRow(t("自动同步", "Auto sync"), syncOn, () => setSyncOn((v) => !v))}
-        {toggleRow(t("审计日志", "Audit log"), auditOn, () => setAuditOn((v) => !v))}
-        <div className="flex items-center justify-between gap-2 px-3 py-2">
-          <span className={`truncate font-mono ${T12} text-[var(--tone-ink-secondary)]`}>
-            {revealed ? "tn_live_demo9k2f" : "tn_live_••••9k2f"}
-          </span>
-          <button
-            type="button"
-            aria-label={revealed ? t("隐藏密钥", "Hide key") : t("显示密钥", "Reveal key")}
-            onClick={() => setRevealed((v) => !v)}
-            className="tone-focus flex size-6 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            {revealed ? (
-              <EyeOff className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            ) : (
-              <Eye className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            )}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function OnboardingThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [created, setCreated] = React.useState(false);
-
-  return (
-    <div className={STAGE_WRAP}>
-      {created ? (
-        <div className={`${CARD_FRAME} flex items-center justify-between gap-2 p-3.5`}>
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]">
-              <Check className="size-4" strokeWidth={1.75} absoluteStrokeWidth />
-            </span>
-            <div className="min-w-0">
-              <div className={`truncate ${T13} font-medium text-[var(--tone-ink)]`}>
-                {t("产品规范", "Product Spec")}
-              </div>
-              <div className={`${T12} text-[var(--tone-ink-muted)]`}>{t("已就绪", "Ready")}</div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCreated(false)}
-            className={`${CHIP_BTN} border-[var(--tone-border)] text-[var(--tone-ink-secondary)]`}
-          >
-            {t("重置", "Reset")}
-          </button>
-        </div>
-      ) : (
-        <div className="flex w-full max-w-[248px] flex-col items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-4 py-4 text-center">
-          <FolderPlus
-            className="size-5 text-[var(--tone-ink-muted)]"
-            strokeWidth={1.5}
-            absoluteStrokeWidth
-          />
-          <button
-            type="button"
-            onClick={() => setCreated(true)}
-            className={`tone-focus inline-flex h-8 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 ${T12} font-medium text-[var(--tone-ink-on-primary)] ${TR_COLORS}`}
-          >
-            {t("新建项目", "Create project")}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const COLLAB_MEMBERS = [
-  { id: "lc", initials: "LC", name: "Lin", roleZh: "所有者", roleEn: "Owner" },
-  { id: "sm", initials: "SM", name: "Sato", roleZh: "编辑者", roleEn: "Editor" },
-  { id: "ak", initials: "AK", name: "Aria", roleZh: "访客", roleEn: "Viewer" },
-] as const;
-
-function CollaborationThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [selected, setSelected] = React.useState(0);
-  const active = COLLAB_MEMBERS[selected] ?? COLLAB_MEMBERS[0];
-
-  return (
-    <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} flex flex-col items-center gap-3 p-3.5`}>
-        <div className="flex items-center -space-x-2 rtl:space-x-reverse">
-          {COLLAB_MEMBERS.map((member, idx) => {
-            const isSelected = idx === selected;
-            return (
-              <button
-                key={member.id}
-                type="button"
-                aria-pressed={isSelected}
-                aria-label={`${member.name} · ${t(member.roleZh, member.roleEn)}`}
-                onClick={() => setSelected(idx)}
-                style={{ zIndex: isSelected ? 3 : 2 - idx }}
-                className={`tone-focus relative flex size-10 items-center justify-center rounded-full border-2 ${T12} font-semibold ${TR_LAYOUT} ${
-                  isSelected
-                    ? "border-[var(--tone-bg-surface)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)]"
-                    : "border-[var(--tone-bg-surface)] bg-[var(--tone-bg-muted)] text-[var(--tone-ink)]"
-                }`}
-              >
-                {member.initials}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={`${T13} font-medium text-[var(--tone-ink)]`}>{active.name}</span>
-          <span
-            className={`inline-flex items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 ${T12} text-[var(--tone-ink-secondary)]`}
-          >
-            {t(active.roleZh, active.roleEn)}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function GenerativeAiThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
   const reduced = usePrefersReducedMotion();
@@ -1296,46 +1080,6 @@ function AccessibilityThumb({ locale }: { locale: Locale }) {
   );
 }
 
-function PrintingThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [offline, setOffline] = React.useState(false);
-
-  return (
-    <div className={STAGE_WRAP}>
-      <div className="flex w-full max-w-[238px] items-center justify-between gap-2.5">
-        <div className="flex h-[108px] w-[82px] shrink-0 flex-col justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
-          <div className="space-y-1.5">
-            <div className="h-2 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
-            <div className="h-1.5 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
-            <div className="h-1.5 w-4/5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
-          </div>
-          <div className="border-t border-[var(--tone-border-subtle)] pt-1.5">
-            <span className={`tone-tabular ${T12} text-[var(--tone-ink-muted)]`}>A4</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          aria-pressed={offline}
-          onClick={() => setOffline((v) => !v)}
-          className={`${CHIP_BTN} shrink-0 gap-1.5 whitespace-nowrap ${
-            offline
-              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-warning-ink)]"
-              : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]"
-          }`}
-        >
-          {offline ? (
-            <WifiOff className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
-          ) : (
-            <FileText className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
-          )}
-          <span>{offline ? t("离线缓存", "Offline") : t("打印稿", "Print ready")}</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
 const PLATFORMS = [
   { id: "web", Icon: Monitor, labelZh: "Web", labelEn: "Web" },
   { id: "ios", Icon: Smartphone, labelZh: "iOS", labelEn: "iOS" },
@@ -1430,7 +1174,7 @@ function ComponentArchitectureThumb({ locale }: { locale: Locale }) {
   );
 }
 
-/* ── New / Standalone Thumbnails (sound-haptics, i18n-rtl, privacy) ── */
+/* ── Standalone Thumbnails (sound-haptics, i18n-rtl) ── */
 
 function SoundHapticsThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
@@ -1521,41 +1265,7 @@ function I18nRtlThumb({ locale }: { locale: Locale }) {
   );
 }
 
-function PrivacyThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("system-meta", locale);
-  const [revealed, setRevealed] = React.useState(false);
-
-  return (
-    <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} space-y-2.5 p-3`}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[var(--tone-ink)]">
-            <Lock aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            <span className={`${T12} font-medium`}>{t("密钥脱敏", "Secret mask")}</span>
-          </span>
-          <button
-            type="button"
-            aria-pressed={revealed}
-            aria-label={revealed ? t("隐藏密钥", "Hide key") : t("显示密钥", "Reveal key")}
-            onClick={() => setRevealed((v) => !v)}
-            className="tone-focus flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            {revealed ? (
-              <EyeOff className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            ) : (
-              <Eye className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            )}
-          </button>
-        </div>
-        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 font-mono text-[12px] tracking-wider text-[var(--tone-ink-secondary)]">
-          {revealed ? "sk-tone-demo9k2f" : "sk-tone-••••••••"}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── Registry Switch (30/30) ── */
+/* ── Registry Switch (24/24) ── */
 
 export function SystemThumbnail({
   slug,
@@ -1597,7 +1307,7 @@ export function SystemThumbnail({
     case "sound-haptics":
       return <SoundHapticsThumb locale={locale} />;
 
-    // guidelines (9)
+    // guidelines (5)
     case "writing":
       return <WritingThumb locale={locale} />;
     case "entering-data":
@@ -1608,24 +1318,12 @@ export function SystemThumbnail({
       return <FeedbackThumb locale={locale} />;
     case "modality":
       return <ModalityThumb locale={locale} />;
-    case "searching":
-      return <SearchingThumb locale={locale} />;
-    case "settings":
-      return <SettingsThumb locale={locale} />;
-    case "onboarding":
-      return <OnboardingThumb locale={locale} />;
-    case "collaboration":
-      return <CollaborationThumb locale={locale} />;
 
-    // resilience (4)
+    // resilience (2)
     case "accessibility":
       return <AccessibilityThumb locale={locale} />;
     case "i18n-rtl":
       return <I18nRtlThumb locale={locale} />;
-    case "privacy":
-      return <PrivacyThumb locale={locale} />;
-    case "printing":
-      return <PrintingThumb locale={locale} />;
 
     // architecture (4)
     case "tokens":

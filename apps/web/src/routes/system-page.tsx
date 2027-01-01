@@ -32,13 +32,7 @@ import {
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-const SHOWCASE_AFTER_BODY = new Set<string>([
-  "privacy",
-  "modality",
-  "platforms",
-  "motion",
-  "feedback",
-]);
+const SHOWCASE_AFTER_BODY = new Set<string>(["modality", "platforms", "motion", "feedback"]);
 
 type SystemTopicComponent = React.ComponentType<{
   slug: string;
@@ -85,10 +79,6 @@ function importSystemChunkRaw(chunk: SystemChunkId): Promise<SystemTopicComponen
     case "guidelines-core":
       return importWithRetry(() =>
         import("@/components/system/group-guidelines-core").then((m) => m.GuidelinesCoreGroupTopic)
-      );
-    case "guidelines-flow":
-      return importWithRetry(() =>
-        import("@/components/system/group-guidelines-flow").then((m) => m.GuidelinesFlowGroupTopic)
       );
     case "resilience":
       return importWithRetry(() =>

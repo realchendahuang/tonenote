@@ -57,7 +57,7 @@ const LEGACY_SCENE_TOPICS: Readonly<Record<string, string>> = {
   icons: "icons",
   instruments: "touch-gestures",
   tactile: "touch-gestures",
-  keypad: "privacy",
+  keypad: "entering-data",
   inputs: "states",
   "fluid-dock": "materials",
   "fluid-tray": "modality",

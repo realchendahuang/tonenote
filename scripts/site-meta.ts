@@ -63,7 +63,7 @@ export interface SystemTopicSeoEntry {
 }
 
 export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
-  // Group 1 · Getting Started & Brand (2)
+  // Group 1 · Principles & Brand (2)
   {
     slug: "principles",
     zhTitle: "设计原则与品质基准",
@@ -183,7 +183,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "6 silent-default Web Audio cues (8–24ms, 25ms cooldown gate), automatic reduced-motion muting, and iOS/Android native haptic mapping.",
   },
-  // Group 4 · Guidelines (9)
+  // Group 4 · Guidelines (5)
   {
     slug: "writing",
     zhTitle: "文案与格式",
@@ -229,43 +229,7 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     enDescription:
       "Popover, Drawer, Dialog, and full-screen focus surfaces with Esc dismissal and 3 recovery tiers: Toast Undo, Cancel-focused confirm, and typed/slide gates.",
   },
-  {
-    slug: "searching",
-    zhTitle: "搜索与命令",
-    enTitle: "Searching",
-    zhDescription:
-      "即时过滤、全局 ⌘K 命令面板、关键词高亮、多条件分组筛选，以及在零结果状态下给出清晰可执行的下一步恢复建议。",
-    enDescription:
-      "Instant filtering, global ⌘K command menus, match highlighting, scoped groups, and constructive zero-result recovery states.",
-  },
-  {
-    slug: "settings",
-    zhTitle: "设置与偏好",
-    enTitle: "Settings & Preferences",
-    zhDescription:
-      "默认静默生效、即时保存开关、显式未保存底栏与独立危险操作区，保持设置界面清晰克制。",
-    enDescription:
-      "Silent defaults, instant-save switches, explicit unsaved action bars, and isolated danger zones for clean preference surfaces.",
-  },
-  {
-    slug: "onboarding",
-    zhTitle: "引导与空状态",
-    enTitle: "Onboarding & Empty",
-    zhDescription:
-      "空状态结构（1.5px 单色图形 + 一句事实说明 + 一个主按钮）、功能按需渐进展开与克制不打扰的情境引导提示。",
-    enDescription:
-      "Empty-state formula (1.5px illustration, one factual line, single action), progressive disclosure, and restrained contextual guidance.",
-  },
-  {
-    slug: "collaboration",
-    zhTitle: "协作、分享与文件",
-    enTitle: "Collaboration",
-    zhDescription:
-      "多人头像堆叠与在线状态展示、按角色精细控权的分享面板、复制链接即时反馈，以及结构化的文件上传与导出进度状态。",
-    enDescription:
-      "Presence avatar stacks, role-based sharing controls, instant link-copy feedback, and structured file upload/export states.",
-  },
-  // Group 5 · Inclusivity, Privacy & Offline (4)
+  // Group 5 · Accessibility & I18n (2)
   {
     slug: "accessibility",
     zhTitle: "无障碍",
@@ -282,24 +246,6 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
       "CSS 逻辑属性自动 RTL 镜像、方向性图标选择性翻转、10 语种本地化数字格式与 +35% 文本拉长防护。",
     enDescription:
       "CSS logical-property RTL mirroring, selective icon flips, 10-locale formatting, and +35% text expansion guards.",
-  },
-  {
-    slug: "privacy",
-    zhTitle: "隐私、脱敏与权限",
-    enTitle: "Privacy & Trust",
-    zhDescription:
-      "API Key 与敏感字段默认打码自动重遮、拒绝与允许等权的权限弹窗、防误触隐私键盘与可撤回的遥测 / AI 授权开关。",
-    enDescription:
-      "Masked credentials with auto-relock, equal-weight Decline/Allow prompts, privacy keypad patterns, and revocable telemetry/AI consent.",
-  },
-  {
-    slug: "printing",
-    zhTitle: "打印与离线",
-    enTitle: "Printing & Offline",
-    zhDescription:
-      "@media print 隐藏玻璃和阴影输出白底黑字、避免分页切断卡片，以及离线只读提示、本地修改队列与重试状态。",
-    enDescription:
-      "@media print white-paper styling (.tone-no-print & break-inside: avoid) paired with offline read-only banners, local edit queues, and retry controls.",
   },
   // Group 6 · Architecture & Delivery (4)
   {
@@ -708,16 +654,16 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         ar: "نظام التصميم ورموز CSS — Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: `Tone UI design system across 6 groups and ${topicCount} interactive specs: Brand, Foundations, Interaction & Motion, Guidelines, Inclusivity & Privacy, Architecture & Delivery.`,
-        zh: `Tone UI 设计系统（6 大分组、${topicCount} 项交互规范）：入门与品牌、视觉基础、交互与动效、界面规范、无障碍/隐私与离线、架构与工程交付。`,
-        ja: `Tone UI デザインシステム（6 グループ・${topicCount} の仕様）：入門とブランド、ビジュアル基盤、インタラクションとモーション、UI ガイドライン、インクルージョン・プライバシー、アーキテクチャと配信。`,
-        "zh-tw": `Tone UI 設計系統（6 大分組、${topicCount} 項互動規範）：入門與品牌、視覺基礎、互動與動效、介面規範、無障礙/隱私與離線、架構與工程交付。`,
-        ko: `Tone UI 디자인 시스템 (6개 그룹, ${topicCount}개 규격): 시작 및 브랜드, 비주얼 기반, 인터랙션 및 모션, 가이드라인, 포용성·프라이버시, 아키텍처 및 배포.`,
-        fr: `Design system Tone UI en 6 groupes et ${topicCount} spécifications : marque, fondations, interaction, directives UI, inclusivité et confidentialité, architecture et livraison.`,
-        de: `Tone UI Designsystem in 6 Gruppen und ${topicCount} Spezifikationen: Marke, Grundlagen, Interaktion & Motion, Richtlinien, Barrierefreiheit & Datenschutz, Architektur.`,
-        es: `Sistema de diseño Tone UI en 6 grupos y ${topicCount} especificaciones: marca, fundamentos, interacción, directrices UI, inclusión y privacidad, arquitectura y entrega.`,
-        pt: `Design system Tone UI em 6 grupos e ${topicCount} especificações: marca, fundamentos, interação, diretrizes UI, inclusão e privacidade, arquitetura e entrega.`,
-        ar: `نظام تصميم Tone UI عبر 6 مجموعات و${topicCount} مواصفة: الهوية، الأسس البصرية، التفاعل والحركة، إرشادات الواجهة، الشمولية والخصوصية، والمعمارية والتسليم.`,
+        en: `Tone UI design system across 6 groups and ${topicCount} interactive specs: Principles & Brand, Foundations, Interaction & Motion, Guidelines, Accessibility & I18n, Architecture & Delivery.`,
+        zh: `Tone UI 设计系统（6 大分组、${topicCount} 项交互规范）：原则与品牌、视觉基础、交互与动效、界面规范、无障碍与国际化、架构与工程交付。`,
+        ja: `Tone UI デザインシステム（6 グループ・${topicCount} の仕様）：原則とブランド、ビジュアル基盤、インタラクションとモーション、UI ガイドライン、アクセシビリティと国際化、アーキテクチャと配信。`,
+        "zh-tw": `Tone UI 設計系統（6 大分組、${topicCount} 項互動規範）：原則與品牌、視覺基礎、互動與動效、介面規範、無障礙與國際化、架構與工程交付。`,
+        ko: `Tone UI 디자인 시스템 (6개 그룹, ${topicCount}개 규격): 원칙 및 브랜드, 비주얼 기반, 인터랙션 및 모션, 가이드라인, 접근성 및 국제화, 아키텍처 및 배포.`,
+        fr: `Design system Tone UI en 6 groupes et ${topicCount} spécifications : principes et marque, fondations, interaction, directives UI, accessibilité et i18n, architecture et livraison.`,
+        de: `Tone UI Designsystem in 6 Gruppen und ${topicCount} Spezifikationen: Prinzipien & Marke, Grundlagen, Interaktion & Motion, Richtlinien, Barrierefreiheit & I18n, Architektur.`,
+        es: `Sistema de diseño Tone UI en 6 grupos y ${topicCount} especificaciones: principios y marca, fundamentos, interacción, directrices UI, accesibilidad e i18n, arquitectura y entrega.`,
+        pt: `Design system Tone UI em 6 grupos e ${topicCount} especificações: princípios e marca, fundamentos, interação, diretrizes UI, acessibilidade e i18n, arquitetura e entrega.`,
+        ar: `نظام تصميم Tone UI عبر 6 مجموعات و${topicCount} مواصفة: المبادئ والهوية، الأسس البصرية، التفاعل والحركة، إرشادات الواجهة، إمكانية الوصول والتدويل، والمعمارية والتسليم.`,
       }),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,

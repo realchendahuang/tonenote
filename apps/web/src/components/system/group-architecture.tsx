@@ -2137,30 +2137,22 @@ fun ToneActionCard(spec: ToneSpec) {
   },
   {
     id: "dtcg-mcp",
-    tabZh: "DTCG · Figma + AI",
-    tabEn: "DTCG · Figma + AI",
-    fileName: "tokens.json · GenUI Catalogs & Channels",
+    tabZh: "DTCG · Figma",
+    tabEn: "DTCG · Figma",
+    fileName: "tokens.json · figma-variables.json",
     rulesZh: [
       "遵循 W3C DTCG 2025.10 与 Figma Variables 双模式导出，支持 Style Dictionary 流水线",
-      "纯静态导出 OpenUI 组件清单（openui-library.json）、Google A2UI 1.0 目录（a2ui-catalog.json）与 L2 GenUI 指南",
-      "内置 8 路 Anti-LCD IM/Email 渠道编译引擎（飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新）",
-      "零服务器直读 llms.txt + 静态/视觉/动效三层门禁零 Playwright CDP CLI（tone.mjs verify --motion / compare / spring）+ W3C WebMCP 桥接",
+      "VitePress / Astro Starlight / Fumadocs 零硬编码语义主题桥接",
+      "Flutter M3、React Native / NativeWind 与鸿蒙 ArkTS 同源令牌桥接",
+      "2025.10 交换标准 + Light/Dark Mode 与 codeSyntax",
     ],
     rulesEn: [
       "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines",
-      "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide",
-      "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)",
-      "Zero-server llms.txt + static/visual/motion CLI (zero-Playwright CDP) + W3C WebMCP bridge",
+      "Zero-hex semantic CSS bridges for VitePress, Starlight & Fumadocs",
+      "Single-source Flutter M3, React Native / NativeWind & HarmonyOS ArkTS bridges",
+      "2025.10 exchange standard + Light/Dark modes & codeSyntax",
     ],
     endpoints: [
-      { labelZh: "GenUI L2 指南", labelEn: "GenUI Guide", href: "/r/tone/guides/genui.md" },
-      { labelZh: "OpenUI 清单", labelEn: "OpenUI Library", href: "/r/tone/openui-library.json" },
-      { labelZh: "A2UI 1.0 目录", labelEn: "A2UI 1.0 Catalog", href: "/r/tone/a2ui-catalog.json" },
-      {
-        labelZh: "8 渠道编译包",
-        labelEn: "8 IM/Email Channels",
-        href: "/r/tone/json-render-channels.json",
-      },
       { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
       {
         labelZh: "Figma 变量文件",
@@ -2174,12 +2166,6 @@ fun ToneActionCard(spec: ToneSpec) {
   "color": {
     "bg": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#ffffff" } },
     "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#09090b" } }
-  },
-  "ai": {
-    "genuiGuide": "https://tonenote.chendahuang.com/r/tone/guides/genui.md",
-    "openuiLibrary": "https://tonenote.chendahuang.com/r/tone/openui-library.json",
-    "a2uiCatalog": "https://tonenote.chendahuang.com/r/tone/a2ui-catalog.json",
-    "channelsRegistry": "https://tonenote.chendahuang.com/r/tone/json-render-channels.json"
   }
 }`,
   },
@@ -2231,19 +2217,6 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
       note: t(
         "packages/native-miniprogram + page 变量与 .tone-dark",
         "packages/native-miniprogram + page vars & .tone-dark"
-      ),
-    },
-    {
-      token: "/r/tone/openui-library.json · a2ui-catalog.json",
-      value: "OpenUI & A2UI 1.0",
-      note: t("单一真源静态清单，零强依赖互通", "Single-source OpenUI & Google A2UI 1.0 manifests"),
-    },
-    {
-      token: "/r/tone/guides/genui.md · json-render-channels.json",
-      value: "GenUI Guide & 8 Channels",
-      note: t(
-        "飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新",
-        "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email"
       ),
     },
     {
@@ -2576,6 +2549,19 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
       note: t(
         "紧凑目录 Prompt、模块化安装与安全护栏速查",
         "Compact prompt budget, modular registry & guardrails"
+      ),
+    },
+    {
+      token: "/r/tone/openui-library.json · a2ui-catalog.json",
+      value: "OpenUI & A2UI 1.0",
+      note: t("单一真源静态清单，零强依赖互通", "Single-source OpenUI & Google A2UI 1.0 manifests"),
+    },
+    {
+      token: "/r/tone/json-render-channels.json",
+      value: "8 IM/Email Channels",
+      note: t(
+        "飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新",
+        "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email"
       ),
     },
   ];
