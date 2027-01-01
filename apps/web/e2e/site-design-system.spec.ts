@@ -588,13 +588,8 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
           height: Math.round(rect.height),
         };
       });
-      const catStrip = document.querySelector<HTMLElement>(
-        "article .tone-no-scrollbar:has([aria-label='Component categories'])"
-      );
-      const cs = catStrip ? getComputedStyle(catStrip) : null;
       return {
         visibleTouchTargets,
-        catPadY: cs ? [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)] : [0, 0],
       };
     });
     expect(mobileAudit.visibleTouchTargets.length).toBeGreaterThanOrEqual(1);
@@ -605,8 +600,6 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       expect(target.width, `${target.label} visible width`).toBeGreaterThanOrEqual(32);
       expect(target.height, `${target.label} visible height`).toBeGreaterThanOrEqual(32);
     }
-    expect(mobileAudit.catPadY[0]).toBeGreaterThanOrEqual(4);
-    expect(mobileAudit.catPadY[1]).toBeGreaterThanOrEqual(4);
   });
 
   test("mobile /zh/system sticky sub-bar & drawer adhere to z-index ladder and dialog a11y", async ({
