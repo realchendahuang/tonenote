@@ -32,16 +32,18 @@ export interface CatalogPreviewCardProps {
 }
 
 /**
- * Shared catalog preview card enforcing strict zero-nesting separation:
- * - Stage zone: interactive `<div role="group">` with no route navigation or `pointer-events-none`.
- * - Footer zone: sole `<Link>` (`min-h-[44px]`) with tactile card elevation and zero trailing arrows.
+ * Shared catalog preview card enforcing a single whole-card navigation target:
+ * - Stage zone: non-interactive visual thumbnail (`inert` + `pointer-events-none` + `aria-hidden`)
+ *   so preview controls never intercept clicks or trap Tab focus.
+ * - Footer `<Link>`: stretches over the entire `<article>` via `after:inset-0` without nesting
+ *   interactive elements, giving the whole card tactile press feedback and direct detail navigation.
  */
 export function CatalogPreviewCard({
   to,
   slug,
   params,
   title,
-  stageAriaLabel,
+  stageAriaLabel: _stageAriaLabel,
   linkAriaLabel,
   className = "",
   stageClassName,
@@ -54,14 +56,15 @@ export function CatalogPreviewCard({
   return (
     <article
       onPointerEnter={onPreload}
-      className={`tone-card group flex min-w-0 flex-col gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-2 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] [content-visibility:auto] hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[var(--tone-press-scale-card)] has-[>a:active]:shadow-[var(--tone-shadow-xs)] has-[>a:active]:duration-[var(--tone-dur-press-in)] has-[>a:focus-visible]:border-[var(--tone-border-hover)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:has-[>a:active]:scale-100 ${className}`}
+      className={`tone-card group relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-2 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] [content-visibility:auto] hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[var(--tone-press-scale-card)] has-[>a:active]:shadow-[var(--tone-shadow-xs)] has-[>a:active]:duration-[var(--tone-dur-press-in)] has-[>a:focus-visible]:border-[var(--tone-border-hover)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:has-[>a:active]:scale-100 ${className}`}
     >
       <LiveTileStage
         role="group"
-        aria-label={stageAriaLabel}
+        aria-hidden="true"
+        inert
         ready={ready}
         onReveal={onReveal}
-        className={`relative flex w-full shrink-0 cursor-default items-center justify-center overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none ${stageClassName}`}
+        className={`pointer-events-none relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none ${stageClassName}`}
       >
         {children}
       </LiveTileStage>
@@ -72,7 +75,7 @@ export function CatalogPreviewCard({
         aria-label={linkAriaLabel}
         onPointerEnter={onPreload}
         onFocus={onPreload}
-        className="tone-focus flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-1.5 py-1 select-none"
+        className="tone-focus flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-1.5 py-1 select-none after:absolute after:inset-0 after:z-10 after:rounded-[var(--tone-radius-lg)] after:content-['']"
       >
         <span className="min-w-0 flex-1 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           {title}

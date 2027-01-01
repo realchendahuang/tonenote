@@ -55,14 +55,18 @@ export function LiveTileStage({
   children,
   className,
   role,
+  inert,
   "aria-label": ariaLabel,
+  "aria-hidden": ariaHidden,
 }: {
   ready?: boolean;
   onReveal?: () => void;
   children: React.ReactNode;
   className?: string;
   role?: React.AriaRole;
+  inert?: boolean;
   "aria-label"?: string;
+  "aria-hidden"?: React.AriaAttributes["aria-hidden"];
 }) {
   const [shown, setShown] = React.useState(false);
   const ref = React.useRef<HTMLDivElement | null>(null);
@@ -84,7 +88,14 @@ export function LiveTileStage({
   }, []);
 
   return (
-    <div ref={ref} role={role} aria-label={ariaLabel} className={className}>
+    <div
+      ref={ref}
+      role={role}
+      inert={inert}
+      aria-label={ariaLabel}
+      aria-hidden={ariaHidden}
+      className={className}
+    >
       {shown ? (
         ready ? (
           <motion.div

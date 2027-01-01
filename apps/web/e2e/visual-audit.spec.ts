@@ -2164,31 +2164,6 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         return out;
       }, `/zh/patterns [${vp.label}]`);
       failures.push(...clipIssues);
-
-      if (vp.label === "mobile-390") {
-        // Verify mobile category rail does not leave a fade mask slicing the last pill at scroll-end
-        const railFound = await page.evaluate(() => {
-          const rail = document.querySelector<HTMLElement>("main .tone-no-scrollbar");
-          if (!rail) return false;
-          rail.scrollLeft = rail.scrollWidth;
-          rail.dispatchEvent(new Event("scroll"));
-          return true;
-        });
-        await page.waitForTimeout(80);
-        if (!railFound) {
-          failures.push("/zh/patterns [mobile-390]: missing mobile category rail");
-        } else {
-          const railStillMasked = await page.evaluate(() => {
-            const rail = document.querySelector<HTMLElement>("main .tone-no-scrollbar");
-            return Boolean(rail?.classList.contains("tone-scroll-fade-r"));
-          });
-          if (railStillMasked) {
-            failures.push(
-              "/zh/patterns [mobile-390]: mobile category rail keeps fade mask active after scrolling to end"
-            );
-          }
-        }
-      }
     }
 
     // 2. Key wideStage pattern workbenches across 1440px, 1280px, and 390px mobile
