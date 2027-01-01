@@ -1,9 +1,7 @@
-import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { ArrowUpRight } from "lucide-react";
 import * as React from "react";
 import { SystemTopicIcon } from "@/components/system/system-shell";
 import {
@@ -112,12 +110,6 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
                 {tSystemMeta(topic.titleZh, topic.titleEn)}
               </span>
             </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="tone-hover-reveal tone-rtl-flip hidden size-3.5 shrink-0 text-[var(--tone-ink-secondary)] transition-[translate,transform,opacity,color] duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] sm:block rtl:group-hover:-translate-x-0.5"
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-            />
           </Link>
         ))}
       </div>
@@ -148,13 +140,6 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
               ar: "استعرض المكوّنات",
             })}
           </span>
-          <ArrowUpRight
-            size={15}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            aria-hidden="true"
-            className="tone-rtl-flip"
-          />
         </ToneButton>
       </div>
     </article>

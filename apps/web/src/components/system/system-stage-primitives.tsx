@@ -1,9 +1,7 @@
-import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
-import { AlertCircle, Check, ChevronDown, Copy, Link2 } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Copy } from "lucide-react";
 import * as React from "react";
 import { copyTextWithFallback } from "@/lib/clipboard";
-import { useCopySectionLink } from "@/lib/deep-link";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 
 export { copyTextWithFallback };
@@ -72,9 +70,6 @@ export function SystemStageFrame({
   const resolvedId =
     id ?? (label ? slugifyAnchor(label) || `stage-${fallbackId}` : `stage-${fallbackId}`);
   const resolvedTocLabel = tocLabel ?? label;
-  const t = useLocaleCopy("system-meta");
-  const { copiedId, copySectionLink } = useCopySectionLink();
-  const isCopied = copiedId === resolvedId;
 
   return (
     <section
@@ -85,51 +80,9 @@ export function SystemStageFrame({
       {(label || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {label ? (
-            <div className="group flex min-w-0 items-center gap-1.5">
-              <h2 className="min-w-0 truncate text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {label}
-              </h2>
-              <ToneButton
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => copySectionLink(resolvedId, { updateHash: true })}
-                aria-label={
-                  isCopied
-                    ? t("已复制 {label} 链接", "Copied link to {label}", { label })
-                    : t("复制 {label} 直达链接", "Copy direct link to {label}", { label })
-                }
-                title={
-                  isCopied
-                    ? t("已复制", "Copied")
-                    : t("复制链接 (#{id})", "Copy link (#{id})", { id: resolvedId })
-                }
-                data-section-permalink={resolvedId}
-                className={[
-                  "tone-touch-target size-6 shrink-0 rounded-[var(--tone-radius-sm)]",
-                  isCopied
-                    ? "text-[var(--tone-accent)]"
-                    : "tone-hover-reveal text-[var(--tone-ink-faint)]",
-                ].join(" ")}
-              >
-                <span
-                  aria-hidden="true"
-                  className="icon-swap inline-grid size-3.5 place-items-center"
-                >
-                  <Link2
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={!isCopied}
-                  />
-                  <Check
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={isCopied}
-                  />
-                </span>
-              </ToneButton>
-            </div>
+            <h2 className="min-w-0 truncate text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              {label}
+            </h2>
           ) : (
             <span />
           )}

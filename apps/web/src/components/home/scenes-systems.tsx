@@ -35,7 +35,7 @@ import {
   type ToneToolTraceStep,
 } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, RotateCw } from "lucide-react";
+import { Check, RotateCw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { type HomeSceneProps, useIsCompactViewport } from "@/components/home/scene-kit";
@@ -1251,40 +1251,25 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             to={getLocalizedComponentsRoute(locale)}
             onPointerEnter={() => preloadRouteSection("components")}
             onFocus={() => preloadRouteSection("components")}
-            className="tone-touch-target tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <span>{t("组件", "Components")}</span>
-            <ArrowUpRight
-              className="tone-rtl-flip size-3.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
           </Link>
           <Link
             to={getLocalizedSystemRoute(locale)}
             onPointerEnter={() => preloadRouteSection("system")}
             onFocus={() => preloadRouteSection("system")}
-            className="tone-touch-target tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <span>{t("规范", "Specs")}</span>
-            <ArrowUpRight
-              className="tone-rtl-flip size-3.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
           </Link>
           <Link
             to={getLocalizedAiRoute(locale)}
             onPointerEnter={() => preloadRouteSection("ai")}
             onFocus={() => preloadRouteSection("ai")}
-            className="tone-touch-target tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
           >
             <span>AI</span>
-            <ArrowUpRight
-              className="tone-rtl-flip size-3.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
           </Link>
         </div>
       </div>

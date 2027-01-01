@@ -1,6 +1,6 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
-import { ArrowLeft, Check, Link2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import * as React from "react";
 import { findComponentIndexEntry } from "@/components/docs/catalog-index";
 import {
@@ -22,7 +22,7 @@ import {
   resolveSystemTopicSlug,
   type SystemTopic,
 } from "@/components/system/system-topics";
-import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
+import { useHashScrollSync } from "@/lib/deep-link";
 import { getSiteMessages } from "@/lib/i18n";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import {
@@ -267,7 +267,6 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   const t = useLocaleCopy("system-meta", locale);
   const tCatalog = useLocaleCopy("components-meta", locale);
   const messages = getSiteMessages(locale);
-  const { copiedId, copySectionLink } = useCopySectionLink();
 
   const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
   const topic = React.useMemo(
@@ -356,56 +355,6 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
               </PlainLink>
             }
             title={t(topic.titleZh, topic.titleEn)}
-            actions={
-              <ToneButton
-                variant="ghost"
-                size="sm"
-                onClick={() => copySectionLink(undefined, { key: topic.slug })}
-                data-topic-permalink={topic.slug}
-                aria-label={t("复制本页直达链接", "Copy direct link to this spec")}
-                className="tone-touch-target shrink-0 gap-1.5 px-2 sm:px-2.5"
-              >
-                <span
-                  aria-hidden="true"
-                  className="icon-swap inline-grid size-3.5 place-items-center"
-                >
-                  <Link2
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={copiedId !== topic.slug}
-                  />
-                  <Check
-                    className="size-3.5 text-[var(--tone-accent)]"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={copiedId === topic.slug}
-                  />
-                </span>
-                <span className="hidden text-start sm:inline-grid">
-                  <span
-                    aria-hidden={copiedId === topic.slug || undefined}
-                    className={
-                      copiedId === topic.slug
-                        ? "invisible col-start-1 row-start-1"
-                        : "col-start-1 row-start-1"
-                    }
-                  >
-                    {t("复制链接", "Copy link")}
-                  </span>
-                  <span
-                    aria-hidden={copiedId !== topic.slug || undefined}
-                    className={
-                      copiedId === topic.slug
-                        ? "col-start-1 row-start-1"
-                        : "invisible col-start-1 row-start-1"
-                    }
-                  >
-                    {t("已复制", "Copied")}
-                  </span>
-                </span>
-              </ToneButton>
-            }
           />
 
           {SHOWCASE_AFTER_BODY.has(topic.slug) ? (

@@ -11,7 +11,7 @@ import {
   type TonePrinciple,
   type TonePrincipleId,
 } from "@tonenote/core";
-import { ArrowUpRight, FileText, Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import * as React from "react";
 import { getSystemTopic } from "@/components/system/system-topics";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
@@ -167,15 +167,9 @@ function PrincipleEssayChapter({
             <Link
               to={getLocalizedSystemTopicRoute(locale)}
               params={{ topic: deepDiveTopic.slug }}
-              className="tone-touch-target tone-focus inline-flex items-center gap-0.5 rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <span>{tMeta(deepDiveTopic.titleZh, deepDiveTopic.titleEn)}</span>
-              <ArrowUpRight
-                size={13}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                aria-hidden="true"
-              />
             </Link>
           ) : null}
         </div>
@@ -339,27 +333,15 @@ export function PrinciplesTopic({
           <div className="flex flex-wrap items-center gap-4 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium">
             <a
               href="#craft-benchmarks"
-              className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <span>{t("品质基准", "Craft Standards")}</span>
-              <ArrowUpRight
-                size={14}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                aria-hidden="true"
-              />
             </a>
             <Link
               to={getLocalizedAiRoute(locale)}
-              className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <span>{t("自动检查", "Auto Checks")}</span>
-              <ArrowUpRight
-                size={14}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                aria-hidden="true"
-              />
             </Link>
           </div>
         </div>
@@ -422,12 +404,6 @@ export function PrinciplesTopic({
                   className="tone-touch-target"
                 >
                   <span>{t("回到第 1 条", "Back to 01")}</span>
-                  <ArrowUpRight
-                    size={12}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
                 </ToneButton>
               </ToneGlass>
             </div>

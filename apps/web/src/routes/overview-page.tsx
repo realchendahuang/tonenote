@@ -6,7 +6,6 @@ import {
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type Locale, TONE_PRINCIPLES } from "@tonenote/core";
-import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
@@ -152,13 +151,6 @@ function HomeHero({ locale }: { locale: Locale }) {
           }
         >
           <span>{t("接入 AI", "Use with AI")}</span>
-          <ArrowRight
-            size={15}
-            strokeWidth={1.5}
-            absoluteStrokeWidth
-            aria-hidden="true"
-            className="tone-rtl-flip"
-          />
         </ToneButton>
 
         <Link
