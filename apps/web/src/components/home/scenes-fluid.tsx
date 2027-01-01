@@ -897,7 +897,7 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
                     Specs
                   </div>
                   <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    /system
+                    /guidelines
                   </div>
                 </div>
               </div>

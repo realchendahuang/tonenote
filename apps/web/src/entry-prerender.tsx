@@ -62,7 +62,7 @@ export async function renderStaticRoute(pathname: string): Promise<string> {
       await preloadPatternsPrerenderData(patMatch[1]);
     }
   }
-  const sysMatch = stripped.match(/^\/system\/([^/]+)$/);
+  const sysMatch = stripped.match(/^\/guidelines\/([^/]+)$/);
   if (sysMatch?.[1]) {
     await preloadSystemPrerenderData(sysMatch[1]);
   }

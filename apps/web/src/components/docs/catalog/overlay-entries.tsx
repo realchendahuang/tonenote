@@ -405,8 +405,8 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
             id: "tokens",
             group: t("导航", "Navigation"),
             label: "Design Tokens",
-            hint: "/system",
-            onSelect: () => setLastCmd("navigate → /system"),
+            hint: "/guidelines",
+            onSelect: () => setLastCmd("navigate → /guidelines"),
           },
         ]}
       />
@@ -1358,7 +1358,7 @@ function CommandDialogThumb({ locale }: { locale: Locale }) {
             id: "tokens",
             group: t("导航", "Navigation"),
             label: "Design Tokens",
-            hint: "/system",
+            hint: "/guidelines",
             onSelect: () => setPicked("Design Tokens"),
           },
         ]}
