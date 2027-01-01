@@ -341,7 +341,7 @@ function SitePillarGraphic({ id }: { id: SitePillarId }) {
             y="72.5"
             textAnchor="middle"
             fontSize="12"
-            fontFamily="var(--tone-font-mono, ui-monospace, monospace)"
+            fontWeight="500"
             fill="currentColor"
             fillOpacity="0.72"
           >
@@ -726,7 +726,7 @@ function SitePillarGraphic({ id }: { id: SitePillarId }) {
           y="64.3"
           textAnchor="middle"
           fontSize="12"
-          fontFamily="var(--tone-font-mono, ui-monospace, monospace)"
+          fontWeight="500"
           fill="currentColor"
           fillOpacity="0.82"
         >
