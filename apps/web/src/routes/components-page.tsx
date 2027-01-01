@@ -1,4 +1,3 @@
-import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import {
@@ -9,12 +8,11 @@ import {
 import {
   COMPONENT_INDEX_CATEGORIES,
   COMPONENT_ONLY_INDEX,
+  ORDERED_COMPONENT_INDEX,
   findComponentIndexEntry,
   getCatalogKind,
   getComponentIndexCategory,
-  matchesComponentIndexQuery,
   type CatalogChunkId,
-  type ComponentIndexCategoryId,
 } from "@/components/docs/catalog-index";
 import {
   loadCatalogChunk,
@@ -24,8 +22,8 @@ import {
 import { CatalogPreviewCard } from "@/components/docs/catalog-preview-card";
 import {
   CONTENT_OVERVIEW_COL,
-  ContentIndexHeader,
-  ContentIndexRow,
+  ContentPageHeader,
+  ContentPrevNextNav,
 } from "@/components/site/content-shell";
 import { DocsShell } from "@/components/site/docs-shell";
 import { PlainLink } from "@/components/site/plain-link";
@@ -54,98 +52,24 @@ function ComponentIndexGallery() {
   const { locale } = useGallery();
   const t = useLocaleCopy("components-meta", locale);
   const detailRoute = getLocalizedComponentDetailRoute(locale);
-
-  const VALID_CATEGORY_IDS = React.useMemo(
-    () => new Set<string>(COMPONENT_INDEX_CATEGORIES.map((c) => c.id)),
-    []
-  );
-
-  const readFiltersFromUrl = React.useCallback(() => {
-    if (typeof window === "undefined") {
-      return {
-        q: "",
-        cat: "all" as "all" | ComponentIndexCategoryId,
-        view: "preview" as "preview" | "index",
-      };
-    }
-    const params = new URLSearchParams(window.location.search);
-    const rawQ = params.get("q") ?? "";
-    const rawCat = params.get("cat") ?? "all";
-    const rawView = params.get("view") ?? "preview";
-    return {
-      q: rawQ,
-      cat: (VALID_CATEGORY_IDS.has(rawCat) ? rawCat : "all") as "all" | ComponentIndexCategoryId,
-      view: (rawView === "index" ? "index" : "preview") as "preview" | "index",
-    };
-  }, [VALID_CATEGORY_IDS]);
-
-  const [query, setQuery] = React.useState(() => readFiltersFromUrl().q);
-  const [selectedCategory, setSelectedCategory] = React.useState<"all" | ComponentIndexCategoryId>(
-    () => readFiltersFromUrl().cat
-  );
-  const [viewMode, setViewMode] = React.useState<"preview" | "index">(
-    () => readFiltersFromUrl().view
-  );
+  const firstComponent = ORDERED_COMPONENT_INDEX[0];
   const [, setChunkVersion] = React.useState(0);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    if (query.trim()) url.searchParams.set("q", query);
-    else url.searchParams.delete("q");
-    if (selectedCategory !== "all") url.searchParams.set("cat", selectedCategory);
-    else url.searchParams.delete("cat");
-    if (viewMode !== "preview") url.searchParams.set("view", viewMode);
-    else url.searchParams.delete("view");
-    const next = `${url.pathname}${url.search}${url.hash}`;
-    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (next !== current) {
-      window.history.replaceState(window.history.state, "", next);
-    }
-  }, [query, selectedCategory, viewMode]);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onPopState = () => {
-      const next = readFiltersFromUrl();
-      setQuery(next.q);
-      setSelectedCategory(next.cat);
-      setViewMode(next.view);
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, [readFiltersFromUrl]);
 
   React.useEffect(() => {
     if (!shouldSyncDocumentTitle()) return;
     document.title = t("组件 ｜ Tone UI", "Components — Tone UI");
   }, [t]);
 
-  const visibleCategories = React.useMemo(() => {
-    return COMPONENT_INDEX_CATEGORIES.map((cat) => ({
-      category: cat,
-      total: COMPONENT_ONLY_INDEX.filter((item) => getComponentIndexCategory(item) === cat.id)
-        .length,
-    })).filter((g) => g.total > 0);
-  }, []);
-
-  const filteredGroups = React.useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return COMPONENT_INDEX_CATEGORIES.filter(
-      (cat) => selectedCategory === "all" || selectedCategory === cat.id
-    )
-      .map((cat) => {
-        const items = COMPONENT_ONLY_INDEX.filter(
-          (item) =>
-            getComponentIndexCategory(item) === cat.id &&
-            (matchesComponentIndexQuery(item, query) ||
-              (normalizedQuery.length > 0 &&
-                t(item.nameZh, item.name).toLowerCase().includes(normalizedQuery)))
-        );
-        return { category: cat, items };
-      })
-      .filter((g) => g.items.length > 0);
-  }, [query, selectedCategory, t]);
+  const groups = React.useMemo(
+    () =>
+      COMPONENT_INDEX_CATEGORIES.map((category) => ({
+        category,
+        items: COMPONENT_ONLY_INDEX.filter(
+          (item) => getComponentIndexCategory(item) === category.id
+        ),
+      })).filter((g) => g.items.length > 0),
+    []
+  );
 
   const mountedRef = React.useRef(true);
   React.useEffect(() => {
@@ -183,171 +107,84 @@ function ComponentIndexGallery() {
     }
   }, [locale]);
 
-  // Only eagerly load chunks when the user narrows to a specific category or search query;
-  // in default "All" preview mode, chunks load lazily as tiles enter the viewport via LiveTileStage.
-  const activeFilteredChunks = React.useMemo(() => {
-    if (viewMode !== "preview") return [] as CatalogChunkId[];
-    if (selectedCategory === "all" && !query.trim()) {
-      return [] as CatalogChunkId[];
-    }
-    const seen = new Set<CatalogChunkId>();
-    for (const group of filteredGroups) {
-      for (const item of group.items) {
-        seen.add(item.chunk);
-      }
-    }
-    return Array.from(seen);
-  }, [filteredGroups, query, selectedCategory, viewMode]);
-
-  React.useEffect(() => {
-    for (const chunk of activeFilteredChunks) {
-      ensureChunkLoaded(chunk);
-    }
-  }, [activeFilteredChunks, ensureChunkLoaded]);
-
-  const matchedCount = React.useMemo(
-    () => filteredGroups.reduce((sum, g) => sum + g.items.length, 0),
-    [filteredGroups]
-  );
-
-  const hasActiveFilters = Boolean(query.trim()) || selectedCategory !== "all";
-
-  const scrollCatalogTopIfPast = React.useCallback(() => {
-    if (typeof window === "undefined") return;
-    const el = document.getElementById("system-catalog");
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < 110) {
-      const reduced =
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-        document.documentElement.getAttribute("data-tone-motion") === "instant";
-      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    }
-  }, []);
-
-  const handleCategoryChange = (next: "all" | ComponentIndexCategoryId) => {
-    setSelectedCategory(next);
-    window.requestAnimationFrame(scrollCatalogTopIfPast);
-  };
-
-  const resetFilters = () => {
-    setQuery("");
-    setSelectedCategory("all");
-    window.requestAnimationFrame(scrollCatalogTopIfPast);
-  };
-
   return (
     <DocsShell onPreloadSlug={preloadCatalogSlug}>
       <article className={CONTENT_OVERVIEW_COL}>
-        <ContentIndexHeader<"all" | ComponentIndexCategoryId>
-          locale={locale}
-          title={t("组件", "Components")}
-          query={query}
-          onQueryChange={setQuery}
-          searchPlaceholder={t("搜索组件…", "Search…")}
-          searchAriaLabel={t("搜索组件", "Search components")}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          categories={[
-            { value: "all", label: t("全部", "All") },
-            ...visibleCategories.map(({ category }) => ({
-              value: category.id,
-              label: getComponentIndexCategoryLabel(category.id, locale),
-            })),
-          ]}
-          selectedCategory={selectedCategory}
-          onCategoryChange={handleCategoryChange}
-          categoryAriaLabel={t("组件分类", "Component categories")}
-          hasActiveFilters={hasActiveFilters}
-          onResetFilters={resetFilters}
-        />
+        <ContentPageHeader title={t("组件", "Components")} className="border-b-0 pb-1" />
 
         {/* Clean Catalog Grid */}
         <section
           id="system-catalog"
           aria-label={t("组件目录", "Component catalog")}
-          className="min-w-0 scroll-mt-[calc(7.5rem+var(--tone-safe-top)+0.5rem)]"
+          className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))]"
         >
-          {matchedCount === 0 ? (
-            <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] px-6 py-14 text-center text-sm text-[var(--tone-ink-muted)]">
-              <p>{t("没有匹配的组件", "No matching components")}</p>
-              {hasActiveFilters ? (
-                <ToneButton variant="secondary" size="sm" onClick={resetFilters}>
-                  {t("重置筛选", "Reset filters")}
-                </ToneButton>
-              ) : null}
-            </div>
-          ) : (
-            <div className="space-y-8">
-              {filteredGroups.map(({ category, items }) => {
-                return (
-                  <div key={category.id} className="min-w-0 space-y-3">
-                    <div className="border-b border-[var(--tone-border)] pb-2.5">
-                      <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                        {getComponentIndexCategoryLabel(category.id, locale)}
-                      </h2>
-                    </div>
+          <div className="space-y-10">
+            {groups.map(({ category, items }) => (
+              <section
+                key={category.id}
+                id={`group-${category.id}`}
+                className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))] space-y-3"
+              >
+                <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {getComponentIndexCategoryLabel(category.id, locale)}
+                </h2>
 
-                    {viewMode === "index" ? (
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {items.map((item) => (
-                          <ContentIndexRow
-                            key={item.slug}
-                            label={t(item.nameZh, item.name)}
-                            to={detailRoute}
-                            params={{ name: item.slug }}
-                            onPointerEnter={() => preloadCatalogSlug(item.slug)}
-                            onFocus={() => preloadCatalogSlug(item.slug)}
-                            className="[contain-intrinsic-size:auto_52px] [content-visibility:auto]"
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {items.map((item) => {
-                          const docEntry = resolvedCatalogBySlug.get(item.slug);
-                          const title = t(item.nameZh, item.name);
-                          return (
-                            <CatalogPreviewCard
-                              key={item.slug}
-                              to={detailRoute}
-                              slug={item.slug}
-                              title={title}
-                              stageAriaLabel={t("{name} 预览", "{name} preview", {
-                                name: title,
-                              })}
-                              linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
-                                name: title,
-                              })}
-                              className="[contain-intrinsic-size:auto_244px]"
-                              stageClassName="h-[172px] px-4 py-5"
-                              ready={Boolean(docEntry)}
-                              onReveal={() => ensureChunkLoaded(item.chunk)}
-                              onPreload={() => preloadCatalogSlug(item.slug)}
-                            >
-                              {docEntry ? (
-                                docEntry.renderThumbnail ? (
-                                  docEntry.renderThumbnail(locale)
-                                ) : (
-                                  docEntry.renderDemo(locale)
-                                )
-                              ) : (
-                                <div
-                                  aria-hidden="true"
-                                  className="tone-skeleton h-16 w-32 rounded-[var(--tone-radius-md)]"
-                                />
-                              )}
-                            </CatalogPreviewCard>
-                          );
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((item) => {
+                    const docEntry = resolvedCatalogBySlug.get(item.slug);
+                    const title = t(item.nameZh, item.name);
+                    return (
+                      <CatalogPreviewCard
+                        key={item.slug}
+                        to={detailRoute}
+                        slug={item.slug}
+                        title={title}
+                        stageAriaLabel={t("{name} 预览", "{name} preview", {
+                          name: title,
                         })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                        linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
+                          name: title,
+                        })}
+                        className="[contain-intrinsic-size:auto_244px]"
+                        stageClassName="h-[172px] px-4 py-5"
+                        ready={Boolean(docEntry)}
+                        onReveal={() => ensureChunkLoaded(item.chunk)}
+                        onPreload={() => preloadCatalogSlug(item.slug)}
+                      >
+                        {docEntry ? (
+                          docEntry.renderThumbnail ? (
+                            docEntry.renderThumbnail(locale)
+                          ) : (
+                            docEntry.renderDemo(locale)
+                          )
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            className="tone-skeleton h-16 w-32 rounded-[var(--tone-radius-md)]"
+                          />
+                        )}
+                      </CatalogPreviewCard>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
         </section>
+
+        {firstComponent ? (
+          <ContentPrevNextNav
+            ariaLabel={t("上一个 / 下一个组件", "Component pagination")}
+            next={{
+              label: t("下一个", "Next"),
+              title: t(firstComponent.nameZh, firstComponent.name),
+              to: detailRoute,
+              params: { name: firstComponent.slug },
+              onPointerEnter: () => preloadCatalogSlug(firstComponent.slug),
+              onFocus: () => preloadCatalogSlug(firstComponent.slug),
+            }}
+          />
+        ) : null}
       </article>
     </DocsShell>
   );
