@@ -206,16 +206,16 @@ function PatternsIndexGallery() {
                   to={detailRoute}
                   slug={item.slug}
                   title={title}
+                  eager
                   openInNewTab
                   newTabSrLabel={newTabSrLabel}
                   stageAriaLabel={t("{name} 预览", "{name} preview", { name: title })}
                   linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
                     name: title,
                   })}
-                  className="[contain-intrinsic-size:auto_392px]"
-                  stageClassName="min-h-[248px] grow p-3 sm:min-h-[292px] sm:p-4"
+                  stageClassName="p-3 sm:p-4"
                 >
-                  <div className="flex w-full items-center justify-center">
+                  <div className="flex h-[228px] w-full items-stretch justify-center sm:h-[252px]">
                     <PatternThumbnail slug={item.slug} locale={locale} />
                   </div>
                 </CatalogPreviewCard>

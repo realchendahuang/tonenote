@@ -146,7 +146,8 @@ const TONE_CORE_LIB_BY_STEM = new Map<string, ToneCoreModuleEntry>(
 interface BundleOptions {
   modulesDir: string;
   entries: ReadonlyArray<BundleModuleEntry>;
-  rewriteImport?: (specifier: string) => string | null | undefined;
+  rewriteImport?: (specifier: string, entryFile: string) => string | null | undefined;
+  stripExportsFrom?: ReadonlySet<string>;
   headerComment?: string;
   /** Code appended at the very end of the bundled file */
   trailer?: string;
@@ -606,7 +607,7 @@ function bundleToneModules(options: BundleOptions): string {
         const rawSpec = stmt.moduleSpecifier.text;
         const localStem = resolveLocalModuleStem(entry.file, rawSpec);
 
-        const custom = options.rewriteImport?.(rawSpec);
+        const custom = options.rewriteImport?.(rawSpec, entry.file);
         let targetSpec: string | null;
         if (custom !== undefined) {
           targetSpec = custom;
@@ -645,7 +646,22 @@ function bundleToneModules(options: BundleOptions): string {
 
     let body = source.slice(lastHeaderEnd);
     const bodyEdits: Array<{ start: number; end: number; text: string }> = [];
+    const entryStem = entry.file.replace(/\.(?:tsx?|mts|cts)$/, "");
+    const shouldStripExports = Boolean(options.stripExportsFrom?.has(entryStem));
     for (const stmt of bodyStatements) {
+      if (shouldStripExports && ts.canHaveModifiers(stmt)) {
+        const exportMod = ts
+          .getModifiers(stmt)
+          ?.find((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+        if (exportMod) {
+          const start = exportMod.getStart(sf) - lastHeaderEnd;
+          let end = exportMod.getEnd() - lastHeaderEnd;
+          while (end < body.length && (body[end] === " " || body[end] === "\t")) {
+            end += 1;
+          }
+          bodyEdits.push({ start, end, text: "" });
+        }
+      }
       if (
         ts.isExportDeclaration(stmt) &&
         stmt.moduleSpecifier &&
@@ -654,7 +670,7 @@ function bundleToneModules(options: BundleOptions): string {
         const rawSpec = stmt.moduleSpecifier.text;
         const localStem = resolveLocalModuleStem(entry.file, rawSpec);
 
-        const custom = options.rewriteImport?.(rawSpec);
+        const custom = options.rewriteImport?.(rawSpec, entry.file);
         if (typeof custom === "string") {
           bodyEdits.push({
             start: stmt.moduleSpecifier.getStart(sf) - lastHeaderEnd,
@@ -831,17 +847,155 @@ function formatNamedExportGroup(
   return `${lead}{\n${formatted.map((s) => `  ${s},`).join("\n")}\n} from "${importPath}";`;
 }
 
+function resolveSubmoduleFile(modulesDir: string, relStem: string): string | null {
+  for (const ext of [".tsx", ".ts", ".mts", ".cts"]) {
+    const candidate = `${relStem}${ext}`;
+    if (existsSync(join(modulesDir, candidate))) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolves a slice entrypoint module. When the file is a pure local barrel
+ * (`export * from "./<subdir>/<name>";`), deterministically bundles its
+ * internal helpers and re-exported submodules in declaration order so all
+ * downstream registry artifacts (`blocks.json`, per-block JSONs, manifest AST)
+ * keep an identical public contract while source files stay cleanly split.
+ */
+function readResolvedSliceSource(
+  modulesDir: string,
+  entryFile: string
+): { source: string; symbolRepoPaths: Map<string, string> | null } {
+  const fullPath = join(modulesDir, entryFile);
+  if (!existsSync(fullPath)) {
+    throw new Error(`[tone-bundler] Missing Tone UI slice source module: ${fullPath}`);
+  }
+  const rawSource = readFileSync(fullPath, "utf-8");
+  const sf = ts.createSourceFile(
+    entryFile,
+    rawSource,
+    ts.ScriptTarget.Latest,
+    true,
+    entryFile.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  );
+
+  const reexportSpecs: string[] = [];
+  for (const stmt of sf.statements) {
+    if (isUseClientDirective(stmt)) continue;
+    if (
+      ts.isExportDeclaration(stmt) &&
+      !stmt.exportClause &&
+      stmt.moduleSpecifier &&
+      ts.isStringLiteral(stmt.moduleSpecifier) &&
+      stmt.moduleSpecifier.text.startsWith("./")
+    ) {
+      reexportSpecs.push(stmt.moduleSpecifier.text);
+      continue;
+    }
+    return { source: rawSource, symbolRepoPaths: null };
+  }
+
+  if (reexportSpecs.length === 0) {
+    return { source: rawSource, symbolRepoPaths: null };
+  }
+
+  const barrelTargets: string[] = [];
+  const barrelTargetSet = new Set<string>();
+  const symbolRepoPaths = new Map<string, string>();
+
+  for (const spec of reexportSpecs) {
+    const stem = resolveLocalModuleStem(entryFile, spec);
+    const resolved = stem ? resolveSubmoduleFile(modulesDir, stem) : null;
+    if (!resolved) {
+      throw new Error(
+        `[tone-bundler] Barrel "${entryFile}" references missing submodule "${spec}"`
+      );
+    }
+    if (!barrelTargetSet.has(resolved)) {
+      barrelTargetSet.add(resolved);
+      barrelTargets.push(resolved);
+    }
+  }
+
+  const internalHelpers: string[] = [];
+  const visitedHelpers = new Set<string>();
+  const collectInternalHelpers = (relFile: string) => {
+    const subdir = posix.dirname(relFile);
+    const fileSrc = readFileSync(join(modulesDir, relFile), "utf-8");
+    const fileSf = ts.createSourceFile(
+      relFile,
+      fileSrc,
+      ts.ScriptTarget.Latest,
+      true,
+      relFile.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+    );
+    for (const stmt of fileSf.statements) {
+      if (ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)) {
+        const impSpec = stmt.moduleSpecifier.text;
+        if (!impSpec.startsWith("./")) continue;
+        const impStem = resolveLocalModuleStem(relFile, impSpec);
+        const impFile = impStem ? resolveSubmoduleFile(modulesDir, impStem) : null;
+        if (!impFile || posix.dirname(impFile) !== subdir) continue;
+        if (!barrelTargetSet.has(impFile) && !visitedHelpers.has(impFile)) {
+          visitedHelpers.add(impFile);
+          collectInternalHelpers(impFile);
+          internalHelpers.push(impFile);
+        }
+      }
+    }
+    if (barrelTargetSet.has(relFile)) {
+      const repoPath = `registry/systems/brands/tone/modules/${relFile}`;
+      for (const stmt of fileSf.statements) {
+        const hasExport =
+          ts.canHaveModifiers(stmt) &&
+          Boolean(ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+        if (!hasExport) continue;
+        for (const name of getStatementDeclaredNames(stmt)) {
+          symbolRepoPaths.set(name, repoPath);
+        }
+      }
+    }
+  };
+
+  for (const target of barrelTargets) {
+    collectInternalHelpers(target);
+  }
+
+  const allEntries = [...internalHelpers, ...barrelTargets].map((file) => ({ file }));
+  const includedStems = new Set(allEntries.map((e) => e.file.replace(/\.(?:tsx?|mts|cts)$/, "")));
+  const internalHelperStems = new Set(
+    internalHelpers.map((file) => file.replace(/\.(?:tsx?|mts|cts)$/, ""))
+  );
+
+  const bundled = bundleToneModules({
+    modulesDir,
+    entries: allEntries,
+    stripExportsFrom: internalHelperStems,
+    rewriteImport(specifier, sourceFile) {
+      if (!specifier.startsWith("./") && !specifier.startsWith("../")) {
+        return undefined;
+      }
+      const localStem = resolveLocalModuleStem(sourceFile, specifier);
+      if (localStem && includedStems.has(localStem)) {
+        return null;
+      }
+      const relFromModules = posix.normalize(posix.join(posix.dirname(sourceFile), specifier));
+      return relFromModules.startsWith(".") ? relFromModules : `./${relFromModules}`;
+    },
+  });
+
+  return { source: bundled, symbolRepoPaths };
+}
+
 function transformSliceToAtomic(
   modulesDir: string,
   entryFile: string,
   baseUrl: string,
   symbolMap: ReadonlyMap<string, AtomicSymbolTarget>
 ): { content: string; dependencies: string[]; registryDependencies: string[] } {
-  const fullPath = join(modulesDir, entryFile);
-  if (!existsSync(fullPath)) {
-    throw new Error(`[tone-bundler] Missing Tone UI slice source module: ${fullPath}`);
-  }
-  const source = readFileSync(fullPath, "utf-8");
+  const { source } = readResolvedSliceSource(modulesDir, entryFile);
   const sf = ts.createSourceFile(
     entryFile,
     source,
@@ -2177,6 +2331,7 @@ export function buildToneSubcomponentItems(
       sf: ts.SourceFile;
       fromUiSubdir: boolean;
       repoPath: string;
+      symbolRepoPaths: Map<string, string> | null;
       importStmts: ts.ImportDeclaration[];
       bodyStmts: ts.Statement[];
       stmtDecls: string[][];
@@ -2205,7 +2360,9 @@ export function buildToneSubcomponentItems(
       ? `registry/systems/brands/tone/modules/ui/${sourceItem}.tsx`
       : `registry/systems/brands/tone/modules/${sourceItem}.tsx`;
 
-    const source = readFileSync(fullPath, "utf-8");
+    const { source, symbolRepoPaths } = fromUiSubdir
+      ? { source: readFileSync(fullPath, "utf-8"), symbolRepoPaths: null }
+      : readResolvedSliceSource(modulesDir, `${sourceItem}.tsx`);
     const sf = ts.createSourceFile(
       `${sourceItem}.tsx`,
       source,
@@ -2287,6 +2444,7 @@ export function buildToneSubcomponentItems(
       sf,
       fromUiSubdir,
       repoPath,
+      symbolRepoPaths,
       importStmts,
       bodyStmts,
       stmtDecls,
@@ -2310,6 +2468,7 @@ export function buildToneSubcomponentItems(
       sf,
       fromUiSubdir,
       repoPath,
+      symbolRepoPaths,
       importStmts,
       bodyStmts,
       stmtDecls,
@@ -2550,7 +2709,7 @@ export function buildToneSubcomponentItems(
       atomicRegistryDependencies: registryDependencies,
       content,
       sourceItem: spec.sourceItem,
-      repoPath,
+      repoPath: symbolRepoPaths?.get(spec.exportName) ?? repoPath,
     };
   }
 

@@ -1292,6 +1292,16 @@ function validateAuditRegressionGates(): void {
   if (existsSync(blocksPath) && readFileSync(blocksPath, "utf-8").includes("Math.random(")) {
     fail('Module "modules/blocks.tsx": must not fabricate API keys or tokens with Math.random()');
   }
+  const blocksSubdir = join(toneModulesDir, "blocks");
+  if (existsSync(blocksSubdir)) {
+    for (const fileName of readdirSync(blocksSubdir).filter((f) => /\.(?:tsx?|mts|cts)$/.test(f))) {
+      if (readFileSync(join(blocksSubdir, fileName), "utf-8").includes("Math.random(")) {
+        fail(
+          `Module "modules/blocks/${fileName}": must not fabricate API keys or tokens with Math.random()`
+        );
+      }
+    }
+  }
 
   const aiStreamPath = join(toneModulesDir, "ai-stream.tsx");
   if (

@@ -51,6 +51,7 @@ function observeLiveTile(el: Element, onVisible: () => void): () => void {
  */
 export function LiveTileStage({
   ready = true,
+  eager = false,
   onReveal,
   children,
   className,
@@ -60,6 +61,7 @@ export function LiveTileStage({
   "aria-hidden": ariaHidden,
 }: {
   ready?: boolean;
+  eager?: boolean;
   onReveal?: () => void;
   children: React.ReactNode;
   className?: string;
@@ -68,7 +70,7 @@ export function LiveTileStage({
   "aria-label"?: string;
   "aria-hidden"?: React.AriaAttributes["aria-hidden"];
 }) {
-  const [shown, setShown] = React.useState(false);
+  const [shown, setShown] = React.useState(eager);
   const ref = React.useRef<HTMLDivElement | null>(null);
   const onRevealRef = React.useRef(onReveal);
   onRevealRef.current = onReveal;
@@ -79,13 +81,19 @@ export function LiveTileStage({
   });
 
   React.useEffect(() => {
+    if (eager) {
+      onRevealRef.current?.();
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     return observeLiveTile(el, () => {
       setShown(true);
       onRevealRef.current?.();
     });
-  }, []);
+  }, [eager]);
+
+  const visible = eager || shown;
 
   return (
     <div
@@ -96,8 +104,12 @@ export function LiveTileStage({
       aria-hidden={ariaHidden}
       className={className}
     >
-      {shown ? (
-        ready ? (
+      {visible ? (
+        eager ? (
+          <div className="flex h-full w-full max-w-full items-center justify-center">
+            {children}
+          </div>
+        ) : ready ? (
           <motion.div
             key="live-tile-ready"
             initial={motionMode === "instant" ? false : { opacity: 0 }}

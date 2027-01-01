@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Circle,
   Copy,
-  Cpu,
   Eye,
   EyeOff,
   FileText,
@@ -30,7 +29,7 @@ import {
   X,
 } from "lucide-react";
 import * as React from "react";
-import { useLocaleCopy } from "@/lib/i18n";
+import { pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import { ArchitecturalOpticalBackdrop } from "../optical-demo-stage";
 import { ALDER_BRAND, ALDER_MEMBERS, ALDER_TICKETS } from "./demo-universe";
 
@@ -44,7 +43,7 @@ import { ALDER_BRAND, ALDER_MEMBERS, ALDER_TICKETS } from "./demo-universe";
  */
 
 const FRAME_CLS =
-  "flex h-full w-full flex-col overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start shadow-[var(--tone-shadow-xs)]";
+  "flex h-full w-full flex-col overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] text-start shadow-[var(--tone-shadow-xs)]";
 
 const T12 = "text-[length:calc(12px*var(--tone-font-scale,1))]";
 const T13 = "text-[length:calc(13px*var(--tone-font-scale,1))]";
@@ -60,13 +59,31 @@ const TR_BOX =
 
 const GLASS_CARD_CLS = "tone-glass-media border";
 
-const WINDOW_DOTS = (
-  <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
-    <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-    <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-    <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-  </span>
-);
+const AUTH_FOOTER_RAIL = {
+  en: "Terms · Privacy · SSO",
+  zh: "服务条款 · 隐私政策 · SSO",
+  "zh-tw": "服務條款 · 隱私政策 · SSO",
+  ja: "利用規約 · プライバシー · SSO",
+  ko: "이용약관 · 개인정보 · SSO",
+  fr: "Conditions · Confidentialité · SSO",
+  de: "AGB · Datenschutz · SSO",
+  es: "Términos · Privacidad · SSO",
+  pt: "Termos · Privacidade · SSO",
+  ar: "الشروط · الخصوصية · SSO",
+} as const;
+
+const FONT_SIZE_LABEL = {
+  en: "Base size",
+  zh: "基础字号",
+  "zh-tw": "基礎字號",
+  ja: "基本サイズ",
+  ko: "기본 글꼴",
+  fr: "Taille de base",
+  de: "Basisgröße",
+  es: "Tamaño base",
+  pt: "Tamanho base",
+  ar: "حجم الخط",
+} as const;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
@@ -102,10 +119,9 @@ function isImeKey(e: React.KeyboardEvent): boolean {
 function ThumbTopBar({ label, trailing }: { label: React.ReactNode; trailing?: React.ReactNode }) {
   return (
     <div className="flex h-7 shrink-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 leading-tight">
-      <div className="flex min-w-0 items-center gap-2">
-        {WINDOW_DOTS}
-        <span className={`truncate font-mono ${T12} text-[var(--tone-ink-muted)]`}>{label}</span>
-      </div>
+      <span className={`min-w-0 truncate font-mono ${T12} text-[var(--tone-ink-muted)]`}>
+        {label}
+      </span>
       {trailing ? <div className="flex shrink-0 items-center gap-1.5">{trailing}</div> : null}
     </div>
   );
@@ -209,28 +225,38 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
   const [composing, setComposing] = React.useState(false);
 
   return (
-    <div className={`${FRAME_CLS} relative min-h-[196px] items-center justify-center p-2.5 sm:p-4`}>
-      <ArchitecturalOpticalBackdrop className="absolute inset-0 h-full w-full" />
-      <span
-        className={`absolute start-3 top-2.5 z-10 ${T12} font-semibold text-[var(--tone-ink-secondary)]`}
-      >
-        {ALDER_BRAND.en}
-      </span>
-      <div
-        className={`relative z-10 flex w-full max-w-[252px] flex-col gap-2 rounded-[var(--tone-radius-lg)] p-3 shadow-[var(--tone-shadow-md)] sm:max-w-[276px] sm:p-4 ${GLASS_CARD_CLS}`}
-      >
-        <div
-          className={`${T13} font-semibold text-[var(--tone-ink)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]`}
-        >
-          {step === "done"
-            ? t("已进入工作区", "Workspace ready")
-            : step === "otp"
-              ? t("输入 4 位验证码", "Enter 4-digit code")
-              : t("登录工作区", "Sign in to workspace")}
+    <div
+      className={`${FRAME_CLS} relative items-center justify-between bg-[var(--tone-bg-subtle)] px-3 pt-4 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3`}
+    >
+      <div className="flex w-full max-w-[264px] flex-col gap-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border)] sm:max-w-[288px] sm:p-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+            >
+              <svg viewBox="0 0 12 12" className="size-2.5 fill-current">
+                <rect x="2" y="2.5" width="8" height="1.75" rx="0.5" />
+                <rect x="5.1" y="4" width="1.8" height="5.5" rx="0.5" />
+              </svg>
+            </span>
+            <span className={`${T12} font-medium text-[var(--tone-ink-muted)]`}>
+              {ALDER_BRAND.en}
+            </span>
+          </div>
+          <div
+            className={`tone-tabular tabular-nums ${T14} leading-tight font-semibold tracking-tight text-[var(--tone-ink)]`}
+          >
+            {step === "done"
+              ? t("已进入工作区", "Workspace ready")
+              : step === "otp"
+                ? t("输入 4 位验证码", "Enter 4-digit code")
+                : t("登录工作区", "Sign in to workspace")}
+          </div>
         </div>
 
         {step === "email" ? (
-          <>
+          <div className="flex flex-col gap-2">
             <input
               type="email"
               aria-label={t("工作邮箱", "Work email")}
@@ -241,7 +267,7 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !composing && !isImeKey(e)) setStep("otp");
               }}
-              className="tone-focus w-full truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 font-mono text-[16px] text-[var(--tone-ink)] sm:text-[length:calc(12px*var(--tone-font-scale,1))]"
+              className="tone-focus w-full truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-mono text-[16px] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-subtle)] sm:text-[length:calc(12px*var(--tone-font-scale,1))]"
             />
             <button
               type="button"
@@ -250,9 +276,9 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
             >
               {t("发送验证码", "Send code")}
             </button>
-          </>
+          </div>
         ) : step === "otp" ? (
-          <>
+          <div className="flex flex-col gap-2">
             <input
               type="text"
               inputMode="numeric"
@@ -267,7 +293,7 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
                   setStep("done");
                 }
               }}
-              className="tone-focus tone-tabular w-full rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-center font-mono text-[16px] font-semibold tracking-[0.35em] text-[var(--tone-ink)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]"
+              className="tone-focus tone-tabular w-full rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 text-center font-mono text-[16px] font-semibold tracking-[0.35em] text-[var(--tone-ink)] tabular-nums ring-1 ring-[var(--tone-border-subtle)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]"
             />
             <div className="flex items-center gap-1.5">
               <button
@@ -285,9 +311,9 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
                 {t("返回", "Back")}
               </button>
             </div>
-          </>
+          </div>
         ) : (
-          <>
+          <div className="flex flex-col gap-2">
             <div
               className={`flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-2.5 py-1.5 ${T12} font-medium text-[var(--tone-success-ink)]`}
             >
@@ -301,8 +327,12 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
             >
               {t("重新发送", "Reset")}
             </button>
-          </>
+          </div>
         )}
+      </div>
+
+      <div className={`truncate ${T12} leading-tight text-[var(--tone-ink-muted)]`}>
+        {pickLocalized(locale, AUTH_FOOTER_RAIL)}
       </div>
     </div>
   );
@@ -310,7 +340,9 @@ function AuthGlassThumb({ locale }: { locale: Locale }) {
 
 function SettingsWorkspaceThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
-  const [tab, setTab] = React.useState<"profile" | "appearance" | "security" | "keys">("profile");
+  const [tab, setTab] = React.useState<"profile" | "appearance" | "security" | "keys">(
+    "appearance"
+  );
   const [notify, setNotify] = React.useState(true);
   const [twoFactor, setTwoFactor] = React.useState(false);
   const [compact, setCompact] = React.useState(true);
@@ -333,7 +365,7 @@ function SettingsWorkspaceThumb({ locale }: { locale: Locale }) {
     <div className={FRAME_CLS}>
       <ThumbTopBar label={`settings.${ALDER_BRAND.domain}`} />
       <div className="flex min-h-0 flex-1">
-        <div className="w-[33%] shrink-0 space-y-0.5 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-1.5">
+        <div className="w-[33%] shrink-0 space-y-0.5 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-2">
           {nav.map((item) => (
             <button
               key={item.id}
@@ -350,13 +382,13 @@ function SettingsWorkspaceThumb({ locale }: { locale: Locale }) {
             </button>
           ))}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2 sm:p-2.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 bg-[var(--tone-bg-surface)] p-2.5 sm:p-3">
           <div className={`${T13} leading-tight font-semibold text-[var(--tone-ink)]`}>
             {nav.find((n) => n.id === tab)?.label}
           </div>
           {tab === "profile" ? (
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
+            <div className="divide-y divide-[var(--tone-border-subtle)]">
+              <div className="flex items-center justify-between gap-2 py-1.5 leading-tight">
                 <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
                   {t("显示名称", "Name")}
                 </span>
@@ -364,7 +396,7 @@ function SettingsWorkspaceThumb({ locale }: { locale: Locale }) {
                   {t(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
+              <div className="flex items-center justify-between gap-2 py-1.5 leading-tight">
                 <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
                   {t("桌面通知", "Alerts")}
                 </span>
@@ -376,30 +408,64 @@ function SettingsWorkspaceThumb({ locale }: { locale: Locale }) {
               </div>
             </div>
           ) : tab === "appearance" ? (
-            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
-              <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
-                {t("紧凑侧栏", "Compact rail")}
-              </span>
-              <SwitchMini
-                checked={compact}
-                label={t("紧凑侧栏", "Compact rail")}
-                onToggle={() => markDirty(() => setCompact((v) => !v))}
-              />
+            <div className="divide-y divide-[var(--tone-border-subtle)]">
+              <div className="flex items-center justify-between gap-2 py-1.5 leading-tight">
+                <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
+                  {pickLocalized(locale, FONT_SIZE_LABEL)}
+                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="relative h-1 w-14 rounded-full bg-[var(--tone-bg-muted)]"
+                  >
+                    <span className="absolute inset-y-0 start-0 w-3/5 rounded-full bg-[var(--tone-primary)]" />
+                  </span>
+                  <span
+                    className={`tone-tabular font-mono ${T12} font-medium text-[var(--tone-ink)] tabular-nums`}
+                  >
+                    14px
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1.5 leading-tight">
+                <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
+                  {t("紧凑侧栏", "Compact rail")}
+                </span>
+                <SwitchMini
+                  checked={compact}
+                  label={t("紧凑侧栏", "Compact rail")}
+                  onToggle={() => markDirty(() => setCompact((v) => !v))}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1.5 leading-tight">
+                <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
+                  {t("桌面通知", "Alerts")}
+                </span>
+                <SwitchMini
+                  checked={notify}
+                  label={t("桌面通知", "Alerts")}
+                  onToggle={() => markDirty(() => setNotify((v) => !v))}
+                />
+              </div>
             </div>
           ) : tab === "security" ? (
-            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
-              <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
-                {t("双因素认证", "2FA")}
-              </span>
-              <SwitchMini
-                checked={twoFactor}
-                label={t("双因素认证", "2FA")}
-                onToggle={() => markDirty(() => setTwoFactor((v) => !v))}
-              />
+            <div className="divide-y divide-[var(--tone-border-subtle)]">
+              <div className="flex items-center justify-between gap-2 py-1.5 leading-tight">
+                <span className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
+                  {t("双因素认证", "2FA")}
+                </span>
+                <SwitchMini
+                  checked={twoFactor}
+                  label={t("双因素认证", "2FA")}
+                  onToggle={() => markDirty(() => setTwoFactor((v) => !v))}
+                />
+              </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono leading-tight">
-              <span className={`truncate ${T12} text-[var(--tone-ink)]`}>tn_live_9f2a••••</span>
+            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1.5 font-mono leading-tight">
+              <span className={`tone-tabular truncate ${T12} text-[var(--tone-ink)] tabular-nums`}>
+                tn_live_9f2a••••
+              </span>
               <span className={`${T12} text-[var(--tone-success-ink)]`}>{t("有效", "Live")}</span>
             </div>
           )}
@@ -408,21 +474,25 @@ function SettingsWorkspaceThumb({ locale }: { locale: Locale }) {
               <span className={`${T12} leading-tight font-medium text-[var(--tone-success-ink)]`}>
                 {t("已保存", "Saved")}
               </span>
-            ) : dirty ? (
-              <span className={`${T12} leading-tight text-[var(--tone-warning-ink)]`}>
-                {t("未保存", "Unsaved")}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => {
-                setDirty(false);
-                flashSaved();
-              }}
-              className={`tone-focus rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-0.5 leading-tight ${T12} font-medium text-[var(--tone-ink-on-primary)] ${TR_COLORS}`}
-            >
-              {t("保存变更", "Save")}
-            </button>
+            ) : (
+              <>
+                {dirty ? (
+                  <span className={`${T12} leading-tight text-[var(--tone-warning-ink)]`}>
+                    {t("未保存", "Unsaved")}
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDirty(false);
+                    flashSaved();
+                  }}
+                  className={`tone-focus rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 leading-tight ${T12} font-medium text-[var(--tone-ink-on-primary)] ${TR_COLORS}`}
+                >
+                  {t("保存变更", "Save")}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -452,21 +522,20 @@ function AiWorkspaceThumb({ locale }: { locale: Locale }) {
         label={t("AI 协作台", "AI Workspace")}
         trailing={
           <span
-            className={`inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-selected)] px-2 py-0.5 leading-tight ${T12} font-medium text-[var(--tone-accent-ink)]`}
+            className={`tone-tabular font-mono ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
           >
-            <Cpu className="size-3 shrink-0" strokeWidth={1.5} />
-            ToneNote AI
+            HKG-01
           </span>
         }
       />
-      <div className="grid min-h-0 flex-1 grid-cols-12">
-        <div className="col-span-7 flex min-w-0 flex-col gap-1.5 border-e border-[var(--tone-border-subtle)] p-2 leading-tight">
+      <div className="grid min-h-0 flex-1 grid-cols-12 bg-[var(--tone-bg-surface)]">
+        <div className="col-span-7 flex min-w-0 flex-col gap-2 border-e border-[var(--tone-border-subtle)] p-2.5 leading-tight">
           <div
-            className={`ms-auto max-w-[92%] truncate rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2 py-1 ${T12} text-[var(--tone-ink)]`}
+            className={`ms-auto max-w-[92%] truncate rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 ${T12} text-[var(--tone-ink)]`}
           >
             {current.q}
           </div>
-          <div className={`space-y-0.5 ${T12} text-[var(--tone-ink-secondary)]`}>
+          <div className={`space-y-1 ${T12} text-[var(--tone-ink-secondary)]`}>
             <div
               className={`flex items-center gap-1 font-medium ${
                 applied ? "text-[var(--tone-success-ink)]" : "text-[var(--tone-ink-secondary)]"
@@ -479,23 +548,23 @@ function AiWorkspaceThumb({ locale }: { locale: Locale }) {
                   : t("待应用索引补丁", "Patch ready")}
               </span>
             </div>
-            <div className="truncate text-[var(--tone-ink-muted)]">{current.note}</div>
+            <div className="line-clamp-2 text-[var(--tone-ink-muted)]">{current.note}</div>
           </div>
           <button
             type="button"
             onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
-            className={`tone-focus mt-auto flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] px-2 py-1 ${T12} text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] ${TR_COLORS}`}
+            className={`tone-focus mt-auto flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] px-2.5 py-1.5 ${T12} text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] ${TR_COLORS}`}
           >
             <span className="truncate">{t("切换追问示例", "Cycle prompt")}</span>
             <Send className="size-3 shrink-0" strokeWidth={1.5} />
           </button>
         </div>
         <div
-          className={`col-span-5 flex min-w-0 flex-col gap-1 bg-[var(--tone-bg-sidebar)] p-2 font-mono leading-tight ${T12}`}
+          className={`col-span-5 flex min-w-0 flex-col gap-1.5 bg-[var(--tone-bg-sidebar)] p-2.5 font-mono leading-tight ${T12}`}
         >
           <div className="truncate font-semibold text-[var(--tone-ink)]">query.sql</div>
           <div
-            className={`truncate rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 ${
+            className={`tone-tabular truncate rounded-[var(--tone-radius-sm)] px-1.5 py-1 tabular-nums ${
               applied
                 ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] line-through"
                 : "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
@@ -504,7 +573,7 @@ function AiWorkspaceThumb({ locale }: { locale: Locale }) {
             - OFFSET 480
           </div>
           <div
-            className={`truncate rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 ${
+            className={`tone-tabular truncate rounded-[var(--tone-radius-sm)] px-1.5 py-1 tabular-nums ${
               applied
                 ? "bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]"
                 : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
@@ -514,7 +583,7 @@ function AiWorkspaceThumb({ locale }: { locale: Locale }) {
           </div>
           <div className="mt-auto flex items-center justify-between gap-1">
             <span
-              className={`tone-tabular font-semibold ${
+              className={`tone-tabular font-semibold tabular-nums ${
                 applied ? "text-[var(--tone-success-ink)]" : "text-[var(--tone-danger-ink)]"
               }`}
             >
@@ -523,7 +592,7 @@ function AiWorkspaceThumb({ locale }: { locale: Locale }) {
             <button
               type="button"
               onClick={() => setApplied((v) => !v)}
-              className={`tone-focus rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-sans font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-selected)] ${TR_COLORS}`}
+              className={`tone-focus rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-sans font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-selected)] ${TR_COLORS}`}
             >
               {applied ? t("撤销", "Undo") : t("应用", "Apply")}
             </button>
@@ -573,6 +642,7 @@ function AnalyticsDashboardThumb({ locale }: { locale: Locale }) {
             ariaLabel={t("时间范围", "Range")}
             value={range}
             onChange={setRange}
+            className="tone-tabular tabular-nums"
             items={[
               { id: "24h", label: "24h" },
               { id: "7d", label: "7d" },
@@ -581,35 +651,49 @@ function AnalyticsDashboardThumb({ locale }: { locale: Locale }) {
           />
         }
       />
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-2 sm:p-2.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 bg-[var(--tone-bg-surface)] p-2.5 sm:p-3">
         <div className="grid grid-cols-3 gap-1.5">
-          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
+          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1.5 leading-tight">
             <div className={`truncate ${T12} text-[var(--tone-ink-muted)]`}>
               {t("在线", "Active")}
             </div>
-            <div className={`tone-tabular font-mono ${T13} font-semibold text-[var(--tone-ink)]`}>
+            <div
+              className={`tone-tabular font-mono ${T13} font-semibold text-[var(--tone-ink)] tabular-nums`}
+            >
               {ds.active}
             </div>
           </div>
-          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
+          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1.5 leading-tight">
             <div className={`truncate ${T12} text-[var(--tone-ink-muted)]`}>
               {t("可用率", "Uptime")}
             </div>
             <div
-              className={`tone-tabular font-mono ${T13} font-semibold text-[var(--tone-success-ink)]`}
+              className={`tone-tabular font-mono ${T13} font-semibold text-[var(--tone-success-ink)] tabular-nums`}
             >
               {ds.uptime}
             </div>
           </div>
-          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight">
-            <div className={`truncate ${T12} text-[var(--tone-ink-muted)]`}>P95</div>
-            <div className={`tone-tabular font-mono ${T13} font-semibold text-[var(--tone-ink)]`}>
+          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1.5 leading-tight">
+            <div
+              className={`tone-tabular truncate ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
+            >
+              P95
+            </div>
+            <div
+              className={`tone-tabular font-mono ${T13} font-semibold text-[var(--tone-ink)] tabular-nums`}
+            >
               {ds.p95}
             </div>
           </div>
         </div>
-        <div className="relative min-h-[54px] flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)]">
-          <div className="absolute inset-0 flex items-end justify-around gap-1.5 px-2.5 pt-2 pb-1.5">
+        <div className="relative min-h-[64px] flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)]">
+          <span
+            aria-hidden="true"
+            className={`tone-tabular pointer-events-none absolute start-2 top-1 font-mono ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
+          >
+            ms
+          </span>
+          <div className="absolute inset-0 flex items-end justify-around gap-1.5 px-3 pt-4 pb-2">
             {ds.bars.map((h, i) => {
               const selected = i === activeBar;
               return (
@@ -625,7 +709,7 @@ function AnalyticsDashboardThumb({ locale }: { locale: Locale }) {
                   <span
                     style={{ height: `${h}%` }}
                     className={`w-2.5 rounded-t-[var(--tone-radius-sm)] sm:w-3.5 ${TR_BOX} ${
-                      selected ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-primary)]"
+                      selected ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-ink)]"
                     }`}
                   />
                 </button>
@@ -636,8 +720,8 @@ function AnalyticsDashboardThumb({ locale }: { locale: Locale }) {
         <div
           className={`flex items-center justify-between gap-2 px-0.5 font-mono leading-tight ${T12} text-[var(--tone-ink-muted)]`}
         >
-          <span className="truncate">GET /v1/docs/handbook</span>
-          <span className="tone-tabular shrink-0 text-[var(--tone-success-ink)]">
+          <span className="tone-tabular truncate tabular-nums">GET /v1/docs/handbook</span>
+          <span className="tone-tabular shrink-0 text-[var(--tone-success-ink)] tabular-nums">
             200 · {ds.lat[activeBar]} ms
           </span>
         </div>
@@ -676,18 +760,27 @@ function EditorialPortalThumb({ locale }: { locale: Locale }) {
       <ThumbTopBar
         label={ALDER_BRAND.domain}
         trailing={
-          <span className={`font-mono ${T12} text-[var(--tone-ink-muted)]`}>
+          <span
+            className={`tone-tabular font-mono ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
+          >
             v{ALDER_BRAND.releaseVersion}
           </span>
         }
       />
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 p-2.5 sm:p-3">
-        <div
-          className={`truncate ${T14} leading-tight font-semibold tracking-tight text-[var(--tone-ink)] sm:text-[length:calc(15px*var(--tone-font-scale,1))]`}
-        >
-          {t("构建清晰的团队文档与产品门户", "Calm docs & product portals")}
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 bg-[var(--tone-bg-surface)] p-3 sm:p-3.5">
+        <div className="space-y-1.5">
+          <div
+            className={`truncate ${T15} leading-tight font-semibold tracking-tight text-[var(--tone-ink)]`}
+          >
+            {t("构建清晰的团队文档与产品门户", "Calm docs & product portals")}
+          </div>
+          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+            <span className="w-[54%] bg-[var(--tone-ink)]" />
+            <span className="w-[28%] bg-[var(--tone-ink-muted)]" />
+            <span className="w-[18%] bg-[var(--tone-border-strong)]" />
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           {cards.map((card) => {
             const active = card.id === selected;
             return (
@@ -696,7 +789,7 @@ function EditorialPortalThumb({ locale }: { locale: Locale }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelected(card.id)}
-                className={`tone-focus flex flex-col gap-0.5 rounded-[var(--tone-radius-md)] p-2 text-start leading-tight ${TR_COLORS} ${
+                className={`tone-focus flex flex-col gap-0.5 rounded-[var(--tone-radius-md)] p-2.5 text-start leading-tight ${TR_COLORS} ${
                   active
                     ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-primary)]"
                     : "bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-muted)]"
@@ -711,7 +804,7 @@ function EditorialPortalThumb({ locale }: { locale: Locale }) {
           })}
         </div>
         <div
-          className={`truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight ${T12} text-[var(--tone-ink-secondary)]`}
+          className={`tone-tabular truncate border-t border-[var(--tone-border-subtle)] pt-2 leading-tight tabular-nums ${T12} text-[var(--tone-ink-secondary)]`}
         >
           {current.preview}
         </div>
@@ -740,20 +833,22 @@ function AgentStudioThumb({ locale }: { locale: Locale }) {
       <ThumbTopBar
         label={t("智能体工作室", "Agent Studio")}
         trailing={
-          <span className={`tone-tabular font-mono ${T12} text-[var(--tone-success-ink)]`}>
+          <span
+            className={`tone-tabular font-mono ${T12} text-[var(--tone-success-ink)] tabular-nums`}
+          >
             {completed} / {steps.length}
           </span>
         }
       />
-      <div className="grid min-h-0 flex-1 grid-cols-12">
-        <div className="col-span-5 flex min-w-0 flex-col gap-1 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-1.5">
+      <div className="grid min-h-0 flex-1 grid-cols-12 bg-[var(--tone-bg-surface)]">
+        <div className="col-span-5 flex min-w-0 flex-col gap-1 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-2">
           {steps.map((label, idx) => (
             <button
               key={label}
               type="button"
               aria-pressed={done[idx]}
               onClick={() => toggleStep(idx)}
-              className={`tone-focus flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-start leading-tight ${T12} ${TR_COLORS} ${
+              className={`tone-focus flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start leading-tight ${T12} ${TR_COLORS} ${
                 done[idx]
                   ? "font-medium text-[var(--tone-success-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-subtle)]"
@@ -773,13 +868,13 @@ function AgentStudioThumb({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setDone([true, true, false])}
-            className={`tone-focus mt-auto flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono leading-tight ${T12} text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] ${TR_COLORS}`}
+            className={`tone-focus tone-tabular mt-auto flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono leading-tight tabular-nums ${T12} text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] ${TR_COLORS}`}
           >
             <span>1.8s</span>
             <RotateCcw className="size-3 shrink-0" strokeWidth={1.5} />
           </button>
         </div>
-        <div className="col-span-7 flex min-w-0 flex-col gap-1.5 p-2">
+        <div className="col-span-7 flex min-w-0 flex-col gap-2 p-2.5">
           <SegmentedMini
             ariaLabel={t("输出视图", "Output pane")}
             fullWidth
@@ -791,31 +886,39 @@ function AgentStudioThumb({ locale }: { locale: Locale }) {
               { id: "code", label: t("代码", "Code") },
             ]}
           />
-          <div className="flex min-h-0 flex-1 flex-col justify-between gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-2 leading-tight">
+          <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-2.5 leading-tight">
             {pane === "preview" ? (
               <>
                 <div className={`flex items-center justify-between gap-1 ${T12}`}>
                   <span className="truncate font-semibold text-[var(--tone-ink)]">
                     {t("同步概览", "Sync Summary")}
                   </span>
-                  <span className="shrink-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-success-soft)] px-1.5 py-0 font-mono text-[var(--tone-success-ink)]">
+                  <span className="tone-tabular shrink-0 font-mono font-medium text-[var(--tone-success-ink)] tabular-nums">
                     99.98%
                   </span>
                 </div>
                 <div
-                  className={`line-clamp-2 ${T12} leading-tight text-[var(--tone-ink-secondary)]`}
+                  className={`tone-tabular line-clamp-2 ${T12} leading-tight text-[var(--tone-ink-secondary)] tabular-nums`}
                 >
                   {t("148 个工作区延迟稳定在 19 ms。", "148 workspaces steady at 19 ms.")}
                 </div>
+                <div className="space-y-1" aria-hidden="true">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+                    <div className="h-full w-[82%] rounded-full bg-[var(--tone-ink-muted)]" />
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+                    <div className="h-full w-[24%] rounded-full bg-[var(--tone-ink)]" />
+                  </div>
+                </div>
                 <div
-                  className={`flex items-center justify-between font-mono leading-tight ${T12} text-[var(--tone-ink-muted)]`}
+                  className={`tone-tabular flex items-center justify-between font-mono leading-tight tabular-nums ${T12} text-[var(--tone-ink-muted)]`}
                 >
                   <span>p95: 19 ms</span>
                   <span>{t("已就绪", "Ready")}</span>
                 </div>
               </>
             ) : pane === "diff" ? (
-              <div className={`space-y-1 font-mono leading-tight ${T12}`}>
+              <div className={`tone-tabular space-y-1 font-mono leading-tight tabular-nums ${T12}`}>
                 <div className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 py-0.5 text-[var(--tone-danger-ink)]">
                   - retryDelay: 200
                 </div>
@@ -825,7 +928,7 @@ function AgentStudioThumb({ locale }: { locale: Locale }) {
               </div>
             ) : (
               <pre
-                className={`tone-no-scrollbar overflow-x-auto font-mono ${T12} leading-tight text-[var(--tone-ink-secondary)]`}
+                className={`tone-no-scrollbar tone-tabular overflow-x-auto font-mono ${T12} leading-tight text-[var(--tone-ink-secondary)] tabular-nums`}
               >
                 {"export const p95 = 19;\nexport const ok = true;"}
               </pre>
@@ -913,19 +1016,21 @@ function IssueWorkspaceThumb({ locale }: { locale: Locale }) {
         }
       />
       {view === "list" ? (
-        <div className="flex flex-1 flex-col justify-center divide-y divide-[var(--tone-border-subtle)] px-3 py-1.5">
+        <div className="flex flex-1 flex-col justify-center divide-y divide-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3 py-1.5">
           {issues.slice(0, 3).map((tk) => {
             const st = statusMeta(statuses[tk.code]);
             return (
-              <div key={tk.code} className="flex items-center justify-between gap-2 py-1.5">
+              <div key={tk.code} className="flex items-center justify-between gap-2 py-2">
                 <span className={`min-w-0 truncate ${T12} text-[var(--tone-ink)]`}>
-                  <span className="me-1.5 font-mono text-[var(--tone-ink-muted)]">{tk.code}</span>
+                  <span className="tone-tabular me-1.5 font-mono text-[var(--tone-ink-muted)] tabular-nums">
+                    {tk.code}
+                  </span>
                   {tk.title}
                 </span>
                 <button
                   type="button"
                   onClick={() => cycle(tk.code)}
-                  className={`tone-focus shrink-0 rounded-[var(--tone-radius-pill)] px-2 py-0.5 ${T12} font-medium ${st.cls} ${TR_COLORS}`}
+                  className={`tone-focus shrink-0 rounded-[var(--tone-radius-sm)] px-2 py-0.5 ${T12} font-medium ${st.cls} ${TR_COLORS}`}
                 >
                   {st.label}
                 </button>
@@ -934,10 +1039,12 @@ function IssueWorkspaceThumb({ locale }: { locale: Locale }) {
           })}
         </div>
       ) : view === "feed" ? (
-        <div className={`flex flex-1 flex-col justify-center gap-2 p-3 ${T12}`}>
+        <div
+          className={`flex flex-1 flex-col justify-center gap-2 bg-[var(--tone-bg-surface)] p-3 ${T12}`}
+        >
           <div className="flex items-center gap-2 text-[var(--tone-ink)]">
             <StatusDot tone="accent" />
-            <span className="truncate">
+            <span className="tone-tabular truncate tabular-nums">
               {t("沈知遥 更新了 TN-214 状态", "Shen Zhiyao updated TN-214")}
             </span>
           </div>
@@ -949,21 +1056,21 @@ function IssueWorkspaceThumb({ locale }: { locale: Locale }) {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 p-2">
-          <div className="tone-no-scrollbar grid min-h-0 flex-1 grid-cols-3 items-start gap-1.5 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 bg-[var(--tone-bg-surface)] p-2.5">
+          <div className="tone-no-scrollbar grid min-h-0 flex-1 grid-cols-3 items-start gap-2 overflow-y-auto">
             {(["open", "review", "done"] as const).map((col) => {
               const list = issues.filter((tk) => statuses[tk.code] === col);
               const meta = statusMeta(col);
               return (
                 <div
                   key={col}
-                  className="flex min-w-0 flex-col gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1"
+                  className="flex min-w-0 flex-col gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1.5"
                 >
                   <div
                     className={`flex items-center justify-between gap-1 px-0.5 leading-tight ${T12} font-semibold`}
                   >
                     <span className="truncate text-[var(--tone-ink-secondary)]">{meta.label}</span>
-                    <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular font-mono text-[var(--tone-ink-muted)] tabular-nums">
                       {list.length}
                     </span>
                   </div>
@@ -972,9 +1079,11 @@ function IssueWorkspaceThumb({ locale }: { locale: Locale }) {
                       key={tk.code}
                       type="button"
                       onClick={() => cycle(tk.code)}
-                      className={`tone-focus w-full space-y-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-1.5 py-1 text-start leading-tight shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-selected)] ${TR_COLORS}`}
+                      className={`tone-focus w-full space-y-0.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] px-2 py-1.5 text-start leading-tight shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-selected)] ${TR_COLORS}`}
                     >
-                      <div className={`font-mono ${T12} font-medium text-[var(--tone-ink)]`}>
+                      <div
+                        className={`tone-tabular font-mono ${T12} font-medium text-[var(--tone-ink)] tabular-nums`}
+                      >
                         {tk.code}
                       </div>
                       <div className={`truncate ${T12} text-[var(--tone-ink-secondary)]`}>
@@ -987,7 +1096,7 @@ function IssueWorkspaceThumb({ locale }: { locale: Locale }) {
             })}
           </div>
           <div
-            className={`tone-tabular flex shrink-0 items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono leading-tight ${T12} text-[var(--tone-ink-muted)]`}
+            className={`tone-tabular flex shrink-0 items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono leading-tight tabular-nums ${T12} text-[var(--tone-ink-muted)]`}
           >
             <span>{t("第 12 迭代", "Sprint 12")}</span>
             <span>
@@ -1012,7 +1121,7 @@ function BillingTeamThumb({ locale }: { locale: Locale }) {
       <ThumbTopBar
         label={t("计费与团队", "Billing & Team")}
         trailing={
-          <span className={`font-mono ${T12} font-medium text-[var(--tone-accent-ink)]`}>
+          <span className={`font-mono ${T12} font-medium text-[var(--tone-ink-secondary)]`}>
             {plan === "free"
               ? t("免费", "FREE")
               : plan === "pro"
@@ -1021,7 +1130,7 @@ function BillingTeamThumb({ locale }: { locale: Locale }) {
           </span>
         }
       />
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-2 sm:p-2.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 bg-[var(--tone-bg-surface)] p-2.5 sm:p-3">
         <SegmentedMini
           ariaLabel={t("团队管理分区", "Team section")}
           fullWidth
@@ -1034,8 +1143,8 @@ function BillingTeamThumb({ locale }: { locale: Locale }) {
           ]}
         />
         {tab === "plans" ? (
-          <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
-            <div className="grid grid-cols-3 gap-1.5">
+          <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {(
                 [
                   {
@@ -1063,7 +1172,7 @@ function BillingTeamThumb({ locale }: { locale: Locale }) {
                   type="button"
                   aria-pressed={plan === p.id}
                   onClick={() => setPlan(p.id)}
-                  className={`tone-focus flex flex-col gap-0.5 rounded-[var(--tone-radius-md)] p-1.5 text-start leading-tight ${TR_COLORS} ${
+                  className={`tone-focus flex flex-col gap-0.5 rounded-[var(--tone-radius-md)] p-2 text-start leading-tight ${TR_COLORS} ${
                     plan === p.id
                       ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-primary)]"
                       : "bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-muted)]"
@@ -1073,33 +1182,48 @@ function BillingTeamThumb({ locale }: { locale: Locale }) {
                     {p.name}
                   </span>
                   <span
-                    className={`tone-tabular font-mono ${T14} font-semibold text-[var(--tone-ink)]`}
+                    className={`tone-tabular font-mono ${T14} font-semibold text-[var(--tone-ink)] tabular-nums`}
                   >
                     {p.price}
                   </span>
-                  <span className={`truncate ${T12} text-[var(--tone-ink-muted)]`}>{p.seats}</span>
+                  <span
+                    className={`tone-tabular truncate ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
+                  >
+                    {p.seats}
+                  </span>
                 </button>
               ))}
             </div>
-            <div
-              className={`flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 leading-tight ${T12}`}
-            >
-              <span className="truncate text-[var(--tone-ink-secondary)]">
-                {t("下次账单 · 1 月 1 日", "Next invoice · Jan 1")}
-              </span>
-              <span className="shrink-0 text-[var(--tone-success-ink)]">{t("已结清", "Paid")}</span>
+            <div className="space-y-1.5">
+              <div
+                aria-hidden="true"
+                className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]"
+              >
+                <span className="w-[56%] bg-[var(--tone-ink)]" />
+                <span className="w-[24%] bg-[var(--tone-ink-muted)]" />
+              </div>
+              <div
+                className={`tone-tabular flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 leading-tight tabular-nums ${T12}`}
+              >
+                <span className="truncate text-[var(--tone-ink-secondary)]">
+                  {t("下次账单 · 1 月 1 日", "Next invoice · Jan 1")}
+                </span>
+                <span className="shrink-0 text-[var(--tone-success-ink)]">
+                  {t("已结清", "Paid")}
+                </span>
+              </div>
             </div>
           </div>
         ) : tab === "rbac" ? (
           <div className={`flex flex-1 flex-col justify-center gap-1.5 leading-tight ${T12}`}>
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
               <span className="flex items-center gap-1.5 text-[var(--tone-ink)]">
                 <Lock className="size-3 text-[var(--tone-ink-muted)]" strokeWidth={1.5} />
                 {t("所有者 · 计费", "Owner · Billing")}
               </span>
               <span className="text-[var(--tone-ink-muted)]">{t("锁定", "Locked")}</span>
             </div>
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
               <span className="text-[var(--tone-ink)]">{t("成员 · 编辑", "Member · Edit")}</span>
               <SwitchMini
                 checked={memberEdit}
@@ -1112,12 +1236,14 @@ function BillingTeamThumb({ locale }: { locale: Locale }) {
           <div
             className={`flex flex-1 flex-col justify-center gap-1.5 font-mono leading-tight ${T12}`}
           >
-            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1.5">
+            <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
               <div className="min-w-0">
                 <div className="font-sans font-medium text-[var(--tone-ink)]">
                   {t("同步构建", "Sync CI")}
                 </div>
-                <div className="truncate text-[var(--tone-ink-muted)]">tn_live_9f2a••••</div>
+                <div className="tone-tabular truncate text-[var(--tone-ink-muted)] tabular-nums">
+                  tn_live_9f2a••••
+                </div>
               </div>
               <SwitchMini
                 checked={keyLive}
@@ -1144,12 +1270,14 @@ function OnboardingWizardThumb({ locale }: { locale: Locale }) {
       <ThumbTopBar
         label={t("初始化向导", "Workspace Setup")}
         trailing={
-          <span className={`tone-tabular font-mono ${T12} text-[var(--tone-ink-muted)]`}>
+          <span
+            className={`tone-tabular font-mono ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
+          >
             {step + 1} / 3
           </span>
         }
       />
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 p-2.5 sm:p-3">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 bg-[var(--tone-bg-surface)] p-3 sm:p-3.5">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           {[0, 1, 2].map((i) => (
             <span
@@ -1161,13 +1289,16 @@ function OnboardingWizardThumb({ locale }: { locale: Locale }) {
           ))}
         </div>
 
-        <div className="space-y-2">
-          <div className={`${T14} font-semibold text-[var(--tone-ink)]`}>
-            {step === 0
-              ? t("命名你的空间", "Name your workspace")
-              : step === 1
-                ? t("选择初始模板", "Choose a template")
-                : t("准备就绪", "Ready to launch")}
+        <div className="space-y-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <div className={`${T14} font-semibold text-[var(--tone-ink)]`}>
+              {step === 0
+                ? t("命名你的空间", "Name your workspace")
+                : step === 1
+                  ? t("选择初始模板", "Choose a template")
+                  : t("准备就绪", "Ready to launch")}
+            </div>
+            <span className={`font-mono ${T12} text-[var(--tone-ink-muted)]`}>HKG · SIN · NRT</span>
           </div>
 
           {step === 0 ? (
@@ -1181,10 +1312,10 @@ function OnboardingWizardThumb({ locale }: { locale: Locale }) {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !composing && !isImeKey(e)) setStep(1);
               }}
-              className="tone-focus w-full truncate rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 font-mono text-[16px] text-[var(--tone-ink)] sm:text-[length:calc(12px*var(--tone-font-scale,1))]"
+              className="tone-focus w-full truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-mono text-[16px] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border)] sm:text-[length:calc(12px*var(--tone-font-scale,1))]"
             />
           ) : step === 1 ? (
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {(
                 [
                   { id: "docs", label: t("团队文档", "Team docs") },
@@ -1196,7 +1327,7 @@ function OnboardingWizardThumb({ locale }: { locale: Locale }) {
                   type="button"
                   aria-pressed={template === item.id}
                   onClick={() => setTemplate(item.id)}
-                  className={`tone-focus truncate rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 ${T12} ${TR_COLORS} ${
+                  className={`tone-focus truncate rounded-[var(--tone-radius-sm)] px-2.5 py-2 ${T12} ${TR_COLORS} ${
                     template === item.id
                       ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)] ring-1 ring-[var(--tone-primary)]"
                       : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -1218,7 +1349,7 @@ function OnboardingWizardThumb({ locale }: { locale: Locale }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2">
           <button
             type="button"
             disabled={step === 0}
@@ -1281,8 +1412,17 @@ function KnowledgeDocsThumb({ locale }: { locale: Locale }) {
 
   return (
     <div className={FRAME_CLS}>
-      <ThumbTopBar label={`handbook.${ALDER_BRAND.domain}`} />
-      <div className="grid min-h-0 flex-1 grid-cols-12">
+      <ThumbTopBar
+        label={`handbook.${ALDER_BRAND.domain}`}
+        trailing={
+          <span
+            className={`tone-tabular font-mono ${T12} text-[var(--tone-ink-muted)] tabular-nums`}
+          >
+            RFC-042
+          </span>
+        }
+      />
+      <div className="grid min-h-0 flex-1 grid-cols-12 bg-[var(--tone-bg-surface)]">
         <div className="col-span-4 flex flex-col gap-1 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-sidebar)] p-2 sm:col-span-3">
           {pages.map((p, idx) => (
             <button
@@ -1305,11 +1445,11 @@ function KnowledgeDocsThumb({ locale }: { locale: Locale }) {
         </div>
         <div className="col-span-8 flex min-w-0 flex-col gap-2 p-3 sm:col-span-6">
           <div className={`truncate ${T13} font-semibold text-[var(--tone-ink)]`}>{page.title}</div>
-          <div className={`line-clamp-2 ${T12} leading-snug text-[var(--tone-ink-secondary)]`}>
+          <div className={`line-clamp-3 ${T12} leading-snug text-[var(--tone-ink-secondary)]`}>
             {page.body}
           </div>
           <div
-            className={`mt-auto truncate rounded-e-[var(--tone-radius-sm)] border-s-2 border-[var(--tone-accent)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 ${T12} text-[var(--tone-ink-secondary)]`}
+            className={`mt-auto truncate rounded-e-[var(--tone-radius-sm)] border-s-2 border-[var(--tone-primary)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 ${T12} text-[var(--tone-ink-secondary)]`}
           >
             {page.callout}
           </div>
@@ -1328,7 +1468,7 @@ function KnowledgeDocsThumb({ locale }: { locale: Locale }) {
               onClick={() => setAnchorIdx(idx)}
               className={`tone-focus truncate rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-start ${TR_COLORS} ${
                 idx === anchorIdx
-                  ? "font-medium text-[var(--tone-accent-ink)]"
+                  ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               }`}
             >
