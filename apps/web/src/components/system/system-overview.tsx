@@ -1,11 +1,16 @@
 import type { Locale } from "@tonenote/core";
 import type * as React from "react";
 import { CatalogPreviewCard } from "@/components/docs/catalog-preview-card";
-import { CONTENT_OVERVIEW_COL, ContentPageHeader } from "@/components/site/content-shell";
+import {
+  CONTENT_OVERVIEW_COL,
+  ContentPageHeader,
+  ContentPrevNextNav,
+} from "@/components/site/content-shell";
 import { SystemThumbnail } from "@/components/system/system-thumbnails";
 import {
   getTopicsByGroup,
   SYSTEM_GROUPS,
+  SYSTEM_TOPICS,
   type SystemTopic,
 } from "@/components/system/system-topics";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
@@ -20,6 +25,7 @@ export function SystemOverview({
 }): React.ReactElement {
   const t = useLocaleCopy("system-meta", locale);
   const detailRoute = getLocalizedSystemTopicRoute(locale);
+  const firstTopic = SYSTEM_TOPICS[0];
 
   return (
     <article id="system-overview" className={CONTENT_OVERVIEW_COL}>
@@ -69,6 +75,20 @@ export function SystemOverview({
           })}
         </div>
       </section>
+
+      {firstTopic ? (
+        <ContentPrevNextNav
+          ariaLabel={t("上下翻页", "Pagination")}
+          next={{
+            label: t("下一篇", "Next"),
+            title: t(firstTopic.titleZh, firstTopic.titleEn),
+            to: detailRoute,
+            params: { topic: firstTopic.slug },
+            onPointerEnter: () => onPreloadTopic?.(firstTopic),
+            onFocus: () => onPreloadTopic?.(firstTopic),
+          }}
+        />
+      ) : null}
     </article>
   );
 }
