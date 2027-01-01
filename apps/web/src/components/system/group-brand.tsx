@@ -18,9 +18,8 @@ import {
   TONE_PALETTE_FAMILIES,
   type Locale,
 } from "@tonenote/core";
-import { ArrowRight, Check, Copy, Download, Play } from "lucide-react";
+import { Check, Copy, Download, Play } from "lucide-react";
 import * as React from "react";
-import { COMPONENT_ONLY_INDEX, PATTERN_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { PlainLink } from "@/components/site/plain-link";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
 import {
@@ -747,25 +746,21 @@ function GettingStartedTopic({ locale }: { locale: Locale }) {
       id: "system" as const,
       route: getLocalizedSystemRoute(locale),
       title: t("设计系统", "Design System"),
-      count: SYSTEM_TOPICS.length,
     },
     {
       id: "components" as const,
       route: getLocalizedComponentsRoute(locale),
       title: t("组件库", "Components"),
-      count: COMPONENT_ONLY_INDEX.length,
     },
     {
       id: "patterns" as const,
       route: getLocalizedPatternsRoute(locale),
       title: t("组合场景", "Patterns"),
-      count: PATTERN_CATALOG_INDEX.length,
     },
     {
       id: "ai" as const,
       route: getLocalizedAiRoute(locale),
       title: t("AI 与 Skill", "AI & Skill"),
-      count: null,
     },
   ] as const;
 
@@ -824,29 +819,14 @@ function GettingStartedTopic({ locale }: { locale: Locale }) {
             <PlainLink
               key={pillar.id}
               to={pillar.route}
-              className="tone-focus group flex min-w-0 flex-col gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start shadow-[var(--tone-shadow-xs)] transition-[transform,border-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:-translate-y-0.5 hover:border-[var(--tone-border-strong)] hover:shadow-[var(--tone-shadow-sm)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="tone-card tone-focus group flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-3 text-start shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
             >
-              <div className="w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
+              <div className="w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none">
                 <SitePillarGraphic id={pillar.id} />
               </div>
-              <div className="flex min-h-[28px] items-center justify-between gap-2 px-1 pb-0.5">
-                <span className="min-w-0 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                  {pillar.title}
-                </span>
-                <div className="flex shrink-0 items-center gap-1.5 text-[var(--tone-ink-muted)]">
-                  {pillar.count !== null ? (
-                    <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">
-                      {pillar.count}
-                    </span>
-                  ) : null}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="tone-rtl-flip size-4 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                  />
-                </div>
-              </div>
+              <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {pillar.title}
+              </span>
             </PlainLink>
           ))}
         </div>
