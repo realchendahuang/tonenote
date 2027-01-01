@@ -989,6 +989,11 @@ const dict: ContentDictionary = {
   "Checking component contracts and contrast ratios…":
     "Komponentenverträge und Kontrastverhältnisse werden geprüft…",
   "Thinking…\u0000正在思考与校验…": "Denkt nach und prüft…",
+  "Message body content (plain text or structured JSX).":
+    "Nachrichtentext (Klartext oder strukturiertes JSX).",
+  "Optional timestamp string.": "Optionale Zeitstempel-Zeichenfolge.",
+  "Plain text copied by the inline copy button.":
+    "Klartext, der über die Inline-Kopierschaltfläche kopiert wird.",
 };
 
 export default dict;

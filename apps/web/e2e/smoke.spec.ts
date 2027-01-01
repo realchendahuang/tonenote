@@ -36,17 +36,39 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await page.getByRole("link", { name: "Patterns" }).first().click();
     await expect(page).toHaveURL(/\/en\/patterns/);
     await expect(page.getByRole("heading", { name: "Patterns" })).toBeVisible();
-    const firstPatternCard = page.locator("#patterns-catalog article a").first();
+    await expect(page.locator('aside nav[aria-label="Documentation"]')).toHaveCount(0);
+    const patternCards = page.locator("#patterns-catalog article a");
+    await expect(patternCards).toHaveCount(10);
+    const firstPatternCard = patternCards.first();
     await expect(firstPatternCard).toBeVisible();
-    await firstPatternCard.click();
-    await expect(page).toHaveURL(/\/en\/patterns\/auth-glass-block$/);
-    await expect(
-      page.locator('header.tone-vt-persist-header nav a[aria-current="page"]')
-    ).toContainText("Patterns");
+    await expect(firstPatternCard).toHaveAttribute("target", "_blank");
+    await expect(firstPatternCard).toHaveAttribute("rel", /noopener/);
+
+    const [standalonePage] = await Promise.all([
+      page.context().waitForEvent("page"),
+      firstPatternCard.click(),
+    ]);
+    await standalonePage.waitForLoadState("networkidle");
+    await expect(standalonePage).toHaveURL(/\/en\/patterns\/auth-glass-block$/);
+    await expect(standalonePage.locator(".site-header-backdrop")).toHaveCount(0);
+    await expect(standalonePage.locator("header [data-nav-section]")).toHaveCount(0);
+    await expect(standalonePage.locator('a[href="https://chendahuang.com"]')).toHaveCount(0);
+    await expect(standalonePage.locator('aside nav[aria-label="Documentation"]')).toHaveCount(0);
+    await expect(standalonePage.locator("#installation")).toHaveCount(0);
+    await expect(standalonePage.locator("#api-reference")).toHaveCount(0);
+    await expect(standalonePage.locator("main")).toHaveCount(1);
+    await expect(standalonePage.locator("h1").first()).toBeVisible();
+    await standalonePage.close();
 
     await page.goto("/en/components/settings-workspace-block", { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/\/en\/patterns\/settings-workspace-block$/);
-    await expect(page.getByRole("heading", { name: /Settings Workspace/i }).first()).toBeVisible();
+    await expect(page.locator(".site-header-backdrop")).toHaveCount(0);
+    await expect(page.locator("header [data-nav-section]")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+
+    await page.goto("/en/patterns/nonexistent-pattern", { waitUntil: "networkidle" });
+    await expect(page.locator(".site-header-backdrop")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Pattern not found/i })).toBeVisible();
 
     await page.goto("/en/components/nonexistent-widget", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: /Component not found/i })).toBeVisible();

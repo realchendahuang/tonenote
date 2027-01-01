@@ -933,6 +933,10 @@ const dict: ContentDictionary = {
   "Optional extra class names.": "選填的額外類別名稱。",
   "Checking component contracts and contrast ratios…": "正在檢查元件規範與對比度…",
   "Thinking…\u0000正在思考与校验…": "正在思考與驗證…",
+  "Message body content (plain text or structured JSX).":
+    "訊息正文（支援純文字或結構化 JSX 清單）。",
+  "Optional timestamp string.": "選填時間戳記文字。",
+  "Plain text copied by the inline copy button.": "啟用一鍵複製按鈕並指定要複製的純文字。",
 };
 
 export default dict;

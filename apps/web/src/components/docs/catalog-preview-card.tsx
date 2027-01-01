@@ -26,6 +26,8 @@ export interface CatalogPreviewCardProps {
   className?: string;
   stageClassName: string;
   ready?: boolean;
+  openInNewTab?: boolean;
+  newTabSrLabel?: string;
   onReveal?: () => void;
   onPreload?: () => void;
   children: React.ReactNode;
@@ -48,11 +50,15 @@ export function CatalogPreviewCard({
   className = "",
   stageClassName,
   ready = true,
+  openInNewTab = false,
+  newTabSrLabel,
   onReveal,
   onPreload,
   children,
 }: CatalogPreviewCardProps) {
   const resolvedParams = params ?? (slug ? { name: slug } : undefined);
+  const computedAriaLabel =
+    openInNewTab && newTabSrLabel ? `${linkAriaLabel} ${newTabSrLabel}` : linkAriaLabel;
   return (
     <article
       onPointerEnter={onPreload}
@@ -72,7 +78,9 @@ export function CatalogPreviewCard({
       <Link
         to={to as never}
         params={resolvedParams as never}
-        aria-label={linkAriaLabel}
+        target={openInNewTab ? "_blank" : undefined}
+        rel={openInNewTab ? "noopener noreferrer" : undefined}
+        aria-label={computedAriaLabel}
         onPointerEnter={onPreload}
         onFocus={onPreload}
         className="tone-focus flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-1.5 py-1 select-none after:absolute after:inset-0 after:z-10 after:rounded-[var(--tone-radius-lg)] after:content-['']"
@@ -80,6 +88,7 @@ export function CatalogPreviewCard({
         <span className="min-w-0 flex-1 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           {title}
         </span>
+        {openInNewTab && newTabSrLabel ? <span className="sr-only">{newTabSrLabel}</span> : null}
       </Link>
     </article>
   );

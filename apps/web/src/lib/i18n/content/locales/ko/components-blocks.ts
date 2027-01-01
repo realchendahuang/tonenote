@@ -971,6 +971,10 @@ const dict: ContentDictionary = {
   "Optional extra class names.": "선택적 추가 클래스 이름.",
   "Checking component contracts and contrast ratios…": "컴포넌트 계약과 대비율 확인 중…",
   "Thinking…\u0000正在思考与校验…": "생각 중…\u0000생각 및 검증 중…",
+  "Message body content (plain text or structured JSX).":
+    "메시지 본문 내용(일반 텍스트 또는 구조화된 JSX 목록).",
+  "Optional timestamp string.": "선택적 타임스탬프 문자열.",
+  "Plain text copied by the inline copy button.": "인라인 복사 버튼으로 복사되는 일반 텍스트.",
 };
 
 export default dict;

@@ -56,4 +56,16 @@ describe("Navigation aria-current='page' scoping (zero leakage onto chrome/ances
     expect(current.some((item) => item.href === "/en/guidelines/tokens")).toBe(true);
     expect(current.length).toBeLessThanOrEqual(3);
   });
+
+  it("marks only the primary Patterns nav link on /en/patterns and renders no site nav chrome on /en/patterns/auth-glass-block", async () => {
+    const galleryHtml = await renderStaticRoute("/en/patterns");
+    const galleryCurrent = extractAriaCurrentLinks(galleryHtml);
+    expect(galleryCurrent).toHaveLength(1);
+    expect(galleryCurrent[0]?.href).toBe("/en/patterns");
+    expect(galleryCurrent[0]?.section).toBe("patterns");
+
+    const standaloneHtml = await renderStaticRoute("/en/patterns/auth-glass-block");
+    expect(standaloneHtml).not.toContain("tone-vt-persist-header");
+    expect(standaloneHtml).not.toContain("data-nav-section=");
+  });
 });

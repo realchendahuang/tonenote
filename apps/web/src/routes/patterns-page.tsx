@@ -1,23 +1,14 @@
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import {
-  CatalogDetailView,
-  preloadCatalogDetailPrerenderData,
-  preloadCatalogSlug,
-} from "@/components/docs/catalog-detail-view";
-import {
   ORDERED_PATTERN_INDEX,
   findComponentIndexEntry,
   getCatalogKind,
+  type ComponentCatalogIndexEntry,
 } from "@/components/docs/catalog-index";
 import { CatalogPreviewCard } from "@/components/docs/catalog-preview-card";
 import { PatternThumbnail } from "@/components/docs/catalog/pattern-thumbnails";
-import {
-  CONTENT_OVERVIEW_COL,
-  ContentPageHeader,
-  ContentPrevNextNav,
-} from "@/components/site/content-shell";
-import { DocsShell } from "@/components/site/docs-shell";
+import { ContentPageHeader } from "@/components/site/content-shell";
 import { PlainLink } from "@/components/site/plain-link";
 import { pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
@@ -27,8 +18,101 @@ import {
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
+type HeavyDemosBlocksModule = typeof import("@/components/docs/catalog/heavy-demos-blocks");
+
+let heavyBlocksModulePromise: Promise<HeavyDemosBlocksModule> | null = null;
+let resolvedHeavyBlocksModule: HeavyDemosBlocksModule | null = null;
+
+function preloadHeavyBlocksModule(): Promise<HeavyDemosBlocksModule> {
+  if (resolvedHeavyBlocksModule) return Promise.resolve(resolvedHeavyBlocksModule);
+  if (!heavyBlocksModulePromise) {
+    heavyBlocksModulePromise = import("@/components/docs/catalog/heavy-demos-blocks")
+      .then((mod) => {
+        resolvedHeavyBlocksModule = mod;
+        return mod;
+      })
+      .catch((err) => {
+        heavyBlocksModulePromise = null;
+        throw err;
+      });
+  }
+  return heavyBlocksModulePromise;
+}
+
+const LazyStandalonePatternPage = React.lazy(() =>
+  preloadHeavyBlocksModule().then((mod) => ({ default: mod.StandalonePatternPage }))
+);
+
+const NEW_TAB_HINT = {
+  en: "(opens in a new tab)",
+  zh: "（新标签页打开）",
+  "zh-tw": "（於新分頁開啟）",
+  ja: "（新しいタブで開きます）",
+  ko: "（새 탭에서 열림）",
+  fr: "(s'ouvre dans un nouvel onglet)",
+  de: "(öffnet in einem neuen Tab)",
+  es: "(se abre en una pestaña nueva)",
+  pt: "(abre em uma nova aba)",
+  ar: "(يُفتح في علامة تبويب جديدة)",
+} as const;
+
+const LOADING_LABEL = {
+  en: "Loading…",
+  zh: "加载中…",
+  "zh-tw": "載入中…",
+  ja: "読み込み中…",
+  ko: "불러오는 중…",
+  fr: "Chargement…",
+  de: "Wird geladen…",
+  es: "Cargando…",
+  pt: "Carregando…",
+  ar: "جارٍ التحميل…",
+} as const;
+
 export async function preloadPatternsPrerenderData(slug?: string): Promise<void> {
-  await preloadCatalogDetailPrerenderData(slug, "pattern");
+  if (!slug) return;
+  const entry = findComponentIndexEntry(slug);
+  if (!entry || getCatalogKind(entry) !== "pattern") return;
+  await preloadHeavyBlocksModule();
+}
+
+function StandalonePatternFallback({ locale }: { locale: Locale }) {
+  const label = pickLocalized(locale, LOADING_LABEL);
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      className="flex min-h-dvh w-full items-center justify-center bg-[var(--tone-bg)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
+    >
+      {label}
+    </div>
+  );
+}
+
+function StandalonePatternView({
+  entry,
+  locale,
+}: {
+  entry: ComponentCatalogIndexEntry;
+  locale: Locale;
+}) {
+  const t = useLocaleCopy("components-meta", locale);
+  const displayName = t(entry.nameZh, entry.name);
+
+  React.useEffect(() => {
+    document.title = `${displayName} ｜ Tone UI`;
+  }, [displayName]);
+
+  if (resolvedHeavyBlocksModule) {
+    const ResolvedStandalone = resolvedHeavyBlocksModule.StandalonePatternPage;
+    return <ResolvedStandalone slug={entry.slug} locale={locale} />;
+  }
+
+  return (
+    <React.Suspense fallback={<StandalonePatternFallback locale={locale} />}>
+      <LazyStandalonePatternPage slug={entry.slug} locale={locale} />
+    </React.Suspense>
+  );
 }
 
 function UnknownPatternView({ locale }: { locale: Locale }) {
@@ -51,7 +135,7 @@ function UnknownPatternView({ locale }: { locale: Locale }) {
   }, [t]);
 
   return (
-    <DocsShell mode="patterns">
+    <main className="tone-vt-main flex flex-1 flex-col bg-[var(--tone-bg)]">
       <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center justify-center px-4 py-20 text-center">
         <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-6 py-20">
           <p className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
@@ -76,7 +160,7 @@ function UnknownPatternView({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
-    </DocsShell>
+    </main>
   );
 }
 
@@ -84,7 +168,7 @@ function PatternsIndexGallery() {
   const { locale } = useGallery();
   const t = useLocaleCopy("components-meta", locale);
   const detailRoute = getLocalizedPatternDetailRoute(locale);
-  const firstPattern = ORDERED_PATTERN_INDEX[0];
+  const newTabSrLabel = pickLocalized(locale, NEW_TAB_HINT);
   const pageTitle = pickLocalized(locale, {
     en: "Patterns",
     zh: "整页范例",
@@ -103,8 +187,8 @@ function PatternsIndexGallery() {
   }, [pageTitle]);
 
   return (
-    <DocsShell mode="patterns" onPreloadSlug={preloadCatalogSlug}>
-      <article className={CONTENT_OVERVIEW_COL}>
+    <main className="tone-vt-main flex flex-1 flex-col bg-[var(--tone-bg)]">
+      <article className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-1 flex-col gap-6 px-4 pt-10 pb-20 sm:px-6 lg:px-8">
         <ContentPageHeader title={pageTitle} className="border-b-0 pb-1" />
 
         {/* Flat 2-column showcase grid for the 10 full-page workspace examples */}
@@ -122,13 +206,14 @@ function PatternsIndexGallery() {
                   to={detailRoute}
                   slug={item.slug}
                   title={title}
+                  openInNewTab
+                  newTabSrLabel={newTabSrLabel}
                   stageAriaLabel={t("{name} 预览", "{name} preview", { name: title })}
                   linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
                     name: title,
                   })}
                   className="[contain-intrinsic-size:auto_392px]"
                   stageClassName="min-h-[248px] grow p-3 sm:min-h-[292px] sm:p-4"
-                  onPreload={() => preloadCatalogSlug(item.slug)}
                 >
                   <div className="flex w-full items-center justify-center">
                     <PatternThumbnail slug={item.slug} locale={locale} />
@@ -138,22 +223,8 @@ function PatternsIndexGallery() {
             })}
           </div>
         </section>
-
-        {firstPattern ? (
-          <ContentPrevNextNav
-            ariaLabel={t("上一个 / 下一个场景", "Pattern pagination")}
-            next={{
-              label: t("下一个", "Next"),
-              title: t(firstPattern.nameZh, firstPattern.name),
-              to: detailRoute,
-              params: { name: firstPattern.slug },
-              onPointerEnter: () => preloadCatalogSlug(firstPattern.slug),
-              onFocus: () => preloadCatalogSlug(firstPattern.slug),
-            }}
-          />
-        ) : null}
       </article>
-    </DocsShell>
+    </main>
   );
 }
 
@@ -166,5 +237,5 @@ export function PatternsPage({ initialPattern }: { initialPattern?: string }) {
   if (!indexEntry || getCatalogKind(indexEntry) !== "pattern") {
     return <UnknownPatternView locale={locale} />;
   }
-  return <CatalogDetailView entry={indexEntry} kind="pattern" />;
+  return <StandalonePatternView entry={indexEntry} locale={locale} />;
 }

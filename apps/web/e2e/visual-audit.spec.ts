@@ -869,10 +869,20 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         }
 
         // CHECK 8B (Mobile): Header sibling interactive controls & slots must have 0px overlap and unobstructed hit targets
+        const isStandalonePatternRoute = /^\/[a-z-]+\/patterns\/[a-z0-9-]+-block$/.test(route);
         const headerOverlapIssues = await page.evaluate(
-          ({ currentRoute, currentMode }) => {
+          ({ currentRoute, currentMode, standalonePattern }) => {
             const issues: string[] = [];
-            const header = document.querySelector("header");
+            const siteHeader = document.querySelector(".site-header-backdrop")?.closest("header");
+            if (standalonePattern) {
+              if (siteHeader) {
+                issues.push(
+                  `${currentRoute} [mobile/${currentMode}]: standalone pattern route must not render site <header>`
+                );
+              }
+              return issues;
+            }
+            const header = siteHeader ?? document.querySelector("header");
             if (!header) {
               issues.push(`${currentRoute} [mobile/${currentMode}]: missing <header>`);
               return issues;
@@ -1021,7 +1031,11 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
             return issues;
           },
-          { currentRoute: route, currentMode: mode }
+          {
+            currentRoute: route,
+            currentMode: mode,
+            standalonePattern: isStandalonePatternRoute,
+          }
         );
         mobileFailures.push(...headerOverlapIssues);
 
@@ -2146,10 +2160,23 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
       const clipIssues = await page.evaluate((tag) => {
         const out: string[] = [];
-        for (const card of Array.from(document.querySelectorAll("article.tone-card"))) {
+        if (document.querySelector("aside")) {
+          out.push(`${tag}: /zh/patterns gallery must not render DocsShell <aside> sidebar`);
+        }
+        const cards = Array.from(document.querySelectorAll("article.tone-card"));
+        if (cards.length !== 10) {
+          out.push(`${tag}: expected 10 pattern cards, got ${cards.length}`);
+        }
+        for (const card of cards) {
+          const link = card.querySelector<HTMLAnchorElement>("a");
+          if (link && link.target !== "_blank") {
+            out.push(
+              `${tag}: pattern card "${(link.textContent || "").trim()}" missing target="_blank"`
+            );
+          }
           const stage = card.querySelector<HTMLElement>('[role="group"]');
           if (!stage) continue;
-          const title = (card.querySelector("a")?.textContent || "card").trim();
+          const title = (link?.textContent || "card").trim();
           if (stage.scrollHeight > stage.clientHeight + 2) {
             out.push(
               `${tag}: thumbnail "${title}" clips vertically (scrollH=${stage.scrollHeight} > clientH=${stage.clientHeight})`
@@ -2188,24 +2215,51 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         await checkOverflow(`${route} [${vp.label}]`);
 
         if (vp.label === "desktop-1440") {
-          const wideMetrics = await page.evaluate(() => {
-            const article = document.querySelector("main article");
-            const articleW = article ? Math.round(article.getBoundingClientRect().width) : 0;
-            const toc = Array.from(document.querySelectorAll("main aside")).find(
-              (el) => !el.closest("article")
-            );
-            const tocVisible = Boolean(toc && getComputedStyle(toc).display !== "none");
-            return { articleW, tocVisible };
-          });
-          if (wideMetrics.articleW < 900) {
-            failures.push(
-              `${route} [desktop-1440]: wideStage article stayed narrow (${wideMetrics.articleW}px < 900px)`
-            );
-          }
-          if (wideMetrics.tocVisible) {
-            failures.push(
-              `${route} [desktop-1440]: DocsToc should be hidden on wideStage routes to avoid crowding/collision`
-            );
+          const isStandalonePattern = /^\/[a-z-]+\/patterns\/[a-z0-9-]+-block$/.test(route);
+          if (isStandalonePattern) {
+            const standaloneMetrics = await page.evaluate(() => {
+              const rootChild = document.querySelector<HTMLElement>("#root > div");
+              const rootW = rootChild ? Math.round(rootChild.getBoundingClientRect().width) : 0;
+              const hasSiteHeader = Boolean(document.querySelector(".site-header-backdrop"));
+              const hasMain = document.querySelectorAll("main").length === 1;
+              const hasH1 = document.querySelectorAll("h1").length >= 1;
+              return { rootW, hasSiteHeader, hasMain, hasH1 };
+            });
+            if (standaloneMetrics.hasSiteHeader) {
+              failures.push(
+                `${route} [desktop-1440]: standalone pattern must not render site header`
+              );
+            }
+            if (standaloneMetrics.rootW < 1200) {
+              failures.push(
+                `${route} [desktop-1440]: standalone pattern stayed narrow (${standaloneMetrics.rootW}px < 1200px)`
+              );
+            }
+            if (!standaloneMetrics.hasMain || !standaloneMetrics.hasH1) {
+              failures.push(
+                `${route} [desktop-1440]: standalone pattern missing semantic <main>/<h1> (main=${standaloneMetrics.hasMain}, h1=${standaloneMetrics.hasH1})`
+              );
+            }
+          } else {
+            const wideMetrics = await page.evaluate(() => {
+              const article = document.querySelector("main article");
+              const articleW = article ? Math.round(article.getBoundingClientRect().width) : 0;
+              const toc = Array.from(document.querySelectorAll("main aside")).find(
+                (el) => !el.closest("article")
+              );
+              const tocVisible = Boolean(toc && getComputedStyle(toc).display !== "none");
+              return { articleW, tocVisible };
+            });
+            if (wideMetrics.articleW < 900) {
+              failures.push(
+                `${route} [desktop-1440]: wideStage article stayed narrow (${wideMetrics.articleW}px < 900px)`
+              );
+            }
+            if (wideMetrics.tocVisible) {
+              failures.push(
+                `${route} [desktop-1440]: DocsToc should be hidden on wideStage routes to avoid crowding/collision`
+              );
+            }
           }
         }
 

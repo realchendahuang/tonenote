@@ -133,6 +133,8 @@ import { ToneTreeView, type ToneTreeNode } from "./ui/tree-view";
 export type ToneAuthStep = "email" | "otp" | "success";
 
 export interface ToneAuthGlassBlockProps {
+  /** Render inside a bounded embedded frame (default `true`); pass `false` for full-viewport standalone page */
+  contained?: boolean;
   /** Brand header slot (defaults to ToneMark + ToneNote) */
   brand?: React.ReactNode;
   /** Initial email address */
@@ -150,6 +152,7 @@ export interface ToneAuthGlassBlockProps {
 }
 
 export function ToneAuthGlassBlock({
+  contained = true,
   brand,
   defaultEmail = "lin@tonenote.io",
   surface = "solid",
@@ -239,35 +242,58 @@ export function ToneAuthGlassBlock({
   const traySubtitle =
     step === "otp" ? (isZh ? `已发送至 ${email}` : `Sent to ${email}`) : undefined;
 
+  const RootTag = contained ? "div" : "main";
+
   return (
-    <div
+    <RootTag
       className={toneCn(
-        "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] p-5 sm:p-8",
+        "relative flex w-full flex-col items-center justify-center overflow-hidden",
+        contained
+          ? "tone-stage min-h-[380px] rounded-[var(--tone-radius-xl)] p-5 sm:p-8"
+          : "min-h-dvh rounded-none border-0 bg-[var(--tone-bg-stage)] px-5 py-12 text-[var(--tone-ink)] shadow-none sm:px-10 sm:py-16",
         className
       )}
     >
       <div aria-hidden="true" className="tone-optical-grid pointer-events-none absolute inset-0" />
-      {/* Subtle architectural header strip */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-6 flex items-center justify-between opacity-50"
-      >
-        <div className="flex items-center gap-2">
-          {brand ?? (
-            <>
-              <ToneMark className="h-5 w-5" />
-              <span
-                style={{ fontSize: "var(--tone-text-sm)" }}
-                className="font-medium text-[var(--tone-ink-muted)]"
-              >
-                ToneNote
-              </span>
-            </>
-          )}
+      {contained && (
+        /* Subtle architectural header strip */
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-6 top-6 flex items-center justify-between opacity-50"
+        >
+          <div className="flex items-center gap-2">
+            {brand ?? (
+              <>
+                <ToneMark className="h-5 w-5" />
+                <span
+                  style={{ fontSize: "var(--tone-text-sm)" }}
+                  className="font-medium text-[var(--tone-ink-muted)]"
+                >
+                  ToneNote
+                </span>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="relative z-10 w-full max-w-[388px] pt-6">
+      <div
+        className={toneCn(
+          "relative z-10 w-full",
+          contained ? "max-w-[388px] pt-6" : "max-w-[404px]"
+        )}
+      >
+        {!contained && (
+          <div className="mb-6 flex flex-col items-center gap-2.5 text-center">
+            <ToneMark className="h-7 w-7" />
+            <h1
+              style={{ fontSize: "var(--tone-text-xl)" }}
+              className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+            >
+              {brand ?? "ToneNote"}
+            </h1>
+          </div>
+        )}
         <ToneFluidTray
           open
           placement="inline"
@@ -314,7 +340,7 @@ export function ToneAuthGlassBlock({
                     <span className="h-px flex-1 bg-[var(--tone-border)]" />
                     <span
                       style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="text-[var(--tone-ink-faint)]"
+                      className="text-[var(--tone-ink-muted)]"
                     >
                       {isZh ? "或" : "or"}
                     </span>
@@ -361,7 +387,7 @@ export function ToneAuthGlassBlock({
                 </button>
                 <span
                   style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-tabular text-[var(--tone-ink-faint)]"
+                  className="tone-tabular text-[var(--tone-ink-muted)]"
                 >
                   {otp.length}/6
                 </span>
@@ -427,7 +453,7 @@ export function ToneAuthGlassBlock({
           )}
         </ToneFluidTray>
       </div>
-    </div>
+    </RootTag>
   );
 }
 
@@ -500,15 +526,17 @@ function ToneSettingsWorkspaceInner({
       data-tone-surface={glassEnabled ? undefined : "solid"}
       data-tone-font-size={fontSize}
       className={toneCn(
-        "w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]",
-        contained ? "h-[540px]" : "min-h-[540px]",
+        "w-full bg-[var(--tone-bg)]",
+        contained
+          ? "h-[540px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)]"
+          : "min-h-dvh rounded-none border-0 shadow-none",
         className
       )}
     >
       <ToneAppShell
         contained={contained}
         mainAs={contained ? "div" : "main"}
-        sidebarWidth={184}
+        sidebarWidth={contained ? 184 : 232}
         locale={activeLocale}
         mobileTitle={isZh ? "工作区设置" : "Workspace Settings"}
         mobileSubtitle={workspaceName}
@@ -874,6 +902,8 @@ export interface ToneAiWorkspaceThread {
 }
 
 export interface ToneAiWorkspaceBlockProps {
+  /** Render inside a bounded embedded card (default `true`); pass `false` for full-viewport standalone workspace */
+  contained?: boolean;
   /** Optional custom conversation threads; falls back to curated diagnostics threads */
   threads?: ReadonlyArray<ToneAiWorkspaceThread>;
   defaultThreadId?: string;
@@ -1006,6 +1036,7 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
 }
 
 export function ToneAiWorkspaceBlock({
+  contained = true,
   threads: customThreads,
   defaultThreadId,
   onSendPrompt,
@@ -1107,17 +1138,26 @@ export function ToneAiWorkspaceBlock({
   };
 
   const displayedMarkdown = fullMarkdown.slice(0, streamedChars);
+  const MainTag = contained ? "div" : "main";
 
   return (
     <div
       className={toneCn(
-        "tone-card grid min-h-[560px] w-full grid-cols-1 overflow-hidden rounded-[var(--tone-radius-xl)] lg:grid-cols-[224px_minmax(0,1fr)]",
+        "grid w-full grid-cols-1",
+        contained
+          ? "tone-card min-h-[560px] overflow-hidden rounded-[var(--tone-radius-xl)] lg:grid-cols-[224px_minmax(0,1fr)]"
+          : "min-h-dvh rounded-none border-0 bg-[var(--tone-bg)] shadow-none lg:h-dvh lg:grid-cols-[260px_minmax(0,1fr)] lg:overflow-hidden",
         className
       )}
     >
       {/* Left Thread Sidebar */}
-      <aside className="flex flex-col border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 lg:border-e lg:border-b-0">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <aside
+        className={toneCn(
+          "flex flex-col border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 lg:min-h-0 lg:border-e lg:border-b-0",
+          !contained && "lg:p-4"
+        )}
+      >
+        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ToneIcon icon={Cpu} size="sm" weight="duotone" />
             <span
@@ -1137,7 +1177,7 @@ export function ToneAiWorkspaceBlock({
           </ToneButton>
         </div>
 
-        <div className="flex gap-1 overflow-x-auto pb-1 lg:flex-1 lg:flex-col lg:overflow-x-visible lg:pb-0">
+        <div className="tone-scrollbar flex gap-1 overflow-x-auto pb-1 lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:pb-0">
           {resolvedThreads.map((t) => {
             const active = t.id === activeThreadData.id;
             return (
@@ -1161,7 +1201,7 @@ export function ToneAiWorkspaceBlock({
           })}
         </div>
 
-        <div className="mt-3 hidden border-t border-[var(--tone-border-subtle)] pt-3 lg:block">
+        <div className="mt-3 hidden shrink-0 border-t border-[var(--tone-border-subtle)] pt-3 lg:block">
           <ToneTokenMeter
             usedTokens={(activeThreadData.tokensUsed ?? 28_400) + followUps.length * 1_240}
             maxTokens={128_000}
@@ -1173,37 +1213,52 @@ export function ToneAiWorkspaceBlock({
       </aside>
 
       {/* Main Agent Conversation Column */}
-      <div className="flex min-w-0 flex-col bg-[var(--tone-bg)]">
+      <MainTag className="flex min-h-0 min-w-0 flex-col bg-[var(--tone-bg)]">
         {/* Top Floating Status Capsule Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
-          <ToneDynamicPill
-            status={pillStatus}
-            label={
-              pillStatus === "loading"
-                ? isZh
-                  ? "正在生成诊断方案"
-                  : "Streaming diagnosis"
-                : isZh
-                  ? `${activeThreadData.title} · 3 项校验通过`
-                  : `${activeThreadData.title} · 3 checks passed`
-            }
-            detail={isZh ? "1.2s · 1,840 tok" : "1.2s · 1,840 tok"}
-            expanded={pillExpanded}
-            onExpandedChange={setPillExpanded}
-            expandedContent={
-              <div className="space-y-1 text-[length:var(--tone-text-sm)]">
-                <div className="flex justify-between">
-                  <span className="text-[var(--tone-ink-muted)]">trace_edge_latency</span>
-                  <span className="tone-tabular font-mono text-[var(--tone-ink)]">312 ms</span>
+        <div
+          className={toneCn(
+            "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5",
+            !contained && "px-5 py-3 sm:px-6"
+          )}
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            {!contained && (
+              <h1
+                style={{ fontSize: "var(--tone-text-base)" }}
+                className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+              >
+                {activeThreadData.title}
+              </h1>
+            )}
+            <ToneDynamicPill
+              status={pillStatus}
+              label={
+                pillStatus === "loading"
+                  ? isZh
+                    ? "正在生成诊断方案"
+                    : "Streaming diagnosis"
+                  : isZh
+                    ? `${activeThreadData.title} · 3 项校验通过`
+                    : `${activeThreadData.title} · 3 checks passed`
+              }
+              detail={isZh ? "1.2s · 1,840 tok" : "1.2s · 1,840 tok"}
+              expanded={pillExpanded}
+              onExpandedChange={setPillExpanded}
+              expandedContent={
+                <div className="space-y-1 text-[length:var(--tone-text-sm)]">
+                  <div className="flex justify-between">
+                    <span className="text-[var(--tone-ink-muted)]">trace_edge_latency</span>
+                    <span className="tone-tabular font-mono text-[var(--tone-ink)]">312 ms</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[var(--tone-ink-muted)]">inspect_tls_pool</span>
+                    <span className="tone-tabular font-mono text-[var(--tone-ink)]">184 ms</span>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--tone-ink-muted)]">inspect_tls_pool</span>
-                  <span className="tone-tabular font-mono text-[var(--tone-ink)]">184 ms</span>
-                </div>
-              </div>
-            }
-            locale={activeLocale}
-          />
+              }
+              locale={activeLocale}
+            />
+          </div>
 
           <ToneButton variant="secondary" size="sm" onClick={replayStream}>
             <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1212,72 +1267,88 @@ export function ToneAiWorkspaceBlock({
         </div>
 
         {/* Scrollable Thread Body */}
-        <div className="tone-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          <ToneChatMessage role="user" content={activeThreadData.prompt} />
+        <div
+          className={toneCn(
+            "tone-scrollbar min-h-0 flex-1 overflow-y-auto",
+            contained ? "space-y-4 p-4 sm:p-5" : "px-4 py-6 sm:px-8"
+          )}
+        >
+          <div className={contained ? "space-y-4" : "mx-auto w-full max-w-[820px] space-y-5"}>
+            <ToneChatMessage role="user" content={activeThreadData.prompt} />
 
-          <ToneReasoningPanel
-            status={streaming ? "thinking" : "done"}
-            durationSec={1.2}
-            steps={activeThreadData.reasoningSteps}
-            locale={activeLocale}
-          />
-
-          <div className="px-0.5">
-            <ToneStreamMarkdown
-              mode="streaming"
-              isAnimating={streaming}
-              caret={streaming ? "block" : undefined}
-            >
-              {displayedMarkdown}
-            </ToneStreamMarkdown>
-          </div>
-
-          {activeThreadData.reviewOriginal && activeThreadData.reviewProposed && (
-            <ToneInlineReview
-              original={activeThreadData.reviewOriginal}
-              proposed={activeThreadData.reviewProposed}
-              confidence={0.94}
-              source={
-                activeThreadData.reviewSource ? { label: activeThreadData.reviewSource } : undefined
-              }
-              status={reviewStatus}
-              onStatusChange={(next) =>
-                setReviewStatuses((prev) => ({ ...prev, [activeThreadData.id]: next }))
-              }
-              rationale={activeThreadData.reviewRationale}
+            <ToneReasoningPanel
+              status={streaming ? "thinking" : "done"}
+              durationSec={1.2}
+              steps={activeThreadData.reasoningSteps}
               locale={activeLocale}
             />
-          )}
 
-          {followUps.map((turn) => (
-            <div key={turn.id} className="space-y-3">
-              <ToneChatMessage role="user" content={turn.user} />
-              <ToneChatMessage
-                role="assistant"
-                content={<ToneStreamMarkdown mode="static">{turn.assistant}</ToneStreamMarkdown>}
-              />
+            <div className="px-0.5">
+              <ToneStreamMarkdown
+                mode="streaming"
+                isAnimating={streaming}
+                caret={streaming ? "block" : undefined}
+              >
+                {displayedMarkdown}
+              </ToneStreamMarkdown>
             </div>
-          ))}
+
+            {activeThreadData.reviewOriginal && activeThreadData.reviewProposed && (
+              <ToneInlineReview
+                original={activeThreadData.reviewOriginal}
+                proposed={activeThreadData.reviewProposed}
+                confidence={0.94}
+                source={
+                  activeThreadData.reviewSource
+                    ? { label: activeThreadData.reviewSource }
+                    : undefined
+                }
+                status={reviewStatus}
+                onStatusChange={(next) =>
+                  setReviewStatuses((prev) => ({ ...prev, [activeThreadData.id]: next }))
+                }
+                rationale={activeThreadData.reviewRationale}
+                locale={activeLocale}
+              />
+            )}
+
+            {followUps.map((turn) => (
+              <div key={turn.id} className="space-y-3">
+                <ToneChatMessage role="user" content={turn.user} />
+                <ToneChatMessage
+                  role="assistant"
+                  content={<ToneStreamMarkdown mode="static">{turn.assistant}</ToneStreamMarkdown>}
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Bottom Prompt Composer */}
-        <div className="border-t border-[var(--tone-border-subtle)] p-3.5">
-          <TonePromptComposer
-            value={prompt}
-            onChange={setPrompt}
-            onSubmit={handleSubmit}
-            onStop={() => {
-              setStreaming(false);
-              setPillStatus("idle");
-            }}
-            streaming={streaming}
-            placeholder={
-              isZh ? "继续追问或输入 /apply 应用补丁..." : "Ask a follow-up or type /apply..."
-            }
-            locale={activeLocale}
-          />
+        <div
+          className={toneCn(
+            "shrink-0 border-t border-[var(--tone-border-subtle)]",
+            contained ? "p-3.5" : "px-4 py-4 sm:px-8"
+          )}
+        >
+          <div className={contained ? undefined : "mx-auto w-full max-w-[820px]"}>
+            <TonePromptComposer
+              value={prompt}
+              onChange={setPrompt}
+              onSubmit={handleSubmit}
+              onStop={() => {
+                setStreaming(false);
+                setPillStatus("idle");
+              }}
+              streaming={streaming}
+              placeholder={
+                isZh ? "继续追问或输入 /apply 应用补丁..." : "Ask a follow-up or type /apply..."
+              }
+              locale={activeLocale}
+            />
+          </div>
         </div>
-      </div>
+      </MainTag>
     </div>
   );
 }
@@ -1341,6 +1412,8 @@ function buildTelemetryRows(count: number): TelemetryRow[] {
 }
 
 export interface ToneAnalyticsDashboardBlockProps {
+  /** Render inside an embedded container (default `true`); pass `false` for full-page standalone layout */
+  contained?: boolean;
   /** Optional dashboard heading */
   title?: string;
   /** Optional custom telemetry rows overriding generated sample data */
@@ -1352,6 +1425,7 @@ export interface ToneAnalyticsDashboardBlockProps {
 }
 
 export function ToneAnalyticsDashboardBlock({
+  contained = true,
   title,
   rows: customRows,
   rowCount = 1000,
@@ -1478,118 +1552,136 @@ export function ToneAnalyticsDashboardBlock({
     [isZh, activeLocale]
   );
 
+  const RootTag = contained ? "div" : "main";
+  const HeadingTag = contained ? "h3" : "h1";
+
   return (
-    <div className={toneCn("space-y-5", className)}>
-      {/* Top Control Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ToneIcon icon={Activity} size="md" weight="duotone" />
-          <h3
-            style={{ fontSize: "var(--tone-text-lg)" }}
-            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-          >
-            {title ?? (isZh ? "边缘观测看板" : "Edge Telemetry")}
-          </h3>
-        </div>
-        <ToneSegmentedControl
-          value={range}
-          onChange={(v) => setRange(v as "7d" | "30d" | "90d")}
-          options={[
-            { value: "7d", label: "7D" },
-            { value: "30d", label: "30D" },
-            { value: "90d", label: "90D" },
-          ]}
-        />
-      </div>
-
-      {/* KPI Strip powered by ToneKpiCard */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <ToneKpiCard
-          label={isZh ? "边缘吞吐量" : "Edge Throughput"}
-          value={kpiPreset.requests}
-          delta={`+${formatToneNumber(kpiPreset.deltaReq, { locale: activeLocale, decimals: 1 })}%`}
-          deltaTone="success"
-          comparison={range.toUpperCase()}
-          sparkline={range === "7d" ? [42, 56, 68, 84, 79, 92] : [38, 52, 74, 88, 91, 96]}
-        />
-        <ToneKpiCard
-          label={isZh ? "全局 P95 延迟" : "Global P95 Latency"}
-          value={kpiPreset.p95}
-          suffix=" ms"
-          delta={`${formatToneNumber(kpiPreset.deltaP95, { locale: activeLocale, decimals: 1 })}%`}
-          deltaTone="success"
-          comparison={isZh ? "较基线" : "vs baseline"}
-          sparkline={range === "7d" ? [44, 41, 39, 36, 35, 34] : [48, 45, 42, 40, 38, 37]}
-        />
-        <ToneKpiCard
-          label={isZh ? "缓存命中率" : "Cache Hit Ratio"}
-          value={kpiPreset.cache}
-          decimals={1}
-          suffix="%"
-          delta="SLA 95%+"
-          deltaTone="neutral"
-          sparkline={[94.2, 94.8, 95.1, 95.6, 95.9, kpiPreset.cache]}
-        />
-      </div>
-
-      {/* Dual Neutral Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="tone-card rounded-[var(--tone-radius-xl)] p-4 lg:col-span-7">
-          <ToneLineAreaChart
-            height={210}
-            labels={["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"]}
-            series={[
-              {
-                id: "edge",
-                label: isZh ? "边缘命中" : "Edge Hits",
-                data: range === "7d" ? [42, 56, 68, 84, 79, 92] : [38, 52, 74, 88, 91, 96],
-              },
-              {
-                id: "origin",
-                label: isZh ? "回源请求" : "Origin",
-                data: range === "7d" ? [14, 18, 22, 19, 16, 15] : [18, 21, 25, 22, 19, 17],
-              },
+    <RootTag
+      className={toneCn(
+        contained
+          ? undefined
+          : "min-h-dvh w-full rounded-none border-0 bg-[var(--tone-bg)] shadow-none",
+        className
+      )}
+    >
+      <div
+        className={
+          contained
+            ? "space-y-5"
+            : "mx-auto w-full max-w-[1440px] space-y-6 px-5 py-7 sm:px-8 sm:py-10"
+        }
+      >
+        {/* Top Control Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ToneIcon icon={Activity} size="md" weight="duotone" />
+            <HeadingTag
+              style={{ fontSize: contained ? "var(--tone-text-lg)" : "var(--tone-text-xl)" }}
+              className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+            >
+              {title ?? (isZh ? "边缘观测看板" : "Edge Telemetry")}
+            </HeadingTag>
+          </div>
+          <ToneSegmentedControl
+            value={range}
+            onChange={(v) => setRange(v as "7d" | "30d" | "90d")}
+            options={[
+              { value: "7d", label: "7D" },
+              { value: "30d", label: "30D" },
+              { value: "90d", label: "90D" },
             ]}
           />
         </div>
-        <div className="tone-card rounded-[var(--tone-radius-xl)] p-4 lg:col-span-5">
-          <ToneBarChart
-            height={210}
-            locale={activeLocale}
-            labels={["HKG", "SIN", "NRT", "SJC"]}
-            series={[
-              {
-                id: "p50",
-                label: "P50",
-                data: range === "7d" ? [18, 21, 26, 22] : [19, 23, 28, 24],
-              },
-              {
-                id: "p95",
-                label: "P95",
-                data: range === "7d" ? [34, 39, 58, 36] : [36, 42, 64, 38],
-              },
-            ]}
+
+        {/* KPI Strip powered by ToneKpiCard */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <ToneKpiCard
+            label={isZh ? "边缘吞吐量" : "Edge Throughput"}
+            value={kpiPreset.requests}
+            delta={`+${formatToneNumber(kpiPreset.deltaReq, { locale: activeLocale, decimals: 1 })}%`}
+            deltaTone="success"
+            comparison={range.toUpperCase()}
+            sparkline={range === "7d" ? [42, 56, 68, 84, 79, 92] : [38, 52, 74, 88, 91, 96]}
+          />
+          <ToneKpiCard
+            label={isZh ? "全局 P95 延迟" : "Global P95 Latency"}
+            value={kpiPreset.p95}
+            suffix=" ms"
+            delta={`${formatToneNumber(kpiPreset.deltaP95, { locale: activeLocale, decimals: 1 })}%`}
+            deltaTone="success"
+            comparison={isZh ? "较基线" : "vs baseline"}
+            sparkline={range === "7d" ? [44, 41, 39, 36, 35, 34] : [48, 45, 42, 40, 38, 37]}
+          />
+          <ToneKpiCard
+            label={isZh ? "缓存命中率" : "Cache Hit Ratio"}
+            value={kpiPreset.cache}
+            decimals={1}
+            suffix="%"
+            delta="SLA 95%+"
+            deltaTone="neutral"
+            sparkline={[94.2, 94.8, 95.1, 95.6, 95.9, kpiPreset.cache]}
           />
         </div>
+
+        {/* Dual Neutral Charts */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="tone-card rounded-[var(--tone-radius-xl)] p-4 lg:col-span-7">
+            <ToneLineAreaChart
+              height={contained ? 210 : 250}
+              labels={["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"]}
+              series={[
+                {
+                  id: "edge",
+                  label: isZh ? "边缘命中" : "Edge Hits",
+                  data: range === "7d" ? [42, 56, 68, 84, 79, 92] : [38, 52, 74, 88, 91, 96],
+                },
+                {
+                  id: "origin",
+                  label: isZh ? "回源请求" : "Origin",
+                  data: range === "7d" ? [14, 18, 22, 19, 16, 15] : [18, 21, 25, 22, 19, 17],
+                },
+              ]}
+            />
+          </div>
+          <div className="tone-card rounded-[var(--tone-radius-xl)] p-4 lg:col-span-5">
+            <ToneBarChart
+              height={contained ? 210 : 250}
+              locale={activeLocale}
+              labels={["HKG", "SIN", "NRT", "SJC"]}
+              series={[
+                {
+                  id: "p50",
+                  label: "P50",
+                  data: range === "7d" ? [18, 21, 26, 22] : [19, 23, 28, 24],
+                },
+                {
+                  id: "p95",
+                  label: "P95",
+                  data: range === "7d" ? [34, 39, 58, 36] : [36, 42, 64, 38],
+                },
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Structured Filter Bar + Virtualized 1,000+ Row Grid */}
+        <ToneFilterBar
+          fields={filterFields}
+          rules={rules}
+          onChange={setRules}
+          locale={activeLocale}
+        />
+
+        <ToneVirtualDataGrid
+          data={filteredRows}
+          columns={columns}
+          getRowId={(r) => r.id}
+          height={contained ? 320 : 480}
+          initialPinning={{ left: ["id"] }}
+          locale={activeLocale}
+        />
       </div>
-
-      {/* Structured Filter Bar + Virtualized 1,000+ Row Grid */}
-      <ToneFilterBar
-        fields={filterFields}
-        rules={rules}
-        onChange={setRules}
-        locale={activeLocale}
-      />
-
-      <ToneVirtualDataGrid
-        data={filteredRows}
-        columns={columns}
-        getRowId={(r) => r.id}
-        height={320}
-        initialPinning={{ left: ["id"] }}
-        locale={activeLocale}
-      />
-    </div>
+    </RootTag>
   );
 }
 
@@ -1607,6 +1699,8 @@ export interface TonePortalDirectoryEntry {
 }
 
 export interface ToneEditorialPortalBlockProps {
+  /** Render inside an embedded bordered card (default `true`); pass `false` for full-page standalone portal */
+  contained?: boolean;
   /** Portal brand mark title (default `"Tone Open"`) */
   brandName?: string;
   /** Optional custom hero title */
@@ -1615,7 +1709,7 @@ export interface ToneEditorialPortalBlockProps {
   entries?: ReadonlyArray<TonePortalDirectoryEntry>;
   /** Optional custom maintainer list */
   maintainers?: ReadonlyArray<{ name: string; src?: string }>;
-  /** Heading level for the hero title (default `"h1"`) */
+  /** Heading level for the hero title (defaults to `"h2"` when contained, `"h1"` when standalone) */
   headingAs?: "h1" | "h2" | "h3";
   locale?: ToneLocale;
   className?: string;
@@ -1693,16 +1787,18 @@ const PORTAL_MAINTAINERS_EN = [
 ] as const;
 
 export function ToneEditorialPortalBlock({
+  contained = true,
   brandName = "Tone Open",
   title,
   entries,
   maintainers,
-  headingAs = "h1",
+  headingAs,
   locale,
   className = "",
 }: ToneEditorialPortalBlockProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const resolvedHeadingAs = headingAs ?? (contained ? "h2" : "h1");
 
   const activeEntries = entries && entries.length > 0 ? entries : PORTAL_DIRECTORY_ENTRIES;
   const activeMaintainers =
@@ -1829,7 +1925,7 @@ export function ToneEditorialPortalBlock({
                         fontFamily: "var(--tone-font-mono)",
                         fontSize: "var(--tone-text-sm)",
                       }}
-                      className="text-[var(--tone-ink-faint)]"
+                      className="text-[var(--tone-ink-muted)]"
                     >
                       {row.file}
                     </div>
@@ -1880,7 +1976,7 @@ export function ToneEditorialPortalBlock({
               </span>
               <span
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-                className="tone-tabular text-[var(--tone-ink-faint)]"
+                className="tone-tabular text-[var(--tone-ink-muted)]"
               >
                 v1.0.0 · 100%
               </span>
@@ -1917,19 +2013,25 @@ export function ToneEditorialPortalBlock({
     []
   );
 
+  const RootTag = contained ? "div" : "main";
+  const portalMaxWidth = contained ? "xl" : "editorial";
+
   return (
-    <div
+    <RootTag
       className={toneCn(
-        "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]",
+        "text-[var(--tone-ink)]",
+        contained
+          ? "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)]"
+          : "min-h-dvh w-full rounded-none border-0 bg-[var(--tone-bg)] shadow-none",
         className
       )}
     >
       {/* 1. Architectural Brand Hero */}
       <ToneEditorialHero
-        headingAs={headingAs}
+        headingAs={resolvedHeadingAs}
         locale={activeLocale}
-        maxWidth="xl"
-        size="md"
+        maxWidth={portalMaxWidth}
+        size={contained ? "md" : "lg"}
         title={title ?? (isZh ? `${brandName} 模块目录` : `${brandName} Directory`)}
         actions={
           <>
@@ -1969,7 +2071,7 @@ export function ToneEditorialPortalBlock({
       {/* 2. Interactive Feature Stage */}
       <ToneEditorialSection
         locale={activeLocale}
-        maxWidth="xl"
+        maxWidth={portalMaxWidth}
         layout="stacked"
         index={1}
         title={isZh ? "特性" : "Features"}
@@ -1986,7 +2088,7 @@ export function ToneEditorialPortalBlock({
       {/* 3. Community Directory & Breakdown Metrics */}
       <ToneEditorialSection
         locale={activeLocale}
-        maxWidth="xl"
+        maxWidth={portalMaxWidth}
         index={2}
         title={isZh ? "发布包与维护者" : "Packages & Maintainers"}
         layout="stacked"
@@ -2091,7 +2193,7 @@ export function ToneEditorialPortalBlock({
       {/* 4. Editorial Stories & Monochrome Action Tiles */}
       <ToneEditorialSection
         locale={activeLocale}
-        maxWidth="xl"
+        maxWidth={portalMaxWidth}
         index={3}
         title={isZh ? "快速入口" : "Quick Links"}
       >
@@ -2143,13 +2245,15 @@ export function ToneEditorialPortalBlock({
           </div>
         </div>
       </ToneEditorialSection>
-    </div>
+    </RootTag>
   );
 }
 
 /* --- 8. ToneBillingTeamBlock (Usage Meters + PricingTable + RBAC PermissionMatrix + ApiKeyList) --- */
 
 export interface ToneBillingTeamBlockProps {
+  /** Render inside an embedded card (default `true`); pass `false` for full-page standalone layout */
+  contained?: boolean;
   defaultTab?: "billing" | "rbac" | "keys";
   onSavePolicy?: (policy: TonePermissionMap) => void;
   onSelectPlan?: (tierId: string, billing: "monthly" | "yearly") => void;
@@ -2158,6 +2262,7 @@ export interface ToneBillingTeamBlockProps {
 }
 
 export function ToneBillingTeamBlock({
+  contained = true,
   defaultTab = "billing",
   onSavePolicy,
   onSelectPlan,
@@ -2241,265 +2346,285 @@ export function ToneBillingTeamBlock({
     []
   );
 
+  const RootTag = contained ? "div" : "main";
+  const HeadingTag = contained ? "h3" : "h1";
+
   return (
-    <div
-      data-slot="card"
-      className={toneCn("tone-card space-y-5 overflow-hidden p-5 sm:p-6", className)}
+    <RootTag
+      data-slot={contained ? "card" : undefined}
+      className={toneCn(
+        contained
+          ? "tone-card overflow-hidden p-5 sm:p-6"
+          : "min-h-dvh w-full rounded-none border-0 bg-[var(--tone-bg)] shadow-none",
+        className
+      )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-4">
-        <div className="flex items-center gap-2">
-          <ToneIcon icon={Users} size="md" weight="duotone" />
-          <h3
-            style={{ fontSize: "var(--tone-text-lg)" }}
-            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-          >
-            {isZh ? "团队权限与计费中心" : "Billing, RBAC & Credentials"}
-          </h3>
+      <div
+        className={
+          contained
+            ? "space-y-5"
+            : "mx-auto w-full max-w-[1280px] space-y-6 px-5 py-7 sm:px-8 sm:py-10"
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-4">
+          <div className="flex items-center gap-2">
+            <ToneIcon icon={Users} size="md" weight="duotone" />
+            <HeadingTag
+              style={{ fontSize: contained ? "var(--tone-text-lg)" : "var(--tone-text-xl)" }}
+              className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+            >
+              {isZh ? "团队权限与计费中心" : "Billing, RBAC & Credentials"}
+            </HeadingTag>
+          </div>
+
+          <ToneTabs<"billing" | "rbac" | "keys">
+            size="sm"
+            value={tab}
+            onChange={setTab}
+            ariaLabel={isZh ? "管理模块" : "Admin sections"}
+            items={[
+              { value: "billing", label: isZh ? "配额与方案" : "Plan & Usage" },
+              { value: "rbac", label: isZh ? "权限" : "Roles" },
+              { value: "keys", label: isZh ? "密钥" : "API Keys", badge: apiKeys.length },
+            ]}
+          />
         </div>
 
-        <ToneTabs<"billing" | "rbac" | "keys">
-          size="sm"
-          value={tab}
-          onChange={setTab}
-          ariaLabel={isZh ? "管理模块" : "Admin sections"}
-          items={[
-            { value: "billing", label: isZh ? "配额与方案" : "Plan & Usage" },
-            { value: "rbac", label: isZh ? "权限" : "Roles" },
-            { value: "keys", label: isZh ? "密钥" : "API Keys", badge: apiKeys.length },
-          ]}
-        />
-      </div>
+        <ToneTransitionPanel activeKey={tab} direction={tab === "billing" ? -1 : 1}>
+          {tab === "billing" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
+                  <div className="flex items-center justify-between">
+                    <span
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="font-medium text-[var(--tone-ink-muted)]"
+                    >
+                      {isZh ? "边缘请求配额" : "Edge Requests"}
+                    </span>
+                    <ToneBadge tone="success">74%</ToneBadge>
+                  </div>
+                  <ToneMeter value={74} max={100} label="7.4M / 10M" />
+                </div>
+                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
+                  <div className="flex items-center justify-between">
+                    <span
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="font-medium text-[var(--tone-ink-muted)]"
+                    >
+                      {isZh ? "模型 Token 额度" : "AI Token Pool"}
+                    </span>
+                    <ToneBadge tone="warning">86%</ToneBadge>
+                  </div>
+                  <ToneMeter value={86} max={100} tone="warning" label="43M / 50M" />
+                </div>
+                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
+                  <div className="flex items-center justify-between">
+                    <span
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="font-medium text-[var(--tone-ink-muted)]"
+                    >
+                      {isZh ? "团队席位" : "Team Seats"}
+                    </span>
+                    <ToneBadge tone="neutral" className="tone-tabular">
+                      8 / 12
+                    </ToneBadge>
+                  </div>
+                  <ToneMeter value={67} max={100} label={isZh ? "剩 4 个可用" : "4 seats open"} />
+                </div>
+              </div>
 
-      <ToneTransitionPanel activeKey={tab} direction={tab === "billing" ? -1 : 1}>
-        {tab === "billing" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
-                <div className="flex items-center justify-between">
-                  <span
-                    style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="font-medium text-[var(--tone-ink-muted)]"
-                  >
-                    {isZh ? "边缘请求配额" : "Edge Requests"}
-                  </span>
-                  <ToneBadge tone="success">74%</ToneBadge>
-                </div>
-                <ToneMeter value={74} max={100} label="7.4M / 10M" />
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
+                <ToneBreakdownBar
+                  locale={activeLocale}
+                  title={
+                    isZh ? "本月算力账单构成（$96.00）" : "Current Cycle Cost Breakdown ($96.00)"
+                  }
+                  segments={[
+                    {
+                      id: "compute",
+                      label: isZh ? "边缘计算" : "Edge Compute",
+                      value: 46,
+                      colorVar: "var(--tone-chart-1)",
+                    },
+                    {
+                      id: "ai",
+                      label: isZh ? "AI 推理" : "AI Inference",
+                      value: 32,
+                      colorVar: "var(--tone-chart-4)",
+                    },
+                    {
+                      id: "storage",
+                      label: isZh ? "对象存储" : "Storage",
+                      value: 18,
+                      colorVar: "var(--tone-chart-2)",
+                    },
+                  ]}
+                  valueFormatter={(v) => `$${v}`}
+                />
               </div>
-              <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
-                <div className="flex items-center justify-between">
-                  <span
-                    style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="font-medium text-[var(--tone-ink-muted)]"
-                  >
-                    {isZh ? "模型 Token 额度" : "AI Token Pool"}
-                  </span>
-                  <ToneBadge tone="warning">86%</ToneBadge>
-                </div>
-                <ToneMeter value={86} max={100} tone="warning" label="43M / 50M" />
-              </div>
-              <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
-                <div className="flex items-center justify-between">
-                  <span
-                    style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="font-medium text-[var(--tone-ink-muted)]"
-                  >
-                    {isZh ? "团队席位" : "Team Seats"}
-                  </span>
-                  <ToneBadge tone="neutral" className="tone-tabular">
-                    8 / 12
-                  </ToneBadge>
-                </div>
-                <ToneMeter value={67} max={100} label={isZh ? "剩 4 个可用" : "4 seats open"} />
-              </div>
-            </div>
 
-            <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
-              <ToneBreakdownBar
+              <TonePricingTable
                 locale={activeLocale}
-                title={
-                  isZh ? "本月算力账单构成（$96.00）" : "Current Cycle Cost Breakdown ($96.00)"
-                }
-                segments={[
+                onSelectTier={(tier, billing) => {
+                  setSelectedPlan(tier.id);
+                  onSelectPlan?.(tier.id, billing);
+                }}
+                tiers={[
                   {
-                    id: "compute",
-                    label: isZh ? "边缘计算" : "Edge Compute",
-                    value: 46,
-                    colorVar: "var(--tone-chart-1)",
+                    id: "starter",
+                    name: "Starter",
+                    monthlyPrice: 0,
+                    yearlyPrice: 0,
+                    unit: isZh ? "/月" : "/mo",
+                    ctaLabel:
+                      selectedPlan === "starter"
+                        ? isZh
+                          ? "当前方案"
+                          : "Current Plan"
+                        : isZh
+                          ? "切换免费版"
+                          : "Switch to Starter",
+                    features: isZh
+                      ? ["全部基础与流体组件", "100 万次月边缘请求", "社区技术支持"]
+                      : [
+                          "All core & fluid primitives",
+                          "1M monthly edge requests",
+                          "Community support",
+                        ],
                   },
                   {
-                    id: "ai",
-                    label: isZh ? "AI 推理" : "AI Inference",
-                    value: 32,
-                    colorVar: "var(--tone-chart-4)",
+                    id: "pro",
+                    name: "Pro",
+                    monthlyPrice: 29,
+                    yearlyPrice: 24,
+                    unit: isZh ? "/席位·月" : "/seat/mo",
+                    featured: true,
+                    ctaLabel:
+                      selectedPlan === "pro"
+                        ? isZh
+                          ? "当前方案"
+                          : "Current Plan"
+                        : isZh
+                          ? "升级 Pro"
+                          : "Upgrade to Pro",
+                    features: isZh
+                      ? [
+                          "全量 L3 套件与业务 Blocks",
+                          "5,000 万 Token 池与审计留存",
+                          "SwiftUI / Compose 原生导出",
+                        ]
+                      : [
+                          "All L3 kits & business blocks",
+                          "50M token pool + audit trail",
+                          "SwiftUI & Compose exports",
+                        ],
                   },
                   {
-                    id: "storage",
-                    label: isZh ? "对象存储" : "Storage",
-                    value: 18,
-                    colorVar: "var(--tone-chart-2)",
+                    id: "enterprise",
+                    name: "Enterprise",
+                    monthlyPrice: 120,
+                    yearlyPrice: 96,
+                    unit: isZh ? "/席位·月" : "/seat/mo",
+                    ctaLabel:
+                      selectedPlan === "enterprise"
+                        ? isZh
+                          ? "已选择"
+                          : "Selected"
+                        : isZh
+                          ? "联系顾问"
+                          : "Contact Sales",
+                    features: isZh
+                      ? [
+                          "SAML SSO 与细粒度 RBAC",
+                          "专属私有 Registry 镜像",
+                          "99.99% SLA 与设计审校",
+                        ]
+                      : [
+                          "SAML SSO & fine-grained RBAC",
+                          "Private registry mirror",
+                          "99.99% SLA & design audit",
+                        ],
                   },
                 ]}
-                valueFormatter={(v) => `$${v}`}
+                comparisonRows={[
+                  {
+                    id: "sso",
+                    label: "SSO / WebAuthn MFA",
+                    values: { starter: false, pro: true, enterprise: true },
+                  },
+                  {
+                    id: "audit",
+                    label: isZh ? "审计日志留存" : "Audit Retention",
+                    values: {
+                      starter: isZh ? "7 天" : "7d",
+                      pro: isZh ? "90 天" : "90d",
+                      enterprise: isZh ? "无限期" : "Unlimited",
+                    },
+                  },
+                  {
+                    id: "native",
+                    label: isZh ? "跨端原生导出" : "Native Token Exports",
+                    values: { starter: false, pro: true, enterprise: true },
+                  },
+                ]}
               />
             </div>
+          )}
 
-            <TonePricingTable
+          {tab === "rbac" && (
+            <TonePermissionMatrix
               locale={activeLocale}
-              onSelectTier={(tier, billing) => {
-                setSelectedPlan(tier.id);
-                onSelectPlan?.(tier.id, billing);
+              roles={roles}
+              resources={resources}
+              value={policy}
+              inherited={inheritedPolicy}
+              onSave={(next) => {
+                setPolicy(next);
+                onSavePolicy?.(next);
               }}
-              tiers={[
-                {
-                  id: "starter",
-                  name: "Starter",
-                  monthlyPrice: 0,
-                  yearlyPrice: 0,
-                  unit: isZh ? "/月" : "/mo",
-                  ctaLabel:
-                    selectedPlan === "starter"
-                      ? isZh
-                        ? "当前方案"
-                        : "Current Plan"
-                      : isZh
-                        ? "切换免费版"
-                        : "Switch to Starter",
-                  features: isZh
-                    ? ["全部基础与流体组件", "100 万次月边缘请求", "社区技术支持"]
-                    : [
-                        "All core & fluid primitives",
-                        "1M monthly edge requests",
-                        "Community support",
-                      ],
-                },
-                {
-                  id: "pro",
-                  name: "Pro",
-                  monthlyPrice: 29,
-                  yearlyPrice: 24,
-                  unit: isZh ? "/席位·月" : "/seat/mo",
-                  featured: true,
-                  ctaLabel:
-                    selectedPlan === "pro"
-                      ? isZh
-                        ? "当前方案"
-                        : "Current Plan"
-                      : isZh
-                        ? "升级 Pro"
-                        : "Upgrade to Pro",
-                  features: isZh
-                    ? [
-                        "全量 L3 套件与业务 Blocks",
-                        "5,000 万 Token 池与审计留存",
-                        "SwiftUI / Compose 原生导出",
-                      ]
-                    : [
-                        "All L3 kits & business blocks",
-                        "50M token pool + audit trail",
-                        "SwiftUI & Compose exports",
-                      ],
-                },
-                {
-                  id: "enterprise",
-                  name: "Enterprise",
-                  monthlyPrice: 120,
-                  yearlyPrice: 96,
-                  unit: isZh ? "/席位·月" : "/seat/mo",
-                  ctaLabel:
-                    selectedPlan === "enterprise"
-                      ? isZh
-                        ? "已选择"
-                        : "Selected"
-                      : isZh
-                        ? "联系顾问"
-                        : "Contact Sales",
-                  features: isZh
-                    ? ["SAML SSO 与细粒度 RBAC", "专属私有 Registry 镜像", "99.99% SLA 与设计审校"]
-                    : [
-                        "SAML SSO & fine-grained RBAC",
-                        "Private registry mirror",
-                        "99.99% SLA & design audit",
-                      ],
-                },
-              ]}
-              comparisonRows={[
-                {
-                  id: "sso",
-                  label: "SSO / WebAuthn MFA",
-                  values: { starter: false, pro: true, enterprise: true },
-                },
-                {
-                  id: "audit",
-                  label: isZh ? "审计日志留存" : "Audit Retention",
-                  values: {
-                    starter: isZh ? "7 天" : "7d",
-                    pro: isZh ? "90 天" : "90d",
-                    enterprise: isZh ? "无限期" : "Unlimited",
-                  },
-                },
-                {
-                  id: "native",
-                  label: isZh ? "跨端原生导出" : "Native Token Exports",
-                  values: { starter: false, pro: true, enterprise: true },
-                },
-              ]}
             />
-          </div>
-        )}
+          )}
 
-        {tab === "rbac" && (
-          <TonePermissionMatrix
-            locale={activeLocale}
-            roles={roles}
-            resources={resources}
-            value={policy}
-            inherited={inheritedPolicy}
-            onSave={(next) => {
-              setPolicy(next);
-              onSavePolicy?.(next);
-            }}
-          />
-        )}
-
-        {tab === "keys" && (
-          <ToneApiKeyList
-            locale={activeLocale}
-            items={apiKeys}
-            onCreate={({ name, scope }) => {
-              const suffix = String(apiKeys.length + 1).padStart(2, "0");
-              const created: ToneApiKeyItem = {
-                id: `k-${Date.now()}-${suffix}`,
-                name,
-                prefix: `tn_live_${suffix}••`,
-                secret: "tn_live_••••••••••••••••••••••••",
-                scope,
-                lastUsed: isZh ? "待服务端签发" : "Pending server issue",
-                status: "active",
-              };
-              setApiKeys((prev) => [created, ...prev]);
-              return created;
-            }}
-            onRotate={(id) => {
-              setApiKeys((prev) =>
-                prev.map((k, idx) =>
-                  k.id === id
-                    ? {
-                        ...k,
-                        prefix: `tn_live_r${idx + 1}•`,
-                        secret: "tn_live_••••••••••••••••••••••••",
-                        lastUsed: isZh ? "待服务端轮换" : "Pending rotation",
-                        status: "active",
-                      }
-                    : k
-                )
-              );
-            }}
-            onRevoke={(id) => setApiKeys((prev) => prev.filter((k) => k.id !== id))}
-          />
-        )}
-      </ToneTransitionPanel>
-    </div>
+          {tab === "keys" && (
+            <ToneApiKeyList
+              locale={activeLocale}
+              items={apiKeys}
+              onCreate={({ name, scope }) => {
+                const suffix = String(apiKeys.length + 1).padStart(2, "0");
+                const created: ToneApiKeyItem = {
+                  id: `k-${Date.now()}-${suffix}`,
+                  name,
+                  prefix: `tn_live_${suffix}••`,
+                  secret: "tn_live_••••••••••••••••••••••••",
+                  scope,
+                  lastUsed: isZh ? "待服务端签发" : "Pending server issue",
+                  status: "active",
+                };
+                setApiKeys((prev) => [created, ...prev]);
+                return created;
+              }}
+              onRotate={(id) => {
+                setApiKeys((prev) =>
+                  prev.map((k, idx) =>
+                    k.id === id
+                      ? {
+                          ...k,
+                          prefix: `tn_live_r${idx + 1}•`,
+                          secret: "tn_live_••••••••••••••••••••••••",
+                          lastUsed: isZh ? "待服务端轮换" : "Pending rotation",
+                          status: "active",
+                        }
+                      : k
+                  )
+                );
+              }}
+              onRevoke={(id) => setApiKeys((prev) => prev.filter((k) => k.id !== id))}
+            />
+          )}
+        </ToneTransitionPanel>
+      </div>
+    </RootTag>
   );
 }
 
@@ -2513,6 +2638,8 @@ export interface ToneOnboardingWizardPayload {
 }
 
 export interface ToneOnboardingWizardBlockProps {
+  /** Render inside a bounded embedded frame (default `true`); pass `false` for full-viewport standalone page */
+  contained?: boolean;
   /** Solid neutral paper card (default `"solid"`) or overlay glass surface when floated */
   surface?: "solid" | "glass";
   onComplete?: (payload: ToneOnboardingWizardPayload) => void;
@@ -2524,6 +2651,7 @@ const WIZARD_STEPS = ["identity", "role", "team", "ready"] as const;
 type WizardStep = (typeof WIZARD_STEPS)[number];
 
 export function ToneOnboardingWizardBlock({
+  contained = true,
   surface = "solid",
   onComplete,
   locale,
@@ -2579,14 +2707,30 @@ export function ToneOnboardingWizardBlock({
     onComplete?.({ workspaceName, region, role, invites });
   };
 
+  const RootTag = contained ? "div" : "main";
+
   return (
-    <div
+    <RootTag
       className={toneCn(
-        "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] p-5 sm:p-8",
+        "relative flex w-full flex-col items-center justify-center overflow-hidden",
+        contained
+          ? "tone-stage min-h-[440px] rounded-[var(--tone-radius-xl)] p-5 sm:p-8"
+          : "min-h-dvh rounded-none border-0 bg-[var(--tone-bg-stage)] px-5 py-12 text-[var(--tone-ink)] shadow-none sm:px-10 sm:py-16",
         className
       )}
     >
       <div aria-hidden="true" className="tone-optical-grid pointer-events-none absolute inset-0" />
+      {!contained && (
+        <div className="relative z-10 mb-6 flex flex-col items-center gap-2.5 text-center">
+          <ToneMark className="h-7 w-7" />
+          <h1
+            style={{ fontSize: "var(--tone-text-xl)" }}
+            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+          >
+            {isZh ? "初始化工作区" : "Workspace Setup"}
+          </h1>
+        </div>
+      )}
       <div className="relative z-10 mb-4 flex w-full max-w-[440px] items-center gap-2">
         {WIZARD_STEPS.map((s, idx) => (
           <div
@@ -2594,7 +2738,7 @@ export function ToneOnboardingWizardBlock({
             className="h-1 flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]"
           >
             <div
-              className="h-full w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]"
+              className="h-full w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)] transition-transform duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
               style={{
                 transform: idx <= stepIdx ? "scaleX(1)" : "scaleX(0)",
                 transformOrigin: "left center",
@@ -2604,7 +2748,7 @@ export function ToneOnboardingWizardBlock({
         ))}
         <span
           style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-          className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
+          className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
         >
           {pct}%
         </span>
@@ -2786,13 +2930,15 @@ export function ToneOnboardingWizardBlock({
           )}
         </ToneFluidTray>
       </div>
-    </div>
+    </RootTag>
   );
 }
 
 /* --- 6. ToneAgentStudioBlock (ContextTray + ChatThread + ToolCall + ArtifactCanvas + AgentGraph) --- */
 
 export interface ToneAgentStudioBlockProps {
+  /** Render inside a bounded embedded card (default `true`); pass `false` for full-viewport standalone studio */
+  contained?: boolean;
   /** Optional studio title */
   title?: string;
   /** Initial active right-pane canvas view */
@@ -2802,6 +2948,7 @@ export interface ToneAgentStudioBlockProps {
 }
 
 export function ToneAgentStudioBlock({
+  contained = true,
   title,
   defaultArtifactView = "preview",
   locale,
@@ -3139,25 +3286,31 @@ export function ToneAgentStudioBlock({
     [activeLocale, approvalStatus, branchIdx, branchReplies, citations, extraMessages, isZh]
   );
 
+  const TitleTag = contained ? "span" : "h1";
+  const MainTag = contained ? "div" : "main";
+
   return (
     <div
-      data-slot="card"
+      data-slot={contained ? "card" : undefined}
       className={toneCn(
-        "tone-card flex h-[880px] w-full min-w-0 flex-col overflow-hidden md:h-[640px]",
+        "flex w-full min-w-0 flex-col",
+        contained
+          ? "tone-card h-[880px] overflow-hidden md:h-[640px]"
+          : "min-h-dvh rounded-none border-0 bg-[var(--tone-bg)] shadow-none lg:h-dvh lg:overflow-hidden",
         className
       )}
     >
       {/* Top Studio Bar with DynamicPill + TokenMeter + Artifact/Graph Switch */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 sm:px-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 sm:px-4">
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <div className="flex min-w-0 items-center gap-2">
             <ToneIcon icon={Cpu} size="sm" weight="duotone" className="shrink-0" />
-            <span
-              style={{ fontSize: "var(--tone-text-caption)" }}
+            <TitleTag
+              style={{ fontSize: contained ? "var(--tone-text-caption)" : "var(--tone-text-sm)" }}
               className="truncate font-semibold text-[var(--tone-ink)]"
             >
               {title ?? (isZh ? "智能体工作室" : "Agent Studio")}
-            </span>
+            </TitleTag>
           </div>
           <div className="max-w-full min-w-0">
             <ToneDynamicPill
@@ -3210,7 +3363,7 @@ export function ToneAgentStudioBlock({
       </div>
 
       {/* Main Split Studio Canvas */}
-      <div className="min-h-0 flex-1">
+      <MainTag className={toneCn("min-h-0 flex-1", !contained && "min-h-[600px] lg:min-h-0")}>
         <ToneSplitPane
           className="h-full rounded-none border-0"
           defaultRatio={showContext ? 0.24 : 0.48}
@@ -3301,7 +3454,7 @@ export function ToneAgentStudioBlock({
               <ToneTransitionPanel
                 activeKey={rightPanelMode}
                 direction={rightPanelMode === "graph" ? 1 : -1}
-                className="h-full"
+                className={contained ? "h-full" : "h-full [&>div]:h-full [&>div>div]:h-full"}
               >
                 {rightPanelMode === "artifact" ? (
                   <div className="h-full p-2 sm:p-3">
@@ -3394,7 +3547,7 @@ export function ToneAgentStudioBlock({
             ) : undefined
           }
         />
-      </div>
+      </MainTag>
     </div>
   );
 }
@@ -3402,19 +3555,23 @@ export function ToneAgentStudioBlock({
 /* --- 10. ToneKnowledgeDocsBlock (DocTree + DocumentHeader + SelectionToolbar + SlashMenu + Annotations) --- */
 
 export interface ToneKnowledgeDocsBlockProps {
-  /** Heading level for the document title (default `"h1"`) */
+  /** Render inside a bounded embedded card (default `true`); pass `false` for full-viewport standalone workspace */
+  contained?: boolean;
+  /** Heading level for the document title (defaults to `"h2"` when contained, `"h1"` when standalone) */
   headingAs?: "h1" | "h2" | "h3";
   locale?: ToneLocale;
   className?: string;
 }
 
 export function ToneKnowledgeDocsBlock({
-  headingAs = "h1",
+  contained = true,
+  headingAs,
   locale,
   className = "",
 }: ToneKnowledgeDocsBlockProps) {
   const activeLocale = useToneLocale(locale);
   const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
+  const resolvedHeadingAs = headingAs ?? (contained ? "h2" : "h1");
 
   const [activeDocId, setActiveDocId] = React.useState("doc-wal");
   const [docTitle, setDocTitle] = React.useState(
@@ -3540,23 +3697,28 @@ export function ToneKnowledgeDocsBlock({
     setRightTab("annotations");
   };
 
+  const DocMainTag = contained ? "div" : "main";
+
   return (
     <div
-      data-slot="card"
+      data-slot={contained ? "card" : undefined}
       className={toneCn(
-        "tone-card h-[960px] w-full min-w-0 overflow-hidden lg:h-[620px]",
+        "w-full min-w-0",
+        contained
+          ? "tone-card h-[960px] overflow-hidden lg:h-[620px]"
+          : "min-h-dvh rounded-none border-0 bg-[var(--tone-bg)] shadow-none lg:h-dvh lg:overflow-hidden",
         className
       )}
     >
       <ToneSplitPane
-        className="h-full rounded-none border-0"
+        className={toneCn("rounded-none border-0", contained ? "h-full" : "min-h-dvh lg:h-full")}
         stackBelow={780}
         defaultRatio={0.22}
         defaultThirdRatio={0.28}
         collapsible="both"
         locale={activeLocale}
         first={
-          <div className="flex h-full min-w-0 flex-col bg-[var(--tone-bg-sidebar)] p-3">
+          <div className="tone-scrollbar flex h-full min-w-0 flex-col overflow-y-auto bg-[var(--tone-bg-sidebar)] p-3">
             <div className="mb-2.5 flex items-center justify-between px-1">
               <span
                 style={{ fontSize: "var(--tone-text-caption)" }}
@@ -3577,10 +3739,15 @@ export function ToneKnowledgeDocsBlock({
           </div>
         }
         second={
-          <div className="tone-scrollbar relative h-full min-w-0 overflow-y-auto bg-[var(--tone-bg)] p-4 sm:p-7">
+          <DocMainTag
+            className={toneCn(
+              "tone-scrollbar relative h-full min-w-0 overflow-y-auto bg-[var(--tone-bg)]",
+              contained ? "p-4 sm:p-7" : "px-5 py-7 sm:px-8 lg:px-12 lg:py-10"
+            )}
+          >
             <div className="mx-auto max-w-[65ch] space-y-6">
               <ToneDocumentHeader
-                headingAs={headingAs}
+                headingAs={resolvedHeadingAs}
                 locale={activeLocale}
                 title={docTitle}
                 onTitleChange={setDocTitle}
@@ -3737,7 +3904,7 @@ export function ToneKnowledgeDocsBlock({
                 meta="RFC-042"
               />
             </div>
-          </div>
+          </DocMainTag>
         }
         third={
           <div className="flex h-full min-w-0 flex-col bg-[var(--tone-bg-sidebar)] p-3">
@@ -3760,7 +3927,11 @@ export function ToneKnowledgeDocsBlock({
             <ToneTransitionPanel
               activeKey={rightTab}
               direction={rightTab === "toc" ? 1 : -1}
-              className="min-h-0 flex-1"
+              className={
+                contained
+                  ? "min-h-0 flex-1"
+                  : "min-h-0 flex-1 [&>div]:h-full [&>div>div]:flex [&>div>div]:h-full [&>div>div]:flex-col"
+              }
             >
               {rightTab === "annotations" ? (
                 <ToneAnnotationThread
@@ -3843,6 +4014,8 @@ export interface ToneIssueItem extends Record<string, unknown> {
 }
 
 export interface ToneIssueWorkspaceBlockProps {
+  /** Render inside a bounded embedded card (default `true`); pass `false` for full-viewport standalone workspace */
+  contained?: boolean;
   /** Optional custom issue list overriding curated defaults */
   issues?: ReadonlyArray<ToneIssueItem>;
   defaultView?: "table" | "kanban" | "activity";
@@ -3938,6 +4111,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
 }
 
 export function ToneIssueWorkspaceBlock({
+  contained = true,
   issues: customIssues,
   defaultView = "table",
   locale,
@@ -4217,23 +4391,29 @@ export function ToneIssueWorkspaceBlock({
     />
   ) : null;
 
+  const RootTag = contained ? "div" : "main";
+  const HeadingTag = contained ? "h3" : "h1";
+
   return (
-    <div
+    <RootTag
       className={toneCn(
-        "tone-card flex flex-col gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-4 sm:p-5",
+        "flex w-full min-w-0 flex-col gap-4",
+        contained
+          ? "tone-card overflow-hidden rounded-[var(--tone-radius-xl)] p-4 sm:p-5"
+          : "min-h-dvh rounded-none border-0 bg-[var(--tone-bg)] px-5 py-5 shadow-none sm:px-7 sm:py-6 lg:h-dvh lg:overflow-hidden",
         className
       )}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-3.5">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-3.5">
         <div className="flex items-center gap-2.5">
           <ToneIcon icon={FolderKanban} size="md" weight="duotone" />
-          <h3
-            style={{ fontSize: "var(--tone-text-base)" }}
-            className="font-semibold text-[var(--tone-ink)]"
+          <HeadingTag
+            style={{ fontSize: contained ? "var(--tone-text-base)" : "var(--tone-text-lg)" }}
+            className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
           >
             {isZh ? "迭代交付工作台" : "Issue Workspace"}
-          </h3>
+          </HeadingTag>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -4275,30 +4455,36 @@ export function ToneIssueWorkspaceBlock({
       </div>
 
       {/* Structured FilterBar with Saved Views */}
-      <ToneFilterBar
-        fields={filterFields}
-        rules={rules}
-        onChange={setRules}
-        allowSaveView
-        savedViews={[
-          {
-            id: "sv-urgent",
-            label: isZh ? "高优阻断" : "High Priority",
-            rules: [{ id: "r-hi", fieldId: "priority", operator: "in", value: "urgent,high" }],
-          },
-          {
-            id: "sv-review",
-            label: isZh ? "待评审" : "In Review",
-            rules: [{ id: "r-rev", fieldId: "status", operator: "is", value: "review" }],
-          },
-        ]}
-        locale={activeLocale}
-      />
+      <div className="shrink-0">
+        <ToneFilterBar
+          fields={filterFields}
+          rules={rules}
+          onChange={setRules}
+          allowSaveView
+          savedViews={[
+            {
+              id: "sv-urgent",
+              label: isZh ? "高优阻断" : "High Priority",
+              rules: [{ id: "r-hi", fieldId: "priority", operator: "in", value: "urgent,high" }],
+            },
+            {
+              id: "sv-review",
+              label: isZh ? "待评审" : "In Review",
+              rules: [{ id: "r-rev", fieldId: "status", operator: "is", value: "review" }],
+            },
+          ]}
+          locale={activeLocale}
+        />
+      </div>
 
       {/* Primary View Area */}
-      <ToneTransitionPanel activeKey={view} direction={view === "table" ? -1 : 1}>
+      <ToneTransitionPanel
+        activeKey={view}
+        direction={view === "table" ? -1 : 1}
+        className={contained ? undefined : "min-h-0 flex-1 [&>div]:h-full [&>div>div]:h-full"}
+      >
         {view === "table" && (
-          <div className="h-[420px]">
+          <div className={contained ? "h-[420px]" : "h-full min-h-[520px] lg:min-h-0"}>
             <ToneMasterDetail
               className="h-full"
               defaultRatio={0.64}
@@ -4312,7 +4498,7 @@ export function ToneIssueWorkspaceBlock({
                   data={filteredIssues}
                   columns={gridColumns}
                   getRowId={(r) => r.id}
-                  height={360}
+                  height={contained ? 360 : 540}
                   selectable
                   enableColumnVisibility
                   showFooter
@@ -4344,80 +4530,84 @@ export function ToneIssueWorkspaceBlock({
         )}
 
         {view === "kanban" && (
-          <ToneKanbanBoard
-            columns={kanbanColumns}
-            cards={kanbanCards}
-            selectedCardId={selectedId}
-            onSelectCard={(card) => setSelectedId(card.id)}
-            onMoveCard={(cardId, toCol) =>
-              updateIssueField(cardId, "status", toCol as ToneIssueItem["status"])
-            }
-            onAddCard={(colId, title) => {
-              const nextId = `iss-${Date.now()}`;
-              const code = `TN-${406 + issues.length}`;
-              setIssues((prev) => [
-                {
-                  id: nextId,
-                  code,
-                  title,
-                  status: colId as ToneIssueItem["status"],
-                  priority: "medium",
-                  assignee: isZh ? "沈清音" : "Alex Chen",
-                  pillar: "core",
-                  estimatePts: 2,
-                  tags: ["New"],
-                  updatedAt: isZh ? "刚刚" : "Just now",
-                },
-                ...prev,
-              ]);
-              setSelectedId(nextId);
-            }}
-            locale={activeLocale}
-          />
+          <div className={contained ? undefined : "tone-scrollbar h-full overflow-auto pb-2"}>
+            <ToneKanbanBoard
+              columns={kanbanColumns}
+              cards={kanbanCards}
+              selectedCardId={selectedId}
+              onSelectCard={(card) => setSelectedId(card.id)}
+              onMoveCard={(cardId, toCol) =>
+                updateIssueField(cardId, "status", toCol as ToneIssueItem["status"])
+              }
+              onAddCard={(colId, title) => {
+                const nextId = `iss-${Date.now()}`;
+                const code = `TN-${406 + issues.length}`;
+                setIssues((prev) => [
+                  {
+                    id: nextId,
+                    code,
+                    title,
+                    status: colId as ToneIssueItem["status"],
+                    priority: "medium",
+                    assignee: isZh ? "沈清音" : "Alex Chen",
+                    pillar: "core",
+                    estimatePts: 2,
+                    tags: ["New"],
+                    updatedAt: isZh ? "刚刚" : "Just now",
+                  },
+                  ...prev,
+                ]);
+                setSelectedId(nextId);
+              }}
+              locale={activeLocale}
+            />
+          </div>
         )}
 
         {view === "activity" && (
-          <ToneActivityFeed
-            searchable
-            locale={activeLocale}
-            items={[
-              {
-                id: "af-1",
-                dateGroup: isZh ? "今天" : "Today",
-                actor: isZh ? "沈清音" : "Alex Chen",
-                action: isZh ? "更新任务优先级" : "changed priority on",
-                target: "TN-401",
-                scope: "workflow",
-                tone: "warning",
-                timestamp: isZh ? "8 分钟前" : "8m ago",
-                changes: [{ field: "priority", before: "high", after: "urgent" }],
-              },
-              {
-                id: "af-2",
-                dateGroup: isZh ? "今天" : "Today",
-                actor: isZh ? "林知夏" : "Maya Lin",
-                action: isZh ? "提交审校补丁" : "submitted review for",
-                target: "TN-402",
-                scope: "review",
-                tone: "info",
-                timestamp: isZh ? "26 分钟前" : "26m ago",
-                changes: [{ field: "status", before: "in_progress", after: "review" }],
-                metadata: { commit: "8f4c12a", filesChanged: 3, testsPassed: 26 },
-              },
-              {
-                id: "af-3",
-                dateGroup: isZh ? "昨天" : "Yesterday",
-                actor: isZh ? "周明远" : "Daniel Zhou",
-                action: isZh ? "完成回归验证并关闭" : "verified and closed",
-                target: "TN-403",
-                scope: "release",
-                tone: "success",
-                timestamp: isZh ? "昨天 19:40" : "Yesterday 19:40",
-              },
-            ]}
-          />
+          <div className={contained ? undefined : "tone-scrollbar h-full overflow-y-auto pb-2"}>
+            <ToneActivityFeed
+              searchable
+              locale={activeLocale}
+              items={[
+                {
+                  id: "af-1",
+                  dateGroup: isZh ? "今天" : "Today",
+                  actor: isZh ? "沈清音" : "Alex Chen",
+                  action: isZh ? "更新任务优先级" : "changed priority on",
+                  target: "TN-401",
+                  scope: "workflow",
+                  tone: "warning",
+                  timestamp: isZh ? "8 分钟前" : "8m ago",
+                  changes: [{ field: "priority", before: "high", after: "urgent" }],
+                },
+                {
+                  id: "af-2",
+                  dateGroup: isZh ? "今天" : "Today",
+                  actor: isZh ? "林知夏" : "Maya Lin",
+                  action: isZh ? "提交审校补丁" : "submitted review for",
+                  target: "TN-402",
+                  scope: "review",
+                  tone: "info",
+                  timestamp: isZh ? "26 分钟前" : "26m ago",
+                  changes: [{ field: "status", before: "in_progress", after: "review" }],
+                  metadata: { commit: "8f4c12a", filesChanged: 3, testsPassed: 26 },
+                },
+                {
+                  id: "af-3",
+                  dateGroup: isZh ? "昨天" : "Yesterday",
+                  actor: isZh ? "周明远" : "Daniel Zhou",
+                  action: isZh ? "完成回归验证并关闭" : "verified and closed",
+                  target: "TN-403",
+                  scope: "release",
+                  tone: "success",
+                  timestamp: isZh ? "昨天 19:40" : "Yesterday 19:40",
+                },
+              ]}
+            />
+          </div>
         )}
       </ToneTransitionPanel>
-    </div>
+    </RootTag>
   );
 }

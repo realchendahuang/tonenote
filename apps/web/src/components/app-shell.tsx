@@ -18,6 +18,7 @@ import { TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE, type Locale } from "@tonenot
 import { Menu, Moon, Palette, Search, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { findComponentIndexEntry, getCatalogKind } from "@/components/docs/catalog-index";
 import type { StudioPanelKind } from "@/components/global-theme-studio";
 import {
   CLOSE_LANG_SWITCHER_EVENT,
@@ -102,6 +103,14 @@ function resolvePageBucket(pathname: string): PageBucket {
 
 function isHomePath(pathname: string): boolean {
   return normalizePathname(pathname) === "/";
+}
+
+export function isStandalonePatternDetailPath(pathname: string): boolean {
+  const stripped = normalizePathname(pathname);
+  const match = stripped.match(/^\/patterns\/([^/]+)$/);
+  if (!match?.[1]) return false;
+  const entry = findComponentIndexEntry(match[1]);
+  return Boolean(entry && getCatalogKind(entry) === "pattern");
 }
 
 type GlobalCommandMenuProps = {
@@ -678,6 +687,22 @@ function MobileMenu({
  * ========================================================================== */
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  if (isStandalonePatternDetailPath(pathname)) {
+    return (
+      <div className="min-h-dvh w-full bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)]">
+        {children}
+      </div>
+    );
+  }
+
+  return <StandardAppShell pathname={pathname}>{children}</StandardAppShell>;
+}
+
+function StandardAppShell({ pathname, children }: { pathname: string; children: React.ReactNode }) {
   const { locale, mode, toggleMode } = useGallery();
   const messages = getSiteMessages(locale);
   const isNonMac = useIsNonMac();
@@ -685,9 +710,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sectionSettleTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.control,
     ease: TONE_EASE_OUT,
-  });
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
   });
   const section = resolveSection(pathname);
   const pageBucket = resolvePageBucket(pathname);

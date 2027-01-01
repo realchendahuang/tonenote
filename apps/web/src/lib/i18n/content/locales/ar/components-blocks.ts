@@ -959,6 +959,9 @@ const dict: ContentDictionary = {
   "Optional extra class names.": "أسماء أصناف إضافية اختيارية.",
   "Checking component contracts and contrast ratios…": "التحقق من عقود المكوّنات ونسب التباين…",
   "Thinking…\u0000正在思考与校验…": "جارٍ التفكير…\u0000جارٍ التفكير والتحقق…",
+  "Message body content (plain text or structured JSX).": "محتوى نص الرسالة (نص عادي أو JSX منظم).",
+  "Optional timestamp string.": "سلسلة طابع زمني اختيارية.",
+  "Plain text copied by the inline copy button.": "النص العادي الذي ينسخه زر النسخ المضمن.",
 };
 
 export default dict;
