@@ -1,16 +1,7 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
 import { TONE_COMPONENT_CONTRACTS, type Locale } from "@tonenote/core";
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Code2,
-  Copy,
-  FileText,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Code2, Copy, FileText } from "lucide-react";
 import * as React from "react";
 import {
   ORDERED_COMPONENT_INDEX,
@@ -779,7 +770,9 @@ export function CatalogDetailView({
 
   const allLabel = isPattern ? t("全部场景", "All Patterns") : t("全部组件", "All Components");
   const pagerFallbackCardCls =
-    "tone-focus tone-hover-card group flex min-h-[44px] min-w-0 flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]";
+    "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer select-none flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+  const relatedChipCls =
+    "tone-touch-target tone-focus inline-flex h-8 cursor-pointer select-none items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-sm)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
   const FlagshipComponent = flagshipDemo?.Component;
   const demoCode = flagshipDemo?.source ?? activeDocEntry?.code ?? "";
@@ -872,11 +865,6 @@ export function CatalogDetailView({
                     absoluteStrokeWidth
                   />
                   <span>{resolvedRegistryItem}.md</span>
-                  <ArrowUpRight
-                    className="size-3 opacity-70"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
                 </a>
               ) : null}
               <a
@@ -885,9 +873,13 @@ export function CatalogDetailView({
                 rel="noreferrer"
                 className={CATALOG_META_PILL_CLS}
               >
-                <Code2 className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
+                <Code2
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
                 <span>{t("GitHub 源码", "GitHub")}</span>
-                <ArrowUpRight className="size-3 opacity-70" strokeWidth={1.5} absoluteStrokeWidth />
               </a>
             </>
           }
@@ -964,14 +956,9 @@ export function CatalogDetailView({
                   params={{ name: target.slug }}
                   onPointerEnter={() => preloadCatalogSlug(target.slug)}
                   onFocus={() => preloadCatalogSlug(target.slug)}
-                  className={CATALOG_META_PILL_CLS}
+                  className={relatedChipCls}
                 >
                   <span>{t(target.nameZh, target.name)}</span>
-                  <ArrowRight
-                    className="tone-rtl-flip size-3"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
                 </PlainLink>
               );
             })}
@@ -1131,14 +1118,8 @@ export function CatalogDetailView({
           }
           prevFallback={
             <PlainLink to={indexRoute} className={`${pagerFallbackCardCls} items-start text-start`}>
-              <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                <ArrowLeft
-                  aria-hidden="true"
-                  className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span>{t("返回", "Back")}</span>
+              <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+                {t("返回", "Back")}
               </span>
               <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                 {allLabel}
@@ -1147,14 +1128,8 @@ export function CatalogDetailView({
           }
           nextFallback={
             <PlainLink to={indexRoute} className={`${pagerFallbackCardCls} items-end text-end`}>
-              <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                <span>{t("返回", "Back")}</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
+              <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+                {t("返回", "Back")}
               </span>
               <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                 {allLabel}

@@ -267,7 +267,7 @@ function SidebarTree({
           </div>
         )}
 
-        {/* 5 Collapsible Groups */}
+        {/* 6 Collapsible Groups */}
         {groupedMatches.length > 0 ? (
           <div className="flex flex-col gap-1.5">
             {groupedMatches.map(({ group, items }) => {
@@ -320,15 +320,6 @@ function SidebarTree({
                             aria-current={active ? "page" : undefined}
                             className={CONTENT_SIDEBAR_ROW(active)}
                           >
-                            <SystemTopicIcon
-                              name={topic.iconName}
-                              className={[
-                                "size-3.5 shrink-0",
-                                active
-                                  ? "text-[var(--tone-accent)]"
-                                  : "text-[var(--tone-ink-muted)]",
-                              ].join(" ")}
-                            />
                             <span className="min-w-0 flex-1 truncate">
                               {t(topic.titleZh, topic.titleEn)}
                             </span>

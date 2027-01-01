@@ -9,6 +9,7 @@ import {
   ContentShell,
   ContentStickyBar,
 } from "@/components/site/content-shell";
+import { ComparisonLayersGraphic } from "@/components/site/editorial-illustrations";
 import { useLocaleKeyCopy } from "@/lib/i18n";
 import {
   COMPARISONS_BASE_COPY,
@@ -247,11 +248,16 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
           {/* 1. Architectural Layer Positioning */}
           <section
             id="layers"
-            className="scroll-mt-[calc(7.5rem+var(--tone-safe-top)+0.5rem)] space-y-3"
+            className="scroll-mt-[calc(7.5rem+var(--tone-safe-top)+0.5rem)] space-y-4"
           >
             <h2 className="text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
               {t("u.layers")}
             </h2>
+            <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+              <div className="w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
+                <ComparisonLayersGraphic track={track} />
+              </div>
+            </div>
             <ul className="tone-tabular divide-y divide-[var(--tone-border-subtle)] border-y border-[var(--tone-border-subtle)]">
               {layers.map((item) => (
                 <li
@@ -487,10 +493,10 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                 href={markdownHref}
                 target="_blank"
                 rel="noreferrer"
-                dir="ltr"
-                className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 font-mono text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
+                title={markdownHref}
+                className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
               >
-                {markdownHref}
+                Markdown
               </a>
               <a
                 href={githubHref}

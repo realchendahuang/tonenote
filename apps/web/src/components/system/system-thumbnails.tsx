@@ -32,7 +32,7 @@ import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 
 /**
- * Pure-DOM, zero-heavy-dependency interactive mini preview thumbnails for all 27
+ * Pure-DOM, zero-heavy-dependency interactive mini preview thumbnails for all 31
  * `/system` specification topics inside the `h-[172px]` `CatalogPreviewCard` stage.
  * Consumes `--tone-*` semantic tokens exclusively and stays reactive to Light/Dark & palettes.
  */
@@ -1432,25 +1432,129 @@ function ComponentArchitectureThumb({ locale }: { locale: Locale }) {
 
 /* ── New / Standalone Thumbnails (getting-started, sound-haptics, i18n-rtl, privacy) ── */
 
+type GettingStartedPillarId = "system" | "components" | "patterns" | "ai";
+
+function GettingStartedGlyph({ id }: { id: GettingStartedPillarId }) {
+  if (id === "system") {
+    return (
+      <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
+        <path
+          d="M 14 2.5 C 19.5 2.5, 22 5, 22 10 C 22 15, 19.5 17.5, 14 17.5 C 8.5 17.5, 6 15, 6 10 C 6 5, 8.5 2.5, 14 2.5 Z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+        <circle cx="14" cy="10" r="2.2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (id === "components") {
+    return (
+      <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
+        <rect
+          x="3"
+          y="4.5"
+          width="22"
+          height="11"
+          rx="5.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+        <circle cx="19.5" cy="10" r="3.2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (id === "patterns") {
+    return (
+      <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
+        <rect
+          x="3"
+          y="3"
+          width="22"
+          height="14"
+          rx="3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+        <line
+          x1="10"
+          y1="3"
+          x2="10"
+          y2="17"
+          stroke="currentColor"
+          strokeOpacity="0.45"
+          strokeWidth="1.2"
+        />
+        <line
+          x1="10"
+          y1="10"
+          x2="25"
+          y2="10"
+          stroke="currentColor"
+          strokeOpacity="0.45"
+          strokeWidth="1.2"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 28 20" className="h-5 w-7 text-current" aria-hidden="true">
+      <path
+        d="M 14 3 L 24 8.5 L 14 14 L 4 8.5 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 5.5 12.5 L 14 17 L 22.5 12.5"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function GettingStartedThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
-  const rows = [
-    { path: "/system", label: t("规范", "System") },
-    { path: "/components", label: t("组件", "UI") },
-    { path: "/patterns", label: t("场景", "Patterns") },
-    { path: "/ai", label: "AI" },
+  const [active, setActive] = React.useState<GettingStartedPillarId>("system");
+  const pillars = [
+    { id: "system" as const, label: t("规范", "System") },
+    { id: "components" as const, label: t("组件", "UI") },
+    { id: "patterns" as const, label: t("场景", "Patterns") },
+    { id: "ai" as const, label: "AI" },
   ] as const;
+
   return (
     <div className={STAGE_WRAP}>
-      <div className={CARD_FRAME}>
-        <div className="divide-y divide-[var(--tone-border-subtle)]">
-          {rows.map((row) => (
-            <div key={row.path} className="flex items-center justify-between px-3 py-1.5">
-              <span className={`${T12} font-mono text-[var(--tone-ink)]`}>{row.path}</span>
-              <span className={`${T12} text-[var(--tone-ink-muted)]`}>{row.label}</span>
-            </div>
-          ))}
-        </div>
+      <div className={`${CARD_FRAME} grid grid-cols-2 gap-1.5 p-2`} role="group">
+        {pillars.map((pillar) => {
+          const isSelected = active === pillar.id;
+          return (
+            <button
+              key={pillar.id}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => setActive(pillar.id)}
+              className={`tone-focus flex min-h-[48px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-1.5 ${TR_COLORS} ${
+                isSelected
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              <GettingStartedGlyph id={pillar.id} />
+              <span className={`max-w-full truncate ${T12} leading-none font-medium`}>
+                {pillar.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -1458,74 +1562,121 @@ function GettingStartedThumb({ locale }: { locale: Locale }) {
 
 function SoundHapticsThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
+  const [muted, setMuted] = React.useState(false);
+
   return (
     <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} space-y-2.5 p-3`}>
+      <button
+        type="button"
+        aria-pressed={!muted}
+        onClick={() => setMuted((v) => !v)}
+        className={`${CARD_FRAME} tone-focus cursor-pointer space-y-2.5 p-3 ${TR_LAYOUT}`}
+      >
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[var(--tone-ink)]">
-            <Volume2
-              aria-hidden="true"
-              className="size-3.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
+            {muted ? (
+              <VolumeX
+                aria-hidden="true"
+                className="size-3.5 text-[var(--tone-ink-muted)]"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
+            ) : (
+              <Volume2
+                aria-hidden="true"
+                className="size-3.5"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
+            )}
             <span className={`${T12} font-medium`}>{t("微声反馈", "Acoustics")}</span>
           </span>
-          <span className={`${T12} tone-tabular text-[var(--tone-ink-muted)]`}>25ms</span>
+          <span className={`${T12} tone-tabular text-[var(--tone-ink-muted)]`}>
+            {muted ? "0ms" : "25ms"}
+          </span>
         </div>
-        <div className="flex h-8 items-end justify-between gap-1.5 px-1">
+        <div className="flex h-8 items-end justify-between gap-1.5 px-1" aria-hidden="true">
           {[35, 65, 90, 50, 75, 40, 80].map((h, idx) => (
             <span
               key={idx}
-              style={{ height: `${h}%` }}
-              className="flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]/80"
+              style={{ height: muted ? "18%" : `${h}%` }}
+              className={`flex-1 rounded-[var(--tone-radius-sm)] ${TR_LAYOUT} ${
+                muted ? "bg-[var(--tone-border-strong)]" : "bg-[var(--tone-primary)]/80"
+              }`}
             />
           ))}
         </div>
-      </div>
+      </button>
     </div>
   );
 }
 
 function I18nRtlThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
+  const [rtlActive, setRtlActive] = React.useState(true);
+
   return (
     <div className={STAGE_WRAP}>
-      <div className={`${CARD_FRAME} space-y-2 p-3`}>
-        <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+      <button
+        type="button"
+        aria-pressed={rtlActive}
+        onClick={() => setRtlActive((v) => !v)}
+        className={`${CARD_FRAME} tone-focus cursor-pointer space-y-2 p-3 ${TR_LAYOUT}`}
+      >
+        <div
+          className={`flex items-center justify-between rounded-[var(--tone-radius-sm)] border px-2.5 py-1.5 ${TR_COLORS} ${
+            !rtlActive
+              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
+              : "border-transparent bg-[var(--tone-bg-subtle)]"
+          }`}
+        >
           <span className={`${T12} font-medium text-[var(--tone-ink)]`}>LTR</span>
           <span className={`${T12} text-[var(--tone-ink-muted)]`}>EN · 中文</span>
         </div>
         <div
           dir="rtl"
-          className="flex items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5"
+          className={`flex items-center justify-between rounded-[var(--tone-radius-sm)] border px-2.5 py-1.5 ${TR_COLORS} ${
+            rtlActive
+              ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
+              : "border-transparent bg-[var(--tone-bg-subtle)]"
+          }`}
         >
           <span className={`${T12} font-medium text-[var(--tone-ink)]`}>RTL</span>
           <span className={`${T12} text-[var(--tone-ink-muted)]`}>{t("镜像", "Mirrored")}</span>
         </div>
-      </div>
+      </button>
     </div>
   );
 }
 
 function PrivacyThumb({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
+  const [revealed, setRevealed] = React.useState(false);
+
   return (
     <div className={STAGE_WRAP}>
       <div className={`${CARD_FRAME} space-y-2.5 p-3`}>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[var(--tone-ink)]">
             <Lock aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span className={`${T12} font-medium`}>{t("密钥脱敏", "Secret mask")}</span>
           </span>
-          <EyeOff
-            aria-hidden="true"
-            className="size-3.5 text-[var(--tone-ink-muted)]"
-            strokeWidth={1.5}
-          />
+          <button
+            type="button"
+            aria-pressed={revealed}
+            aria-label={revealed ? t("隐藏密钥", "Hide key") : t("显示密钥", "Reveal key")}
+            onClick={() => setRevealed((v) => !v)}
+            className="tone-focus flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+          >
+            {revealed ? (
+              <EyeOff className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            ) : (
+              <Eye className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            )}
+          </button>
         </div>
         <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-2 font-mono text-[12px] tracking-wider text-[var(--tone-ink-secondary)]">
-          sk-tone-••••••••
+          {revealed ? "sk-tone-demo9k2f" : "sk-tone-••••••••"}
         </div>
       </div>
     </div>

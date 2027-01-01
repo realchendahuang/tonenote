@@ -1,12 +1,4 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  GitPullRequest,
-  LayoutGrid,
-  Mail,
-  MessageSquarePlus,
-} from "lucide-react";
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
 import {
@@ -16,6 +8,7 @@ import {
   ContentPageHeader,
   ContentShell,
 } from "@/components/site/content-shell";
+import { ShowcaseChannelGraphic } from "@/components/site/editorial-illustrations";
 import {
   buildShowcaseMailtoHref,
   buildShowcaseOutboundUrl,
@@ -27,6 +20,12 @@ import {
 } from "@/data/showcase";
 import { pickLocalized } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
+
+const TACTILE_CARD_CLS =
+  "tone-card tone-focus group flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-3 text-start shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+
+const TACTILE_STAGE_CLS =
+  "w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none";
 
 const NEW_TAB_HINT = {
   en: "(opens in a new tab)",
@@ -88,9 +87,10 @@ function ShowcaseCard({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="tone-focus tone-pressable group flex scroll-mt-[calc(4.5rem+var(--tone-safe-top))] flex-col overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] hover:border-[var(--tone-border-strong)] hover:shadow-[var(--tone-shadow-card)]"
+      title={project.displayDomain}
+      className={`${TACTILE_CARD_CLS} scroll-mt-[calc(4.5rem+var(--tone-safe-top))]`}
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
+      <div className={`relative aspect-[16/10] ${TACTILE_STAGE_CLS}`}>
         <img
           src={project.preview.light}
           alt={alt}
@@ -113,32 +113,10 @@ function ShowcaseCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 items-center justify-between gap-4 px-5 py-4">
-        <div className="min-w-0 space-y-0.5">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <h2 className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {pickLocalized(locale, project.name)}
-            </h2>
-            <span
-              dir="ltr"
-              className="tone-tabular min-w-0 truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-            >
-              {project.displayDomain}
-            </span>
-          </div>
-          <p className="line-clamp-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.5] text-[var(--tone-ink-muted)]">
-            {pickLocalized(locale, project.summary)}
-          </p>
-        </div>
-
-        <span className="sr-only">{pickLocalized(locale, NEW_TAB_HINT)}</span>
-        <ArrowUpRight
-          aria-hidden="true"
-          className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-[transform,color] duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 rtl:group-hover:-translate-x-0.5 rtl:motion-reduce:group-hover:translate-x-0"
-          strokeWidth={1.5}
-          absoluteStrokeWidth
-        />
-      </div>
+      <h2 className="min-w-0 truncate px-1.5 text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+        {pickLocalized(locale, project.name)}
+      </h2>
+      <span className="sr-only">{pickLocalized(locale, NEW_TAB_HINT)}</span>
     </a>
   );
 }
@@ -211,17 +189,6 @@ export function ShowcasePage() {
           aria-current={activeAnchor === "showcase-works" ? "location" : undefined}
           className={CONTENT_SIDEBAR_ROW(activeAnchor === "showcase-works")}
         >
-          <LayoutGrid
-            aria-hidden="true"
-            className={[
-              "size-3.5 shrink-0",
-              activeAnchor === "showcase-works"
-                ? "text-[var(--tone-accent)]"
-                : "text-[var(--tone-ink-muted)]",
-            ].join(" ")}
-            strokeWidth={1.5}
-            absoluteStrokeWidth
-          />
           <span className="truncate">{worksLabel}</span>
         </a>
 
@@ -252,17 +219,6 @@ export function ShowcasePage() {
             aria-current={activeAnchor === "submit" ? "location" : undefined}
             className={CONTENT_SIDEBAR_ROW(activeAnchor === "submit")}
           >
-            <MessageSquarePlus
-              aria-hidden="true"
-              className={[
-                "size-3.5 shrink-0",
-                activeAnchor === "submit"
-                  ? "text-[var(--tone-accent)]"
-                  : "text-[var(--tone-ink-muted)]",
-              ].join(" ")}
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
             <span className="truncate">{submitLabel}</span>
           </a>
         </div>
@@ -295,12 +251,6 @@ export function ShowcasePage() {
                   ar: "تقديم مشروع",
                 })}
               </span>
-              <ArrowDown
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
             </ToneButton>
           }
         />
@@ -309,24 +259,9 @@ export function ShowcasePage() {
         <section
           id="showcase-works"
           aria-label={worksLabel}
-          className="scroll-mt-[calc(4.5rem+var(--tone-safe-top))] space-y-5 pt-1"
+          className="scroll-mt-[calc(4.5rem+var(--tone-safe-top))] pt-1"
         >
-          <p className="text-[length:calc(14.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            {pickLocalized(locale, {
-              en: "Sites and apps inspired by Tone.",
-              zh: "使用或借鉴 Tone 风格的作品。",
-              "zh-tw": "使用或借鏡 Tone 風格的作品。",
-              ja: "Tone スタイルを取り入れたサイトとアプリ。",
-              ko: "Tone 스타일을 적용하거나 영감을 받은 사이트와 앱.",
-              fr: "Sites et applications inspirés par Tone.",
-              de: "Websites und Apps, inspiriert von Tone.",
-              es: "Sitios y aplicaciones inspirados en Tone.",
-              pt: "Sites e aplicativos inspirados no Tone.",
-              ar: "مواقع وتطبيقات مستوحاة من Tone.",
-            })}
-          </p>
-
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {SHOWCASE_PROJECTS.map((project, index) => (
               <ShowcaseCard
                 key={project.slug}
@@ -338,124 +273,76 @@ export function ShowcasePage() {
           </div>
         </section>
 
-        {/* Compact 3-Channel Submission Bar */}
+        {/* Compact 3-Channel Submission Cards */}
         <section
           id="submit"
           className="scroll-mt-[calc(4.5rem+var(--tone-safe-top))] space-y-4 pt-6 pb-12"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
-              {submitLabel}
-            </h2>
-            <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              {pickLocalized(locale, {
-                en: "Any stack",
-                zh: "不限技术栈",
-                "zh-tw": "不限技術堆疊",
-                ja: "技術スタック不問",
-                ko: "기술 스택 무관",
-                fr: "Toute stack",
-                de: "Beliebiger Stack",
-                es: "Cualquier stack",
-                pt: "Qualquer stack",
-                ar: "أي تقنية",
-              })}
-            </p>
-          </div>
+          <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
+            {submitLabel}
+          </h2>
 
-          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.45fr)]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <a
               href={SHOWCASE_ISSUE_URL}
               target="_blank"
               rel="noreferrer"
-              className="tone-touch-target tone-focus group flex min-h-[72px] items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              className={TACTILE_CARD_CLS}
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <MessageSquarePlus
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  GitHub Issue
-                </span>
+              <div className={TACTILE_STAGE_CLS}>
+                <ShowcaseChannelGraphic id="issue" />
               </div>
+              <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                GitHub Issue
+              </span>
               <span className="sr-only">{newTabHint}</span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
             </a>
 
             <a
               href={SHOWCASE_PR_EDIT_URL}
               target="_blank"
               rel="noreferrer"
-              className="tone-touch-target tone-focus group flex min-h-[72px] items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              className={TACTILE_CARD_CLS}
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <GitPullRequest
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  Pull Request
-                </span>
+              <div className={TACTILE_STAGE_CLS}>
+                <ShowcaseChannelGraphic id="pr" />
               </div>
+              <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                Pull Request
+              </span>
               <span className="sr-only">{newTabHint}</span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
             </a>
 
-            <div className="flex min-h-[72px] items-center justify-between gap-2.5 bg-[var(--tone-bg-surface)] pe-3 transition-colors duration-[var(--tone-dur-micro)] has-[a:hover]:bg-[var(--tone-bg-hover)] sm:col-span-2 lg:col-span-1">
+            <div className="tone-card group relative flex min-w-0 flex-col rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[var(--tone-press-scale-card)] has-[>a:active]:shadow-[var(--tone-shadow-xs)] has-[>a:active]:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:has-[>a:active]:scale-100">
               <a
                 href={mailtoHref}
-                className="tone-touch-target tone-focus flex min-w-0 flex-1 items-center gap-3 self-stretch px-5 py-4"
+                title={SHOWCASE_EMAIL}
+                className="tone-focus flex min-w-0 flex-1 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] p-2.5 pb-3 text-start"
               >
-                <Mail
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <div className="min-w-0 space-y-0.5">
-                  <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                    {pickLocalized(locale, {
-                      en: "Email",
-                      zh: "邮箱投稿",
-                      "zh-tw": "電郵投稿",
-                      ja: "メール",
-                      ko: "이메일",
-                      fr: "E-mail",
-                      de: "E-Mail",
-                      es: "Correo",
-                      pt: "E-mail",
-                      ar: "البريد الإلكتروني",
-                    })}
-                  </span>
-                  <span
-                    dir="ltr"
-                    className="block truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                  >
-                    {SHOWCASE_EMAIL}
-                  </span>
+                <div className={TACTILE_STAGE_CLS}>
+                  <ShowcaseChannelGraphic id="email" />
                 </div>
+                <span className="min-w-0 truncate px-1.5 pe-9 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {pickLocalized(locale, {
+                    en: "Email",
+                    zh: "邮箱投稿",
+                    "zh-tw": "電郵投稿",
+                    ja: "メール",
+                    ko: "이메일",
+                    fr: "E-mail",
+                    de: "E-Mail",
+                    es: "Correo",
+                    pt: "E-mail",
+                    ar: "البريد الإلكتروني",
+                  })}
+                </span>
               </a>
               <SiteCopyButton
                 text={SHOWCASE_EMAIL}
                 locale={locale}
                 ariaLabel={pickLocalized(locale, COPY_EMAIL_LABEL)}
                 errorAriaLabel={pickLocalized(locale, COPY_EMAIL_ERROR_LABEL)}
-                className="tone-press-icon size-8 shrink-0"
+                className="tone-press-icon absolute end-2 bottom-2 z-10 size-8 shrink-0"
               />
             </div>
           </div>

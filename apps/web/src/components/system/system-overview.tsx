@@ -7,7 +7,7 @@ import {
   ContentIndexHeader,
   ContentIndexRow,
 } from "@/components/site/content-shell";
-import { matchesTopicQuery, SystemTopicIcon } from "@/components/system/system-shell";
+import { matchesTopicQuery } from "@/components/system/system-shell";
 import { SystemThumbnail } from "@/components/system/system-thumbnails";
 import {
   getTopicsByGroup,
@@ -223,12 +223,6 @@ export function SystemOverview({
                         <ContentIndexRow
                           key={topic.slug}
                           label={t(topic.titleZh, topic.titleEn)}
-                          leading={
-                            <SystemTopicIcon
-                              name={topic.iconName}
-                              className="size-4 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                            />
-                          }
                           to={detailRoute}
                           params={{ topic: topic.slug }}
                           onPointerEnter={() => onPreloadTopic?.(topic)}

@@ -37,7 +37,7 @@ export async function preloadPatternsPrerenderData(slug?: string): Promise<void>
   await preloadCatalogDetailPrerenderData(slug, "pattern");
 }
 
-function UnknownPatternView({ slug, locale }: { slug: string; locale: Locale }) {
+function UnknownPatternView({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
 
   React.useEffect(() => {
@@ -54,9 +54,6 @@ function UnknownPatternView({ slug, locale }: { slug: string; locale: Locale }) 
           <h1 className="tone-display-heading mt-2 text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.15] text-[var(--tone-ink)] sm:text-[length:calc(34px*var(--tone-font-scale,1))]">
             {t("没有找到该场景", "Pattern not found")}
           </h1>
-          <p className="mt-2 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            /patterns/{slug}
-          </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <PlainLink
               to={getLocalizedPatternsRoute(locale)}
@@ -318,10 +315,10 @@ function PatternsIndexGallery() {
                               }
                               stageClassName={
                                 isWideGroup
-                                  ? "min-h-[248px] grow p-4 sm:min-h-[296px] sm:p-5"
+                                  ? "min-h-[248px] grow p-3 sm:min-h-[292px] sm:p-4"
                                   : isTwoColWorkflow
-                                    ? "min-h-[212px] grow p-3.5 sm:min-h-[240px]"
-                                    : "min-h-[196px] grow p-3.5 sm:min-h-[208px]"
+                                    ? "min-h-[212px] grow p-3 sm:min-h-[236px]"
+                                    : "min-h-[196px] grow p-3 sm:min-h-[208px]"
                               }
                               onPreload={() => preloadCatalogSlug(item.slug)}
                             >
@@ -351,7 +348,7 @@ export function PatternsPage({ initialPattern }: { initialPattern?: string }) {
   }
   const indexEntry = findComponentIndexEntry(initialPattern);
   if (!indexEntry || getCatalogKind(indexEntry) !== "pattern") {
-    return <UnknownPatternView slug={initialPattern} locale={locale} />;
+    return <UnknownPatternView locale={locale} />;
   }
   return <CatalogDetailView entry={indexEntry} kind="pattern" />;
 }

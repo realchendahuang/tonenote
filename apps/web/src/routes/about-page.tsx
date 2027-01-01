@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { TONE_UI_DISPLAY_VERSION } from "@tonenote/core";
-import { ArrowRight, ExternalLink, LayoutGrid, Scale } from "lucide-react";
 import * as React from "react";
 import {
   CONTENT_OVERVIEW_COL,
@@ -9,11 +8,24 @@ import {
   ContentPageHeader,
   ContentShell,
 } from "@/components/site/content-shell";
+import {
+  AboutArchitectureGraphic,
+  AboutResourceGraphic,
+  EditorialEntryGraphic,
+  type AboutArchitectureId,
+  type AboutResourceId,
+} from "@/components/site/editorial-illustrations";
 import { ACKNOWLEDGMENTS } from "@/data/acknowledgments-i18n";
 import { getSiteMessages, pickLocalized } from "@/lib/i18n";
 import { getLocalizedComparisonsRoute, getLocalizedShowcaseRoute } from "@/lib/locale-url";
 import { preloadRouteSection } from "@/routes/route-loaders";
 import { useGallery } from "@/state/gallery-store";
+
+const TACTILE_CARD_CLS =
+  "tone-card tone-focus group flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-3 text-start shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+
+const TACTILE_STAGE_CLS =
+  "w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none";
 
 export function AboutPage() {
   const { locale } = useGallery();
@@ -23,8 +35,13 @@ export function AboutPage() {
     document.title = messages.about.pageTitle;
   }, [messages.about.pageTitle]);
 
-  const architectureGroups = [
+  const architectureGroups: ReadonlyArray<{
+    readonly id: AboutArchitectureId;
+    readonly title: string;
+    readonly rows: ReadonlyArray<{ readonly k: string; readonly v: string }>;
+  }> = [
     {
+      id: "core",
       title: messages.about.coreTitle,
       rows: [
         { k: messages.about.webCore, v: "CSS @layer · Pure TS" },
@@ -36,6 +53,7 @@ export function AboutPage() {
       ],
     },
     {
+      id: "visual",
       title: messages.about.visualTitle,
       rows: [
         { k: messages.about.css, v: "Tailwind CSS v4 · WAAPI" },
@@ -50,6 +68,7 @@ export function AboutPage() {
       ],
     },
     {
+      id: "ai",
       title: messages.about.forAiTitle,
       rows: [
         { k: "Agent Skill", v: "L0–L3 · CDP · handoff" },
@@ -63,25 +82,29 @@ export function AboutPage() {
         },
       ],
     },
-  ] as const;
+  ];
 
   const internalLinks = [
     {
       label: messages.nav.showcase,
-      path: getLocalizedShowcaseRoute(locale),
       to: getLocalizedShowcaseRoute(locale),
       section: "showcase" as const,
     },
     {
       label: messages.nav.comparisons,
-      path: getLocalizedComparisonsRoute(locale),
       to: getLocalizedComparisonsRoute(locale),
       section: "comparisons" as const,
     },
   ] as const;
 
-  const endpoints = [
+  const endpoints: ReadonlyArray<{
+    readonly id: AboutResourceId;
+    readonly label: string;
+    readonly path: string;
+    readonly href: string;
+  }> = [
     {
+      id: "start",
       label: pickLocalized(locale, {
         zh: "AI L0 入口",
         en: "AI L0 Entry",
@@ -98,6 +121,7 @@ export function AboutPage() {
       href: "/r/tone/start.md",
     },
     {
+      id: "retrieval-map",
       label: pickLocalized(locale, {
         zh: "AI 检索地图",
         en: "AI Retrieval Map",
@@ -114,11 +138,13 @@ export function AboutPage() {
       href: "/r/tone/retrieval-map.json",
     },
     {
+      id: "skill",
       label: messages.about.agentSkill,
       path: "/packs/tone/SKILL.md",
       href: "/packs/tone/SKILL.md",
     },
     {
+      id: "multi-agent",
       label: pickLocalized(locale, {
         zh: "多 Agent 协作协议",
         en: "Multi-Agent Protocol",
@@ -135,16 +161,19 @@ export function AboutPage() {
       href: "/r/tone/guides/multi-agent.md",
     },
     {
+      id: "llms",
       label: "llms.txt",
       path: "/llms.txt",
       href: "/llms.txt",
     },
     {
+      id: "component-index",
       label: messages.about.componentIndex,
       path: "/r/tone/llms.txt",
       href: "/r/tone/llms.txt",
     },
     {
+      id: "genui-guide",
       label: pickLocalized(locale, {
         zh: "GenUI 架构指南",
         en: "GenUI L2 Guide",
@@ -161,6 +190,7 @@ export function AboutPage() {
       href: "/r/tone/guides/genui.md",
     },
     {
+      id: "genui-catalog",
       label: pickLocalized(locale, {
         zh: "生成式 UI 目录",
         en: "GenUI Catalog",
@@ -177,6 +207,7 @@ export function AboutPage() {
       href: "/r/tone/catalog.json",
     },
     {
+      id: "openui-library",
       label: pickLocalized(locale, {
         zh: "OpenUI 组件清单",
         en: "OpenUI Library",
@@ -193,31 +224,36 @@ export function AboutPage() {
       href: "/r/tone/openui-library.json",
     },
     {
+      id: "design-guide",
       label: messages.about.designGuide,
       path: "/packs/tone/DESIGN.md",
       href: "/packs/tone/DESIGN.md",
     },
     {
+      id: "pure-css",
       label: messages.about.pureCssCore,
       path: "/packs/tone/tone.css",
       href: "/packs/tone/tone.css",
     },
     {
+      id: "vue-registry",
       label: "Vue 3 Registry",
       path: "/r/tone-vue/registry.json",
       href: "/r/tone-vue/registry.json",
     },
     {
+      id: "dom-contracts",
       label: messages.about.domContracts,
       path: "/r/tone/contracts.json",
       href: "/r/tone/contracts.json",
     },
     {
+      id: "github",
       label: messages.about.githubSource,
       path: "realchendahuang/tonenote",
       href: "https://github.com/realchendahuang/tonenote",
     },
-  ] as const;
+  ];
 
   const acknowledgmentsLabel = pickLocalized(locale, {
     zh: "致谢与灵感来源",
@@ -293,26 +329,17 @@ export function AboutPage() {
         </div>
 
         <div className="mt-2 flex flex-col gap-0.5 border-t border-[var(--tone-border-subtle)] pt-3">
-          {internalLinks.map((item) => {
-            const Icon = item.section === "showcase" ? LayoutGrid : Scale;
-            return (
-              <Link
-                key={item.path}
-                to={item.to}
-                onMouseEnter={() => preloadRouteSection(item.section, locale)}
-                onFocus={() => preloadRouteSection(item.section, locale)}
-                className={CONTENT_SIDEBAR_ROW(false)}
-              >
-                <Icon
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+          {internalLinks.map((item) => (
+            <Link
+              key={item.section}
+              to={item.to}
+              onPointerEnter={() => preloadRouteSection(item.section, locale)}
+              onFocus={() => preloadRouteSection(item.section, locale)}
+              className={CONTENT_SIDEBAR_ROW(false)}
+            >
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            </Link>
+          ))}
         </div>
       </nav>
     </div>
@@ -334,7 +361,7 @@ export function AboutPage() {
         />
 
         <div className="space-y-11 pt-1 pb-12">
-          {/* Structured 3-Column Hairline Architecture Specification */}
+          {/* Structured 3-Column Visual Architecture Specification */}
           <section
             id="architecture"
             className="scroll-mt-[calc(4.5rem+var(--tone-safe-top))] space-y-4"
@@ -342,27 +369,35 @@ export function AboutPage() {
             <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
               {messages.about.architectureHeading}
             </h2>
-            <div className="grid gap-8 lg:grid-cols-3">
+            <div className="grid gap-4 lg:grid-cols-3">
               {architectureGroups.map((group) => (
-                <div key={group.title} className="space-y-2.5">
-                  <h3 className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {group.title}
-                  </h3>
-                  <dl className="divide-y divide-[var(--tone-border-subtle)] border-y border-[var(--tone-border-subtle)]">
-                    {group.rows.map((row) => (
-                      <div key={row.k} className="flex flex-col gap-0.5 py-3">
-                        <dt className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                          {row.k}
-                        </dt>
-                        <dd
-                          dir="ltr"
-                          className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium break-words text-[var(--tone-ink)]"
-                        >
-                          {row.v}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
+                <div
+                  key={group.id}
+                  className="flex min-w-0 flex-col gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-3 shadow-[var(--tone-shadow-xs)]"
+                >
+                  <div className="w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
+                    <AboutArchitectureGraphic id={group.id} />
+                  </div>
+                  <div className="space-y-2 px-1.5">
+                    <h3 className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                      {group.title}
+                    </h3>
+                    <dl className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
+                      {group.rows.map((row) => (
+                        <div key={row.k} className="flex flex-col gap-0.5 py-2.5 last:pb-0.5">
+                          <dt className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                            {row.k}
+                          </dt>
+                          <dd
+                            dir="ltr"
+                            className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium break-words text-[var(--tone-ink)]"
+                          >
+                            {row.v}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
                 </div>
               ))}
             </div>
@@ -386,15 +421,9 @@ export function AboutPage() {
                         href={item.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:decoration-[var(--tone-ink)]"
+                        className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:decoration-[var(--tone-ink)]"
                       >
-                        <span>{item.name}</span>
-                        <ExternalLink
-                          aria-hidden="true"
-                          className="tone-rtl-flip size-3 text-[var(--tone-ink-muted)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
+                        {item.name}
                       </a>
                       <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
                         {pickLocalized(locale, item.role)}
@@ -421,60 +450,41 @@ export function AboutPage() {
               {linksLabel}
             </h2>
 
-            <div className="grid border-t border-[var(--tone-border-subtle)] sm:grid-cols-2 sm:gap-x-8">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {internalLinks.map((item) => (
                 <Link
-                  key={item.path}
+                  key={item.section}
                   to={item.to}
-                  onMouseEnter={() => preloadRouteSection(item.section, locale)}
+                  onPointerEnter={() => preloadRouteSection(item.section, locale)}
                   onFocus={() => preloadRouteSection(item.section, locale)}
-                  className="tone-touch-target tone-focus group flex items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] border-b border-[var(--tone-border-subtle)] px-2 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                  className={TACTILE_CARD_CLS}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                      {item.label}
-                    </span>
-                    <span
-                      dir="ltr"
-                      className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                    >
-                      {item.path}
-                    </span>
+                  <div className={TACTILE_STAGE_CLS}>
+                    <EditorialEntryGraphic id={item.section} />
                   </div>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
+                  <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                    {item.label}
+                  </span>
                 </Link>
               ))}
+            </div>
 
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {endpoints.map((ep) => (
                 <a
-                  key={ep.path}
+                  key={ep.id}
                   href={ep.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="tone-touch-target tone-focus group flex items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] border-b border-[var(--tone-border-subtle)] px-2 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                  title={ep.path}
+                  className={TACTILE_CARD_CLS}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                      {ep.label}
-                    </span>
-                    <span
-                      dir="ltr"
-                      className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                    >
-                      {ep.path}
-                    </span>
+                  <div className={TACTILE_STAGE_CLS}>
+                    <AboutResourceGraphic id={ep.id} />
                   </div>
-                  <ExternalLink
-                    aria-hidden="true"
-                    className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                  />
+                  <span className="min-w-0 truncate px-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                    {ep.label}
+                  </span>
                 </a>
               ))}
             </div>

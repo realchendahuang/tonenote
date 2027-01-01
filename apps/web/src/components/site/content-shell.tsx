@@ -12,7 +12,7 @@ import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link } from "@tanstack/react-router";
 import { resolveToneLocaleDirection, type Locale } from "@tonenote/core";
-import { ArrowLeft, ArrowRight, Grid2x2, LayoutList, PanelLeft, Search, X } from "lucide-react";
+import { Grid2x2, LayoutList, PanelLeft, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { column } from "@/components/site/frame";
@@ -157,7 +157,7 @@ export function ContentResetButton({ locale, onClick }: { locale: Locale; onClic
       onClick={onClick}
       className="tone-touch-target tone-focus tone-pressable ms-auto inline-flex h-8 min-h-[44px] shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:min-h-0"
     >
-      <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+      <X aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
       <span>{resetLabel}</span>
     </button>
   );
@@ -386,20 +386,12 @@ export function ContentIndexRow({
       params={params as never}
       onPointerEnter={onPointerEnter}
       onFocus={onFocus}
-      className={`tone-card tone-hover-card tone-focus group flex min-h-[44px] min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)] ${className}`}
+      className={`tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 ${className}`}
     >
-      <span className="flex min-w-0 flex-1 items-center gap-2.5">
-        {leading ? <span className="shrink-0">{leading}</span> : null}
-        <span className="min-w-0 flex-1 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {label}
-        </span>
+      {leading ? <span className="shrink-0">{leading}</span> : null}
+      <span className="min-w-0 flex-1 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+        {label}
       </span>
-      <ArrowRight
-        aria-hidden="true"
-        className="tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)] rtl:group-hover:-translate-x-0.5"
-        strokeWidth={1.5}
-        absoluteStrokeWidth
-      />
     </Link>
   );
 }
@@ -650,7 +642,7 @@ export interface ContentPrevNextNavProps {
 }
 
 const PAGER_CARD_CLS =
-  "tone-focus tone-hover-card group flex min-h-[44px] min-w-0 flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]";
+  "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
 export function ContentPrevNextNav({
   ariaLabel,
@@ -673,14 +665,8 @@ export function ContentPrevNextNav({
           onFocus={prev.onFocus}
           className={`${PAGER_CARD_CLS} items-start text-start`}
         >
-          <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-            <ArrowLeft
-              aria-hidden="true"
-              className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
-            <span>{prev.label}</span>
+          <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+            {prev.label}
           </span>
           <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
             {prev.title}
@@ -698,14 +684,8 @@ export function ContentPrevNextNav({
           onFocus={next.onFocus}
           className={`${PAGER_CARD_CLS} items-end text-end`}
         >
-          <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-            <span>{next.label}</span>
-            <ArrowRight
-              aria-hidden="true"
-              className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
+          <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+            {next.label}
           </span>
           <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
             {next.title}

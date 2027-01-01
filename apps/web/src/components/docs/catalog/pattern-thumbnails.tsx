@@ -44,7 +44,7 @@ import { ALDER_BRAND, ALDER_MEMBERS, ALDER_TICKETS } from "./demo-universe";
  */
 
 const FRAME_CLS =
-  "flex h-full w-full flex-col overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start shadow-[var(--tone-shadow-xs)]";
+  "flex h-full w-full flex-col overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start shadow-[var(--tone-shadow-xs)]";
 
 const T12 = "text-[length:calc(12px*var(--tone-font-scale,1))]";
 const T13 = "text-[length:calc(13px*var(--tone-font-scale,1))]";
@@ -2593,17 +2593,69 @@ function EditorialHeroThumb({ locale }: { locale: Locale }) {
 
   return (
     <div
-      className={`${FRAME_CLS} justify-center gap-2.5 p-3.5 ${
+      className={`${FRAME_CLS} justify-between gap-2 p-3.5 ${
         align === "center" ? "items-center text-center" : "items-start text-start"
       }`}
     >
-      <div className={`${T16} leading-tight font-semibold tracking-tight text-[var(--tone-ink)]`}>
-        {t("为团队协作打造的静谧文档台", "Calm docs for product teams")}
+      <svg
+        viewBox="0 0 220 18"
+        className="block h-[18px] w-full shrink-0 text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <line
+          x1="0"
+          y1="9"
+          x2="220"
+          y2="9"
+          stroke="currentColor"
+          strokeOpacity="0.12"
+          strokeWidth="1"
+        />
+        <g
+          className={`transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] motion-reduce:transition-none ${
+            align === "center" ? "translate-x-[76px]" : "translate-x-0"
+          }`}
+        >
+          <rect
+            x="0"
+            y="4"
+            width="10"
+            height="10"
+            rx="3"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.72"
+            strokeWidth="1.2"
+          />
+          <rect
+            x="16"
+            y="7.5"
+            width="32"
+            height="3"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.72"
+          />
+          <rect
+            x="52"
+            y="7.5"
+            width="16"
+            height="3"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.22"
+          />
+        </g>
+      </svg>
+      <div className="space-y-1">
+        <div className={`${T16} leading-tight font-semibold tracking-tight text-[var(--tone-ink)]`}>
+          {t("为团队协作打造的静谧文档台", "Calm docs for product teams")}
+        </div>
+        <div className={`max-w-[92%] truncate ${T12} text-[var(--tone-ink-muted)]`}>
+          {t("148 个工作区实时增量同步", "148 spaces on delta sync")}
+        </div>
       </div>
-      <div className={`max-w-[92%] truncate ${T12} text-[var(--tone-ink-muted)]`}>
-        {t("148 个工作区实时增量同步", "148 spaces on delta sync")}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={flashPing}
@@ -2726,8 +2778,108 @@ function FeatureStageThumb({ locale }: { locale: Locale }) {
           </button>
         ))}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2.5">
-        <div className={`truncate ${T13} font-semibold text-[var(--tone-ink)]`}>{active.title}</div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className={`truncate ${T13} font-semibold text-[var(--tone-ink)]`}>
+            {active.title}
+          </div>
+          <svg
+            viewBox="0 0 44 18"
+            className="h-[18px] w-[44px] shrink-0 text-[var(--tone-ink)]"
+            aria-hidden="true"
+          >
+            {tab === "docs" ? (
+              <>
+                <rect
+                  x="2"
+                  y="2"
+                  width="24"
+                  height="3"
+                  rx="1.5"
+                  fill="currentColor"
+                  fillOpacity="0.72"
+                />
+                <rect
+                  x="2"
+                  y="8"
+                  width="38"
+                  height="2.5"
+                  rx="1.25"
+                  fill="currentColor"
+                  fillOpacity="0.24"
+                />
+                <rect
+                  x="2"
+                  y="13.5"
+                  width="30"
+                  height="2.5"
+                  rx="1.25"
+                  fill="currentColor"
+                  fillOpacity="0.4"
+                />
+              </>
+            ) : tab === "collab" ? (
+              <>
+                <path
+                  d="M3 13 C 12 3, 20 15, 30 6 S 38 11, 41 5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="14"
+                  cy="9"
+                  r="2.4"
+                  fill="var(--tone-bg-surface)"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+                <circle cx="30" cy="6" r="2.4" fill="currentColor" fillOpacity="0.82" />
+              </>
+            ) : (
+              <>
+                <rect
+                  x="4"
+                  y="10"
+                  width="6"
+                  height="6"
+                  rx="1.5"
+                  fill="currentColor"
+                  fillOpacity="0.25"
+                />
+                <rect
+                  x="14"
+                  y="6"
+                  width="6"
+                  height="10"
+                  rx="1.5"
+                  fill="currentColor"
+                  fillOpacity="0.48"
+                />
+                <rect
+                  x="24"
+                  y="3"
+                  width="6"
+                  height="13"
+                  rx="1.5"
+                  fill="currentColor"
+                  fillOpacity="0.85"
+                />
+                <rect
+                  x="34"
+                  y="8"
+                  width="6"
+                  height="8"
+                  rx="1.5"
+                  fill="currentColor"
+                  fillOpacity="0.35"
+                />
+              </>
+            )}
+          </svg>
+        </div>
         <div
           className={`tone-tabular font-mono ${T18} font-semibold text-[var(--tone-accent-ink)]`}
         >
@@ -3049,6 +3201,70 @@ function SpatialStageThumb({ locale }: { locale: Locale }) {
   return (
     <div className={`${FRAME_CLS} relative min-h-[168px] overflow-hidden`}>
       <ArchitecturalOpticalBackdrop className="absolute inset-0 h-full w-full" />
+      <svg
+        viewBox="0 0 240 132"
+        className="tone-rtl-flip pointer-events-none absolute inset-0 h-full w-full text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <rect
+          x="16"
+          y="14"
+          width="208"
+          height="90"
+          rx="8"
+          fill="var(--tone-bg-surface)"
+          fillOpacity="0.72"
+          stroke="currentColor"
+          strokeOpacity="0.18"
+          strokeWidth="1"
+        />
+        <rect
+          x="22"
+          y="20"
+          width="42"
+          height="78"
+          rx="5"
+          fill="currentColor"
+          fillOpacity={pin === 0 ? "0.1" : "0.03"}
+          stroke="currentColor"
+          strokeOpacity={pin === 0 ? "0.48" : "0.12"}
+          strokeWidth="1"
+        />
+        <rect
+          x="70"
+          y="20"
+          width="94"
+          height="78"
+          rx="5"
+          fill="currentColor"
+          fillOpacity={pin === 1 ? "0.1" : "0.03"}
+          stroke="currentColor"
+          strokeOpacity={pin === 1 ? "0.48" : "0.12"}
+          strokeWidth="1"
+        />
+        <rect
+          x="170"
+          y="20"
+          width="48"
+          height="78"
+          rx="5"
+          fill="currentColor"
+          fillOpacity={pin === 2 ? "0.1" : "0.03"}
+          stroke="currentColor"
+          strokeOpacity={pin === 2 ? "0.48" : "0.12"}
+          strokeWidth="1"
+        />
+        <line
+          x1="78"
+          y1="56"
+          x2="146"
+          y2="56"
+          stroke="currentColor"
+          strokeOpacity="0.22"
+          strokeWidth="1"
+          strokeDasharray="2.5 2.5"
+        />
+      </svg>
       {pins.map((p, idx) => (
         <button
           key={p.id}
@@ -3554,14 +3770,26 @@ function AgentGraphThumb({ locale }: { locale: Locale }) {
         </span>
         <span className="shrink-0 font-mono">{t("5 个节点", "5 nodes")}</span>
       </div>
-      <div className="flex items-center justify-center gap-0.5">
+      <div className="flex items-center justify-center">
         <button type="button" onClick={() => setSelected("plan")} className={nodeCls("plan")}>
           {meta.plan.label}
         </button>
-        <ChevronRight
+        <svg
+          viewBox="0 0 18 32"
+          className="tone-rtl-flip h-8 w-[18px] shrink-0 text-[var(--tone-ink)]"
           aria-hidden="true"
-          className="tone-rtl-flip size-3 shrink-0 text-[var(--tone-ink-muted)]"
-        />
+        >
+          <path
+            d="M0 16 H6 C10 16 10 8 18 8 M6 16 C10 16 10 24 18 24"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.34"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <circle cx="16.5" cy="8" r="1.5" fill="currentColor" fillOpacity="0.6" />
+          <circle cx="16.5" cy="24" r="1.5" fill="currentColor" fillOpacity="0.6" />
+        </svg>
         <div className="flex flex-col gap-1">
           <button type="button" onClick={() => setSelected("audit")} className={nodeCls("audit")}>
             {meta.audit.label}
@@ -3570,17 +3798,41 @@ function AgentGraphThumb({ locale }: { locale: Locale }) {
             {meta.build.label}
           </button>
         </div>
-        <ChevronRight
+        <svg
+          viewBox="0 0 18 32"
+          className="tone-rtl-flip h-8 w-[18px] shrink-0 text-[var(--tone-ink)]"
           aria-hidden="true"
-          className="tone-rtl-flip size-3 shrink-0 text-[var(--tone-ink-muted)]"
-        />
+        >
+          <path
+            d="M0 8 C8 8 8 16 12 16 H18 M0 24 C8 24 8 16 12 16"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.34"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <circle cx="16.5" cy="16" r="1.5" fill="currentColor" fillOpacity="0.6" />
+        </svg>
         <button type="button" onClick={() => setSelected("verify")} className={nodeCls("verify")}>
           {meta.verify.label}
         </button>
-        <ChevronRight
+        <svg
+          viewBox="0 0 14 16"
+          className="tone-rtl-flip h-4 w-[14px] shrink-0 text-[var(--tone-ink)]"
           aria-hidden="true"
-          className="tone-rtl-flip size-3 shrink-0 text-[var(--tone-ink-muted)]"
-        />
+        >
+          <line
+            x1="0"
+            y1="8"
+            x2="12"
+            y2="8"
+            stroke="currentColor"
+            strokeOpacity="0.34"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="8" r="1.5" fill="currentColor" fillOpacity="0.6" />
+        </svg>
         <button type="button" onClick={() => setSelected("push")} className={nodeCls("push")}>
           {meta.push.label}
         </button>

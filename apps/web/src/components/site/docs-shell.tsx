@@ -10,9 +10,7 @@ import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import {
   ArrowLeftRight,
-  ArrowUp,
   ChevronRight,
-  LayoutGrid,
   Monitor,
   Moon,
   RotateCcw,
@@ -294,15 +292,6 @@ function DocsSidebarTree({
             onClick={onNavigate}
             className={CONTENT_SIDEBAR_ROW(!activeSlug)}
           >
-            <LayoutGrid
-              aria-hidden="true"
-              className={[
-                "size-3.5 shrink-0",
-                !activeSlug ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]",
-              ].join(" ")}
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
             <span className="truncate">{overviewLabel}</span>
           </Link>
         ) : (
@@ -334,7 +323,7 @@ function DocsSidebarTree({
                   >
                     <ChevronRight
                       aria-hidden="true"
-                      className={`tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
+                      className={`tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] motion-reduce:transition-none ${
                         expanded ? "rotate-90" : ""
                       }`}
                       strokeWidth={1.5}
@@ -826,23 +815,20 @@ export function DocsToc({
       </ul>
       <a
         href="#content"
-        className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+        className="tone-focus mt-5 inline-flex items-center rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
       >
-        <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-        <span>
-          {pickLocalized(locale, {
-            en: "Back to top",
-            zh: "返回顶部",
-            "zh-tw": "返回頂部",
-            ja: "トップへ戻る",
-            ko: "맨 위로",
-            fr: "Haut de page",
-            de: "Nach oben",
-            es: "Volver arriba",
-            pt: "Voltar ao topo",
-            ar: "العودة إلى الأعلى",
-          })}
-        </span>
+        {pickLocalized(locale, {
+          en: "Back to top",
+          zh: "返回顶部",
+          "zh-tw": "返回頂部",
+          ja: "トップへ戻る",
+          ko: "맨 위로",
+          fr: "Haut de page",
+          de: "Nach oben",
+          es: "Volver arriba",
+          pt: "Voltar ao topo",
+          ar: "العودة إلى الأعلى",
+        })}
       </a>
       {after}
     </aside>
@@ -1055,9 +1041,19 @@ export function DocPreviewFrame({
               }`}
             >
               {previewViewport === "mobile" ? (
-                <Monitor className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                <Monitor
+                  aria-hidden="true"
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
               ) : (
-                <Smartphone className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                <Smartphone
+                  aria-hidden="true"
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
               )}
             </button>
             <button
@@ -1072,7 +1068,12 @@ export function DocPreviewFrame({
                   : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               }`}
             >
-              <ArrowLeftRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              <ArrowLeftRight
+                aria-hidden="true"
+                className="size-3.5"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
             </button>
             <button
               type="button"
@@ -1085,7 +1086,7 @@ export function DocPreviewFrame({
                   : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               }`}
             >
-              <Zap className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              <Zap aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             </button>
             <SiteCopyButton text={code} locale={locale} className="size-9 sm:size-7" />
             <button
@@ -1122,9 +1123,19 @@ export function DocPreviewFrame({
               }`}
             >
               {effectiveDark ? (
-                <Sun className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                <Sun
+                  aria-hidden="true"
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
               ) : (
-                <Moon className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                <Moon
+                  aria-hidden="true"
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
               )}
             </button>
             <button
@@ -1156,7 +1167,12 @@ export function DocPreviewFrame({
               })}
               className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:size-7"
             >
-              <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              <RotateCcw
+                aria-hidden="true"
+                className="size-3.5"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
             </button>
           </div>
         ) : null}

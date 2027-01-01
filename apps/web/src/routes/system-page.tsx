@@ -1,7 +1,8 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
-import { ArrowLeft, ArrowRight, Check, Link2 } from "lucide-react";
+import { ArrowLeft, Check, Link2 } from "lucide-react";
 import * as React from "react";
+import { findComponentIndexEntry } from "@/components/docs/catalog-index";
 import {
   CONTENT_DETAIL_COL,
   ContentDetailHeader,
@@ -22,6 +23,7 @@ import {
   type SystemTopic,
 } from "@/components/system/system-topics";
 import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
+import { getSiteMessages } from "@/lib/i18n";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import {
   getLocalizedAiRoute,
@@ -263,6 +265,8 @@ function shouldSyncDocumentTitle(): boolean {
 export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactElement {
   const { locale } = useGallery();
   const t = useLocaleCopy("system-meta", locale);
+  const tCatalog = useLocaleCopy("components-meta", locale);
+  const messages = getSiteMessages(locale);
   const { copiedId, copySectionLink } = useCopySectionLink();
 
   const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
@@ -329,7 +333,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   const prevTopic = adjacent.prev;
   const nextTopic = adjacent.next;
   const fallbackCardCls =
-    "tone-focus tone-hover-card group flex min-h-[44px] min-w-0 flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]";
+    "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
   return (
     <SystemShell activeTopic={topic} onPreloadTopic={preloadSystemTopic}>
@@ -431,14 +435,16 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
             </span>
             {topic.related.map((link) => {
               const linkCls =
-                "tone-focus tone-touch-target inline-flex min-h-[32px] items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]";
+                "tone-card tone-focus tone-touch-target inline-flex min-h-[34px] cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-[transform,translate,scale,border-color,color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] hover:shadow-[var(--tone-shadow-sm)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
               if (link.kind === "ai") {
                 return (
                   <PlainLink key="ai" to={getLocalizedAiRoute(locale)} className={linkCls}>
-                    /ai
+                    {messages.nav.ai}
                   </PlainLink>
                 );
               }
+              const entry = findComponentIndexEntry(link.slug);
+              const label = entry ? tCatalog(entry.nameZh, entry.name) : link.slug;
               if (link.kind === "pattern") {
                 return (
                   <PlainLink
@@ -447,7 +453,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
                     params={{ name: link.slug }}
                     className={linkCls}
                   >
-                    {link.slug}
+                    {label}
                   </PlainLink>
                 );
               }
@@ -457,7 +463,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
                   to={getLocalizedComponentsRoute(locale) + `/${link.slug}`}
                   className={linkCls}
                 >
-                  {link.slug}
+                  {label}
                 </PlainLink>
               );
             })}
@@ -492,14 +498,8 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
           }
           prevFallback={
             <PlainLink to={systemRoute} className={`${fallbackCardCls} items-start text-start`}>
-              <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                <ArrowLeft
-                  aria-hidden="true"
-                  className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span>{t("返回", "Back")}</span>
+              <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+                {t("返回", "Back")}
               </span>
               <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                 {t("总览", "Overview")}
@@ -508,14 +508,8 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
           }
           nextFallback={
             <PlainLink to={systemRoute} className={`${fallbackCardCls} items-end text-end`}>
-              <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                <span>{t("完成", "Done")}</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="tone-rtl-flip size-3.5 transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
+              <span className="text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+                {t("完成", "Done")}
               </span>
               <span className="w-full truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                 {t("返回总览", "Overview")}

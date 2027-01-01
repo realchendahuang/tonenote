@@ -29,7 +29,11 @@ import {
   useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
-import { SYSTEM_GROUPS, SYSTEM_TOPICS } from "@/components/system/system-topics";
+import {
+  SYSTEM_GROUPS,
+  SYSTEM_TOPICS,
+  type SystemGroupId,
+} from "@/components/system/system-topics";
 import { isChineseLocale } from "@/lib/i18n";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import {
@@ -736,6 +740,706 @@ function SitePillarGraphic({ id }: { id: SitePillarId }) {
   );
 }
 
+function SpecGroupGraphic({ id }: { id: SystemGroupId }) {
+  if (id === "brand") {
+    return (
+      <svg
+        viewBox="0 0 220 88"
+        className="block h-auto w-full text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <g stroke="currentColor" strokeOpacity="0.1" strokeWidth="1">
+          <line x1="22" y1="22" x2="100" y2="22" />
+          <line x1="22" y1="66" x2="100" y2="66" />
+          <line x1="38" y1="10" x2="38" y2="78" />
+          <line x1="84" y1="10" x2="84" y2="78" />
+        </g>
+        <g
+          className={`${PILLAR_SVG_MOTION} [transform-origin:61px_44px] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100`}
+        >
+          <path
+            d="M 61 20 C 78 20, 85 27, 85 44 C 85 61, 78 68, 61 68 C 44 68, 37 61, 37 44 C 37 27, 44 20, 61 20 Z"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeOpacity="0.88"
+          />
+          <rect
+            x="52"
+            y="35"
+            width="18"
+            height="18"
+            rx="5"
+            fill="currentColor"
+            fillOpacity="0.88"
+          />
+          <circle cx="61" cy="44" r="3.2" fill="var(--tone-bg-surface)" />
+        </g>
+        <g stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" strokeLinecap="round">
+          <path d="M 32 22 h 4 M 32 22 v 4" fill="none" />
+          <path d="M 90 22 h -4 M 90 22 v 4" fill="none" />
+          <path d="M 32 66 h 4 M 32 66 v -4" fill="none" />
+          <path d="M 90 66 h -4 M 90 66 v -4" fill="none" />
+        </g>
+        <g>
+          <rect
+            x="114"
+            y="31"
+            width="54"
+            height="6"
+            rx="3"
+            fill="currentColor"
+            fillOpacity="0.84"
+          />
+          <rect
+            x="114"
+            y="43"
+            width="76"
+            height="3.5"
+            rx="1.75"
+            fill="currentColor"
+            fillOpacity="0.24"
+          />
+          <rect
+            x="114"
+            y="52"
+            width="44"
+            height="3.5"
+            rx="1.75"
+            fill="currentColor"
+            fillOpacity="0.16"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "foundations") {
+    return (
+      <svg
+        viewBox="0 0 220 88"
+        className="block h-auto w-full text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <g>
+          <rect
+            x="24"
+            y="18"
+            width="30"
+            height="28"
+            rx="6"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.24"
+            strokeWidth="1.1"
+          />
+          <rect
+            className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[2.5px] motion-reduce:group-hover:translate-x-0`}
+            x="58"
+            y="18"
+            width="30"
+            height="28"
+            rx="6"
+            fill="currentColor"
+            fillOpacity="0.16"
+            stroke="currentColor"
+            strokeOpacity="0.18"
+            strokeWidth="1"
+          />
+          <rect
+            className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[5px] motion-reduce:group-hover:translate-x-0`}
+            x="92"
+            y="18"
+            width="30"
+            height="28"
+            rx="6"
+            fill="currentColor"
+            fillOpacity="0.9"
+          />
+        </g>
+        <text
+          x="144"
+          y="41"
+          fontSize="20"
+          fontWeight="600"
+          fill="currentColor"
+          fillOpacity="0.88"
+          letterSpacing="-0.02em"
+        >
+          Aa
+        </text>
+        <g>
+          <line
+            x1="24"
+            y1="66"
+            x2="196"
+            y2="66"
+            stroke="currentColor"
+            strokeOpacity="0.16"
+            strokeWidth="1"
+          />
+          <rect
+            x="28"
+            y="59"
+            width="10"
+            height="4"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.22"
+          />
+          <rect x="46" y="57" width="20" height="6" rx="2" fill="currentColor" fillOpacity="0.38" />
+          <rect
+            x="74"
+            y="55"
+            width="36"
+            height="8"
+            rx="2.5"
+            fill="currentColor"
+            fillOpacity="0.62"
+          />
+          <rect
+            x="118"
+            y="53"
+            width="66"
+            height="10"
+            rx="3"
+            fill="currentColor"
+            fillOpacity="0.86"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "interaction") {
+    return (
+      <svg
+        viewBox="0 0 220 88"
+        className="block h-auto w-full text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <g>
+          <rect
+            x="24"
+            y="18"
+            width="44"
+            height="22"
+            rx="11"
+            fill="currentColor"
+            fillOpacity="0.88"
+          />
+          <circle
+            className={`${PILLAR_SVG_MOTION} group-hover:-translate-x-[22px] motion-reduce:group-hover:translate-x-0`}
+            cx="57"
+            cy="29"
+            r="8"
+            fill="var(--tone-bg-surface)"
+          />
+        </g>
+        <g>
+          <rect
+            x="80"
+            y="18"
+            width="116"
+            height="22"
+            rx="7"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.2"
+            strokeWidth="1"
+          />
+          <rect
+            x="90"
+            y="27.5"
+            width="54"
+            height="3"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.26"
+          />
+          <rect
+            x="156"
+            y="21.5"
+            width="32"
+            height="15"
+            rx="4"
+            fill="currentColor"
+            fillOpacity="0.08"
+            stroke="currentColor"
+            strokeOpacity="0.16"
+            strokeWidth="0.9"
+          />
+          <text
+            x="172"
+            y="33"
+            textAnchor="middle"
+            fontSize="12"
+            fontWeight="500"
+            fill="currentColor"
+            fillOpacity="0.78"
+          >
+            ⌘K
+          </text>
+        </g>
+        <g>
+          <line
+            x1="28"
+            y1="68"
+            x2="192"
+            y2="68"
+            stroke="currentColor"
+            strokeOpacity="0.14"
+            strokeWidth="1"
+          />
+          <path
+            d="M 28 68 C 66 68, 76 48, 114 48 C 142 48, 152 60, 186 56"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.78"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="28"
+            cy="68"
+            r="3"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <circle
+            className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[4px] motion-reduce:group-hover:translate-x-0`}
+            cx="114"
+            cy="48"
+            r="3.5"
+            fill="currentColor"
+            fillOpacity="0.9"
+          />
+          <circle
+            className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[4px] motion-reduce:group-hover:translate-x-0`}
+            cx="186"
+            cy="56"
+            r="6.5"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.22"
+            strokeWidth="1.2"
+          />
+          <circle
+            className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[4px] motion-reduce:group-hover:translate-x-0`}
+            cx="186"
+            cy="56"
+            r="3"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "guidelines") {
+    return (
+      <svg
+        viewBox="0 0 220 88"
+        className="block h-auto w-full text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <rect
+          x="22"
+          y="14"
+          width="176"
+          height="60"
+          rx="8.5"
+          fill="var(--tone-bg-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.2"
+          strokeWidth="1.1"
+        />
+        <rect
+          x="32"
+          y="23"
+          width="74"
+          height="16"
+          rx="4.5"
+          fill="currentColor"
+          fillOpacity="0.05"
+          stroke="currentColor"
+          strokeOpacity="0.18"
+          strokeWidth="0.9"
+        />
+        <rect
+          x="39"
+          y="29.5"
+          width="34"
+          height="3"
+          rx="1.5"
+          fill="currentColor"
+          fillOpacity="0.34"
+        />
+        <g>
+          <rect
+            x="32"
+            y="54"
+            width="12"
+            height="12"
+            rx="2.5"
+            fill="currentColor"
+            fillOpacity="0.2"
+          />
+          <rect
+            x="49"
+            y="48"
+            width="12"
+            height="18"
+            rx="2.5"
+            fill="currentColor"
+            fillOpacity="0.38"
+          />
+          <rect
+            x="66"
+            y="44"
+            width="12"
+            height="22"
+            rx="2.5"
+            fill="currentColor"
+            fillOpacity="0.86"
+          />
+          <rect
+            x="83"
+            y="51"
+            width="12"
+            height="15"
+            rx="2.5"
+            fill="currentColor"
+            fillOpacity="0.28"
+          />
+        </g>
+        <g
+          className={`${PILLAR_SVG_MOTION} group-hover:-translate-y-[2.5px] motion-reduce:group-hover:translate-y-0`}
+        >
+          <rect
+            x="116"
+            y="22"
+            width="72"
+            height="42"
+            rx="6"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.34"
+            strokeWidth="1.1"
+          />
+          <rect
+            x="124"
+            y="30"
+            width="30"
+            height="3.5"
+            rx="1.75"
+            fill="currentColor"
+            fillOpacity="0.82"
+          />
+          <rect
+            x="124"
+            y="38.5"
+            width="54"
+            height="2.5"
+            rx="1.25"
+            fill="currentColor"
+            fillOpacity="0.22"
+          />
+          <rect
+            x="124"
+            y="45"
+            width="42"
+            height="2.5"
+            rx="1.25"
+            fill="currentColor"
+            fillOpacity="0.18"
+          />
+          <rect
+            x="156"
+            y="52"
+            width="24"
+            height="7"
+            rx="3.5"
+            fill="currentColor"
+            fillOpacity="0.88"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "resilience") {
+    return (
+      <svg
+        viewBox="0 0 220 88"
+        className="block h-auto w-full text-[var(--tone-ink)]"
+        aria-hidden="true"
+      >
+        <g>
+          <rect x="22" y="18" width="44" height="24" rx="6" fill="currentColor" fillOpacity="0.9" />
+          <text
+            x="44"
+            y="34.5"
+            textAnchor="middle"
+            fontSize="12.5"
+            fontWeight="600"
+            fill="var(--tone-bg-surface)"
+          >
+            AA
+          </text>
+        </g>
+        <g>
+          <rect
+            x="76"
+            y="18"
+            width="64"
+            height="24"
+            rx="6"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.2"
+            strokeWidth="1"
+          />
+          <rect
+            x="84"
+            y="25"
+            width="2.5"
+            height="10"
+            rx="1.2"
+            fill="currentColor"
+            fillOpacity="0.88"
+          />
+          <rect
+            x="91"
+            y="26"
+            width="32"
+            height="3"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.48"
+          />
+          <rect
+            x="91"
+            y="32"
+            width="22"
+            height="2.5"
+            rx="1.2"
+            fill="currentColor"
+            fillOpacity="0.2"
+          />
+        </g>
+        <g
+          className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[3px] motion-reduce:group-hover:translate-x-0`}
+        >
+          <rect
+            x="22"
+            y="48"
+            width="118"
+            height="22"
+            rx="6"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.2"
+            strokeWidth="1"
+          />
+          <rect
+            x="129.5"
+            y="54"
+            width="2.5"
+            height="10"
+            rx="1.2"
+            fill="currentColor"
+            fillOpacity="0.88"
+          />
+          <rect
+            x="84"
+            y="55"
+            width="40"
+            height="3"
+            rx="1.5"
+            fill="currentColor"
+            fillOpacity="0.42"
+          />
+          <rect
+            x="96"
+            y="61"
+            width="28"
+            height="2.5"
+            rx="1.2"
+            fill="currentColor"
+            fillOpacity="0.2"
+          />
+          <circle cx="34" cy="59" r="2.2" fill="currentColor" fillOpacity="0.6" />
+          <circle cx="42" cy="59" r="2.2" fill="currentColor" fillOpacity="0.6" />
+          <circle cx="50" cy="59" r="2.2" fill="currentColor" fillOpacity="0.6" />
+          <circle cx="58" cy="59" r="2.2" fill="currentColor" fillOpacity="0.6" />
+        </g>
+        <g
+          className={`${PILLAR_SVG_MOTION} group-hover:-translate-y-[2px] motion-reduce:group-hover:translate-y-0`}
+        >
+          <path
+            d="M 174 20 L 194 28 V 45 C 194 57, 185 65, 174 69 C 163 65, 154 57, 154 45 V 28 Z"
+            fill="var(--tone-bg-surface)"
+            stroke="currentColor"
+            strokeOpacity="0.85"
+            strokeWidth="1.35"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 167 44.5 l 4.5 4.5 9.5 -9.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 220 88"
+      className="block h-auto w-full text-[var(--tone-ink)]"
+      aria-hidden="true"
+    >
+      <g>
+        <rect
+          x="22"
+          y="18"
+          width="54"
+          height="52"
+          rx="8"
+          fill="var(--tone-bg-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.22"
+          strokeWidth="1.1"
+        />
+        <rect
+          x="29"
+          y="25"
+          width="40"
+          height="12"
+          rx="3.5"
+          fill="currentColor"
+          fillOpacity="0.86"
+        />
+        <rect
+          x="29"
+          y="42"
+          width="24"
+          height="21"
+          rx="3.5"
+          fill="currentColor"
+          fillOpacity="0.08"
+          stroke="currentColor"
+          strokeOpacity="0.2"
+          strokeWidth="0.9"
+        />
+        <rect
+          x="57"
+          y="42"
+          width="12"
+          height="21"
+          rx="3.5"
+          fill="currentColor"
+          fillOpacity="0.18"
+        />
+      </g>
+      <line
+        x1="82"
+        y1="44"
+        x2="104"
+        y2="44"
+        stroke="currentColor"
+        strokeOpacity="0.26"
+        strokeWidth="1.1"
+        strokeDasharray="2.5 2.5"
+      />
+      <circle
+        className={`${PILLAR_SVG_MOTION} group-hover:translate-x-[4px] motion-reduce:group-hover:translate-x-0`}
+        cx="93"
+        cy="44"
+        r="2.4"
+        fill="currentColor"
+        fillOpacity="0.85"
+      />
+      <g>
+        <rect
+          x="110"
+          y="18"
+          width="58"
+          height="42"
+          rx="7"
+          fill="var(--tone-bg-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.24"
+          strokeWidth="1.1"
+        />
+        <rect
+          x="118"
+          y="26"
+          width="28"
+          height="3.5"
+          rx="1.75"
+          fill="currentColor"
+          fillOpacity="0.72"
+        />
+        <rect x="118" y="34" width="42" height="3" rx="1.5" fill="currentColor" fillOpacity="0.2" />
+        <rect
+          x="118"
+          y="41"
+          width="32"
+          height="3"
+          rx="1.5"
+          fill="currentColor"
+          fillOpacity="0.16"
+        />
+        <line
+          x1="128"
+          y1="66"
+          x2="150"
+          y2="66"
+          stroke="currentColor"
+          strokeOpacity="0.35"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </g>
+      <g
+        className={`${PILLAR_SVG_MOTION} group-hover:-translate-y-[2.5px] motion-reduce:group-hover:translate-y-0`}
+      >
+        <rect
+          x="162"
+          y="30"
+          width="34"
+          height="42"
+          rx="7"
+          fill="var(--tone-bg-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.78"
+          strokeWidth="1.3"
+        />
+        <rect x="169" y="38" width="20" height="3" rx="1.5" fill="currentColor" fillOpacity="0.8" />
+        <rect
+          x="169"
+          y="45"
+          width="16"
+          height="2.5"
+          rx="1.25"
+          fill="currentColor"
+          fillOpacity="0.24"
+        />
+        <rect x="169" y="51" width="20" height="12" rx="3" fill="currentColor" fillOpacity="0.1" />
+      </g>
+    </svg>
+  );
+}
+
 function GettingStartedTopic({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-brand", locale);
   const tMeta = useLocaleCopy("system-meta", locale);
@@ -783,9 +1487,8 @@ function GettingStartedTopic({ locale }: { locale: Locale }) {
   ] as const;
 
   const groupEntries = SYSTEM_GROUPS.map((group) => {
-    const groupTopics = SYSTEM_TOPICS.filter((item) => item.group === group.id);
-    const first = groupTopics[0];
-    return { group, first, count: groupTopics.length };
+    const first = SYSTEM_TOPICS.find((item) => item.group === group.id);
+    return { group, first };
   });
 
   const tokens: readonly SystemTokenItem[] = [
@@ -879,20 +1582,20 @@ function GettingStartedTopic({ locale }: { locale: Locale }) {
       </SystemStageFrame>
 
       <SystemStageFrame id="spec-groups" label={t("规范分组导览", "Specification groups")}>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {groupEntries.map(({ group, first, count }) =>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {groupEntries.map(({ group, first }) =>
             first ? (
               <PlainLink
                 key={group.id}
                 to={topicRoute}
                 params={{ topic: first.slug }}
-                className="tone-focus group flex min-h-[56px] min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                className="tone-card tone-focus group flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-3 text-start shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
               >
-                <span className="min-w-0 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                <div className="w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none">
+                  <SpecGroupGraphic id={group.id} />
+                </div>
+                <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                   {tMeta(group.titleZh, group.titleEn)}
-                </span>
-                <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {count}
                 </span>
               </PlainLink>
             ) : null

@@ -15,21 +15,7 @@ import { isImeComposing, useToneLiquidPill } from "@registry/systems/brands/tone
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
-import {
-  ArrowUpRight,
-  ChevronRight,
-  Globe,
-  Info,
-  Layers,
-  LayoutGrid,
-  Menu,
-  Moon,
-  Palette,
-  Scale,
-  Search,
-  Sun,
-  X,
-} from "lucide-react";
+import { Menu, Moon, Palette, Search, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import type { StudioPanelKind } from "@/components/global-theme-studio";
@@ -537,18 +523,13 @@ function MobileMenu({
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
                         <Search
+                          aria-hidden="true"
                           className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
                         <span className="truncate">{messages.mobileMenu.search}</span>
                       </span>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
                     </button>
 
                     <button
@@ -565,24 +546,17 @@ function MobileMenu({
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
                         <Palette
+                          aria-hidden="true"
                           className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
                         <span className="truncate">{messages.mobileMenu.themeStudio}</span>
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="size-2.5 rounded-full bg-[var(--tone-accent)] ring-1 ring-[var(--tone-border-strong)]"
-                        />
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full bg-[var(--tone-accent)] ring-1 ring-[var(--tone-border-strong)]"
+                      />
                     </button>
 
                     <div className={controlRowCls}>
@@ -635,21 +609,7 @@ function MobileMenu({
                       onFocus={() => preloadRouteSection("patterns", locale)}
                       className={`${actionRowCls} min-[560px]:hidden`}
                     >
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <Layers
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                        <span className="truncate">{messages.nav.patterns}</span>
-                      </span>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
+                      <span className="truncate">{messages.nav.patterns}</span>
                     </Link>
 
                     <Link
@@ -660,21 +620,7 @@ function MobileMenu({
                       onFocus={() => preloadRouteSection("showcase", locale)}
                       className={`${actionRowCls} md:hidden`}
                     >
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <LayoutGrid
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                        <span className="truncate">{messages.nav.showcase}</span>
-                      </span>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
+                      <span className="truncate">{messages.nav.showcase}</span>
                     </Link>
 
                     <Link
@@ -685,21 +631,7 @@ function MobileMenu({
                       onFocus={() => preloadRouteSection("comparisons", locale)}
                       className={actionRowCls}
                     >
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <Scale
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                        <span className="truncate">{messages.nav.comparisons}</span>
-                      </span>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
+                      <span className="truncate">{messages.nav.comparisons}</span>
                     </Link>
 
                     <Link
@@ -708,21 +640,7 @@ function MobileMenu({
                       onClick={() => setOpen(false)}
                       className={actionRowCls}
                     >
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <Info
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                        <span className="truncate">{messages.nav.about}</span>
-                      </span>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
+                      <span className="truncate">{messages.nav.about}</span>
                     </Link>
 
                     <a
@@ -732,16 +650,7 @@ function MobileMenu({
                       onClick={() => setOpen(false)}
                       className={actionRowCls}
                     >
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <GitHubMark className="size-4 shrink-0 text-[var(--tone-ink-secondary)]" />
-                        <span className="truncate">GitHub</span>
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
+                      <span className="truncate">GitHub</span>
                     </a>
 
                     <a
@@ -751,29 +660,7 @@ function MobileMenu({
                       onClick={() => setOpen(false)}
                       className={actionRowCls}
                     >
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <Globe
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                        <span className="truncate">{messages.nav.blog}</span>
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1.5">
-                        <span
-                          dir="ltr"
-                          className="text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]"
-                        >
-                          chendahuang.com
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                      </span>
+                      <span className="truncate">{messages.nav.blog}</span>
                     </a>
                   </div>
                 </div>
@@ -983,7 +870,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full">
         <div
           aria-hidden="true"
-          className={`site-header-backdrop pointer-events-none absolute inset-0 -z-10 border-0 border-b border-[var(--tone-rail)] shadow-none transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] ${
+          className={`site-header-backdrop pointer-events-none absolute inset-0 -z-10 border-0 border-b border-[var(--tone-rail)] shadow-none transition-opacity duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] motion-reduce:transition-none ${
             solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
@@ -1208,15 +1095,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={BLOG_URL}
               target="_blank"
               rel="noreferrer"
-              className="tone-focus tone-touch-target inline-flex min-h-9 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] md:min-h-0"
+              className="tone-focus tone-touch-target inline-flex min-h-9 items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] md:min-h-0"
             >
               <span dir="ltr">chendahuang.com</span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="tone-rtl-flip size-3.5 shrink-0"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
             </a>
           </div>
         </div>

@@ -319,8 +319,8 @@ function ComponentIndexGallery() {
                               linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
                                 name: title,
                               })}
-                              className="[contain-intrinsic-size:auto_222px]"
-                              stageClassName="h-[172px] px-5 py-6"
+                              className="[contain-intrinsic-size:auto_244px]"
+                              stageClassName="h-[172px] px-4 py-5"
                               ready={Boolean(docEntry)}
                               onReveal={() => ensureChunkLoaded(item.chunk)}
                               onPreload={() => preloadCatalogSlug(item.slug)}
@@ -374,7 +374,7 @@ function shouldSyncDocumentTitle(): boolean {
   }
 }
 
-function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }) {
+function UnknownComponentView({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
 
   React.useEffect(() => {
@@ -392,9 +392,6 @@ function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }
           <h1 className="tone-display-heading mt-2 text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.15] text-[var(--tone-ink)] sm:text-[length:calc(34px*var(--tone-font-scale,1))]">
             {t("没有找到该组件", "Component not found")}
           </h1>
-          <p className="mt-2 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            /components/{slug}
-          </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <PlainLink
               to={getLocalizedComponentsRoute(locale)}
@@ -422,7 +419,7 @@ export function ComponentsPage({ initialComponent }: { initialComponent?: string
   }
   const indexEntry = findComponentIndexEntry(initialComponent);
   if (!indexEntry || getCatalogKind(indexEntry) !== "component") {
-    return <UnknownComponentView slug={initialComponent} locale={locale} />;
+    return <UnknownComponentView locale={locale} />;
   }
   return <CatalogDetailView entry={indexEntry} kind="component" />;
 }
