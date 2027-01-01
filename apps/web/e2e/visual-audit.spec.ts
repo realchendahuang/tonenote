@@ -81,12 +81,12 @@ const AUDIT_ROUTES = [
   "/en/components",
   "/en/patterns",
   "/zh/patterns",
-  "/zh/patterns/app-shell",
+  "/zh/components/app-shell",
   "/zh/patterns/auth-glass-block",
   "/zh/patterns/knowledge-docs-block",
   "/zh/patterns/agent-studio-block",
-  "/zh/patterns/agent-graph",
-  "/zh/patterns/context-tray",
+  "/zh/components/agent-graph",
+  "/zh/components/context-tray",
   "/en/components/button",
   "/en/components/badge",
   "/en/components/card",
@@ -105,14 +105,14 @@ const AUDIT_ROUTES = [
   "/en/components/input",
   "/en/components/select",
   "/en/components/accordion",
-  "/en/system/states",
-  "/zh/system",
-  "/zh/system/principles",
-  "/zh/system/typography",
-  "/zh/system/motion",
-  "/zh/system/charting",
-  "/en/system/component-architecture",
-  "/zh/system/component-architecture",
+  "/en/guidelines/states",
+  "/zh/guidelines",
+  "/zh/guidelines/principles",
+  "/zh/guidelines/typography",
+  "/zh/guidelines/motion",
+  "/zh/guidelines/charting",
+  "/en/guidelines/component-architecture",
+  "/zh/guidelines/component-architecture",
   "/en/ai",
   "/zh/ai",
   "/en/showcase",
@@ -148,16 +148,16 @@ const MOBILE_SPOT_ROUTES = [
   "/en/components/radio-group",
   "/en/components/input",
   "/zh/patterns",
-  "/zh/patterns/app-shell",
+  "/zh/components/app-shell",
   "/zh/patterns/knowledge-docs-block",
   "/zh/patterns/agent-studio-block",
-  "/zh/patterns/agent-graph",
-  "/zh/patterns/context-tray",
-  "/zh/system",
-  "/zh/system/principles",
-  "/zh/system/motion",
-  "/en/system/component-architecture",
-  "/zh/system/component-architecture",
+  "/zh/components/agent-graph",
+  "/zh/components/context-tray",
+  "/zh/guidelines",
+  "/zh/guidelines/principles",
+  "/zh/guidelines/motion",
+  "/en/guidelines/component-architecture",
+  "/zh/guidelines/component-architecture",
   "/en/ai",
   "/zh/ai",
   "/en/showcase",
@@ -1044,7 +1044,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    // Start on bare `/` to also prove `/` -> `/en/components` -> `/en/system` -> `/zh/system` never unmounts <AppShell>
+    // Start on bare `/` to also prove `/` -> `/en/components` -> `/en/guidelines` -> `/zh/guidelines` never unmounts <AppShell>
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForTimeout(250);
 
@@ -1235,7 +1235,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
     const PARITY_CORE_ROUTES = [
-      "/en/system/states",
+      "/en/guidelines/states",
       "/en/components",
       "/en/components/card",
       "/en/components/tabs",
@@ -1245,8 +1245,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     ] as const;
 
     for (const mode of ["dark", "light"] as const) {
-      // 1. Inspect the dedicated Family Parity Matrix on /en/system/states
-      await page.goto("/en/system/states", { waitUntil: "networkidle" });
+      // 1. Inspect the dedicated Family Parity Matrix on /en/guidelines/states
+      await page.goto("/en/guidelines/states", { waitUntil: "networkidle" });
       await applyThemeMode(page, mode);
       await page.waitForTimeout(120);
 
@@ -1320,7 +1320,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
       expect(
         matrixReport.hasFieldsHost,
-        `[${mode}] /en/system/states missing [data-parity-matrix="fields"]`
+        `[${mode}] /en/guidelines/states missing [data-parity-matrix="fields"]`
       ).toBe(true);
       expect(
         matrixReport.fields.length,
@@ -1358,7 +1358,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
       expect(
         matrixReport.hasButtonsHost,
-        `[${mode}] /en/system/states missing [data-parity-matrix="buttons"]`
+        `[${mode}] /en/guidelines/states missing [data-parity-matrix="buttons"]`
       ).toBe(true);
       expect(
         matrixReport.buttons.length,
@@ -1390,7 +1390,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       // 2. Enforce zero layout card glass, zero gray-trough tablists, opaque Select triggers, and zero-stripe Alerts across core routes
       const coreRouteFailures: string[] = [];
       for (const route of PARITY_CORE_ROUTES) {
-        if (route !== "/en/system/states") {
+        if (route !== "/en/guidelines/states") {
           await page.goto(route, { waitUntil: "networkidle" });
           await applyThemeMode(page, mode);
           await page.waitForTimeout(100);
@@ -1872,8 +1872,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       );
       await page.keyboard.press("Escape");
 
-      // 6. Trigger Form validation errors on /en/system/entering-data
-      await page.goto("/en/system/entering-data", { waitUntil: "networkidle" });
+      // 6. Trigger Form validation errors on /en/guidelines/entering-data
+      await page.goto("/en/guidelines/entering-data", { waitUntil: "networkidle" });
       await applyThemeMode(page, mode);
       await page.getByRole("button", { name: "Fill Invalid" }).click();
       await page.getByRole("button", { name: "Create workspace" }).click();
@@ -1935,7 +1935,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       "/en/components/tabs",
       "/en/components/collapsible",
       "/en/components/accordion",
-      "/zh/system/principles",
+      "/zh/guidelines/principles",
       "/zh/ai",
     ] as const;
 
@@ -2166,13 +2166,13 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       failures.push(...clipIssues);
     }
 
-    // 2. Key wideStage pattern workbenches across 1440px, 1280px, and 390px mobile
+    // 2. Key wideStage workbenches across 1440px, 1280px, and 390px mobile
     const WIDE_PATTERNS = [
-      "/zh/patterns/app-shell",
+      "/zh/components/app-shell",
       "/zh/patterns/knowledge-docs-block",
       "/zh/patterns/agent-studio-block",
-      "/zh/patterns/agent-graph",
-      "/zh/patterns/context-tray",
+      "/zh/components/agent-graph",
+      "/zh/components/context-tray",
     ] as const;
 
     for (const route of WIDE_PATTERNS) {
@@ -2209,7 +2209,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
           }
         }
 
-        if (route === "/zh/patterns/agent-graph" && vp.width >= 1280) {
+        if (route === "/zh/components/agent-graph" && vp.width >= 1280) {
           const graphIssue = await page.evaluate(() => {
             const card = document.querySelector<HTMLElement>("[data-tone-agent-graph]");
             if (!card) return "missing [data-tone-agent-graph]";

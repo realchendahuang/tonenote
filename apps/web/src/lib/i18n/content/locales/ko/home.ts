@@ -329,6 +329,27 @@ const dict: ContentDictionary = {
   ArrowRight: "다음으로 이동",
   "Layers\u0000图层呼吸": "레이어",
   "Sparkles (deprecated)": "Sparkles (지원 중단)",
+  "Simple, not simplistic. Restrained, not loud.":
+    "간결하되 단순하지 않게, 절제하되 과장하지 않게.",
+  "Tone is an AI-native, cross-platform design system—grounding reusable components and full-page patterns in clear guidelines, with offline Skills and audit tooling for humans and agents.":
+    "Tone은 AI 시대를 위한 크로스 플랫폼 디자인 시스템입니다. 명확한 가이드라인 위에 재사용 가능한 컴포넌트와 전체 페이지 패턴을 체계화하고, 오프라인 Skill과 정적 감사 도구로 사람과 에이전트가 동일한 완성도를 안정적으로 구현하도록 돕습니다.",
+  "Read guidelines": "가이드라인 읽기",
+  "Core pillars": "핵심 영역",
+  Guidelines: "가이드라인",
+  "Components\u0000组件": "컴포넌트",
+  "Components\u0000组件库": "컴포넌트 라이브러리",
+  Patterns: "페이지 패턴",
+  "AI & Skill": "AI 및 Skill",
+  "Core positions": "핵심 원칙",
+  "90 / 9 / 1 Color Order": "90 / 9 / 1 색상 질서",
+  "90% neutral canvas, 9% ink hierarchy, and ≤1% semantic accent across light and dark.":
+    "90% 무채색 캔버스, 9% 잉크 위계, 1% 이하의 의미 강조색을 라이트·다크 모드에 동일하게 적용합니다.",
+  "G² Curvature & Physics": "G² 곡률과 물리적 촉감",
+  "Solid-first surfaces, continuous G² corners, and calibrated spring physics without visual noise.":
+    "불투명 표면 우선, 연속 G² 모서리, 정밀 조율된 스프링 물리 효과로 시각적 소음을 덜어냅니다.",
+  "AI-Native Offline Delivery": "AI 네이티브 오프라인 전달",
+  "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
+    "점진적 공개 문서, 의존성 없는 단일 CLI, 정적 감사 게이트로 에이전트가 한 번에 정확히 구현합니다.",
 };
 
 export default dict;

@@ -336,6 +336,27 @@ const dict: ContentDictionary = {
   ArrowRight: "Pfeil rechts",
   "Layers\u0000图层呼吸": "Ebenen",
   "Sparkles (deprecated)": "Sparkles (veraltet)",
+  "Simple, not simplistic. Restrained, not loud.":
+    "Schlicht, nicht simpel. Zurückhaltend, nicht laut.",
+  "Tone is an AI-native, cross-platform design system—grounding reusable components and full-page patterns in clear guidelines, with offline Skills and audit tooling for humans and agents.":
+    "Tone ist ein KI-natives, plattformübergreifendes Designsystem: Es verankert wiederverwendbare Komponenten und vollständige Seitenmuster in klaren Richtlinien – mit Offline-Skills und Prüfwerkzeugen für Menschen und Agenten.",
+  "Read guidelines": "Richtlinien lesen",
+  "Core pillars": "Kernbereiche",
+  Guidelines: "Richtlinien",
+  "Components\u0000组件": "Komponenten",
+  "Components\u0000组件库": "Komponenten",
+  Patterns: "Seitenmuster",
+  "AI & Skill": "KI & Skill",
+  "Core positions": "Kernprinzipien",
+  "90 / 9 / 1 Color Order": "90 / 9 / 1 Farbordnung",
+  "90% neutral canvas, 9% ink hierarchy, and ≤1% semantic accent across light and dark.":
+    "90 % neutrale Fläche, 9 % Tintenhierarchie und ≤1 % semantischer Akzent – konsistent in Hell und Dunkel.",
+  "G² Curvature & Physics": "G²-Krümmung & Physik",
+  "Solid-first surfaces, continuous G² corners, and calibrated spring physics without visual noise.":
+    "Opake Flächen zuerst, stetige G²-Ecken und abgestimmte Federphysik ohne visuelles Rauschen.",
+  "AI-Native Offline Delivery": "KI-native Offline-Auslieferung",
+  "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
+    "Stufenweise Dokumentation, abhängigkeitsfreie CLI und statische Prüfungen, damit Agenten direkt richtig liefern.",
 };
 
 export default dict;

@@ -15,7 +15,7 @@ describe("Homepage 5-Act 23-Scene Exhibition Catalog", () => {
     expect(byAct).toEqual([6, 5, 6, 4, 2]);
   });
 
-  it("maps every specimen scene to an existing /system/$topic specification", () => {
+  it("maps every specimen scene to an existing /guidelines/$topic specification", () => {
     const validSlugs = new Set(SYSTEM_TOPICS.map((topic) => topic.slug));
     for (const scene of SCENE_CATALOG) {
       expect(validSlugs.has(scene.systemTopic), `${scene.id} -> ${scene.systemTopic}`).toBe(true);

@@ -20,18 +20,18 @@ const GOLDEN_ROUTES: readonly GoldenRoute[] = [
   { slug: "callout", path: "/en/components/callout" },
   { slug: "tabs", path: "/en/components/tabs" },
   { slug: "glass", path: "/en/components/glass" },
-  { slug: "system-tokens", path: "/en/system/tokens" },
-  { slug: "zh-system", path: "/zh/system", locale: "zh" },
-  { slug: "zh-system-principles", path: "/zh/system/principles", locale: "zh" },
+  { slug: "system-tokens", path: "/en/guidelines/tokens" },
+  { slug: "zh-system", path: "/zh/guidelines", locale: "zh" },
+  { slug: "zh-system-principles", path: "/zh/guidelines/principles", locale: "zh" },
   { slug: "ai", path: "/en/ai" },
 ];
 
 const MOBILE_GOLDEN_ROUTES: readonly GoldenRoute[] = [
   { slug: "mobile-home", path: "/en" },
   { slug: "mobile-button", path: "/en/components/button" },
-  { slug: "mobile-zh-system-tokens", path: "/zh/system/tokens", locale: "zh" },
-  { slug: "mobile-zh-system", path: "/zh/system", locale: "zh" },
-  { slug: "mobile-zh-system-principles", path: "/zh/system/principles", locale: "zh" },
+  { slug: "mobile-zh-system-tokens", path: "/zh/guidelines/tokens", locale: "zh" },
+  { slug: "mobile-zh-system", path: "/zh/guidelines", locale: "zh" },
+  { slug: "mobile-zh-system-principles", path: "/zh/guidelines/principles", locale: "zh" },
 ];
 
 const FIXED_TIME = new Date("2026-12-14T09:30:00Z");

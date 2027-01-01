@@ -30,7 +30,7 @@ import { InlineText } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { PlainLink } from "@/components/site/plain-link";
 import { copyTextWithFallback } from "@/lib/clipboard";
-import { CATALOG_CHUNK_TO_CONTENT_SECTION, useLocaleCopy } from "@/lib/i18n";
+import { CATALOG_CHUNK_TO_CONTENT_SECTION, pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import { resolveManifestPropDescription } from "@/lib/i18n/manifest-props";
 import {
   getLocalizedComponentDetailRoute,
@@ -881,7 +881,20 @@ export function CatalogDetailView({
         {relatedItems.length > 0 ? (
           <div className="tone-no-print flex flex-wrap items-center gap-2">
             <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              {t("相关组件", "Related")}
+              {isPattern
+                ? pickLocalized(locale, {
+                    en: "Related",
+                    zh: "相关范例",
+                    "zh-tw": "相關範例",
+                    ja: "関連パターン",
+                    ko: "관련 패턴",
+                    fr: "Associés",
+                    de: "Ähnlich",
+                    es: "Relacionados",
+                    pt: "Relacionados",
+                    ar: "ذات صلة",
+                  })
+                : t("相关组件", "Related")}
             </span>
             {relatedItems.map((target) => {
               const targetRoute =

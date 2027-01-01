@@ -930,7 +930,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(fontsRegistry.files[0]?.content).toContain('@import "@luzixu/mi-sans/wght.css";');
   });
 
-  it("keeps /system specs free of leaked brand filenames, mono bloat on brand/chart specimens, and faint-ink readable copy", () => {
+  it("keeps /guidelines specs free of leaked brand filenames, mono bloat on brand/chart specimens, and faint-ink readable copy", () => {
     const systemDir = resolve(repoRoot, "apps/web/src/components/system");
     const brandSrc = readFileSync(resolve(systemDir, "group-brand.tsx"), "utf-8");
     const guidelinesCoreSrc = readFileSync(
@@ -947,7 +947,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(brandSrc).not.toContain("text-[var(--tone-ink-faint)]");
     expect(chartingSrc).not.toContain("font-mono");
 
-    // Across all /system modules, readable text elements must never use --tone-ink-faint (icons & placeholders only).
+    // Across all /guidelines modules, readable text elements must never use --tone-ink-faint (icons & placeholders only).
     const faintTextViolations: string[] = [];
     for (const file of readdirSync(systemDir)) {
       if (!file.endsWith(".tsx")) continue;

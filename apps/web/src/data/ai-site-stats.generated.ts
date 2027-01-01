@@ -19,7 +19,7 @@ export interface AiSiteStats {
 
 export const AI_SITE_STATS: AiSiteStats = {
   onDemandBytes: 7715,
-  fullDumpBytes: 264411,
+  fullDumpBytes: 264511,
   reactCatalogCount: 59,
   vueComponentCount: 38,
   catalogGroups: {
@@ -35,7 +35,7 @@ export const AI_SITE_STATS: AiSiteStats = {
   endpointBytes: {
     "/packs/tone/SKILL.md": 3709,
     "/r/tone/start.md": 2018,
-    "/llms.txt": 10159,
+    "/llms.txt": 10244,
     "/.well-known/skills/tone-ui/scripts/tone.mjs": 674682,
     "/packs/tone/tone.css": 301346,
     "/r/tone/registry.json": 290072,
@@ -46,7 +46,7 @@ export const AI_SITE_STATS: AiSiteStats = {
     "/packs/tone/tokens/index.json": 2406,
     "/packs/tone/styles/index.json": 3795,
     "/r/tone/recipes/index.md": 2073,
-    "/r/tone/retrieval-map.json": 30145,
+    "/r/tone/retrieval-map.json": 30241,
     "/r/tone/slug-index.json": 25732,
     "/r/tone/api/button.md": 1988,
     "/.well-known/skills/index.json": 1933,
@@ -61,8 +61,8 @@ export const AI_SITE_STATS: AiSiteStats = {
     "/packs/tone/tone-inspector.js": 71104,
     "/r/tone/contracts.json": 36979,
     "/packs/tone/tokens.css": 181669,
-    "/packs/tone/DESIGN.md": 31423,
-    "/r/tone/llms.txt": 51319,
+    "/packs/tone/DESIGN.md": 31431,
+    "/r/tone/llms.txt": 51411,
     "/r/tone/manifest.json": 808274,
     "/llms-full.txt": 13761,
     "/packs/tone/tone-vanilla.js": 138933,

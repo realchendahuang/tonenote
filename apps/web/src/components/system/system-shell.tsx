@@ -232,15 +232,12 @@ function SidebarTree({
           data-system-search-input=""
           leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
           placeholder={t("搜索规范…", "Search topics…")}
-          aria-label={t("搜索设计系统", "Search design system")}
+          aria-label={t("搜索设计规范", "Search guidelines")}
         />
       ) : null}
 
       {/* Scrollable Tree */}
-      <nav
-        aria-label={t("设计系统目录", "Design system navigation")}
-        className={CONTENT_SIDEBAR_NAV}
-      >
+      <nav aria-label={t("设计规范目录", "Guidelines navigation")} className={CONTENT_SIDEBAR_NAV}>
         {/* Overview Link */}
         {!isFiltering ? (
           <Link
@@ -504,7 +501,7 @@ export function SystemShell({
         open={mobileOpen}
         onOpen={() => setMobileOpen(true)}
         buttonLabel={t("目录", "Specs")}
-        buttonAriaLabel={t("打开系统目录", "Open system directory")}
+        buttonAriaLabel={t("打开规范目录", "Open guidelines directory")}
         trailing={
           <div
             ref={mobileBarRef}
@@ -533,8 +530,8 @@ export function SystemShell({
 
       <ContentMobileDrawer
         drawerId="system-mobile-drawer"
-        ariaLabel={t("设计系统目录", "Design system directory")}
-        title={t("设计系统", "Design System")}
+        ariaLabel={t("设计规范目录", "Guidelines directory")}
+        title={t("设计规范", "Guidelines")}
         closeLabel={t("关闭目录", "Close directory")}
         open={mobileOpen}
         onClose={closeMobileDrawer}

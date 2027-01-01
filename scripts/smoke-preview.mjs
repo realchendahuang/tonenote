@@ -31,15 +31,15 @@ const DEFAULT_SCENES = [
 
 const DEFAULT_SITE_ROUTES = [
   "/zh/",
-  "/zh/system",
-  "/en/system",
-  "/zh/system/principles",
-  "/zh/system/color",
-  "/zh/system/materials",
-  "/zh/system/states",
-  "/zh/system/generative-ai",
-  "/zh/system/accessibility",
-  "/zh/system/platforms",
+  "/zh/guidelines",
+  "/en/guidelines",
+  "/zh/guidelines/principles",
+  "/zh/guidelines/color",
+  "/zh/guidelines/materials",
+  "/zh/guidelines/states",
+  "/zh/guidelines/generative-ai",
+  "/zh/guidelines/accessibility",
+  "/zh/guidelines/platforms",
   "/zh/components",
   "/zh/patterns",
   "/zh/patterns/auth-glass-block",
@@ -54,19 +54,25 @@ const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const SCENE_ROUTE_MAP = {
   primitives: "/zh/components",
   landing: "/zh/",
-  workspace: "/zh/system",
+  workspace: "/zh/guidelines",
   "content-or-chat": "/zh/ai",
   "auth-and-settings": "/zh/showcase",
 };
 
-const REMOVED_404_ROUTES = ["/zh/foundations", "/zh/showcases"];
+const REMOVED_404_ROUTES = [
+  "/zh/foundations",
+  "/zh/showcases",
+  "/zh/system",
+  "/en/system",
+  "/zh/system/tokens",
+];
 
 function printHelp() {
   console.log(`Usage: node scripts/smoke-preview.mjs [options]
 
 Options:
   --slug <slug>     Target system slug (repeatable or comma-separated, e.g. --slug tone,linear)
-  --site-routes     Also smoke & a11y check core storefront routes (/zh/, /zh/system, /en/system, representative /zh/system/$topic routes, /zh/components, /zh/about) and verify /zh/foundations & /zh/showcases render 404 without redirecting
+  --site-routes     Also smoke & a11y check core storefront routes (/zh/, /zh/guidelines, /en/guidelines, representative /zh/guidelines/$topic routes, /zh/components, /zh/about) and verify /zh/foundations, /zh/showcases & /zh/system render 404 without redirecting
   --a11y            Run DOM accessibility checks (and optional @axe-core/playwright if installed)
   --changed         Auto-detect changed system packs via git diff (staged, unstaged, untracked)
   --base <ref>      Git ref to diff against when using --changed (e.g. origin/main)
@@ -339,7 +345,7 @@ async function loadPlaywright() {
 }
 
 async function runSceneCheck(browser, origin, target, scene, mode, viewport, timeoutMs) {
-  const mappedPath = SCENE_ROUTE_MAP[scene] ?? `/zh/system/${encodeURIComponent(scene)}`;
+  const mappedPath = SCENE_ROUTE_MAP[scene] ?? `/zh/guidelines/${encodeURIComponent(scene)}`;
   const url = `${origin}${mappedPath}?mode=${encodeURIComponent(mode)}`;
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },

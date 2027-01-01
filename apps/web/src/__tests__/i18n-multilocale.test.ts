@@ -95,7 +95,7 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     expect(getLocaleFromPathname("/zh-TW/about")).toBe("zh-tw");
     expect(getLocaleFromPathname("/ZH/components")).toBe("zh");
     expect(getLocaleFromPathname("/ar/about")).toBe("ar");
-    expect(getLocaleFromPathname("/ko/system/color")).toBe("ko");
+    expect(getLocaleFromPathname("/ko/guidelines/color")).toBe("ko");
     expect(getLocaleFromPathname("/components")).toBeUndefined();
 
     expect(getNonCanonicalLocalePrefix("/zh-TW/about")).toEqual({
@@ -104,7 +104,7 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     });
     expect(getNonCanonicalLocalePrefix("/zh-tw/about")).toBeNull();
 
-    expect(stripLocalePrefix("/zh-tw/system/tokens")).toBe("/system/tokens");
+    expect(stripLocalePrefix("/zh-tw/guidelines/tokens")).toBe("/guidelines/tokens");
     expect(stripLocalePrefix("/zh-TW/about")).toBe("/about");
     expect(stripLocalePrefix("/ar/about")).toBe("/about");
     expect(stripToneLocalePrefix("/de/components")).toBe("/components");

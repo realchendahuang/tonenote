@@ -328,6 +328,26 @@ const dict: ContentDictionary = {
   ArrowRight: "輕推前行",
   "Layers\u0000图层呼吸": "圖層呼吸",
   "Sparkles (deprecated)": "Sparkles（已棄用）",
+  "Simple, not simplistic. Restrained, not loud.": "簡約不簡單，克制不放肆。",
+  "Tone is an AI-native, cross-platform design system—grounding reusable components and full-page patterns in clear guidelines, with offline Skills and audit tooling for humans and agents.":
+    "Tone 是一套面向 AI 時代的跨平台設計系統——以統一的設計規範確立原則，沉澱可複製元件與整頁範例，並透過離線 Skill 與稽核工具讓人類與 Agent 穩定交付同一套質感。",
+  "Read guidelines": "閱讀規範",
+  "Core pillars": "核心模組",
+  Guidelines: "設計規範",
+  "Components\u0000组件": "元件",
+  "Components\u0000组件库": "元件庫",
+  Patterns: "整頁範例",
+  "AI & Skill": "AI 與 Skill",
+  "Core positions": "核心立場",
+  "90 / 9 / 1 Color Order": "90 / 9 / 1 色彩秩序",
+  "90% neutral canvas, 9% ink hierarchy, and ≤1% semantic accent across light and dark.":
+    "90% 中性紙面、9% 墨色層級、≤1% 語意強調，深淺雙極同構。",
+  "G² Curvature & Physics": "G² 曲率與物理手感",
+  "Solid-first surfaces, continuous G² corners, and calibrated spring physics without visual noise.":
+    "實底優先、連續曲率圓角與自然彈簧阻尼，克制零雜訊。",
+  "AI-Native Offline Delivery": "AI 原生離線交付",
+  "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
+    "漸進揭露文件、單檔零相依 CLI 與靜態門禁，讓 Agent 一次寫對。",
 };
 
 export default dict;

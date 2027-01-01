@@ -9,7 +9,7 @@ import { useLocaleCopy } from "@/lib/i18n/content-engine";
  * System Topic Embedded Interactive Stages
  *
  * Reunites Tone UI's 23 signature interactive craft stages directly inside
- * their canonical `/system/$topic` specification detail pages—one concern per
+ * their canonical `/guidelines/$topic` specification detail pages—one concern per
  * page, zero duplicate gallery chrome, sync-first SSG & hover preloading.
  * ========================================================================== */
 

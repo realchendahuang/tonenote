@@ -331,6 +331,27 @@ const dict: ContentDictionary = {
   ArrowRight: "前方ガイド",
   "Layers\u0000图层呼吸": "レイヤー呼吸",
   "Sparkles (deprecated)": "Sparkles（非推奨）",
+  "Simple, not simplistic. Restrained, not loud.":
+    "簡潔であり、単純ではない。抑制され、誇張しない。",
+  "Tone is an AI-native, cross-platform design system—grounding reusable components and full-page patterns in clear guidelines, with offline Skills and audit tooling for humans and agents.":
+    "Tone は AI 時代に向けたクロスプラットフォームのデザインシステムです。明確なガイドラインを基盤に再利用可能なコンポーネントとフルページパターンを体系化し、オフライン Skill と静的監査ツールで人とエージェントが同じ品質を安定して届けられます。",
+  "Read guidelines": "ガイドラインを読む",
+  "Core pillars": "中核領域",
+  Guidelines: "ガイドライン",
+  "Components\u0000组件": "コンポーネント",
+  "Components\u0000组件库": "コンポーネント集",
+  Patterns: "ページパターン",
+  "AI & Skill": "AI と Skill",
+  "Core positions": "中核原則",
+  "90 / 9 / 1 Color Order": "90 / 9 / 1 の色彩秩序",
+  "90% neutral canvas, 9% ink hierarchy, and ≤1% semantic accent across light and dark.":
+    "90% の無彩色キャンバス、9% の墨色階層、1% 以下の意味的アクセントを明暗双方で一貫設計。",
+  "G² Curvature & Physics": "G² 曲率と物理的な手触り",
+  "Solid-first surfaces, continuous G² corners, and calibrated spring physics without visual noise.":
+    "不透明サーフェス優先、連続 G² 角丸、調整済みスプリング物理で視覚的ノイズを排除。",
+  "AI-Native Offline Delivery": "AI ネイティブのオフライン納品",
+  "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
+    "段階的開示ドキュメント、依存ゼロの単一 CLI、静的ゲートによりエージェントが最初から正しく実装。",
 };
 
 export default dict;

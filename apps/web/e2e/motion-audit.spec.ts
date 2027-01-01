@@ -114,7 +114,7 @@ const MOTION_AUDIT_TARGETS: readonly MotionRouteTarget[] = [
   },
   {
     name: "SystemShell mobile drawer choreography (Light · Mobile)",
-    route: "/zh/system/tokens",
+    route: "/zh/guidelines/tokens",
     viewport: MOBILE_VIEWPORT,
     colorMode: "light",
     audit: false,
@@ -137,7 +137,7 @@ const MOTION_AUDIT_TARGETS: readonly MotionRouteTarget[] = [
   },
   {
     name: "Motion system spec page (Dark · Desktop · normal + scroll + reduced + instant)",
-    route: "/zh/system/motion",
+    route: "/zh/guidelines/motion",
     viewport: DESKTOP_VIEWPORT,
     colorMode: "dark",
     audit: false,

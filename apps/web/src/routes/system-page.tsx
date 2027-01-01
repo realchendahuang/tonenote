@@ -207,7 +207,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
         {t("页面不存在", "Page not found")}
       </h1>
       <p className="mt-2 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        /system/{slug}
+        /guidelines/{slug}
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <ToneButton
@@ -215,7 +215,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
           size="md"
           render={<PlainLink to={getLocalizedSystemRoute(locale)} />}
         >
-          {t("返回系统总览", "System Overview")}
+          {t("返回规范总览", "Guidelines Overview")}
         </ToneButton>
         <ToneButton
           variant="secondary"
@@ -265,7 +265,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   React.useEffect(() => {
     if (!shouldSyncDocumentTitle()) return;
     if (!topicSlug) {
-      document.title = t("设计系统 ｜ Tone UI", "Design System — Tone UI");
+      document.title = t("设计规范 ｜ Tone UI", "Guidelines — Tone UI");
       return;
     }
     if (!topic) {
@@ -273,7 +273,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
       return;
     }
     const localizedTitle = t(topic.titleZh, topic.titleEn);
-    document.title = t("{titleZh} · 设计系统 ｜ Tone UI", "{titleEn} · Design System — Tone UI", {
+    document.title = t("{titleZh} · 设计规范 ｜ Tone UI", "{titleEn} · Guidelines — Tone UI", {
       titleZh: localizedTitle,
       titleEn: localizedTitle,
     });

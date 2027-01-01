@@ -9,7 +9,7 @@ export type ComponentCategoryId = "core" | "form" | "overlay" | "navigation" | "
 
 export type CatalogKind = "component" | "pattern";
 
-export type PatternCategoryId = "pages" | "workflows" | "editorial" | "ai-scenes";
+export type PatternCategoryId = "pages";
 
 export type ComponentIndexCategoryId = "core" | "form" | "overlay" | "navigation" | "data" | "ai";
 
@@ -50,10 +50,7 @@ export const COMPONENT_INDEX_CATEGORIES: readonly ComponentIndexCategorySpec[] =
 ] as const;
 
 export const PATTERN_CATEGORIES: readonly PatternCategorySpec[] = [
-  { id: "pages", labelZh: "整页场景", labelEn: "Full Pages" },
-  { id: "workflows", labelZh: "业务流程", labelEn: "Workflows" },
-  { id: "editorial", labelZh: "内容区块", labelEn: "Editorial" },
-  { id: "ai-scenes", labelZh: "AI 编排", labelEn: "AI Orchestration" },
+  { id: "pages", labelZh: "整页范例", labelEn: "Full Pages" },
 ] as const;
 
 export type CatalogChunkId =
@@ -2308,7 +2305,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
 ];
 
 const PATTERN_CATEGORY_BY_SLUG: Readonly<Record<string, PatternCategoryId>> = {
-  // Full-page scene workspaces & layout shells (12)
+  // Full-page scene workspaces (10)
   "auth-glass-block": "pages",
   "settings-workspace-block": "pages",
   "ai-workspace-block": "pages",
@@ -2319,46 +2316,6 @@ const PATTERN_CATEGORY_BY_SLUG: Readonly<Record<string, PatternCategoryId>> = {
   "billing-team-block": "pages",
   "onboarding-wizard-block": "pages",
   "knowledge-docs-block": "pages",
-  "app-shell": "pages",
-  "status-view": "pages",
-  // Reusable business workflow compositions (14)
-  "property-inspector": "workflows",
-  "master-detail": "workflows",
-  "notification-center": "workflows",
-  "activity-feed": "workflows",
-  "kanban-board": "workflows",
-  "permission-matrix": "workflows",
-  "api-key-list": "workflows",
-  "pricing-table": "workflows",
-  "settings-section": "workflows",
-  "filter-bar": "workflows",
-  "shortcut-sheet": "workflows",
-  tour: "workflows",
-  "chart-card": "workflows",
-  "chart-sync-provider": "workflows",
-  // Editorial / landing page sections (9)
-  "editorial-hero": "editorial",
-  "indexed-list": "editorial",
-  "feature-stage": "editorial",
-  "directory-bar": "editorial",
-  "annotation-thread": "editorial",
-  "document-header": "editorial",
-  "directory-header": "editorial",
-  "page-header": "editorial",
-  "spatial-stage": "editorial",
-  // Composite AI orchestration views (12)
-  "chat-thread": "ai-scenes",
-  "artifact-canvas": "ai-scenes",
-  "agent-graph": "ai-scenes",
-  "agent-tree": "ai-scenes",
-  "agent-plan-card": "ai-scenes",
-  "context-tray": "ai-scenes",
-  "tool-call-card": "ai-scenes",
-  "tool-trace": "ai-scenes",
-  "prompt-composer": "ai-scenes",
-  "approval-card": "ai-scenes",
-  "inline-review": "ai-scenes",
-  "diff-viewer": "ai-scenes",
 };
 
 export function getPatternCategory(

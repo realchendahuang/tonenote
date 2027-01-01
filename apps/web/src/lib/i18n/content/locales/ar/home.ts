@@ -329,6 +329,26 @@ const dict: ContentDictionary = {
   ArrowRight: "تقدّم",
   "Layers\u0000图层呼吸": "تنفّس الطبقات",
   "Sparkles (deprecated)": "Sparkles (مهجور)",
+  "Simple, not simplistic. Restrained, not loud.": "بسيط لا ساذج، متّزن لا صاخب.",
+  "Tone is an AI-native, cross-platform design system—grounding reusable components and full-page patterns in clear guidelines, with offline Skills and audit tooling for humans and agents.":
+    "Tone نظام تصميم متعدد المنصات مبنيّ لعصر الذكاء الاصطناعي—يرسّخ مكوّنات قابلة لإعادة الاستخدام وأنماط صفحات كاملة على إرشادات واضحة، مع حزم Skill دون اتصال وأدوات تدقيق للبشر والوكلاء.",
+  "Read guidelines": "اقرأ الإرشادات",
+  "Core pillars": "الركائز الأساسية",
+  Guidelines: "الإرشادات",
+  "Components\u0000组件": "المكوّنات",
+  "Components\u0000组件库": "المكوّنات",
+  Patterns: "أنماط الصفحات",
+  "AI & Skill": "الذكاء الاصطناعي وSkill",
+  "Core positions": "المبادئ الأساسية",
+  "90 / 9 / 1 Color Order": "نظام الألوان 90 / 9 / 1",
+  "90% neutral canvas, 9% ink hierarchy, and ≤1% semantic accent across light and dark.":
+    "90% خلفية محايدة، و9% تدرّج حبر، و≤1% تمييز دلالي بتناغم تام بين الوضعين الفاتح والداكن.",
+  "G² Curvature & Physics": "انحناء G² وفيزياء اللمس",
+  "Solid-first surfaces, continuous G² corners, and calibrated spring physics without visual noise.":
+    "أسطح صلبة أولاً، وزوايا G² مستمرة، وحركة نوابض مضبوطة بلا ضجيج بصري.",
+  "AI-Native Offline Delivery": "تسليم محلي أصيل للذكاء الاصطناعي",
+  "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
+    "توثيق متدرّج، وأداة CLI بلا تبعيات، وتدقيق ثابت لكي ينجز الوكلاء المطلوب بدقة من المرة الأولى.",
 };
 
 export default dict;

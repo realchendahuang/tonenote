@@ -393,13 +393,13 @@ export function listAllStaticRoutes(): StaticRouteEntry[] {
   for (const locale of ACTIVE_SITE_LOCALES) {
     routes.push({ routePath: `/${locale}`, outputRelPath: `${locale}/index.html` });
     routes.push({
-      routePath: `/${locale}/system`,
-      outputRelPath: `${locale}/system/index.html`,
+      routePath: `/${locale}/guidelines`,
+      outputRelPath: `${locale}/guidelines/index.html`,
     });
     for (const topic of SYSTEM_TOPIC_SEO) {
       routes.push({
-        routePath: `/${locale}/system/${topic.slug}`,
-        outputRelPath: `${locale}/system/${topic.slug}/index.html`,
+        routePath: `/${locale}/guidelines/${topic.slug}`,
+        outputRelPath: `${locale}/guidelines/${topic.slug}/index.html`,
       });
     }
     routes.push({
@@ -515,16 +515,16 @@ const BREADCRUMB_LABELS: Record<
   FullLocaleTextMap
 > = {
   system: {
-    en: "System",
-    zh: "系统",
-    ja: "システム",
-    "zh-tw": "系統",
-    ko: "시스템",
-    fr: "Système",
-    de: "System",
-    es: "Sistema",
-    pt: "Sistema",
-    ar: "النظام",
+    en: "Guidelines",
+    zh: "规范",
+    ja: "ガイドライン",
+    "zh-tw": "規範",
+    ko: "가이드라인",
+    fr: "Directives",
+    de: "Richtlinien",
+    es: "Directrices",
+    pt: "Diretrizes",
+    ar: "الإرشادات",
   },
   components: {
     en: "Components",
@@ -540,9 +540,9 @@ const BREADCRUMB_LABELS: Record<
   },
   patterns: {
     en: "Patterns",
-    zh: "场景",
+    zh: "范例",
     ja: "パターン",
-    "zh-tw": "場景",
+    "zh-tw": "範例",
     ko: "패턴",
     fr: "Modèles",
     de: "Muster",
@@ -630,8 +630,8 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
   const markdownAlternateUrl = resolveMarkdownAlternateUrl(normalizedSection, origin);
   const homeCrumb: PageBreadcrumbItem = { name: "Tone UI", url: `${origin}/${locale}` };
 
-  if (normalizedSection === "/system") {
-    const alt = buildLocalizedAlternates(origin, "/system", "system");
+  if (normalizedSection === "/guidelines") {
+    const alt = buildLocalizedAlternates(origin, "/guidelines", "system");
     const topicCount = SYSTEM_TOPIC_SEO.length;
     return {
       status: 200,
@@ -642,28 +642,28 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       dir,
       ogLocale,
       title: pickSeoText(locale, {
-        en: "Design System & CSS Tokens Architecture — Tone UI",
-        zh: "设计系统规范与 CSS Tokens ｜ Tone UI",
-        ja: "デザインシステム・CSS Tokens 仕様 ｜ Tone UI",
-        "zh-tw": "設計系統規範與 CSS Tokens ｜ Tone UI",
-        ko: "디자인 시스템 및 CSS Tokens — Tone UI",
-        fr: "Design System et CSS Tokens — Tone UI",
-        de: "Designsystem & CSS Tokens — Tone UI",
-        es: "Design System y CSS Tokens — Tone UI",
-        pt: "Design System e CSS Tokens — Tone UI",
-        ar: "نظام التصميم ورموز CSS — Tone UI",
+        en: "Guidelines & CSS Tokens Architecture — Tone UI",
+        zh: "设计规范与 CSS Tokens ｜ Tone UI",
+        ja: "デザインガイドライン・CSS Tokens 仕様 ｜ Tone UI",
+        "zh-tw": "設計規範與 CSS Tokens ｜ Tone UI",
+        ko: "디자인 가이드라인 및 CSS Tokens — Tone UI",
+        fr: "Directives de design et CSS Tokens — Tone UI",
+        de: "Designrichtlinien & CSS Tokens — Tone UI",
+        es: "Directrices de diseño y CSS Tokens — Tone UI",
+        pt: "Diretrizes de design e CSS Tokens — Tone UI",
+        ar: "إرشادات التصميم ورموز CSS — Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: `Tone UI design system across 6 groups and ${topicCount} interactive specs: Principles & Brand, Foundations, Interaction & Motion, Guidelines, Accessibility & I18n, Architecture & Delivery.`,
-        zh: `Tone UI 设计系统（6 大分组、${topicCount} 项交互规范）：原则与品牌、视觉基础、交互与动效、界面规范、无障碍与国际化、架构与工程交付。`,
-        ja: `Tone UI デザインシステム（6 グループ・${topicCount} の仕様）：原則とブランド、ビジュアル基盤、インタラクションとモーション、UI ガイドライン、アクセシビリティと国際化、アーキテクチャと配信。`,
-        "zh-tw": `Tone UI 設計系統（6 大分組、${topicCount} 項互動規範）：原則與品牌、視覺基礎、互動與動效、介面規範、無障礙與國際化、架構與工程交付。`,
-        ko: `Tone UI 디자인 시스템 (6개 그룹, ${topicCount}개 규격): 원칙 및 브랜드, 비주얼 기반, 인터랙션 및 모션, 가이드라인, 접근성 및 국제화, 아키텍처 및 배포.`,
-        fr: `Design system Tone UI en 6 groupes et ${topicCount} spécifications : principes et marque, fondations, interaction, directives UI, accessibilité et i18n, architecture et livraison.`,
-        de: `Tone UI Designsystem in 6 Gruppen und ${topicCount} Spezifikationen: Prinzipien & Marke, Grundlagen, Interaktion & Motion, Richtlinien, Barrierefreiheit & I18n, Architektur.`,
-        es: `Sistema de diseño Tone UI en 6 grupos y ${topicCount} especificaciones: principios y marca, fundamentos, interacción, directrices UI, accesibilidad e i18n, arquitectura y entrega.`,
-        pt: `Design system Tone UI em 6 grupos e ${topicCount} especificações: princípios e marca, fundamentos, interação, diretrizes UI, acessibilidade e i18n, arquitetura e entrega.`,
-        ar: `نظام تصميم Tone UI عبر 6 مجموعات و${topicCount} مواصفة: المبادئ والهوية، الأسس البصرية، التفاعل والحركة، إرشادات الواجهة، إمكانية الوصول والتدويل، والمعمارية والتسليم.`,
+        en: `Tone UI design guidelines across 6 groups and ${topicCount} interactive specs: Principles & Brand, Foundations, Interaction & Motion, Guidelines, Accessibility & I18n, Architecture & Delivery.`,
+        zh: `Tone UI 设计规范（6 大分组、${topicCount} 项交互规范）：原则与品牌、视觉基础、交互与动效、界面规范、无障碍与国际化、架构与工程交付。`,
+        ja: `Tone UI デザインガイドライン（6 グループ・${topicCount} の仕様）：原則とブランド、ビジュアル基盤、インタラクションとモーション、UI ガイドライン、アクセシビリティと国際化、アーキテクチャと配信。`,
+        "zh-tw": `Tone UI 設計規範（6 大分組、${topicCount} 項互動規範）：原則與品牌、視覺基礎、互動與動效、介面規範、無障礙與國際化、架構與工程交付。`,
+        ko: `Tone UI 디자인 가이드라인 (6개 그룹, ${topicCount}개 규격): 원칙 및 브랜드, 비주얼 기반, 인터랙션 및 모션, 가이드라인, 접근성 및 국제화, 아키텍처 및 배포.`,
+        fr: `Directives de design Tone UI en 6 groupes et ${topicCount} spécifications : principes et marque, fondations, interaction, directives UI, accessibilité et i18n, architecture et livraison.`,
+        de: `Tone UI Designrichtlinien in 6 Gruppen und ${topicCount} Spezifikationen: Prinzipien & Marke, Grundlagen, Interaktion & Motion, Richtlinien, Barrierefreiheit & I18n, Architektur.`,
+        es: `Directrices de diseño Tone UI en 6 grupos y ${topicCount} especificaciones: principios y marca, fundamentos, interacción, directrices UI, accesibilidad e i18n, arquitectura y entrega.`,
+        pt: `Diretrizes de design Tone UI em 6 grupos e ${topicCount} especificações: princípios e marca, fundamentos, interação, diretrizes UI, accesibilidade e i18n, arquitetura e entrega.`,
+        ar: `إرشادات تصميم Tone UI عبر 6 مجموعات و${topicCount} مواصفة: المبادئ والهوية، الأسس البصرية، التفاعل والحركة، إرشادات الواجهة، إمكانية الوصول والتدويل، والمعمارية والتسليم.`,
       }),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,
@@ -674,17 +674,20 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       markdownAlternateUrl,
       breadcrumbs: [
         homeCrumb,
-        { name: pickSeoText(locale, BREADCRUMB_LABELS.system), url: `${origin}/${locale}/system` },
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.system),
+          url: `${origin}/${locale}/guidelines`,
+        },
       ],
     };
   }
 
-  const systemTopicMatch = normalizedSection.match(/^\/system\/([a-z0-9-]+)$/i);
+  const systemTopicMatch = normalizedSection.match(/^\/guidelines\/([a-z0-9-]+)$/i);
   if (systemTopicMatch) {
     const topicSlug = systemTopicMatch[1]!.toLowerCase();
     const topic = SYSTEM_TOPIC_SEO_MAP.get(topicSlug);
     if (topic) {
-      const alt = buildLocalizedAlternates(origin, `/system/${topic.slug}`, "system");
+      const alt = buildLocalizedAlternates(origin, `/guidelines/${topic.slug}`, "system");
       const topicSeo = resolveSystemTopicSeo(topic, locale);
       const topicHeading = topicSeo.title.split(/\s+—\s+/)[0] || topic.enTitle;
       return {
@@ -708,13 +711,13 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
           homeCrumb,
           {
             name: pickSeoText(locale, BREADCRUMB_LABELS.system),
-            url: `${origin}/${locale}/system`,
+            url: `${origin}/${locale}/guidelines`,
           },
-          { name: topicHeading, url: `${origin}/${locale}/system/${topic.slug}` },
+          { name: topicHeading, url: `${origin}/${locale}/guidelines/${topic.slug}` },
         ],
         articleMeta: {
           headline: topicSeo.title,
-          about: [topic.enTitle, "Tone UI Design System", "Tailwind CSS v4", "CSS Design Tokens"],
+          about: [topic.enTitle, "Tone UI Guidelines", "Tailwind CSS v4", "CSS Design Tokens"],
           dateModified: SITE_META_DATE_MODIFIED,
         },
       };
@@ -1397,7 +1400,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
   - React Native / Expo (+ NativeWind): ${origin}/r/tone/native/ToneTokens.rn.ts
   - HarmonyOS ArkUI (ArkTS): ${origin}/r/tone/native/ToneTokens.ets
   - WeChat / UniApp / Taro (WXSS): ${origin}/r/tone/native/tone.wxss
-- **Design System Specifications (${SYSTEM_TOPIC_SEO.length} Topics · 6 Groups)**: ${SYSTEM_TOPIC_SEO.map((t) => `[${t.enTitle}](${origin}/en/system/${t.slug})`).join(" · ")}
+- **Design Guidelines (${SYSTEM_TOPIC_SEO.length} Topics · 6 Groups)**: ${SYSTEM_TOPIC_SEO.map((t) => `[${t.enTitle}](${origin}/en/guidelines/${t.slug})`).join(" · ")}
 - **Full Expanded Index**: ${origin}/llms-full.txt
 `;
 }
@@ -1557,9 +1560,9 @@ export function renderSitemapBundle(
     bucket: StaticSeoRouteBucket;
   }> = [
     { path: "", bucket: "home" },
-    { path: "/system", bucket: "system" },
+    { path: "/guidelines", bucket: "system" },
     ...SYSTEM_TOPIC_SEO.map((topic) => ({
-      path: `/system/${topic.slug}`,
+      path: `/guidelines/${topic.slug}`,
       bucket: "system" as const,
     })),
     { path: "/components", bucket: "components" },
@@ -1690,9 +1693,9 @@ export function renderStaticSystemsCatalogJson(
         swatches: s.swatches,
         signatureTraits: s.signatureTraits,
         scenes: s.scenes,
-        pageUrl: `${origin}/en/system`,
-        enPageUrl: `${origin}/en/system`,
-        zhPageUrl: `${origin}/zh/system`,
+        pageUrl: `${origin}/en/guidelines`,
+        enPageUrl: `${origin}/en/guidelines`,
+        zhPageUrl: `${origin}/zh/guidelines`,
         endpoints: {
           packJson: `${origin}/packs/${s.slug}/pack.json`,
           skillMd: `${origin}/packs/${s.slug}/SKILL.md`,
@@ -1886,7 +1889,7 @@ ${taglineSvg}
 ${swatchCards}
 
   <line x1="64" y1="564" x2="1136" y2="564" stroke="${escapeXml(borderColor)}" stroke-width="1" />
-  <text x="64" y="592" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">${escapeXml(domain)}/en/system</text>
+  <text x="64" y="592" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">${escapeXml(domain)}/en/guidelines</text>
   <text x="1136" y="592" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="${escapeXml(mutedInkHex)}">SKILL.md · DESIGN.md · tokens.css · shadcn v3 · SwiftUI / Compose / WXSS</text>
 </svg>
 `;
@@ -1901,8 +1904,8 @@ export function renderStaticRedirects(): string {
     "/packs/tone/native/ToneTokens.dart /r/tone/native/ToneTokens.dart 301",
     "/packs/tone/native/ToneTokens.rn.ts /r/tone/native/ToneTokens.rn.ts 301",
     "/packs/tone/native/ToneTokens.ets /r/tone/native/ToneTokens.ets 301",
-    "/system /en/system 301",
-    "/system/ /en/system 301",
+    "/guidelines /en/guidelines 301",
+    "/guidelines/ /en/guidelines 301",
     "/components /en/components 301",
     "/components/ /en/components 301",
     "/patterns /en/patterns 301",

@@ -19,8 +19,8 @@ export interface LocalizedTopicSeo {
 export type SystemTopicExtraLocaleMap = Readonly<Record<ExtraSeoLocale, LocalizedTopicSeo>>;
 
 /**
- * Formats a `/system/$topic` document `<title>` using each locale's native
- * section separator and localized "System" label.
+ * Formats a `/guidelines/$topic` document `<title>` using each locale's native
+ * section separator and localized "Guidelines" label.
  */
 export const TONE_UI_ENTITY_DEFINITION_EN =
   "Tone UI is an MIT open-source React 19, Base UI & Tailwind v4 design system with #ffffff/#0a0a0b neutral tokens, Apple G² radii, OKLCH themes & AI gates.";
@@ -76,25 +76,25 @@ export const HOME_PAGE_SEO: {
 export function formatSystemTopicTitle(locale: Locale, topicTitle: string): string {
   switch (locale) {
     case "en":
-      return `${topicTitle} — Design System | Tone UI`;
+      return `${topicTitle} — Guidelines | Tone UI`;
     case "zh":
       return `${topicTitle} — 设计规范 ｜ Tone UI`;
     case "ja":
-      return `${topicTitle} — 設計仕様 ｜ Tone UI`;
+      return `${topicTitle} — ガイドライン ｜ Tone UI`;
     case "zh-tw":
       return `${topicTitle} — 設計規範 ｜ Tone UI`;
     case "ko":
-      return `${topicTitle} — 디자인 규격 | Tone UI`;
+      return `${topicTitle} — 가이드라인 | Tone UI`;
     case "fr":
-      return `${topicTitle} — Design System | Tone UI`;
+      return `${topicTitle} — Directives | Tone UI`;
     case "de":
-      return `${topicTitle} — Designsystem | Tone UI`;
+      return `${topicTitle} — Richtlinien | Tone UI`;
     case "es":
-      return `${topicTitle} — Sistema | Tone UI`;
+      return `${topicTitle} — Directrices | Tone UI`;
     case "pt":
-      return `${topicTitle} — Sistema | Tone UI`;
+      return `${topicTitle} — Diretrizes | Tone UI`;
     case "ar":
-      return `${topicTitle} — نظام التصميم | Tone UI`;
+      return `${topicTitle} — الإرشادات | Tone UI`;
   }
 }
 
@@ -141,10 +141,10 @@ export function buildPatternDetailSeo(pattern: {
     pattern.nameZh === pattern.name ? `${pattern.name} ` : `${pattern.nameZh}（${pattern.name}）`;
   return {
     title: {
-      en: `${pattern.name} — Multi-Component Pattern | Tone UI`,
-      zh: `${zhPrefix}— 场景模板 ｜ Tone UI`,
+      en: `${pattern.name} — Full-Page Pattern | Tone UI`,
+      zh: `${zhPrefix}— 整页范例 ｜ Tone UI`,
       ja: `${pattern.name} — UI パターン ｜ Tone UI`,
-      "zh-tw": `${pattern.name} — 場景範本 ｜ Tone UI`,
+      "zh-tw": `${pattern.name} — 整頁範例 ｜ Tone UI`,
       ko: `${pattern.name} — UI 패턴 | Tone UI`,
       fr: `${pattern.name} — Modèle UI | Tone UI`,
       de: `${pattern.name} — UI-Muster | Tone UI`,
@@ -153,10 +153,10 @@ export function buildPatternDetailSeo(pattern: {
       ar: `${pattern.name} — نمط واجهة | Tone UI`,
     },
     description: {
-      en: `Live preview, shadcn CLI install, and Props API for the Tone UI ${pattern.name} (${pattern.exportName}) pattern — built with React 19, @base-ui/react & Tailwind CSS v4.`,
-      zh: `Tone UI ${pattern.nameZh}（${pattern.name} / ${pattern.exportName}）场景实时预览、shadcn CLI 安装命令与 Props API，基于 React 19、@base-ui/react 与 Tailwind CSS v4。`,
+      en: `Live preview, shadcn CLI install, and Props API for the Tone UI ${pattern.name} (${pattern.exportName}) full-page pattern — built with React 19, @base-ui/react & Tailwind CSS v4.`,
+      zh: `Tone UI ${pattern.nameZh}（${pattern.name} / ${pattern.exportName}）整页范例实时预览、shadcn CLI 安装命令与 Props API，基于 React 19、@base-ui/react 与 Tailwind CSS v4。`,
       ja: `Tone UI ${pattern.name}（${pattern.exportName}）パターンのライブプレビュー、shadcn CLI 導入コマンド、Props API（React 19・@base-ui/react・Tailwind CSS v4 対応）。`,
-      "zh-tw": `Tone UI ${pattern.name}（${pattern.exportName}）場景即時預覽、shadcn CLI 安裝指令與 Props API 規格，基於 React 19、@base-ui/react 與 Tailwind CSS v4。`,
+      "zh-tw": `Tone UI ${pattern.name}（${pattern.exportName}）整頁範例即時預覽、shadcn CLI 安裝指令與 Props API 規格，基於 React 19、@base-ui/react 與 Tailwind CSS v4。`,
       ko: `Tone UI ${pattern.name}(${pattern.exportName}) 패턴 라이브 프리뷰, shadcn CLI 설치 명령어 및 Props API(React 19 · @base-ui/react · Tailwind CSS v4).`,
       fr: `Aperçu interactif, installation shadcn CLI et API Props du modèle Tone UI ${pattern.name} (${pattern.exportName}) pour React 19, @base-ui/react et Tailwind CSS v4.`,
       de: `Live-Vorschau, shadcn-CLI-Installation und Props-API für das Tone-UI-Muster ${pattern.name} (${pattern.exportName}) auf React 19, @base-ui/react & Tailwind CSS v4.`,
@@ -206,9 +206,9 @@ export const PATTERNS_PAGE_SEO: {
 } = {
   title: {
     en: "Patterns — Tone UI",
-    zh: "场景 ｜ Tone UI",
+    zh: "范例 ｜ Tone UI",
     ja: "パターン ｜ Tone UI",
-    "zh-tw": "場景 ｜ Tone UI",
+    "zh-tw": "範例 ｜ Tone UI",
     ko: "패턴 — Tone UI",
     fr: "Modèles — Tone UI",
     de: "Muster — Tone UI",
@@ -217,17 +217,17 @@ export const PATTERNS_PAGE_SEO: {
     ar: "الأنماط — Tone UI",
   },
   description: {
-    en: "Ready-to-use multi-component scenes, full-page workspaces, business workflows, editorial sections, and AI orchestration views built with Tone UI tokens.",
-    zh: "由多个 Tone UI 组件组合而成的整页场景、业务流程、内容区块与 AI 编排界面，支持宽幅预览与一键复制代码。",
-    ja: "Tone UI の複数コンポーネントを組み合わせたフルページ、業務ワークフロー、エディトリアル構成、AI オーケストレーション画面集。",
+    en: "10 ready-to-use full-page workspace patterns—auth, settings, AI workspace, analytics, editorial portal, agent studio, issues, billing, onboarding, and docs—built with Tone UI.",
+    zh: "10 套可直接落地的 Tone UI 整页范例：登录认证、设置工作台、AI 工作区、数据分析、内容门户、Agent Studio、任务看板、账单团队、引导向导与知识文档。",
+    ja: "Tone UI で構築された 10 種のフルページ・ワークスペースパターン集（認証、設定、AI、分析、エディトリアル、Agent Studio、課題管理、課金、オンボーディング、ドキュメント）。",
     "zh-tw":
-      "由多個 Tone UI 元件組合而成的整頁場景、業務流程、內容區塊與 AI 編排介面，支援寬幅預覽與一鍵複製程式碼。",
-    ko: "여러 Tone UI 컴포넌트를 조합한 전체 페이지, 비즈니스 워크플로우, 에디토리얼 섹션 및 AI 오케스트레이션 패턴 모음.",
-    fr: "Scènes multi-composants prêtes à l'emploi : pages complètes, flux métier, sections éditoriales et vues d'orchestration IA construites avec Tone UI.",
-    de: "Sofort einsetzbare Mehrkomponenten-Szenen: komplette Seiten, Workflows, redaktionelle Bereiche und KI-Orchestrierungsansichten mit Tone UI.",
-    es: "Escenas multicomponente listas para usar: páginas completas, flujos de negocio, secciones editoriales y vistas de orquestación IA con Tone UI.",
-    pt: "Cenas multicomponente prontas para uso: páginas completas, fluxos de negócio, seções editoriais e visualizações de orquestração IA com Tone UI.",
-    ar: "مشاهد متعددة المكوّنات جاهزة للاستخدام: صفحات كاملة، وسير عمل، وأقسام تحريرية، وواجهات تنسيق الذكاء الاصطناعي المبنية باستخدام Tone UI.",
+      "10 套可直接導入的 Tone UI 整頁範例：登入認證、設定工作台、AI 工作區、資料分析、內容入口、Agent Studio、任務看板、帳單團隊、引導精靈與知識文件。",
+    ko: "Tone UI로 구축한 10종의 전체 페이지 워크스페이스 패턴(인증, 설정, AI, 분석, 에디토리얼, Agent Studio, 이슈, 결제, 온보딩, 문서).",
+    fr: "10 modèles d'espaces de travail pleine page prêts à l'emploi (auth, paramètres, IA, analytique, portail éditorial, Agent Studio, tickets, facturation, onboarding, docs) avec Tone UI.",
+    de: "10 sofort einsetzbare Vollseiten-Workspaces (Auth, Einstellungen, KI, Analytik, Editorial, Agent Studio, Issues, Abrechnung, Onboarding, Docs) mit Tone UI.",
+    es: "10 patrones de espacios de trabajo a página completa listos para usar (auth, ajustes, IA, analítica, portal editorial, Agent Studio, incidencias, facturación, onboarding y docs) con Tone UI.",
+    pt: "10 padrões de workspaces em página inteira prontos para uso (auth, configurações, IA, análise, portal editorial, Agent Studio, tarefas, faturamento, onboarding e docs) com Tone UI.",
+    ar: "10 أنماط كاملة الصفحات وجاهزة للاستخدام (المصادقة، الإعدادات، الذكاء الاصطناعي، التحليلات، البوابة التحريرية، Agent Studio، المهام، الفوترة، الإعداد الأوّلي، والتوثيق) مبنية بـ Tone UI.",
   },
 };
 

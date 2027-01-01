@@ -79,9 +79,9 @@ type PageBucket = SitePageBucket;
 function resolveSection(pathname: string): SectionId {
   const stripped = normalizePathname(pathname);
   if (stripped === "/") return "home";
+  if (stripped === "/guidelines" || stripped.startsWith("/guidelines/")) return "system";
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/patterns" || stripped.startsWith("/patterns/")) return "patterns";
-  if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
   if (stripped === "/showcase") return "showcase";
   return null;
@@ -90,9 +90,9 @@ function resolveSection(pathname: string): SectionId {
 function resolvePageBucket(pathname: string): PageBucket {
   const stripped = normalizePathname(pathname);
   if (stripped === "/") return "home";
+  if (stripped === "/guidelines" || stripped.startsWith("/guidelines/")) return "system";
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/patterns" || stripped.startsWith("/patterns/")) return "patterns";
-  if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
   if (stripped === "/showcase") return "showcase";
   if (stripped === "/comparisons" || stripped.startsWith("/comparisons/")) return "comparisons";
@@ -186,7 +186,7 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Airy Liquid Droplet Glass 6-Page Navigation (Home · Components · Patterns · System · AI · Showcase)
+ * Header Dock — Airy Liquid Droplet Glass 6-Page Navigation (Home · Guidelines · Components · Patterns · AI · Showcase)
  * ========================================================================== */
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -194,9 +194,9 @@ const NAV_ITEMS: ReadonlyArray<{
   to: (locale: Locale) => string;
 }> = [
   { id: "home", to: getLocalizedHomeRoute },
+  { id: "system", to: getLocalizedSystemRoute },
   { id: "components", to: getLocalizedComponentsRoute },
   { id: "patterns", to: getLocalizedPatternsRoute },
-  { id: "system", to: getLocalizedSystemRoute },
   { id: "ai", to: getLocalizedAiRoute },
   { id: "showcase", to: getLocalizedShowcaseRoute },
 ];
@@ -889,7 +889,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </PlainLink>
           </div>
 
-          {/* Center: Primary Navigation (Home · Components · Patterns · System · AI · Showcase) */}
+          {/* Center: Primary Navigation (Home · Guidelines · Components · Patterns · AI · Showcase) */}
           <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden xl:absolute xl:inset-y-0 xl:left-1/2 xl:w-max xl:flex-none xl:-translate-x-1/2 xl:items-stretch xl:overflow-visible">
             <HeaderDock section={section} />
           </div>
@@ -1017,6 +1017,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-5 md:gap-y-2.5"
             >
               <PlainLink
+                to={getLocalizedSystemRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("system", locale)}
+                onFocus={() => preloadRouteSection("system", locale)}
+                className={footLink}
+              >
+                {messages.nav.system}
+              </PlainLink>
+              <PlainLink
                 to={getLocalizedComponentsRoute(locale)}
                 onMouseEnter={() => preloadRouteSection("components", locale)}
                 onFocus={() => preloadRouteSection("components", locale)}
@@ -1031,14 +1039,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className={footLink}
               >
                 {messages.nav.patterns}
-              </PlainLink>
-              <PlainLink
-                to={getLocalizedSystemRoute(locale)}
-                onMouseEnter={() => preloadRouteSection("system", locale)}
-                onFocus={() => preloadRouteSection("system", locale)}
-                className={footLink}
-              >
-                {messages.nav.system}
               </PlainLink>
               <PlainLink
                 to={getLocalizedAiRoute(locale)}

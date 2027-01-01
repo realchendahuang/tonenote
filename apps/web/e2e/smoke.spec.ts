@@ -7,6 +7,9 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await page.goto("/en", { waitUntil: "networkidle" });
     await expect(page).toHaveTitle(/Tone/i);
     await expect(page.getByRole("button", { name: /Search/i }).first()).toBeVisible();
+    await expect(page.locator("[data-rail-index]")).toHaveCount(0);
+    await expect(page.locator("#system-atlas")).toHaveCount(0);
+    await expect(page.locator('main a[href="/en/guidelines"]').first()).toBeVisible();
 
     const modKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
     await page.keyboard.press(modKey);
@@ -36,14 +39,14 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     const firstPatternCard = page.locator("#patterns-catalog article a").first();
     await expect(firstPatternCard).toBeVisible();
     await firstPatternCard.click();
-    await expect(page).toHaveURL(/\/en\/patterns\/app-shell$/);
+    await expect(page).toHaveURL(/\/en\/patterns\/auth-glass-block$/);
     await expect(
       page.locator('header.tone-vt-persist-header nav a[aria-current="page"]')
     ).toContainText("Patterns");
 
-    await page.goto("/en/components/auth-glass-block", { waitUntil: "networkidle" });
-    await expect(page).toHaveURL(/\/en\/patterns\/auth-glass-block$/);
-    await expect(page.getByRole("heading", { name: /Auth Glass/i }).first()).toBeVisible();
+    await page.goto("/en/components/settings-workspace-block", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/en\/patterns\/settings-workspace-block$/);
+    await expect(page.getByRole("heading", { name: /Settings Workspace/i }).first()).toBeVisible();
 
     await page.goto("/en/components/nonexistent-widget", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: /Component not found/i })).toBeVisible();
@@ -82,27 +85,27 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await page.keyboard.press("Escape");
     await expect(studioDialog).toBeHidden();
 
-    // Mobile system drawer top search filters across collapsed groups
-    await page.goto("/zh/system/tokens", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "打开系统目录" }).click();
+    // Mobile guidelines drawer top search filters across collapsed groups
+    await page.goto("/zh/guidelines/tokens", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "打开规范目录" }).click();
     const sysDrawer = page.locator("#system-mobile-drawer");
     await expect(sysDrawer).toBeVisible();
 
     const searchInput = sysDrawer.locator("[data-system-search-input]");
     await expect(searchInput).toBeVisible();
     await searchInput.fill("charting");
-    const chartingLink = sysDrawer.locator('a[href$="/zh/system/charting"]');
+    const chartingLink = sysDrawer.locator('a[href$="/zh/guidelines/charting"]');
     await expect(chartingLink).toBeVisible();
     await chartingLink.click();
-    await expect(page).toHaveURL(/\/zh\/system\/charting/);
+    await expect(page).toHaveURL(/\/zh\/guidelines\/charting/);
   });
 
-  test("preserves hash anchor scroll position on /system and /system/tokens and keeps zh-tw shell Chinese", async ({
+  test("preserves hash anchor scroll position on /guidelines and /guidelines/tokens and keeps zh-tw shell Chinese", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    await page.goto("/en/system/tokens#token-chain", { waitUntil: "networkidle" });
+    await page.goto("/en/guidelines/tokens#token-chain", { waitUntil: "networkidle" });
     await page.waitForTimeout(150);
     const tokenHashState = await page.evaluate(() => ({
       hash: window.location.hash,
@@ -111,7 +114,7 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     expect(tokenHashState.hash).toBe("#token-chain");
     expect(tokenHashState.scrollY).toBeGreaterThan(80);
 
-    await page.goto("/en/system#group-resilience", { waitUntil: "networkidle" });
+    await page.goto("/en/guidelines#group-resilience", { waitUntil: "networkidle" });
     await page.waitForTimeout(150);
     const overviewHashState = await page.evaluate(() => ({
       hash: window.location.hash,
@@ -120,9 +123,14 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     expect(overviewHashState.hash).toBe("#group-resilience");
     expect(overviewHashState.scrollY).toBeGreaterThan(80);
 
-    // zh-tw system shell stays Traditional Chinese (zero English fallback leak in sidebar/pager)
-    await page.goto("/zh-tw/system/tokens", { waitUntil: "networkidle" });
-    const sidebarNav = page.locator('aside nav[aria-label="設計系統目錄"]');
+    // Legacy /en/system renders 404 without redirecting
+    await page.goto("/en/system", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/en\/system$/);
+    await expect(page.locator("#root")).toContainText("404");
+
+    // zh-tw guidelines shell stays Traditional Chinese (zero English fallback leak in sidebar/pager)
+    await page.goto("/zh-tw/guidelines/tokens", { waitUntil: "networkidle" });
+    const sidebarNav = page.locator('aside nav[aria-label="設計規範目錄"]');
     await expect(sidebarNav).toBeVisible();
     await expect(sidebarNav).toContainText("總覽");
     await expect(page.locator('main nav[aria-label="上下翻頁"]')).toContainText("下一篇");

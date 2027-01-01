@@ -1641,7 +1641,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneTransitionPanel activeKey="p1">
           <div>面板一</div>
         </ToneTransitionPanel>
-        <TonePageTransition transitionKey="/system/motion" kind="forward">
+        <TonePageTransition transitionKey="/guidelines/motion" kind="forward">
           <div>页面转场内容</div>
         </TonePageTransition>
         <ToneAnimatedList>
@@ -1661,7 +1661,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("条目一");
     expect(resolveToneNavDirection("/zh/components", "/zh/components/button")).toBe("forward");
     expect(resolveToneNavDirection("/zh/components/button", "/zh/components")).toBe("back");
-    expect(resolveToneNavDirection("/zh/components", "/zh/system")).toBe("sibling");
+    expect(resolveToneNavDirection("/zh/components", "/zh/guidelines")).toBe("sibling");
   });
 
   it("wires ToneForm errors into ToneField, ToneInput, and ToneTextarea and unifies ToneField exports", () => {
@@ -3152,15 +3152,15 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(versionHtml).not.toContain("sr-only");
 
     // 3. resolveToneNavDirection keeps cross-top-level jumps as "sibling" and same-prefix drill-ins as "forward"/"back"
-    expect(resolveToneNavDirection("/", "/system")).toBe("sibling");
-    expect(resolveToneNavDirection("/zh", "/zh/system")).toBe("sibling");
-    expect(resolveToneNavDirection("/components/button", "/system")).toBe("sibling");
+    expect(resolveToneNavDirection("/", "/guidelines")).toBe("sibling");
+    expect(resolveToneNavDirection("/zh", "/zh/guidelines")).toBe("sibling");
+    expect(resolveToneNavDirection("/components/button", "/guidelines")).toBe("sibling");
     expect(resolveToneNavDirection("/zh/components/button", "/zh/ai")).toBe("sibling");
-    expect(resolveToneNavDirection("/system", "/system/motion")).toBe("forward");
+    expect(resolveToneNavDirection("/guidelines", "/guidelines/motion")).toBe("forward");
     expect(resolveToneNavDirection("/zh/components", "/zh/components/button")).toBe("forward");
-    expect(resolveToneNavDirection("/system/motion", "/system")).toBe("back");
+    expect(resolveToneNavDirection("/guidelines/motion", "/guidelines")).toBe("back");
     expect(resolveToneNavDirection("/en/components/button", "/en/components")).toBe("back");
-    expect(resolveToneNavDirection("/system/motion", "/system/shape")).toBe("sibling");
+    expect(resolveToneNavDirection("/guidelines/motion", "/guidelines/shape")).toBe("sibling");
 
     // 4. resolveToneTransition separates normal / reduced (120ms) / instant (0ms)
     expect(resolveToneTransition(TONE_SPRING_SNAPPY, "normal")).toBe(TONE_SPRING_SNAPPY);

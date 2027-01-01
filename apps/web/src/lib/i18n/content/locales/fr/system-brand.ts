@@ -416,6 +416,8 @@ const dict: ContentDictionary = {
   "Quick start": "Démarrage rapide",
   "Specification groups": "Groupes de spécifications",
   "Reference Endpoints": "Points de référence",
+  Guidelines: "Directives",
+  "Switch recommended and avoid": "Basculer entre recommandé et à éviter",
 };
 
 export default dict;

@@ -53,7 +53,7 @@ import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
- * Left Sticky Sidebar (248px — unified with /system via content-shell.tsx)
+ * Left Sticky Sidebar (248px — unified with /guidelines via content-shell.tsx)
  * ========================================================================== */
 
 const SIDEBAR_INACTIVE_COLOR = "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]";
@@ -153,8 +153,8 @@ function DocsSidebarTree({
   const searchPlaceholder = isPatternMode
     ? pickLocalized(locale, {
         en: "Search patterns…",
-        zh: "搜索场景…",
-        "zh-tw": "搜尋場景…",
+        zh: "搜索范例…",
+        "zh-tw": "搜尋範例…",
         ja: "パターンを検索…",
         ko: "패턴 검색…",
         fr: "Rechercher…",
@@ -179,8 +179,8 @@ function DocsSidebarTree({
   const searchAriaLabel = isPatternMode
     ? pickLocalized(locale, {
         en: "Search patterns",
-        zh: "搜索场景",
-        "zh-tw": "搜尋場景",
+        zh: "搜索范例",
+        "zh-tw": "搜尋範例",
         ja: "パターンを検索",
         ko: "패턴 검색",
         fr: "Rechercher des modèles",
@@ -302,66 +302,94 @@ function DocsSidebarTree({
         )}
 
         {filteredGroups.length > 0 ? (
-          <div className="flex flex-col gap-1.5">
-            {filteredGroups.map((group) => {
-              const expanded = isFiltering || (openCategories[group.id] ?? false);
-              const hasActive = group.items.some((entry) => entry.slug === activeSlug);
-              const panelId = `docs-sidebar-${mode}-${group.id}`;
-              return (
-                <div key={group.id} className="flex flex-col">
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={panelId}
-                    onClick={() => onToggleCategory(group.id)}
-                    className={[
-                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
-                      hasActive
-                        ? "text-[var(--tone-ink)]"
-                        : `${SIDEBAR_INACTIVE_COLOR} hover:bg-[var(--tone-bg-hover)]`,
-                    ].join(" ")}
-                  >
-                    <ChevronRight
-                      aria-hidden="true"
-                      className={`tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] motion-reduce:transition-none ${
-                        expanded ? "rotate-90" : ""
-                      }`}
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                    <span className="min-w-0 flex-1 truncate">{group.label}</span>
-                  </button>
-                  <ToneCollapse id={panelId} open={expanded} innerClassName="pt-0.5">
-                    {expanded || mountedCategories[group.id] ? (
-                      <div className="ms-3.5 flex flex-col gap-0.5 border-s border-[var(--tone-border)] ps-2">
-                        {group.items.map((entry) => {
-                          const active = activeSlug === entry.slug;
-                          return (
-                            <Link
-                              key={entry.slug}
-                              to={detailRoute}
-                              params={{ name: entry.slug }}
-                              activeOptions={{ exact: true }}
-                              data-sidebar-active={active ? "true" : undefined}
-                              aria-current={active ? "page" : undefined}
-                              onClick={onNavigate}
-                              onPointerEnter={() => onPreloadSlug?.(entry.slug)}
-                              onFocus={() => onPreloadSlug?.(entry.slug)}
-                              className={CONTENT_SIDEBAR_ROW(active)}
-                            >
-                              <span className="min-w-0 flex-1 truncate">
-                                {tMeta(entry.nameZh, entry.name)}
-                              </span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-                  </ToneCollapse>
-                </div>
-              );
-            })}
-          </div>
+          isPatternMode ? (
+            <div className="flex flex-col gap-0.5">
+              {filteredGroups.flatMap((group) =>
+                group.items.map((entry) => {
+                  const active = activeSlug === entry.slug;
+                  return (
+                    <Link
+                      key={entry.slug}
+                      to={detailRoute}
+                      params={{ name: entry.slug }}
+                      activeOptions={{ exact: true }}
+                      data-sidebar-active={active ? "true" : undefined}
+                      aria-current={active ? "page" : undefined}
+                      onClick={onNavigate}
+                      onPointerEnter={() => onPreloadSlug?.(entry.slug)}
+                      onFocus={() => onPreloadSlug?.(entry.slug)}
+                      className={CONTENT_SIDEBAR_ROW(active)}
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {tMeta(entry.nameZh, entry.name)}
+                      </span>
+                    </Link>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {filteredGroups.map((group) => {
+                const expanded = isFiltering || (openCategories[group.id] ?? false);
+                const hasActive = group.items.some((entry) => entry.slug === activeSlug);
+                const panelId = `docs-sidebar-${mode}-${group.id}`;
+                return (
+                  <div key={group.id} className="flex flex-col">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
+                      onClick={() => onToggleCategory(group.id)}
+                      className={[
+                        "tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
+                        hasActive
+                          ? "text-[var(--tone-ink)]"
+                          : `${SIDEBAR_INACTIVE_COLOR} hover:bg-[var(--tone-bg-hover)]`,
+                      ].join(" ")}
+                    >
+                      <ChevronRight
+                        aria-hidden="true"
+                        className={`tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] motion-reduce:transition-none ${
+                          expanded ? "rotate-90" : ""
+                        }`}
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                      <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                    </button>
+                    <ToneCollapse id={panelId} open={expanded} innerClassName="pt-0.5">
+                      {expanded || mountedCategories[group.id] ? (
+                        <div className="ms-3.5 flex flex-col gap-0.5 border-s border-[var(--tone-border)] ps-2">
+                          {group.items.map((entry) => {
+                            const active = activeSlug === entry.slug;
+                            return (
+                              <Link
+                                key={entry.slug}
+                                to={detailRoute}
+                                params={{ name: entry.slug }}
+                                activeOptions={{ exact: true }}
+                                data-sidebar-active={active ? "true" : undefined}
+                                aria-current={active ? "page" : undefined}
+                                onClick={onNavigate}
+                                onPointerEnter={() => onPreloadSlug?.(entry.slug)}
+                                onFocus={() => onPreloadSlug?.(entry.slug)}
+                                className={CONTENT_SIDEBAR_ROW(active)}
+                              >
+                                <span className="min-w-0 flex-1 truncate">
+                                  {tMeta(entry.nameZh, entry.name)}
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </ToneCollapse>
+                  </div>
+                );
+              })}
+            </div>
+          )
         ) : (
           <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3 py-5 text-center">
             <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -629,8 +657,8 @@ export function DocsShell({
     mode === "patterns"
       ? pickLocalized(locale, {
           en: "Patterns",
-          zh: "场景",
-          "zh-tw": "場景",
+          zh: "范例",
+          "zh-tw": "範例",
           ja: "パターン",
           ko: "패턴",
           fr: "Modèles",

@@ -7,11 +7,8 @@ import {
 } from "@/components/docs/catalog-detail-view";
 import {
   ORDERED_PATTERN_INDEX,
-  PATTERN_CATALOG_INDEX,
-  PATTERN_CATEGORIES,
   findComponentIndexEntry,
   getCatalogKind,
-  getPatternCategory,
 } from "@/components/docs/catalog-index";
 import { CatalogPreviewCard } from "@/components/docs/catalog-preview-card";
 import { PatternThumbnail } from "@/components/docs/catalog/pattern-thumbnails";
@@ -22,13 +19,12 @@ import {
 } from "@/components/site/content-shell";
 import { DocsShell } from "@/components/site/docs-shell";
 import { PlainLink } from "@/components/site/plain-link";
-import { getSiteMessages, useLocaleCopy } from "@/lib/i18n";
+import { pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedPatternDetailRoute,
   getLocalizedPatternsRoute,
   getLocalizedSystemRoute,
 } from "@/lib/locale-url";
-import { getPatternCategoryLabel } from "@/lib/taxonomy";
 import { useGallery } from "@/state/gallery-store";
 
 export async function preloadPatternsPrerenderData(slug?: string): Promise<void> {
@@ -37,6 +33,18 @@ export async function preloadPatternsPrerenderData(slug?: string): Promise<void>
 
 function UnknownPatternView({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
+  const guidelinesLabel = pickLocalized(locale, {
+    en: "Guidelines",
+    zh: "设计规范",
+    "zh-tw": "設計規範",
+    ja: "ガイドライン",
+    ko: "가이드라인",
+    fr: "Directives",
+    de: "Richtlinien",
+    es: "Directrices",
+    pt: "Diretrizes",
+    ar: "الإرشادات",
+  });
 
   React.useEffect(() => {
     document.title = t("未找到场景 ｜ Tone UI", "Pattern Not Found — Tone UI");
@@ -63,7 +71,7 @@ function UnknownPatternView({ locale }: { locale: Locale }) {
               to={getLocalizedSystemRoute(locale)}
               className="tone-touch-target tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
             >
-              {t("设计系统", "Design System")}
+              {guidelinesLabel}
             </PlainLink>
           </div>
         </div>
@@ -74,91 +82,58 @@ function UnknownPatternView({ locale }: { locale: Locale }) {
 
 function PatternsIndexGallery() {
   const { locale } = useGallery();
-  const messages = getSiteMessages(locale);
   const t = useLocaleCopy("components-meta", locale);
   const detailRoute = getLocalizedPatternDetailRoute(locale);
   const firstPattern = ORDERED_PATTERN_INDEX[0];
+  const pageTitle = pickLocalized(locale, {
+    en: "Patterns",
+    zh: "整页范例",
+    "zh-tw": "整頁範例",
+    ja: "パターン",
+    ko: "패턴",
+    fr: "Modèles",
+    de: "Muster",
+    es: "Patrones",
+    pt: "Padrões",
+    ar: "الأنماط",
+  });
 
   React.useEffect(() => {
-    document.title = `${messages.nav.patterns} ｜ Tone UI`;
-  }, [messages.nav.patterns]);
-
-  const groups = React.useMemo(
-    () =>
-      PATTERN_CATEGORIES.map((category) => ({
-        category,
-        items: PATTERN_CATALOG_INDEX.filter((item) => getPatternCategory(item) === category.id),
-      })).filter((g) => g.items.length > 0),
-    []
-  );
+    document.title = `${pageTitle} ｜ Tone UI`;
+  }, [pageTitle]);
 
   return (
     <DocsShell mode="patterns" onPreloadSlug={preloadCatalogSlug}>
       <article className={CONTENT_OVERVIEW_COL}>
-        <ContentPageHeader title={messages.nav.patterns} className="border-b-0 pb-1" />
+        <ContentPageHeader title={pageTitle} className="border-b-0 pb-1" />
 
-        {/* Balanced zero-orphan gallery: pages 6x2, workflows 7x2, editorial 3x3, ai-scenes 4x3 */}
+        {/* Flat 2-column showcase grid for the 10 full-page workspace examples */}
         <section
           id="patterns-catalog"
-          aria-label={messages.nav.patterns}
+          aria-label={pageTitle}
           className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))]"
         >
-          <div className="space-y-10">
-            {groups.map(({ category, items }) => {
-              const isWideGroup = category.id === "pages";
-              const isTwoColWorkflow = category.id === "workflows";
-              const gridClassName = isWideGroup
-                ? "grid grid-cols-1 gap-4 md:grid-cols-2"
-                : isTwoColWorkflow
-                  ? "grid grid-cols-1 gap-3.5 sm:grid-cols-2"
-                  : "grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3";
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {ORDERED_PATTERN_INDEX.map((item) => {
+              const title = t(item.nameZh, item.name);
               return (
-                <section
-                  key={category.id}
-                  id={`group-${category.id}`}
-                  className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))] space-y-3"
+                <CatalogPreviewCard
+                  key={item.slug}
+                  to={detailRoute}
+                  slug={item.slug}
+                  title={title}
+                  stageAriaLabel={t("{name} 预览", "{name} preview", { name: title })}
+                  linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
+                    name: title,
+                  })}
+                  className="[contain-intrinsic-size:auto_392px]"
+                  stageClassName="min-h-[248px] grow p-3 sm:min-h-[292px] sm:p-4"
+                  onPreload={() => preloadCatalogSlug(item.slug)}
                 >
-                  <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {getPatternCategoryLabel(category.id, locale)}
-                  </h2>
-
-                  <div className={gridClassName}>
-                    {items.map((item) => {
-                      const title = t(item.nameZh, item.name);
-                      return (
-                        <CatalogPreviewCard
-                          key={item.slug}
-                          to={detailRoute}
-                          slug={item.slug}
-                          title={title}
-                          stageAriaLabel={t("{name} 预览", "{name} preview", { name: title })}
-                          linkAriaLabel={t("查看「{name}」详情", "View {name} details", {
-                            name: title,
-                          })}
-                          className={
-                            isWideGroup
-                              ? "[contain-intrinsic-size:auto_392px]"
-                              : isTwoColWorkflow
-                                ? "[contain-intrinsic-size:auto_340px]"
-                                : "[contain-intrinsic-size:auto_264px]"
-                          }
-                          stageClassName={
-                            isWideGroup
-                              ? "min-h-[248px] grow p-3 sm:min-h-[292px] sm:p-4"
-                              : isTwoColWorkflow
-                                ? "min-h-[212px] grow p-3 sm:min-h-[236px]"
-                                : "min-h-[196px] grow p-3 sm:min-h-[208px]"
-                          }
-                          onPreload={() => preloadCatalogSlug(item.slug)}
-                        >
-                          <div className="flex w-full items-center justify-center">
-                            <PatternThumbnail slug={item.slug} locale={locale} />
-                          </div>
-                        </CatalogPreviewCard>
-                      );
-                    })}
+                  <div className="flex w-full items-center justify-center">
+                    <PatternThumbnail slug={item.slug} locale={locale} />
                   </div>
-                </section>
+                </CatalogPreviewCard>
               );
             })}
           </div>

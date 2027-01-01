@@ -831,6 +831,7 @@ const dict: ContentDictionary = {
   "Create (icon-sm)": "만들기 (icon-sm)",
   "Create project (icon)": "프로젝트 만들기 (icon)",
   "Create (icon-lg)": "만들기 (icon-lg)",
+  "Create (icon-xs)": "만들기 (icon-xs)",
   "Accent\u0000精选": "액센트\u0000추천",
 };
 

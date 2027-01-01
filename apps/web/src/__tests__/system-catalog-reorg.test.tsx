@@ -2,9 +2,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
-  useRouter: () => ({ navigate: vi.fn(), state: { location: { pathname: "/zh/system" } } }),
+  useRouter: () => ({ navigate: vi.fn(), state: { location: { pathname: "/zh/guidelines" } } }),
   useRouterState: ({ select }: { select?: (s: unknown) => unknown }) => {
-    const state = { location: { pathname: "/zh/system", searchStr: "", hash: "" } };
+    const state = { location: { pathname: "/zh/guidelines", searchStr: "", hash: "" } };
     return select ? select(state) : state;
   },
   Link: ({
@@ -49,7 +49,7 @@ import { SystemThumbnail } from "@/components/system/system-thumbnails";
 import {
   getSystemGroup,
   getSystemTopic,
-  LEGACY_SYSTEM_TOPIC_ALIASES,
+  resolveSystemTopicSlug,
   SYSTEM_CHUNK_TO_GROUP,
   SYSTEM_GROUPS,
   SYSTEM_TOPICS,
@@ -94,7 +94,6 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 24 topics)", (
       expect(getSystemGroup(topic.group)).toBeDefined();
       expect(SYSTEM_CHUNK_TO_GROUP[topic.chunk]).toBe(topic.group);
       expect(SYSTEM_TOPIC_TITLES[topic.slug], `taxonomy missing ${topic.slug}`).toBeDefined();
-      expect(topic.slug in LEGACY_SYSTEM_TOPIC_ALIASES).toBe(false);
 
       groupCounts.set(topic.group, (groupCounts.get(topic.group) ?? 0) + 1);
     }
@@ -108,27 +107,30 @@ describe("Tone UI Plan B system catalog architecture (6 groups · 24 topics)", (
       architecture: 4,
     });
 
-    // Verify legacy aliases resolve cleanly to valid live topics
-    for (const [alias, target] of Object.entries(LEGACY_SYSTEM_TOPIC_ALIASES)) {
-      expect(getSystemTopic(target), `alias ${alias} -> unknown ${target}`).toBeDefined();
-    }
-    expect(LEGACY_SYSTEM_TOPIC_ALIASES["rtl-i18n"]).toBe("i18n-rtl");
-    expect("accessibility" in LEGACY_SYSTEM_TOPIC_ALIASES).toBe(false);
-    expect("sound-haptics" in LEGACY_SYSTEM_TOPIC_ALIASES).toBe(false);
-    for (const removed of [
+    // Zero legacy topic aliases or removed topics
+    for (const removedOrLegacy of [
       "searching",
       "settings",
       "onboarding",
       "collaboration",
       "privacy",
       "printing",
+      "redlines",
+      "dark-mode",
+      "rtl-i18n",
+      "inputs",
     ]) {
-      expect(getSystemTopic(removed), `removed topic ${removed} still registered`).toBeUndefined();
       expect(
-        removed in LEGACY_SYSTEM_TOPIC_ALIASES,
-        `removed topic ${removed} must not have a legacy alias`
-      ).toBe(false);
+        getSystemTopic(removedOrLegacy),
+        `removed/legacy topic ${removedOrLegacy} must not resolve`
+      ).toBeUndefined();
+      expect(resolveSystemTopicSlug(removedOrLegacy)).toBe(removedOrLegacy);
     }
+
+    // Patterns narrowed strictly to 10 full-page *-block workspaces (194 components + 10 patterns)
+    expect(PATTERN_CATALOG_INDEX).toHaveLength(10);
+    expect(COMPONENT_ONLY_INDEX).toHaveLength(194);
+    expect(PATTERN_CATALOG_INDEX.every((p) => p.slug.endsWith("-block"))).toBe(true);
 
     // Ensure generative-ai and platforms no longer duplicate the 8 GenUI keywords
     const platforms = getSystemTopic("platforms")!;

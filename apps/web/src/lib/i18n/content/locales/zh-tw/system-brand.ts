@@ -412,6 +412,8 @@ const dict: ContentDictionary = {
   "Quick start": "快速接入",
   "Specification groups": "規範分組導覽",
   "Reference Endpoints": "參考端點",
+  Guidelines: "規範",
+  "Switch recommended and avoid": "切換推薦與反例",
 };
 
 export default dict;

@@ -44,16 +44,16 @@ describe("Navigation aria-current='page' scoping (zero leakage onto chrome/ances
     expect(current.length).toBeLessThanOrEqual(2);
   });
 
-  it("does not leak aria-current='page' onto Home, logos, Overview, breadcrumbs, or footer on /en/system/tokens", async () => {
-    const html = await renderStaticRoute("/en/system/tokens");
+  it("does not leak aria-current='page' onto Home, logos, Overview, breadcrumbs, or footer on /en/guidelines/tokens", async () => {
+    const html = await renderStaticRoute("/en/guidelines/tokens");
     const current = extractAriaCurrentLinks(html);
     const hrefs = current.map((item) => item.href);
 
     expect(hrefs).not.toContain("/en");
     expect(hrefs.some((href) => href.includes("#group-"))).toBe(false);
-    expect(current.filter((item) => item.href === "/en/system")).toHaveLength(1);
-    expect(current.find((item) => item.href === "/en/system")?.section).toBe("system");
-    expect(current.some((item) => item.href === "/en/system/tokens")).toBe(true);
+    expect(current.filter((item) => item.href === "/en/guidelines")).toHaveLength(1);
+    expect(current.find((item) => item.href === "/en/guidelines")?.section).toBe("system");
+    expect(current.some((item) => item.href === "/en/guidelines/tokens")).toBe(true);
     expect(current.length).toBeLessThanOrEqual(3);
   });
 });

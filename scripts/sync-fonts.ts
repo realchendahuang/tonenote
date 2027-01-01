@@ -343,7 +343,7 @@ function collectCjkFromPaths(
 /**
  * Deterministically extracts 3 strictly disjoint first-screen hot CJK tiers from source files:
  * - `home`: shell + `/zh/` homepage + Principles Essay + shared CJK punctuation (1 single CJK file on `/zh/`)
- * - `catalog`: `/zh/components`, `/zh/system`, `/zh/ai`, `/zh/showcase` additional glyphs
+ * - `catalog`: `/zh/components`, `/zh/guidelines`, `/zh/ai`, `/zh/showcase` additional glyphs
  * - `editorial`: `/zh/comparisons*` + `/zh/about` additional glyphs
  */
 function extractHotCjkTiers(): readonly HotCjkTierSpec[] {
@@ -370,7 +370,7 @@ function extractHotCjkTiers(): readonly HotCjkTierSpec[] {
     }
   }
 
-  // Tier 2: /components, /system, /ai, /showcase (disjoint from Tier 1)
+  // Tier 2: /components, /guidelines, /ai, /showcase (disjoint from Tier 1)
   const catalogSet = collectCjkFromPaths(
     [
       "apps/web/src/routes/components-page.tsx",

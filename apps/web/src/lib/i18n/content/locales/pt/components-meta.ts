@@ -833,6 +833,7 @@ const dict: ContentDictionary = {
   "Create (icon-sm)": "Criar (icon-sm)",
   "Create project (icon)": "Criar projeto (icon)",
   "Create (icon-lg)": "Criar (icon-lg)",
+  "Create (icon-xs)": "Criar (icon-xs)",
   "Accent\u0000精选": "Destaque\u0000Selecionados",
 };
 

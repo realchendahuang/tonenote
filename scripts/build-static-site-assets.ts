@@ -20,12 +20,8 @@ import { basename, join } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import * as esbuild from "esbuild";
 import ts from "typescript";
+import { SYSTEM_TOPICS } from "../apps/web/src/components/system/system-topics.ts";
 import {
-  LEGACY_SYSTEM_TOPIC_ALIASES,
-  SYSTEM_TOPICS,
-} from "../apps/web/src/components/system/system-topics.ts";
-import {
-  ACTIVE_SITE_LOCALES,
   createZipArchive,
   DEFAULT_SITE_LOCALE,
   deriveToneOklchTheme,
@@ -735,62 +731,20 @@ function buildStaticThemePresetItem(origin: string, accentId: string): Record<st
   };
 }
 
-export function renderLegacySystemTopicRedirects(): string[] {
-  const rules: string[] = [];
-  for (const [alias, target] of Object.entries(LEGACY_SYSTEM_TOPIC_ALIASES)) {
-    rules.push(`/system/${alias} /${DEFAULT_SITE_LOCALE}/system/${target} 301`);
-    rules.push(`/system/${alias}/ /${DEFAULT_SITE_LOCALE}/system/${target} 301`);
-    for (const loc of ACTIVE_SITE_LOCALES) {
-      rules.push(`/${loc}/system/${alias} /${loc}/system/${target} 301`);
-      rules.push(`/${loc}/system/${alias}/ /${loc}/system/${target} 301`);
-    }
-  }
-  return rules;
-}
-
-export function renderBareSystemTopicRedirects(): string[] {
+export function renderBareGuidelinesTopicRedirects(): string[] {
   const rules: string[] = [];
   for (const topic of SYSTEM_TOPICS) {
-    if (topic.slug in LEGACY_SYSTEM_TOPIC_ALIASES) continue;
-    rules.push(`/system/${topic.slug} /${DEFAULT_SITE_LOCALE}/system/${topic.slug} 301`);
-  }
-  return rules;
-}
-
-export const MIGRATED_PATTERN_UI_SLUGS: readonly string[] = [
-  "prompt-composer",
-  "approval-card",
-  "tool-trace",
-  "status-view",
-  "tour",
-];
-
-export function renderPatternComponentRedirects(): string[] {
-  const rules: string[] = [];
-  for (const slug of MIGRATED_PATTERN_UI_SLUGS) {
-    rules.push(`/components/${slug} /${DEFAULT_SITE_LOCALE}/patterns/${slug} 301`);
-    for (const loc of ACTIVE_SITE_LOCALES) {
-      rules.push(`/${loc}/components/${slug} /${loc}/patterns/${slug} 301`);
-    }
+    rules.push(`/guidelines/${topic.slug} /${DEFAULT_SITE_LOCALE}/guidelines/${topic.slug} 301`);
   }
   return rules;
 }
 
 export function renderFullStaticRedirects(): string {
   const base = renderStaticRedirects().trimEnd();
-  const bareTopicRules = renderBareSystemTopicRedirects();
-  const aliasRules = renderLegacySystemTopicRedirects();
-  const patternUiRules = renderPatternComponentRedirects();
-  return [
-    base,
-    "# Bare canonical /system/<topic> 301 redirects",
-    ...bareTopicRules,
-    "# Legacy /system/<alias> 301 redirects",
-    ...aliasRules,
-    "# Migrated UI slugs routed under /patterns/<slug>",
-    ...patternUiRules,
-    "",
-  ].join("\n");
+  const bareTopicRules = renderBareGuidelinesTopicRedirects();
+  return [base, "# Bare canonical /guidelines/<topic> 301 redirects", ...bareTopicRules, ""].join(
+    "\n"
+  );
 }
 
 export interface BuildStaticSiteAssetsOptions {
@@ -879,9 +833,9 @@ function renderAtomFeedXml(manifestIndex: ToneNoteManifestIndex, origin: string)
       summary: `Side-by-side comparison of Tone UI vs. shadcn/ui, Base UI, Oil UI, and Impeccable, plus companion GenUI comparison (/en/comparisons/genui) vs. OpenUI, Vercel json-render, Google A2UI v1.0, and AG-UI.`,
     },
     {
-      id: `${cleanOrigin}/en/system#${versionTag}`,
-      title: `Tone UI ${versionTag} — Visual System, Tokens, Motion & Accessibility Specifications`,
-      link: `${cleanOrigin}/en/system`,
+      id: `${cleanOrigin}/en/guidelines#${versionTag}`,
+      title: `Tone UI ${versionTag} — Design Guidelines, Tokens, Motion & Accessibility`,
+      link: `${cleanOrigin}/en/guidelines`,
       summary: `Interactive Pure Architectural Neutral (#ffffff / #0a0a0b, sand optional preset), Pure Ink, OKLCH accents, Apple G2 continuous corners, solid-first surfaces, spatial navigation, and bilingual CJK typography specs.`,
     },
   ];

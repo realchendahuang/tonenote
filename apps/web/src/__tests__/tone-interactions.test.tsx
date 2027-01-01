@@ -1015,7 +1015,7 @@ describe("11. AI safety: javascript: href blocking and circular + BigInt ToolCal
               index: 2,
               title: "Safe Spec",
               domain: "tonenote.dev",
-              url: "https://tonenote.chendahuang.com/en/system",
+              url: "https://tonenote.chendahuang.com/en/guidelines",
               excerpt: "Valid HTTPS citation.",
             },
           ]}
@@ -1059,7 +1059,7 @@ describe("11. AI safety: javascript: href blocking and circular + BigInt ToolCal
     await user.hover(screen.getByRole("button", { name: "[2]" }));
     await screen.findByText("Safe Spec");
     expect(
-      document.querySelector('a[href="https://tonenote.chendahuang.com/en/system"]')
+      document.querySelector('a[href="https://tonenote.chendahuang.com/en/guidelines"]')
     ).not.toBeNull();
   });
 

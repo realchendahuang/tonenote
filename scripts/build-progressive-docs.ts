@@ -2965,7 +2965,7 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
     systemSpecs: SYSTEM_TOPICS.map((topic) => ({
       slug: topic.slug,
       group: topic.group,
-      path: `/en/system/${topic.slug}`,
+      path: `/en/guidelines/${topic.slug}`,
       titleEn: topic.titleEn,
     })),
     slices: {

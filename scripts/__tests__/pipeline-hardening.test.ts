@@ -207,7 +207,7 @@ describe("prerender-static & build-static-site-assets injection and minification
       '</head><body><div id="root"></div></body></html>',
     ].join("\n");
 
-    const baseMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/system"));
+    const baseMeta = resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/guidelines"));
     const trickHtml = "<main>Price: $& $$ $' $` $1</main>";
     const trickTitle = "Tone $& $$ Guide";
     const result = injectPageMetaAndHtml(
@@ -694,11 +694,12 @@ describe("build/CLI/SEO security & zero-drift regressions", () => {
 
   it("renders lean static redirects, zh-tw Chinese SEO metadata, padded motion rule IDs, and pressRelease native spring", async () => {
     const redirects = renderStaticRedirects();
-    expect(redirects).toContain("/system /en/system 301");
+    expect(redirects).toContain("/guidelines /en/guidelines 301");
+    expect(redirects).not.toMatch(/^\/system(?:\s|\/|$)/m);
     expect(redirects).not.toContain("/docs");
 
     const zhTwTopicMeta = resolvePageMeta(
-      new URL("https://tonenote.chendahuang.com/zh-tw/system/tokens")
+      new URL("https://tonenote.chendahuang.com/zh-tw/guidelines/tokens")
     );
     expect(zhTwTopicMeta.description).toMatch(/[\u4e00-\u9fff]/);
     expect(zhTwTopicMeta.title).toContain("設計規範");

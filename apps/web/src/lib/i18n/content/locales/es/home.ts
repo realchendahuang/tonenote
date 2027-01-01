@@ -337,6 +337,27 @@ const dict: ContentDictionary = {
   ArrowRight: "Avanzar",
   "Layers\u0000图层呼吸": "Capas",
   "Sparkles (deprecated)": "Sparkles (obsoleto)",
+  "Simple, not simplistic. Restrained, not loud.":
+    "Sencillo, no simplista. Contenido, no estridente.",
+  "Tone is an AI-native, cross-platform design system—grounding reusable components and full-page patterns in clear guidelines, with offline Skills and audit tooling for humans and agents.":
+    "Tone es un sistema de diseño multiplataforma nativo para la era de la IA: fundamenta componentes reutilizables y patrones de página completa en directrices claras, con Skills sin conexión y herramientas de auditoría para personas y agentes.",
+  "Read guidelines": "Leer directrices",
+  "Core pillars": "Pilares principales",
+  Guidelines: "Directrices",
+  "Components\u0000组件": "Componentes",
+  "Components\u0000组件库": "Componentes",
+  Patterns: "Patrones de página",
+  "AI & Skill": "IA y Skill",
+  "Core positions": "Principios clave",
+  "90 / 9 / 1 Color Order": "Orden cromático 90 / 9 / 1",
+  "90% neutral canvas, 9% ink hierarchy, and ≤1% semantic accent across light and dark.":
+    "90 % de lienzo neutro, 9 % de jerarquía de tinta y ≤1 % de acento semántico en modo claro y oscuro.",
+  "G² Curvature & Physics": "Curvatura G² y física táctil",
+  "Solid-first surfaces, continuous G² corners, and calibrated spring physics without visual noise.":
+    "Superficies opacas por defecto, esquinas continuas G² y física de resorte calibrada sin ruido visual.",
+  "AI-Native Offline Delivery": "Entrega sin conexión nativa de IA",
+  "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
+    "Documentación progresiva, CLI sin dependencias y auditorías estáticas para que los agentes acierten a la primera.",
 };
 
 export default dict;

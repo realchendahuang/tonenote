@@ -17,8 +17,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const catalogDir = resolve(here, "../components/docs/catalog");
 const systemDir = resolve(here, "../components/system");
 
-describe("/system/motion lab & ToneNote catalog integrity", () => {
-  it("renders upgraded /system/motion lab cleanly in zh and en without drifted tokens or width reflows", () => {
+describe("/guidelines/motion lab & ToneNote catalog integrity", () => {
+  it("renders upgraded /guidelines/motion lab cleanly in zh and en without drifted tokens or width reflows", () => {
     const zhHtml = renderToStaticMarkup(<InteractionGroupTopic slug="motion" locale="zh" />);
     const enHtml = renderToStaticMarkup(<InteractionGroupTopic slug="motion" locale="en" />);
 
@@ -77,7 +77,7 @@ describe("/system/motion lab & ToneNote catalog integrity", () => {
     }
     expect(hits).toEqual([]);
 
-    // Also ensure /system/charting no longer repeats +14.2%
+    // Also ensure /guidelines/charting no longer repeats +14.2%
     const guidelinesCoreSrc = readFileSync(
       resolve(systemDir, "group-guidelines-core.tsx"),
       "utf-8"

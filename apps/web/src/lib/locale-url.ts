@@ -14,8 +14,8 @@ export type LocalizedComponentsRoute = `/${Locale}/components`;
 export type LocalizedComponentDetailRoute = `/${Locale}/components/$name`;
 export type LocalizedPatternsRoute = `/${Locale}/patterns`;
 export type LocalizedPatternDetailRoute = `/${Locale}/patterns/$name`;
-export type LocalizedSystemRoute = `/${Locale}/system`;
-export type LocalizedSystemTopicRoute = `/${Locale}/system/$topic`;
+export type LocalizedSystemRoute = `/${Locale}/guidelines`;
+export type LocalizedSystemTopicRoute = `/${Locale}/guidelines/$topic`;
 export type LocalizedAboutRoute = `/${Locale}/about`;
 export type LocalizedAiRoute = `/${Locale}/ai`;
 export type LocalizedShowcaseRoute = `/${Locale}/showcase`;
@@ -59,11 +59,11 @@ export function getLocalizedPatternDetailRoute(locale: Locale): LocalizedPattern
 }
 
 export function getLocalizedSystemRoute(locale: Locale): LocalizedSystemRoute {
-  return `/${locale}/system`;
+  return `/${locale}/guidelines`;
 }
 
 export function getLocalizedSystemTopicRoute(locale: Locale): LocalizedSystemTopicRoute {
-  return `/${locale}/system/$topic`;
+  return `/${locale}/guidelines/$topic`;
 }
 
 export function getLocalizedAboutRoute(locale: Locale): LocalizedAboutRoute {

@@ -28,7 +28,7 @@ import { useLocaleCopy } from "@/lib/i18n/content-engine";
 
 /**
  * Pure-DOM, zero-heavy-dependency interactive mini preview thumbnails for all 24
- * `/system` specification topics inside the `h-[172px]` `CatalogPreviewCard` stage.
+ * `/guidelines` specification topics inside the `h-[172px]` `CatalogPreviewCard` stage.
  * Consumes `--tone-*` semantic tokens exclusively and stays reactive to Light/Dark & palettes.
  */
 

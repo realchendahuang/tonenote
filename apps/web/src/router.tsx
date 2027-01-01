@@ -290,14 +290,6 @@ export interface HomeSearch {
   [key: string]: unknown;
 }
 
-export interface SystemDetailSearch {
-  view?: string;
-  scene?: string;
-  mode?: string;
-  lang?: string;
-  [key: string]: unknown;
-}
-
 function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   return {
     ...search,
@@ -318,16 +310,6 @@ function validateAiSearch(search: Record<string, unknown>): AiSearch {
     lang: asSearchParam(search.lang),
     tab: asSearchParam(search.tab),
     stage: asSearchParam(search.stage),
-  };
-}
-
-function validateSystemDetailSearch(search: Record<string, unknown>): SystemDetailSearch {
-  return {
-    ...search,
-    view: asSearchParam(search.view),
-    scene: asSearchParam(search.scene),
-    mode: asSearchParam(search.mode),
-    lang: asSearchParam(search.lang),
   };
 }
 
@@ -451,9 +433,9 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     },
   });
 
-  const systemRoute = createRoute({
+  const guidelinesRoute = createRoute({
     getParentRoute: () => parentRoute,
-    path: "/system",
+    path: "/guidelines",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ location, search }) => {
       redirectLegacyLang(location, search.lang);
@@ -461,15 +443,15 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: () => <SystemPage />,
   });
 
-  const systemTopicRoute = createRoute({
+  const guidelinesTopicRoute = createRoute({
     getParentRoute: () => parentRoute,
-    path: "/system/$topic",
+    path: "/guidelines/$topic",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ location, search }) => {
       redirectLegacyLang(location, search.lang);
     },
     component: () => {
-      const { topic } = systemTopicRoute.useParams() as { topic: string };
+      const { topic } = guidelinesTopicRoute.useParams() as { topic: string };
       return <SystemPage topicSlug={topic} />;
     },
   });
@@ -542,79 +524,20 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: () => <ComparisonsPage track="genui" />,
   });
 
-  const redirectLegacyToSystem = (
-    location: { searchStr: string; hash: string },
-    rawLang: string | undefined
-  ) => {
-    const targetLang = normalizeLocaleInput(rawLang) ?? defaultTargetLang;
-    throw buildLocalizedRedirect("/system", targetLang, location.searchStr, location.hash);
-  };
-
-  // Legacy multi-brand gallery routes redirect to localized /system (aligned with Worker 301)
-  const brandsIndexRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/brands",
-    validateSearch: validateHomeSearch,
-    beforeLoad: ({ location, search }) => {
-      redirectLegacyToSystem(location, search.lang);
-    },
-  });
-
-  const themesIndexRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/themes",
-    validateSearch: validateHomeSearch,
-    beforeLoad: ({ location, search }) => {
-      redirectLegacyToSystem(location, search.lang);
-    },
-  });
-
-  const brandDetailRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/brands/$slug",
-    validateSearch: validateSystemDetailSearch,
-    beforeLoad: ({ location, search }) => {
-      redirectLegacyToSystem(location, search.lang);
-    },
-  });
-
-  const themeDetailRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/themes/$slug",
-    validateSearch: validateSystemDetailSearch,
-    beforeLoad: ({ location, search }) => {
-      redirectLegacyToSystem(location, search.lang);
-    },
-  });
-
-  const themePreviewRoute = createRoute({
-    getParentRoute: () => parentRoute,
-    path: "/themes/$slug/preview/$scene",
-    validateSearch: validateHomeSearch,
-    beforeLoad: ({ location, search }) => {
-      redirectLegacyToSystem(location, search.lang);
-    },
-  });
-
   return [
     indexRoute,
+    guidelinesRoute,
+    guidelinesTopicRoute,
     componentsRoute,
     componentDetailRoute,
     patternsRoute,
     patternDetailRoute,
-    systemRoute,
-    systemTopicRoute,
     aboutRoute,
     aiRoute,
     skillRoute,
     showcaseRoute,
     comparisonsRoute,
     comparisonsGenuiRoute,
-    brandsIndexRoute,
-    themesIndexRoute,
-    brandDetailRoute,
-    themeDetailRoute,
-    themePreviewRoute,
   ] as const;
 }
 
@@ -677,7 +600,7 @@ export function createAppRouter(options?: {
 
 /**
  * Keep `defaultViewTransition: false` at the SPA router level:
- * - Cross-section routes (`Home` 0-sidebar <-> `Components` 248px-sidebar <-> `System` 260px-sidebar)
+ * - Cross-section routes (`Home` 0-sidebar <-> `Guidelines` 260px-sidebar <-> `Components` 248px-sidebar)
  *   have incompatible layouts; native `document.startViewTransition` both morphs/warps `.tone-vt-main`
  *   and freezes `<header>` as a static bitmap, swallowing live spring indicator transitions.
  * - Instead, `<AppShell>` stays mounted at `rootRoute` so header indicators glide natively at 60/120fps,

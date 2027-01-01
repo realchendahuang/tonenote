@@ -1727,8 +1727,8 @@ function buildToneLlmsTxt(
 3. **Pull Slim L2 Component APIs & Golden Recipes (Zero Full-Source Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/api/<name>.md\` (<= 3.5 KB with canonical import path, complete union enums & Props; CLI hard cap: <= 4 APIs / 10 KB per turn) or copy complete screens from [recipes/index.md](${CANONICAL_ORIGIN}/r/tone/recipes/index.md). Install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`. Load L3 full TSX source at \`/r/tone/docs/<name>.md\` **only** when editing component internals (\`tone.mjs doc <slug> --internals\`). For fast machine search, query [slug-index.json](${CANONICAL_ORIGIN}/r/tone/slug-index.json) (~25 KB compact; full AST at [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json)).
 4. **Offline Gate & AI-to-AI Collaboration**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt\` until 0 MUST violations (\`TONE-001\`–\`${lastAuditRuleId}\`) and \`tone.mjs verify <url> --review-pack --motion\`. For sanitized Blind Critic, UX Walkthrough, or Parallel Multi-Agent UI handoffs, see [review-dispatch.md](${CANONICAL_ORIGIN}/r/tone/guides/review-dispatch.md) and [multi-agent.md](${CANONICAL_ORIGIN}/r/tone/guides/multi-agent.md) (\`tone.mjs handoff --to reviewer|ux|worker\` + \`--validate-verdict\`, max 2 review rounds). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
-## System Specifications (${SYSTEM_TOPICS.length} Interactive Docs · 6 Groups)
-${SYSTEM_TOPICS.map((topic) => `- [${topic.titleEn}](${CANONICAL_ORIGIN}/en/system/${topic.slug}) (\`${topic.group}\`)`).join("\n")}
+## Design Guidelines (${SYSTEM_TOPICS.length} Interactive Docs · 6 Groups)
+${SYSTEM_TOPICS.map((topic) => `- [${topic.titleEn}](${CANONICAL_ORIGIN}/en/guidelines/${topic.slug}) (\`${topic.group}\`)`).join("\n")}
 
 ## ${TONE_PRINCIPLES.length} Core Design Principles (${TONE_PRINCIPLES_CHARTER.zh} · SSOT: ${CANONICAL_ORIGIN}/r/tone/principles.json)
 ${TONE_PRINCIPLES.map((p) => `${p.index + 1}. **${p.code} ${p.enName} (${p.zhName})**: ${p.enRule}`).join("\n")}

@@ -24504,7 +24504,7 @@ type ViewTransitionDocument = Document & {
 
 /**
  * Determine spatial navigation direction between two pathname strings.
- * - Cross top-level section (e.g. `/` <-> `/system` <-> `/components` <-> `/ai`, or `/components/button` -> `/system`) -> `"sibling"`
+ * - Cross top-level section (e.g. `/` <-> `/guidelines` <-> `/components` <-> `/ai`, or `/components/button` -> `/guidelines`) -> `"sibling"`
  * - Deeper path within the same top-level section -> `"forward"` (hierarchical drill-in)
  * - Shallower path within the same top-level section -> `"back"` (hierarchical pop)
  * - Same depth -> `"sibling"` (peer tab / route switch)

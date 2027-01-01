@@ -29,11 +29,11 @@ export function SystemOverview({
 
   return (
     <article id="system-overview" className={CONTENT_OVERVIEW_COL}>
-      <ContentPageHeader title={t("设计系统", "Design System")} className="border-b-0 pb-1" />
+      <ContentPageHeader title={t("设计规范", "Guidelines")} className="border-b-0 pb-1" />
 
       <section
         id="system-catalog"
-        aria-label={t("设计系统目录", "Design system directory")}
+        aria-label={t("设计规范目录", "Guidelines directory")}
         className="min-w-0 scroll-mt-[calc(5rem+var(--tone-safe-top))]"
       >
         <div className="space-y-10">

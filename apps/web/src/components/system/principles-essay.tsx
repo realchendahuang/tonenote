@@ -45,7 +45,7 @@ import {
  *
  * Modularized into `./principles/{copy,flip-card,demos-structure,demos-visual,demos-interaction}`
  * and decoupled from `group-brand.tsx` / `system-stage-primitives.tsx` so the
- * homepage never pulls `/system` documentation chrome into its chunk graph.
+ * homepage never pulls `/guidelines` documentation chrome into its chunk graph.
  * ========================================================================== */
 
 function PrincipleFigure({

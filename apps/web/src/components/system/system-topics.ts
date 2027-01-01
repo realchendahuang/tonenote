@@ -329,7 +329,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "宽松",
     ],
     related: [
-      { kind: "pattern", slug: "app-shell" },
+      { kind: "component", slug: "app-shell" },
       { kind: "component", slug: "sidebar-nav" },
       { kind: "component", slug: "split-pane" },
     ],
@@ -657,7 +657,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "图表",
     ],
     related: [
-      { kind: "pattern", slug: "chart-card" },
+      { kind: "component", slug: "chart-card" },
       { kind: "component", slug: "line-area-chart" },
       { kind: "component", slug: "data-table" },
     ],
@@ -685,7 +685,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     related: [
       { kind: "component", slug: "toaster" },
       { kind: "component", slug: "banner" },
-      { kind: "pattern", slug: "notification-center" },
+      { kind: "component", slug: "notification-center" },
     ],
   },
   {
@@ -875,7 +875,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "交付",
       "多端",
     ],
-    related: [{ kind: "ai" }, { kind: "pattern", slug: "app-shell" }],
+    related: [{ kind: "ai" }, { kind: "component", slug: "app-shell" }],
   },
   {
     slug: "generative-ai",
@@ -908,9 +908,9 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     ],
     related: [
       { kind: "ai" },
-      { kind: "pattern", slug: "prompt-composer" },
-      { kind: "pattern", slug: "approval-card" },
-      { kind: "pattern", slug: "diff-viewer" },
+      { kind: "component", slug: "prompt-composer" },
+      { kind: "component", slug: "approval-card" },
+      { kind: "component", slug: "diff-viewer" },
     ],
   },
 ] as const;
@@ -955,29 +955,8 @@ export const SYSTEM_CHUNK_TO_GROUP: Readonly<Record<SystemChunkId, SystemGroupId
   architecture: "architecture",
 };
 
-export const LEGACY_SYSTEM_GROUP_ALIASES: Readonly<Record<string, SystemGroupId>> = {
-  inputs: "interaction",
-  patterns: "guidelines",
-};
-
-export const LEGACY_SYSTEM_TOPIC_ALIASES: Readonly<Record<string, string>> = {
-  inputs: "states",
-  redlines: "principles",
-  graphics: "identity",
-  "dark-mode": "color",
-  density: "layout",
-  elevation: "shape",
-  layering: "shape",
-  "focus-pointer": "keyboards",
-  transitions: "motion",
-  loading: "states",
-  "undo-destructive": "modality",
-  "rtl-i18n": "i18n-rtl",
-};
-
 export function resolveSystemTopicSlug(topicSlug?: string): string | undefined {
-  if (!topicSlug) return undefined;
-  return LEGACY_SYSTEM_TOPIC_ALIASES[topicSlug] ?? topicSlug;
+  return topicSlug || undefined;
 }
 
 export function formatTopicIndex(order: number): string {

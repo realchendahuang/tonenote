@@ -807,7 +807,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
       detailZh: "聚焦推荐组合模式、语义变量边界与跨端一致性规范。",
       detailEn:
         "Canonical composition patterns, semantic token boundaries, and cross-platform standards.",
-      artifact: "/system/principles#craft-benchmarks",
+      artifact: "/guidelines/principles#craft-benchmarks",
     },
   ];
 

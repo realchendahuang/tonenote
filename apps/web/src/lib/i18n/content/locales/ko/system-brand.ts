@@ -414,6 +414,8 @@ const dict: ContentDictionary = {
   "Quick start": "빠른 시작",
   "Specification groups": "규격 그룹 안내",
   "Reference Endpoints": "참조 엔드포인트",
+  Guidelines: "가이드라인",
+  "Switch recommended and avoid": "권장과 지양 사례 전환",
 };
 
 export default dict;

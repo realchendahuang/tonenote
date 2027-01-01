@@ -85,7 +85,7 @@ export const COMPONENT_CATEGORY_LABELS: Readonly<Record<ComponentCategoryId, Loc
   },
 };
 
-/** Shared 10-locale labels for `/system` specification groups. */
+/** Shared 10-locale labels for `/guidelines` specification groups. */
 export const SYSTEM_GROUP_LABELS: Readonly<Record<SystemGroupId, Localized10>> = {
   brand: {
     en: "Principles & Brand",
@@ -161,7 +161,7 @@ export const SYSTEM_GROUP_LABELS: Readonly<Record<SystemGroupId, Localized10>> =
   },
 };
 
-/** Shared 10-locale titles for `/system/$topic` entries. */
+/** Shared 10-locale titles for `/guidelines/$topic` entries. */
 export const SYSTEM_TOPIC_TITLES: Readonly<Record<string, Localized10>> = {
   principles: {
     en: "Principles & Craft",
@@ -478,8 +478,8 @@ export const COMPONENT_INDEX_CATEGORY_LABELS: Readonly<
 export const PATTERN_CATEGORY_LABELS: Readonly<Record<PatternCategoryId, Localized10>> = {
   pages: {
     en: "Full Pages",
-    zh: "整页场景",
-    "zh-tw": "整頁場景",
+    zh: "整页范例",
+    "zh-tw": "整頁範例",
     ja: "フルページ",
     ko: "전체 페이지",
     fr: "Pages complètes",
@@ -487,42 +487,6 @@ export const PATTERN_CATEGORY_LABELS: Readonly<Record<PatternCategoryId, Localiz
     es: "Páginas completas",
     pt: "Páginas completas",
     ar: "صفحات كاملة",
-  },
-  workflows: {
-    en: "Workflows",
-    zh: "业务流程",
-    "zh-tw": "業務流程",
-    ja: "ワークフロー",
-    ko: "워크플로우",
-    fr: "Flux métier",
-    de: "Workflows",
-    es: "Flujos",
-    pt: "Fluxos",
-    ar: "سير العمل",
-  },
-  editorial: {
-    en: "Editorial",
-    zh: "内容区块",
-    "zh-tw": "內容區塊",
-    ja: "エディトリアル",
-    ko: "에디토리얼",
-    fr: "Éditorial",
-    de: "Redaktionell",
-    es: "Editorial",
-    pt: "Editorial",
-    ar: "تحريري",
-  },
-  "ai-scenes": {
-    en: "AI Orchestration",
-    zh: "AI 编排",
-    "zh-tw": "AI 編排",
-    ja: "AI オーケストレーション",
-    ko: "AI 오케스트레이션",
-    fr: "Orchestration IA",
-    de: "KI-Orchestrierung",
-    es: "Orquestación IA",
-    pt: "Orquestração IA",
-    ar: "تنسيق الذكاء الاصطناعي",
   },
 };
 

@@ -119,7 +119,7 @@ const PRELOAD_SECTION_CONTENT_MAP: Readonly<Partial<Record<PreloadableSection, C
 /**
  * Ensures all lazy content localization chunks required by `pathname` are loaded for `locale`.
  * - Zero overhead for `en` and `zh` (returns immediately without dynamic imports).
- * - Resolves `/system/$topic` group chunks and `/components/$name` catalog chunks dynamically
+ * - Resolves `/guidelines/$topic` group chunks and `/components/$name` catalog chunks dynamically
  *   so the initial home bundle never pulls in `catalog-index` or `system-topics`.
  */
 export async function ensureRouteContentLocales(locale: Locale, pathname: string): Promise<void> {
@@ -142,12 +142,12 @@ export async function ensureRouteContentLocales(locale: Locale, pathname: string
     await ensureContentLocale(locale, "comparisons");
     return;
   }
-  if (stripped === "/system") {
+  if (stripped === "/guidelines") {
     await ensureContentLocale(locale, "system-meta");
     return;
   }
-  if (stripped.startsWith("/system/")) {
-    const topicMatch = stripped.match(/^\/system\/([^/]+)$/);
+  if (stripped.startsWith("/guidelines/")) {
+    const topicMatch = stripped.match(/^\/guidelines\/([^/]+)$/);
     const rawSlug = topicMatch?.[1];
     await Promise.all([
       ensureContentLocale(locale, "system-meta"),
@@ -262,11 +262,11 @@ export async function preloadInitialRoute(pathname: string, searchStr = ""): Pro
           await mod.preloadComponentsPrerenderData(compMatch?.[1]);
         })
       );
-    } else if (stripped === "/system" || stripped.startsWith("/system/")) {
+    } else if (stripped === "/guidelines" || stripped.startsWith("/guidelines/")) {
       tasks.push(
         import("@/routes/system-page").then(async (mod) => {
           RESOLVED_ROUTE_PAGES.SystemPage = mod.SystemPage;
-          const topicMatch = stripped.match(/^\/system\/([^/]+)$/);
+          const topicMatch = stripped.match(/^\/guidelines\/([^/]+)$/);
           if (topicMatch?.[1]) {
             await mod.preloadSystemPrerenderData(topicMatch[1]);
           }

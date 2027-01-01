@@ -3,7 +3,7 @@
 > **Tone UI (`TN-BRAND-111`, v1.3)** is an MIT-licensed, **Framework-Agnostic Brand House Design System** built on a pure Web Core (`@tone-ui/tokens`, `@tone-ui/css` `@layer` recipes, `@tonenote/core`, `Tone DOM Contract v1`) with tiered adapters for **React 19** (`@base-ui/react` + `motion/react`), **Vue 3 / Nuxt**, **Vanilla HTML/JS**, **Svelte 5**, and 6 native token bridges (SwiftUI, Compose, Flutter, React Native, ArkUI, WeChat Mini Program).
 >
 > **RFC 2119**: `MUST` (CI & offline `tone.mjs audit` redline), `SHOULD` (strong default), `MAY` (optional).
-> **Live Specs**: `https://tonenote.chendahuang.com/en/system` ([中文](https://tonenote.chendahuang.com/zh/system)) · **Components**: `https://tonenote.chendahuang.com/en/components` ([中文](https://tonenote.chendahuang.com/zh/components))
+> **Live Specs**: `https://tonenote.chendahuang.com/en/guidelines` ([中文](https://tonenote.chendahuang.com/zh/guidelines)) · **Components**: `https://tonenote.chendahuang.com/en/components` ([中文](https://tonenote.chendahuang.com/zh/components))
 
 ---
 

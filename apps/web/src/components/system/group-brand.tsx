@@ -261,8 +261,8 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
               style={{ color: surface.muted }}
               className="flex items-center gap-5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium"
             >
+              <span style={{ color: surface.fg }}>{t("规范", "Guidelines")}</span>
               <span>{t("组件", "Components")}</span>
-              <span style={{ color: surface.fg }}>{t("系统", "System")}</span>
             </div>
           </div>
 

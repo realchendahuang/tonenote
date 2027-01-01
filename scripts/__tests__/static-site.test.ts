@@ -10,18 +10,14 @@ import {
   COMPONENT_ONLY_INDEX,
   PATTERN_CATALOG_INDEX,
 } from "../../apps/web/src/components/docs/catalog-index.ts";
-import {
-  LEGACY_SYSTEM_TOPIC_ALIASES,
-  SYSTEM_TOPICS,
-} from "../../apps/web/src/components/system/system-topics.ts";
+import { SYSTEM_TOPICS } from "../../apps/web/src/components/system/system-topics.ts";
 import { TONE_AUDIT_RULES_CATALOG } from "../../packages/core/src/audit.ts";
 import { ACTIVE_SITE_LOCALES } from "../../packages/core/src/locales.ts";
 import { PROGRESSIVE_DOC_BUDGETS } from "../build-progressive-docs.ts";
 import {
   encodeDeflateB64Payload,
-  renderBareSystemTopicRedirects,
+  renderBareGuidelinesTopicRedirects,
   renderFullStaticRedirects,
-  renderLegacySystemTopicRedirects,
   renderReviewSkillMd,
 } from "../build-static-site-assets.ts";
 import { FORBIDDEN_SKELETON_MARKERS, injectPageMetaAndHtml } from "../prerender-static.ts";
@@ -372,10 +368,12 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(aiSitemap).toContain("https://tonenote.chendahuang.com/r/tone/stacks/react.md");
     expect(aiSitemap.match(/<url>/g)).toHaveLength(25);
     for (const topic of SYSTEM_TOPIC_SEO) {
-      expect(enSitemap).toContain(`https://tonenote.chendahuang.com/en/system/${topic.slug}`);
-      expect(zhSitemap).toContain(`https://tonenote.chendahuang.com/zh/system/${topic.slug}`);
-      expect(jaSitemap).toContain(`https://tonenote.chendahuang.com/ja/system/${topic.slug}`);
+      expect(enSitemap).toContain(`https://tonenote.chendahuang.com/en/guidelines/${topic.slug}`);
+      expect(zhSitemap).toContain(`https://tonenote.chendahuang.com/zh/guidelines/${topic.slug}`);
+      expect(jaSitemap).toContain(`https://tonenote.chendahuang.com/ja/guidelines/${topic.slug}`);
     }
+    expect(enSitemap).not.toContain("https://tonenote.chendahuang.com/en/system");
+    expect(zhSitemap).not.toContain("https://tonenote.chendahuang.com/zh/system");
     for (const comp of COMPONENT_ONLY_INDEX) {
       expect(enSitemap).toContain(`https://tonenote.chendahuang.com/en/components/${comp.slug}`);
       expect(zhSitemap).toContain(`https://tonenote.chendahuang.com/zh/components/${comp.slug}`);
@@ -444,7 +442,8 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(redirects).toContain(
       "/packs/tone/native/ToneTokens.ets /r/tone/native/ToneTokens.ets 301"
     );
-    expect(redirects).toContain("/system /en/system 301");
+    expect(redirects).toContain("/guidelines /en/guidelines 301");
+    expect(redirects).not.toMatch(/^\/system(?:\s|\/|$)/m);
     expect(redirects).toContain("/components /en/components 301");
     expect(redirects).toContain("/ai /en/ai 301");
     expect(redirects).toContain("/patterns /en/patterns 301");
@@ -646,6 +645,18 @@ export function BadPanel() {
     const expectedRouteCount =
       2 + localeCount * (9 + SYSTEM_TOPIC_SEO.length + COMPONENT_CATALOG_INDEX.length);
     expect(routes.length).toBe(expectedRouteCount);
+    expect(COMPONENT_ONLY_INDEX).toHaveLength(194);
+    expect(PATTERN_CATALOG_INDEX).toHaveLength(10);
+    expect(resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/system")).status).toBe(404);
+    expect(
+      resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/system/tokens")).status
+    ).toBe(404);
+    expect(resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/guidelines")).status).toBe(
+      200
+    );
+    expect(
+      resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/guidelines/tokens")).status
+    ).toBe(200);
     expect(
       resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/components/auth-glass-block"))
         .status
@@ -657,7 +668,32 @@ export function BadPanel() {
     expect(
       resolvePageMeta(new URL("https://tonenote.chendahuang.com/en/patterns/button")).status
     ).toBe(404);
-    for (const movedToPattern of [
+    for (const fullPageBlock of [
+      "auth-glass-block",
+      "settings-workspace-block",
+      "ai-workspace-block",
+      "analytics-dashboard-block",
+      "editorial-portal-block",
+      "agent-studio-block",
+      "issue-workspace-block",
+      "billing-team-block",
+      "onboarding-wizard-block",
+      "knowledge-docs-block",
+    ]) {
+      expect(
+        resolvePageMeta(new URL(`https://tonenote.chendahuang.com/en/components/${fullPageBlock}`))
+          .status,
+        `Expected /en/components/${fullPageBlock} to be 404`
+      ).toBe(404);
+      const patternMeta = resolvePageMeta(
+        new URL(`https://tonenote.chendahuang.com/en/patterns/${fullPageBlock}`)
+      );
+      expect(patternMeta.status, `Expected /en/patterns/${fullPageBlock} to be 200`).toBe(200);
+      expect(patternMeta.markdownAlternateUrl).toBe(
+        `https://tonenote.chendahuang.com/r/tone/api/${fullPageBlock}.md`
+      );
+    }
+    for (const movedBackToComponent of [
       "app-shell",
       "status-view",
       "page-header",
@@ -672,21 +708,6 @@ export function BadPanel() {
       "approval-card",
       "inline-review",
       "diff-viewer",
-    ]) {
-      expect(
-        resolvePageMeta(new URL(`https://tonenote.chendahuang.com/en/components/${movedToPattern}`))
-          .status,
-        `Expected /en/components/${movedToPattern} to be 404 after move`
-      ).toBe(404);
-      const patternMeta = resolvePageMeta(
-        new URL(`https://tonenote.chendahuang.com/en/patterns/${movedToPattern}`)
-      );
-      expect(patternMeta.status, `Expected /en/patterns/${movedToPattern} to be 200`).toBe(200);
-      expect(patternMeta.markdownAlternateUrl).toBe(
-        `https://tonenote.chendahuang.com/r/tone/api/${movedToPattern}.md`
-      );
-    }
-    for (const rescuedToComponent of [
       "shortcut-recorder",
       "marquee",
       "action-tile",
@@ -698,18 +719,19 @@ export function BadPanel() {
     ]) {
       expect(
         resolvePageMeta(
-          new URL(`https://tonenote.chendahuang.com/en/patterns/${rescuedToComponent}`)
+          new URL(`https://tonenote.chendahuang.com/en/patterns/${movedBackToComponent}`)
         ).status,
-        `Expected /en/patterns/${rescuedToComponent} to be 404 after move`
+        `Expected /en/patterns/${movedBackToComponent} to be 404 after move`
       ).toBe(404);
       const componentMeta = resolvePageMeta(
-        new URL(`https://tonenote.chendahuang.com/en/components/${rescuedToComponent}`)
+        new URL(`https://tonenote.chendahuang.com/en/components/${movedBackToComponent}`)
       );
-      expect(componentMeta.status, `Expected /en/components/${rescuedToComponent} to be 200`).toBe(
-        200
-      );
+      expect(
+        componentMeta.status,
+        `Expected /en/components/${movedBackToComponent} to be 200`
+      ).toBe(200);
       expect(componentMeta.markdownAlternateUrl).toBe(
-        `https://tonenote.chendahuang.com/r/tone/api/${rescuedToComponent}.md`
+        `https://tonenote.chendahuang.com/r/tone/api/${movedBackToComponent}.md`
       );
     }
     if (!existsSync(join(CLIENT_DIST, "en/index.html"))) {
@@ -801,7 +823,7 @@ export function BadPanel() {
       expect(deHomeHtml).toContain("Komponenten");
     }
 
-    const zhColorHtml = readFileSync(join(CLIENT_DIST, "zh/system/color/index.html"), "utf-8");
+    const zhColorHtml = readFileSync(join(CLIENT_DIST, "zh/guidelines/color/index.html"), "utf-8");
     expect(zhColorHtml).toContain('<html lang="zh-CN" dir="ltr"');
     expect(zhColorHtml).toContain('id="tone-cjk-webfont"');
     expect(zhColorHtml).toContain('media="print"');
@@ -1042,7 +1064,7 @@ export function BadPanel() {
     expect(redirects).toContain("/comparisons /en/comparisons 301");
     expect(redirects).toContain("/comparisons/genui /en/comparisons/genui 301");
     for (const bare of [
-      "/system",
+      "/guidelines",
       "/components",
       "/patterns",
       "/ai",
@@ -1055,41 +1077,45 @@ export function BadPanel() {
         `${bare}/ /en${bare} 301`
       );
     }
-    expect(redirects).not.toContain("/system/*");
-    expect(redirects).not.toContain("/system/redlines");
+    expect(redirects).not.toMatch(/^\/system(?:\s|\/|$)/m);
+    expect(redirects).not.toContain("/guidelines/*");
+    expect(redirects).not.toContain("/guidelines/redlines");
 
-    // Bare canonical /system/<topic> 301s and legacy /system/<alias> 301s are appended purely as static rules
-    const bareTopicRules = renderBareSystemTopicRedirects();
-    expect(bareTopicRules).toContain("/system/tokens /en/system/tokens 301");
-    expect(bareTopicRules).toContain("/system/color /en/system/color 301");
-    expect(bareTopicRules).toHaveLength(
-      SYSTEM_TOPICS.filter((topic) => !(topic.slug in LEGACY_SYSTEM_TOPIC_ALIASES)).length
-    );
+    // Bare canonical /guidelines/<topic> 301s are appended purely as static rules (zero legacy /system or topic alias redirects)
+    const bareTopicRules = renderBareGuidelinesTopicRedirects();
+    expect(bareTopicRules).toContain("/guidelines/tokens /en/guidelines/tokens 301");
+    expect(bareTopicRules).toContain("/guidelines/color /en/guidelines/color 301");
+    expect(bareTopicRules).toHaveLength(SYSTEM_TOPICS.length);
 
-    const aliasRules = renderLegacySystemTopicRedirects();
-    expect(aliasRules).toContain("/system/redlines /en/system/principles 301");
-    expect(aliasRules).toContain("/zh/system/dark-mode /zh/system/color 301");
-    expect(aliasRules).toContain("/en/system/inputs /en/system/states 301");
-    expect(aliasRules).toContain("/en/system/rtl-i18n /en/system/i18n-rtl 301");
-    expect(aliasRules).toContain("/zh/system/rtl-i18n/ /zh/system/i18n-rtl 301");
-    expect(aliasRules).toHaveLength(
-      Object.keys(LEGACY_SYSTEM_TOPIC_ALIASES).length * (1 + ACTIVE_SITE_LOCALES.length) * 2
-    );
-    for (const removed of [
+    for (const removedOrLegacy of [
       "searching",
       "settings",
       "onboarding",
       "collaboration",
       "privacy",
       "printing",
+      "redlines",
+      "dark-mode",
+      "rtl-i18n",
+      "inputs",
     ]) {
-      expect(bareTopicRules.some((rule) => rule.startsWith(`/system/${removed} `))).toBe(false);
-      expect(aliasRules.some((rule) => rule.includes(`/system/${removed}`))).toBe(false);
       expect(
-        resolvePageMeta(new URL(`https://tonenote.chendahuang.com/en/system/${removed}`)).status
+        bareTopicRules.some((rule) => rule.startsWith(`/guidelines/${removedOrLegacy} `))
+      ).toBe(false);
+      expect(
+        resolvePageMeta(
+          new URL(`https://tonenote.chendahuang.com/en/guidelines/${removedOrLegacy}`)
+        ).status
+      ).toBe(404);
+      expect(
+        resolvePageMeta(new URL(`https://tonenote.chendahuang.com/en/system/${removedOrLegacy}`))
+          .status
       ).toBe(404);
     }
     const fullRedirects = renderFullStaticRedirects();
+    expect(fullRedirects).not.toMatch(/^\/system(?:\s|\/|$)/m);
+    expect(fullRedirects).not.toContain("/en/system");
+    expect(fullRedirects).not.toContain("/components/prompt-composer");
     const fullRuleLines = fullRedirects
       .split("\n")
       .map((line) => line.trim())
@@ -1215,9 +1241,9 @@ export function BadPanel() {
     const zhDatePicker = parseGraph("https://tonenote.chendahuang.com/zh/components/date-picker");
     expect(zhDatePicker.meta.title).toContain("React 19 & Base UI 组件 ｜ Tone UI");
 
-    // 4. System topic & comparison pages emit TechArticle + BreadcrumbList + exact markdown alternates
-    const enTokens = parseGraph("https://tonenote.chendahuang.com/en/system/tokens");
-    expect(enTokens.meta.title).toContain("Design System");
+    // 4. Guidelines topic & comparison pages emit TechArticle + BreadcrumbList + exact markdown alternates
+    const enTokens = parseGraph("https://tonenote.chendahuang.com/en/guidelines/tokens");
+    expect(enTokens.meta.title).toContain("Guidelines");
     expect(enTokens.graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
     const tokensArticle = enTokens.graph.find((n) => n["@type"] === "TechArticle");
     expect(tokensArticle).toBeDefined();
@@ -1292,7 +1318,7 @@ export function BadPanel() {
     expect(new Set(homeTitles).size).toBe(ACTIVE_SITE_LOCALES.length);
     for (const loc of ACTIVE_SITE_LOCALES) {
       const matMeta = resolvePageMeta(
-        new URL(`https://tonenote.chendahuang.com/${loc}/system/materials`)
+        new URL(`https://tonenote.chendahuang.com/${loc}/guidelines/materials`)
       );
       expect(matMeta.description).toContain(".tone-glass-media");
       expect(matMeta.description).not.toContain(".tone-glass-bar");
@@ -1323,7 +1349,7 @@ export function BadPanel() {
     expect(FORBIDDEN_SKELETON_MARKERS).toContain("加载业务区块...");
   });
 
-  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 24 /system/$topic routes", () => {
+  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 24 /guidelines/$topic routes", () => {
     expect(ACTIVE_SITE_LOCALES).toHaveLength(10);
     const nonEnLocales = ACTIVE_SITE_LOCALES.filter((l) => l !== "en");
     const zhTwForbiddenSimplified =
@@ -1384,33 +1410,33 @@ export function BadPanel() {
       }
     }
 
-    // 3. Verify all 24 /system/$topic routes across all 10 locales
+    // 3. Verify all 24 /guidelines/$topic routes across all 10 locales
     for (const topic of SYSTEM_TOPIC_SEO) {
       const enMeta = resolvePageMeta(
-        new URL(`https://tonenote.chendahuang.com/en/system/${topic.slug}`)
+        new URL(`https://tonenote.chendahuang.com/en/guidelines/${topic.slug}`)
       );
       const zhMeta = resolvePageMeta(
-        new URL(`https://tonenote.chendahuang.com/zh/system/${topic.slug}`)
+        new URL(`https://tonenote.chendahuang.com/zh/guidelines/${topic.slug}`)
       );
       for (const locale of nonEnLocales) {
         const meta = resolvePageMeta(
-          new URL(`https://tonenote.chendahuang.com/${locale}/system/${topic.slug}`)
+          new URL(`https://tonenote.chendahuang.com/${locale}/guidelines/${topic.slug}`)
         );
-        expect(meta.status, `${locale}/system/${topic.slug} status`).toBe(200);
-        expect(meta.title, `${locale}/system/${topic.slug} title fell back to EN`).not.toBe(
+        expect(meta.status, `${locale}/guidelines/${topic.slug} status`).toBe(200);
+        expect(meta.title, `${locale}/guidelines/${topic.slug} title fell back to EN`).not.toBe(
           enMeta.title
         );
         expect(
           meta.description,
-          `${locale}/system/${topic.slug} description fell back to EN`
+          `${locale}/guidelines/${topic.slug} description fell back to EN`
         ).not.toBe(enMeta.description);
         if (locale === "zh-tw") {
-          expect(meta.title, `zh-tw/system/${topic.slug} title fell back to ZH`).not.toBe(
+          expect(meta.title, `zh-tw/guidelines/${topic.slug} title fell back to ZH`).not.toBe(
             zhMeta.title
           );
           expect(
             meta.description,
-            `zh-tw/system/${topic.slug} description fell back to ZH`
+            `zh-tw/guidelines/${topic.slug} description fell back to ZH`
           ).not.toBe(zhMeta.description);
           expect(meta.title).not.toMatch(zhTwForbiddenSimplified);
           expect(meta.description).not.toMatch(zhTwForbiddenSimplified);

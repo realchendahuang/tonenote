@@ -580,7 +580,7 @@ describe("@tone-ui/vue GenUI runtime, 38 real SFCs registry & ToneSpecRenderer",
               props: {
                 sources: [
                   { title: "Docs", url: "https://tonenote.chendahuang.com" },
-                  { title: "SafeFallback", url: "/system/tokens" },
+                  { title: "SafeFallback", url: "/guidelines/tokens" },
                 ],
               },
             },

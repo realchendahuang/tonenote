@@ -2,13 +2,13 @@
  * Tone UI Single-Scene Clip Recorder (`pnpm clip <target>`)
  *
  * Records a clean, X-ready H.264 MP4 (and optional GIF) directly from any live
- * Tone UI homepage showcase card (`geometry`, `color`, ...) or `/system/<topic>#<section>`
+ * Tone UI homepage card or `/guidelines/<topic>#<section>`
  * anchor using the local static build (`apps/web/dist/client`) + Playwright + ffmpeg.
  *
  * Examples:
  *   pnpm clip geometry --locale zh
- *   pnpm clip system/shape#nested-radii --locale zh --duration 10
- *   pnpm clip system/shape#nested-radii --locale en --dark --gif
+ *   pnpm clip guidelines/shape#nested-radii --locale zh --duration 10
+ *   pnpm clip guidelines/shape#nested-radii --locale en --dark --gif
  * ========================================================================== */
 
 import { spawnSync } from "node:child_process";
@@ -57,9 +57,9 @@ Usage:
   pnpm clip <target> [options]
 
 Targets:
-  geometry                      Homepage scene card (#geometry)
-  system/shape                  System spec page (/system/shape)
-  system/shape#nested-radii     Exact section anchor inside a system spec page
+  geometry                      Homepage card anchor (#geometry)
+  guidelines/shape              Guidelines spec page (/guidelines/shape)
+  guidelines/shape#nested-radii Exact section anchor inside a guidelines spec page
 
 Options:
   --locale <zh|en>              Page locale (default: zh)
@@ -168,8 +168,9 @@ function resolveTargetRoute(
   // Homepage shorthand (e.g. "geometry", "color", "dark-density")
   if (
     !pathPart.includes("/") &&
-    !pathPart.startsWith("system") &&
-    !pathPart.startsWith("components")
+    !pathPart.startsWith("guidelines") &&
+    !pathPart.startsWith("components") &&
+    !pathPart.startsWith("patterns")
   ) {
     return {
       routePath: `/${locale}`,
@@ -178,7 +179,7 @@ function resolveTargetRoute(
     };
   }
 
-  // Already locale-prefixed or site route ("system/shape#nested-radii" or "zh/system/shape")
+  // Already locale-prefixed or site route ("guidelines/shape#nested-radii" or "zh/guidelines/shape")
   const hasLocalePrefix = /^(zh|en|ja|ko|de|fr|es|pt|zh-tw)(\/|$)/.test(pathPart);
   const routePath = hasLocalePrefix ? `/${pathPart}` : `/${locale}/${pathPart}`;
   const slugBase = `${pathPart}${hashPart ? `-${hashPart}` : ""}`

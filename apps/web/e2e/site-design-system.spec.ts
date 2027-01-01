@@ -5,9 +5,9 @@ const CORE_ROUTES = [
   "/zh",
   "/en/components",
   "/en/components/button",
-  "/zh/system",
-  "/zh/system/tokens",
-  "/zh/system/principles",
+  "/zh/guidelines",
+  "/zh/guidelines/tokens",
+  "/zh/guidelines/principles",
   "/en/ai",
   "/en/showcase",
   "/zh/showcase",
@@ -62,13 +62,13 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(errors).toEqual([]);
   });
 
-  test("enforces Scrollbar Discipline on /system and /components sidebars and code blocks", async ({
+  test("enforces Scrollbar Discipline on /guidelines and /components sidebars and code blocks", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.goto("/zh/system", { waitUntil: "networkidle" });
-    const systemSidebarNav = page.locator("aside nav[aria-label='设计系统目录']");
+    await page.goto("/zh/guidelines", { waitUntil: "networkidle" });
+    const systemSidebarNav = page.locator("aside nav[aria-label='设计规范目录']");
     await expect(systemSidebarNav).toBeVisible();
     const systemScrollbar = await systemSidebarNav.evaluate((el) => ({
       className: el.className,
@@ -553,9 +553,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     });
     expect(btnFitsInsideGroup).toBe(true);
 
-    await page.goto("/zh/system", { waitUntil: "networkidle" });
+    await page.goto("/zh/guidelines", { waitUntil: "networkidle" });
     const sysPadY = await page.evaluate(() => {
-      const nav = document.querySelector<HTMLElement>("aside nav[aria-label='设计系统目录']");
+      const nav = document.querySelector<HTMLElement>("aside nav[aria-label='设计规范目录']");
       if (!nav) return [0, 0];
       const cs = getComputedStyle(nav);
       return [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)];
@@ -602,13 +602,13 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     }
   });
 
-  test("mobile /zh/system sticky sub-bar & drawer adhere to z-index ladder and dialog a11y", async ({
+  test("mobile /zh/guidelines sticky sub-bar & drawer adhere to z-index ladder and dialog a11y", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/zh/system/tokens", { waitUntil: "networkidle" });
+    await page.goto("/zh/guidelines/tokens", { waitUntil: "networkidle" });
 
-    const trigger = page.getByRole("button", { name: "打开系统目录" });
+    const trigger = page.getByRole("button", { name: "打开规范目录" });
     await expect(trigger).toBeVisible();
 
     const subBarStyle = await trigger.evaluate((el) => {
@@ -620,7 +620,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(subBarStyle).toEqual({ position: "sticky", zIndex: "20" });
 
     await trigger.click();
-    const drawer = page.getByRole("dialog", { name: "设计系统目录" });
+    const drawer = page.getByRole("dialog", { name: "设计规范目录" });
     await expect(drawer).toBeVisible();
     const drawerZ = await drawer.evaluate((el) => Number(getComputedStyle(el).zIndex));
     expect(drawerZ).toBeGreaterThanOrEqual(50);
@@ -1021,7 +1021,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/zh/system/shape#stacking-order", { waitUntil: "networkidle" });
+    await page.goto("/zh/guidelines/shape#stacking-order", { waitUntil: "networkidle" });
     const scrim = page.locator(".tone-modal-scrim").first();
     await expect(scrim).toBeVisible();
     const scrimAudit = await scrim.evaluate((el) => {
