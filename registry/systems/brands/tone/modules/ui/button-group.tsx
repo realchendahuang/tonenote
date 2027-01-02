@@ -105,7 +105,12 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
               rest.onMouseLeave?.(e);
             }}
             className={toneCn(
-              "relative isolate inline-flex overflow-visible rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
+              "relative isolate inline-flex overflow-visible border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
+              size === "lg" || size === "icon-lg"
+                ? "rounded-[calc(var(--tone-radius-md)*1.2)]"
+                : size === "sm" || size === "icon-sm" || size === "xs" || size === "icon-xs"
+                  ? "rounded-[calc(var(--tone-radius-md)*0.8)]"
+                  : "rounded-[var(--tone-radius-md)]",
               isVertical ? "flex-col items-stretch" : "flex-row items-center",
               className
             )}

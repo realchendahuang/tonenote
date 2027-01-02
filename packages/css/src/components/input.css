@@ -70,12 +70,13 @@
 .tone-input[data-size="sm"] {
   min-height: var(--tone-control-h-sm, 32px);
   padding: 0 var(--tone-input-px-sm, 12px);
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
 }
 
 .tone-input[data-size="lg"] {
   min-height: var(--tone-control-h-lg, 42px);
   padding: 0 var(--tone-input-px-lg, 14px);
+  border-radius: calc(var(--tone-radius-md) * 1.2);
 }
 
 .tone-input[data-radius="pill"],

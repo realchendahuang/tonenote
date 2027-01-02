@@ -215,7 +215,7 @@ export function SpecimenAvatar({
       ) : (
         <span className="flex flex-col items-center justify-end gap-0.5 pt-1">
           <span className="size-1.5 rounded-full bg-current opacity-70" />
-          <span className="h-1.5 w-3 rounded-t-full bg-current opacity-55" />
+          <span className="h-1.5 w-3 rounded-t-[var(--tone-radius-pill)] bg-current opacity-55" />
         </span>
       )}
     </span>

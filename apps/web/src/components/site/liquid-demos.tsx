@@ -463,7 +463,7 @@ function CardDemo({ locale }: { locale: Locale }) {
                 key={idx}
                 style={{ height: `${Math.round(h * 0.36)}px` }}
                 className={[
-                  "flex-1 rounded-[min(var(--tone-radius-sm),3px)]",
+                  "flex-1 rounded-[calc(var(--tone-radius-sm)*0.5)]",
                   idx === 7 ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
                 ].join(" ")}
               />

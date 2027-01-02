@@ -514,7 +514,12 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
           data-state={open ? "open" : undefined}
           style={{ minHeight: minHeightVar }}
           className={toneCn(
-            "tone-field-surface flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] px-3 text-start",
+            "tone-field-surface flex w-full flex-wrap items-center justify-between gap-1.5 px-3 text-start",
+            size === "sm"
+              ? "rounded-[calc(var(--tone-radius-md)*0.8)]"
+              : size === "lg"
+                ? "rounded-[calc(var(--tone-radius-md)*1.2)]"
+                : "rounded-[var(--tone-radius-md)]",
             multiple ? "py-1" : "py-0",
             textSizeClass
           )}

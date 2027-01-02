@@ -140,7 +140,7 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
     level: "SHOULD",
     pattern: "tailwind-default-geometry",
     summary:
-      "Replace raw Tailwind default radii (rounded-md..3xl), shadows (shadow-xs..2xl), stale superellipse(1.35), and non-circular rounded-full capsules with --tone-radius-* / --tone-radius-pill / --tone-shadow-* tokens",
+      "Replace raw Tailwind default radii (rounded-xs..3xl, rounded-[Npx]), inline borderRadius pixel literals, shadows (shadow-xs..2xl), stale superellipse(1.35), and non-circular rounded-full capsules with --tone-radius-* / --tone-radius-pill / --tone-shadow-* tokens",
   },
   {
     id: "TONE-019",
@@ -578,6 +578,7 @@ const RUNTIME_CSS_VARS_ALLOWLIST = new Set([
   "--drawer-swipe-movement-y",
   "--drawer-snap-point-offset",
   "--tone-keyboard-inset",
+  "--tone-g2-scale",
   "--tone-radius-concentric",
   "--tone-page-max-w",
   "--tone-stack-gap",
@@ -1558,21 +1559,26 @@ const VOID_HTML_TAGS = new Set([
 ]);
 
 const TW_DEFAULT_GEOMETRY_RE =
-  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:md|lg|xl|2xl|3xl)|shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
+  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\])|shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
+
+const INLINE_RAW_BORDER_RADIUS_RE =
+  /(?<![A-Za-z0-9_-])borderRadius\s*:\s*(?:["']((?!0(?:px|rem)?["']|1px["']|9999px["'])\d+(?:\.\d+)?(?:px|rem))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
+const CSS_RAW_BORDER_RADIUS_RE =
+  /(?<![A-Za-z0-9_-])border-radius\s*:\s*((?!0(?:px|rem)?(?=\s*[;!}])|1px(?=\s*[;!}])|9999px(?=\s*[;!}]))\d+(?:\.\d+)?(?:px|rem))(?=\s*[;!}])/gi;
 
 const STALE_SUPERELLIPSE_135_RE = /\bsuperellipse\(\s*1\.35\s*\)/gi;
 const CODE_STALE_SUPERELLIPSE_135_RE =
   /(?<![A-Za-z0-9_-])(?:corner-shape|cornerShape|--tone-corner-shape(?:-[a-z0-9-]+)?)["']?\s*[:=]\s*["'`]?[^"'`;}\n]*?(\bsuperellipse\(\s*1\.35\s*\))/gi;
 const ROUNDED_FULL_TOKEN_RE =
   /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*rounded-full)(?=$|[\s"'`,;)])/;
-const HORIZONTAL_PX_PADDING_RE =
-  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/;
+const HORIZONTAL_CAPSULE_SIGNAL_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])|gap-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])|min-w-(?!0(?=$|[\s"'`,;)]))(?:[0-9.]+|\[[^\]]+\]))(?=$|[\s"'`,;)])/;
 const SQUARE_CIRCLE_SIZE_RE =
   /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:size-(?:[0-9.]+|\[[^\]]+\])|aspect-square|tone-corner-round)(?=$|[\s"'`,;)])/;
 const WIDTH_DIM_TOKEN_RE =
-  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*w-([0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*w-([0-9.]+|full|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
 const HEIGHT_DIM_TOKEN_RE =
-  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*h-([0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:max-)?h-([0-9.]+|full|\[[^\]]+\])(?=$|[\s"'`,;)])/g;
 
 function hasSquareCircleSizing(classText: string): boolean {
   if (SQUARE_CIRCLE_SIZE_RE.test(classText)) return true;
@@ -1592,7 +1598,7 @@ function hasSquareCircleSizing(classText: string): boolean {
 
 function isNonCircularRoundedFullPill(classText: string): boolean {
   if (!ROUNDED_FULL_TOKEN_RE.test(classText)) return false;
-  if (!HORIZONTAL_PX_PADDING_RE.test(classText)) return false;
+  if (!HORIZONTAL_CAPSULE_SIGNAL_RE.test(classText)) return false;
   if (hasSquareCircleSizing(classText)) return false;
   return true;
 }
@@ -1639,6 +1645,12 @@ function findG2GeometryViolations(
       record(cssClean, m.index, "superellipse(1.35)");
     }
 
+    CSS_RAW_BORDER_RADIUS_RE.lastIndex = 0;
+    let rm: RegExpExecArray | null;
+    while ((rm = CSS_RAW_BORDER_RADIUS_RE.exec(cssClean)) !== null) {
+      record(cssClean, rm.index, `border-radius: ${rm[1]}`);
+    }
+
     const applyRe = /@apply\s+([^;{}]+);/g;
     let am: RegExpExecArray | null;
     while ((am = applyRe.exec(cssClean)) !== null) {
@@ -1655,6 +1667,12 @@ function findG2GeometryViolations(
     while ((cm = CODE_STALE_SUPERELLIPSE_135_RE.exec(codeClean)) !== null) {
       stale135Found = true;
       record(codeClean, cm.index, "superellipse(1.35)");
+    }
+
+    INLINE_RAW_BORDER_RADIUS_RE.lastIndex = 0;
+    let bm: RegExpExecArray | null;
+    while ((bm = INLINE_RAW_BORDER_RADIUS_RE.exec(codeClean)) !== null) {
+      record(codeClean, bm.index, `borderRadius: ${bm[1] ?? bm[2]}`);
     }
 
     for (const expr of classExprs) {

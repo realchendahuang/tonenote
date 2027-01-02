@@ -465,6 +465,7 @@
   --tone-text-display-lg: calc(clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem) * var(--tone-font-scale, 1));
 
   /* 10. Locked Apple Continuous (G² Squircle) & 5-Step Concentric Radius Ladder */
+  --tone-g2-scale: 1;
   --tone-radius-sm: 6px;
   --tone-radius-md: 10px;
   --tone-radius-lg: 16px;
@@ -475,7 +476,7 @@
   --tone-parent-radius: var(--tone-radius-lg);
   --tone-parent-pad: 6px;
   --tone-radius-concentric: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) * var(--tone-g2-scale, 1)),
     2px
   );
 
@@ -735,6 +736,17 @@
     --tone-ease-spring-soft: linear(0, 0.032, 0.1078, 0.2052, 0.3097, 0.4121, 0.5073, 0.5927, 0.6671, 0.7308, 0.7844, 0.8287, 0.8651, 0.8946, 0.9182, 0.937, 0.9518, 0.9635, 0.9725, 0.9795, 0.9848, 0.9888, 0.9919, 0.9942, 1);
     --tone-ease-press-release: linear(0, 0.0673, 0.2155, 0.3875, 0.551, 0.6902, 0.8, 0.8812, 0.9377, 0.9746, 0.9967, 1.0086, 1.0138, 1.0147, 1.0135, 1.0112, 1.0086, 1.0063, 1);
     --tone-ease-dialog-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Authentic Apple G² Optical Compensation (counteracts CSS superellipse(1.75) 36.4% 45° inset shrinkage) */
+@supports (corner-shape: squircle) {
+  :root {
+    --tone-g2-scale: 1.55;
+    --tone-radius-sm: calc(6px * var(--tone-g2-scale));
+    --tone-radius-md: calc(10px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(16px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(22px * var(--tone-g2-scale));
   }
 }
 
@@ -1318,6 +1330,7 @@
 }
 
 [data-tone-radius="none"] {
+  --tone-g2-scale: 1;
   --tone-radius-sm: 0px;
   --tone-radius-md: 0px;
   --tone-radius-lg: 0px;
@@ -1327,6 +1340,7 @@
 }
 
 [data-tone-radius="sm"] {
+  --tone-g2-scale: 1;
   --tone-radius-sm: 3px;
   --tone-radius-md: 5px;
   --tone-radius-lg: 8px;
@@ -1335,6 +1349,7 @@
 }
 
 [data-tone-radius="md"] {
+  --tone-g2-scale: 1;
   --tone-radius-sm: 6px;
   --tone-radius-md: 10px;
   --tone-radius-lg: 16px;
@@ -1343,6 +1358,7 @@
 }
 
 [data-tone-radius="lg"] {
+  --tone-g2-scale: 1;
   --tone-radius-sm: 8px;
   --tone-radius-md: 14px;
   --tone-radius-lg: 20px;
@@ -1351,6 +1367,7 @@
 }
 
 [data-tone-radius="full"] {
+  --tone-g2-scale: 1;
   --tone-radius-sm: 12px;
   --tone-radius-md: 18px;
   --tone-radius-lg: 26px;
@@ -1363,9 +1380,79 @@
 [data-tone-radius="lg"],
 [data-tone-radius="full"] {
   --tone-radius-concentric: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(
+      var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) *
+        var(--tone-g2-scale, 1)
+    ),
     2px
   );
+}
+
+/* Authentic Apple G² Optical Compensation for Parametric Radius Presets & Isolated Chrome */
+@supports (corner-shape: squircle) {
+  :root {
+    --tone-g2-scale: 1.55;
+    --tone-radius-sm: calc(6px * var(--tone-g2-scale));
+    --tone-radius-md: calc(10px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(16px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(22px * var(--tone-g2-scale));
+  }
+
+  [data-tone-radius="none"] {
+    --tone-g2-scale: 1;
+    --tone-radius-sm: 0px;
+    --tone-radius-md: 0px;
+    --tone-radius-lg: 0px;
+    --tone-radius-xl: 0px;
+    --tone-corner-shape: round;
+    --tone-radius-concentric: 0px;
+  }
+
+  [data-tone-radius="sm"] {
+    --tone-g2-scale: 1.35;
+    --tone-radius-sm: calc(3px * var(--tone-g2-scale));
+    --tone-radius-md: calc(5px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(8px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(12px * var(--tone-g2-scale));
+  }
+
+  [data-tone-radius="md"] {
+    --tone-g2-scale: 1.55;
+    --tone-radius-sm: calc(6px * var(--tone-g2-scale));
+    --tone-radius-md: calc(10px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(16px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(22px * var(--tone-g2-scale));
+  }
+
+  [data-tone-radius="lg"] {
+    --tone-g2-scale: 1.65;
+    --tone-radius-sm: calc(8px * var(--tone-g2-scale));
+    --tone-radius-md: calc(14px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(20px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(28px * var(--tone-g2-scale));
+  }
+
+  [data-tone-radius="full"] {
+    --tone-g2-scale: 1.75;
+    --tone-radius-sm: calc(12px * var(--tone-g2-scale));
+    --tone-radius-md: calc(18px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(26px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(34px * var(--tone-g2-scale));
+  }
+
+  /* Nominal G¹ round comparison scope (resets optical G² compensation for apples-to-apples G¹/G² previews) */
+  [data-tone-corner-mode="round"] {
+    --tone-corner-shape: round;
+    --tone-g2-scale: 1;
+    --tone-radius-sm: 6px;
+    --tone-radius-md: 10px;
+    --tone-radius-lg: 16px;
+    --tone-radius-xl: 22px;
+    --tone-radius-concentric: max(
+      calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+      2px
+    );
+  }
 }
 
 /* Control Panel Self-Isolation — locks floating Theme Studio chrome to baseline physics */
@@ -1411,6 +1498,7 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --tone-g2-scale: 1;
   --tone-radius-sm: 6px;
   --tone-radius-md: 10px;
   --tone-radius-lg: 16px;
@@ -1420,6 +1508,17 @@
   font-size: 15px;
   font-weight: 400;
   line-height: 1.62;
+}
+
+@supports (corner-shape: squircle) {
+  [data-tone-studio-isolated="true"] {
+    --tone-g2-scale: 1.55;
+    --tone-radius-sm: calc(6px * var(--tone-g2-scale));
+    --tone-radius-md: calc(10px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(16px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(22px * var(--tone-g2-scale));
+    --tone-radius-concentric: calc(10px * var(--tone-g2-scale));
+  }
 }
 
 /* RTL Directional Icon Mirror Helper */
@@ -1740,6 +1839,16 @@ input[type="search"]::-webkit-search-results-decoration {
 
 [data-tone-studio-isolated="true"] .tone-card {
   --tone-radius-concentric: max(2px, calc(var(--tone-card-radius) - var(--tone-parent-pad, 4px)));
+}
+
+@supports (corner-shape: squircle) {
+  .tone-card,
+  [data-tone-studio-isolated="true"] .tone-card {
+    --tone-radius-concentric: max(
+      2px,
+      calc(var(--tone-card-radius) - var(--tone-parent-pad, 4px) * var(--tone-g2-scale, 1))
+    );
+  }
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-card {
@@ -3293,12 +3402,12 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .tone-skeleton[data-variant="circle"] {
-  border-radius: var(--tone-radius-pill, 9999px);
+  border-radius: var(--tone-radius-pill);
   corner-shape: round;
 }
 
 .tone-skeleton[data-variant="pill"] {
-  border-radius: var(--tone-radius-pill, 9999px);
+  border-radius: var(--tone-radius-pill);
   corner-shape: superellipse(1.06);
 }
 
@@ -4652,15 +4761,18 @@ html::-webkit-scrollbar-thumb:hover {
   --tone-scroll-fade-bottom: 18px;
 }
 
-/* Concentric Nested Radius Geometry (Inner = max(Outer - Padding, 2px)) */
+/* Concentric Nested Radius Geometry (Inner = max(Outer - Padding * G² Scale, 2px)) */
 .tone-radius-inner {
-  border-radius: max(0px, calc(var(--tone-radius-xl) - 4px));
+  border-radius: max(0px, calc(var(--tone-radius-xl) - 4px * var(--tone-g2-scale, 1)));
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
 }
 
 .tone-concentric-host {
   --tone-radius-concentric: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(
+      var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) *
+        var(--tone-g2-scale, 1)
+    ),
     2px
   );
   border-radius: var(--tone-parent-radius);
@@ -4670,7 +4782,10 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-radius-concentric {
   border-radius: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(
+      var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) *
+        var(--tone-g2-scale, 1)
+    ),
     2px
   );
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
@@ -4853,7 +4968,7 @@ html::-webkit-scrollbar-thumb:hover {
 
 [data-tone-stream-markdown="true"] [data-streamdown="code-block-body"]::-webkit-scrollbar-thumb {
   background-color: var(--tone-border-strong);
-  border-radius: 9999px;
+  border-radius: var(--tone-radius-pill);
 }
 
 [data-tone-stream-markdown="true"] > * > *:first-child {
@@ -5592,8 +5707,6 @@ html::-webkit-scrollbar-thumb:hover {
   .tone-skeleton[data-variant="circle"],
   .tone-spinner-ring,
   .tone-spinner:not(svg),
-  .tone-slider-input::-webkit-slider-thumb,
-  .tone-slider-input::-moz-range-thumb,
   .tone-switch-thumb,
   .tone-slider-thumb,
   .tone-color-picker-knob,
@@ -5602,6 +5715,15 @@ html::-webkit-scrollbar-thumb:hover {
   .rounded-full,
   .rounded-full::before,
   .rounded-full::after {
+    corner-shape: round;
+  }
+
+  /* Keep vendor pseudo-element selectors isolated so Chromium/Blink & Firefox/Gecko never invalidate the shared rule above */
+  .tone-slider-input::-webkit-slider-thumb {
+    corner-shape: round;
+  }
+
+  .tone-slider-input::-moz-range-thumb {
     corner-shape: round;
   }
 

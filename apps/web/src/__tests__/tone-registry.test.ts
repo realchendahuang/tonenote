@@ -828,8 +828,16 @@ describe("Tone UI shadcn registry artifacts", () => {
     const baseItem = readRegistryJson<RegistryItemDoc>("base.json");
     const tokensCss = baseItem.files.find((f) => f.path.endsWith("tone-tokens.css"))?.content ?? "";
 
-    // 1. Scoped Apple G² superellipse(1.75) on UI/rounded/form surfaces (no universal `*` selector bloat)
+    // 1. Scoped Apple G² superellipse(1.75) + optical --tone-g2-scale compensation & capsule rules
     expect(tokensCss).toMatch(/@supports\s*\(corner-shape:\s*squircle\)/);
+    expect(tokensCss).toMatch(/--tone-g2-scale:\s*1\.55/);
+    expect(tokensCss).toMatch(/--tone-radius-md:\s*calc\(10px\s*\*\s*var\(--tone-g2-scale\)\)/);
+    expect(tokensCss).toMatch(
+      /--tone-radius-concentric:[\s\S]*?var\(--tone-parent-pad,\s*6px\)\s*\*\s*var\(--tone-g2-scale,\s*1\)/
+    );
+    expect(tokensCss).toMatch(
+      /\[class\*="tone-radius-pill"\][\s\S]*?corner-shape:\s*superellipse\(1\.06\)/
+    );
     expect(tokensCss).toMatch(
       /:where\(\[class\*="tone-"\],\s*\[class\*="rounded-"\][^)]*\)[\s\S]*?corner-shape:\s*var\(--tone-corner-shape,\s*superellipse\(1\.75\)\)/
     );
@@ -847,14 +855,15 @@ describe("Tone UI shadcn registry artifacts", () => {
     expect(cornerSupportBlock).not.toContain(".tone-floating-bar");
     expect(cornerSupportBlock).not.toContain(".tone-glass-vessel");
 
-    // 2. Zero hardcoded 10–39px Tailwind radius classes in any shipped TSX registry item
-    const hardcodedPxRadius = /\brounded(?:-[trblxy]{1,2})?-\[(?:1[0-9]|2[0-9]|3[0-9])px\]/;
+    // 2. Zero raw Tailwind rectangular radii (rounded-{xs..3xl} or rounded-[Npx|Nrem]) in any shipped TSX registry item
+    const rawTailwindRadiusRe =
+      /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\])(?=$|[\s"'`,;)])/;
     for (const itemName of TSX_REGISTRY_ITEMS) {
       const content = getTsxContent(itemName);
       expect(
         content,
-        `${itemName}.json must use --tone-radius-* tokens instead of hardcoded 10–39px radii`
-      ).not.toMatch(hardcodedPxRadius);
+        `${itemName}.json must use --tone-radius-* tokens instead of raw Tailwind radii`
+      ).not.toMatch(rawTailwindRadiusRe);
     }
 
     // 3. Zero rounded-full or --tone-radius-pill on core rectangular interactive UI items

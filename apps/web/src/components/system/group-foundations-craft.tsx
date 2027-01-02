@@ -69,7 +69,6 @@ const SHAPE_LAYERS: ReadonlyArray<{
   id: ShapeLayerId;
   token: string;
   px: number | "9999px";
-  previewPx?: number;
   roleZh: string;
   roleEn: string;
 }> = [
@@ -77,7 +76,6 @@ const SHAPE_LAYERS: ReadonlyArray<{
     id: "xl",
     token: "--tone-radius-xl",
     px: 22,
-    previewPx: 6,
     roleZh: "弹窗外壳",
     roleEn: "Dialog shell",
   },
@@ -85,7 +83,6 @@ const SHAPE_LAYERS: ReadonlyArray<{
     id: "lg",
     token: "--tone-radius-lg",
     px: 16,
-    previewPx: 4.5,
     roleZh: "内嵌卡片",
     roleEn: "Nested card",
   },
@@ -93,7 +90,6 @@ const SHAPE_LAYERS: ReadonlyArray<{
     id: "md",
     token: "--tone-radius-md",
     px: 10,
-    previewPx: 3,
     roleZh: "输入与按钮",
     roleEn: "Inputs & buttons",
   },
@@ -101,7 +97,6 @@ const SHAPE_LAYERS: ReadonlyArray<{
     id: "sm",
     token: "--tone-radius-sm",
     px: 6,
-    previewPx: 1.5,
     roleZh: "徽章与快捷键",
     roleEn: "Badges & kbd",
   },
@@ -240,7 +235,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
   const tokens: SystemTokenItem[] = [
     {
       token: "--tone-corner-shape",
-      value: "superellipse(1.75)",
+      value: "superellipse(1.75) · ×1.55 G²",
       note: t(
         "矩形面板与控件默认 G² 连续曲率",
         "Default Apple G² superellipse on rects & controls"
@@ -248,22 +243,22 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
     },
     {
       token: "--tone-radius-xl",
-      value: "22px",
+      value: "22px (34.1px G²)",
       note: t("弹窗、抽屉与大面板", "Dialogs, sheets & stage frames"),
     },
     {
       token: "--tone-radius-lg",
-      value: "16px",
+      value: "16px (24.8px G²)",
       note: t("卡片、面板、浮层菜单", "Cards, panels & floating menus"),
     },
     {
       token: "--tone-radius-md",
-      value: "10px",
+      value: "10px (15.5px G²)",
       note: t("按钮、输入框、分段控件", "Buttons, inputs & controls"),
     },
     {
       token: "--tone-radius-sm",
-      value: "6px",
+      value: "6px (9.3px G²)",
       note: t("徽章、快捷键、内嵌标签", "Badges, kbd caps & inset tags"),
     },
     {
@@ -353,11 +348,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
           {/* 4-Layer Real Nested Component Composition */}
           <div
             className="min-w-0 lg:col-span-8"
-            style={
-              {
-                "--tone-corner-shape": curveMode === "g2" ? "superellipse(1.75)" : "round",
-              } as React.CSSProperties
-            }
+            data-tone-corner-mode={curveMode === "g1" ? "round" : undefined}
           >
             <div
               role="group"
@@ -664,7 +655,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         <span
                           aria-hidden="true"
                           style={{
-                            borderRadius: `${layer.previewPx ?? 3}px`,
+                            borderRadius: `calc(var(${layer.token}) * 0.25)`,
                           }}
                           className="size-3.5 shrink-0 border-[1.5px] border-[var(--tone-ink)] bg-[var(--tone-bg-surface)]"
                         />

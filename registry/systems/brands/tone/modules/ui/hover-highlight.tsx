@@ -23,7 +23,7 @@ export interface ToneHoverHighlightProps {
   activeId?: string;
   onSelect?: (id: string) => void;
   orientation?: "vertical" | "horizontal";
-  /** Highlight surface geometry: `"soft"` (rounded-md list/nav highlight, default) or `"pill"` (capsule active pill with hairline border). */
+  /** Highlight surface geometry: `"soft"` (`--tone-radius-md` list/nav highlight, default) or `"pill"` (capsule active pill with hairline border). */
   variant?: ToneHoverHighlightVariant;
   /** Compact (`"sm"`) or standard (`"md"`, default) padding density. */
   size?: ToneHoverHighlightSize;

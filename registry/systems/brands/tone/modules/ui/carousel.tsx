@@ -310,10 +310,10 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   layout={!reduced}
                   transition={indicatorSpring}
                   className={toneCn(
-                    "relative block h-1.5 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+                    "relative block h-1.5 rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                     active
-                      ? "w-5 rounded-[var(--tone-radius-pill)] bg-transparent"
-                      : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                      ? "w-5 bg-transparent"
+                      : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                   )}
                 >
                   {active && (

@@ -724,8 +724,6 @@
   .tone-skeleton[data-variant="circle"],
   .tone-spinner-ring,
   .tone-spinner:not(svg),
-  .tone-slider-input::-webkit-slider-thumb,
-  .tone-slider-input::-moz-range-thumb,
   .tone-switch-thumb,
   .tone-slider-thumb,
   .tone-color-picker-knob,
@@ -734,6 +732,15 @@
   .rounded-full,
   .rounded-full::before,
   .rounded-full::after {
+    corner-shape: round;
+  }
+
+  /* Keep vendor pseudo-element selectors isolated so Chromium/Blink & Firefox/Gecko never invalidate the shared rule above */
+  .tone-slider-input::-webkit-slider-thumb {
+    corner-shape: round;
+  }
+
+  .tone-slider-input::-moz-range-thumb {
     corner-shape: round;
   }
 

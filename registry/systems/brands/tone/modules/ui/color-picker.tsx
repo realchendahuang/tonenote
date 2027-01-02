@@ -608,12 +608,12 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         }
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-input-focus tone-field-surface inline-flex w-full min-w-[168px] items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 text-start",
+          "tone-input-focus tone-field-surface inline-flex w-full min-w-[168px] items-center justify-between gap-2.5 px-3 text-start",
           size === "sm"
-            ? "h-[var(--tone-control-h-sm)]"
+            ? "h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)]"
             : size === "lg"
-              ? "h-[var(--tone-control-h-lg)]"
-              : "h-[var(--tone-control-h-md)]",
+              ? "h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)]"
+              : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
           disabled ? "cursor-not-allowed" : "cursor-pointer",
           className
         )}
@@ -899,7 +899,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               type="button"
               onClick={() => void handleEyeDropper()}
               aria-label={isZh ? "屏幕吸管取色" : "Pick color from screen"}
-              className="tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Pipette size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -995,7 +995,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular tone-input-focus tone-field-surface h-[var(--tone-control-h-sm)] min-w-0 flex-1 rounded-[var(--tone-radius-md)] px-3 text-[16px] text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-sm)]"
+              className="tone-tabular tone-input-focus tone-field-surface h-[var(--tone-control-h-sm)] min-w-0 flex-1 rounded-[calc(var(--tone-radius-md)*0.8)] px-3 text-[16px] text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-sm)]"
             />
             {showCopy && (
               <button
@@ -1016,7 +1016,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
                 title={copyFailed ? (isZh ? "复制失败" : "Copy failed") : undefined}
                 className={toneCn(
-                  "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
+                  "tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] border bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
                   copyFailed
                     ? "border-[var(--tone-danger)] text-[var(--tone-danger-ink)]"
                     : "border-[var(--tone-border-control)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"

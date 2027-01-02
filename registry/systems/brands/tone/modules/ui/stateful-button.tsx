@@ -91,10 +91,10 @@ export function ToneStatefulButton({
 
   const sizeCls =
     size === "sm"
-      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
+      ? "h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)] px-3 text-[length:var(--tone-text-sm)]"
       : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
+        ? "h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)] px-5 text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-caption)]";
 
   const iconMotion =
     motionMode === "instant"
@@ -149,7 +149,7 @@ export function ToneStatefulButton({
       onClick={(e) => onClick?.(e)}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "tone-focus tone-touch-target relative inline-flex items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+        "tone-focus tone-touch-target relative inline-flex items-center justify-center overflow-visible border font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
         isLoading
           ? "cursor-wait"
           : isDisabled

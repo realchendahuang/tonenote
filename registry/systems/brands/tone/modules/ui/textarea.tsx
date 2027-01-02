@@ -106,14 +106,14 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
           }}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(
-            "tone-input-focus w-full min-w-0 rounded-[var(--tone-radius-md)] text-[16px] leading-relaxed text-[var(--tone-ink)] outline-none",
+            "tone-input-focus w-full min-w-0 text-[16px] leading-relaxed text-[var(--tone-ink)] outline-none",
             autoResize ? "tone-field-autosize resize-none" : "resize-y",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed",
             size === "sm"
-              ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
+              ? "min-h-[68px] rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
               : size === "lg"
-                ? "min-h-[108px] px-3.5 py-2.5 sm:text-[length:var(--tone-text-base)]"
-                : "min-h-[84px] px-3 py-2 sm:text-[length:var(--tone-text-caption)]",
+                ? "min-h-[108px] rounded-[calc(var(--tone-radius-md)*1.2)] px-3.5 py-2.5 sm:text-[length:var(--tone-text-base)]"
+                : "min-h-[84px] rounded-[var(--tone-radius-md)] px-3 py-2 sm:text-[length:var(--tone-text-caption)]",
             toneFieldSurfaceClass(surface, hasError),
             surface === "underline" && "px-1",
             className

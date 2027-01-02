@@ -273,7 +273,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                 }
               }}
               className={toneCn(
-                "tone-focus tone-pressable tone-press-icon tone-tap-highlight-none inline-flex max-h-5 min-h-0 w-5 flex-1 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] leading-none font-semibold",
+                "tone-focus tone-pressable tone-press-icon tone-tap-highlight-none inline-flex max-h-5 min-h-0 w-5 flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-xs)] leading-none font-semibold",
                 isCurrent
                   ? "bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"

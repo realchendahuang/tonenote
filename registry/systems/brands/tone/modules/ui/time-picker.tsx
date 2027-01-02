@@ -816,12 +816,12 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           data-disabled={disabled ? "true" : undefined}
           data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger tone-field-surface relative rounded-[var(--tone-radius-md)]",
+            "tone-field-trigger tone-field-surface relative",
             size === "sm"
-              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
+              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)]"
               : size === "lg"
-                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)]"
-                : "h-[var(--tone-control-h-md)]",
+                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)]"
+                : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
             className
           )}
         >
@@ -1290,12 +1290,12 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           data-disabled={disabled ? "true" : undefined}
           data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger tone-field-surface relative rounded-[var(--tone-radius-md)]",
+            "tone-field-trigger tone-field-surface relative",
             size === "sm"
-              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
+              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)]"
               : size === "lg"
-                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)]"
-                : "h-[var(--tone-control-h-md)]",
+                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)]"
+                : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
             className
           )}
         >

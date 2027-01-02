@@ -468,7 +468,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                         >
                           <span
                             style={{ backgroundColor: row.sw }}
-                            className="size-3 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                            className="size-3 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                           />
                           <span className="min-w-0 flex-1">
                             <code className="block truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">

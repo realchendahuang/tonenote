@@ -227,15 +227,15 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
 
   const sheetTitle = mobileTitle ?? explicitAriaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
-    "tone-input-focus relative flex w-full items-center justify-between gap-2 overflow-visible rounded-[var(--tone-radius-md)]",
+    "tone-input-focus relative flex w-full items-center justify-between gap-2 overflow-visible",
+    size === "sm"
+      ? "h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)] px-3 text-[length:var(--tone-text-sm)]"
+      : size === "lg"
+        ? "h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)] px-3.5 text-[length:var(--tone-text-base)]"
+        : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] px-3.5 text-[length:var(--tone-text-caption)]",
     surface === "default" ? "tone-field-surface" : toneFieldSurfaceClass(surface, hasError),
     surface !== "default" &&
       "data-[popup-open]:border-[var(--tone-control-accent)] data-[popup-open]:bg-[var(--tone-bg-surface)]",
-    size === "sm"
-      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
-      : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] px-3.5 text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]",
     effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
   );
 

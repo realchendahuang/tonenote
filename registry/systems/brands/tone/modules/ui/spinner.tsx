@@ -78,11 +78,14 @@ export const ToneSpinner = React.forwardRef<HTMLSpanElement, ToneSpinnerProps>(f
           {[0, 1, 2].map((i) => (
             <motion.span
               key={i}
-              className="block bg-current"
+              className={toneCn(
+                "block bg-current",
+                variant === "dots" ? "rounded-full" : "rounded-[var(--tone-radius-pill)]"
+              )}
               style={
                 variant === "dots"
-                  ? { width: px / 4, height: px / 4, borderRadius: "9999px" }
-                  : { width: Math.max(2, px / 7), height: px * 0.72, borderRadius: "9999px" }
+                  ? { width: px / 4, height: px / 4 }
+                  : { width: Math.max(2, px / 7), height: px * 0.72 }
               }
               initial={false}
               animate={

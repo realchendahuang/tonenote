@@ -45,15 +45,18 @@
   --tone-scroll-fade-bottom: 18px;
 }
 
-/* Concentric Nested Radius Geometry (Inner = max(Outer - Padding, 2px)) */
+/* Concentric Nested Radius Geometry (Inner = max(Outer - Padding * G² Scale, 2px)) */
 .tone-radius-inner {
-  border-radius: max(0px, calc(var(--tone-radius-xl) - 4px));
+  border-radius: max(0px, calc(var(--tone-radius-xl) - 4px * var(--tone-g2-scale, 1)));
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
 }
 
 .tone-concentric-host {
   --tone-radius-concentric: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(
+      var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) *
+        var(--tone-g2-scale, 1)
+    ),
     2px
   );
   border-radius: var(--tone-parent-radius);
@@ -63,7 +66,10 @@
 
 .tone-radius-concentric {
   border-radius: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(
+      var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) *
+        var(--tone-g2-scale, 1)
+    ),
     2px
   );
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
@@ -246,7 +252,7 @@
 
 [data-tone-stream-markdown="true"] [data-streamdown="code-block-body"]::-webkit-scrollbar-thumb {
   background-color: var(--tone-border-strong);
-  border-radius: 9999px;
+  border-radius: var(--tone-radius-pill);
 }
 
 [data-tone-stream-markdown="true"] > * > *:first-child {

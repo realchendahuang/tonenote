@@ -79,9 +79,21 @@ export interface ToneSplitButtonProps extends Omit<
 }
 
 const SPLIT_BUTTON_RADIUS: Record<ToneSplitButtonSize, string> = {
-  sm: "rounded-[var(--tone-radius-md)]",
+  sm: "rounded-[calc(var(--tone-radius-md)*0.8)]",
   md: "rounded-[var(--tone-radius-md)]",
-  lg: "rounded-[var(--tone-radius-md)]",
+  lg: "rounded-[calc(var(--tone-radius-md)*1.2)]",
+};
+
+const SPLIT_BUTTON_PRIMARY_RADIUS: Record<ToneSplitButtonSize, string> = {
+  sm: "rounded-s-[calc(var(--tone-radius-md)*0.8)]",
+  md: "rounded-s-[var(--tone-radius-md)]",
+  lg: "rounded-s-[calc(var(--tone-radius-md)*1.2)]",
+};
+
+const SPLIT_BUTTON_TRIGGER_RADIUS: Record<ToneSplitButtonSize, string> = {
+  sm: "rounded-e-[calc(var(--tone-radius-md)*0.8)]",
+  md: "rounded-e-[var(--tone-radius-md)]",
+  lg: "rounded-e-[calc(var(--tone-radius-md)*1.2)]",
 };
 
 const SPLIT_BUTTON_PRIMARY_SIZE: Record<ToneSplitButtonSize, string> = {
@@ -602,7 +614,8 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             : undefined
         }
         className={toneCn(
-          "tone-focus tone-pressable tone-press-icon tone-chevron-host tone-touch-target relative z-0 inline-flex shrink-0 items-center justify-center rounded-e-[var(--tone-radius-md)] focus-visible:z-10",
+          "tone-focus tone-pressable tone-press-icon tone-chevron-host tone-touch-target relative z-0 inline-flex shrink-0 items-center justify-center focus-visible:z-10",
+          SPLIT_BUTTON_TRIGGER_RADIUS[size],
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[variant],
           menuOpen &&
@@ -664,7 +677,8 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             onPrimaryClick?.(e);
           }}
           className={toneCn(
-            "tone-focus tone-pressable tone-touch-target relative z-0 inline-flex items-center justify-center rounded-s-[var(--tone-radius-md)] whitespace-nowrap focus-visible:z-10",
+            "tone-focus tone-pressable tone-touch-target relative z-0 inline-flex items-center justify-center whitespace-nowrap focus-visible:z-10",
+            SPLIT_BUTTON_PRIMARY_RADIUS[size],
             SPLIT_BUTTON_PRIMARY_SIZE[size],
             SPLIT_BUTTON_SEGMENT_INTERACTION[variant],
             isPrimaryDisabled

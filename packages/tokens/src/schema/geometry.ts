@@ -13,6 +13,18 @@ export const TONE_GEOMETRY_SCHEMA = {
     xl: 22,
     pill: 9999,
   },
+  /**
+   * Authentic Apple G² optical compensation factors under CSS `@supports (corner-shape: squircle)`.
+   * Counteracts `superellipse(k)` 45° corner-inset shrinkage so perceived corner softness matches
+   * Apple `CALayerCornerCurve.continuous` (`cornerSmoothing ≈ 0.6`).
+   */
+  g2Compensation: {
+    none: 1,
+    sm: 1.35,
+    md: 1.55,
+    lg: 1.65,
+    full: 1.75,
+  },
   controlHeight: {
     default: 36,
     sm: 32,

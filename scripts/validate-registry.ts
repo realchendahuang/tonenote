@@ -978,6 +978,91 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
 }
 
 /**
+ * Lock G² — Authentic Apple G² Optical Compensation & Zero Raw Radius/Capsule Gate
+ * Ensures tokens.css provides @supports (corner-shape: squircle) --tone-g2-scale compensation,
+ * concentric pad scaling, superellipse(1.06) capsules, and zero raw radii in shipped registry items.
+ */
+function validateG2GeometryGate(): void {
+  const tokensCssPath = join(ROOT, "registry/systems/brands/tone/tokens.css");
+  if (existsSync(tokensCssPath)) {
+    const tokensCss = readFileSync(tokensCssPath, "utf-8");
+    if (!/@supports\s*\(corner-shape:\s*squircle\)/.test(tokensCss)) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": missing @supports (corner-shape: squircle) block'
+      );
+    }
+    if (!/--tone-g2-scale:\s*1\.55/.test(tokensCss)) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": missing --tone-g2-scale: 1.55 optical compensation'
+      );
+    }
+    if (!/--tone-radius-md:\s*calc\(10px\s*\*\s*var\(--tone-g2-scale\)\)/.test(tokensCss)) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": missing G² compensated --tone-radius-md calc'
+      );
+    }
+    if (
+      !/--tone-radius-concentric:[\s\S]*?var\(--tone-parent-pad,\s*6px\)\s*\*\s*var\(--tone-g2-scale,\s*1\)/.test(
+        tokensCss
+      )
+    ) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": --tone-radius-concentric must scale --tone-parent-pad by var(--tone-g2-scale, 1)'
+      );
+    }
+    if (
+      !/\[class\*="tone-radius-pill"\][\s\S]*?corner-shape:\s*superellipse\(1\.06\)/.test(tokensCss)
+    ) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": missing [class*="tone-radius-pill"] { corner-shape: superellipse(1.06); }'
+      );
+    }
+  }
+
+  const toneRegDir = join(ROOT, "apps/web/public/r/tone");
+  if (!existsSync(toneRegDir)) return;
+
+  const rawTwRadiusRe =
+    /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\]))(?=$|[\s"'`,;)])/g;
+  const inlineRawRadiusRe =
+    /(?<![A-Za-z0-9_-])borderRadius\s*:\s*(?:["']((?!0(?:px|rem)?["']|1px["']|9999px["'])\d+(?:\.\d+)?(?:px|rem))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
+
+  for (const entry of readdirSync(toneRegDir)) {
+    if (!entry.endsWith(".json")) continue;
+    if (entry === "registry.json" || entry === "slug-index.json" || entry === "retrieval-map.json")
+      continue;
+    let doc: { files?: Array<{ path?: string; content?: string }> };
+    try {
+      doc = JSON.parse(readFileSync(join(toneRegDir, entry), "utf-8"));
+    } catch {
+      continue;
+    }
+    for (const file of doc.files ?? []) {
+      const fpath = file.path ?? "";
+      if (!fpath.endsWith(".tsx") && !fpath.endsWith(".ts")) continue;
+      // Email HTML & Satori next/og PNG renderers cannot evaluate CSS custom properties var(--tone-*)
+      if (fpath.includes("email") || entry === "og-image.json" || fpath.includes("og-card"))
+        continue;
+      const clean = stripSourceComments(file.content ?? "", fpath);
+      rawTwRadiusRe.lastIndex = 0;
+      const twMatch = rawTwRadiusRe.exec(clean);
+      if (twMatch) {
+        fail(
+          `[Lock G² · Geometry] "r/tone/${entry}" (${fpath}): raw Tailwind radius "${twMatch[1]}" must use --tone-radius-* tokens`
+        );
+      }
+      inlineRawRadiusRe.lastIndex = 0;
+      const inlineMatch = inlineRawRadiusRe.exec(clean);
+      if (inlineMatch) {
+        fail(
+          `[Lock G² · Geometry] "r/tone/${entry}" (${fpath}): raw inline borderRadius "${inlineMatch[1] ?? inlineMatch[2]}" must use var(--tone-radius-*)`
+        );
+      }
+    }
+  }
+}
+
+/**
  * Lock B — React <-> @tone-ui/css <-> @tone-ui/vue Cross-Layer Parity Gate
  * Verifies that pure CSS and Vue 3 layers do not retain retired variants or broken overrides.
  */
@@ -4171,6 +4256,7 @@ function main() {
       validateToneVariantBudgetContract(toneBaseDir, toneRegDir);
     }
     validateCrossLayerParityGate();
+    validateG2GeometryGate();
     validateOfficialWebsiteDogfoodGate(officialToneDeclaredVars);
     validateAuditRegressionGates();
 

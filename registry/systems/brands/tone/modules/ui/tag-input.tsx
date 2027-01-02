@@ -207,12 +207,12 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
             if (!effectiveDisabled) inputRef.current?.focus();
           }}
           className={toneCn(
-            "tone-field-surface flex flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1",
+            "tone-field-surface flex flex-wrap items-center gap-1.5 px-3 py-1",
             size === "sm"
-              ? "min-h-[var(--tone-control-h-sm)]"
+              ? "min-h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)]"
               : size === "lg"
-                ? "min-h-[var(--tone-control-h-lg)]"
-                : "min-h-[var(--tone-control-h-md)]",
+                ? "min-h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)]"
+                : "min-h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
             effectiveDisabled ? "cursor-not-allowed" : "cursor-text",
             className
           )}

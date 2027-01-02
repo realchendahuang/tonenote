@@ -565,7 +565,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                           <span
                             aria-hidden="true"
                             style={{ backgroundColor: `var(${st.solid})` }}
-                            className="size-3 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                            className="size-3 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                           />
                           <span>{copied ? "✓" : hex || st.id}</span>
                         </span>
@@ -864,7 +864,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         <span className="flex min-w-0 items-center gap-2">
                           <span
                             style={{ backgroundColor: `var(${sw.token})` }}
-                            className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                            className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                           />
                           <code className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                             {copied ? t("已复制", "Copied") : sw.token}
@@ -897,7 +897,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         <span className="flex min-w-0 items-center gap-2">
                           <span
                             style={{ border: `2px solid var(${sw.token})` }}
-                            className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] bg-[var(--tone-bg)]"
+                            className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-bg)]"
                           />
                           <code className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                             {copied ? t("已复制", "Copied") : sw.token}

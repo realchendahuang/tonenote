@@ -272,7 +272,7 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                     aria-invalid={hasError ? true : undefined}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none focus:z-10 sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] items-center justify-center rounded-[calc(var(--tone-radius-md)*1.2)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none focus:z-10 sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                       length > 6
                         ? "w-8 sm:w-[var(--tone-control-h-md)]"
                         : "w-[var(--tone-control-h-md)]",

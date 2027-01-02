@@ -308,7 +308,7 @@ export const toneMenuPopupConcentricStyle = {
   "--tone-parent-radius": "var(--tone-radius-lg)",
   "--tone-parent-pad": "6px",
   "--tone-radius-concentric":
-    "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px), var(--tone-radius-sm)))",
+    "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 export const TonePortalContext = React.createContext<HTMLElement | null>(null);

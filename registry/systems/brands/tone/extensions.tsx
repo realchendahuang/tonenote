@@ -16642,15 +16642,19 @@ export function ToneFloatingDock({
             data-tone-glass-surface="true"
             data-tone-glass-radius={searchOpen ? "pill" : undefined}
             className={toneCn(
-              "tone-glass-floating relative inline-flex min-h-[56px] max-w-full items-center overflow-visible border p-1.5",
-              searchOpen ? "rounded-[var(--tone-radius-pill)]" : "rounded-full"
+              "tone-glass-floating relative inline-flex max-w-full items-center overflow-visible border p-1.5",
+              searchOpen
+                ? "min-h-[56px] rounded-[var(--tone-radius-pill)]"
+                : "h-14 w-14 justify-center rounded-full"
             )}
           >
             <ToneGlassSurfaceProvider tier="floating">
               <div
                 className={toneCn(
-                  "relative z-10 flex h-11 max-w-full items-center overflow-hidden",
-                  searchOpen ? "w-[220px] rounded-[var(--tone-radius-pill)]" : "w-11 rounded-full"
+                  "relative z-10 flex max-w-full items-center overflow-hidden",
+                  searchOpen
+                    ? "h-11 w-[220px] rounded-[var(--tone-radius-pill)]"
+                    : "h-11 w-11 rounded-full"
                 )}
               >
                 <button
@@ -16665,8 +16669,10 @@ export function ToneFloatingDock({
                     }
                   }}
                   className={toneCn(
-                    "tone-focus tone-pressable tone-press-icon inline-flex h-11 shrink-0 cursor-pointer items-center justify-center text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
-                    searchOpen ? "w-[34px] rounded-[var(--tone-radius-pill)]" : "w-11 rounded-full"
+                    "tone-focus tone-pressable tone-press-icon inline-flex shrink-0 cursor-pointer items-center justify-center text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
+                    searchOpen
+                      ? "h-11 w-[34px] rounded-[var(--tone-radius-pill)]"
+                      : "h-11 w-11 rounded-full"
                   )}
                 >
                   <Search
@@ -17398,7 +17404,7 @@ const TRAY_CONCENTRIC_STYLE = {
   "--tone-parent-radius": "var(--tone-radius-xl)",
   "--tone-parent-pad": "12px",
   "--tone-radius-concentric":
-    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 /* --- 1. ToneFluidTray (Family-style Single-Surface Height-Morphing Tray) --- */

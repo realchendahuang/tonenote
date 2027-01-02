@@ -219,7 +219,7 @@ export function ToneSegmentedControl<T extends string>({
           <span
             aria-hidden="true"
             className={toneCn(
-              "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
+              "tone-glass-pill-active pointer-events-none absolute inset-0",
               pillRadiusClass
             )}
           />
@@ -305,7 +305,7 @@ export function ToneSegmentedControl<T extends string>({
         aria-hidden="true"
         style={{ opacity: 0 }}
         className={toneCn(
-          "tone-glass-pill-active tone-corner-apple pointer-events-none absolute top-0 left-0",
+          "tone-glass-pill-active pointer-events-none absolute top-0 left-0",
           pillRadiusClass
         )}
       />

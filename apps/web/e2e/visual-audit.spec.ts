@@ -2290,4 +2290,225 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
     expect(failures, "Patterns thumbnails, wideStage, and mobile rail invariants").toEqual([]);
   });
+
+  test("TONE-VIS-G2: authentic Apple G² corner-shape, monotonic compensated button radii, capsules, and circles", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/zh/components/button", { waitUntil: "networkidle" });
+    await applyThemeMode(page, "light");
+    await page.waitForTimeout(120);
+
+    const supportsCornerShape = await page.evaluate(() => CSS.supports("corner-shape", "squircle"));
+    expect(
+      supportsCornerShape,
+      "Chromium runtime must support CSS corner-shape for TONE-VIS-G2 audit"
+    ).toBe(true);
+
+    const failures: string[] = [];
+
+    // 1. ToneButton size ladder on /zh/components/button (Light & Dark)
+    for (const mode of ["light", "dark"] as const) {
+      await applyThemeMode(page, mode);
+      await page.waitForTimeout(80);
+      const btnReport = await page.evaluate((currentMode) => {
+        const out: string[] = [];
+        const root =
+          document.querySelector("#preview") ?? document.querySelector("main") ?? document.body;
+        const sizes = ["xs", "sm", "md", "lg"] as const;
+        const measured: Record<string, { r: number; cs: string }> = {};
+
+        for (const sz of sizes) {
+          const el = Array.from(
+            root.querySelectorAll<HTMLElement>(`button[data-size="${sz}"]`)
+          ).find((b) => {
+            const r = b.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          });
+          if (!el) {
+            out.push(`button [${currentMode}]: missing visible ToneButton[data-size="${sz}"]`);
+            continue;
+          }
+          const style = getComputedStyle(el);
+          const cornerShape = style.getPropertyValue("corner-shape").trim();
+          const radius = Number.parseFloat(style.borderTopLeftRadius || "0");
+          measured[sz] = { r: radius, cs: cornerShape };
+          if (cornerShape !== "superellipse(1.75)") {
+            out.push(
+              `button [${currentMode}] size="${sz}": expected corner-shape superellipse(1.75), got "${cornerShape}"`
+            );
+          }
+        }
+
+        if (measured.xs && measured.sm && measured.md && measured.lg) {
+          if (
+            !(
+              measured.xs.r < measured.sm.r &&
+              measured.sm.r < measured.md.r &&
+              measured.md.r < measured.lg.r
+            )
+          ) {
+            out.push(
+              `button [${currentMode}]: non-monotonic G² radii xs=${measured.xs.r.toFixed(1)}px sm=${measured.sm.r.toFixed(1)}px md=${measured.md.r.toFixed(1)}px lg=${measured.lg.r.toFixed(1)}px`
+            );
+          }
+          if (measured.md.r < 13) {
+            out.push(
+              `button [${currentMode}]: uncompensated md button radius ${measured.md.r.toFixed(1)}px < 13px (expected ~15.5px under G² compensation)`
+            );
+          }
+          if (measured.lg.r < 16) {
+            out.push(
+              `button [${currentMode}]: uncompensated lg button radius ${measured.lg.r.toFixed(1)}px < 16px (expected ~18.6px under G² compensation)`
+            );
+          }
+        }
+        return out;
+      }, mode);
+      failures.push(...btnReport);
+    }
+
+    // 2. Card, Tabs, SegmentedControl (capsules), and Avatar (1:1 true circles) + live rounded element scan
+    const G2_ROUTES = [
+      "/zh/components/button",
+      "/zh/components/card",
+      "/zh/components/tabs",
+      "/zh/components/segmented-control",
+      "/zh/components/avatar",
+    ] as const;
+
+    for (const route of G2_ROUTES) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.waitForTimeout(120);
+
+      const routeIssues = await page.evaluate((currentRoute) => {
+        const out: string[] = [];
+        const scope =
+          document.querySelector("#preview") ?? document.querySelector("main") ?? document.body;
+        // Chromium 139..159 serializes `round` as "round"; Chrome 160+ serializes it as "superellipse(1)"
+        const isRoundShape = (cs: string) => cs === "round" || cs === "superellipse(1)";
+
+        if (currentRoute === "/zh/components/card") {
+          const cards = Array.from(
+            scope.querySelectorAll<HTMLElement>('[data-slot="card"]')
+          ).filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 40 && r.height > 24;
+          });
+          if (cards.length === 0) {
+            out.push(`${currentRoute}: missing visible [data-slot="card"]`);
+          }
+          for (const card of cards) {
+            const st = getComputedStyle(card);
+            const cs = st.getPropertyValue("corner-shape").trim();
+            const rad = Number.parseFloat(st.borderTopLeftRadius || "0");
+            if (cs !== "superellipse(1.75)") {
+              out.push(`${currentRoute}: card expected superellipse(1.75), got "${cs}"`);
+            }
+            if (rad < 13) {
+              out.push(`${currentRoute}: uncompensated card radius ${rad.toFixed(1)}px < 13px`);
+            }
+          }
+        }
+
+        if (currentRoute === "/zh/components/tabs") {
+          const tabs = Array.from(
+            scope.querySelectorAll<HTMLElement>('.tone-tabs-trigger, [role="tab"]')
+          ).filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 20 && r.height > 16;
+          });
+          if (tabs.length === 0) {
+            out.push(`${currentRoute}: missing visible tab capsules`);
+          }
+          for (const tab of tabs) {
+            const st = getComputedStyle(tab);
+            const cs = st.getPropertyValue("corner-shape").trim();
+            if (cs !== "superellipse(1.06)") {
+              out.push(
+                `${currentRoute}: tab capsule "${(tab.textContent || "").trim().slice(0, 20)}" expected superellipse(1.06), got "${cs}"`
+              );
+            }
+          }
+        }
+
+        if (currentRoute === "/zh/components/segmented-control") {
+          const pills = Array.from(
+            scope.querySelectorAll<HTMLElement>(".tone-glass-pill-active, .tone-segmented-item")
+          ).filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 20 && r.height > 16;
+          });
+          if (pills.length === 0) {
+            out.push(`${currentRoute}: missing visible ToneSegmentedControl capsules`);
+          }
+          for (const pill of pills) {
+            const cs = getComputedStyle(pill).getPropertyValue("corner-shape").trim();
+            if (cs !== "superellipse(1.06)") {
+              out.push(
+                `${currentRoute}: segmented capsule <${pill.tagName.toLowerCase()} class="${pill.className.slice(0, 48)}"> expected superellipse(1.06), got "${cs}"`
+              );
+            }
+          }
+        }
+
+        if (currentRoute === "/zh/components/avatar") {
+          const circles = Array.from(scope.querySelectorAll<HTMLElement>(".rounded-full")).filter(
+            (el) => {
+              const r = el.getBoundingClientRect();
+              return r.width >= 20 && r.height >= 20 && Math.abs(r.width - r.height) <= 2;
+            }
+          );
+          if (circles.length === 0) {
+            out.push(`${currentRoute}: missing visible 1:1 circular ToneAvatar elements`);
+          }
+          for (const circ of circles) {
+            const cs = getComputedStyle(circ).getPropertyValue("corner-shape").trim();
+            if (!isRoundShape(cs)) {
+              out.push(
+                `${currentRoute}: 1:1 circular avatar expected round/superellipse(1), got "${cs}"`
+              );
+            }
+          }
+        }
+
+        // Generic live scan across #preview for broken capsules or uncompensated squircle leaks
+        for (const el of Array.from(scope.querySelectorAll<HTMLElement>("*"))) {
+          const r = el.getBoundingClientRect();
+          if (r.width < 16 || r.height < 16) continue;
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden" || st.opacity === "0") continue;
+          const rad = Number.parseFloat(st.borderTopLeftRadius || "0");
+          if (!Number.isFinite(rad) || rad <= 2) continue;
+          const cs = st.getPropertyValue("corner-shape").trim();
+          const aspect = Math.max(r.width / r.height, r.height / r.width);
+
+          // Rectangular pill (border-radius >= 999px) must NEVER degrade to corner-shape: round
+          if (rad >= 999 && aspect > 1.35 && isRoundShape(cs)) {
+            out.push(
+              `${currentRoute}: rectangular pill <${el.tagName.toLowerCase()}> (${Math.round(r.width)}x${Math.round(r.height)}) has corner-shape: ${cs} instead of superellipse(1.06)`
+            );
+          }
+
+          // Rectangular rounded controls/cards must use superellipse, not plain circular round
+          if (
+            rad > 2 &&
+            rad < 100 &&
+            aspect > 1.25 &&
+            isRoundShape(cs) &&
+            el.matches('button, input, select, textarea, [data-slot="card"]')
+          ) {
+            out.push(
+              `${currentRoute}: rectangular <${el.tagName.toLowerCase()}> (r=${rad.toFixed(1)}px) fell back to corner-shape: ${cs}`
+            );
+          }
+        }
+        return out;
+      }, route);
+      failures.push(...routeIssues);
+    }
+
+    expect(failures, "TONE-VIS-G2 Apple G² geometry invariants").toEqual([]);
+  });
 });

@@ -1077,7 +1077,7 @@ export function MeterThumb(): React.ReactElement {
           <span
             key={seg}
             aria-hidden="true"
-            className={`rounded-[2px] ${
+            className={`rounded-[calc(var(--tone-radius-sm)*0.35)] ${
               seg <= 5
                 ? "bg-[var(--tone-success-solid)]"
                 : seg <= 7

@@ -59,7 +59,7 @@ const TRAY_CONCENTRIC_STYLE = {
   "--tone-parent-radius": "var(--tone-radius-xl)",
   "--tone-parent-pad": "12px",
   "--tone-radius-concentric":
-    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 /* --- 1. ToneFluidTray (Family-style Single-Surface Height-Morphing Tray) --- */

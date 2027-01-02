@@ -105,13 +105,13 @@ function TabsDemo({ locale }: { locale: Locale }) {
               <div className="tone-tabular text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 99.98%
               </div>
-              <span className="mt-1 block h-1.5 w-12 rounded-full bg-[var(--tone-border-strong)]" />
+              <span className="mt-1 block h-1.5 w-12 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
             </div>
             <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
               <div className="tone-tabular text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 24 ms
               </div>
-              <span className="mt-1 block h-1.5 w-10 rounded-full bg-[var(--tone-border-strong)]" />
+              <span className="mt-1 block h-1.5 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
             </div>
           </ToneTabPanel>
           <ToneTabPanel

@@ -457,15 +457,15 @@ export function ToneSheet({
                     }}
                     aria-label={`${Math.round(snap * 100)}%`}
                     aria-pressed={idx === snapIdx}
-                    className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
+                    className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)]"
                   >
                     <span
                       aria-hidden="true"
                       className={toneCn(
-                        "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
+                        "h-1.5 rounded-[var(--tone-radius-pill)] transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
                         idx === snapIdx
-                          ? "w-5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
-                          : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                          ? "w-5 bg-[var(--tone-ink)]"
+                          : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                       )}
                     />
                   </button>

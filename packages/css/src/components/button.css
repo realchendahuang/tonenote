@@ -183,7 +183,7 @@
 .tone-btn[data-size="sm"] {
   min-height: var(--tone-control-h-sm, 32px);
   padding: 0 var(--tone-btn-px-sm, 12px);
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
   font-size: var(--tone-text-sm, 0.8125rem);
 }
 
@@ -196,7 +196,7 @@
 .tone-btn[data-size="lg"] {
   min-height: var(--tone-control-h-lg, 42px);
   padding: 0 var(--tone-btn-px-lg, 20px);
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 1.2);
   font-size: var(--tone-text-base, 0.9375rem);
 }
 
@@ -212,7 +212,7 @@
   height: var(--tone-control-h-sm, 32px);
   min-height: var(--tone-control-h-sm, 32px);
   padding: 0;
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
 }
 
 .tone-btn[data-size="icon-lg"] {
@@ -220,6 +220,7 @@
   height: var(--tone-control-h-lg, 42px);
   min-height: var(--tone-control-h-lg, 42px);
   padding: 0;
+  border-radius: calc(var(--tone-radius-md) * 1.2);
 }
 
 .tone-btn[data-radius="pill"] {

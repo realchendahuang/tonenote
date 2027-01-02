@@ -226,13 +226,13 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
             ...style,
           }}
           className={toneCn(
-            "tone-input-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] text-[16px] text-[var(--tone-ink)] outline-none",
+            "tone-input-focus relative z-10 w-full min-w-0 text-[16px] text-[var(--tone-ink)] outline-none",
             "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed",
             size === "sm"
-              ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"
+              ? "h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)] sm:text-[length:var(--tone-text-sm)]"
               : size === "lg"
-                ? "h-[var(--tone-control-h-lg)] sm:text-[length:var(--tone-text-base)]"
-                : "h-[var(--tone-control-h-md)] sm:text-[length:var(--tone-text-caption)]",
+                ? "h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)] sm:text-[length:var(--tone-text-base)]"
+                : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)] sm:text-[length:var(--tone-text-caption)]",
             toneFieldSurfaceClass(surface, hasError),
             resolvedLeading
               ? surface === "underline"

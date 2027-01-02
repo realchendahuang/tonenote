@@ -342,12 +342,14 @@
 .tone-select-trigger[data-size="sm"] {
   min-height: var(--tone-control-h-sm, 32px);
   padding: 0 var(--tone-input-px-sm, 12px);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
   font-size: var(--tone-text-sm, 0.8125rem);
 }
 
 .tone-select-trigger[data-size="lg"] {
   min-height: var(--tone-control-h-lg, 42px);
   padding: 0 var(--tone-input-px-lg, 14px);
+  border-radius: calc(var(--tone-radius-md) * 1.2);
   font-size: var(--tone-text-base, 0.9375rem);
 }
 

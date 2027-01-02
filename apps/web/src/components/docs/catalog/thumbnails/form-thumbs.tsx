@@ -101,7 +101,7 @@ export function InputThumb(): React.ReactElement {
           <SpecimenBar tone="ink" width="w-20" />
           <span
             aria-hidden="true"
-            className="h-3.5 w-[1.5px] rounded-full bg-[var(--tone-accent)]"
+            className="h-3.5 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
           />
         </div>
         <span
@@ -169,7 +169,10 @@ export function TextareaThumb(): React.ReactElement {
         <SpecimenBar tone="secondary" width="w-5/6" />
         <div className="flex items-center gap-1">
           <SpecimenBar tone="secondary" width="w-1/2" />
-          <span aria-hidden="true" className="h-3 w-[1.5px] rounded-full bg-[var(--tone-accent)]" />
+          <span
+            aria-hidden="true"
+            className="h-3 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
+          />
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1.5">
@@ -231,7 +234,7 @@ export function CheckboxThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Check className="size-3" {...ICON_PROPS} />
         </span>
@@ -241,7 +244,7 @@ export function CheckboxThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Minus className="size-3" {...ICON_PROPS} />
         </span>
@@ -251,7 +254,7 @@ export function CheckboxThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="size-4 shrink-0 rounded-[4px] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
+          className="size-4 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
         />
         <SpecimenBar tone="muted" width="w-20" />
       </div>
@@ -269,7 +272,7 @@ export function CheckboxGroupThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] px-2.5 py-2">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Check className="size-3" {...ICON_PROPS} />
         </span>
@@ -279,7 +282,7 @@ export function CheckboxGroupThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] px-2.5 py-2">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Check className="size-3" {...ICON_PROPS} />
         </span>
@@ -289,7 +292,7 @@ export function CheckboxGroupThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <span
           aria-hidden="true"
-          className="size-4 shrink-0 rounded-[4px] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
+          className="size-4 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
         />
         <SpecimenBar tone="muted" width="w-16" />
       </div>
@@ -529,7 +532,10 @@ export function ComboboxThumb(): React.ReactElement {
       <div className="flex items-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-2">
         <Search className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]" {...ICON_PROPS} />
         <SpecimenBar tone="ink" width="w-12" />
-        <span aria-hidden="true" className="h-3 w-[1.5px] rounded-full bg-[var(--tone-accent)]" />
+        <span
+          aria-hidden="true"
+          className="h-3 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
+        />
         <ChevronsUpDown
           className="ms-auto size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
           {...ICON_PROPS}
@@ -581,9 +587,15 @@ export function OtpInputThumb(): React.ReactElement {
           {digit}
         </span>
       ))}
-      <span aria-hidden="true" className="h-0.5 w-2 rounded-full bg-[var(--tone-border-strong)]" />
+      <span
+        aria-hidden="true"
+        className="h-0.5 w-2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
+      />
       <span className="flex h-10 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] ring-2 ring-[var(--tone-ring)]">
-        <span aria-hidden="true" className="h-4 w-[1.5px] rounded-full bg-[var(--tone-accent)]" />
+        <span
+          aria-hidden="true"
+          className="h-4 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
+        />
       </span>
       <span className="flex h-10 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
         <SpecimenDot tone="muted" size="xs" />
@@ -622,7 +634,7 @@ export function TagInputThumb(): React.ReactElement {
           <SpecimenBar tone="muted" width="w-8" height="h-1" />
           <span
             aria-hidden="true"
-            className="h-3.5 w-[1.5px] rounded-full bg-[var(--tone-accent)]"
+            className="h-3.5 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
           />
         </div>
       </div>
@@ -651,7 +663,7 @@ export function CalendarThumb(): React.ReactElement {
           <span
             key={col}
             aria-hidden="true"
-            className="mx-auto block h-0.5 w-3 rounded-full bg-[var(--tone-border-strong)]"
+            className="mx-auto block h-0.5 w-3 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
           />
         ))}
       </div>
@@ -989,7 +1001,7 @@ export function DateTimePickerThumb(): React.ReactElement {
               <span
                 key={idx}
                 aria-hidden="true"
-                className={`h-3 rounded-[3px] ${
+                className={`h-3 rounded-[calc(var(--tone-radius-sm)*0.5)] ${
                   active ? "bg-[var(--tone-primary)]" : "bg-[var(--tone-bg-recessed)]"
                 }`}
               />
@@ -1094,7 +1106,10 @@ export function MentionInputThumb(): React.ReactElement {
           <span className={`${T12} leading-none font-semibold text-[var(--tone-ink)]`}>@</span>
           <SpecimenBar tone="ink" width="w-7" height="h-1" />
         </span>
-        <span aria-hidden="true" className="h-3.5 w-[1.5px] rounded-full bg-[var(--tone-accent)]" />
+        <span
+          aria-hidden="true"
+          className="h-3.5 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
+        />
       </div>
       <CatalogFrame className="space-y-0.5 p-1 shadow-[var(--tone-shadow-sm)]">
         <div className="flex items-center gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-2 py-1">
@@ -1216,7 +1231,10 @@ export function RichTextEditorThumb(): React.ReactElement {
         </div>
         <div className="flex items-center gap-1">
           <SpecimenBar tone="muted" width="w-28" />
-          <span aria-hidden="true" className="h-3 w-[1.5px] rounded-full bg-[var(--tone-accent)]" />
+          <span
+            aria-hidden="true"
+            className="h-3 w-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
+          />
         </div>
       </div>
     </CatalogFrame>
@@ -1277,7 +1295,7 @@ export function TransferThumb(): React.ReactElement {
           <div className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="flex size-3.5 shrink-0 items-center justify-center rounded-[3px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+              className="flex size-3.5 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.5)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
             >
               <Check className="size-2.5" {...ICON_PROPS} />
             </span>
@@ -1286,7 +1304,7 @@ export function TransferThumb(): React.ReactElement {
           <div className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-3.5 shrink-0 rounded-[3px] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
+              className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.5)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
             />
             <SpecimenBar tone="muted" width="w-10" height="h-1" />
           </div>
@@ -1311,7 +1329,7 @@ export function TransferThumb(): React.ReactElement {
           <div className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-3.5 shrink-0 rounded-[3px] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
+              className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.5)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
             />
             <SpecimenBar tone="secondary" width="w-12" height="h-1" />
           </div>

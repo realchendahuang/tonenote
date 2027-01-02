@@ -76,7 +76,14 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
   const reduced = motionMode !== "normal";
   const isIconSize =
     size === "icon" || size === "icon-xs" || size === "icon-sm" || size === "icon-lg";
-  const isCompactRadius = size === "xs" || size === "icon-xs";
+  const radiusClass =
+    size === "xs" || size === "icon-xs"
+      ? "rounded-[var(--tone-radius-sm)]"
+      : size === "sm" || size === "icon-sm"
+        ? "rounded-[calc(var(--tone-radius-md)*0.8)]"
+        : size === "lg" || size === "icon-lg"
+          ? "rounded-[calc(var(--tone-radius-md)*1.2)]"
+          : "rounded-[var(--tone-radius-md)]";
   const pressScale = isIconSize ? TONE_PRESS.icon : TONE_PRESS.control;
   const fillTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
@@ -112,16 +119,16 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
 
   const sizeClass: Record<ToneToggleSize, string> = {
     xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)]",
-    sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-md)]",
+    sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[calc(var(--tone-radius-md)*0.8)]",
     md: "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
-    lg: "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
+    lg: "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[calc(var(--tone-radius-md)*1.2)]",
     icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)]",
     "icon-xs":
       "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)]",
     "icon-sm":
-      "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-md)]",
+      "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[calc(var(--tone-radius-md)*0.8)]",
     "icon-lg":
-      "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-[var(--tone-radius-md)]",
+      "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)] p-0 rounded-[calc(var(--tone-radius-md)*1.2)]",
   };
 
   const variantClass: Record<ToneToggleVariant, string> = {
@@ -195,9 +202,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
             transition={fillTx}
             className={toneCn(
               "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
-              isCompactRadius
-                ? "rounded-[var(--tone-radius-sm)]"
-                : "rounded-[var(--tone-radius-md)]"
+              radiusClass
             )}
           />
         )}

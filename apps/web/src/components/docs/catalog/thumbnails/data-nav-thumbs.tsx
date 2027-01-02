@@ -303,7 +303,7 @@ export function KpiCardThumb(): React.ReactElement {
                 backgroundColor:
                   idx === bars.length - 1 ? "var(--tone-chart-1)" : "var(--tone-border-strong)",
               }}
-              className="w-1.5 rounded-t-[2px]"
+              className="w-1.5 rounded-t-[calc(var(--tone-radius-sm)*0.35)]"
             />
           ))}
         </div>
@@ -690,7 +690,7 @@ export function HeatmapGridThumb(): React.ReactElement {
             key={idx}
             aria-hidden="true"
             style={{ backgroundColor: HEATMAP_LEVEL_BG[lvl] }}
-            className="h-3.5 w-full rounded-[2px]"
+            className="h-3.5 w-full rounded-[calc(var(--tone-radius-sm)*0.35)]"
           />
         ))}
       </div>
@@ -702,7 +702,7 @@ export function HeatmapGridThumb(): React.ReactElement {
               key={idx}
               aria-hidden="true"
               style={{ backgroundColor: color }}
-              className="size-2.5 rounded-[2px]"
+              className="size-2.5 rounded-[calc(var(--tone-radius-sm)*0.35)]"
             />
           ))}
         </div>
@@ -843,7 +843,7 @@ export function MatrixHeatmapThumb(): React.ReactElement {
                 key={cIdx}
                 aria-hidden="true"
                 style={{ backgroundColor: MATRIX_TONE[val] }}
-                className={`h-4 w-full rounded-[3px] ${
+                className={`h-4 w-full rounded-[calc(var(--tone-radius-sm)*0.5)] ${
                   active
                     ? "ring-1 ring-[var(--tone-ink)] ring-offset-1 ring-offset-[var(--tone-bg-surface)]"
                     : ""
@@ -1757,7 +1757,7 @@ export function FloatingBarThumb(): React.ReactElement {
           <div key={idx} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="flex size-3 shrink-0 items-center justify-center rounded-[2px] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+              className="flex size-3 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.35)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
             >
               {checked ? <Check className="size-2" strokeWidth={1.5} absoluteStrokeWidth /> : null}
             </span>

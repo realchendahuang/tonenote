@@ -559,6 +559,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-text-display-lg: calc(clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem) * var(--tone-font-scale, 1));
 
   /* 10. Locked Apple Continuous (G² Squircle) & 5-Step Concentric Radius Ladder */
+  --tone-g2-scale: 1;
   --tone-radius-sm: ${geo.radius.sm}px;
   --tone-radius-md: ${geo.radius.md}px;
   --tone-radius-lg: ${geo.radius.lg}px;
@@ -569,7 +570,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-parent-radius: var(--tone-radius-lg);
   --tone-parent-pad: 6px;
   --tone-radius-concentric: max(
-    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px) * var(--tone-g2-scale, 1)),
     2px
   );
 
@@ -797,6 +798,17 @@ ${SHADCN_SEMANTIC_ALIAS_BLOCK}
     --tone-ease-spring-soft: ${motLin.springSoft};
     --tone-ease-press-release: ${motLin.pressRelease};
     --tone-ease-dialog-spring: ${formatCubicBezier(mot.easings.dialogSpring)};
+  }
+}
+
+/* Authentic Apple G² Optical Compensation (counteracts CSS superellipse(1.75) 36.4% 45° inset shrinkage) */
+@supports (corner-shape: squircle) {
+  :root {
+    --tone-g2-scale: ${geo.g2Compensation.md};
+    --tone-radius-sm: calc(${geo.radius.sm}px * var(--tone-g2-scale));
+    --tone-radius-md: calc(${geo.radius.md}px * var(--tone-g2-scale));
+    --tone-radius-lg: calc(${geo.radius.lg}px * var(--tone-g2-scale));
+    --tone-radius-xl: calc(${geo.radius.xl}px * var(--tone-g2-scale));
   }
 }
 
@@ -1339,6 +1351,7 @@ export function classifyToneTokenSlice(varName: string): ToneTokenSliceId {
     return "typography";
   }
   if (
+    varName === "--tone-g2-scale" ||
     varName.startsWith("--tone-radius-") ||
     varName.startsWith("--tone-corner-") ||
     varName.startsWith("--tone-parent-") ||

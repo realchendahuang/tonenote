@@ -229,7 +229,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
                 {showGuides ? (
                   <span
                     style={{ backgroundColor: surface.badgeBg, color: surface.badgeFg }}
-                    className="tone-tabular absolute -top-5 left-1/2 -translate-x-1/2 rounded-[min(var(--tone-radius-sm),4px)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium"
+                    className="tone-tabular absolute -top-5 left-1/2 -translate-x-1/2 rounded-[calc(var(--tone-radius-sm)*0.65)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium"
                   >
                     0.25×
                   </span>
@@ -247,7 +247,7 @@ function IdentityTopic({ locale, children }: { locale: Locale; children?: React.
                 style={
                   showGuides ? { backgroundColor: surface.guideFill, color: surface.fg } : undefined
                 }
-                className="inline-flex h-6 w-[11px] items-center justify-center rounded-[min(var(--tone-radius-sm),3px)] text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors"
+                className="inline-flex h-6 w-[11px] items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.5)] text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors"
               >
                 {showGuides ? "·" : ""}
               </span>
@@ -561,7 +561,7 @@ function GraphicsTopic({
             <div className="col-span-8 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="h-2.5 w-24 rounded-[var(--tone-radius-pill)] bg-[#09090b]" />
-                <div className="h-4 w-12 rounded-[min(var(--tone-radius-sm),4px)] bg-[#09090b]" />
+                <div className="h-4 w-12 rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[#09090b]" />
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div className="space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">

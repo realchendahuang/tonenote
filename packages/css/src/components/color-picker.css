@@ -38,10 +38,12 @@
 
 .tone-color-picker-trigger[data-size="sm"] {
   height: var(--tone-control-h-sm, 32px);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
 }
 
 .tone-color-picker-trigger[data-size="lg"] {
   height: var(--tone-control-h-lg, 42px);
+  border-radius: calc(var(--tone-radius-md) * 1.2);
 }
 
 @media (hover: hover) {

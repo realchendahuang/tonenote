@@ -848,10 +848,13 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
             initial={false}
             animate={{
               width: lensExpanded ? (isCompactStage ? 296 : 364) : isCompactStage ? 276 : 316,
-              borderRadius: lensExpanded ? 24 : 999,
             }}
             transition={morphTransition}
-            className={lensExpanded ? "max-w-full" : "tone-corner-capsule max-w-full"}
+            className={
+              lensExpanded
+                ? "max-w-full rounded-[var(--tone-radius-xl)] transition-[border-radius] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]"
+                : "tone-corner-capsule max-w-full rounded-[var(--tone-radius-pill)] transition-[border-radius] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]"
+            }
           >
             <ToneGlass
               tier="floating"

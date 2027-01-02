@@ -108,6 +108,24 @@ export function ToneToggleGroup<T extends string = string>({
     }
   }, [disabled]);
 
+  const groupRadiusClass =
+    size === "xs"
+      ? "rounded-[var(--tone-radius-sm)]"
+      : size === "sm"
+        ? "rounded-[calc(var(--tone-radius-md)*0.8)]"
+        : size === "lg"
+          ? "rounded-[calc(var(--tone-radius-md)*1.2)]"
+          : "rounded-[var(--tone-radius-md)]";
+
+  const itemRadiusClass =
+    size === "xs"
+      ? "rounded-[var(--tone-radius-sm)]"
+      : size === "sm"
+        ? "rounded-[var(--tone-radius-sm)]"
+        : size === "lg"
+          ? "rounded-[var(--tone-radius-md)]"
+          : "rounded-[calc(var(--tone-radius-md)*0.8)]";
+
   const itemSizeClass =
     size === "xs"
       ? "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)]"
@@ -150,7 +168,8 @@ export function ToneToggleGroup<T extends string = string>({
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "relative isolate inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] py-0.5",
+          "relative isolate inline-flex items-center gap-1 py-0.5",
+          groupRadiusClass,
           variant === "outline"
             ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1 shadow-[var(--tone-shadow-xs)]"
             : "bg-transparent",
@@ -183,7 +202,8 @@ export function ToneToggleGroup<T extends string = string>({
                     transform: !reduced && isDown ? `scale(${TONE_PRESS.icon})` : undefined,
                   }}
                   className={toneCn(
-                    "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] focus-visible:z-10 data-[pressed]:text-[var(--tone-ink)]",
+                    "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] focus-visible:z-10 data-[pressed]:text-[var(--tone-ink)]",
+                    itemRadiusClass,
                     isDown
                       ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                       : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
@@ -201,7 +221,10 @@ export function ToneToggleGroup<T extends string = string>({
                       layoutDependency={hoveredVal}
                       transition={hoverSpring}
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                      className={toneCn(
+                        "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
+                        itemRadiusClass
+                      )}
                     />
                   )}
 
@@ -227,7 +250,10 @@ export function ToneToggleGroup<T extends string = string>({
                                 : { opacity: 0, scale: 0.86, transition: exitTx }
                           }
                           transition={activeSpring}
-                          className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
+                          className={toneCn(
+                            "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
+                            itemRadiusClass
+                          )}
                         />
                       )}
                     </AnimatePresence>
@@ -239,7 +265,10 @@ export function ToneToggleGroup<T extends string = string>({
                         layoutDependency={activeValues[0] ?? ""}
                         transition={activeSpring}
                         aria-hidden="true"
-                        className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
+                        className={toneCn(
+                          "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
+                          itemRadiusClass
+                        )}
                       />
                     )
                   )}

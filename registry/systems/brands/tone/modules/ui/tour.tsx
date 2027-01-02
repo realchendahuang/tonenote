@@ -248,8 +248,6 @@ export function ToneTour({
     }
   }
 
-  const spotlightRadius = box ? Math.max(0, Math.min(12, box.width / 2, box.height / 2)) : 0;
-
   const node = (
     <AnimatePresence
       onExitComplete={() => {
@@ -295,10 +293,9 @@ export function ToneTour({
                 left: box.left,
                 width: box.width,
                 height: box.height,
-                borderRadius: spotlightRadius,
                 boxShadow: "0 0 0 9999px var(--tone-scrim), var(--tone-shadow-focus)",
               }}
-              className="pointer-events-none fixed border border-[var(--tone-accent)] transition-[top,left,width,height,border-radius] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]"
+              className="pointer-events-none fixed rounded-[var(--tone-radius-md)] border border-[var(--tone-accent)] transition-[top,left,width,height] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]"
             />
           ) : null}
 
@@ -368,15 +365,15 @@ export function ToneTour({
                         aria-current={isCurrent ? "step" : undefined}
                         aria-label={isZh ? `跳转到第 ${idx + 1} 步` : `Go to step ${idx + 1}`}
                         onClick={() => setStep(idx)}
-                        className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-5 cursor-pointer items-center justify-center rounded-full px-0.5"
+                        className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-0.5"
                       >
                         <span
                           aria-hidden="true"
                           className={toneCn(
-                            "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
+                            "h-1.5 rounded-[var(--tone-radius-pill)] transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
                             isCurrent
-                              ? "w-4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
-                              : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                              ? "w-4 bg-[var(--tone-ink)]"
+                              : "w-1.5 bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                           )}
                         />
                       </button>

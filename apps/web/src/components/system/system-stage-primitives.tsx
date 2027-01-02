@@ -226,7 +226,7 @@ export function SystemTokenGrid({
                     <span
                       aria-hidden="true"
                       style={{ backgroundColor: item.swatch }}
-                      className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                      className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                     />
                   ) : null}
                   <span className="min-w-0">

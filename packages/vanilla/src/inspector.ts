@@ -3425,7 +3425,8 @@ const HUD_STYLES = `
 
 .ti-box {
   position: fixed;
-  border-radius: 6px;
+  border-radius: var(--tone-radius-sm, 6px);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   pointer-events: none;
   border: 1.5px solid var(--ti-danger);
   background: var(--ti-danger-soft);
@@ -3447,7 +3448,8 @@ const HUD_STYLES = `
   left: -1px;
   transform: translateY(-100%);
   padding: 1px 6px;
-  border-radius: 4px 4px 4px 0;
+  border-radius: calc(var(--tone-radius-sm, 6px) * 0.67) calc(var(--tone-radius-sm, 6px) * 0.67) calc(var(--tone-radius-sm, 6px) * 0.67) 0;
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background: var(--ti-danger);
   color: var(--ti-on-danger);
   font-size: 12px;
@@ -3482,7 +3484,8 @@ const HUD_STYLES = `
   background: var(--ti-bg);
   color: var(--ti-ink);
   border: 1px solid var(--ti-border-strong);
-  border-radius: 16px;
+  border-radius: var(--tone-radius-lg, 16px);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   box-shadow: var(--ti-shadow);
   overflow: hidden;
 }
@@ -3515,7 +3518,8 @@ const HUD_STYLES = `
   width: 100%;
   text-align: left;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--tone-radius-md, 10px);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background: transparent;
   color: var(--ti-ink);
   padding: 8px 10px;
@@ -3585,7 +3589,8 @@ const HUD_STYLES = `
   background: var(--ti-bg);
   color: var(--ti-ink);
   border: 1px solid var(--ti-border-strong);
-  border-radius: 9999px;
+  border-radius: var(--tone-radius-pill, 9999px);
+  corner-shape: superellipse(1.06);
   box-shadow: var(--ti-shadow);
 }
 
@@ -3602,7 +3607,8 @@ const HUD_STYLES = `
 .ti-dot {
   width: 8px;
   height: 8px;
-  border-radius: 9999px;
+  border-radius: var(--tone-radius-pill, 9999px);
+  corner-shape: round;
   background: var(--ti-success);
   flex-shrink: 0;
 }
@@ -3641,7 +3647,8 @@ const HUD_STYLES = `
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--ti-border);
-  border-radius: 9999px;
+  border-radius: var(--tone-radius-pill, 9999px);
+  corner-shape: superellipse(1.06);
   background: transparent;
   color: var(--ti-ink-secondary);
   font-family: inherit;

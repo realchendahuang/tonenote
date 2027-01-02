@@ -174,12 +174,12 @@
 }
 
 .tone-skeleton[data-variant="circle"] {
-  border-radius: var(--tone-radius-pill, 9999px);
+  border-radius: var(--tone-radius-pill);
   corner-shape: round;
 }
 
 .tone-skeleton[data-variant="pill"] {
-  border-radius: var(--tone-radius-pill, 9999px);
+  border-radius: var(--tone-radius-pill);
   corner-shape: superellipse(1.06);
 }
 

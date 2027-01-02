@@ -45,15 +45,15 @@ export const ToneInputGroup = React.forwardRef<HTMLDivElement, ToneInputGroupPro
           data-disabled={disabled ? "true" : undefined}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(
-            "tone-field-surface relative flex w-full min-w-0 items-stretch overflow-visible rounded-[var(--tone-radius-md)]",
+            "tone-field-surface relative flex w-full min-w-0 items-stretch overflow-visible",
             "[&>[data-tone-input-root]]:relative [&>[data-tone-input-root]]:h-full [&>[data-tone-input-root]]:min-w-0 [&>[data-tone-input-root]]:flex-1 [&>[data-tone-input-root]]:space-y-0",
             "[&_[data-tone-input-root]_p[role='alert']]:absolute [&_[data-tone-input-root]_p[role='alert']]:inset-x-0 [&_[data-tone-input-root]_p[role='alert']]:top-full [&_[data-tone-input-root]_p[role='alert']]:z-10",
             "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:bg-none [&_input]:shadow-none [&_input]:focus:shadow-none [&_input]:focus-visible:shadow-none",
             size === "sm"
-              ? "h-[var(--tone-control-h-sm)]"
+              ? "h-[var(--tone-control-h-sm)] rounded-[calc(var(--tone-radius-md)*0.8)]"
               : size === "lg"
-                ? "h-[var(--tone-control-h-lg)]"
-                : "h-[var(--tone-control-h-md)]",
+                ? "h-[var(--tone-control-h-lg)] rounded-[calc(var(--tone-radius-md)*1.2)]"
+                : "h-[var(--tone-control-h-md)] rounded-[var(--tone-radius-md)]",
             disabled && "pointer-events-none",
             className
           )}
@@ -87,8 +87,22 @@ export const ToneInputGroupAddon = React.forwardRef<HTMLDivElement, ToneInputGro
               ? "px-3 text-[length:var(--tone-text-caption)]"
               : "px-2.5 text-[length:var(--tone-text-sm)]",
           align === "inline-start"
-            ? "rounded-s-[calc(var(--tone-radius-md)-1px)] border-e border-[var(--tone-border)]"
-            : "rounded-e-[calc(var(--tone-radius-md)-1px)] border-s border-[var(--tone-border)]",
+            ? toneCn(
+                "border-e border-[var(--tone-border)]",
+                size === "sm"
+                  ? "rounded-s-[calc(var(--tone-radius-md)*0.8_-_1px)]"
+                  : size === "lg"
+                    ? "rounded-s-[calc(var(--tone-radius-md)*1.2_-_1px)]"
+                    : "rounded-s-[calc(var(--tone-radius-md)-1px)]"
+              )
+            : toneCn(
+                "border-s border-[var(--tone-border)]",
+                size === "sm"
+                  ? "rounded-e-[calc(var(--tone-radius-md)*0.8_-_1px)]"
+                  : size === "lg"
+                    ? "rounded-e-[calc(var(--tone-radius-md)*1.2_-_1px)]"
+                    : "rounded-e-[calc(var(--tone-radius-md)-1px)]"
+              ),
           className
         )}
         {...rest}
@@ -132,12 +146,12 @@ export const ToneInputGroupButton = React.forwardRef<HTMLButtonElement, ToneInpu
         ref={ref}
         type={type}
         className={toneCn(
-          "tone-focus tone-pressable relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] first:rounded-s-[calc(var(--tone-radius-md)-1px)] first:border-e first:border-s-0 last:rounded-e-[calc(var(--tone-radius-md)-1px)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]",
+          "tone-focus tone-pressable relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] first:border-e first:border-s-0 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]",
           size === "sm"
-            ? "px-2.5 text-[length:var(--tone-text-xs)]"
+            ? "px-2.5 text-[length:var(--tone-text-xs)] first:rounded-s-[calc(var(--tone-radius-md)*0.8_-_1px)] last:rounded-e-[calc(var(--tone-radius-md)*0.8_-_1px)]"
             : size === "lg"
-              ? "px-3.5 text-[length:var(--tone-text-caption)]"
-              : "px-3 text-[length:var(--tone-text-sm)]",
+              ? "px-3.5 text-[length:var(--tone-text-caption)] first:rounded-s-[calc(var(--tone-radius-md)*1.2_-_1px)] last:rounded-e-[calc(var(--tone-radius-md)*1.2_-_1px)]"
+              : "px-3 text-[length:var(--tone-text-sm)] first:rounded-s-[calc(var(--tone-radius-md)-1px)] last:rounded-e-[calc(var(--tone-radius-md)-1px)]",
           className
         )}
         {...rest}
