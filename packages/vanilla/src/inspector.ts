@@ -3369,6 +3369,24 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
           selector: describeElementSelector(el),
           element: el,
         });
+      } else if (cs === "superellipse(1.75)" && maxR > 2 && maxR < 100 && aspect > 1.25) {
+        const minSide = Math.min(w, h);
+        const bgAlpha = parseCssColor(st.backgroundColor)?.a ?? 0;
+        const hasVisiblePaint = hasVisibleBorderOrShadow(st) || bgAlpha > 0.02;
+        if (minSide >= 24 && maxR >= minSide / 2 - 0.5 && hasVisiblePaint) {
+          g2Violations++;
+          pushIssue({
+            ruleId: "TONE-VIS-G2",
+            severity: "warning",
+            message: `Non-pill superellipse(1.75) rectangle is radius-clamped into a bulgy pseudo-capsule`,
+            measured: `${Math.round(w)}x${Math.round(h)} r=${maxR.toFixed(1)}px (half-minSide=${(minSide / 2).toFixed(1)}px) corner-shape=${cs}`,
+            expected: `r <= ${(minSide * 0.42).toFixed(1)}px or rounded-[var(--tone-radius-pill)] (superellipse(1.06))`,
+            suggestion:
+              "Step down one --tone-radius-* tier (keep r <= 42% of min side) or use a true G² capsule rounded-[var(--tone-radius-pill)].",
+            selector: describeElementSelector(el),
+            element: el,
+          });
+        }
       }
     }
   }

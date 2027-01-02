@@ -99,7 +99,7 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
           ref={mergeRefs(innerViewportRef, externalViewportRef)}
           style={horizontalMaskStyle}
           className={toneCn(
-            "tone-focus h-full w-full rounded-[inherit]",
+            "tone-focus tone-focus-inset scroll-p-2 h-full w-full rounded-[inherit]",
             overscroll === "contain" && "overscroll-contain",
             fadeEdges && showVertical && "tone-scroll-viewport-fade",
             viewportClassName

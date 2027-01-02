@@ -50,13 +50,13 @@ import {
 export function ButtonThumb(): React.ReactElement {
   return (
     <div className="flex w-full max-w-[244px] items-center justify-center gap-2">
-      <div className="flex h-8 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-primary)] px-3.5 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="on-primary" height="h-1.5" width="w-10" />
       </div>
-      <div className="flex h-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3.5 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="ink" height="h-1.5" width="w-9" />
       </div>
-      <div className="flex h-8 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3">
+      <div className="flex h-8 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-bg-subtle)] px-3">
         <SpecimenBar tone="secondary" height="h-1.5" width="w-7" />
       </div>
     </div>
@@ -242,7 +242,7 @@ export function CopyButtonThumb(): React.ReactElement {
 export function StatefulButtonThumb(): React.ReactElement {
   return (
     <div className="flex w-full max-w-[244px] items-center justify-center gap-1.5">
-      <div className="flex h-8 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-primary)] px-3 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="on-primary" height="h-1.5" width="w-8" />
       </div>
       <ChevronRight
@@ -251,7 +251,7 @@ export function StatefulButtonThumb(): React.ReactElement {
         absoluteStrokeWidth
         aria-hidden="true"
       />
-      <div className="flex h-8 w-10 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 w-10 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
         <svg viewBox="0 0 18 18" className="size-4" fill="none" aria-hidden="true">
           <circle cx="9" cy="9" r="6.5" stroke="var(--tone-border)" strokeWidth="2" />
           <path
@@ -268,7 +268,7 @@ export function StatefulButtonThumb(): React.ReactElement {
         absoluteStrokeWidth
         aria-hidden="true"
       />
-      <div className="flex h-8 items-center justify-center gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-success-solid)] px-3 text-[var(--tone-ink-on-success)] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-center gap-1 rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-success-solid)] px-3 text-[var(--tone-ink-on-success)] shadow-[var(--tone-shadow-xs)]">
         <Check
           className="size-3.5 shrink-0"
           strokeWidth={1.5}
@@ -1010,7 +1010,7 @@ export function ToasterThumb(): React.ReactElement {
     <div className="flex w-full max-w-[236px] flex-col items-center">
       <div
         aria-hidden="true"
-        className="-mb-3 h-7 w-[88%] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] opacity-75"
+        className="-mb-3 h-7 w-[88%] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] opacity-75"
       />
       <CatalogFrame className="relative z-10 flex items-center justify-between gap-2.5 border-[var(--tone-border-strong)] px-3 py-2.5 shadow-[var(--tone-shadow-md)]">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">

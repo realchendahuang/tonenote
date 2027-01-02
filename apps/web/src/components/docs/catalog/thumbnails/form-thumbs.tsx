@@ -122,7 +122,7 @@ export function InputThumb(): React.ReactElement {
 export function InputGroupThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[236px] space-y-2">
-      <div className="flex h-8 w-full items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 w-full items-stretch overflow-hidden rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]">
         <div className="flex shrink-0 items-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-[var(--tone-ink-muted)]">
           <Link2 className="size-3.5" {...ICON_PROPS} />
         </div>
@@ -136,7 +136,7 @@ export function InputGroupThumb(): React.ReactElement {
         </div>
       </div>
 
-      <div className="flex h-8 w-full items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)]">
+      <div className="flex h-8 w-full items-stretch overflow-hidden rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)]">
         <div
           className={`flex shrink-0 items-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 ${T12} font-medium text-[var(--tone-ink-muted)]`}
         >
@@ -502,7 +502,7 @@ export function PresetTileThumb(): React.ReactElement {
 export function SelectThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[208px] space-y-1.5">
-      <div className="flex h-8 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-between rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="ink" width="w-20" />
         <ChevronDown className="size-3.5 text-[var(--tone-ink-muted)]" {...ICON_PROPS} />
       </div>
@@ -700,7 +700,7 @@ export function DatePickerThumb(): React.ReactElement {
 
   return (
     <div className="w-full max-w-[216px] space-y-1.5">
-      <div className="flex h-8 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <div className="flex items-center gap-2">
           <Calendar className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]" {...ICON_PROPS} />
           <span className={`tone-tabular ${T12} leading-none font-medium text-[var(--tone-ink)]`}>
@@ -741,7 +741,7 @@ export function DateRangePickerThumb(): React.ReactElement {
 
   return (
     <div className="w-full max-w-[232px] space-y-1.5">
-      <div className="flex h-8 items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-between gap-1.5 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <CalendarRange className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]" {...ICON_PROPS} />
         <div className="flex items-center gap-1.5">
           <span className={`tone-tabular ${T12} leading-none font-medium text-[var(--tone-ink)]`}>
@@ -945,7 +945,7 @@ export function FilterBarThumb(): React.ReactElement {
 export function TimePickerThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[196px] space-y-1.5">
-      <div className="flex h-8 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-between rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <div className="flex items-center gap-2">
           <Clock className="size-3.5 text-[var(--tone-ink-muted)]" {...ICON_PROPS} />
           <span className={`tone-tabular ${T13} leading-none font-semibold text-[var(--tone-ink)]`}>
@@ -981,7 +981,7 @@ export function TimePickerThumb(): React.ReactElement {
 export function DateTimePickerThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[236px] space-y-1.5">
-      <div className="flex h-8 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <div className="flex items-center gap-2">
           <CalendarClock
             className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
@@ -1027,7 +1027,7 @@ export function DateTimePickerThumb(): React.ReactElement {
 export function TreeSelectThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[216px] space-y-1.5">
-      <div className="flex h-7 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-7 items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="ink" width="w-20" />
         <ChevronDown className="size-3.5 text-[var(--tone-ink-muted)]" {...ICON_PROPS} />
       </div>
@@ -1062,7 +1062,7 @@ export function TreeSelectThumb(): React.ReactElement {
 export function CascaderThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[232px] space-y-1.5">
-      <div className="flex h-7 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-7 items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="muted" width="w-9" height="h-1" />
         <span className={`${T12} leading-none text-[var(--tone-ink-muted)]`}>/</span>
         <SpecimenBar tone="ink" width="w-12" height="h-1" />
@@ -1100,7 +1100,7 @@ export function CascaderThumb(): React.ReactElement {
 export function MentionInputThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[224px] space-y-1.5">
-      <div className="flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-8 items-center gap-1.5 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2 shadow-[var(--tone-shadow-xs)]">
         <SpecimenBar tone="secondary" width="w-7" height="h-1" />
         <span className="flex items-center gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5">
           <span className={`${T12} leading-none font-semibold text-[var(--tone-ink)]`}>@</span>

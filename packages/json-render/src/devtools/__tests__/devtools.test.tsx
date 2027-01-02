@@ -667,6 +667,29 @@ describe("@tone-ui/json-render/devtools: chunker, Proxy mock-actions & offline 5
           /purple|violet|fuchsia|neon/i
         );
       }
+
+      const jsonRenderSrcDir = resolve(import.meta.dirname, "../..");
+      for (const rel of [
+        "registry.tsx",
+        "renderer.tsx",
+        "chat.tsx",
+        "devtools/ToneGenUIDevtools.tsx",
+      ]) {
+        const content = readFileSync(resolve(jsonRenderSrcDir, rel), "utf8");
+        expect(content, `${rel} must not contain raw Tailwind rectangular radii`).not.toMatch(
+          /\brounded(?:-[tlbrse]{1,2})?-(?:xs|sm|md|lg|xl|2xl|3xl)\b/
+        );
+        expect(content, `${rel} must not contain raw arbitrary pixel radii`).not.toMatch(
+          /\brounded(?:-[tlbrse]{1,2})?-\[(?!0px\])\d+(?:\.\d+)?(?:px|rem)\]/
+        );
+        expect(content, `${rel} must not contain raw pixel inline borderRadius`).not.toMatch(
+          /borderRadius\s*:\s*(?:["']\d|\d)/
+        );
+      }
+
+      const devtoolsSrc = readFileSync(resolve(devtoolsDir, "ToneGenUIDevtools.tsx"), "utf8");
+      expect(devtoolsSrc).toContain('cornerShape: "superellipse(1.06)"');
+      expect(devtoolsSrc).toContain('cornerShape: "inherit"');
     });
   });
 });

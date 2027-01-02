@@ -127,7 +127,7 @@ describe("Dumb-AI-Proof Ergonomics CLI (`plan`, `tokens --slice`, `css --slice`,
     }
   });
 
-  it("compiles all 8 archetypes x 3 stacks strictly <= 6 KB in <10ms with 100% 52-rule compliant skeletons", () => {
+  it("compiles all 8 archetypes x 3 stacks strictly <= 6 KB in <10ms with 100% 53-rule compliant skeletons", () => {
     expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(53);
     expect(PLAN_ARCHETYPE_IDS).toHaveLength(8);
 

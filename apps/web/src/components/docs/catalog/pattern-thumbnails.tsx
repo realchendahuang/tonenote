@@ -106,7 +106,7 @@ function AuthGlassThumb(): React.ReactElement {
       <div className="tone-glass-media relative flex w-full max-w-[216px] flex-col items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-4 shadow-[var(--tone-shadow-md)]">
         <span
           aria-hidden="true"
-          className="flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+          className="flex size-8 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
         >
           <Lock className="size-3.5 shrink-0" strokeWidth={1.75} absoluteStrokeWidth />
         </span>
@@ -159,7 +159,7 @@ function SettingsWorkspaceThumb(): React.ReactElement {
         <div className="mb-1 flex items-center gap-1.5 px-1.5">
           <span
             aria-hidden="true"
-            className="size-3 shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+            className="size-3 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.45)] bg-[var(--tone-primary)]"
           />
           <SpecimenBar tone="ink" width="w-10" height="h-2" />
         </div>
@@ -258,7 +258,7 @@ function AiWorkspaceThumb(): React.ReactElement {
       <div className="flex min-w-0 flex-col justify-between gap-2 p-2.5 sm:p-3">
         <div className="flex flex-col gap-2.5">
           {/* User right-aligned bubble */}
-          <div className="flex flex-col items-end gap-1 self-end rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2.5 py-2">
+          <div className="flex flex-col items-end gap-1 self-end rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-primary)] px-2.5 py-2">
             <SpecimenBar tone="on-primary" width="w-24" height="h-1.5" />
             <SpecimenBar tone="on-primary" width="w-16" height="h-1.5" className="opacity-70" />
           </div>
@@ -293,11 +293,11 @@ function AiWorkspaceThumb(): React.ReactElement {
         </div>
 
         {/* Prompt composer bar */}
-        <div className="flex h-8 shrink-0 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ps-2.5 pe-1.5">
+        <div className="flex h-8 shrink-0 items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ps-2.5 pe-1.5">
           <SpecimenBar tone="muted" width="w-28" height="h-1.5" />
           <span
             aria-hidden="true"
-            className="flex size-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+            className="flex size-5 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.7)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
           >
             <Send className="size-2.5 shrink-0" strokeWidth={2} absoluteStrokeWidth />
           </span>
@@ -439,7 +439,7 @@ function EditorialPortalThumb(): React.ReactElement {
         <div className="flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="size-3.5 shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+            className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.45)] bg-[var(--tone-primary)]"
           />
           <SpecimenBar tone="ink" width="w-10" height="h-1.5" />
         </div>
@@ -534,7 +534,7 @@ function AgentStudioThumb(): React.ReactElement {
 
         <span aria-hidden="true" className="h-3.5 w-px bg-[var(--tone-border-strong)]" />
 
-        <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-sm)]">
+        <div className="flex items-center gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-sm)]">
           <Cpu
             aria-hidden="true"
             className="size-3.5 shrink-0 text-[var(--tone-ink)]"
@@ -614,7 +614,7 @@ function IssueWorkspaceThumb(): React.ReactElement {
         <div className="mb-1 flex items-center gap-1.5 px-1">
           <span
             aria-hidden="true"
-            className="size-3.5 shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]"
+            className="size-3.5 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.45)] bg-[var(--tone-primary)]"
           />
           <SpecimenBar tone="ink" width="w-9" height="h-2" />
         </div>
@@ -721,7 +721,7 @@ function BillingTeamThumb(): React.ReactElement {
 
             <div
               aria-hidden="true"
-              className={`flex h-5 w-full items-center justify-center rounded-[var(--tone-radius-sm)] ${
+              className={`flex h-5 w-full items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.7)] ${
                 tier.featured ? "bg-[var(--tone-primary)]" : "bg-[var(--tone-bg-surface)]"
               }`}
             >
@@ -860,7 +860,7 @@ function KnowledgeDocsThumb(): React.ReactElement {
           <SpecimenBar tone="ink" width="w-10" height="h-1.5" />
         </div>
 
-        <div className="ms-2 flex items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-1">
+        <div className="ms-2 flex items-center rounded-[calc(var(--tone-radius-sm)*0.55)] bg-[var(--tone-bg-selected)] px-1.5 py-1">
           <SpecimenBar tone="ink" width="w-11" height="h-1.5" />
         </div>
 

@@ -716,7 +716,21 @@ export const DEFAULT_TONE_DEVTOOLS_PRESETS: readonly ToneDevtoolsPreset[] = [
 // ── Shared Tone Token Styles (100% --tone-* Variables, Zero Hardcoded Colors) ──
 
 const TONE_TRANSITION_FAST =
-  "background-color var(--tone-dur-micro) var(--tone-ease-out), border-color var(--tone-dur-micro) var(--tone-ease-out), color var(--tone-dur-micro) var(--tone-ease-out)";
+  "background-color var(--tone-dur-micro) var(--tone-ease-out), border-color var(--tone-dur-micro) var(--tone-ease-out), color var(--tone-dur-micro) var(--tone-ease-out), box-shadow var(--tone-dur-micro) var(--tone-ease-out)";
+
+const TONE_CAPSULE_GEOMETRY = {
+  borderRadius: "var(--tone-radius-pill)",
+  cornerShape: "superellipse(1.06)",
+} as React.CSSProperties;
+
+const TONE_RECT_GEOMETRY = {
+  cornerShape: "var(--tone-corner-shape, superellipse(1.75))",
+} as React.CSSProperties;
+
+const TONE_INHERIT_GEOMETRY = {
+  borderRadius: "inherit",
+  cornerShape: "inherit",
+} as React.CSSProperties;
 
 const STYLES = {
   shell: {
@@ -726,6 +740,7 @@ const STYLES = {
     color: "var(--tone-ink)",
     border: "1px solid var(--tone-border)",
     borderRadius: "var(--tone-radius-lg)",
+    ...TONE_RECT_GEOMETRY,
     fontFamily: "var(--tone-font-sans)",
     fontSize: "var(--tone-text-sm)",
     lineHeight: "var(--tone-leading-snug)",
@@ -805,7 +820,7 @@ const STYLES = {
     alignItems: "center",
     gap: "6px",
     padding: "5px 11px",
-    borderRadius: "var(--tone-radius-pill)",
+    ...TONE_CAPSULE_GEOMETRY,
     border: active ? "1px solid var(--tone-border)" : "1px solid transparent",
     backgroundColor: active ? "var(--tone-bg-subtle)" : "transparent",
     color: active ? "var(--tone-ink)" : "var(--tone-ink-secondary)",
@@ -901,7 +916,7 @@ const STYLES = {
         display: "inline-flex",
         alignItems: "center",
         padding: "2px 8px",
-        borderRadius: "var(--tone-radius-pill)",
+        ...TONE_CAPSULE_GEOMETRY,
         backgroundColor: "var(--tone-bg-subtle)",
         color: "var(--tone-danger-ink)",
         border: "1px solid var(--tone-danger-border)",
@@ -914,7 +929,7 @@ const STYLES = {
         display: "inline-flex",
         alignItems: "center",
         padding: "2px 8px",
-        borderRadius: "var(--tone-radius-pill)",
+        ...TONE_CAPSULE_GEOMETRY,
         backgroundColor: "var(--tone-bg-subtle)",
         color: "var(--tone-warning-ink)",
         border: "1px solid var(--tone-border)",
@@ -926,7 +941,7 @@ const STYLES = {
       display: "inline-flex",
       alignItems: "center",
       padding: "2px 8px",
-      borderRadius: "var(--tone-radius-pill)",
+      ...TONE_CAPSULE_GEOMETRY,
       backgroundColor: "var(--tone-bg-subtle)",
       color:
         tone === "success" || tone === "info" ? "var(--tone-ink)" : "var(--tone-ink-secondary)",
@@ -1417,7 +1432,7 @@ function BuiltinToneNodePreview({ node }: { readonly node: ToneResolvedNode }): 
           <div
             style={{
               height: "6px",
-              borderRadius: "var(--tone-radius-pill)",
+              ...TONE_CAPSULE_GEOMETRY,
               backgroundColor: "var(--tone-bg-muted)",
               overflow: "hidden",
             }}
@@ -1426,6 +1441,7 @@ function BuiltinToneNodePreview({ node }: { readonly node: ToneResolvedNode }): 
               style={{
                 width: `${pct}%`,
                 height: "100%",
+                ...TONE_INHERIT_GEOMETRY,
                 backgroundColor: "var(--tone-primary)",
                 transition: "width var(--tone-dur-control) var(--tone-ease-out)",
               }}
@@ -3334,7 +3350,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                           <div
                             style={{
                               height: "8px",
-                              borderRadius: "var(--tone-radius-pill)",
+                              ...TONE_CAPSULE_GEOMETRY,
                               backgroundColor: "var(--tone-bg-muted)",
                               overflow: "hidden",
                             }}
@@ -3343,6 +3359,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                               style={{
                                 width: `${pct}%`,
                                 height: "100%",
+                                ...TONE_INHERIT_GEOMETRY,
                                 backgroundColor: "var(--tone-primary)",
                                 transition: "width var(--tone-dur-control) var(--tone-ease-out)",
                               }}

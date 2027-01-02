@@ -9,7 +9,7 @@ export type ToneButtonVariant =
   | "link"
   | "accent";
 
-export type ToneButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
+export type ToneButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
 const props = withDefaults(
   defineProps<{
@@ -51,7 +51,12 @@ function handleClick(event: MouseEvent) {
 <template>
   <button
     :type="type"
-    :class="['tone-btn', 'tone-pressable', variant !== 'link' ? 'tone-touch-target' : undefined]"
+    :class="[
+      'tone-btn',
+      'tone-pressable',
+      size.startsWith('icon') ? 'tone-press-icon' : undefined,
+      variant !== 'link' ? 'tone-touch-target' : undefined,
+    ]"
     :disabled="disabled || loading"
     :data-variant="variant"
     :data-size="size"
@@ -64,8 +69,8 @@ function handleClick(event: MouseEvent) {
     <span class="tone-btn-label">
       <slot />
     </span>
-    <span v-if="loading" class="tone-btn-spinner" aria-hidden="true">
-      <span class="tone-spinner" data-size="sm" />
+    <span v-if="loading" class="tone-btn-spinner tone-pop-in" aria-hidden="true">
+      <span class="tone-spinner" :data-size="size === 'lg' || size === 'icon-lg' ? 'md' : 'sm'" />
     </span>
   </button>
 </template>

@@ -112,7 +112,7 @@ export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(func
           onScroll={updateScrollCue}
           style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
           className={toneCn(
-            "tone-scrollbar w-full overflow-x-auto",
+            "tone-scrollbar w-full overflow-x-auto scroll-p-2",
             bordered && "rounded-[inherit]",
             (stickyHeader || resolvedMaxHeight !== undefined) && "overflow-y-auto",
             scrollContainerClassName
@@ -296,7 +296,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
             type="button"
             onClick={onSort}
             className={toneCn(
-              "tone-focus tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]",
+              "tone-focus tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
               density !== "compact" && "tone-touch-target",
               inferredEnd && "flex-row-reverse"
             )}
@@ -347,7 +347,11 @@ export const ToneTableCell = React.forwardRef<
     <td
       ref={ref}
       data-slot="table-cell"
-      className={toneCn(padClass, "align-middle text-[var(--tone-ink-secondary)]", className)}
+      className={toneCn(
+        padClass,
+        "align-middle text-[var(--tone-ink-secondary)] [&_:focus-visible]:relative [&_:focus-visible]:z-10",
+        className
+      )}
       {...rest}
     />
   );

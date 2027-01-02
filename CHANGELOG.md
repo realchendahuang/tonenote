@@ -16,6 +16,26 @@ All notable changes to **Tone UI** (`tonenote`) are documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Authentic Apple G² Optical Compensation (`--tone-g2-scale`) & 53-Rule 4-Layer Gate**:
+  - Added `@supports (corner-shape: squircle)` optical compensation (`--tone-g2-scale`: `1.35` / `1.55` / `1.65` / `1.75` across `sm` / `md` / `lg` / `full` radius tiers, calibrated in `packages/tokens/src/schema/geometry.ts`, `tokens.css`, and `theme-engine.ts`) so Chromium 139+ `superellipse(1.75)` corners match Apple `CALayerCornerCurve.continuous` 45° softness without pinching while preserving exact nominal `6/10/16/22px` fallbacks on Safari/Firefox.
+  - Added monotonic size-to-radius control proportions (`xs` `--tone-radius-sm`, `sm` `*0.8`, `md` `--tone-radius-md`, `lg`/`icon-lg` `*1.2`), `[class*="rounded-[inherit]"] { corner-shape: inherit }`, and G²-scaled concentric nesting (`--tone-radius-concentric` subtracting `pad * var(--tone-g2-scale, 1)`).
+  - Promoted `TONE-018` Apple G² continuous geometry (raw Tailwind radii `rounded-xs..4xl`/`rounded-[Npx]`, inline/CSS `borderRadius` pixel literals, stale `superellipse(1.35)`, non-circular `rounded-full` capsules) to default **`MUST`** across all audit modes, added the 17th runtime visual guard **`TONE-VIS-G2`** (bringing the catalog to **53 orthogonal rules**: 24 static + 17 runtime visual + 12 runtime motion), and added permanent `[Lock G² · Geometry]` + `g2-geometry-gate.test.ts` CI gates.
+- **Tactile Spring Physics, Motion Primitives & Charter-Compliant Variants**:
+  - Shipped shared GPU-composited tactile & motion utilities (`.tone-lift`, `.tone-check-box`, `.tone-mark-pop`, `.tone-pop-in`, `.tone-rise-in`, `.tone-slide-in`, `.tone-swap-in`, `.tone-chevron`, `.tone-nudge`, `toneOverlayMotion`) with strict `<= 250ms` timing, dark-mode specular hairlines, and `!important` reduced/instant-motion guarantees.
+  - Added charter-compliant variants across core, form, overlay, mobile, editorial, data, and AI families (`Input`/`Textarea`/`Select` `surface="soft"|"underline"`, `Checkbox` `variant="soft"|"card"|"pill"`, `RadioGroup` `variant="pill"`, `Switch`/`Rating` `success`/`danger` tones, `Spinner` `ring|dots|bars`, `Avatar` `ring|bordered` + group `spread`, `ListCell` `inset|card`, `Timeline`/`Stepper` `compact|card`, `BottomTabBar` `floating|docked`, `ConfirmDialog` `warning`, `Drawer` `inset`, `EmptyState` `compact|card`, `StatusView` `compact|inline`, `QrCode` `card|minimal`, `CitationChip` `default|pill|inline`, `VirtualDataGrid` `density`, `Kbd` `subtle|solid`, `Separator` `fade`, `SidebarNav` `compact|inset`, `Form`/`Fieldset` `density` + `subtle` + `formError`).
+- **AI-Native Component Detail Experience**:
+  - Streamlined component detail pages to a pure interactive preview stage paired with a 10-locale one-click AI Prompt card pointing directly to `/r/tone/api/<slug>.md` and `/packs/tone/SKILL.md`.
+
+### Fixed
+
+- Fixed Chromium/Blink selector-list invalidation from mixed `::-moz-range-thumb` rules in `07-a11y-print.css` (restoring true circular `round`/`superellipse(1)` on 1:1 avatars, radio rings, and thumbs), removed conflicting `transition-*` overrides on `.tone-pressable` / `.tone-lift` controls, eliminated frozen reduced-motion skeleton glare stripes, and calibrated Dark-mode polarity on semantic switch thumbs and inverted tooltips.
+
+---
+
 ## [1.3.0] — 2026-12-19 — 11-Principle SSOT (`P0-06` Intuition First), Pure Architectural Neutral Default, 10-Locale Engine, Offline `tone.mjs principles` & Stronger Static Compliance Guards
 
 ### Added

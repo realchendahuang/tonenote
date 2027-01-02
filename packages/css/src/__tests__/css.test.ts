@@ -150,4 +150,63 @@ describe("@tone-ui/css pure CSS recipes", () => {
       );
     }
   });
+
+  it("enforces Rounds 1-4 cross-framework G2 ladder, concentric scaling, spring physics, and dark specular parity", () => {
+    const buttonCss = readFileSync(resolve(COMPONENTS_DIR, "button.css"), "utf-8");
+    const cardCss = readFileSync(resolve(COMPONENTS_DIR, "card.css"), "utf-8");
+    const inputCss = readFileSync(resolve(COMPONENTS_DIR, "input.css"), "utf-8");
+    const interactiveCss = readFileSync(resolve(COMPONENTS_DIR, "interactive.css"), "utf-8");
+    const overlaysCss = readFileSync(resolve(COMPONENTS_DIR, "overlays.css"), "utf-8");
+    const colorPickerCss = readFileSync(resolve(COMPONENTS_DIR, "color-picker.css"), "utf-8");
+    const feedbackCss = readFileSync(resolve(COMPONENTS_DIR, "feedback.css"), "utf-8");
+    const typographyCss = readFileSync(resolve(COMPONENTS_DIR, "typography.css"), "utf-8");
+
+    // 1. Complete xs / sm / md / lg + icon-* G2 radius ladder + attached-group focus elevation
+    expect(buttonCss).toContain('.tone-btn[data-size="icon-xs"]');
+    expect(buttonCss).toContain("calc(var(--tone-radius-md) * 0.8)");
+    expect(buttonCss).toContain("calc(var(--tone-radius-md) * 1.2)");
+    expect(buttonCss).toContain(".tone-btn-group > .tone-btn:focus-visible");
+    expect(inputCss).toContain('.tone-textarea[data-size="sm"]');
+    expect(inputCss).toContain('.tone-textarea[data-size="lg"]');
+    expect(inputCss).toContain('.tone-input-group[data-size="sm"]');
+    expect(inputCss).toContain('.tone-input-group[data-size="lg"]');
+    expect(inputCss).toContain('[data-surface="soft"]');
+    expect(inputCss).toContain('[data-surface="underline"]');
+    expect(overlaysCss).toMatch(
+      /\.tone-overlay-close\s*\{[^}]*border-radius:\s*calc\(var\(--tone-radius-md\)\s*\*\s*0\.8\)/s
+    );
+    expect(colorPickerCss).toMatch(
+      /\.tone-color-picker-input\s*\{[^}]*border-radius:\s*calc\(var\(--tone-radius-md\)\s*\*\s*0\.8\)/s
+    );
+    expect(colorPickerCss).toMatch(
+      /\.tone-color-picker-icon-btn\s*\{[^}]*border-radius:\s*calc\(var\(--tone-radius-md\)\s*\*\s*0\.8\)/s
+    );
+
+    // 2. Concentric radii scaled by var(--tone-g2-scale, 1) inside floating containers
+    for (const [label, css] of [
+      ["overlays.css", overlaysCss],
+      ["interactive.css", interactiveCss],
+      ["color-picker.css", colorPickerCss],
+      ["typography.css", typographyCss],
+    ] as const) {
+      expect(css, `${label} missing G2-scaled concentric formula`).toContain(
+        "var(--tone-g2-scale, 1)"
+      );
+    }
+
+    // 3. Tactile spring physics, interactive card lift, dark specular bevels & reduced-motion skeleton hide
+    expect(cardCss).toContain("translate: 0 -1px");
+    expect(interactiveCss).toContain("var(--tone-ease-spring-snappy");
+    expect(interactiveCss).toContain("scale: 0.94");
+    expect(typographyCss).toContain("var(--tone-ease-spring-snappy");
+    expect(typographyCss).toContain('.tone-separator[data-variant="fade"]');
+    expect(typographyCss).toContain('.tone-kbd[data-variant="solid"]');
+    expect(overlaysCss).toContain("var(--tone-specular-top), var(--tone-shadow-popover)");
+    expect(feedbackCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.tone-skeleton::after\s*\{[^}]*display:\s*none\s*!important[^}]*opacity:\s*0\s*!important/s
+    );
+    expect(feedbackCss).toMatch(
+      /\[data-tone-motion="instant"\]\s*\.tone-skeleton::after\s*\{[^}]*display:\s*none\s*!important[^}]*opacity:\s*0\s*!important/s
+    );
+  });
 });

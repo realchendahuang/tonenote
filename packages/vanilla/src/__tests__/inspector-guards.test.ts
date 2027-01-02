@@ -989,4 +989,74 @@ globalThis.__toneInspectorCore = { inspectToneDocument, serializeInspectorReport
       Object.defineProperty(window, "CSS", { configurable: true, value: origCss });
     }
   });
+
+  it("27. flags clamped non-pill superellipse(1.75) bars in TONE-VIS-G2 without false-positives on 1:1 icon buttons, tiny chips, or true capsules", () => {
+    applyCleanLightTheme();
+    document.documentElement.style.setProperty("--tone-g2-scale", "1.55");
+
+    const origCss = window.CSS;
+    Object.defineProperty(window, "CSS", {
+      configurable: true,
+      value: {
+        supports: (prop: string, val?: string) => prop === "corner-shape" && val === "squircle",
+      },
+    });
+
+    const origGcs = window.getComputedStyle.bind(window);
+    const gcsSpy = vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => {
+      const base = origGcs(el);
+      const id = (el as HTMLElement).id;
+      return new Proxy(base, {
+        get(target, prop, receiver) {
+          if (prop === "getPropertyValue") {
+            return (name: string) => {
+              if (name === "corner-shape") {
+                if (id === "true-capsule") return "superellipse(1.06)";
+                return "superellipse(1.75)";
+              }
+              return target.getPropertyValue(name);
+            };
+          }
+          const val = Reflect.get(target, prop, receiver);
+          return typeof val === "function" ? val.bind(target) : val;
+        },
+      }) as CSSStyleDeclaration;
+    });
+
+    try {
+      document.body.innerHTML = `
+        <div id="clamped-bar" style="border-radius: 24.8px; background-color: rgb(255, 255, 255); border: 1px solid rgb(220, 220, 216);">Clamped Bar</div>
+        <div id="clamped-toolbar" style="border-radius: 15.5px; background-color: rgb(255, 255, 255); border: 1px solid rgb(220, 220, 216);">Clamped 32px Bar</div>
+        <button id="square-icon" style="border-radius: 15.5px; background-color: rgb(255, 255, 255); border: 1px solid rgb(220, 220, 216);">+</button>
+        <span id="tiny-chip" style="border-radius: 9.3px; background-color: rgb(240, 240, 236);">18px</span>
+        <button id="normal-md-btn" style="border-radius: 15.5px; background-color: rgb(255, 255, 255); border: 1px solid rgb(220, 220, 216);">Submit</button>
+        <div id="true-capsule" style="border-radius: 9999px; background-color: rgb(255, 255, 255);">Capsule</div>
+        <div id="invisible-wrap" style="border-radius: 24.8px;">Transparent</div>
+      `;
+      mockElementRect(document.getElementById("clamped-bar")!, 0, 0, 377, 42);
+      mockElementRect(document.getElementById("clamped-toolbar")!, 0, 50, 141, 32);
+      mockElementRect(document.getElementById("square-icon")!, 0, 90, 32, 32);
+      mockElementRect(document.getElementById("tiny-chip")!, 0, 130, 64, 18);
+      mockElementRect(document.getElementById("normal-md-btn")!, 0, 160, 120, 36);
+      mockElementRect(document.getElementById("true-capsule")!, 0, 200, 120, 32);
+      mockElementRect(document.getElementById("invisible-wrap")!, 0, 240, 300, 40);
+
+      const report = inspectToneDocument({ includeElementRefs: false });
+      const clampedIssues = report.issues.filter(
+        (i) => i.ruleId === "TONE-VIS-G2" && i.severity === "warning"
+      );
+      const selectors = clampedIssues.map((i) => i.selector);
+
+      expect(selectors).toContain("div#clamped-bar");
+      expect(selectors).toContain("div#clamped-toolbar");
+      expect(selectors).not.toContain("button#square-icon");
+      expect(selectors).not.toContain("span#tiny-chip");
+      expect(selectors).not.toContain("button#normal-md-btn");
+      expect(selectors).not.toContain("div#true-capsule");
+      expect(selectors).not.toContain("div#invisible-wrap");
+    } finally {
+      gcsSpy.mockRestore();
+      Object.defineProperty(window, "CSS", { configurable: true, value: origCss });
+    }
+  });
 });

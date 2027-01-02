@@ -875,7 +875,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                       <span
                         aria-hidden="true"
                         style={{ backgroundColor: `var(--tone-chart-seq-${step})` }}
-                        className="block h-3.5 w-6 rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                        className="block h-3.5 w-6 rounded-[calc(var(--tone-radius-sm)*0.45)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                       />
                     </button>
                   ))}
@@ -931,7 +931,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         </span>
                       </div>
 
-                      <div className="relative grid h-5 grid-cols-2 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1">
+                      <div className="relative grid h-5 grid-cols-2 items-center rounded-[calc(var(--tone-radius-sm)*0.7)] bg-[var(--tone-bg-subtle)] px-1">
                         {/* Zero axis hairline */}
                         <div
                           aria-hidden="true"
@@ -947,7 +947,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                                 backgroundImage:
                                   "repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--tone-bg-surface) 28%, transparent) 4px 6px)",
                               }}
-                              className="h-3 rounded-l-[var(--tone-radius-sm)] transition-[width] duration-[var(--tone-dur-control)]"
+                              className="h-3 rounded-l-[calc(var(--tone-radius-sm)*0.4)] transition-[width] duration-[var(--tone-dur-control)]"
                             />
                           )}
                         </div>
@@ -959,7 +959,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                                 width: `${widthPct}%`,
                                 backgroundColor: "var(--tone-chart-div-pos)",
                               }}
-                              className="h-3 rounded-r-[var(--tone-radius-sm)] transition-[width] duration-[var(--tone-dur-control)]"
+                              className="h-3 rounded-r-[calc(var(--tone-radius-sm)*0.4)] transition-[width] duration-[var(--tone-dur-control)]"
                             />
                           )}
                         </div>
@@ -977,12 +977,12 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                       backgroundImage:
                         "repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--tone-bg-surface) 32%, transparent) 3px 5px)",
                     }}
-                    className="h-3 w-3 rounded-[var(--tone-radius-sm)]"
+                    className="h-3 w-3 rounded-[calc(var(--tone-radius-sm)*0.4)]"
                   />
                   <span>{t("下降", "Down")}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-[var(--tone-radius-sm)] bg-[var(--tone-chart-div-pos)]" />
+                  <span className="h-3 w-3 rounded-[calc(var(--tone-radius-sm)*0.4)] bg-[var(--tone-chart-div-pos)]" />
                   <span>{t("上升", "Up")}</span>
                 </span>
               </div>

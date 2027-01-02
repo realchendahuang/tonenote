@@ -25,12 +25,14 @@ import {
   ToneField,
   ToneGlass,
   ToneInput,
+  ToneKbd,
   ToneMeter,
   TonePagination,
   TonePopover,
   ToneProgress,
   ToneSegmentedControl,
   ToneSelect,
+  ToneSeparator,
   ToneSheet,
   ToneSkeleton,
   ToneSlider,
@@ -828,5 +830,51 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     expect(singleBars).toHaveLength(1);
     expect(singleBars[0]!.attributes("style")).toContain("width: 100%");
     oneLine.unmount();
+  });
+
+  it("maintains React Rounds 1-4 cross-framework prop & data-* parity across Button, Input, Textarea, Select, Switch, Separator & Kbd", () => {
+    const iconXs = mount(ToneButton, { props: { size: "icon-xs" }, slots: { default: "+" } });
+    expect(iconXs.attributes("data-size")).toBe("icon-xs");
+    expect(iconXs.classes()).toContain("tone-press-icon");
+    iconXs.unmount();
+
+    const softInput = mount(ToneInput, { props: { size: "sm", surface: "soft" } });
+    expect(softInput.attributes("data-size")).toBe("sm");
+    expect(softInput.attributes("data-surface")).toBe("soft");
+    softInput.unmount();
+
+    const underlineTa = mount(ToneTextarea, { props: { size: "lg", surface: "underline" } });
+    expect(underlineTa.attributes("data-size")).toBe("lg");
+    expect(underlineTa.attributes("data-surface")).toBe("underline");
+    underlineTa.unmount();
+
+    const softSelect = mount(ToneSelect, {
+      props: {
+        size: "sm",
+        surface: "soft",
+        options: [{ value: "a", label: "Alpha" }],
+      },
+    });
+    expect(softSelect.find(".tone-select-trigger").attributes("data-surface")).toBe("soft");
+    softSelect.unmount();
+
+    const successSwitch = mount(ToneSwitch, {
+      props: { modelValue: true, size: "sm", tone: "success" },
+    });
+    expect(successSwitch.attributes("data-tone")).toBe("success");
+    expect(successSwitch.attributes("data-size")).toBe("sm");
+    successSwitch.unmount();
+
+    const fadeSep = mount(ToneSeparator, { props: { variant: "fade" } });
+    expect(fadeSep.attributes("data-variant")).toBe("fade");
+    fadeSep.unmount();
+
+    const solidKbd = mount(ToneKbd, {
+      props: { variant: "solid", size: "md" },
+      slots: { default: "⌘K" },
+    });
+    expect(solidKbd.attributes("data-variant")).toBe("solid");
+    expect(solidKbd.attributes("data-size")).toBe("md");
+    solidKbd.unmount();
   });
 });

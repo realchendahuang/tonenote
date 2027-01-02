@@ -4,6 +4,7 @@ const props = withDefaults(
     modelValue?: string | number;
     type?: string;
     size?: "sm" | "md" | "lg";
+    surface?: "default" | "soft" | "ghost" | "underline";
     placeholder?: string;
     disabled?: boolean;
     invalid?: boolean;
@@ -12,6 +13,7 @@ const props = withDefaults(
   {
     type: "text",
     size: "md",
+    surface: "default",
     disabled: false,
     invalid: false,
   }
@@ -44,6 +46,7 @@ function handleKeyDown(event: KeyboardEvent) {
     :disabled="disabled"
     class="tone-input"
     :data-size="size"
+    :data-surface="surface !== 'default' ? surface : undefined"
     :data-invalid="invalid ? 'true' : undefined"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-invalid="invalid ? 'true' : undefined"

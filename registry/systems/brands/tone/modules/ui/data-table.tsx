@@ -848,7 +848,7 @@ function ToneDataTableInner<T extends RowData>(
           <div
             ref={scrollWrapRef}
             onScroll={updateScrollCue}
-            className="tone-scrollbar overflow-x-auto rounded-[inherit]"
+            className="tone-scrollbar scroll-p-2 overflow-x-auto rounded-[inherit]"
           >
             <table className="tone-tabular w-full border-collapse text-start text-[length:var(--tone-text-caption)]">
               <thead>
@@ -905,7 +905,7 @@ function ToneDataTableInner<T extends RowData>(
                             type="button"
                             onClick={() => toggleSort(col.id)}
                             className={toneCn(
-                              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)]",
+                              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
                               density !== "compact" && "tone-touch-target",
                               col.align === "right" && "flex-row-reverse"
                             )}
@@ -1064,7 +1064,7 @@ function ToneDataTableInner<T extends RowData>(
                             key={col.id}
                             style={{ paddingTop: rowPadY, paddingBottom: rowPadY }}
                             className={toneCn(
-                              "px-3 whitespace-nowrap",
+                              "px-3 whitespace-nowrap [&_:focus-visible]:relative [&_:focus-visible]:z-10",
                               col.align === "right" ? "text-end" : "text-start",
                               col.hideBelowMd && "hidden md:table-cell"
                             )}

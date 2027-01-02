@@ -7,8 +7,26 @@
  * ========================================================================== */
 
 /* 0. Smooth Focus-Ring Halo & Menu-Item Tactile Transitions (Zero transition-all, Reduced/Instant Safe) */
-:where(.tone-focus) {
+:where(.tone-focus, .tone-focus-inset) {
   transition: box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+/* Unclippable inset double-ring halo for overflow-clipped containers (scroll viewports & clickable table rows) */
+.tone-focus-inset:focus-visible,
+tr.tone-focus:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--tone-accent),
+    inset 0 0 0 4px var(--tone-bg);
+}
+
+@media (forced-colors: active) {
+  .tone-focus-inset:focus-visible,
+  tr.tone-focus:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
 }
 
 .tone-focus-ring {

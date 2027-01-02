@@ -78,7 +78,7 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
             role="group"
             data-orientation={orientation}
             className={toneCn(
-              "inline-flex gap-1.5 overflow-visible [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
+              "inline-flex gap-1.5 overflow-visible [&>*:focus-visible]:relative [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:relative [&>*:has(:focus-visible)]:z-10",
               isVertical ? "flex-col items-stretch" : "flex-row items-center",
               className
             )}
@@ -105,7 +105,7 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
               rest.onMouseLeave?.(e);
             }}
             className={toneCn(
-              "relative isolate inline-flex overflow-visible border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
+              "relative isolate inline-flex overflow-visible border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:relative [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:relative [&>*:has(:focus-visible)]:z-10",
               size === "lg" || size === "icon-lg"
                 ? "rounded-[calc(var(--tone-radius-md)*1.2)]"
                 : size === "sm" || size === "icon-sm" || size === "xs" || size === "icon-xs"

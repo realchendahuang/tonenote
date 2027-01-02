@@ -112,7 +112,8 @@
 .tone-color-picker-chevron {
   flex-shrink: 0;
   color: var(--tone-ink-muted);
-  transition: transform var(--tone-dur-control) var(--tone-ease-out);
+  transition: transform var(--tone-dur-spring-snappy, 240ms)
+    var(--tone-ease-spring-snappy, var(--tone-ease-out));
 }
 
 .tone-color-picker-trigger[data-state="open"] .tone-color-picker-chevron {
@@ -120,6 +121,12 @@
 }
 
 .tone-color-picker-popover {
+  --tone-parent-radius: var(--tone-radius-lg);
+  --tone-parent-pad: 12px;
+  --tone-radius-concentric: max(
+    calc(var(--tone-parent-radius) - var(--tone-parent-pad) * var(--tone-g2-scale, 1)),
+    2px
+  );
   position: absolute;
   z-index: var(--tone-z-popover, 60);
   width: min(264px, calc(100vw - 16px));
@@ -298,6 +305,7 @@
   .tone-color-picker-format-btn[aria-checked="true"] {
   background-color: var(--tone-bg-elevated);
   border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
 }
 
 [data-tone-surface="solid"].tone-color-picker-format-btn[aria-checked="true"],
@@ -357,7 +365,7 @@
   height: var(--tone-control-h-sm, 32px);
   padding: 0 0.75rem;
   border: 1px solid var(--tone-border-control-soft, var(--tone-border-control));
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-input, var(--tone-bg-surface));
   color: var(--tone-ink);
@@ -390,7 +398,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--tone-border-control);
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-surface);
   color: var(--tone-ink-secondary);
@@ -398,7 +406,13 @@
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     background-color var(--tone-dur-micro) var(--tone-ease-out),
-    color var(--tone-dur-micro) var(--tone-ease-out);
+    color var(--tone-dur-micro) var(--tone-ease-out),
+    transform var(--tone-dur-press-out, 230ms) var(--tone-ease-press-release, var(--tone-ease-out));
+}
+
+.tone-color-picker-icon-btn:active:not(:disabled) {
+  transform: scale(var(--tone-press-scale-icon, 0.95));
+  transition-duration: var(--tone-dur-press-in, 90ms);
 }
 
 @media (hover: hover) {

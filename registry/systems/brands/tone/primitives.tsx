@@ -17060,7 +17060,10 @@ export function ToneTabPanel({
     <BaseTabs.Panel
       value={value}
       keepMounted={keepMounted}
-      className={toneCn("tone-focus tone-tab-panel-motion min-w-0 flex-1 outline-none", className)}
+      className={toneCn(
+        "tone-focus tone-tab-panel-motion min-w-0 flex-1 rounded-[var(--tone-radius-md)] outline-none",
+        className
+      )}
     >
       {children}
     </BaseTabs.Panel>
@@ -17209,8 +17212,8 @@ export function ToneTabs<T extends string>({
             "relative isolate max-w-full bg-transparent select-none",
             isFullWidth && !isVertical ? "flex w-full" : "inline-flex",
             isVertical
-              ? "shrink-0 flex-col items-stretch gap-1 overflow-visible py-0.5"
-              : "tone-no-scrollbar items-center gap-1 overflow-x-auto px-0.5 py-1.5",
+              ? "shrink-0 flex-col items-stretch gap-1 overflow-visible px-1 py-1.5"
+              : "tone-no-scrollbar items-center gap-1 overflow-x-auto scroll-px-2 px-1.5 py-2",
             !isVertical && hasEndOverflow && "tone-scroll-fade-r",
             className
           )}
@@ -17243,7 +17246,7 @@ export function ToneTabs<T extends string>({
                   liquidPill.onPointerDownItem(e, item.value);
                 }}
                 className={toneCn(
-                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-visible:z-10",
                   capsuleRadiusClass,
                   isVertical
                     ? "justify-between text-start"
@@ -27151,7 +27154,7 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
             role="group"
             data-orientation={orientation}
             className={toneCn(
-              "inline-flex gap-1.5 overflow-visible [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
+              "inline-flex gap-1.5 overflow-visible [&>*:focus-visible]:relative [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:relative [&>*:has(:focus-visible)]:z-10",
               isVertical ? "flex-col items-stretch" : "flex-row items-center",
               className
             )}
@@ -27178,7 +27181,7 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
               rest.onMouseLeave?.(e);
             }}
             className={toneCn(
-              "relative isolate inline-flex overflow-visible border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
+              "relative isolate inline-flex overflow-visible border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:relative [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:relative [&>*:has(:focus-visible)]:z-10",
               size === "lg" || size === "icon-lg"
                 ? "rounded-[calc(var(--tone-radius-md)*1.2)]"
                 : size === "sm" || size === "icon-sm" || size === "xs" || size === "icon-xs"
@@ -36655,7 +36658,7 @@ export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(func
           onScroll={updateScrollCue}
           style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
           className={toneCn(
-            "tone-scrollbar w-full overflow-x-auto",
+            "tone-scrollbar w-full overflow-x-auto scroll-p-2",
             bordered && "rounded-[inherit]",
             (stickyHeader || resolvedMaxHeight !== undefined) && "overflow-y-auto",
             scrollContainerClassName
@@ -36839,7 +36842,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
             type="button"
             onClick={onSort}
             className={toneCn(
-              "tone-focus tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]",
+              "tone-focus tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
               density !== "compact" && "tone-touch-target",
               inferredEnd && "flex-row-reverse"
             )}
@@ -36890,7 +36893,11 @@ export const ToneTableCell = React.forwardRef<
     <td
       ref={ref}
       data-slot="table-cell"
-      className={toneCn(padClass, "align-middle text-[var(--tone-ink-secondary)]", className)}
+      className={toneCn(
+        padClass,
+        "align-middle text-[var(--tone-ink-secondary)] [&_:focus-visible]:relative [&_:focus-visible]:z-10",
+        className
+      )}
       {...rest}
     />
   );
@@ -37196,7 +37203,7 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
           ref={mergeRefs(innerViewportRef, externalViewportRef)}
           style={horizontalMaskStyle}
           className={toneCn(
-            "tone-focus h-full w-full rounded-[inherit]",
+            "tone-focus tone-focus-inset scroll-p-2 h-full w-full rounded-[inherit]",
             overscroll === "contain" && "overscroll-contain",
             fadeEdges && showVertical && "tone-scroll-viewport-fade",
             viewportClassName
@@ -48888,7 +48895,7 @@ function ToneDataTableInner<T extends RowData>(
           <div
             ref={scrollWrapRef}
             onScroll={updateScrollCue}
-            className="tone-scrollbar overflow-x-auto rounded-[inherit]"
+            className="tone-scrollbar scroll-p-2 overflow-x-auto rounded-[inherit]"
           >
             <table className="tone-tabular w-full border-collapse text-start text-[length:var(--tone-text-caption)]">
               <thead>
@@ -48945,7 +48952,7 @@ function ToneDataTableInner<T extends RowData>(
                             type="button"
                             onClick={() => toggleSort(col.id)}
                             className={toneCn(
-                              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)]",
+                              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
                               density !== "compact" && "tone-touch-target",
                               col.align === "right" && "flex-row-reverse"
                             )}
@@ -49104,7 +49111,7 @@ function ToneDataTableInner<T extends RowData>(
                             key={col.id}
                             style={{ paddingTop: rowPadY, paddingBottom: rowPadY }}
                             className={toneCn(
-                              "px-3 whitespace-nowrap",
+                              "px-3 whitespace-nowrap [&_:focus-visible]:relative [&_:focus-visible]:z-10",
                               col.align === "right" ? "text-end" : "text-start",
                               col.hideBelowMd && "hidden md:table-cell"
                             )}

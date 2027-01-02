@@ -25,6 +25,12 @@
 }
 
 .tone-dialog-content {
+  --tone-parent-radius: var(--tone-radius-xl);
+  --tone-parent-pad: var(--tone-card-p, 20px);
+  --tone-radius-concentric: max(
+    calc(var(--tone-parent-radius) - var(--tone-parent-pad) * var(--tone-g2-scale, 1)),
+    2px
+  );
   position: fixed;
   top: 50%;
   left: 50%;
@@ -47,7 +53,7 @@
 
   @starting-style {
     opacity: 0;
-    transform: translate3d(0, 4px, 0) scale(0.97);
+    transform: translate3d(0, 6px, 0) scale(0.97);
   }
 }
 
@@ -114,7 +120,7 @@ dialog.tone-dialog-content::backdrop {
   height: var(--tone-control-h-sm, 32px);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--tone-radius-md);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: transparent;
   color: var(--tone-ink-secondary);
@@ -162,6 +168,12 @@ dialog.tone-dialog-content::backdrop {
 }
 
 .tone-popover-content {
+  --tone-parent-radius: var(--tone-radius-lg);
+  --tone-parent-pad: 12px;
+  --tone-radius-concentric: max(
+    calc(var(--tone-parent-radius) - var(--tone-parent-pad) * var(--tone-g2-scale, 1)),
+    2px
+  );
   z-index: var(--tone-z-popover, 60);
   min-width: 12rem;
   padding: 0.75rem;
@@ -249,6 +261,7 @@ dialog.tone-dialog-content::backdrop {
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   :is(.tone-dialog-content, .tone-popover-content, .tone-tooltip-content, .tone-toast-item) {
   border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-popover);
 }
 
 /* Sole Opaque Overlay Degradation Path ([data-tone-surface="solid"], Self & Descendant)

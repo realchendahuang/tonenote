@@ -1,7 +1,7 @@
 /* ==========================================================================
  * Tone UI · Zero-Hallucination Offline Screen Scaffolder (`tone.mjs scaffold`)
  *
- * Emits a complete, compile-ready, in-process 52-rule audited (0 MUST / 0 SHOULD)
+ * Emits a complete, compile-ready, in-process 53-rule audited (0 MUST / 0 SHOULD)
  * starter screen for all 8 Tone UI archetypes x 3 stacks (react | vue | html)
  * in <10ms, 100% offline.
  *

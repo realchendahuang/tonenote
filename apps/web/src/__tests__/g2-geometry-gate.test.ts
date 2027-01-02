@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { TONE_TOTAL_AUDIT_RULE_COUNT } from "../../../../packages/core/src/audit.ts";
 import {
   deriveToneOklchTheme,
   TONE_RADIUS_PRESETS,
@@ -10,6 +11,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 const REGISTRY_TONE_DIR = path.join(REPO_ROOT, "registry/systems/brands/tone");
 const REGISTRY_STYLES_DIR = path.join(REGISTRY_TONE_DIR, "styles");
 const TOKENS_CSS_PATH = path.join(REGISTRY_TONE_DIR, "tokens.css");
+const DESIGN_MD_PATH = path.join(REGISTRY_TONE_DIR, "DESIGN.md");
 const WEB_SRC_DIR = path.join(REPO_ROOT, "apps/web/src");
 const PACKAGES_CSS_SRC = path.join(REPO_ROOT, "packages/css/src");
 const PACKAGES_VUE_SRC = path.join(REPO_ROOT, "packages/vue/src");
@@ -465,5 +467,28 @@ describe("Permanent Apple G² Geometry Calibration & Zero-Miss Full-Repo Gate", 
       }
     }
     expect(violations, "Isolate ::-moz- pseudo-element rules from standard selectors").toEqual([]);
+  });
+
+  it("enforces zero constitution drift in DESIGN.md against live audit rule count and G² spec", () => {
+    const designMd = readFileSync(DESIGN_MD_PATH, "utf-8");
+
+    expect(
+      designMd,
+      `DESIGN.md must cite live TONE_TOTAL_AUDIT_RULE_COUNT (${TONE_TOTAL_AUDIT_RULE_COUNT})`
+    ).toMatch(new RegExp(`\\b${TONE_TOTAL_AUDIT_RULE_COUNT}\\b`));
+    expect(designMd, "DESIGN.md must not retain stale 52-rule audit counts").not.toMatch(
+      /\b52\s+(?:automated checks|Rules)\b|\b52-Rule\b/i
+    );
+    expect(designMd, "DESIGN.md must document --tone-g2-scale compensation").toContain(
+      "--tone-g2-scale"
+    );
+    expect(designMd, "DESIGN.md must document @supports (corner-shape: squircle)").toContain(
+      "@supports (corner-shape: squircle)"
+    );
+    expect(designMd, "DESIGN.md must document TONE-VIS-G2 runtime rule").toContain("TONE-VIS-G2");
+    expect(
+      designMd,
+      "DESIGN.md must document rounded-[inherit] corner-shape inheritance"
+    ).toContain("rounded-[inherit]");
   });
 });

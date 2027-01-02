@@ -137,10 +137,10 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
   },
   {
     id: "TONE-018",
-    level: "SHOULD",
+    level: "MUST",
     pattern: "tailwind-default-geometry",
     summary:
-      "Replace raw Tailwind default radii (rounded-xs..3xl, rounded-[Npx]), inline borderRadius pixel literals, shadows (shadow-xs..2xl), stale superellipse(1.35), and non-circular rounded-full capsules with --tone-radius-* / --tone-radius-pill / --tone-shadow-* tokens",
+      "Enforce Apple G² continuous geometry (MUST in all modes): ban raw Tailwind radii (rounded-xs..4xl, rounded-[Npx]), inline/CSS borderRadius pixel literals, stale superellipse(1.35), and non-circular rounded-full capsules; replace default Tailwind shadows (shadow-xs..2xl) with --tone-shadow-* tokens",
   },
   {
     id: "TONE-019",
@@ -454,12 +454,12 @@ export interface AuditBrandRulesInput {
   declaredVars?: ReadonlySet<string>;
   /**
    * Audit strictness mode:
-   * - `"standard"` (default): evaluates `TONE-001`..`TONE-017` and `TONE-021`..`TONE-024` (`MUST` structural locks).
-   * - `"align"`: enforces all 24 rules, escalating `TONE-018`..`TONE-020` to `MUST`.
+   * - `"standard"` (default): evaluates `TONE-001`..`TONE-017`, `TONE-018` Apple G² continuous geometry (radii, capsules, `superellipse`, raw `borderRadius`), and `TONE-021`..`TONE-024` (`MUST` structural locks).
+   * - `"align"`: enforces all 24 rules, escalating `TONE-018` shadows and `TONE-019`..`TONE-020` to `MUST`.
    */
   mode?: AuditComplianceMode;
   /**
-   * When `true` in `"standard"` mode, also evaluates `TONE-018`..`TONE-020` as `SHOULD` advisories.
+   * When `true` in `"standard"` mode, also evaluates `TONE-018` default Tailwind shadows and `TONE-019`..`TONE-020` as `SHOULD` advisories (G² geometry remains `MUST`).
    * Always enabled (at `MUST` severity) when `mode === "align"`.
    */
   includeAlignmentRules?: boolean;
@@ -1566,8 +1566,11 @@ const VOID_HTML_TAGS = new Set([
   "wbr",
 ]);
 
-const TW_DEFAULT_GEOMETRY_RE =
-  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\])|shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
+const TW_RAW_RADIUS_RE =
+  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|4xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\])))(?=$|[\s"'`,;)])/g;
+
+const TW_DEFAULT_SHADOW_RE =
+  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
 
 const INLINE_RAW_BORDER_RADIUS_RE =
   /(?<![A-Za-z0-9_-])borderRadius\s*:\s*(?:["']((?!0(?:px|rem)?["']|1px["']|9999px["'])\d+(?:\.\d+)?(?:px|rem))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
@@ -1613,6 +1616,7 @@ function isNonCircularRoundedFullPill(classText: string): boolean {
 
 interface G2GeometryAuditFindings {
   count: number;
+  rawRadiusFound: boolean;
   stale135Found: boolean;
   nonCircularPillFound: boolean;
   matches: string[];
@@ -1626,6 +1630,7 @@ function findG2GeometryViolations(
   classExprs: readonly LocatedSpan[]
 ): G2GeometryAuditFindings {
   let count = 0;
+  let rawRadiusFound = false;
   let stale135Found = false;
   let nonCircularPillFound = false;
   const matches: string[] = [];
@@ -1656,12 +1661,19 @@ function findG2GeometryViolations(
     CSS_RAW_BORDER_RADIUS_RE.lastIndex = 0;
     let rm: RegExpExecArray | null;
     while ((rm = CSS_RAW_BORDER_RADIUS_RE.exec(cssClean)) !== null) {
+      rawRadiusFound = true;
       record(cssClean, rm.index, `border-radius: ${rm[1]}`);
     }
 
     const applyRe = /@apply\s+([^;{}]+);/g;
     let am: RegExpExecArray | null;
     while ((am = applyRe.exec(cssClean)) !== null) {
+      TW_RAW_RADIUS_RE.lastIndex = 0;
+      let trm: RegExpExecArray | null;
+      while ((trm = TW_RAW_RADIUS_RE.exec(am[1]!)) !== null) {
+        rawRadiusFound = true;
+        record(cssClean, am.index + trm.index, trm[1]!);
+      }
       if (isNonCircularRoundedFullPill(am[1]!)) {
         nonCircularPillFound = true;
         record(cssClean, am.index, "rounded-full (non-circular capsule)");
@@ -1680,10 +1692,18 @@ function findG2GeometryViolations(
     INLINE_RAW_BORDER_RADIUS_RE.lastIndex = 0;
     let bm: RegExpExecArray | null;
     while ((bm = INLINE_RAW_BORDER_RADIUS_RE.exec(codeClean)) !== null) {
+      rawRadiusFound = true;
       record(codeClean, bm.index, `borderRadius: ${bm[1] ?? bm[2]}`);
     }
 
     for (const expr of classExprs) {
+      TW_RAW_RADIUS_RE.lastIndex = 0;
+      let trm: RegExpExecArray | null;
+      while ((trm = TW_RAW_RADIUS_RE.exec(expr.text)) !== null) {
+        rawRadiusFound = true;
+        record(codeClean, expr.index + trm.index, trm[1]!);
+      }
+
       STALE_SUPERELLIPSE_135_RE.lastIndex = 0;
       let sm: RegExpExecArray | null;
       while ((sm = STALE_SUPERELLIPSE_135_RE.exec(expr.text)) !== null) {
@@ -1705,6 +1725,7 @@ function findG2GeometryViolations(
 
   return {
     count,
+    rawRadiusFound,
     stale135Found,
     nonCircularPillFound,
     matches,
@@ -2616,17 +2637,31 @@ function inspectAlignmentSignalsFromClean(
   classExprs: LocatedSpan[],
   jsxStylingBlocks: JsTagStylingBlock[]
 ): AlignmentSignalInspection {
-  // 1. Raw Tailwind default geometry (radii + shadows)
+  // 1. Apple G² continuous geometry (raw radii, stale superellipse(1.35), non-circular rounded-full pills)
   let rawGeometryCount = 0;
   const rawGeometryMatches: string[] = [];
   const seenGeom = new Set<string>();
   let firstGeometryLine: number | undefined;
   let firstGeometrySnippet: string | undefined;
 
+  const g2Geom = findG2GeometryViolations(codeClean, cssClean, classExprs);
+  if (g2Geom.count > 0) {
+    rawGeometryCount += g2Geom.count;
+    firstGeometryLine = g2Geom.firstLine;
+    firstGeometrySnippet = g2Geom.firstSnippet;
+    for (const hit of g2Geom.matches) {
+      if (!seenGeom.has(hit)) {
+        seenGeom.add(hit);
+        if (rawGeometryMatches.length < 6) rawGeometryMatches.push(hit);
+      }
+    }
+  }
+
+  // 1b. Raw Tailwind default shadows (`shadow-xs..2xl`)
   for (const expr of classExprs) {
-    TW_DEFAULT_GEOMETRY_RE.lastIndex = 0;
+    TW_DEFAULT_SHADOW_RE.lastIndex = 0;
     let m: RegExpExecArray | null;
-    while ((m = TW_DEFAULT_GEOMETRY_RE.exec(expr.text)) !== null) {
+    while ((m = TW_DEFAULT_SHADOW_RE.exec(expr.text)) !== null) {
       const cls = m[1]!;
       rawGeometryCount++;
       if (firstGeometryLine === undefined) {
@@ -2644,9 +2679,9 @@ function inspectAlignmentSignalsFromClean(
     const applyRe = /@apply\s+([^;{}]+);/g;
     let am: RegExpExecArray | null;
     while ((am = applyRe.exec(cssClean)) !== null) {
-      TW_DEFAULT_GEOMETRY_RE.lastIndex = 0;
+      TW_DEFAULT_SHADOW_RE.lastIndex = 0;
       let m: RegExpExecArray | null;
-      while ((m = TW_DEFAULT_GEOMETRY_RE.exec(am[1]!)) !== null) {
+      while ((m = TW_DEFAULT_SHADOW_RE.exec(am[1]!)) !== null) {
         const cls = m[1]!;
         rawGeometryCount++;
         if (firstGeometryLine === undefined) {
@@ -2657,22 +2692,6 @@ function inspectAlignmentSignalsFromClean(
           seenGeom.add(cls);
           if (rawGeometryMatches.length < 6) rawGeometryMatches.push(cls);
         }
-      }
-    }
-  }
-
-  // 1b. Apple G² continuous capsule discipline: stale superellipse(1.35) & non-circular rounded-full pills
-  const g2Geom = findG2GeometryViolations(codeClean, cssClean, classExprs);
-  if (g2Geom.count > 0) {
-    rawGeometryCount += g2Geom.count;
-    if (firstGeometryLine === undefined && g2Geom.firstLine !== undefined) {
-      firstGeometryLine = g2Geom.firstLine;
-      firstGeometrySnippet = g2Geom.firstSnippet;
-    }
-    for (const hit of g2Geom.matches) {
-      if (!seenGeom.has(hit)) {
-        seenGeom.add(hit);
-        if (rawGeometryMatches.length < 6) rawGeometryMatches.push(hit);
       }
     }
   }
@@ -4051,8 +4070,10 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       jsxStylingBlocks
     );
 
-    // TONE-018: Raw Tailwind default radii & shadows, stale superellipse(1.35), and non-circular rounded-full capsules
+    // TONE-018: Apple G² geometry (MUST in all modes) + default Tailwind shadows (SHOULD in advisory, MUST in align)
     if (signals.rawGeometryMatches.length > 0) {
+      const hasG2Violation = Boolean(g2GeomStandalone && g2GeomStandalone.count > 0);
+      const geomLevel: Rfc2119Level = hasG2Violation ? "MUST" : alignLevel;
       const geomHints: string[] = [];
       if (g2GeomStandalone?.stale135Found) {
         geomHints.push("upgrade stale `superellipse(1.35)` to G² capsule `superellipse(1.06)`");
@@ -4065,9 +4086,9 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       const extraHint = geomHints.length > 0 ? ` (${geomHints.join("; ")})` : "";
       pushViolation(
         "TONE-018",
-        alignLevel,
+        geomLevel,
         "tailwind-default-geometry",
-        `${alignLevel} replace raw Tailwind default geometry utilities or stale G² capsule styles (${signals.rawGeometryMatches.join(", ")}) with Tone UI radius/shadow tokens (\`rounded-[var(--tone-radius-md)]\`, \`rounded-[var(--tone-radius-pill)]\`, \`shadow-[var(--tone-shadow-card)]\`, etc.)${extraHint} or run \`tone.mjs fix --write\`.`,
+        `${geomLevel} replace raw Tailwind default geometry utilities or stale G² capsule styles (${signals.rawGeometryMatches.join(", ")}) with Tone UI radius/shadow tokens (\`rounded-[var(--tone-radius-md)]\`, \`rounded-[var(--tone-radius-pill)]\`, \`shadow-[var(--tone-shadow-card)]\`, etc.)${extraHint} or run \`tone.mjs fix --write\`.`,
         {
           line: signals.firstGeometryLine,
           snippet: signals.firstGeometrySnippet,
@@ -4192,9 +4213,15 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       );
     }
   } else {
-    // Standard mode advisory guards for G² continuous capsule, P1-10 native dialogs, P1-11 CJK IME safety, and P1-09 vertical jump hazards (non-breaking SHOULD warnings)
+    // Standard mode: Apple G² continuous geometry (`TONE-018`) is ALWAYS enforced as MUST;
+    // P1-10 native dialogs, P1-11 CJK IME safety, and P1-09 vertical jump hazards remain SHOULD advisories.
     if (g2GeomStandalone && g2GeomStandalone.count > 0) {
       const hints: string[] = [];
+      if (g2GeomStandalone.rawRadiusFound) {
+        hints.push(
+          "replace raw Tailwind or pixel border-radius literals with Tone UI G² tokens (`rounded-[var(--tone-radius-sm|md|lg|xl)]` / `var(--tone-radius-*)`)"
+        );
+      }
       if (g2GeomStandalone.stale135Found) {
         hints.push(
           "upgrade deprecated `superellipse(1.35)` to Apple G² capsule `superellipse(1.06)`"
@@ -4207,9 +4234,9 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       }
       pushViolation(
         "TONE-018",
-        "SHOULD",
+        "MUST",
         "tailwind-default-geometry",
-        `SHOULD ${hints.join(" and ")} (${g2GeomStandalone.matches.join(", ")}); run \`tone.mjs fix --write\` to autofix safely.`,
+        `MUST ${hints.join("; ")} (${g2GeomStandalone.matches.join(", ")}); run \`tone.mjs fix --write\` to autofix safely.`,
         {
           line: g2GeomStandalone.firstLine,
           snippet: g2GeomStandalone.firstSnippet,

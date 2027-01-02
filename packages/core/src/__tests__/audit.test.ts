@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "../index.ts";
+import { applyToneCodemod, auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "../index.ts";
 import { ACTIVE_LOCALE_PREFIX_REGEX } from "../locales.ts";
 import { formatFontImports } from "../token-extractor.ts";
 import { formatToneNumber } from "../web/format.ts";
@@ -576,6 +576,52 @@ describe("Tone UI Anti-Hodgepodge Compliance Locks (TONE-007 MUST, TONE-021..023
         css: `.foo { font-weight: 700; }`,
       });
       expect(singleRule.violations.some((v) => v.ruleId === "TONE-003")).toBe(true);
+    });
+
+    it("enforces Apple G² geometry (TONE-018) as default MUST in standard mode and autofixes raw radii", () => {
+      const badCases: Array<{ label: string; code?: string; css?: string }> = [
+        { label: "raw rounded-xs", code: `<div className="rounded-xs p-2">A</div>` },
+        { label: "raw rounded-sm", code: `<div className="rounded-sm p-2">A</div>` },
+        { label: "raw rounded-4xl", code: `<div className="rounded-4xl p-2">A</div>` },
+        { label: "directional rounded-t-lg", code: `<div className="rounded-t-lg p-2">A</div>` },
+        { label: "arbitrary rounded-[12px]", code: `<div className="rounded-[12px] p-2">A</div>` },
+        {
+          label: "inline borderRadius string px",
+          code: `<div style={{ borderRadius: "14px" }}>A</div>`,
+        },
+        {
+          label: "inline borderRadius numeric px",
+          code: `<div style={{ borderRadius: 14 }}>A</div>`,
+        },
+        { label: "CSS raw border-radius px", css: `.card { border-radius: 12px; }` },
+        { label: "stale superellipse(1.35)", css: `.pill { corner-shape: superellipse(1.35); }` },
+        {
+          label: "non-circular rounded-full capsule",
+          code: `<span className="inline-flex items-center gap-1 rounded-full px-3 py-1">Tag</span>`,
+        },
+      ];
+
+      for (const item of badCases) {
+        const res = auditBrandComplianceRules({ slug: "tone", code: item.code, css: item.css });
+        expect(res.passed, `expected default-mode TONE-018 MUST fail for: ${item.label}`).toBe(
+          false
+        );
+        const hit = res.violations.find((v) => v.ruleId === "TONE-018");
+        expect(hit, `expected TONE-018 for: ${item.label}`).toBeDefined();
+        expect(hit?.level).toBe("MUST");
+      }
+
+      const rawTwCode = `<div className="rounded-xs rounded-sm rounded-t-lg rounded-[12px] rounded-4xl">OK</div>`;
+      const fixed = applyToneCodemod(rawTwCode, ".tsx");
+      expect(fixed.changed).toBe(true);
+      expect(fixed.code).toBe(
+        `<div className="rounded-[var(--tone-radius-sm)] rounded-[var(--tone-radius-sm)] rounded-t-[var(--tone-radius-md)] rounded-[var(--tone-radius-md)] rounded-[var(--tone-radius-xl)]">OK</div>`
+      );
+      expect(
+        auditBrandComplianceRules({ slug: "tone", code: fixed.code }).violations.filter(
+          (v) => v.ruleId === "TONE-018"
+        )
+      ).toEqual([]);
     });
   });
 });

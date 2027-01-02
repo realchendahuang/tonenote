@@ -480,7 +480,7 @@ const billing = ref("yearly");
       'NO filler subtitles ("Manage your settings here" / "在这里管理您的…") or `01 · WORKSPACE` numbered eyebrows (`TONE-013`, `P0-07`).',
       "NO nested bordered cards inside `ToneSettingsSection`; use whitespace or recessed `--tone-bg-subtle` (`TONE-020`, `P0-04`).",
       "NO `window.alert()` / `window.confirm()` on save or reset; use `toneToast` + Undo or `ToneConfirmDialog` (`TONE-019`, `P1-10`).",
-      "NO `bg-indigo-*` / `bg-white` / `rounded-lg` Tailwind defaults; use Tone components & `--tone-*` tokens (`TONE-011`, `TONE-018`).",
+      "G² MUST: NO `bg-white` / `rounded-lg` / `rounded-[Npx]` / inline `borderRadius: Npx`; use `--tone-radius-*` (`--tone-g2-scale`), `rounded-[inherit]` for flush inner surfaces, and `r <= min(w,h)*0.42` (`TONE-011`, `TONE-018`).",
     ],
     skeletons: {
       react: `import * as React from "react";
@@ -798,7 +798,7 @@ const range = ref("7d");
     ],
     vetoes: [
       "NO border-in-border cards inside the sidebar or list rows; separate panes with a single hairline or `--tone-bg-sidebar` (`TONE-020`).",
-      "NO `rounded-full` on rectangular filter chips or nav items (use `rounded-[var(--tone-radius-pill)]` or `--tone-radius-md`, `TONE-018`).",
+      "G² MUST: NO `rounded-full` on rectangular filter chips/bars (use `rounded-[var(--tone-radius-pill)]` `1.06` or `--tone-radius-sm`/`md`, keeping `r <= min(w,h)*0.42`; `rounded-full` 1:1 circles only, `TONE-018`).",
       "Always provide a crisp `ToneEmptyState` with 1 recovery action when search filters return 0 matches.",
       "Keep sidebar chrome persistent and hide scrollbars with `.tone-no-scrollbar` (`P0-04`, `P1-09`).",
     ],
@@ -1277,7 +1277,7 @@ export function LandingPage() {
         <section className="grid gap-4 md:grid-cols-3">
           <ToneCard><ToneCardHeader><ToneCardTitle>Token Discipline</ToneCardTitle></ToneCardHeader><ToneCardContent>100% semantic CSS variables across Light and Dark modes.</ToneCardContent></ToneCard>
           <ToneCard><ToneCardHeader><ToneCardTitle>G² Continuity</ToneCardTitle></ToneCardHeader><ToneCardContent>Superellipse corners and optical alignment by default.</ToneCardContent></ToneCard>
-          <ToneCard><ToneCardHeader><ToneCardTitle>52-Rule Gate</ToneCardTitle></ToneCardHeader><ToneCardContent>Automated static, visual, and motion compliance checks.</ToneCardContent></ToneCard>
+          <ToneCard><ToneCardHeader><ToneCardTitle>53-Rule Gate</ToneCardTitle></ToneCardHeader><ToneCardContent>Automated static, visual, and motion compliance checks.</ToneCardContent></ToneCard>
         </section>
       </main>
     </div>
@@ -1301,7 +1301,7 @@ import ToneCard from "@/components/tone/ToneCard.vue";
     <section class="grid gap-4 md:grid-cols-3">
       <ToneCard>Token discipline across Light & Dark modes.</ToneCard>
       <ToneCard>Apple G² continuous corners by default.</ToneCard>
-      <ToneCard>Automated 52-rule compliance gates.</ToneCard>
+      <ToneCard>Automated 53-rule compliance gates.</ToneCard>
     </section>
   </main>
 </template>`,
@@ -1313,7 +1313,7 @@ import ToneCard from "@/components/tone/ToneCard.vue";
     <section class="tone-metric-grid">
       <article class="tone-card"><h2>Token Discipline</h2></article>
       <article class="tone-card"><h2>G² Continuity</h2></article>
-      <article class="tone-card"><h2>52-Rule Gate</h2></article>
+      <article class="tone-card"><h2>53-Rule Gate</h2></article>
     </section>
   </main>
 </body>`,

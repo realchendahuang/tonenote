@@ -1024,6 +1024,16 @@ function validateG2GeometryGate(): void {
     }
   }
 
+  const designMdPath = join(ROOT, "registry/systems/brands/tone/DESIGN.md");
+  if (existsSync(designMdPath)) {
+    const designMd = readFileSync(designMdPath, "utf-8");
+    if (!designMd.includes("--tone-g2-scale") || !designMd.includes("TONE-VIS-G2")) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/DESIGN.md": constitution drifted — must document --tone-g2-scale and TONE-VIS-G2'
+      );
+    }
+  }
+
   const toneRegDir = join(ROOT, "apps/web/public/r/tone");
   if (!existsSync(toneRegDir)) return;
 

@@ -2,6 +2,8 @@
 const props = withDefaults(
   defineProps<{
     modelValue?: string;
+    size?: "sm" | "md" | "lg";
+    surface?: "default" | "soft" | "ghost" | "underline";
     placeholder?: string;
     rows?: number;
     disabled?: boolean;
@@ -10,6 +12,8 @@ const props = withDefaults(
     submitOnEnter?: boolean;
   }>(),
   {
+    size: "md",
+    surface: "default",
     rows: 3,
     disabled: false,
     invalid: false,
@@ -46,6 +50,8 @@ function handleKeyDown(event: KeyboardEvent) {
     :rows="rows"
     :disabled="disabled"
     class="tone-textarea"
+    :data-size="size"
+    :data-surface="surface !== 'default' ? surface : undefined"
     :data-invalid="invalid ? 'true' : undefined"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-invalid="invalid ? 'true' : undefined"

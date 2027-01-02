@@ -65,7 +65,7 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       pattern: "layout-glass-spam",
     });
     expect(byId.get("TONE-018")).toMatchObject({
-      level: "SHOULD",
+      level: "MUST",
       pattern: "tailwind-default-geometry",
     });
     expect(byId.get("TONE-019")).toMatchObject({
@@ -94,7 +94,7 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
     });
   });
 
-  it("enforces TONE-018..020 in align/advisory modes while preserving 100% backward-compatible default mode", () => {
+  it("enforces G² geometry as MUST in standard mode while keeping shadows and TONE-019..020 scoped to advisory/align modes", () => {
     const alignmentHeavyCode = [
       `export function HalfAlignedCard() {`,
       `  return (`,
@@ -110,15 +110,30 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       `}`,
     ].join("\n");
 
-    // 1. Default mode: TONE-001..017 only (100% backward compatible)
+    // 1. Default mode: raw Tailwind radius (`rounded-xl`) triggers TONE-018 as MUST immediately
     const defaultRes = auditBrandComplianceRules({ slug: "tone", code: alignmentHeavyCode });
-    expect(defaultRes.passed).toBe(true);
-    expect(defaultRes.violations).toEqual([]);
+    expect(defaultRes.passed).toBe(false);
+    expect(defaultRes.mustCount).toBe(1);
+    expect(defaultRes.violations).toHaveLength(1);
+    expect(defaultRes.violations[0]).toMatchObject({
+      ruleId: "TONE-018",
+      level: "MUST",
+      matches: ["rounded-xl"],
+    });
 
-    // 2. Advisory mode (`includeAlignmentRules: true`): emits TONE-018..020 as SHOULD
+    // 1b. Non-G² alignment heuristics (shadow-md, raw native controls, nested cards) stay backward-compatible in default mode
+    const nonG2AlignmentCode = alignmentHeavyCode.replace(
+      "rounded-xl",
+      "rounded-[var(--tone-radius-lg)]"
+    );
+    const nonG2DefaultRes = auditBrandComplianceRules({ slug: "tone", code: nonG2AlignmentCode });
+    expect(nonG2DefaultRes.passed).toBe(true);
+    expect(nonG2DefaultRes.violations).toEqual([]);
+
+    // 2. Advisory mode (`includeAlignmentRules: true`): non-G² shadow + TONE-019..020 emit as SHOULD
     const advisoryRes = auditBrandComplianceRules({
       slug: "tone",
-      code: alignmentHeavyCode,
+      code: nonG2AlignmentCode,
       includeAlignmentRules: true,
     });
     expect(advisoryRes.passed).toBe(true);
@@ -131,7 +146,18 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
     ]);
     expect(advisoryRes.violations.every((v) => v.level === "SHOULD")).toBe(true);
 
-    // 3. Strict align mode (`mode: "align"`): escalates TONE-018..020 to MUST
+    // 2b. Advisory mode with a G² radius violation still enforces TONE-018 as MUST
+    const advisoryWithG2Res = auditBrandComplianceRules({
+      slug: "tone",
+      code: alignmentHeavyCode,
+      includeAlignmentRules: true,
+    });
+    expect(advisoryWithG2Res.passed).toBe(false);
+    expect(advisoryWithG2Res.mustCount).toBe(1);
+    expect(advisoryWithG2Res.shouldCount).toBe(2);
+    expect(advisoryWithG2Res.violations.find((v) => v.ruleId === "TONE-018")?.level).toBe("MUST");
+
+    // 3. Strict align mode (`mode: "align"`): escalates all of TONE-018..020 to MUST
     const alignRes = auditBrandComplianceRules({
       slug: "tone",
       code: alignmentHeavyCode,
@@ -217,11 +243,11 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
     // 1. Stale superellipse(1.35) in CSS, inline style, custom property, and arbitrary class
     const staleCss = `.pill { border-radius: 9999px; corner-shape: superellipse(1.35); }`;
     const stdCssAudit = auditBrandComplianceRules({ slug: "tone", css: staleCss });
-    expect(stdCssAudit.passed).toBe(true);
-    expect(stdCssAudit.shouldCount).toBe(1);
+    expect(stdCssAudit.passed).toBe(false);
+    expect(stdCssAudit.mustCount).toBe(1);
     expect(stdCssAudit.violations[0]).toMatchObject({
       ruleId: "TONE-018",
-      level: "SHOULD",
+      level: "MUST",
       matches: ["superellipse(1.35)"],
     });
 
@@ -265,10 +291,10 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
     ].join("\n");
 
     const stdCodeAudit = auditBrandComplianceRules({ slug: "tone", code: capsuleCode });
-    expect(stdCodeAudit.passed).toBe(true);
+    expect(stdCodeAudit.passed).toBe(false);
     expect(stdCodeAudit.violations.find((v) => v.ruleId === "TONE-018")).toMatchObject({
       ruleId: "TONE-018",
-      level: "SHOULD",
+      level: "MUST",
       matches: expect.arrayContaining([
         "superellipse(1.35)",
         "rounded-full (non-circular capsule)",

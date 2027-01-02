@@ -403,7 +403,7 @@ function buildStartMd(origin: string, version: string): string {
     "P0-02": "1 concern/screen.",
     "P0-03": "Work first; silent defaults.",
     "P0-04":
-      "Space>borders; overlay glass; G² (`superellipse(1.75)` rects, `--tone-radius-pill` `1.06` pills, `rounded-full` 1:1).",
+      "Space>borders; overlay glass; G² MUST (`superellipse(1.75)`, `--tone-radius-pill` `1.06`, `rounded-full` 1:1, `rounded-[inherit]`).",
     "P0-05": "1 CTA; 90/9/1; no glow.",
     "P0-06": "Icons/form first.",
     "P0-07": "No filler/`01 ·`/`Acme`; `<Verb> <Obj>`.",
@@ -431,7 +431,7 @@ ${p0Lines}
 
 ## Task Triage
 - **Micro-edit**: Edit (+ \`api/<slug>.md\`); skip critic.
-- **New screen**: \`tone.mjs plan "<goal>"\` (<=6KB) + \`tone.mjs scaffold <archetype>\` (0-err starter) or \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` (<=4) -> \`audit --fix --write\` -> \`/r/tone/guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
+- **New screen**: \`tone.mjs plan "<goal>"\` (<=6KB) + \`tone.mjs scaffold <archetype>\` or \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` (<=4) -> \`audit --fix --write\` -> \`guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
 - **Align**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\` + \`stacks/<id>.md\`.
 - **Audit/Team**: \`/r/tone/guides/review-dispatch.md\` (\`--role reviewer\`) · \`/r/tone/guides/multi-agent.md\`.
 - **Internals**: \`/r/tone/docs/<slug>.md\` (\`--internals\`) + \`/packs/tone/DESIGN.md\`.
@@ -483,7 +483,7 @@ Load \`${origin}/packs/tone/tone.css\` + \`<div class="tone-app">\`. Bare \`h1-h
 | :--- | :--- | :--- | :--- |
 ${tokenRows}
 
-Geometry: \`--tone-radius-md\` (\`10px\`), \`--tone-radius-lg\` (\`16px\`, \`superellipse(1.75)\`), \`--tone-radius-pill\` (\`superellipse(1.06)\` capsules; \`rounded-full\` 1:1 circles only), \`--tone-shadow-card\`.
+Geometry (G² MUST): \`--tone-radius-{sm,md,lg,xl}\` (\`--tone-g2-scale: 1.55\`, \`superellipse(1.75)\`, \`r<=0.42*min\`), \`--tone-radius-pill\` (\`superellipse(1.06)\`), \`rounded-full\` (1:1), \`rounded-[inherit]\`, \`--tone-shadow-card\`.
 
 ## 3. Golden 15 Components (\`/r/tone/api/<slug>.md\`, zero \`@radix-ui/*\`)
 1. [\`button\`](/r/tone/api/button.md): \`<ToneButton variant="primary" loading={busy}>Save</ToneButton>\`
@@ -1397,6 +1397,7 @@ Self-hosted font presets: \`${origin}/r/tone/fonts.json\` (\`fonts-harmony.json\
     "--tone-radius-xl",
     "--tone-radius-pill",
     "--tone-corner-shape",
+    "--tone-g2-scale",
     "--tone-radius-concentric",
   ];
   const shadowTokens = [
@@ -1423,10 +1424,13 @@ Self-hosted font presets: \`${origin}/r/tone/fonts.json\` (\`fonts-harmony.json\
 
 > Auto-extracted from \`tokens.css\`. Apple G² continuous squircle + Shadow-Borders (Light) + 1px specular rim (Dark).
 
-## Radii & Concentric Geometry
+## Radii & Concentric G² Geometry (\`MUST\`)
 | Token | Value | Notes |
 | :--- | :--- | :--- |
-${radiusTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` | ${t === "--tone-corner-shape" ? "Apple G² squircle on rects (default `:where(*)`)" : t === "--tone-radius-pill" ? "Continuous capsule (`superellipse(1.06)`); use `rounded-full` (`round`) for 1:1 circles only" : "Concentric ladder"} |`).join("\n")}
+${radiusTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` | ${t === "--tone-corner-shape" ? "Apple G² squircle on rects (default `:where(*)`)" : t === "--tone-g2-scale" ? "Optical compensation (`1` fallback; `1.55` under `@supports (corner-shape: squircle)`, `1.35/1.65/1.75` presets)" : t === "--tone-radius-pill" ? "Continuous capsule (`superellipse(1.06)`); `rounded-full` (`round`) strictly for 1:1 circles" : t === "--tone-radius-concentric" ? "G²-scaled concentric `max(2px, R_outer - pad * var(--tone-g2-scale, 1))`" : "Concentric ladder (nominal -> ×`--tone-g2-scale`)"} |`).join("\n")}
+
+- **Control Size-to-Radius Ladder**: \`xs\` (\`--tone-radius-sm\`), \`sm\` (\`calc(var(--tone-radius-md)*0.8)\`), \`md\` (\`--tone-radius-md\`), \`lg\` (\`calc(var(--tone-radius-md)*1.2)\`).
+- **Flush Nesting & Zero Clamping**: Flush inner clips/headers use \`rounded-[inherit]\` (\`corner-shape: inherit\`). Non-pill rects **MUST** keep \`r <= min(w,h) * 0.42\` so short bars never clamp into bulgy pseudo-capsules (use \`--tone-radius-sm\` or \`--tone-radius-pill\`).
 
 ## Shadows & Specular Catchlights
 | Token | Light | Dark |
@@ -1542,21 +1546,21 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 > P0 Axioms: \`P0-01\` Occam's Razor · \`P0-02\` Separation of Concerns · \`P0-03\` Essential First, Advanced on Demand · \`P0-04\` Space Over Chrome & Honest Surfaces · \`P0-05\` Single Focus. Rules: \`TONE-007\`, \`TONE-018\`, \`TONE-020\`–\`TONE-024\`. Token values at \`${origin}/r/tone/tokens/elevation.md\`.
 
 ## Separation of Concerns & Above-the-Fold Task Discipline (\`P0-02\` · \`P0-03\` · \`P0-05\`)
-- **Product Workspaces (Tools / Admin / Lists)**: Give each view one clear concern and put the first row of real content directly above the fold (\`1440×900\`). Compress title, scope, status, and global filters into a compact header bar; **never** burn first-screen space on welcome banners, marketing slogans, or unrelated billing/admin panels. Keep showcase and daily workspace separate; show each metric once; keep **one primary CTA per view** and demote secondary actions.
-- **Brand / Persuasion Pages**: Pick the hero skeleton before writing copy (avoid reflexive 50/50 left-text / right-box splits); keep title, real product slice (\`input -> artifact\`), and single primary CTA interlocked above the fold.
+- **Product Workspaces**: One concern per view; first row of real content above the fold (\`1440×900\`). Compress title, scope, status, and filters into one header bar — never burn first-screen space on welcome banners or unrelated admin panels. Show each metric once; keep **one primary CTA per view**.
+- **Brand / Persuasion Pages**: Pick the hero skeleton before copy (avoid reflexive 50/50 splits); keep title, real product slice (\`input -> artifact\`), and single primary CTA interlocked above the fold.
 
-## Space Over Nested Borders (\`P0-01\` · \`P0-04\` \`MUST NOT\` Wireframe Nesting)
-- Every container, icon box, badge, and divider must earn its place — delete anything removable without hurting comprehension or action.
-- Separate sections with proximity, whitespace, typographic weight, and soft tonal fills (\`--tone-bg-subtle\` vs \`--tone-bg-surface\`).
-- **NEVER** stack \`background -> outer card -> inner card -> icon box + pill\` nested bordered chrome. Inside \`.tone-app\`, nested \`.tone-card .tone-card\` auto-heals to borderless \`--tone-bg-subtle\`.
+## Space Over Nested Borders (\`P0-01\` · \`P0-04\` \`MUST NOT\`)
+- Delete any container, icon box, badge, or divider removable without hurting comprehension. Separate sections with whitespace, weight, and tonal fills (\`--tone-bg-subtle\` vs \`--tone-bg-surface\`).
+- **NEVER** nest bordered cards (\`outer card -> inner card -> icon box + pill\`). Inside \`.tone-app\`, nested \`.tone-card .tone-card\` auto-heals to borderless \`--tone-bg-subtle\`.
 
 ## Silent Defaults & On-Demand Disclosure (\`P0-03\`)
-- Auto-inferred routine defaults (timezone, currency, locale, standard environment prefs) **MUST** apply silently and live in Settings — never take a hint banner or collapsed card row in primary onboarding or main workflows.
-- Conditional fields and advanced controls stay neatly folded until triggered (\`ToneCollapse\`, \`ToneSheet\`, detail pane, or mode selection).
+- Auto-inferred defaults (timezone, currency, locale) apply silently in Settings — never take a hint banner in primary workflows. Fold conditional/advanced controls into \`ToneCollapse\`, \`ToneSheet\`, or detail panes.
 
-## Concentric Apple G² Squircle Geometry & Overlay-Only Glass (\`P0-04\`)
-- Rectangular cards (\`16px\` \`--tone-radius-lg\`), inputs (\`10px\` \`--tone-radius-md\`), and overlays (\`22px\` \`--tone-radius-xl\`) inherit \`--tone-corner-shape: superellipse(1.75)\`; nested radii obey \`R_inner = max(2px, R_outer - pad)\`; horizontal pills/capsules use \`rounded-[var(--tone-radius-pill)]\` (\`superellipse(1.06)\`) while \`rounded-full\` (\`corner-shape: round\`) is reserved strictly for 1:1 circles (avatars, dots, thumbs, spinners, square circular buttons).
-- Keep layout cards, sidebars, tables, forms, bars (\`.tone-glass-bar\`), overlays (\`.tone-glass-floating\`), and switcher pills (\`.tone-glass-pill-active\`) crisp opaque neutral; reserve \`.tone-glass-media\` (\`<ToneGlass media />\`) strictly for small controls over photos, maps, or video.
+## Concentric Apple G² Squircle Geometry (\`MUST\` · \`TONE-018\` / \`TONE-VIS-G2\`)
+- **G² Is Default \`MUST\`**: Zero raw Tailwind radii (\`rounded-xs..3xl\`, \`rounded-[Npx]\`), zero inline \`borderRadius: Npx\`, zero stale \`superellipse(1.35)\`, and zero non-1:1 \`rounded-full\` pills.
+- **Optical Compensation**: Under \`@supports (corner-shape: squircle)\`, \`--tone-g2-scale\` (\`1.55\` default; \`1.35/1.65/1.75\` presets) scales \`--tone-radius-{sm,md,lg,xl}\` (\`6/10/16/22px\` -> \`9.3/15.5/24.8/34.1px\`) so \`superellipse(1.75)\` matches Apple 45° softness. Nested radii obey \`R_inner = max(2px, R_outer - pad * var(--tone-g2-scale, 1))\`; flush inner clips use \`rounded-[inherit]\` (\`corner-shape: inherit\`).
+- **Capsules, Circles & Zero Clamping**: Horizontal pills/badges/tracks use \`rounded-[var(--tone-radius-pill)]\` (\`superellipse(1.06)\`); \`rounded-full\` (\`round\`) is strictly for 1:1 circles. Non-pill rects keep \`r <= min(w,h) * 0.42\` (never clamp short bars into pseudo-capsules).
+- **Overlay-Only Glass**: Keep cards, sidebars, tables, forms, \`.tone-glass-bar\`, \`.tone-glass-floating\`, and \`.tone-glass-pill-active\` opaque neutral; reserve \`.tone-glass-media\` strictly over photos/maps/video.
 
 ## Density, Z-Index, Scrollbars & CSS Floor
 - At most one \`[data-tone-density="compact"|"default"|"spacious"]\` per view; use \`--tone-z-base..tooltip\` (\`0..80\`, never \`z-[9999]\`).

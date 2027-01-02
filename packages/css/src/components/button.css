@@ -207,6 +207,14 @@
   padding: 0;
 }
 
+.tone-btn[data-size="icon-xs"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  border-radius: var(--tone-radius-sm);
+}
+
 .tone-btn[data-size="icon-sm"] {
   width: var(--tone-control-h-sm, 32px);
   height: var(--tone-control-h-sm, 32px);
@@ -322,6 +330,14 @@
   margin-block-start: -1px;
 }
 
+.tone-btn-group > .tone-btn:focus-visible {
+  z-index: 10;
+}
+
+.tone-btn-group[data-attached="true"] > .tone-btn:is(:hover, :active) {
+  z-index: 1;
+}
+
 @media (hover: none), (pointer: coarse) {
   .tone-btn:not([data-size]):not([data-variant="link"]),
   .tone-btn[data-size="xs"],
@@ -332,6 +348,7 @@
   }
 
   .tone-btn[data-size="icon"],
+  .tone-btn[data-size="icon-xs"],
   .tone-btn[data-size="icon-sm"],
   .tone-btn[data-size="icon-lg"] {
     min-width: 2.75rem;

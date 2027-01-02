@@ -58,8 +58,8 @@
   background-color: var(--tone-primary);
   transform-origin: left center;
   transition:
-    transform var(--tone-dur-surface) var(--tone-ease-out),
-    width var(--tone-dur-surface) var(--tone-ease-out);
+    transform var(--tone-dur-surface) var(--tone-ease-drawer, var(--tone-ease-out)),
+    width var(--tone-dur-surface) var(--tone-ease-drawer, var(--tone-ease-out));
 }
 
 [dir="rtl"] .tone-progress-bar,
@@ -237,6 +237,11 @@
     animation: none !important;
   }
 
+  .tone-skeleton::after {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
   .tone-skeleton-fade-in {
     transition: none !important;
   }
@@ -245,6 +250,11 @@
 [data-tone-motion="instant"] .tone-skeleton::after,
 [data-tone-motion="instant"] .tone-skeleton-fade-in {
   animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-skeleton::after {
+  display: none !important;
+  opacity: 0 !important;
 }
 
 [data-tone-motion="instant"] .tone-skeleton-fade-in {

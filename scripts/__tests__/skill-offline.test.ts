@@ -455,15 +455,17 @@ describe("100% Offline-Capable tone.mjs (embedded SSOT L0/L1 snapshot + auto-fal
     );
 
     const auditBefore = await runCli(compiledCliPath, ["audit", sampleFile, "--json"], { env });
-    expect(auditBefore.status).toBe(0);
+    expect(auditBefore.status).toBe(1);
     const beforeJson = JSON.parse(auditBefore.stdout) as {
+      mustCount: number;
       shouldCount: number;
       findings: Array<{ violations: Array<{ ruleId: string; level: string }> }>;
     };
-    expect(beforeJson.shouldCount).toBe(2);
-    expect(beforeJson.findings[0]?.violations.map((v) => v.ruleId)).toEqual([
-      "TONE-018",
-      "TONE-019",
+    expect(beforeJson.mustCount).toBe(1);
+    expect(beforeJson.shouldCount).toBe(1);
+    expect(beforeJson.findings[0]?.violations.map((v) => `${v.ruleId}:${v.level}`)).toEqual([
+      "TONE-018:MUST",
+      "TONE-019:SHOULD",
     ]);
 
     const fixRes = await runCli(compiledCliPath, ["fix", sampleFile, "--write", "--json"], { env });

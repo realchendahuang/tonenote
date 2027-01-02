@@ -17,10 +17,17 @@
   --tone-control-h-sm-base: 26px;
   --tone-control-h-md-base: 30px;
   --tone-control-h-lg-base: 36px;
-  --tone-control-h: 30px;
-  --tone-control-h-sm: 26px;
-  --tone-control-h-md: 30px;
-  --tone-control-h-lg: 36px;
+  --tone-control-h: max(30px, calc(var(--tone-text-base, 15px) * 2));
+  --tone-control-h-sm: max(26px, calc(var(--tone-text-sm, 13px) * 2));
+  --tone-control-h-md: max(30px, calc(var(--tone-text-base, 15px) * 2));
+  --tone-control-h-lg: max(36px, calc(var(--tone-text-lg, 17px) * 2.05));
+  --tone-btn-px-xs: 8px;
+  --tone-btn-px-sm: 10px;
+  --tone-btn-px-md: 13px;
+  --tone-btn-px-lg: 16px;
+  --tone-input-px-sm: 10px;
+  --tone-input-px-md: 12px;
+  --tone-input-px-lg: 12px;
   --tone-row-py: 6px;
   --tone-card-p: 14px;
   --tone-gap-inline: 4px;
@@ -34,10 +41,17 @@
   --tone-control-h-sm-base: 32px;
   --tone-control-h-md-base: 36px;
   --tone-control-h-lg-base: 42px;
-  --tone-control-h: 36px;
-  --tone-control-h-sm: 32px;
-  --tone-control-h-md: 36px;
-  --tone-control-h-lg: 42px;
+  --tone-control-h: max(36px, calc(var(--tone-text-base, 15px) * 2.15));
+  --tone-control-h-sm: max(32px, calc(var(--tone-text-sm, 13px) * 2.05));
+  --tone-control-h-md: max(36px, calc(var(--tone-text-base, 15px) * 2.15));
+  --tone-control-h-lg: max(42px, calc(var(--tone-text-lg, 17px) * 2.15));
+  --tone-btn-px-xs: 10px;
+  --tone-btn-px-sm: 12px;
+  --tone-btn-px-md: 16px;
+  --tone-btn-px-lg: 20px;
+  --tone-input-px-sm: 12px;
+  --tone-input-px-md: 14px;
+  --tone-input-px-lg: 14px;
   --tone-row-py: 10px;
   --tone-card-p: 20px;
   --tone-gap-inline: 6px;
@@ -51,10 +65,17 @@
   --tone-control-h-sm-base: 38px;
   --tone-control-h-md-base: 44px;
   --tone-control-h-lg-base: 48px;
-  --tone-control-h: 44px;
-  --tone-control-h-sm: 38px;
-  --tone-control-h-md: 44px;
-  --tone-control-h-lg: 48px;
+  --tone-control-h: max(44px, calc(var(--tone-text-base, 15px) * 2.25));
+  --tone-control-h-sm: max(38px, calc(var(--tone-text-sm, 13px) * 2.15));
+  --tone-control-h-md: max(44px, calc(var(--tone-text-base, 15px) * 2.25));
+  --tone-control-h-lg: max(48px, calc(var(--tone-text-lg, 17px) * 2.25));
+  --tone-btn-px-xs: 12px;
+  --tone-btn-px-sm: 14px;
+  --tone-btn-px-md: 18px;
+  --tone-btn-px-lg: 22px;
+  --tone-input-px-sm: 14px;
+  --tone-input-px-md: 16px;
+  --tone-input-px-lg: 16px;
   --tone-row-py: 14px;
   --tone-card-p: 24px;
   --tone-gap-inline: 8px;
@@ -293,6 +314,14 @@
     --tone-radius-md: calc(10px * var(--tone-g2-scale));
     --tone-radius-lg: calc(16px * var(--tone-g2-scale));
     --tone-radius-xl: calc(22px * var(--tone-g2-scale));
+  }
+
+  /* Compact density (30px md / 26px sm controls): prevent 15.5px superellipse(1.75) from clamping into pseudo-capsules while keeping xs < sm < md < lg monotonic (9.3 / 10.85 / 13.56 / 16.27px) */
+  :is(
+    [data-tone-density="compact"]:not([data-tone-radius]),
+    [data-tone-density="compact"][data-tone-radius="md"]
+  ) {
+    --tone-radius-md: calc(8.75px * var(--tone-g2-scale));
   }
 
   [data-tone-radius="lg"] {

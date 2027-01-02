@@ -270,7 +270,7 @@ export function TooltipThumb(): React.ReactElement {
     <div className="flex w-full max-w-[200px] flex-col items-center gap-2">
       {/* Inverted floating tooltip bubble */}
       <div className="relative flex flex-col items-center">
-        <div className="flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 shadow-[var(--tone-shadow-md)]">
+        <div className="flex h-8 items-center gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-primary)] px-3 shadow-[var(--tone-shadow-md)]">
           <SpecimenBar tone="on-primary" width="w-16" height="h-1.5" />
           <SpecimenDot tone="on-primary" size="xs" className="opacity-60" />
         </div>
@@ -323,7 +323,7 @@ export function DropdownMenuThumb(): React.ReactElement {
   return (
     <div className="flex w-full max-w-[196px] flex-col items-start gap-1.5">
       {/* Trigger button geometry */}
-      <div className="flex h-6 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2 shadow-[var(--tone-shadow-xs)]">
+      <div className="flex h-6 items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2 shadow-[var(--tone-shadow-xs)]">
         <MoreHorizontal
           aria-hidden="true"
           className="size-3.5 text-[var(--tone-ink)]"
@@ -612,7 +612,7 @@ export function TourThumb(): React.ReactElement {
       <div aria-hidden="true" className="absolute inset-0 bg-[var(--tone-scrim)]" />
 
       {/* Highlighted spotlight cutout target */}
-      <div className="absolute start-3 top-3 z-10 flex h-8 w-20 items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-info-solid)] bg-[var(--tone-bg-surface)] px-2 shadow-[var(--tone-shadow-focus)]">
+      <div className="absolute start-3 top-3 z-10 flex h-8 w-20 items-center justify-center gap-1.5 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-info-solid)] bg-[var(--tone-bg-surface)] px-2 shadow-[var(--tone-shadow-focus)]">
         <SpecimenDot tone="info" size="xs" />
         <SpecimenBar tone="ink" width="w-9" height="h-1.5" />
       </div>
@@ -1247,7 +1247,7 @@ export function ActionSheetThumb(): React.ReactElement {
           </div>
         </div>
 
-        <div className="flex h-7 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] shadow-[var(--tone-shadow-sm)]">
+        <div className="flex h-7 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] shadow-[var(--tone-shadow-sm)]">
           <SpecimenBar tone="secondary" width="w-12" height="h-1.5" />
         </div>
       </div>
@@ -1639,7 +1639,7 @@ export function StickyActionBarThumb(): React.ReactElement {
           <span className="flex size-7 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
             <Heart aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           </span>
-          <span className="flex h-7 w-16 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)]">
+          <span className="flex h-7 w-16 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]">
             <SpecimenBar tone="on-primary" width="w-9" height="h-1.5" />
           </span>
         </div>

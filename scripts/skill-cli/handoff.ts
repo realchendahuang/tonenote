@@ -1346,7 +1346,7 @@ export async function runHandoff(
       principlesCharter:
         "P0-01..P0-07 veto decoration/filler; P1-08..P1-11 enforce keyboard, motion, recovery & WCAG AA floor.",
       cornersRule:
-        "Canonical G² Continuous Corners: superellipse(1.75) rects, rounded-[var(--tone-radius-pill)] -> superellipse(1.06) capsules, rounded-full strictly for 1:1 circles only.",
+        "Canonical G² Continuous Corners (MUST): superellipse(1.75) rects (--tone-g2-scale optical compensation, r <= min(w,h)*0.42 zero-clamping), rounded-[inherit] for flush inner clips, rounded-[var(--tone-radius-pill)] -> superellipse(1.06) capsules, rounded-full strictly for 1:1 circles only.",
       tokensRule:
         "--tone-* semantic tokens only (zero #hex/rgb()/raw Tailwind scales/transition-all/@radix-ui/*; overlay-only glass).",
       contextBudget:

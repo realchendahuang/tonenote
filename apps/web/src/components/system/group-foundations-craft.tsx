@@ -639,7 +639,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
                       copy(layer.token, `var(${layer.token})`);
                     }}
                     className={[
-                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-2.5 py-1.5 text-left transition-colors sm:min-h-[36px]",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border px-2.5 py-1.5 text-left transition-colors sm:min-h-[36px]",
                       selected
                         ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                         : "border-transparent bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -894,7 +894,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
               {/* Solid sticky bar (.tone-glass-bar) */}
               <ToneGlass
                 tier="bar"
-                rounded="lg"
+                rounded="md"
                 className="flex flex-wrap items-center justify-between gap-2 border-[var(--tone-rail)] px-3.5 py-2"
               >
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -981,7 +981,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                           type="button"
                           onClick={() => setSelectedMenu(item.id)}
                           className={[
-                            "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                            "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                             active
                               ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1251,7 +1251,7 @@ function ElevationTopic({
               {/* Real mini UI surface representation for each tier */}
               <div className="my-2">
                 {step.id === "xs" && (
-                  <div className="inline-flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[var(--tone-ink)]">
+                  <div className="inline-flex h-8 items-center gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[var(--tone-ink)]">
                     <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span className="h-1.5 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/35" />
                   </div>
@@ -1263,7 +1263,7 @@ function ElevationTopic({
                   </div>
                 )}
                 {step.id === "soft" && (
-                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
                     <Layers
                       size={13}
                       strokeWidth={TONE_ICON_STROKE}
@@ -1288,7 +1288,7 @@ function ElevationTopic({
                 )}
                 {step.id === "popover" && (
                   <div className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-1.5 shadow-[var(--tone-shadow-xs)]">
-                    <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-1">
+                    <div className="flex items-center justify-between gap-2 rounded-[calc(var(--tone-radius-sm)*0.7)] bg-[var(--tone-bg-subtle)] px-1.5 py-1">
                       <span className="h-1.5 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/40" />
                       <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-muted)]">
                         ⌘E
@@ -1702,7 +1702,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
                     setPopoverOpen((v) => !v);
                     setActiveLayer("popover");
                   }}
-                  className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-2.5 py-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]"
+                  className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-2.5 py-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]"
                 >
                   <span>
                     {t("角色：{v0}", "Role: {v0}", {
@@ -1798,7 +1798,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("toast")}
             style={{ zIndex: 70 }}
             className={[
-              "tone-focus absolute right-3 bottom-14 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color] sm:bottom-3",
+              "tone-focus absolute right-3 bottom-14 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color] sm:bottom-3",
               layerHighlight("toast"),
             ].join(" ")}
           >
@@ -1990,7 +1990,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                     type="button"
                     onClick={() => setActiveNav(item.id)}
                     className={[
-                      "tone-focus flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                      "tone-focus flex w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                       active
                         ? "tone-nav-item-active"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

@@ -19,6 +19,7 @@ const props = withDefaults(
     options: readonly ToneSelectOption[];
     placeholder?: string;
     size?: "sm" | "md" | "lg";
+    surface?: "default" | "soft" | "ghost" | "underline";
     disabled?: boolean;
     invalid?: boolean;
     id?: string;
@@ -27,6 +28,7 @@ const props = withDefaults(
   {
     placeholder: "Select…",
     size: "md",
+    surface: "default",
     disabled: false,
     invalid: false,
   }
@@ -205,6 +207,7 @@ onUnmounted(() => {
       :aria-activedescendant="activeDescendantId"
       :aria-invalid="invalid ? 'true' : undefined"
       :data-size="size"
+      :data-surface="surface !== 'default' ? surface : undefined"
       :data-state="open ? 'open' : 'closed'"
       :data-invalid="invalid ? 'true' : undefined"
       :data-disabled="disabled ? 'true' : undefined"

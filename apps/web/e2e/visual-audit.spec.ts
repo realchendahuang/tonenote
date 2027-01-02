@@ -2531,6 +2531,28 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               `${currentRoute}: rectangular <${el.tagName.toLowerCase()}> (r=${rad.toFixed(1)}px) fell back to corner-shape: ${cs}`
             );
           }
+
+          // Clamped non-pill superellipse(1.75) bars/controls (r >= minSide/2 - 0.5) deform into bulgy pseudo-capsules
+          const minSide = Math.min(r.width, r.height);
+          const hasVisibleBorder =
+            (Number.parseFloat(st.borderTopWidth || "0") > 0 && st.borderTopStyle !== "none") ||
+            (Number.parseFloat(st.borderBottomWidth || "0") > 0 && st.borderBottomStyle !== "none");
+          const hasVisibleBg =
+            st.backgroundColor !== "rgba(0, 0, 0, 0)" && st.backgroundColor !== "transparent";
+          const hasVisibleShadow = st.boxShadow !== "none" && st.boxShadow.length > 0;
+          if (
+            cs === "superellipse(1.75)" &&
+            rad > 2 &&
+            rad < 100 &&
+            minSide >= 24 &&
+            aspect > 1.25 &&
+            rad >= minSide / 2 - 0.5 &&
+            (hasVisibleBorder || hasVisibleBg || hasVisibleShadow)
+          ) {
+            out.push(
+              `${currentRoute}: clamped superellipse(1.75) <${el.tagName.toLowerCase()}> (${Math.round(r.width)}x${Math.round(r.height)}, r=${rad.toFixed(1)}px >= ${(minSide / 2 - 0.5).toFixed(1)}px) deforms into a bulgy pseudo-capsule`
+            );
+          }
         }
         return out;
       }, route);
@@ -2571,5 +2593,301 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     }
 
     expect(failures, "TONE-VIS-G2 Apple G² geometry invariants").toEqual([]);
+  });
+
+  test("TONE-VIS-MULTI-AXIS: compact/spacious density and 18px font-size preserve G² radii and zero overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const failures: string[] = [];
+    const routes = [
+      "/zh/components/button",
+      "/zh/components/input",
+      "/zh/components/card",
+      "/zh/components/table",
+    ] as const;
+
+    const matrix = [
+      { label: "compact-light", density: "compact", fontSize: null, mode: "light" as const },
+      { label: "compact-dark", density: "compact", fontSize: null, mode: "dark" as const },
+      { label: "spacious-light", density: "spacious", fontSize: null, mode: "light" as const },
+      { label: "font18-light", density: null, fontSize: "18", mode: "light" as const },
+    ] as const;
+
+    let compactBtnHeight = 0;
+    let spaciousBtnHeight = 0;
+
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      for (const cfg of matrix) {
+        await applyThemeMode(page, cfg.mode);
+        await page.evaluate(
+          ({ density, fontSize }) => {
+            const html = document.documentElement;
+            if (density) html.setAttribute("data-tone-density", density);
+            else html.removeAttribute("data-tone-density");
+            if (fontSize) html.setAttribute("data-tone-font-size", fontSize);
+            else html.removeAttribute("data-tone-font-size");
+            void html.offsetHeight;
+          },
+          { density: cfg.density, fontSize: cfg.fontSize }
+        );
+        await page.waitForTimeout(80);
+
+        const metrics = await page.evaluate(
+          ({ currentRoute, label, fontSize }) => {
+            const out: string[] = [];
+            const overflow = document.documentElement.scrollWidth - window.innerWidth;
+            if (overflow > 2) {
+              out.push(`${currentRoute} [${label}]: horizontal overflow +${overflow}px`);
+            }
+            const rootCs = getComputedStyle(document.documentElement);
+            const g2Scale = Number.parseFloat(rootCs.getPropertyValue("--tone-g2-scale").trim());
+            if (!Number.isFinite(g2Scale) || g2Scale < 1.35) {
+              out.push(`${currentRoute} [${label}]: lost --tone-g2-scale (${g2Scale})`);
+            }
+            if (fontSize) {
+              const uiFont = Number.parseFloat(
+                rootCs.getPropertyValue("--tone-ui-font-size").trim()
+              );
+              if (!Number.isFinite(uiFont) || uiFont < 17.5) {
+                out.push(
+                  `${currentRoute} [${label}]: --tone-ui-font-size expected 18px, got ${uiFont}px`
+                );
+              }
+            }
+
+            let btnH = 0;
+            if (currentRoute === "/zh/components/button") {
+              const btn = document.querySelector<HTMLElement>('#preview button[data-size="md"]');
+              if (btn) {
+                const r = btn.getBoundingClientRect();
+                btnH = r.height;
+                const st = getComputedStyle(btn);
+                const cs = st.getPropertyValue("corner-shape").trim();
+                const rad = Number.parseFloat(st.borderTopLeftRadius || "0");
+                if (cs !== "superellipse(1.75)") {
+                  out.push(`${currentRoute} [${label}]: md button corner-shape="${cs}"`);
+                }
+                if (rad < 10) {
+                  out.push(`${currentRoute} [${label}]: md button radius collapsed (${rad}px)`);
+                }
+              }
+            }
+            if (currentRoute === "/zh/components/card") {
+              const card = document.querySelector<HTMLElement>('#preview [data-slot="card"]');
+              if (card) {
+                const st = getComputedStyle(card);
+                const cs = st.getPropertyValue("corner-shape").trim();
+                const rad = Number.parseFloat(st.borderTopLeftRadius || "0");
+                if (cs !== "superellipse(1.75)" || rad < 13) {
+                  out.push(
+                    `${currentRoute} [${label}]: card G² drift (cs="${cs}", r=${rad.toFixed(1)}px)`
+                  );
+                }
+              }
+            }
+            return { out, btnH };
+          },
+          { currentRoute: route, label: cfg.label, fontSize: cfg.fontSize }
+        );
+
+        failures.push(...metrics.out);
+        if (route === "/zh/components/button" && cfg.label === "compact-light") {
+          compactBtnHeight = metrics.btnH;
+        }
+        if (route === "/zh/components/button" && cfg.label === "spacious-light") {
+          spaciousBtnHeight = metrics.btnH;
+        }
+      }
+      // Reset multi-axis attributes between routes
+      await page.evaluate(() => {
+        document.documentElement.removeAttribute("data-tone-density");
+        document.documentElement.removeAttribute("data-tone-font-size");
+      });
+    }
+
+    if (compactBtnHeight > 0 && spaciousBtnHeight > 0 && !(compactBtnHeight < spaciousBtnHeight)) {
+      failures.push(
+        `density axis did not scale button height: compact=${compactBtnHeight}px vs spacious=${spaciousBtnHeight}px`
+      );
+    }
+
+    expect(failures, "TONE-VIS-MULTI-AXIS density & optical font-size invariants").toEqual([]);
+  });
+
+  test("TONE-VIS-G2-FALLBACK: Safari/non-corner-shape fallback restores nominal 6/10/16/22px geometry", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const failures: string[] = [];
+
+    for (const route of ["/zh/components/button", "/zh/components/card"] as const) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.evaluate(() => {
+        document.documentElement.setAttribute("data-tone-corner-mode", "round");
+        void document.documentElement.offsetHeight;
+      });
+      await page.waitForTimeout(80);
+
+      const issues = await page.evaluate((currentRoute) => {
+        const out: string[] = [];
+        const isRoundShape = (cs: string) => cs === "round" || cs === "superellipse(1)";
+        const rootCs = getComputedStyle(document.documentElement);
+        const g2Scale = Number.parseFloat(rootCs.getPropertyValue("--tone-g2-scale").trim());
+        const sm = Number.parseFloat(rootCs.getPropertyValue("--tone-radius-sm").trim());
+        const md = Number.parseFloat(rootCs.getPropertyValue("--tone-radius-md").trim());
+        const lg = Number.parseFloat(rootCs.getPropertyValue("--tone-radius-lg").trim());
+        const xl = Number.parseFloat(rootCs.getPropertyValue("--tone-radius-xl").trim());
+
+        if (Math.abs(g2Scale - 1) > 0.01) {
+          out.push(`${currentRoute} [fallback]: expected --tone-g2-scale=1, got ${g2Scale}`);
+        }
+        if (
+          Math.abs(sm - 6) > 0.5 ||
+          Math.abs(md - 10) > 0.5 ||
+          Math.abs(lg - 16) > 0.5 ||
+          Math.abs(xl - 22) > 0.5
+        ) {
+          out.push(
+            `${currentRoute} [fallback]: nominal tokens drifted (sm=${sm}, md=${md}, lg=${lg}, xl=${xl}, expected 6/10/16/22)`
+          );
+        }
+
+        if (currentRoute === "/zh/components/button") {
+          const btn = document.querySelector<HTMLElement>('#preview button[data-size="md"]');
+          if (!btn) {
+            out.push(`${currentRoute} [fallback]: missing md button`);
+          } else {
+            const st = getComputedStyle(btn);
+            const r = Number.parseFloat(st.borderTopLeftRadius || "0");
+            const cs = st.getPropertyValue("corner-shape").trim();
+            if (Math.abs(r - 10) > 0.5) {
+              out.push(
+                `${currentRoute} [fallback]: md button expected ~10px, got ${r.toFixed(1)}px`
+              );
+            }
+            if (!isRoundShape(cs)) {
+              out.push(`${currentRoute} [fallback]: md button expected round, got "${cs}"`);
+            }
+          }
+        }
+
+        if (currentRoute === "/zh/components/card") {
+          const card = document.querySelector<HTMLElement>('#preview [data-slot="card"]');
+          if (!card) {
+            out.push(`${currentRoute} [fallback]: missing [data-slot="card"]`);
+          } else {
+            const st = getComputedStyle(card);
+            const r = Number.parseFloat(st.borderTopLeftRadius || "0");
+            const cs = st.getPropertyValue("corner-shape").trim();
+            if (Math.abs(r - 16) > 0.5 && Math.abs(r - 10) > 0.5) {
+              out.push(
+                `${currentRoute} [fallback]: card expected nominal 16px (or 10px), got ${r.toFixed(1)}px`
+              );
+            }
+            if (!isRoundShape(cs)) {
+              out.push(`${currentRoute} [fallback]: card expected round, got "${cs}"`);
+            }
+          }
+        }
+
+        return out;
+      }, route);
+
+      failures.push(...issues);
+      await page.evaluate(() => {
+        document.documentElement.removeAttribute("data-tone-corner-mode");
+      });
+    }
+
+    expect(failures, "TONE-VIS-G2-FALLBACK nominal geometry invariants").toEqual([]);
+  });
+
+  test("TONE-VIS-FOCUS-RING: :focus-visible controls inside ButtonGroup, Card, and Table remain unclipped", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const failures: string[] = [];
+    const routes = [
+      "/zh/components/button-group",
+      "/zh/components/card",
+      "/zh/components/table",
+    ] as const;
+
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.waitForTimeout(120);
+
+      // Focus the first interactive control inside #preview using real keyboard Tab so :focus-visible activates
+      const targetReady = await page.evaluate(() => {
+        const preview = document.querySelector<HTMLElement>("#preview");
+        if (!preview) return false;
+        const candidate = Array.from(
+          preview.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), [tabindex="0"]'
+          )
+        ).find((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 12 && r.height > 12;
+        });
+        if (!candidate) return false;
+        // Place a temporary focus sentinel right before preview or focus preview itself, then Tab into candidate
+        preview.setAttribute("tabindex", "-1");
+        preview.focus();
+        return true;
+      });
+
+      if (!targetReady) continue;
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(60);
+
+      const focusIssues = await page.evaluate((currentRoute) => {
+        const out: string[] = [];
+        const preview = document.querySelector<HTMLElement>("#preview");
+        const active = document.activeElement as HTMLElement | null;
+        if (!preview || !active || !preview.contains(active)) {
+          return out;
+        }
+        const st = getComputedStyle(active);
+        const hasRing =
+          (st.boxShadow !== "none" && st.boxShadow.length > 0) ||
+          (st.outlineStyle !== "none" && Number.parseFloat(st.outlineWidth || "0") > 0);
+        if (!hasRing) {
+          out.push(
+            `${currentRoute}: focused <${active.tagName.toLowerCase()}> "${(active.textContent || "").trim().slice(0, 24)}" has no visible focus ring (boxShadow="${st.boxShadow}", outline="${st.outline}")`
+          );
+        }
+
+        const er = active.getBoundingClientRect();
+        let anc = active.parentElement;
+        while (anc && anc !== preview && anc !== document.body) {
+          const ast = getComputedStyle(anc);
+          const clipsX = ast.overflowX === "hidden" || ast.overflowX === "clip";
+          const clipsY = ast.overflowY === "hidden" || ast.overflowY === "clip";
+          if (clipsX || clipsY) {
+            const ar = anc.getBoundingClientRect();
+            const clippedLeft = clipsX && er.left - ar.left < 1.5;
+            const clippedRight = clipsX && ar.right - er.right < 1.5;
+            const clippedTop = clipsY && er.top - ar.top < 1.5;
+            const clippedBottom = clipsY && ar.bottom - er.bottom < 1.5;
+            if (clippedLeft || clippedRight || clippedTop || clippedBottom) {
+              out.push(
+                `${currentRoute}: focus ring on <${active.tagName.toLowerCase()}> "${(active.textContent || "").trim().slice(0, 20)}" clipped by overflow-${clipsX && clipsY ? "xy" : clipsX ? "x" : "y"} ancestor <${anc.tagName.toLowerCase()} class="${anc.className.slice(0, 40)}">`
+              );
+              break;
+            }
+          }
+          anc = anc.parentElement;
+        }
+        return out;
+      }, route);
+
+      failures.push(...focusIssues);
+    }
+
+    expect(failures, "TONE-VIS-FOCUS-RING unclipped focus halo invariants").toEqual([]);
   });
 });

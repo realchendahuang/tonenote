@@ -11,6 +11,8 @@
   display: flex;
   flex-direction: column;
   transition:
+    translate var(--tone-dur-press-out, 230ms) var(--tone-ease-spring-snappy, var(--tone-ease-out)),
+    background-color var(--tone-dur-control) var(--tone-ease-out),
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out),
     transform var(--tone-dur-press-out, 230ms) var(--tone-ease-press-release, var(--tone-ease-out));
@@ -28,10 +30,15 @@
   cursor: pointer;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .tone-card[data-interactive="true"]:hover {
+    translate: 0 -1px;
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
+  }
+
+  .tone-card[data-interactive="true"][data-variant="subtle"]:hover {
+    background-color: var(--tone-bg-card);
   }
 
   :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -41,8 +48,21 @@
 }
 
 .tone-card[data-interactive="true"]:active {
+  translate: 0 0;
   transform: scale(var(--tone-press-scale-card, 0.99));
   transition-duration: var(--tone-dur-press-in, 90ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-card[data-interactive="true"]:hover,
+  .tone-card[data-interactive="true"]:active {
+    translate: none !important;
+  }
+}
+
+[data-tone-motion="instant"] .tone-card[data-interactive="true"]:hover,
+[data-tone-motion="instant"] .tone-card[data-interactive="true"]:active {
+  translate: none !important;
 }
 
 .tone-card[data-interactive="true"]:focus-visible {

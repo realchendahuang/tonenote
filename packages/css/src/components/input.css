@@ -91,6 +91,65 @@
   resize: vertical;
 }
 
+.tone-textarea[data-size="sm"] {
+  min-height: 4.25rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: calc(var(--tone-radius-md) * 0.8);
+}
+
+.tone-textarea[data-size="lg"] {
+  min-height: 6.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: calc(var(--tone-radius-md) * 1.2);
+}
+
+/* Surface variants parity with React ToneInput / ToneTextarea */
+.tone-input[data-surface="soft"],
+.tone-textarea[data-surface="soft"] {
+  border-color: transparent;
+  background-color: var(--tone-bg-subtle);
+  box-shadow: none;
+}
+
+.tone-input[data-surface="ghost"],
+.tone-textarea[data-surface="ghost"] {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.tone-input[data-surface="underline"],
+.tone-textarea[data-surface="underline"] {
+  border-width: 0 0 1px 0;
+  border-radius: 0;
+  border-color: var(--tone-border-control);
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.tone-input[data-surface="underline"]:is(:focus, :focus-visible),
+.tone-textarea[data-surface="underline"]:is(:focus, :focus-visible) {
+  border-color: var(--tone-control-accent, var(--tone-accent));
+  box-shadow: 0 1px 0 0 var(--tone-control-accent, var(--tone-accent));
+}
+
+.tone-input[data-surface="underline"]:is([data-invalid="true"], [aria-invalid="true"]),
+.tone-textarea[data-surface="underline"]:is([data-invalid="true"], [aria-invalid="true"]) {
+  border-color: var(--tone-danger);
+}
+
+.tone-input[data-surface="underline"]:is([data-invalid="true"], [aria-invalid="true"]):is(
+    :focus,
+    :focus-visible
+  ),
+.tone-textarea[data-surface="underline"]:is([data-invalid="true"], [aria-invalid="true"]):is(
+    :focus,
+    :focus-visible
+  ) {
+  border-color: var(--tone-danger);
+  box-shadow: 0 1px 0 0 var(--tone-danger);
+}
+
 .tone-input::placeholder,
 .tone-textarea::placeholder {
   color: var(--tone-ink-faint);
@@ -156,6 +215,16 @@
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-micro) var(--tone-ease-out),
     background-color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-input-group[data-size="sm"] {
+  min-height: var(--tone-control-h-sm, 32px);
+  border-radius: calc(var(--tone-radius-md) * 0.8);
+}
+
+.tone-input-group[data-size="lg"] {
+  min-height: var(--tone-control-h-lg, 42px);
+  border-radius: calc(var(--tone-radius-md) * 1.2);
 }
 
 @media (hover: hover) {

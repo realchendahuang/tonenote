@@ -44,7 +44,10 @@ export function ToneTabPanel({
     <BaseTabs.Panel
       value={value}
       keepMounted={keepMounted}
-      className={toneCn("tone-focus tone-tab-panel-motion min-w-0 flex-1 outline-none", className)}
+      className={toneCn(
+        "tone-focus tone-tab-panel-motion min-w-0 flex-1 rounded-[var(--tone-radius-md)] outline-none",
+        className
+      )}
     >
       {children}
     </BaseTabs.Panel>
@@ -193,8 +196,8 @@ export function ToneTabs<T extends string>({
             "relative isolate max-w-full bg-transparent select-none",
             isFullWidth && !isVertical ? "flex w-full" : "inline-flex",
             isVertical
-              ? "shrink-0 flex-col items-stretch gap-1 overflow-visible py-0.5"
-              : "tone-no-scrollbar items-center gap-1 overflow-x-auto px-0.5 py-1.5",
+              ? "shrink-0 flex-col items-stretch gap-1 overflow-visible px-1 py-1.5"
+              : "tone-no-scrollbar items-center gap-1 overflow-x-auto scroll-px-2 px-1.5 py-2",
             !isVertical && hasEndOverflow && "tone-scroll-fade-r",
             className
           )}
@@ -227,7 +230,7 @@ export function ToneTabs<T extends string>({
                   liquidPill.onPointerDownItem(e, item.value);
                 }}
                 className={toneCn(
-                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-visible:z-10",
                   capsuleRadiusClass,
                   isVertical
                     ? "justify-between text-start"

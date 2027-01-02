@@ -184,11 +184,14 @@ const EXACT_UTILITY_MAP: ReadonlyMap<string, UtilityMapping> = new Map([
   ["divide-neutral-200", { to: "divide-[var(--tone-border)]", isColor: true }],
 
   // Geometry (squircle radius tokens)
+  ["rounded-xs", { to: "rounded-[var(--tone-radius-sm)]", isColor: false }],
+  ["rounded-sm", { to: "rounded-[var(--tone-radius-sm)]", isColor: false }],
   ["rounded-md", { to: "rounded-[var(--tone-radius-sm)]", isColor: false }],
   ["rounded-lg", { to: "rounded-[var(--tone-radius-md)]", isColor: false }],
   ["rounded-xl", { to: "rounded-[var(--tone-radius-lg)]", isColor: false }],
   ["rounded-2xl", { to: "rounded-[var(--tone-radius-xl)]", isColor: false }],
   ["rounded-3xl", { to: "rounded-[var(--tone-radius-xl)]", isColor: false }],
+  ["rounded-4xl", { to: "rounded-[var(--tone-radius-xl)]", isColor: false }],
 
   // Elevation shadows
   ["shadow-xs", { to: "shadow-[var(--tone-shadow-xs)]", isColor: false }],
@@ -209,6 +212,35 @@ const EXACT_UTILITY_MAP: ReadonlyMap<string, UtilityMapping> = new Map([
 ]);
 
 const CODEMOD_SUB12_TEXT_RE = /^text-\[(?:length:)?(\d+(?:\.\d+)?|\.\d+)(px|rem)\](\/\S+)?$/i;
+const CODEMOD_DIR_RADIUS_RE =
+  /^rounded-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-(xs|sm|md|lg|xl|2xl|3xl|4xl)$/;
+const CODEMOD_PX_RADIUS_RE =
+  /^rounded(?:-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?-\[(\d+(?:\.\d+)?)(px|rem)\]$/i;
+
+function mapRadiusScaleToToneVar(scale: string): string {
+  switch (scale) {
+    case "xs":
+    case "sm":
+    case "md":
+      return "var(--tone-radius-sm)";
+    case "lg":
+      return "var(--tone-radius-md)";
+    case "xl":
+      return "var(--tone-radius-lg)";
+    default:
+      return "var(--tone-radius-xl)";
+  }
+}
+
+function mapRawLengthToToneRadiusVar(value: number, unit: string): string | null {
+  const px = unit.toLowerCase() === "rem" ? value * 16 : value;
+  if (!Number.isFinite(px) || px <= 0) return null;
+  if (px >= 999) return "var(--tone-radius-pill)";
+  if (px <= 7) return "var(--tone-radius-sm)";
+  if (px <= 13) return "var(--tone-radius-md)";
+  if (px <= 19) return "var(--tone-radius-lg)";
+  return "var(--tone-radius-xl)";
+}
 
 const CLASS_HELPER_NAMES = new Set(["cn", "clsx", "twMerge", "cva"]);
 
@@ -814,6 +846,31 @@ function transformClassSpanText(text: string, counts: Map<string, ToneCodemodRep
         ((unit === "px" && numeric < 12) || (unit === "rem" && numeric < 0.75));
       if (isSubFloor) {
         const replacement = `${prefix}${important}text-[12px]${slash}`;
+        if (replacement !== token) {
+          recordReplacement(counts, token, replacement);
+          return replacement;
+        }
+      }
+    }
+
+    const dirRadiusMatch = CODEMOD_DIR_RADIUS_RE.exec(core);
+    if (dirRadiusMatch) {
+      const replacement = `${prefix}${important}rounded-${dirRadiusMatch[1]}-[${mapRadiusScaleToToneVar(dirRadiusMatch[2]!)}]`;
+      if (replacement !== token) {
+        recordReplacement(counts, token, replacement);
+        return replacement;
+      }
+    }
+
+    const pxRadiusMatch = CODEMOD_PX_RADIUS_RE.exec(core);
+    if (pxRadiusMatch) {
+      const mappedVar = mapRawLengthToToneRadiusVar(
+        Number.parseFloat(pxRadiusMatch[2]!),
+        pxRadiusMatch[3]!
+      );
+      if (mappedVar) {
+        const dirPart = pxRadiusMatch[1] ? `-${pxRadiusMatch[1]}` : "";
+        const replacement = `${prefix}${important}rounded${dirPart}-[${mappedVar}]`;
         if (replacement !== token) {
           recordReplacement(counts, token, replacement);
           return replacement;
