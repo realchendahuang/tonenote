@@ -56,7 +56,6 @@ import {
   ToneDateTimePicker,
   ToneTimePicker,
 } from "@registry/systems/brands/tone/modules/ui/time-picker";
-import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import { ToneTransfer } from "@registry/systems/brands/tone/modules/ui/transfer";
 import {
   ToneCascader,
@@ -135,13 +134,10 @@ function InputDemo({ locale }: { locale: Locale }) {
   const inputId = React.useId();
   const composingRef = React.useRef(false);
   const [email, setEmail] = React.useState("");
-  const [size, setSize] = React.useState<"sm" | "md" | "lg">("md");
-  const [disabled, setDisabled] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [subscribed, setSubscribed] = React.useState(false);
 
   const submitEmail = () => {
-    if (disabled) return;
     const trimmed = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError(t("请输入有效邮箱地址", "Enter a valid email address"));
@@ -153,41 +149,14 @@ function InputDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-md space-y-3 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneLabel htmlFor={inputId}>{t("电子邮箱", "Email")}</ToneLabel>
-        <div className="flex items-center gap-1.5">
-          <ToneSegmentedControl
-            size="sm"
-            locale={locale}
-            value={size}
-            onChange={setSize}
-            ariaLabel={t("输入框尺寸", "Input size")}
-            options={[
-              { value: "sm", label: "sm" },
-              { value: "md", label: "md" },
-              { value: "lg", label: "lg" },
-            ]}
-          />
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={disabled}
-            onPressedChange={setDisabled}
-            className="h-7 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {t("禁用", "Disabled")}
-          </ToneToggle>
-        </div>
-      </div>
+    <div className="w-full max-w-md space-y-2.5 py-4">
+      <ToneLabel htmlFor={inputId}>{t("电子邮箱", "Email")}</ToneLabel>
       <div className="flex items-start gap-2.5">
         <div className="min-w-0 flex-1">
           <ToneInput
             id={inputId}
             locale={locale}
             type="email"
-            size={size}
-            disabled={disabled}
             error={error}
             value={email}
             onCompositionStart={() => {
@@ -219,8 +188,6 @@ function InputDemo({ locale }: { locale: Locale }) {
         </div>
         <ToneButton
           variant={subscribed ? "secondary" : "primary"}
-          size={size === "lg" ? "md" : size}
-          disabled={disabled}
           className="shrink-0"
           onClick={submitEmail}
         >
@@ -268,8 +235,6 @@ function TextareaDemo({ locale }: { locale: Locale }) {
   const textareaId = React.useId();
   const composingRef = React.useRef(false);
   const [text, setText] = React.useState("");
-  const [size, setSize] = React.useState<"sm" | "md" | "lg">("md");
-  const [disabled, setDisabled] = React.useState(false);
 
   const errorMessage =
     text.trim().length > 0 && text.trim().length < 6
@@ -277,40 +242,10 @@ function TextareaDemo({ locale }: { locale: Locale }) {
       : undefined;
 
   return (
-    <div className="w-full max-w-md space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneLabel htmlFor={textareaId}>{t("版本发布备注", "Release note")}</ToneLabel>
-        <div className="flex items-center gap-1.5">
-          <ToneSegmentedControl
-            size="sm"
-            locale={locale}
-            value={size}
-            onChange={setSize}
-            ariaLabel={t("文本域尺寸", "Textarea size")}
-            options={[
-              { value: "sm", label: "sm" },
-              { value: "md", label: "md" },
-              { value: "lg", label: "lg" },
-            ]}
-          />
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={disabled}
-            onPressedChange={setDisabled}
-            className="h-7 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {t("禁用", "Disabled")}
-          </ToneToggle>
-          <ToneButton variant="ghost" size="xs" disabled={disabled} onClick={() => setText("")}>
-            {t("清空", "Clear")}
-          </ToneButton>
-        </div>
-      </div>
+    <div className="w-full max-w-md space-y-2">
+      <ToneLabel htmlFor={textareaId}>{t("版本发布备注", "Release note")}</ToneLabel>
       <ToneTextarea
         id={textareaId}
-        size={size}
-        disabled={disabled}
         error={errorMessage}
         rows={3}
         maxLength={160}
@@ -359,42 +294,24 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
   const [remember, setRemember] = React.useState(true);
   const [updates, setUpdates] = React.useState(false);
   const [partial, setPartial] = React.useState<boolean | "indeterminate">("indeterminate");
-  const [size, setSize] = React.useState<"sm" | "md" | "lg">("md");
   return (
     <div className="flex w-full max-w-sm flex-col gap-3 py-4">
-      <div className="flex justify-end">
-        <ToneSegmentedControl
-          size="sm"
-          locale={locale}
-          value={size}
-          onChange={setSize}
-          ariaLabel={t("复选框尺寸", "Checkbox size")}
-          options={[
-            { value: "sm", label: "sm" },
-            { value: "md", label: "md" },
-            { value: "lg", label: "lg" },
-          ]}
-        />
-      </div>
       <ToneCheckbox
-        size={size}
         checked={remember}
         onCheckedChange={setRemember}
         label={t("记住此设备", "Remember this device")}
       />
       <ToneCheckbox
-        size={size}
         checked={updates}
         onCheckedChange={setUpdates}
         label={t("自动同步", "Auto-sync")}
       />
       <ToneCheckbox
-        size={size}
         checked={partial}
         onCheckedChange={(next) => setPartial(next)}
         label={t("文档同步", "Doc sync")}
       />
-      <ToneCheckbox size={size} checked disabled label={t("已启用", "Enabled")} />
+      <ToneCheckbox checked disabled label={t("已启用", "Enabled")} />
     </div>
   );
 }
@@ -468,31 +385,19 @@ function SliderDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
   const sliderId = React.useId();
   const [ratio, setRatio] = React.useState(64);
-  const [disabled, setDisabled] = React.useState(false);
   return (
     <div className="w-full max-w-sm space-y-3 py-4">
       <div className="flex items-center justify-between gap-2 text-sm">
         <ToneLabel htmlFor={sliderId}>{t("阅读区亮度", "Reading brightness")}</ToneLabel>
-        <div className="flex items-center gap-2">
-          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            <ToneRollingNumber
-              locale={locale}
-              value={ratio}
-              decimals={0}
-              suffix="%"
-              stagger={false}
-            />
-          </span>
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={disabled}
-            onPressedChange={setDisabled}
-            className="h-7 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {t("禁用", "Disabled")}
-          </ToneToggle>
-        </div>
+        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          <ToneRollingNumber
+            locale={locale}
+            value={ratio}
+            decimals={0}
+            suffix="%"
+            stagger={false}
+          />
+        </span>
       </div>
       <div className="flex items-center gap-3">
         <Moon className="h-4 w-4 shrink-0 text-[var(--tone-ink-muted)]" />
@@ -501,7 +406,6 @@ function SliderDemo({ locale }: { locale: Locale }) {
             id={sliderId}
             value={ratio}
             onValueChange={setRatio}
-            disabled={disabled}
             min={0}
             max={100}
             showValue={false}
@@ -590,57 +494,14 @@ function SelectDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
   const selectId = React.useId();
   const [speed, setSpeed] = React.useState("standard");
-  const [size, setSize] = React.useState<"sm" | "md" | "lg">("md");
-  const [disabled, setDisabled] = React.useState(false);
-  const [showError, setShowError] = React.useState(false);
   return (
-    <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneLabel htmlFor={selectId}>{t("配送方式", "Delivery")}</ToneLabel>
-        <div className="flex items-center gap-1.5">
-          <ToneSegmentedControl
-            size="sm"
-            locale={locale}
-            value={size}
-            onChange={setSize}
-            ariaLabel={t("选择器尺寸", "Select size")}
-            options={[
-              { value: "sm", label: "sm" },
-              { value: "md", label: "md" },
-              { value: "lg", label: "lg" },
-            ]}
-          />
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={disabled}
-            onPressedChange={setDisabled}
-            className="h-7 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {t("禁用", "Disabled")}
-          </ToneToggle>
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={showError}
-            onPressedChange={setShowError}
-            className="h-7 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {t("错误态", "Error")}
-          </ToneToggle>
-        </div>
-      </div>
+    <div className="w-full max-w-sm space-y-2">
+      <ToneLabel htmlFor={selectId}>{t("配送方式", "Delivery")}</ToneLabel>
       <ToneSelect
         id={selectId}
         locale={locale}
-        size={size}
-        disabled={disabled}
-        error={showError ? t("请选择可用配送方式", "Choose an available method") : undefined}
         value={speed}
-        onValueChange={(next) => {
-          setSpeed(next);
-          if (showError) setShowError(false);
-        }}
+        onValueChange={setSpeed}
         placeholder={t("选择配送速度", "Choose a speed")}
         options={[
           { value: "standard", label: t("标准配送", "Standard") },
@@ -928,49 +789,12 @@ function FilterBarDemo({ locale }: { locale: Locale }) {
 
 function TimePickerDemo({ locale }: { locale: Locale }) {
   const [time, setTime] = React.useState("09:30");
-  const [showSeconds, setShowSeconds] = React.useState(false);
-  const [use12Hour, setUse12Hour] = React.useState(false);
-
-  const handleSecondsChange = (next: boolean) => {
-    setShowSeconds(next);
-    setTime((cur) => {
-      if (!cur) return cur;
-      if (next && cur.length === 5) return `${cur}:00`;
-      if (!next && cur.length === 8) return cur.slice(0, 5);
-      return cur;
-    });
-  };
 
   return (
-    <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex justify-end">
-        <div className="inline-flex items-center gap-1">
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={use12Hour}
-            onPressedChange={setUse12Hour}
-            className="h-7 px-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {use12Hour ? "12h" : "24h"}
-          </ToneToggle>
-          <ToneToggle
-            size="sm"
-            variant="outline"
-            pressed={showSeconds}
-            onPressedChange={handleSecondsChange}
-            className="h-7 px-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]"
-          >
-            {showSeconds ? "HH:mm:ss" : "HH:mm"}
-          </ToneToggle>
-        </div>
-      </div>
-
+    <div className="w-full max-w-sm">
       <ToneTimePicker
         value={time}
         onChange={setTime}
-        showSeconds={showSeconds}
-        use12Hour={use12Hour}
         minuteStep={5}
         presets={["09:00", "13:30", "18:00", "22:00"]}
         showNowButton

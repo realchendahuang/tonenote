@@ -262,6 +262,61 @@ export function SiteCodeBlock({
   );
 }
 
+interface HorizontalOverflowState {
+  start: boolean;
+  end: boolean;
+}
+
+function useHorizontalOverflow(
+  ref: React.RefObject<HTMLDivElement | null>,
+  syncKey: string
+): HorizontalOverflowState {
+  const [overflow, setOverflow] = React.useState<HorizontalOverflowState>({
+    start: false,
+    end: false,
+  });
+
+  React.useEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      if (max <= 2) {
+        setOverflow((prev) => (prev.start || prev.end ? { start: false, end: false } : prev));
+        return;
+      }
+      const dist = Math.abs(row.scrollLeft);
+      const start = dist > 2;
+      const end = dist < max - 2;
+      setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    };
+    update();
+    const rafId = typeof window !== "undefined" ? window.requestAnimationFrame(update) : 0;
+    row.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(row);
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      if (rafId && typeof window !== "undefined") window.cancelAnimationFrame(rafId);
+      row.removeEventListener("scroll", update);
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [ref, syncKey]);
+
+  return overflow;
+}
+
+function buildHorizontalFadeMask(
+  overflow: HorizontalOverflowState,
+  isRtl: boolean
+): string | undefined {
+  if (!overflow.start && !overflow.end) return undefined;
+  return `linear-gradient(to ${isRtl ? "left" : "right"}, ${
+    overflow.start ? "transparent 0%, #000 18px" : "#000 0%"
+  }, ${overflow.end ? "#000 calc(100% - 18px), transparent 100%" : "#000 100%"})`;
+}
+
 /**
  * Multi-framework & package-manager tabbed install block (`React | Vue 3 | HTML` + `pnpm | npm | bun | yarn`).
  */
@@ -284,41 +339,7 @@ export function SiteInstallCommand({
   const [pm, setPm] = usePackageManagerPreference("pnpm");
   const [fw, setFw] = useFrameworkPreference("react");
   const tabsRowRef = React.useRef<HTMLDivElement | null>(null);
-  const [tabsOverflow, setTabsOverflow] = React.useState({ start: false, end: false });
-
-  React.useEffect(() => {
-    const row = tabsRowRef.current;
-    if (!row) return;
-    const update = () => {
-      const max = row.scrollWidth - row.clientWidth;
-      if (max <= 2) {
-        setTabsOverflow((prev) => (prev.start || prev.end ? { start: false, end: false } : prev));
-        return;
-      }
-      const dist = Math.abs(row.scrollLeft);
-      const start = dist > 2;
-      const end = dist < max - 2;
-      setTabsOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-    };
-    update();
-    row.addEventListener("scroll", update, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    ro?.observe(row);
-    window.addEventListener("resize", update, { passive: true });
-    return () => {
-      row.removeEventListener("scroll", update);
-      ro?.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, [locale, fw, pm]);
-
-  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
-  const tabsFadeMask =
-    tabsOverflow.start || tabsOverflow.end
-      ? `linear-gradient(to ${isRtl ? "left" : "right"}, ${
-          tabsOverflow.start ? "transparent 0%, #000 18px" : "#000 0%"
-        }, ${tabsOverflow.end ? "#000 calc(100% - 18px), transparent 100%" : "#000 100%"})`
-      : undefined;
+  const cmdRowRef = React.useRef<HTMLDivElement | null>(null);
 
   const origin = React.useMemo(() => {
     try {
@@ -361,6 +382,17 @@ export function SiteInstallCommand({
 
   const isTerminalCmd =
     Boolean(customCommand) || effectiveFw === "react" || (effectiveFw === "vue" && hasVueAdapter);
+
+  const tabsOverflow = useHorizontalOverflow(
+    tabsRowRef,
+    `${locale}:${effectiveFw}:${pm}:${showFrameworkTabs}:${isTerminalCmd}`
+  );
+  const cmdOverflow = useHorizontalOverflow(cmdRowRef, `${locale}:${cmd}:${isTerminalCmd}`);
+
+  const isRtl =
+    locale === "ar" || (typeof document !== "undefined" && document.documentElement.dir === "rtl");
+  const tabsFadeMask = buildHorizontalFadeMask(tabsOverflow, isRtl);
+  const cmdFadeMask = buildHorizontalFadeMask(cmdOverflow, isRtl);
 
   return (
     <div
@@ -421,7 +453,11 @@ export function SiteInstallCommand({
 
         <SiteCopyButton text={cmd} locale={locale} className="my-auto shrink-0" />
       </div>
-      <div className="tone-scrollbar flex min-w-0 items-baseline gap-3 overflow-x-auto px-4 py-3">
+      <div
+        ref={cmdRowRef}
+        style={cmdFadeMask ? { maskImage: cmdFadeMask, WebkitMaskImage: cmdFadeMask } : undefined}
+        className="tone-scrollbar flex min-w-0 items-baseline gap-3 overflow-x-auto overscroll-x-contain px-4 py-3"
+      >
         {isTerminalCmd ? (
           <span
             aria-hidden="true"

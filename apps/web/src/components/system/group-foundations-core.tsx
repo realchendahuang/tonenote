@@ -1449,308 +1449,313 @@ function TypographyTopic({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-w-0 space-y-5">
-      <SystemControlBar>
-        <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
-          <ToneSegmentedControl
-            ariaLabel={t("基准字号缩放", "Base UI font scale")}
-            size="sm"
-            value={fontScale}
-            onChange={setFontScale}
-            options={[
-              { value: "13", label: "13px" },
-              { value: "14", label: "14px" },
-              { value: "15", label: t("15px 默认", "15px Default") },
-              { value: "16", label: "16px" },
-            ]}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <ToneSegmentedControl
-            ariaLabel={t("金额币种", "Currency format")}
-            size="sm"
-            value={currency}
-            onChange={setCurrency}
-            options={[
-              { value: "CNY", label: "¥ CNY" },
-              { value: "USD", label: "$ USD" },
-            ]}
-          />
-          <ToneButton
-            variant="secondary"
-            size="xs"
-            onClick={() => setScenarioIdx((n) => (n + 1) % FINANCIAL_SCENARIOS.length)}
-            className="tone-touch-target"
-          >
-            <RefreshCw className="size-3" />
-            <span>{t("换一组数字", "New numbers")}</span>
-          </ToneButton>
-        </div>
-      </SystemControlBar>
-
       <SystemStageFrame
         id="type-specimen"
         label={t("字号阶梯、等宽与字重", "Type floor, tabular & weights")}
       >
-        <div data-tone-font-size={fontScale} className="space-y-4">
-          {/* Built-in 4-Role SIL OFL 1.1 Typeface Architecture */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              {
-                family: "Instrument Sans",
-                token: "--tone-font-display",
-                sampleZh: "简约不简单 · 39 ms",
-                sampleEn: "Simple, not simplistic.",
-                style: {
-                  fontFamily: "var(--tone-font-display)",
-                  fontWeight: 600,
-                  fontSize: "calc(20px * var(--tone-font-scale, 1))",
-                  letterSpacing: isChineseLocale(locale) ? "-0.004em" : "-0.024em",
-                } as React.CSSProperties,
-              },
-              {
-                family: "Inter Variable v4.1",
-                token: "--tone-font-sans",
-                sampleZh: "Optical Size 14–32 · Aa 0469",
-                sampleEn: "Optical Size 14–32 · Aa 0469",
-                style: {
-                  fontFamily: "var(--tone-font-sans)",
-                  fontWeight: 400,
-                  fontSize: "calc(17px * var(--tone-font-scale, 1))",
-                } as React.CSSProperties,
-              },
-              {
-                family: "MiSans VF / HarmonyOS / OPPO",
-                token: "size-adjust: 100%",
-                sampleZh: "克制清晰、挺拔耐读",
-                sampleEn: "简体中文 · 4 套大厂预设",
-                style: {
-                  fontFamily: "var(--tone-font-sans)",
-                  fontWeight: 500,
-                  fontSize: "calc(17px * var(--tone-font-scale, 1))",
-                } as React.CSSProperties,
-              },
-              {
-                family: "IBM Plex Mono",
-                token: "--tone-font-mono",
-                sampleZh: "0123456789 · fn()",
-                sampleEn: "0123456789 · fn()",
-                style: {
-                  fontFamily: "var(--tone-font-mono)",
-                  fontWeight: 400,
-                  fontSize: "calc(16px * var(--tone-font-scale, 1))",
-                } as React.CSSProperties,
-              },
-            ].map((card) => (
-              <div
-                key={card.family}
-                className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 py-3.5 shadow-[var(--tone-shadow-xs)]"
-              >
-                <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
-                    {card.family}
-                  </span>
-                  <span className="shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-                    {card.token}
-                  </span>
-                </div>
-                <div style={card.style} className="truncate text-[var(--tone-ink)]">
-                  {t(card.sampleZh, card.sampleEn)}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Type Scale Floor Ladder (15px Body / 14px Controls / 13px Tables / 12px Hard Floor) */}
-          <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("字号阶梯与最小字号", "Type scale & floor")}
-              </span>
+        <div className="space-y-4">
+          <SystemControlBar className="py-0">
+            <div className="tone-no-scrollbar -mx-3 -my-3 max-w-[calc(100%+1.5rem)] overflow-x-auto px-3 py-3">
+              <ToneSegmentedControl
+                ariaLabel={t("基准字号缩放", "Base UI font scale")}
+                size="sm"
+                value={fontScale}
+                onChange={setFontScale}
+                options={[
+                  { value: "13", label: "13px" },
+                  { value: "14", label: "14px" },
+                  { value: "15", label: t("15px 默认", "15px Default") },
+                  { value: "16", label: "16px" },
+                ]}
+              />
             </div>
-            <div className="divide-y divide-[var(--tone-border-subtle)]">
-              {scaleLadder.map((step) => (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <ToneSegmentedControl
+                ariaLabel={t("金额币种", "Currency format")}
+                size="sm"
+                value={currency}
+                onChange={setCurrency}
+                options={[
+                  { value: "CNY", label: "¥ CNY" },
+                  { value: "USD", label: "$ USD" },
+                ]}
+              />
+              <ToneButton
+                variant="secondary"
+                size="xs"
+                onClick={() => setScenarioIdx((n) => (n + 1) % FINANCIAL_SCENARIOS.length)}
+                className="tone-touch-target"
+              >
+                <RefreshCw className="size-3" />
+                <span>{t("换一组数字", "New numbers")}</span>
+              </ToneButton>
+            </div>
+          </SystemControlBar>
+
+          <div data-tone-font-size={fontScale} className="space-y-4">
+            {/* Built-in 4-Role SIL OFL 1.1 Typeface Architecture */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                {
+                  family: "Instrument Sans",
+                  token: "--tone-font-display",
+                  sampleZh: "简约不简单 · 39 ms",
+                  sampleEn: "Simple, not simplistic.",
+                  style: {
+                    fontFamily: "var(--tone-font-display)",
+                    fontWeight: 600,
+                    fontSize: "calc(20px * var(--tone-font-scale, 1))",
+                    letterSpacing: isChineseLocale(locale) ? "-0.004em" : "-0.024em",
+                  } as React.CSSProperties,
+                },
+                {
+                  family: "Inter Variable v4.1",
+                  token: "--tone-font-sans",
+                  sampleZh: "Optical Size 14–32 · Aa 0469",
+                  sampleEn: "Optical Size 14–32 · Aa 0469",
+                  style: {
+                    fontFamily: "var(--tone-font-sans)",
+                    fontWeight: 400,
+                    fontSize: "calc(17px * var(--tone-font-scale, 1))",
+                  } as React.CSSProperties,
+                },
+                {
+                  family: "MiSans VF / HarmonyOS / OPPO",
+                  token: "size-adjust: 100%",
+                  sampleZh: "克制清晰、挺拔耐读",
+                  sampleEn: "简体中文 · 4 套大厂预设",
+                  style: {
+                    fontFamily: "var(--tone-font-sans)",
+                    fontWeight: 500,
+                    fontSize: "calc(17px * var(--tone-font-scale, 1))",
+                  } as React.CSSProperties,
+                },
+                {
+                  family: "IBM Plex Mono",
+                  token: "--tone-font-mono",
+                  sampleZh: "0123456789 · fn()",
+                  sampleEn: "0123456789 · fn()",
+                  style: {
+                    fontFamily: "var(--tone-font-mono)",
+                    fontWeight: 400,
+                    fontSize: "calc(16px * var(--tone-font-scale, 1))",
+                  } as React.CSSProperties,
+                },
+              ].map((card) => (
                 <div
-                  key={step.token}
-                  className="grid grid-cols-1 items-center gap-2 px-4 py-3 sm:grid-cols-12"
+                  key={card.family}
+                  className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 py-3.5 shadow-[var(--tone-shadow-xs)]"
                 >
-                  <div className="flex items-center gap-2 sm:col-span-5">
-                    <span className="tone-tabular w-11 shrink-0 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      {step.px}px
+                  <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
+                      {card.family}
                     </span>
-                    <code className="min-w-0 truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {step.token}
-                    </code>
+                    <span className="shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
+                      {card.token}
+                    </span>
                   </div>
-                  <div className="flex min-w-0 items-center justify-between gap-2 sm:col-span-7">
-                    <span
-                      style={{ fontSize: `var(${step.token})` }}
-                      className="truncate text-[var(--tone-ink-secondary)]"
-                    >
-                      {t(step.sampleZh, step.sampleEn)}
-                    </span>
-                    {step.badge ? (
-                      <ToneBadge tone={step.badgeTone} className="shrink-0">
-                        {step.badge}
-                      </ToneBadge>
-                    ) : null}
+                  <div style={card.style} className="truncate text-[var(--tone-ink)]">
+                    {t(card.sampleZh, card.sampleEn)}
                   </div>
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Left: ToneProse Editorial Card + CLI Code Line + Shortcuts */}
-            <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
-              <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5">
-                <ToneProse size="sm" lang={locale}>
-                  <h3>{t("中英混排", "Latin and CJK")}</h3>
-                  <p>
-                    {t(
-                      "正文基准为 {fontScale}px，英文采用 Inter v4.1（含光学字号与 1.62 行高），展示标题采用 Instrument Sans；中文默认内置小米 MiSans VF 可变字库，可在顶部外观调色台切换华为 HarmonyOS Sans、OPPO Sans 4.0 或系统原生字体。统一遵循 400 / 500 / 600 三档字重、1.72 中文行高与全局抗锯齿，纯 HTML 或离线项目亦可直接获取",
-                      "Body copy sits at {fontScale}px. Latin pairs Instrument Sans for display headings with Inter v4.1 (optical sizing 14–32, 1.62 leading) for UI copy, while CJK defaults to self-hosted Xiaomi MiSans VF at 100% natural scale — switchable live in Theme Studio to HarmonyOS Sans, OPPO Sans 4.0, or system native fonts, with",
-                      { fontScale }
-                    )}{" "}
-                    <a
-                      href="https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-ink)]"
-                    >
-                      {t("GitHub Releases 离线字体包", "GitHub Releases offline bundles")}
-                    </a>
-                    {t(
-                      "，确保跨 macOS、Windows 与 Linux 观感一致。",
-                      " for static HTML and non-npm projects."
-                    )}
-                  </p>
-                </ToneProse>
+            {/* Type Scale Floor Ladder (15px Body / 14px Controls / 13px Tables / 12px Hard Floor) */}
+            <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("字号阶梯与最小字号", "Type scale & floor")}
+                </span>
               </div>
-
-              {/* CLI Mono Line & Kbd Strip */}
-              <div className="space-y-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-                <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  <span className="font-mono">--tone-font-mono</span>
-                  <span className="font-mono">0123456789</span>
-                </div>
-                <div className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-                  <code
-                    style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
-                    className="whitespace-nowrap text-[var(--tone-ink)]"
+              <div className="divide-y divide-[var(--tone-border-subtle)]">
+                {scaleLadder.map((step) => (
+                  <div
+                    key={step.token}
+                    className="grid grid-cols-1 items-center gap-2 px-4 py-3 sm:grid-cols-12"
                   >
-                    npx shadcn add @tone/button
-                  </code>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  <span>{t("快捷键", "Shortcuts")}</span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1">
-                      <ToneKbd>⌘</ToneKbd>
-                      <ToneKbd>K</ToneKbd>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <ToneKbd>⇧</ToneKbd>
-                      <ToneKbd>⌘</ToneKbd>
-                      <ToneKbd>P</ToneKbd>
-                    </span>
-                    <ToneKbd>Esc</ToneKbd>
+                    <div className="flex items-center gap-2 sm:col-span-5">
+                      <span className="tone-tabular w-11 shrink-0 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {step.px}px
+                      </span>
+                      <code className="min-w-0 truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {step.token}
+                      </code>
+                    </div>
+                    <div className="flex min-w-0 items-center justify-between gap-2 sm:col-span-7">
+                      <span
+                        style={{ fontSize: `var(${step.token})` }}
+                        className="truncate text-[var(--tone-ink-secondary)]"
+                      >
+                        {t(step.sampleZh, step.sampleEn)}
+                      </span>
+                      {step.badge ? (
+                        <ToneBadge tone={step.badgeTone} className="shrink-0">
+                          {step.badge}
+                        </ToneBadge>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Right: Financial Metrics Table (tabular-nums) + 400/500/600 Weight Ladder */}
-            <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
-              {/* Financial Metrics Table */}
-              <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
-                  <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {t("等宽金额对齐", "Tabular number alignment")}
-                  </span>
-                  <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    tabular-nums · U+2212
-                  </span>
+            <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+              {/* Left: ToneProse Editorial Card + CLI Code Line + Shortcuts */}
+              <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
+                <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5">
+                  <ToneProse size="sm" lang={locale}>
+                    <h3>{t("中英混排", "Latin and CJK")}</h3>
+                    <p>
+                      {t(
+                        "正文基准为 {fontScale}px，英文采用 Inter v4.1（含光学字号与 1.62 行高），展示标题采用 Instrument Sans；中文默认内置小米 MiSans VF 可变字库，可在顶部外观调色台切换华为 HarmonyOS Sans、OPPO Sans 4.0 或系统原生字体。统一遵循 400 / 500 / 600 三档字重、1.72 中文行高与全局抗锯齿，纯 HTML 或离线项目亦可直接获取",
+                        "Body copy sits at {fontScale}px. Latin pairs Instrument Sans for display headings with Inter v4.1 (optical sizing 14–32, 1.62 leading) for UI copy, while CJK defaults to self-hosted Xiaomi MiSans VF at 100% natural scale — switchable live in Theme Studio to HarmonyOS Sans, OPPO Sans 4.0, or system native fonts, with",
+                        { fontScale }
+                      )}{" "}
+                      <a
+                        href="https://github.com/realchendahuang/tonenote/releases/tag/fonts-v1"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-ink)]"
+                      >
+                        {t("GitHub Releases 离线字体包", "GitHub Releases offline bundles")}
+                      </a>
+                      {t(
+                        "，确保跨 macOS、Windows 与 Linux 观感一致。",
+                        " for static HTML and non-npm projects."
+                      )}
+                    </p>
+                  </ToneProse>
                 </div>
 
-                <div className="divide-y divide-[var(--tone-border-subtle)]">
-                  {rows.map((row) => (
-                    <div
-                      key={row.metricEn}
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="flex items-center justify-between gap-3 px-4 py-2.5"
+                {/* CLI Mono Line & Kbd Strip */}
+                <div className="space-y-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+                  <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    <span className="font-mono">--tone-font-mono</span>
+                    <span className="font-mono">0123456789</span>
+                  </div>
+                  <div className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2">
+                    <code
+                      style={{
+                        fontSize: "var(--tone-text-sm)",
+                        fontFamily: "var(--tone-font-mono)",
+                      }}
+                      className="whitespace-nowrap text-[var(--tone-ink)]"
                     >
-                      <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
-                        {t(row.metricZh, row.metricEn)}
+                      npx shadcn add @tone/button
+                    </code>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                    <span>{t("快捷键", "Shortcuts")}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1">
+                        <ToneKbd>⌘</ToneKbd>
+                        <ToneKbd>K</ToneKbd>
                       </span>
-                      <div className="flex shrink-0 items-center gap-3">
-                        <span className="tone-tabular border-r border-dashed border-[var(--tone-border-strong)] pr-2.5 text-right font-medium text-[var(--tone-ink)]">
-                          {formatToneNumber(row.val, {
-                            locale,
-                            currency,
-                          })}
+                      <span className="inline-flex items-center gap-1">
+                        <ToneKbd>⇧</ToneKbd>
+                        <ToneKbd>⌘</ToneKbd>
+                        <ToneKbd>P</ToneKbd>
+                      </span>
+                      <ToneKbd>Esc</ToneKbd>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Financial Metrics Table (tabular-nums) + 400/500/600 Weight Ladder */}
+              <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
+                {/* Financial Metrics Table */}
+                <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+                    <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                      {t("等宽金额对齐", "Tabular number alignment")}
+                    </span>
+                    <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      tabular-nums · U+2212
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-[var(--tone-border-subtle)]">
+                    {rows.map((row) => (
+                      <div
+                        key={row.metricEn}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5"
+                      >
+                        <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
+                          {t(row.metricZh, row.metricEn)}
                         </span>
-                        <span
-                          className={[
-                            "tone-tabular min-w-[4.25rem] text-right text-[length:var(--tone-text-sm)] font-medium",
-                            row.val < 0
-                              ? "text-[var(--tone-danger-ink)]"
-                              : "text-[var(--tone-success-ink)]",
-                          ].join(" ")}
-                        >
-                          {row.delta}
-                        </span>
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className="tone-tabular border-r border-dashed border-[var(--tone-border-strong)] pr-2.5 text-right font-medium text-[var(--tone-ink)]">
+                            {formatToneNumber(row.val, {
+                              locale,
+                              currency,
+                            })}
+                          </span>
+                          <span
+                            className={[
+                              "tone-tabular min-w-[4.25rem] text-right text-[length:var(--tone-text-sm)] font-medium",
+                              row.val < 0
+                                ? "text-[var(--tone-danger-ink)]"
+                                : "text-[var(--tone-success-ink)]",
+                            ].join(" ")}
+                          >
+                            {row.delta}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 400 / 500 / 600 Weight Ladder */}
+                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+                  {[
+                    {
+                      weight: 400,
+                      name: "400 · Regular",
+                      sampleZh: "简洁克制的中英文混排正文 0123",
+                      sampleEn: "Clean neutral body copy 0123",
+                      sizeVar: "--tone-text-base",
+                    },
+                    {
+                      weight: 500,
+                      name: "500 · Medium",
+                      sampleZh: "保存这次发布的更改",
+                      sampleEn: "Save the release changes",
+                      sizeVar: "--tone-text-caption",
+                    },
+                    {
+                      weight: 600,
+                      name: "600 · Semibold",
+                      sampleZh: "视觉基础与排版",
+                      sampleEn: "Visual foundations & type",
+                      sizeVar: "--tone-text-xl",
+                    },
+                  ].map((w) => (
+                    <div key={w.weight} className="space-y-1 px-4 py-3">
+                      <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+                        {w.name}
+                      </div>
+                      <div
+                        style={{
+                          fontFamily:
+                            w.weight === 600 ? "var(--tone-font-display)" : "var(--tone-font-sans)",
+                          fontWeight: w.weight,
+                          fontSize: `var(${w.sizeVar})`,
+                          letterSpacing:
+                            w.weight === 600
+                              ? "var(--tone-tracking-heading)"
+                              : "var(--tone-tracking-body)",
+                        }}
+                        className="truncate text-[var(--tone-ink)]"
+                      >
+                        {t(w.sampleZh, w.sampleEn)}
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-
-              {/* 400 / 500 / 600 Weight Ladder */}
-              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-                {[
-                  {
-                    weight: 400,
-                    name: "400 · Regular",
-                    sampleZh: "简洁克制的中英文混排正文 0123",
-                    sampleEn: "Clean neutral body copy 0123",
-                    sizeVar: "--tone-text-base",
-                  },
-                  {
-                    weight: 500,
-                    name: "500 · Medium",
-                    sampleZh: "保存这次发布的更改",
-                    sampleEn: "Save the release changes",
-                    sizeVar: "--tone-text-caption",
-                  },
-                  {
-                    weight: 600,
-                    name: "600 · Semibold",
-                    sampleZh: "视觉基础与排版",
-                    sampleEn: "Visual foundations & type",
-                    sizeVar: "--tone-text-xl",
-                  },
-                ].map((w) => (
-                  <div key={w.weight} className="space-y-1 px-4 py-3">
-                    <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                      {w.name}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily:
-                          w.weight === 600 ? "var(--tone-font-display)" : "var(--tone-font-sans)",
-                        fontWeight: w.weight,
-                        fontSize: `var(${w.sizeVar})`,
-                        letterSpacing:
-                          w.weight === 600
-                            ? "var(--tone-tracking-heading)"
-                            : "var(--tone-tracking-body)",
-                      }}
-                      className="truncate text-[var(--tone-ink)]"
-                    >
-                      {t(w.sampleZh, w.sampleEn)}
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>

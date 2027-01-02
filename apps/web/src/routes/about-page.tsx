@@ -10,22 +10,13 @@ import {
 } from "@/components/site/content-shell";
 import {
   AboutArchitectureGraphic,
-  AboutResourceGraphic,
-  EditorialEntryGraphic,
   type AboutArchitectureId,
-  type AboutResourceId,
 } from "@/components/site/editorial-illustrations";
 import { ACKNOWLEDGMENTS } from "@/data/acknowledgments-i18n";
 import { getSiteMessages, pickLocalized } from "@/lib/i18n";
 import { getLocalizedComparisonsRoute, getLocalizedShowcaseRoute } from "@/lib/locale-url";
 import { preloadRouteSection } from "@/routes/route-loaders";
 import { useGallery } from "@/state/gallery-store";
-
-const TACTILE_CARD_CLS =
-  "tone-card tone-focus group flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-3 text-start shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
-
-const TACTILE_STAGE_CLS =
-  "w-full overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none";
 
 export function AboutPage() {
   const { locale } = useGallery();
@@ -98,7 +89,7 @@ export function AboutPage() {
   ] as const;
 
   const endpoints: ReadonlyArray<{
-    readonly id: AboutResourceId;
+    readonly id: string;
     readonly label: string;
     readonly path: string;
     readonly href: string;
@@ -444,50 +435,35 @@ export function AboutPage() {
             </ul>
           </section>
 
-          {/* AI-Native Context Files & Site Links */}
+          {/* AI-Native Context Files & Source Links — Compact 2-Column Editorial List */}
           <section id="links" className="scroll-mt-[calc(4.5rem+var(--tone-safe-top))] space-y-4">
             <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
               {linksLabel}
             </h2>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {internalLinks.map((item) => (
-                <Link
-                  key={item.section}
-                  to={item.to}
-                  onPointerEnter={() => preloadRouteSection(item.section, locale)}
-                  onFocus={() => preloadRouteSection(item.section, locale)}
-                  className={TACTILE_CARD_CLS}
-                >
-                  <div className={TACTILE_STAGE_CLS}>
-                    <EditorialEntryGraphic id={item.section} />
-                  </div>
-                  <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {item.label}
-                  </span>
-                </Link>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="m-0 grid list-none grid-cols-1 border-t border-[var(--tone-border-subtle)] p-0 sm:grid-cols-2 sm:gap-x-8">
               {endpoints.map((ep) => (
-                <a
-                  key={ep.id}
-                  href={ep.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={ep.path}
-                  className={TACTILE_CARD_CLS}
-                >
-                  <div className={TACTILE_STAGE_CLS}>
-                    <AboutResourceGraphic id={ep.id} />
-                  </div>
-                  <span className="min-w-0 truncate px-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {ep.label}
-                  </span>
-                </a>
+                <li key={ep.id} className="border-b border-[var(--tone-border-subtle)]">
+                  <a
+                    href={ep.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={ep.path}
+                    className="tone-focus tone-touch-target group flex min-h-[44px] items-center justify-between gap-3 px-1 py-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                  >
+                    <span className="min-w-0 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                      {ep.label}
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="tone-tabular max-w-[55%] shrink-0 truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink-secondary)]"
+                    >
+                      {ep.path}
+                    </span>
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         </div>
       </article>

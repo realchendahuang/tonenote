@@ -904,125 +904,127 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
   const isThinking = treePhase === "boot" || treePhase === "active";
 
   return (
-    <div className="grid w-full grid-cols-1 items-center gap-3 sm:gap-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
-      {/* Left: Active Reasoning Shimmer + Hierarchical Multi-Agent Execution Tree */}
-      <div className="flex min-w-0 flex-col gap-2.5 sm:gap-3.5">
-        <div className="flex min-h-[42px] items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 shadow-[var(--tone-shadow-xs)] sm:px-4 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
-          <AnimatePresence mode="wait" initial={false}>
-            {isThinking ? (
-              <motion.div
-                key="thinking"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: exitTx }}
-                transition={swapTx}
-                className="flex min-w-0 items-center gap-2.5"
-              >
-                <ToneSpinner
-                  size="sm"
-                  role="presentation"
-                  aria-hidden="true"
-                  className="shrink-0"
-                />
-                <ToneThinkingShimmer text="OKLCH · RFC 2119…" className="truncate" />
-              </motion.div>
-            ) : treePhase === "settled" ? (
-              <motion.div
-                key="settled"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: exitTx }}
-                transition={swapTx}
-                className="flex min-w-0 items-center gap-2.5"
-              >
-                <Check
-                  size={14}
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                  aria-hidden="true"
-                  className="shrink-0 text-[var(--tone-success-ink)]"
-                />
-                <span className="tone-tabular truncate font-mono text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                  52 / 52 · 1.18s
-                </span>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="halted"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: exitTx }}
-                transition={swapTx}
-                className="flex min-w-0 items-center gap-2"
-              >
-                <span className="tone-tabular truncate font-mono text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
-                  — · tokens.css
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+    <div className="@container w-full">
+      <div className="grid w-full grid-cols-1 items-start gap-3 sm:gap-5 @[940px]:grid-cols-[1.32fr_0.68fr] @[940px]:items-center @[940px]:gap-8">
+        {/* Left: Active Reasoning Shimmer + Hierarchical Multi-Agent Execution Tree */}
+        <div className="flex min-w-0 flex-col gap-2.5 sm:gap-3.5">
+          <div className="flex min-h-[42px] items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2 shadow-[var(--tone-shadow-xs)] sm:px-4 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+            <AnimatePresence mode="wait" initial={false}>
+              {isThinking ? (
+                <motion.div
+                  key="thinking"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: exitTx }}
+                  transition={swapTx}
+                  className="flex min-w-0 items-center gap-2.5"
+                >
+                  <ToneSpinner
+                    size="sm"
+                    role="presentation"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  />
+                  <ToneThinkingShimmer text="OKLCH · RFC 2119…" className="truncate" />
+                </motion.div>
+              ) : treePhase === "settled" ? (
+                <motion.div
+                  key="settled"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: exitTx }}
+                  transition={swapTx}
+                  className="flex min-w-0 items-center gap-2.5"
+                >
+                  <Check
+                    size={14}
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--tone-success-ink)]"
+                  />
+                  <span className="tone-tabular truncate font-mono text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
+                    52 / 52 · 1.18s
+                  </span>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="halted"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: exitTx }}
+                  transition={swapTx}
+                  className="flex min-w-0 items-center gap-2"
+                >
+                  <span className="tone-tabular truncate font-mono text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+                    — · tokens.css
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <ToneAgentTree
+            nodes={nodes}
+            totalDurationMs={1200}
+            defaultExpandedIds={["orchestrator"]}
+            locale={locale}
+            className="shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
+          />
         </div>
 
-        <ToneAgentTree
-          nodes={nodes}
-          totalDurationMs={1200}
-          defaultExpandedIds={["orchestrator"]}
-          locale={locale}
-          className="shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
-        />
-      </div>
+        {/* Right: Human-in-the-Loop Approval Gate + Stable Reset Slot */}
+        <div className="flex min-w-0 flex-col gap-2.5 sm:gap-3">
+          <ToneApprovalCard
+            title="tone.mjs theme"
+            riskLevel="low"
+            scope={["tokens.css", "theme.json"]}
+            parameters={[
+              { key: "--accent", value: "obsidian" },
+              { key: "--canvas", value: "sand" },
+            ]}
+            status={approvalStatus}
+            onApprove={() => {
+              clearTimer();
+              setApprovalStatus("approved");
+              setTreePhase("settled");
+            }}
+            onReject={() => {
+              clearTimer();
+              setApprovalStatus("rejected");
+              setTreePhase("halted");
+            }}
+            locale={locale}
+            className="p-3.5 sm:p-[var(--tone-card-p)]"
+          />
 
-      {/* Right: Human-in-the-Loop Approval Gate + Stable Reset Slot */}
-      <div className="flex min-w-0 flex-col gap-2.5 sm:gap-3">
-        <ToneApprovalCard
-          title="tone.mjs theme"
-          riskLevel="low"
-          scope={["tokens.css", "theme.json"]}
-          parameters={[
-            { key: "--accent", value: "obsidian" },
-            { key: "--canvas", value: "sand" },
-          ]}
-          status={approvalStatus}
-          onApprove={() => {
-            clearTimer();
-            setApprovalStatus("approved");
-            setTreePhase("settled");
-          }}
-          onReject={() => {
-            clearTimer();
-            setApprovalStatus("rejected");
-            setTreePhase("halted");
-          }}
-          locale={locale}
-          className="p-3.5 sm:p-[var(--tone-card-p)]"
-        />
-
-        <div className="flex min-h-9 justify-end">
-          <AnimatePresence initial={false}>
-            {approvalStatus !== "pending" && (
-              <motion.button
-                key="governance-reset"
-                type="button"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={
-                  reduced
-                    ? { opacity: 0, transition: exitTx }
-                    : { opacity: 0, scale: 0.88, transition: exitTx }
-                }
-                transition={swapTx}
-                onClick={() => {
-                  clearTimer();
-                  setApprovalStatus("pending");
-                  setTreePhase("active");
-                }}
-                aria-label={t("重置审批", "Reset approval")}
-                className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-              >
-                <RotateCw className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-              </motion.button>
-            )}
-          </AnimatePresence>
+          <div className="flex min-h-9 justify-end">
+            <AnimatePresence initial={false}>
+              {approvalStatus !== "pending" && (
+                <motion.button
+                  key="governance-reset"
+                  type="button"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    reduced
+                      ? { opacity: 0, transition: exitTx }
+                      : { opacity: 0, scale: 0.88, transition: exitTx }
+                  }
+                  transition={swapTx}
+                  onClick={() => {
+                    clearTimer();
+                    setApprovalStatus("pending");
+                    setTreePhase("active");
+                  }}
+                  aria-label={t("重置审批", "Reset approval")}
+                  className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                >
+                  <RotateCw className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </div>

@@ -254,6 +254,12 @@ const TONE_STREAMDOWN_CITED_COMPONENTS: NonNullable<StreamdownProps["components"
   ),
 };
 
+const DEFAULT_TONE_STREAM_CONTROLS: StreamdownProps["controls"] = {
+  code: { copy: true, download: false },
+  table: true,
+  mermaid: true,
+};
+
 export function ToneStreamMarkdown({
   children,
   content,
@@ -261,7 +267,7 @@ export function ToneStreamMarkdown({
   isAnimating = false,
   caret,
   parseIncompleteMarkdown = true,
-  controls = true,
+  controls = DEFAULT_TONE_STREAM_CONTROLS,
   codeBlockMaxHeight = 360,
   tableMaxHeight = 280,
   lineNumbers = false,

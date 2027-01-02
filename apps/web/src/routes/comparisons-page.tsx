@@ -178,7 +178,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
       <article className={CONTENT_OVERVIEW_COL}>
         <ContentPageHeader title={isGenui ? t("u.h1Genui") : t("u.h1Ds")} />
 
-        <ContentStickyBar>
+        <ContentStickyBar className="lg:hidden">
           <nav
             aria-label={t("u.switchTrack")}
             className="tone-no-scrollbar tone-scroll-fade-r -mx-2 -my-1 max-w-[calc(100%+1rem)] overflow-x-auto px-2 py-1 pe-6 sm:mx-0 sm:my-0 sm:max-w-full sm:overflow-visible sm:[mask-image:none] sm:p-0 sm:pe-0"

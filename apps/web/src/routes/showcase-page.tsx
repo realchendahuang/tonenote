@@ -1,6 +1,4 @@
-import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import * as React from "react";
-import { SiteCopyButton } from "@/components/site/code";
 import {
   CONTENT_OVERVIEW_COL,
   CONTENT_SIDEBAR_NAV,
@@ -38,32 +36,6 @@ const NEW_TAB_HINT = {
   es: "(se abre en una pestaña nueva)",
   pt: "(abre em uma nova aba)",
   ar: "(يُفتح في علامة تبويب جديدة)",
-} as const;
-
-const COPY_EMAIL_LABEL = {
-  en: "Copy email address",
-  zh: "复制邮箱地址",
-  "zh-tw": "複製電郵地址",
-  ja: "メールアドレスをコピー",
-  ko: "이메일 주소 복사",
-  fr: "Copier l'adresse e-mail",
-  de: "E-Mail-Adresse kopieren",
-  es: "Copiar correo electrónico",
-  pt: "Copiar endereço de e-mail",
-  ar: "نسخ البريد الإلكتروني",
-} as const;
-
-const COPY_EMAIL_ERROR_LABEL = {
-  en: "Copy failed — please copy manually",
-  zh: "复制失败，请手动复制",
-  "zh-tw": "複製失敗，請手動複製",
-  ja: "コピーに失敗しました",
-  ko: "복사에 실패했습니다",
-  fr: "Échec de la copie",
-  de: "Kopieren fehlgeschlagen",
-  es: "Error al copiar",
-  pt: "Falha ao copiar",
-  ar: "فشل النسخ",
 } as const;
 
 function ShowcaseCard({
@@ -229,31 +201,7 @@ export function ShowcasePage() {
   return (
     <ContentShell sidebar={sidebar}>
       <article className={CONTENT_OVERVIEW_COL}>
-        <ContentPageHeader
-          title={showcaseTitle}
-          actions={
-            <ToneButton
-              variant="primary"
-              size="sm"
-              render={<a href="#submit" onClick={() => setActiveAnchor("submit")} />}
-            >
-              <span>
-                {pickLocalized(locale, {
-                  en: "Submit",
-                  zh: "提交作品",
-                  "zh-tw": "提交作品",
-                  ja: "応募する",
-                  ko: "제출하기",
-                  fr: "Soumettre",
-                  de: "Einreichen",
-                  es: "Enviar",
-                  pt: "Enviar",
-                  ar: "تقديم مشروع",
-                })}
-              </span>
-            </ToneButton>
-          }
-        />
+        <ContentPageHeader title={showcaseTitle} />
 
         {/* Quiet 2-Column Gallery */}
         <section
@@ -313,38 +261,25 @@ export function ShowcasePage() {
               <span className="sr-only">{newTabHint}</span>
             </a>
 
-            <div className="tone-card group relative flex min-w-0 flex-col rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[var(--tone-press-scale-card)] has-[>a:active]:shadow-[var(--tone-shadow-xs)] has-[>a:active]:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:has-[>a:active]:scale-100">
-              <a
-                href={mailtoHref}
-                title={SHOWCASE_EMAIL}
-                className="tone-focus flex min-w-0 flex-1 cursor-pointer flex-col gap-2.5 rounded-[var(--tone-radius-lg)] p-2.5 pb-3 text-start"
-              >
-                <div className={TACTILE_STAGE_CLS}>
-                  <ShowcaseChannelGraphic id="email" />
-                </div>
-                <span className="min-w-0 truncate px-1.5 pe-9 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                  {pickLocalized(locale, {
-                    en: "Email",
-                    zh: "邮箱投稿",
-                    "zh-tw": "電郵投稿",
-                    ja: "メール",
-                    ko: "이메일",
-                    fr: "E-mail",
-                    de: "E-Mail",
-                    es: "Correo",
-                    pt: "E-mail",
-                    ar: "البريد الإلكتروني",
-                  })}
-                </span>
-              </a>
-              <SiteCopyButton
-                text={SHOWCASE_EMAIL}
-                locale={locale}
-                ariaLabel={pickLocalized(locale, COPY_EMAIL_LABEL)}
-                errorAriaLabel={pickLocalized(locale, COPY_EMAIL_ERROR_LABEL)}
-                className="tone-press-icon absolute end-2 bottom-2 z-10 size-8 shrink-0"
-              />
-            </div>
+            <a href={mailtoHref} title={SHOWCASE_EMAIL} className={TACTILE_CARD_CLS}>
+              <div className={TACTILE_STAGE_CLS}>
+                <ShowcaseChannelGraphic id="email" />
+              </div>
+              <span className="min-w-0 truncate px-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {pickLocalized(locale, {
+                  en: "Email",
+                  zh: "邮箱投稿",
+                  "zh-tw": "電郵投稿",
+                  ja: "メール",
+                  ko: "이메일",
+                  fr: "E-mail",
+                  de: "E-Mail",
+                  es: "Correo",
+                  pt: "E-mail",
+                  ar: "البريد الإلكتروني",
+                })}
+              </span>
+            </a>
           </div>
         </section>
       </article>

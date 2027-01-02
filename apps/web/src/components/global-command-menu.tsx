@@ -583,6 +583,7 @@ export function GlobalCommandMenu({
       locale={locale}
       triggerSource={triggerSource}
       placeholder={messages.commandMenu.placeholder}
+      className="border border-[var(--tone-border)] bg-[var(--tone-bg-popover)] shadow-[var(--tone-shadow-popover)] dark:border-[var(--tone-border-strong)]"
     />
   );
 }

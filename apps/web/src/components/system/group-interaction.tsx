@@ -2332,10 +2332,12 @@ function MotionTopic({
   locale,
   motionMode: controlledMotionMode,
   onMotionModeChange,
+  children,
 }: {
   locale: Locale;
   motionMode?: ToneMotionMode;
   onMotionModeChange?: (next: ToneMotionMode) => void;
+  children?: React.ReactNode;
 }) {
   const t = useLocaleCopy("system-interaction", locale);
   const [localMotionMode, setLocalMotionMode] = React.useState<ToneMotionMode>("normal");
@@ -2498,13 +2500,8 @@ function MotionTopic({
             <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
               {/* 1. Snappy (520 / 38) -> ToneSegmentedControl */}
               <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-                <div>
-                  <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {t("分段切换", "Segmented switch")}
-                  </div>
-                  <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    stiffness 520 · damping 38
-                  </div>
+                <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("分段切换", "Segmented switch")}
                 </div>
                 <div>
                   <ToneSegmentedControl
@@ -2523,13 +2520,8 @@ function MotionTopic({
 
               {/* 2. Tactile (500 / 30) -> ToneSwitch & ToneSlider */}
               <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-                <div>
-                  <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {t("开关与滑块", "Switch & slider")}
-                  </div>
-                  <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    stiffness 500 · damping 30
-                  </div>
+                <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("开关与滑块", "Switch & slider")}
                 </div>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -2570,13 +2562,8 @@ function MotionTopic({
               {/* 3. Fluid (420 / 34) -> Zero-Reflow ToneCollapse */}
               <div className="flex min-w-0 flex-col gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      {t("折叠面板", "Disclosure panel")}
-                    </div>
-                    <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      stiffness 420 · damping 34 · ToneCollapse
-                    </div>
+                  <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    {t("折叠面板", "Disclosure panel")}
                   </div>
                   <ToneButton
                     size="xs"
@@ -2600,8 +2587,15 @@ function MotionTopic({
                   </ToneButton>
                 </div>
                 <ToneCollapse open={fluidOpen}>
-                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    TONE_SPRING_FLUID · grid-template-rows
+                  <div className="space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+                    <span
+                      aria-hidden="true"
+                      className="block h-1.5 w-3/4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="block h-1.5 w-1/2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]"
+                    />
                   </div>
                 </ToneCollapse>
               </div>
@@ -2609,13 +2603,8 @@ function MotionTopic({
               {/* 4. Gentle (320 / 34) -> Inline Drawer Card */}
               <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      {t("底部抽屉", "Bottom drawer")}
-                    </div>
-                    <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {t("进 320 / 34 · 出 150ms 加速", "in 320 / 34 · out 150ms exit-spatial")}
-                    </div>
+                  <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    {t("底部抽屉", "Bottom drawer")}
                   </div>
                   <ToneButton
                     ref={drawerTriggerRef}
@@ -2660,13 +2649,8 @@ function MotionTopic({
                     className="absolute inset-x-2 bottom-2 space-y-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-md)]"
                   >
                     <div className="mx-auto h-1 w-7 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
-                    <div className="flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))]">
-                      <span className="font-medium text-[var(--tone-ink)]">
-                        {t("导出配置", "Export options")}
-                      </span>
-                      <span className="tone-tabular text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        320 / 34
-                      </span>
+                    <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                      {t("导出配置", "Export options")}
                     </div>
                   </div>
                 </div>
@@ -2680,6 +2664,7 @@ function MotionTopic({
       <SystemStageFrame
         id="instant-navigation"
         label={t("瞬时响应与时长阶梯", "Zero-latency & duration scale")}
+        tocLabel=""
         actions={
           <div className="flex items-center gap-1.5">
             <ToneButton
@@ -2828,7 +2813,54 @@ function MotionTopic({
 
       <MotionGuardrailsLab locale={locale} motionMode={motionMode} />
 
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      {children ? <div className="min-w-0 space-y-5 pt-5">{children}</div> : null}
+
+      <SystemSpecFooter
+        tokensTitle={t("参考变量", "Reference Tokens")}
+        tokens={
+          children
+            ? [
+                ...tokens,
+                {
+                  token: "--tone-dur-page-enter",
+                  value: "180ms (≤250ms)",
+                  note: t("新页落位时长，轻快不拖延", "New view settle duration, always ≤250ms"),
+                },
+                {
+                  token: "--tone-dur-page-exit",
+                  value: "120ms · --tone-ease-exit",
+                  note: t(
+                    "旧页面经加速曲线更快退出，不拖慢新页面出现",
+                    "Outgoing view accelerates out faster than incoming"
+                  ),
+                },
+                {
+                  token: "--tone-page-travel",
+                  value: "14px",
+                  note: t("仅下钻/返回使用 14px 微位移", "14px travel for push/pop only"),
+                },
+                {
+                  token: ".tone-vt-persist-header",
+                  value: "view-transition-name: tone-header",
+                  note: t("锚定顶栏不重绘", "Keeps top bar anchored"),
+                },
+                {
+                  token: "data-tone-nav-dir",
+                  value: "sibling | forward | back | none",
+                  note: t("驱动页面转场空间方向", "Drives View Transitions direction"),
+                },
+                {
+                  token: "TonePageTransition",
+                  value: "Router-agnostic primitive",
+                  note: t(
+                    "适配 TanStack Router / Next.js / React Router",
+                    "Works with any React router"
+                  ),
+                },
+              ]
+            : tokens
+        }
+      />
     </div>
   );
 }
@@ -3507,6 +3539,7 @@ function TransitionsTopic({
           <SystemStageFrame
             id={embedded ? "page-transitions-stage" : "page-transitions"}
             label={t("页面转场", "Page transitions")}
+            tocLabel={embedded ? "" : undefined}
             actions={
               <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 {effectiveKind === "sibling"
@@ -3711,7 +3744,11 @@ function TransitionsTopic({
       </div>
 
       {/* Cross-Platform Spatial Transition Matrix */}
-      <SystemStageFrame id="transition-mapping" label={t("转场映射", "Transition mapping")}>
+      <SystemStageFrame
+        id="transition-mapping"
+        label={t("转场映射", "Transition mapping")}
+        tocLabel={embedded ? "" : undefined}
+      >
         <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
           <table className="w-full min-w-[680px] border-collapse text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]">
             <thead>
@@ -3760,6 +3797,7 @@ function TransitionsTopic({
       <SystemStageFrame
         id="transition-architecture-boundary"
         label={t("路由外壳选型边界", "Shell Transition Boundary")}
+        tocLabel={embedded ? "" : undefined}
       >
         <div className="grid grid-cols-1 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] md:grid-cols-2 md:divide-x md:divide-y-0">
           <div className="space-y-3 p-4">
@@ -3800,15 +3838,9 @@ function TransitionsTopic({
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter
-        id={embedded ? "reference-tokens-transitions" : undefined}
-        tokensTitle={
-          embedded
-            ? t("页面转场变量", "Page Transitions Tokens")
-            : t("参考变量", "Reference Tokens")
-        }
-        tokens={tokens}
-      />
+      {!embedded ? (
+        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      ) : null}
     </section>
   );
 }
@@ -3820,15 +3852,14 @@ function TransitionsTopic({
 function MotionCombinedTopic({ locale }: { locale: Locale }) {
   const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
   return (
-    <div className="space-y-12">
-      <MotionTopic locale={locale} motionMode={motionMode} onMotionModeChange={setMotionMode} />
+    <MotionTopic locale={locale} motionMode={motionMode} onMotionModeChange={setMotionMode}>
       <TransitionsTopic
         locale={locale}
         embedded
         motionMode={motionMode}
         onMotionModeChange={setMotionMode}
       />
-    </div>
+    </MotionTopic>
   );
 }
 

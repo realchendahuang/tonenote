@@ -67,30 +67,35 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
     setStreaming(true);
   };
 
+  const replayLabel = t("重播流式输出", "Replay stream");
+
   return (
-    <div className="w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
-        <div>
-          {streaming ? (
-            <ToneBadge size="md" tone="accent">
-              {t("流式输出中...", "Streaming...")}
-            </ToneBadge>
-          ) : null}
-        </div>
-        <ToneButton variant="secondary" size="sm" onClick={replay}>
-          <RotateCcw className="h-3 w-3" strokeWidth={1.5} absoluteStrokeWidth />
-          <span>{t("重播流式输出", "Replay stream")}</span>
-        </ToneButton>
+    <div className="relative w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+      <div className="absolute end-3 top-3 flex items-center gap-1.5">
+        {streaming ? (
+          <ToneBadge size="sm" tone="accent">
+            {t("流式输出中...", "Streaming...")}
+          </ToneBadge>
+        ) : (
+          <ToneButton
+            variant="ghost"
+            size="icon-sm"
+            onClick={replay}
+            aria-label={replayLabel}
+            title={replayLabel}
+          >
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          </ToneButton>
+        )}
       </div>
-      <div className="p-4">
-        <ToneStreamMarkdown
-          mode="streaming"
-          isAnimating={streaming}
-          caret={streaming ? "block" : undefined}
-        >
-          {fullText.slice(0, cursor)}
-        </ToneStreamMarkdown>
-      </div>
+      <ToneStreamMarkdown
+        mode="streaming"
+        isAnimating={streaming}
+        caret={streaming ? "block" : undefined}
+        className="[&_h3:first-child]:pe-10"
+      >
+        {fullText.slice(0, cursor)}
+      </ToneStreamMarkdown>
     </div>
   );
 }

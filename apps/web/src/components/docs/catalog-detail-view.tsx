@@ -17,7 +17,7 @@ import {
   ContentDetailHeader,
   ContentPrevNextNav,
 } from "@/components/site/content-shell";
-import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
+import { DocPreviewFrame, DocsShell } from "@/components/site/docs-shell";
 import { InlineText } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { PlainLink } from "@/components/site/plain-link";
@@ -239,6 +239,13 @@ interface MergedPropRow {
   descriptionEn?: string;
 }
 
+function isDeprecatedProp(prop: MergedPropRow): boolean {
+  return Boolean(
+    prop.descriptionZh?.includes("已弃用") ||
+    (prop.descriptionEn && /\bdeprecated\b/i.test(prop.descriptionEn))
+  );
+}
+
 function mergeComponentProps(
   docEntry: ComponentDocEntry | null,
   manifestEntry: ToneManifestComponentEntry | null
@@ -248,13 +255,15 @@ function mergeComponentProps(
   const manifestProps = manifestEntry?.props ?? [];
 
   if (manifestProps.length === 0) {
-    return manualProps.map((p) => ({
-      name: p.name,
-      type: p.type,
-      defaultValue: p.defaultValue,
-      descriptionZh: p.descriptionZh,
-      descriptionEn: p.descriptionEn,
-    }));
+    return manualProps
+      .map((p) => ({
+        name: p.name,
+        type: p.type,
+        defaultValue: p.defaultValue,
+        descriptionZh: p.descriptionZh,
+        descriptionEn: p.descriptionEn,
+      }))
+      .filter((p) => !isDeprecatedProp(p));
   }
 
   const seen = new Set<string>();
@@ -264,14 +273,17 @@ function mergeComponentProps(
     if (!mp.name || seen.has(mp.name)) continue;
     seen.add(mp.name);
     const manual = docByName.get(mp.name);
-    rows.push({
+    const row: MergedPropRow = {
       name: mp.name,
       type: mp.type || manual?.type || "unknown",
       required: mp.required,
       defaultValue: mp.defaultValue ?? mp.default ?? manual?.defaultValue,
       descriptionZh: manual?.descriptionZh,
       descriptionEn: manual?.descriptionEn ?? mp.description,
-    });
+    };
+    if (!isDeprecatedProp(row)) {
+      rows.push(row);
+    }
   }
 
   return rows;
@@ -447,8 +459,8 @@ export function CatalogDetailView({
   }, [activeDocEntry, manifestEntry]);
 
   const visibleProps = React.useMemo(() => {
-    if (showAllProps || mergedProps.length <= 8) return mergedProps;
-    return mergedProps.slice(0, 8);
+    if (showAllProps || mergedProps.length <= 12) return mergedProps;
+    return mergedProps.slice(0, 10);
   }, [mergedProps, showAllProps]);
 
   const orderedIndex = isPattern ? ORDERED_PATTERN_INDEX : ORDERED_COMPONENT_INDEX;
@@ -466,15 +478,6 @@ export function CatalogDetailView({
   const detailRoute = isPattern
     ? getLocalizedPatternDetailRoute(locale)
     : getLocalizedComponentDetailRoute(locale);
-
-  const tocItems = React.useMemo(
-    () => [
-      { id: "preview", label: t("预览", "Preview") },
-      { id: "installation", label: t("安装", "Installation") },
-      { id: "api", label: "API" },
-    ],
-    [t]
-  );
 
   const allLabel = isPattern ? t("全部场景", "All Patterns") : t("全部组件", "All Components");
   const pagerFallbackCardCls =
@@ -722,9 +725,6 @@ export function CatalogDetailView({
           }
         />
       </article>
-
-      {/* Right Sticky On-This-Page TOC (omitted on wideStage workbenches for spacious layout) */}
-      {!isWideStage ? <DocsToc items={tocItems} locale={locale} /> : null}
     </DocsShell>
   );
 }

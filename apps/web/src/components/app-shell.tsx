@@ -1092,12 +1092,6 @@ function StandardAppShell({ pathname, children }: { pathname: string; children: 
               <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
                 GitHub
               </a>
-              <a href="/packs/tone/SKILL.md" target="_blank" rel="noreferrer" className={footLink}>
-                SKILL.md
-              </a>
-              <a href="/r/tone/llms.txt" target="_blank" rel="noreferrer" className={footLink}>
-                llms.txt
-              </a>
             </nav>
           </div>
 

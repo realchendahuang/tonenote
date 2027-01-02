@@ -38,9 +38,8 @@ import {
   ToneTableRow,
 } from "@registry/systems/brands/tone/modules/ui/table";
 import { ToneTimeline } from "@registry/systems/brands/tone/modules/ui/timeline";
-import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
-import { Activity, RotateCcw } from "lucide-react";
+import { Activity } from "lucide-react";
 import * as React from "react";
 import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import {
@@ -127,8 +126,6 @@ function renderSiteUptimeCell(r: AlderSiteRow) {
 
 function DataTableDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [tableState, setTableState] = React.useState<"ready" | "loading" | "empty">("ready");
-  const [showCols, setShowCols] = React.useState(true);
   const columns = React.useMemo<ToneDataTableColumn<AlderSiteRow>[]>(
     () => [
       {
@@ -178,34 +175,16 @@ function DataTableDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full min-w-0 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneSegmentedControl<"ready" | "loading" | "empty">
-          size="sm"
-          locale={locale}
-          ariaLabel={t("表格状态", "Table state")}
-          value={tableState}
-          onChange={setTableState}
-          options={[
-            { value: "ready", label: t("正常", "Ready") },
-            { value: "loading", label: t("加载中", "Loading") },
-            { value: "empty", label: t("空状态", "Empty") },
-          ]}
-        />
-        <ToneToggle variant="outline" size="sm" pressed={showCols} onPressedChange={setShowCols}>
-          {t("列显隐开关", "Column toggle")}
-        </ToneToggle>
-      </div>
+    <div className="w-full min-w-0">
       <ToneDataTable
-        data={tableState === "empty" ? [] : ALDER_SITES}
+        data={ALDER_SITES}
         columns={columns}
         getRowId={(r) => r.id}
         searchKeys={["code", "version"]}
         searchPlaceholder={t("筛选…", "Filter...")}
         facets={facets}
         selectable
-        loading={tableState === "loading"}
-        enableColumnVisibility={showCols}
+        enableColumnVisibility
         locale={locale}
       />
     </div>
@@ -214,30 +193,12 @@ function DataTableDemo({ locale }: { locale: Locale }) {
 
 function DescriptionsDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [bordered, setBordered] = React.useState(true);
-  const [columns, setColumns] = React.useState<1 | 2>(2);
 
   return (
-    <div className="w-full max-w-xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneSegmentedControl<"1" | "2">
-          size="sm"
-          locale={locale}
-          ariaLabel={t("列数", "Columns")}
-          value={String(columns) as "1" | "2"}
-          onChange={(next) => setColumns(Number(next) as 1 | 2)}
-          options={[
-            { value: "1", label: t("单列", "1 Col") },
-            { value: "2", label: t("双列", "2 Cols") },
-          ]}
-        />
-        <ToneToggle variant="outline" size="sm" pressed={bordered} onPressedChange={setBordered}>
-          {t("边框", "Bordered")}
-        </ToneToggle>
-      </div>
+    <div className="w-full max-w-xl">
       <ToneDescriptions
-        columns={columns}
-        bordered={bordered}
+        columns={2}
+        bordered
         items={[
           {
             label: t("版本", "Version"),
@@ -271,7 +232,7 @@ function DescriptionsDemo({ locale }: { locale: Locale }) {
 
 function DonutChartDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const allSegments = React.useMemo(
+  const segments = React.useMemo(
     () => [
       { id: "ui", label: t("UI 原语", "UI Primitives"), value: 66 },
       { id: "ext", label: t("扩展模块", "Extensions"), value: 15 },
@@ -279,60 +240,27 @@ function DonutChartDemo({ locale }: { locale: Locale }) {
     ],
     [t]
   );
-  const [hiddenIds, setHiddenIds] = React.useState<string[]>([]);
   const [metricMode, setMetricMode] = React.useState<"count" | "share">("count");
-
-  const activeSegments = allSegments.filter((s) => !hiddenIds.includes(s.id));
-  const totalCount = activeSegments.reduce((sum, s) => sum + s.value, 0);
-  const allTotal = allSegments.reduce((sum, s) => sum + s.value, 0);
-
-  const toggleId = (id: string) => {
-    setHiddenIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
+  const totalCount = segments.reduce((sum, s) => sum + s.value, 0);
 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-3">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <ToneSegmentedControl<"count" | "share">
-          size="sm"
-          locale={locale}
-          ariaLabel={t("圆心指标", "Center metric")}
-          value={metricMode}
-          onChange={setMetricMode}
-          options={[
-            { value: "count", label: t("数量", "Count") },
-            { value: "share", label: t("占比", "Share") },
-          ]}
-        />
-        {hiddenIds.length > 0 ? (
-          <ToneButton variant="ghost" size="xs" onClick={() => setHiddenIds([])}>
-            <RotateCcw className="h-3 w-3" />
-            {t("恢复全部", "Reset")}
-          </ToneButton>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        {allSegments.map((seg) => (
-          <ToneToggle
-            key={seg.id}
-            variant="outline"
-            size="sm"
-            pressed={!hiddenIds.includes(seg.id)}
-            onPressedChange={() => toggleId(seg.id)}
-          >
-            {seg.label}
-          </ToneToggle>
-        ))}
-      </div>
+      <ToneSegmentedControl<"count" | "share">
+        size="sm"
+        locale={locale}
+        ariaLabel={t("圆心指标", "Center metric")}
+        value={metricMode}
+        onChange={setMetricMode}
+        options={[
+          { value: "count", label: t("数量", "Count") },
+          { value: "share", label: t("占比", "Share") },
+        ]}
+      />
       <ToneDonutChart
         locale={locale}
         centerLabel={metricMode === "count" ? t("总数", "Total") : t("覆盖率", "Covered")}
-        centerValue={
-          metricMode === "count"
-            ? String(totalCount)
-            : `${Math.round((totalCount / allTotal) * 100)}%`
-        }
-        segments={activeSegments}
+        centerValue={metricMode === "count" ? String(totalCount) : "100%"}
+        segments={segments}
       />
     </div>
   );
@@ -340,14 +268,13 @@ function DonutChartDemo({ locale }: { locale: Locale }) {
 
 function HeatmapGridDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [range, setRange] = React.useState<"28d" | "84d" | "empty">("84d");
-  const visibleData =
-    range === "empty" ? [] : range === "28d" ? HEATMAP_DATA.slice(-28) : HEATMAP_DATA;
+  const [range, setRange] = React.useState<"28d" | "84d">("84d");
+  const visibleData = range === "28d" ? HEATMAP_DATA.slice(-28) : HEATMAP_DATA;
 
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex justify-end">
-        <ToneSegmentedControl<"28d" | "84d" | "empty">
+        <ToneSegmentedControl<"28d" | "84d">
           size="sm"
           locale={locale}
           ariaLabel={t("时间窗口", "Range")}
@@ -356,7 +283,6 @@ function HeatmapGridDemo({ locale }: { locale: Locale }) {
           options={[
             { value: "28d", label: "28d" },
             { value: "84d", label: "84d" },
-            { value: "empty", label: t("空状态", "Empty") },
           ]}
         />
       </div>
@@ -367,7 +293,7 @@ function HeatmapGridDemo({ locale }: { locale: Locale }) {
 
 function BreakdownBarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [mode, setMode] = React.useState<"share" | "milestone" | "empty">("share");
+  const [mode, setMode] = React.useState<"share" | "milestone">("share");
   const [activeId, setActiveId] = React.useState<string | null>("code");
   const segments = React.useMemo(
     () => [
@@ -381,7 +307,7 @@ function BreakdownBarDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3">
       <div className="flex justify-end">
-        <ToneSegmentedControl<"share" | "milestone" | "empty">
+        <ToneSegmentedControl<"share" | "milestone">
           size="sm"
           locale={locale}
           ariaLabel={t("占比模式", "Breakdown mode")}
@@ -390,14 +316,13 @@ function BreakdownBarDemo({ locale }: { locale: Locale }) {
           options={[
             { value: "share", label: t("占比", "Share") },
             { value: "milestone", label: t("配额目标", "Quota") },
-            { value: "empty", label: t("空状态", "Empty") },
           ]}
         />
       </div>
       <ToneBreakdownBar
         locale={locale}
         total={mode === "milestone" ? 120 : undefined}
-        segments={mode === "empty" ? [] : segments}
+        segments={segments}
         activeId={activeId}
         onActiveChange={setActiveId}
       />
@@ -542,11 +467,10 @@ const HEATMAP_DATA = Array.from({ length: 84 }, (_, idx) => {
 function ComboChartDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
   const [curve, setCurve] = React.useState<ToneChartCurve>("smooth");
-  const [stackedBars, setStackedBars] = React.useState(false);
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex justify-end">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -559,19 +483,10 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
             { value: "step", label: "step" },
           ]}
         />
-        <ToneToggle
-          variant="outline"
-          size="sm"
-          pressed={stackedBars}
-          onPressedChange={setStackedBars}
-        >
-          {t("堆叠柱", "Stacked")}
-        </ToneToggle>
       </div>
       <ToneComboChart
         height={240}
         curve={curve}
-        stackedBars={stackedBars}
         locale={locale}
         labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
         leftAxisLabel={t("安装量", "Installs")}
@@ -639,13 +554,11 @@ const MATRIX_CELLS: readonly ToneMatrixHeatmapCell[] = [
 
 function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [showValues, setShowValues] = React.useState(true);
   const [scale, setScale] = React.useState<"chart-1" | "chart-2" | "chart-3">("chart-1");
-  const [isEmpty, setIsEmpty] = React.useState(false);
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex justify-end">
         <ToneSegmentedControl<"chart-1" | "chart-2" | "chart-3">
           size="sm"
           locale={locale}
@@ -658,26 +571,13 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
             { value: "chart-3", label: t("色阶 3", "Scale 3") },
           ]}
         />
-        <div className="flex flex-wrap items-center gap-1.5">
-          <ToneToggle
-            variant="outline"
-            size="sm"
-            pressed={showValues}
-            onPressedChange={setShowValues}
-          >
-            {t("数值", "Values")}
-          </ToneToggle>
-          <ToneToggle variant="outline" size="sm" pressed={isEmpty} onPressedChange={setIsEmpty}>
-            {t("空状态", "Empty")}
-          </ToneToggle>
-        </div>
       </div>
       <ToneMatrixHeatmap
         xLabels={MATRIX_X_LABELS}
         yLabels={MATRIX_Y_LABELS}
-        cells={isEmpty ? [] : MATRIX_CELLS}
+        cells={MATRIX_CELLS}
         colorVar={`var(--tone-${scale})`}
-        showValues={showValues}
+        showValues
         unitLabel="ms"
         valueFormatter={(v) => `${v}ms`}
         locale={locale}
@@ -688,45 +588,16 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
 
 function FunnelChartDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [compare, setCompare] = React.useState(true);
 
-  const stages = React.useMemo<ToneFunnelStage[]>(
-    () => [
-      {
-        id: "docs",
-        label: "Docs",
-        value: 18400,
-        compareValue: compare ? 15200 : undefined,
-      },
-      {
-        id: "cli",
-        label: "CLI",
-        value: 9240,
-        compareValue: compare ? 7180 : undefined,
-      },
-      {
-        id: "preview",
-        label: "Preview",
-        value: 5610,
-        compareValue: compare ? 4290 : undefined,
-      },
-      {
-        id: "deploy",
-        label: "Deploy",
-        value: 2890,
-        compareValue: compare ? 2040 : undefined,
-      },
-    ],
-    [compare]
-  );
+  const stages: ToneFunnelStage[] = [
+    { id: "docs", label: "Docs", value: 18400, compareValue: 15200 },
+    { id: "cli", label: "CLI", value: 9240, compareValue: 7180 },
+    { id: "preview", label: "Preview", value: 5610, compareValue: 4290 },
+    { id: "deploy", label: "Deploy", value: 2890, compareValue: 2040 },
+  ];
 
   return (
-    <div className="w-full max-w-lg space-y-3">
-      <div className="flex justify-end">
-        <ToneToggle variant="outline" size="sm" pressed={compare} onPressedChange={setCompare}>
-          {t("对比上月", "Compare MoM")}
-        </ToneToggle>
-      </div>
+    <div className="w-full max-w-lg">
       <ToneFunnelChart
         stages={stages}
         primaryLabel={t("本月", "Current")}
