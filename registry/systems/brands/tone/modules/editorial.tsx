@@ -1742,7 +1742,7 @@ export function ToneSlashMenu({
             aria-label={isZh ? "筛选斜杠指令" : "Filter slash commands"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={placeholder ?? (isZh ? "筛选指令…" : "Filter commands…")}
+            placeholder={placeholder ?? (isZh ? "筛选…" : "Filter…")}
             className="tone-input-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
@@ -1783,7 +1783,7 @@ export function ToneSlashMenu({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
-              {emptyLabel ?? (isZh ? "无匹配指令" : "No commands")}
+              {emptyLabel ?? (isZh ? "无匹配" : "No matches")}
             </div>
           ) : (
             grouped.map(([group, groupItems], groupIdx) => {
@@ -1886,13 +1886,6 @@ export function ToneSlashMenu({
                   {activeItem.description}
                 </p>
               )}
-            </div>
-            <div
-              style={{ fontSize: "var(--tone-text-sm)" }}
-              className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2 text-[var(--tone-ink-faint)]"
-            >
-              <span>{isZh ? "回车插入" : "Enter to insert"}</span>
-              <ToneKbd>↵</ToneKbd>
             </div>
           </div>
         )}
@@ -2070,8 +2063,8 @@ export function ToneAnnotationThread({
                   ? "暂无批注"
                   : "No open annotations"
                 : isZh
-                  ? "暂无已解决批注"
-                  : "No resolved threads"
+                  ? "暂无已解决"
+                  : "No resolved"
             }
             className="m-3"
           />
@@ -2227,7 +2220,7 @@ export function ToneAnnotationThread({
                       onChange={(e) =>
                         setReplyDrafts((prev) => ({ ...prev, [thread.id]: e.target.value }))
                       }
-                      placeholder={isZh ? "回复此批注…" : "Reply to thread…"}
+                      placeholder={isZh ? "回复…" : "Reply…"}
                       onKeyDown={(e) => {
                         if (isImeComposing(e)) return;
                         if (e.key === "Enter") {
@@ -2461,8 +2454,8 @@ export function ToneDocumentHeader({
                 <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>
                   {isZh
-                    ? `约 ${formatToneNumber(readingMinutes, { locale: "zh" })} 分钟阅读`
-                    : `${formatToneNumber(readingMinutes, { locale: "en" })} min read`}
+                    ? `${formatToneNumber(readingMinutes, { locale: "zh" })} 分钟`
+                    : `${formatToneNumber(readingMinutes, { locale: "en" })} min`}
                 </span>
               </span>
             )}

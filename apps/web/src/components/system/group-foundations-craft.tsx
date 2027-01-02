@@ -120,32 +120,24 @@ const BORDER_STEPS = [
     labelZh: "极细分隔",
     labelEn: "Subtle",
     value: "6% ink α",
-    useZh: "列表行、卡片内分隔线",
-    useEn: "Table rows & internal dividers",
   },
   {
     token: "--tone-border",
     labelZh: "默认描边",
     labelEn: "Default",
     value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.border.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.border.toUpperCase()}`,
-    useZh: "常规面板与结构轨道线",
-    useEn: "Standard panels & layout rails",
   },
   {
     token: "--tone-border-strong",
     labelZh: "强化描边",
     labelEn: "Strong",
     value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.borderStrong.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.borderStrong.toUpperCase()}`,
-    useZh: "次级按钮与面板悬停边界",
-    useEn: "Secondary buttons & panel edges",
   },
   {
     token: "--tone-border-control",
     labelZh: "控件描边",
     labelEn: "Control (≥3:1)",
     value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.borderControl.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.borderControl.toUpperCase()}`,
-    useZh: "复选框、单选框与表单控件边界",
-    useEn: "Checkboxes, radios & form controls",
   },
 ] as const;
 
@@ -1124,40 +1116,30 @@ const ELEVATION_STEPS = [
     token: "--tone-shadow-xs",
     nameZh: "控件阴影",
     nameEn: "Control",
-    surfaceZh: "按钮 / 输入",
-    surfaceEn: "Control",
   },
   {
     id: "sm",
     token: "--tone-shadow-sm",
     nameZh: "卡片阴影",
     nameEn: "Card",
-    surfaceZh: "内容卡片",
-    surfaceEn: "Card",
   },
   {
     id: "soft",
     token: "--tone-shadow-soft",
     nameZh: "大浮层阴影",
     nameEn: "Stage",
-    surfaceZh: "主视觉卡片",
-    surfaceEn: "Stage",
   },
   {
     id: "md",
     token: "--tone-shadow-md",
     nameZh: "悬浮栏",
     nameEn: "Floating",
-    surfaceZh: "悬浮工具条",
-    surfaceEn: "Floating Bar",
   },
   {
     id: "popover",
     token: "--tone-shadow-popover",
     nameZh: "弹层菜单",
     nameEn: "Popover",
-    surfaceZh: "下拉 / 弹层",
-    surfaceEn: "Popover",
   },
 ] as const;
 
@@ -1278,9 +1260,9 @@ function ElevationTopic({
               {/* Real mini UI surface representation for each tier */}
               <div className="my-2">
                 {step.id === "xs" && (
-                  <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  <div className="inline-flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[var(--tone-ink)]">
                     <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    <span>{t("控件", "Action")}</span>
+                    <span className="h-1.5 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/35" />
                   </div>
                 )}
                 {step.id === "sm" && (
@@ -1290,7 +1272,7 @@ function ElevationTopic({
                   </div>
                 )}
                 {step.id === "soft" && (
-                  <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
                     <Layers
                       size={13}
                       strokeWidth={TONE_ICON_STROKE}
@@ -1298,14 +1280,12 @@ function ElevationTopic({
                       aria-hidden="true"
                       className="text-[var(--tone-ink-secondary)]"
                     />
-                    <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {t("主舞台", "Stage")}
-                    </span>
+                    <span className="h-1.5 w-12 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/20" />
                   </div>
                 )}
                 {step.id === "md" && (
-                  <div className="flex items-center justify-between rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg)] px-2.5 py-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
-                    <span>{t("浮栏", "Dock")}</span>
+                  <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg)] px-2.5 py-1.5 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+                    <span className="h-1.5 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/30" />
                     <Command
                       size={12}
                       strokeWidth={TONE_ICON_STROKE}
@@ -1316,14 +1296,16 @@ function ElevationTopic({
                   </div>
                 )}
                 {step.id === "popover" && (
-                  <div className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-                    <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
-                      <span>{t("编辑", "Edit")}</span>
-                      <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
+                  <div className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-1.5 shadow-[var(--tone-shadow-xs)]">
+                    <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-1">
+                      <span className="h-1.5 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/40" />
+                      <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-muted)]">
                         ⌘E
                       </span>
                     </div>
-                    <div className="px-1.5 text-[var(--tone-ink-muted)]">{t("分享", "Share")}</div>
+                    <div className="px-1.5 py-0.5">
+                      <span className="block h-1.5 w-7 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/15" />
+                    </div>
                   </div>
                 )}
               </div>

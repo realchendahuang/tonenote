@@ -1605,12 +1605,12 @@ export function ToneFilterBar({
                   style={{ fontSize: "var(--tone-text-caption)" }}
                   className="font-semibold text-[var(--tone-ink)]"
                 >
-                  {isZh ? "保存为新视图" : "Save current filters"}
+                  {isZh ? "保存视图" : "Save view"}
                 </div>
                 <ToneInput
                   value={newViewName}
                   onChange={(e) => setNewViewName(e.target.value)}
-                  placeholder={isZh ? "输入视图名称..." : "View name..."}
+                  placeholder={isZh ? "视图名称…" : "View name…"}
                   onKeyDown={(e) => {
                     if (isImeComposing(e)) return;
                     if (e.key === "Enter") {
@@ -2105,9 +2105,7 @@ export function ToneFilterBar({
                       }
                       value={draftVal}
                       onChange={(e) => setDraftVal(e.target.value)}
-                      placeholder={
-                        selectedField?.placeholder ?? (isZh ? "输入筛选值..." : "Enter value...")
-                      }
+                      placeholder={selectedField?.placeholder ?? (isZh ? "筛选值…" : "Value...")}
                       onKeyDown={(e) => {
                         if (isImeComposing(e)) return;
                         if (e.key === "Enter") {
@@ -2503,7 +2501,7 @@ export function ToneShortcutSheet({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
-              {isZh ? "未找到匹配的快捷键" : "No matching shortcuts"}
+              {isZh ? "无匹配项" : "No matches"}
             </div>
           ) : (
             grouped.map(([group, items]) => (
@@ -2770,7 +2768,7 @@ export function ToneShortcutRecorder({
           style={{ fontSize: "var(--tone-text-sm)" }}
           className="text-[var(--tone-danger-ink)]"
         >
-          {isZh ? `快捷键 ${conflict} 已被占用` : `Shortcut "${conflict}" is already in use`}
+          {isZh ? `${conflict} 已被占用` : `${conflict} in use`}
         </span>
       )}
     </div>
@@ -3517,7 +3515,7 @@ export function ToneNotificationCenter({
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-10 text-center text-[var(--tone-ink-muted)]"
           >
-            {isZh ? "当前分类暂无通知" : "You're all caught up"}
+            {isZh ? "暂无通知" : "No notifications"}
           </div>
         ) : (
           filtered.map((item) => {
@@ -4708,7 +4706,7 @@ export function ToneApiKeyList({
                 style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
-                {isZh ? "密钥已生成，请立即复制" : "Key created — copy now"}
+                {isZh ? "请立即复制" : "Copy now"}
               </div>
               <code
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
@@ -4747,7 +4745,7 @@ export function ToneApiKeyList({
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-8 text-center text-[var(--tone-ink-muted)]"
           >
-            {isZh ? "尚未创建 API 密钥" : "No API keys configured"}
+            {isZh ? "暂无密钥" : "No API keys"}
           </div>
         ) : (
           items.map((item) => {

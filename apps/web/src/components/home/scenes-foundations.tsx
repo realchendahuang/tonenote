@@ -871,8 +871,12 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-shadow-xs)]">
                   <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                 </span>
-                <span className="inline-flex h-7 flex-1 items-center justify-center rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-surface)] px-3 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
-                  {clarity} · 135°
+                <span
+                  aria-hidden="true"
+                  className="flex flex-1 items-center gap-2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-xs)]"
+                >
+                  <span className="h-1.5 w-14 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
+                  <span className="h-1.5 w-8 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                   <Command className="size-3" strokeWidth={1.5} absoluteStrokeWidth />K

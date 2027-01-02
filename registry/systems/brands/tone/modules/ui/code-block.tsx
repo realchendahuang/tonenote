@@ -674,11 +674,11 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               <span>
                 {expanded
                   ? isZh
-                    ? "收起代码"
-                    : "Collapse code"
+                    ? "收起"
+                    : "Collapse"
                   : isZh
-                    ? `展开全部 ${lines.length} 行`
-                    : `Show all ${lines.length} lines`}
+                    ? `展开 ${lines.length} 行`
+                    : `Show ${lines.length} lines`}
               </span>
             </button>
           )}

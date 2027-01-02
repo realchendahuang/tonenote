@@ -192,22 +192,10 @@ const SURFACE_LAYERS = [
 ] as const;
 
 const INK_TOKENS = [
-  { token: "--tone-ink", roleZh: "主文字 · 标题与激活态", roleEn: "Primary · Titles & Active" },
-  {
-    token: "--tone-ink-secondary",
-    roleZh: "次级文字 · 导航与交互",
-    roleEn: "Secondary · Nav & Controls",
-  },
-  {
-    token: "--tone-ink-muted",
-    roleZh: "弱化文字 · 分组与副标",
-    roleEn: "Muted · Groups & Meta",
-  },
-  {
-    token: "--tone-ink-faint",
-    roleZh: "最弱文字 · 占位与图标",
-    roleEn: "Faint · Placeholders & Icons",
-  },
+  { token: "--tone-ink" },
+  { token: "--tone-ink-secondary" },
+  { token: "--tone-ink-muted" },
+  { token: "--tone-ink-faint" },
 ] as const;
 
 const BORDER_TOKENS = [
@@ -1377,32 +1365,24 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-text-base",
       px: basePx,
-      roleZh: "默认正文",
-      roleEn: "Default body",
       sampleZh: "清晰舒展的正文与段落阅读体验",
       sampleEn: "Comfortable default body copy",
     },
     {
       token: "--tone-text-caption",
       px: Math.max(basePx - 1, 13),
-      roleZh: "常规控件 · 卡片",
-      roleEn: "Controls & cards",
       sampleZh: "按钮、表单项、侧边栏与卡片正文",
       sampleEn: "Buttons, forms, sidebar & cards",
     },
     {
       token: "--tone-text-sm",
       px: Math.max(basePx - 2, 12),
-      roleZh: "次级 · 表格",
-      roleEn: "Secondary & tables",
       sampleZh: "表格单元格、时间戳与代码读数",
       sampleEn: "Table cells, timestamps & readouts",
     },
     {
       token: "--tone-text-xs",
       px: Math.max(basePx - 3, 12),
-      roleZh: "最小字号（仅徽章 / kbd / 刻度）",
-      roleEn: "Floor (badges, kbd, ticks only)",
       sampleZh: "状态徽章 · 快捷键 ⌘K · 图表刻度",
       sampleEn: "Badges, ⌘K keycaps, chart axis ticks",
       badge: t("12px 最小字号", "12px Floor"),
@@ -1516,8 +1496,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
               {
-                roleZh: "展示标题",
-                roleEn: "Display",
                 family: "Instrument Sans",
                 token: "--tone-font-display",
                 sampleZh: "简约不简单 · 39 ms",
@@ -1530,8 +1508,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 } as React.CSSProperties,
               },
               {
-                roleZh: "拉丁正文 · opsz",
-                roleEn: "UI Sans · opsz",
                 family: "Inter Variable v4.1",
                 token: "--tone-font-sans",
                 sampleZh: "Optical Size 14–32 · Aa 0469",
@@ -1543,8 +1519,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 } as React.CSSProperties,
               },
               {
-                roleZh: "精选可变中文（可切换）",
-                roleEn: "Curated Variable CJK",
                 family: "MiSans VF / HarmonyOS / OPPO",
                 token: "size-adjust: 100%",
                 sampleZh: "克制清晰、挺拔耐读",
@@ -1556,8 +1530,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 } as React.CSSProperties,
               },
               {
-                roleZh: "等宽代码 · 斜杠零",
-                roleEn: "Code · Slashed Zero",
                 family: "IBM Plex Mono",
                 token: "--tone-font-mono",
                 sampleZh: "0123456789 · fn()",
@@ -1739,8 +1711,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   {
                     weight: 400,
                     name: "400 · Regular",
-                    roleZh: "正文段落 · 说明文本",
-                    roleEn: "Body copy · Descriptions",
                     sampleZh: "简洁克制的中英文混排正文 0123",
                     sampleEn: "Clean neutral body copy 0123",
                     sizeVar: "--tone-text-base",
@@ -1748,8 +1718,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   {
                     weight: 500,
                     name: "500 · Medium",
-                    roleZh: "按钮 · 导航 · 表单标签",
-                    roleEn: "Buttons · Nav · Labels",
                     sampleZh: "保存这次发布的更改",
                     sampleEn: "Save the release changes",
                     sizeVar: "--tone-text-caption",
@@ -1757,8 +1725,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   {
                     weight: 600,
                     name: "600 · Semibold",
-                    roleZh: "页面标题 · 卡片标题",
-                    roleEn: "Headings · Card titles",
                     sampleZh: "视觉基础与排版",
                     sampleEn: "Visual foundations & type",
                     sizeVar: "--tone-text-xl",

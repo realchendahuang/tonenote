@@ -69,12 +69,16 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-lg overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
-        <ToneBadge size="md" tone={streaming ? "accent" : "success"}>
-          {streaming ? t("流式输出中...", "Streaming...") : t("流式 Markdown", "Stream Markdown")}
-        </ToneBadge>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2">
+        <div>
+          {streaming ? (
+            <ToneBadge size="md" tone="accent">
+              {t("流式输出中...", "Streaming...")}
+            </ToneBadge>
+          ) : null}
+        </div>
         <ToneButton variant="secondary" size="sm" onClick={replay}>
-          <RotateCcw className="h-3 w-3" />
+          <RotateCcw className="h-3 w-3" strokeWidth={1.5} absoluteStrokeWidth />
           <span>{t("重播流式输出", "Replay stream")}</span>
         </ToneButton>
       </div>

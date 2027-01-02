@@ -441,9 +441,9 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       }
     };
 
-    const resolvedPlaceholder = placeholder ?? (isZh ? "选择节点..." : "Select item...");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "选择…" : "Select…");
     const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索…" : "Search…");
-    const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配节点" : "No matching nodes");
+    const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配" : "No matches");
     const sheetTitle = mobileTitle ?? resolvedPlaceholder;
 
     const selectedInfos = selectedValues

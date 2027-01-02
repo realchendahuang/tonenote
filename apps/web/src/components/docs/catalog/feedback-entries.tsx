@@ -444,20 +444,12 @@ function ToasterDemo({ locale }: { locale: Locale }) {
 
 function EmptyStateDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [resetCount, setResetCount] = React.useState(0);
   return (
     <ToneEmptyState
       illustration="search"
       title={t("暂无匹配记录", "No matching records")}
-      description={
-        resetCount > 0
-          ? t("已重置筛选条件（第 {resetCount} 次）", "Filters reset ({resetCount}x)", {
-              resetCount,
-            })
-          : undefined
-      }
       action={
-        <ToneButton size="sm" variant="secondary" onClick={() => setResetCount((c) => c + 1)}>
+        <ToneButton size="sm" variant="secondary">
           {t("清空筛选", "Clear filters")}
         </ToneButton>
       }
@@ -468,17 +460,13 @@ function EmptyStateDemo({ locale }: { locale: Locale }) {
 function StatusViewDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
   const [status, setStatus] = React.useState<"404" | "500" | "offline" | "rate-limited">("404");
-  const [retries, setRetries] = React.useState(0);
   return (
     <div className="w-full max-w-md space-y-4">
       <div className="flex justify-center">
         <ToneSegmentedControl
           size="sm"
           value={status}
-          onChange={(next) => {
-            setStatus(next);
-            setRetries(0);
-          }}
+          onChange={setStatus}
           ariaLabel={t("状态类型", "Status kind")}
           options={[
             { value: "404", label: "404" },
@@ -490,10 +478,10 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
       </div>
       <ToneStatusView
         status={status}
-        traceId={retries > 0 ? `req_94f2a8c · #${retries}` : "req_94f2a8c"}
+        traceId="req_94f2a8c"
         primaryAction={{
           label: t("重试请求", "Retry"),
-          onClick: () => setRetries((n) => n + 1),
+          onClick: () => {},
         }}
         locale={locale}
       />

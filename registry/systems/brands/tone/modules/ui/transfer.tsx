@@ -162,8 +162,8 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
     const canMoveToSource =
       !disabled && visibleTarget.some((item) => !item.disabled && targetChecked.has(item.id));
 
-    const sourceTitle = titles?.[0] ?? (isZh ? "可选列表" : "Available");
-    const targetTitle = titles?.[1] ?? (isZh ? "已选列表" : "Selected");
+    const sourceTitle = titles?.[0] ?? (isZh ? "可选" : "Available");
+    const targetTitle = titles?.[1] ?? (isZh ? "已选" : "Selected");
 
     const renderPane = (opts: {
       side: "source" | "target";
@@ -223,7 +223,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && isImeComposing(e)) e.preventDefault();
                   }}
-                  placeholder={isZh ? "筛选项目…" : "Filter items…"}
+                  placeholder={isZh ? "筛选…" : "Filter…"}
                   aria-label={isZh ? `筛选${opts.title}` : `Filter ${opts.title}`}
                   className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
                 />

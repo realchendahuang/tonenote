@@ -543,7 +543,7 @@ export const ToneMentionInput = React.forwardRef<
   };
 
   const resolvedPlaceholder = placeholder ?? (isZh ? "输入消息…" : "Write a message…");
-  const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配建议" : "No matches");
+  const resolvedEmpty = emptyLabel ?? (isZh ? "无结果" : "No matches");
 
   const sharedInputProps = {
     id,
@@ -687,7 +687,6 @@ export const ToneMentionInput = React.forwardRef<
                         {renderMentionTriggerGlyph(match.trigger)}
                         <span>{match.query ? match.query : isZh ? "建议" : "Suggestions"}</span>
                       </span>
-                      <span className="tone-tabular text-[length:var(--tone-text-xs)]">↑↓ · ↵</span>
                     </div>
 
                     <div

@@ -1557,12 +1557,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                   {t("清理缓存", "Clean cache")}
                 </ToneButton>
               }
-            >
-              {t(
-                "存储空间快满了，清理后可以继续上传。",
-                "Almost full — clear some space to keep uploading."
-              )}
-            </ToneBanner>
+            />
           ) : (
             <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] ring-1 ring-[var(--tone-border-subtle)] ring-inset">
               <span>{t("页顶提醒已关闭", "Banner dismissed")}</span>
@@ -1597,13 +1592,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                 locale={locale}
               />
             </ToneField>
-            <div className="flex items-center justify-between gap-2">
-              <span
-                aria-live="polite"
-                className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]"
-              >
-                {!inlineErrorActive ? t("地址已可用", "Endpoint ready") : null}
-              </span>
+            <div className="flex items-center justify-end gap-2">
               <ToneButton size="xs" variant="secondary" onClick={triggerInline}>
                 {inlineErrorActive ? t("改用 HTTPS", "Use HTTPS") : t("制造错误", "Force error")}
               </ToneButton>
@@ -1830,9 +1819,6 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                       : t(statusMeta[status].labelZh, statusMeta[status].labelEn)}
                   </ToneBadge>
                 </div>
-                <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  {notes}
-                </p>
                 <div className="flex items-center gap-2 pt-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <span>{t("负责人：", "Owner:")}</span>
                   <span className="font-medium text-[var(--tone-ink)]">{reviewer}</span>

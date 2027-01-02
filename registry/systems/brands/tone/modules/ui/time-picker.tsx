@@ -994,8 +994,8 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
 
     const displayLabel = currentDate
       ? `${currentDate} ${formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}`
-      : (placeholder ?? (isZh ? "选择日期与时间" : "Select date & time"));
-    const sheetTitle = mobileTitle ?? (isZh ? "选择日期与时间" : "Select date & time");
+      : (placeholder ?? (isZh ? "日期与时间" : "Date & time"));
+    const sheetTitle = mobileTitle ?? (isZh ? "日期与时间" : "Date & time");
     const showClear = Boolean(clearable && currentDate && !disabled);
     const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 

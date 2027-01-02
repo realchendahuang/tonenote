@@ -128,7 +128,6 @@ import {
   Circle,
   Clock,
   Code,
-  CornerDownLeft,
   Cpu,
   Crosshair,
   Delete,
@@ -21759,8 +21758,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         : isZh
           ? "选择语言"
           : "Select language");
-    const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "筛选语言..." : "Filter...");
-    const resolvedEmptyMessage = emptyMessage ?? (isZh ? "无匹配语言" : "No matching language");
+    const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "筛选…" : "Filter…");
+    const resolvedEmptyMessage = emptyMessage ?? (isZh ? "无结果" : "No results");
 
     const resolvedColumnCount: 1 | 2 | 3 =
       columns === "auto"
@@ -23379,7 +23378,7 @@ export function ToneCommandDialog({
         >
           {grouped.entries.length === 0 ? (
             <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-              {isZh ? "未找到匹配的指令" : "No matching commands"}
+              {isZh ? "无结果" : "No results"}
             </div>
           ) : (
             grouped.entries.map((entry) => (
@@ -23464,24 +23463,6 @@ export function ToneCommandDialog({
               </div>
             ))
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          <span className="inline-flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1">
-              <ToneKbd>↑↓</ToneKbd>
-              <span>{isZh ? "选择" : "Move"}</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ToneKbd>
-                <CornerDownLeft size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </ToneKbd>
-              <span>{isZh ? "执行" : "Run"}</span>
-            </span>
-          </span>
-          <span className="tone-tabular text-[length:var(--tone-text-sm)]">
-            {grouped.flat.length} {isZh ? "项" : "items"}
-          </span>
         </div>
       </ToneGlassSurfaceProvider>
     </div>
@@ -30149,8 +30130,8 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
 
     const displayLabel = currentDate
       ? `${currentDate} ${formatTimePickerDisplay(currentTime, showSeconds, use12Hour, isZh)}`
-      : (placeholder ?? (isZh ? "选择日期与时间" : "Select date & time"));
-    const sheetTitle = mobileTitle ?? (isZh ? "选择日期与时间" : "Select date & time");
+      : (placeholder ?? (isZh ? "日期与时间" : "Date & time"));
+    const sheetTitle = mobileTitle ?? (isZh ? "日期与时间" : "Date & time");
     const showClear = Boolean(clearable && currentDate && !disabled);
     const resolvedLabelledBy = ariaLabelledbyProp ?? field?.labelId;
 
@@ -33228,9 +33209,9 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
       }
     };
 
-    const resolvedPlaceholder = placeholder ?? (isZh ? "选择节点..." : "Select item...");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "选择…" : "Select…");
     const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索…" : "Search…");
-    const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配节点" : "No matching nodes");
+    const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配" : "No matches");
     const sheetTitle = mobileTitle ?? resolvedPlaceholder;
 
     const selectedInfos = selectedValues
@@ -35255,11 +35236,11 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               <span>
                 {expanded
                   ? isZh
-                    ? "收起代码"
-                    : "Collapse code"
+                    ? "收起"
+                    : "Collapse"
                   : isZh
-                    ? `展开全部 ${lines.length} 行`
-                    : `Show all ${lines.length} lines`}
+                    ? `展开 ${lines.length} 行`
+                    : `Show ${lines.length} lines`}
               </span>
             </button>
           )}
@@ -35321,8 +35302,6 @@ const STATUS_META: Record<
     illustration: "not-found",
     titleZh: "页面不存在",
     titleEn: "Not found",
-    descZh: "路径无效或已移除",
-    descEn: "Path not found or removed.",
     icon: FileQuestion,
   },
   "403": {
@@ -35330,8 +35309,6 @@ const STATUS_META: Record<
     illustration: "forbidden",
     titleZh: "无权访问",
     titleEn: "Access restricted",
-    descZh: "请联系管理员授权",
-    descEn: "Contact an administrator for access.",
     icon: ShieldAlert,
   },
   "500": {
@@ -35339,8 +35316,6 @@ const STATUS_META: Record<
     illustration: "error",
     titleZh: "服务异常",
     titleEn: "Service error",
-    descZh: "请稍后重试",
-    descEn: "Please try again later.",
     icon: AlertTriangle,
   },
   offline: {
@@ -35348,8 +35323,6 @@ const STATUS_META: Record<
     illustration: "offline",
     titleZh: "网络连接已断开",
     titleEn: "You are offline",
-    descZh: "恢复连接后自动同步",
-    descEn: "Syncs automatically when back online.",
     icon: WifiOff,
   },
   "rate-limited": {
@@ -35357,8 +35330,6 @@ const STATUS_META: Record<
     illustration: "rate-limited",
     titleZh: "请求过于频繁",
     titleEn: "Rate limit exceeded",
-    descZh: "请稍候重试",
-    descEn: "Wait a moment and retry.",
     icon: Clock,
   },
 };
@@ -36808,7 +36779,7 @@ export function ToneLightbox({
                             aria-hidden="true"
                           />
                           <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                            {isZh ? "图片加载失败" : "Failed to load image"}
+                            {isZh ? "加载失败" : "Load failed"}
                           </span>
                         </div>
                       ) : (
@@ -37872,7 +37843,7 @@ export const ToneMentionInput = React.forwardRef<
   };
 
   const resolvedPlaceholder = placeholder ?? (isZh ? "输入消息…" : "Write a message…");
-  const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配建议" : "No matches");
+  const resolvedEmpty = emptyLabel ?? (isZh ? "无结果" : "No matches");
 
   const sharedInputProps = {
     id,
@@ -38016,7 +37987,6 @@ export const ToneMentionInput = React.forwardRef<
                         {renderMentionTriggerGlyph(match.trigger)}
                         <span>{match.query ? match.query : isZh ? "建议" : "Suggestions"}</span>
                       </span>
-                      <span className="tone-tabular text-[length:var(--tone-text-xs)]">↑↓ · ↵</span>
                     </div>
 
                     <div
@@ -40791,7 +40761,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             role="alert"
             className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
           >
-            {isZh ? "音频播放失败" : "Audio playback failed"}
+            {isZh ? "播放失败" : "Playback failed"}
           </p>
         )}
       </div>
@@ -42152,8 +42122,8 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
     const canMoveToSource =
       !disabled && visibleTarget.some((item) => !item.disabled && targetChecked.has(item.id));
 
-    const sourceTitle = titles?.[0] ?? (isZh ? "可选列表" : "Available");
-    const targetTitle = titles?.[1] ?? (isZh ? "已选列表" : "Selected");
+    const sourceTitle = titles?.[0] ?? (isZh ? "可选" : "Available");
+    const targetTitle = titles?.[1] ?? (isZh ? "已选" : "Selected");
 
     const renderPane = (opts: {
       side: "source" | "target";
@@ -42213,7 +42183,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && isImeComposing(e)) e.preventDefault();
                   }}
-                  placeholder={isZh ? "筛选项目…" : "Filter items…"}
+                  placeholder={isZh ? "筛选…" : "Filter…"}
                   aria-label={isZh ? `筛选${opts.title}` : `Filter ${opts.title}`}
                   className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-sm)]"
                 />
@@ -46828,7 +46798,7 @@ export function ToneChatMessage({
 
       {status === "aborted" && !streaming && (
         <div>
-          <ToneBadge tone="neutral">{isZh ? "已中止生成" : "Generation stopped"}</ToneBadge>
+          <ToneBadge tone="neutral">{isZh ? "已中止" : "Stopped"}</ToneBadge>
         </div>
       )}
 
@@ -47426,8 +47396,8 @@ function ToneDataTableInner<T extends RowData>(
     typeof error === "string" && error.trim().length > 0
       ? error
       : isZh
-        ? "数据加载失败"
-        : "Failed to load data";
+        ? "加载失败"
+        : "Load failed";
 
   const rowPadY = DENSITY_ROW_PAD[density];
   const headerHeight = density === "compact" ? "h-8" : density === "spacious" ? "h-11" : "h-9";
@@ -47576,7 +47546,7 @@ function ToneDataTableInner<T extends RowData>(
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between px-1 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-                  <span>{isZh ? "显示列" : "Visible columns"}</span>
+                  <span>{isZh ? "列" : "Columns"}</span>
                   {hiddenCount > 0 && (
                     <button
                       type="button"
@@ -47682,7 +47652,7 @@ function ToneDataTableInner<T extends RowData>(
             ))
           ) : pageRows.length === 0 ? (
             <ToneEmptyState
-              title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+              title={emptyTitle ?? (isZh ? "无结果" : "No results")}
               description={emptyDescription}
               action={resolvedEmptyAction}
             />
@@ -47935,7 +47905,7 @@ function ToneDataTableInner<T extends RowData>(
                   <tr>
                     <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-6">
                       <ToneEmptyState
-                        title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+                        title={emptyTitle ?? (isZh ? "无结果" : "No results")}
                         description={emptyDescription}
                         action={resolvedEmptyAction}
                         className="bg-transparent"
@@ -48679,13 +48649,7 @@ export function ToneModelSwitcher({
 
   const resolvedEmptyMessage =
     emptyMessage ??
-    (models.length === 0
-      ? isZh
-        ? "暂无可用模型"
-        : "No models available"
-      : isZh
-        ? "无匹配模型"
-        : "No matching models");
+    (models.length === 0 ? (isZh ? "无模型" : "No models") : isZh ? "无结果" : "No results");
 
   const indexMap = new Map<string, number>();
   flatOptions.forEach((item, idx) => indexMap.set(item.value, idx));
@@ -48743,7 +48707,7 @@ export function ToneModelSwitcher({
           aria-activedescendant={safeIdx >= 0 ? `${switcherId}-opt-${safeIdx}` : undefined}
           onChange={(e) => setQuery(e.target.value)}
           leadingIcon={<Search size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={isZh ? "搜索模型..." : "Search models..."}
+          placeholder={isZh ? "搜索…" : "Search…"}
           clearable
           onClear={() => setQuery("")}
           locale={locale}

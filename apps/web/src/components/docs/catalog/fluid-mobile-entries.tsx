@@ -470,7 +470,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
           onClick={() => setStep("keys")}
           className="w-full justify-between"
         >
-          <span>{t("管理访问密钥 (2)", "Manage API keys (2)")}</span>
+          <span>{t("管理密钥 (2)", "Manage keys")}</span>
           <span aria-hidden="true">→</span>
         </ToneButton>
       </div>
@@ -505,7 +505,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
           className="w-full"
           onClick={() => setStep("confirm")}
         >
-          {t("轮换生产密钥...", "Rotate production key...")}
+          {t("确认轮换密钥", "Rotate Secret Key")}
         </ToneButton>
       </div>
     ) : (
@@ -626,7 +626,7 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
                   status === "idle"
                     ? t("同步服务待命", "Sync standby")
                     : status === "loading"
-                      ? t("正在同步 46 个工作区...", "Syncing 46 workspaces...")
+                      ? t("同步中…", "Syncing…")
                       : status === "success"
                         ? t("工作区已同步", "Workspaces synced")
                         : t("索引校验未通过", "Index check failed")
@@ -688,10 +688,7 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
       >
         <div className="tone-card p-4">
           <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink)]">
-            {t(
-              "发布摘要：87 项资源已同步至 12 个边缘节点，平均响应 24ms。",
-              "Release digest: 87 assets synced across 12 edge nodes at 24ms average."
-            )}
+            Tone UI · Pure Ink Monochrome · 90 / 9 / 1
           </p>
         </div>
       </ToneSelectionToolbar>
@@ -719,12 +716,12 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
     {
       step: "02",
       title: t("预览与检查", "Preview & Review"),
-      meta: t("桌面 / 移动已通过", "Desktop & mobile checked"),
+      meta: t("84 / 84 已通过", "84 / 84 passed"),
     },
     {
       step: "03",
       title: t("发布上线", "Ship Live"),
-      meta: t("全球节点同步", "Live worldwide"),
+      meta: t("148 份同步", "148 synced"),
     },
   ];
 
@@ -1298,7 +1295,7 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
         locale={locale}
         title="Tone Studio"
         subtitle="main"
-        searchPlaceholder={t("搜索文件、组件或命令...", "Search files, components, commands...")}
+        searchPlaceholder={t("搜索…", "Search…")}
         searchShortcut="⌘P"
         onSearchClick={() => setSearched((v) => !v)}
       />
@@ -1459,7 +1456,7 @@ function MobileNavStackDemo({ locale }: { locale: Locale }) {
             <div className="flex flex-1 flex-col justify-between p-4">
               <div className="space-y-2">
                 <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("法租界梧桐环线 · 5.4 km", "Plane Tree Loop · 5.4 km")}
+                  5.4 km · Loop
                 </div>
                 <div className="flex items-center gap-2">
                   <ToneBadge tone="accent">4.9 ★</ToneBadge>

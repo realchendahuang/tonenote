@@ -507,15 +507,15 @@ export function ToneInlineReview({
             <span>
               {currentStatus === "pending"
                 ? isZh
-                  ? "建议修改"
-                  : "Suggested Edit"
+                  ? "建议"
+                  : "Suggestion"
                 : currentStatus === "accepted"
                   ? isZh
-                    ? "已应用修改"
-                    : "Edit Applied"
+                    ? "已应用"
+                    : "Applied"
                   : isZh
-                    ? "已恢复原文"
-                    : "Reverted to Original"}
+                    ? "已撤回"
+                    : "Reverted"}
             </span>
           </span>
 
@@ -566,7 +566,7 @@ export function ToneInlineReview({
           ) : currentStatus === "accepted" ? (
             <ToneButton variant="secondary" size="sm" onClick={handleRevert}>
               <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "一键撤回" : "Undo"}</span>
+              <span>{isZh ? "撤回" : "Undo"}</span>
             </ToneButton>
           ) : (
             <ToneButton variant="secondary" size="sm" onClick={handleAccept}>

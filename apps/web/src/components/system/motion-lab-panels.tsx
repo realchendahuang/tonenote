@@ -25,15 +25,11 @@ type PlaybackSpeed = "1x" | "0.2x";
 interface ResponseTrack {
   readonly id: string;
   readonly token: string;
-  readonly kindZh: string;
-  readonly kindEn: string;
   readonly durationMs: number;
   readonly cssEase: string;
   readonly verdictTone: "success" | "neutral" | "warning";
   readonly verdictZh: string;
   readonly verdictEn: string;
-  readonly noteZh: string;
-  readonly noteEn: string;
   /** Exact analytical progress (%) computed from `packages/tokens/src/schema/motion.ts`. */
   readonly frames: Readonly<Record<FrameCheckpoint, number>>;
   readonly accentBar: boolean;
@@ -43,60 +39,44 @@ const RESPONSE_TRACKS: readonly ResponseTrack[] = [
   {
     id: "ease-out",
     token: "--tone-ease-out · 160ms",
-    kindZh: "指数减速（点击与切换首选）",
-    kindEn: "Exponential ease-out (clicks & switches)",
     durationMs: 160,
     cssEase: "var(--tone-ease-out)",
     verdictTone: "success",
     verdictZh: "首帧 39.8%",
     verdictEn: "39.8% at F1",
-    noteZh: "按下后第 1 帧即走完近 40%，零滞后、零过冲。",
-    noteEn: "Covers nearly 40% on frame 1 with zero perceived lag and zero overshoot.",
     frames: { "16": 39.8, "33": 69.5, "50": 85.7, "100": 98.9 },
     accentBar: true,
   },
   {
     id: "ease-dialog",
     token: "--tone-ease-dialog-spring · 200ms",
-    kindZh: "弹窗指数减速（浮层显现）",
-    kindEn: "Dialog deceleration (modal & popover reveal)",
     durationMs: 200,
     cssEase: "var(--tone-ease-dialog-spring)",
     verdictTone: "success",
     verdictZh: "首帧 41.7%",
     verdictEn: "41.7% at F1",
-    noteZh: "瞬时到位、尾段极静收束，适合对话框与菜单显现。",
-    noteEn: "Snaps forward immediately with a quiet settling tail for dialogs and menus.",
     frames: { "16": 41.7, "33": 68.2, "50": 82.6, "100": 97.2 },
     accentBar: true,
   },
   {
     id: "spring-snappy",
     token: "TONE_SPRING_SNAPPY · 240ms",
-    kindZh: "零初速弹簧（k=520 · c=38 · m=0.9）",
-    kindEn: "Zero-velocity spring (k=520 · c=38 · m=0.9)",
     durationMs: 240,
     cssEase: "var(--tone-ease-spring-snappy)",
     verdictTone: "neutral",
     verdictZh: "慢 6.7×",
     verdictEn: "6.7× slower F1",
-    noteZh: "第 1 帧仅 5.9%；仅用于可打断连续态、Tab 滑块与手势接力。",
-    noteEn: "Only 5.9% on frame 1; reserve for interruptible indicators and handoffs.",
     frames: { "16": 5.9, "33": 19.8, "50": 36.0, "100": 74.7 },
     accentBar: false,
   },
   {
     id: "spring-gentle",
     token: "TONE_SPRING_GENTLE · 370ms",
-    kindZh: "零初速柔弹（k=320 · c=34 · m=1.0）",
-    kindEn: "Zero-velocity gentle spring (k=320 · c=34 · m=1.0)",
     durationMs: 370,
     cssEase: "var(--tone-ease-spring-soft)",
     verdictTone: "warning",
     verdictZh: "慢 12.3×",
     verdictEn: "12.3× slower F1",
-    noteZh: "第 1 帧仅 3.4%，严禁用于点击微交互或弹层离场。",
-    noteEn: "Only 3.4% on frame 1; never use for click micro-interactions or exits.",
     frames: { "16": 3.4, "33": 12.1, "50": 23.0, "100": 55.0 },
     accentBar: false,
   },
@@ -111,8 +91,6 @@ const EXIT_COMPARISON = [
     p16: "3.1%",
     p50: "23.9%",
     p100: "74.6%",
-    summaryZh: "Dialog / Popover / Collapse / 页面退场（加速收尾，零拖泥带水）",
-    summaryEn: "Dialogs, popovers, collapses & page exits (accelerating out, zero tail drag)",
   },
   {
     id: "exit-spatial",
@@ -122,8 +100,6 @@ const EXIT_COMPARISON = [
     p16: "0.6%",
     p50: "5.7%",
     p100: "25.6%",
-    summaryZh: "Drawer / Sheet / Toast 滑出视口（锐利加速离场，干净利落）",
-    summaryEn: "Drawers, sheets & dismissed toasts sliding off-screen with crisp acceleration",
   },
 ] as const;
 
@@ -246,10 +222,7 @@ export function MotionFirstFrameLab({
       }
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t("指数减速 vs 零初速弹簧", "Exponential ease-out vs zero-velocity spring")}
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <ToneSegmentedControl<FrameCheckpoint>
             size="sm"
             value={checkpoint}
@@ -281,14 +254,9 @@ export function MotionFirstFrameLab({
             return (
               <div key={track.id} className="space-y-1.5 px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                      {track.token}
-                    </span>
-                    <span className="ml-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {t(track.kindZh, track.kindEn)}
-                    </span>
-                  </div>
+                  <span className="min-w-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    {track.token}
+                  </span>
                   <div className="flex items-center gap-2.5">
                     {track.verdictTone === "neutral" ? (
                       <span className="tone-tabular text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">

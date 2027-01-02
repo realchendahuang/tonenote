@@ -574,8 +574,8 @@ export function ToneKnowledgeDocsBlock({
                     <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>
                       {isZh
-                        ? `约 ${formatToneNumber(activeDoc.readingMinutes, { locale: activeLocale })} 分钟阅读`
-                        : `${formatToneNumber(activeDoc.readingMinutes, { locale: activeLocale })} min read`}
+                        ? `${formatToneNumber(activeDoc.readingMinutes, { locale: activeLocale })} 分钟`
+                        : `${formatToneNumber(activeDoc.readingMinutes, { locale: activeLocale })} min`}
                     </span>
                   </span>
                 </div>
@@ -859,9 +859,9 @@ export function ToneKnowledgeDocsBlock({
                       style={{ fontSize: "var(--tone-text-caption)" }}
                       className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink-secondary)]"
                     >
-                      <span>{isZh ? `已插入：${label}` : `Inserted: ${label}`}</span>
+                      <span>{label}</span>
                       <ToneBadge tone="neutral" className="tone-tabular">
-                        {isZh ? `块 #${idx + 1}` : `Block #${idx + 1}`}
+                        #{idx + 1}
                       </ToneBadge>
                     </div>
                   ))}
@@ -884,14 +884,6 @@ export function ToneKnowledgeDocsBlock({
                       ? "WAL 隔离池与副本尾延迟基准"
                       : "WAL Pool Isolation & Replica Tail Latency"}
                   </div>
-                  <p
-                    style={{ fontSize: "var(--tone-text-caption)" }}
-                    className="leading-relaxed text-[var(--tone-ink-muted)]"
-                  >
-                    {isZh
-                      ? "12 节点压测曲线、Checkpoint 停顿与故障切换演练。"
-                      : "12-node read/write traces, checkpoint stalls, and failover drills."}
-                  </p>
                   <div
                     style={{
                       fontFamily: "var(--tone-font-mono)",

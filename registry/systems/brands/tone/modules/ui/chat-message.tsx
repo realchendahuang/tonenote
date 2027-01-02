@@ -157,7 +157,7 @@ export function ToneChatMessage({
 
       {status === "aborted" && !streaming && (
         <div>
-          <ToneBadge tone="neutral">{isZh ? "已中止生成" : "Generation stopped"}</ToneBadge>
+          <ToneBadge tone="neutral">{isZh ? "已中止" : "Stopped"}</ToneBadge>
         </div>
       )}
 

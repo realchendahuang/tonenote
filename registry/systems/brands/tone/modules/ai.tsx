@@ -1459,7 +1459,7 @@ export function ToneAgentTree({
                     style={{ fontSize: "var(--tone-text-sm)" }}
                     className="font-semibold text-[var(--tone-ink-muted)]"
                   >
-                    {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
+                    {isZh ? "I/O" : "I/O"}
                   </span>
                   <ToneCopyButton
                     value={safeAiJsonStringify({
@@ -1554,7 +1554,7 @@ export function ToneAgentTree({
           style={{ fontSize: "var(--tone-text-caption)" }}
           className="font-semibold text-[var(--tone-ink)]"
         >
-          {isZh ? "Multi-Agent 执行树" : "Multi-Agent Execution Tree"}
+          {isZh ? "Agent 树" : "Agent Tree"}
         </span>
         <span
           style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
@@ -1836,7 +1836,7 @@ export function ToneTokenMeter({
               className="w-full justify-center"
             >
               <SlidersHorizontal size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "管理上下文预算" : "Manage context budget"}</span>
+              <span>{isZh ? "管理上下文" : "Manage context"}</span>
             </ToneButton>
           </div>
         )}
@@ -2601,7 +2601,7 @@ export function ToneArtifactCanvas({
                           style={{ fontSize: "var(--tone-text-caption)" }}
                           className="py-8 text-center text-[var(--tone-ink-muted)]"
                         >
-                          {isZh ? "暂无可预览内容" : "No preview content available"}
+                          {isZh ? "暂无预览" : "No preview"}
                         </p>
                       )}
                     </div>
@@ -2613,7 +2613,7 @@ export function ToneArtifactCanvas({
                         style={{ fontSize: "var(--tone-text-caption)" }}
                         className="py-8 text-center text-[var(--tone-ink-muted)]"
                       >
-                        {isZh ? "暂无可预览内容" : "No preview content available"}
+                        {isZh ? "暂无预览" : "No preview"}
                       </p>
                     )}
                   </div>
@@ -3883,7 +3883,7 @@ export function ToneToolCallCard({
             {/* Approval / Cancel / Retry Action Strip */}
             {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
               <ToneApprovalCard
-                title={approvalReason ?? (isZh ? "需要确认后执行" : "Approval required")}
+                title={approvalReason ?? (isZh ? "需要确认" : "Approval required")}
                 riskLevel="medium"
                 status="pending"
                 onApprove={onApprove}
@@ -4111,7 +4111,7 @@ export function ToneContextTray({
               style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-ink)]"
             >
-              {title ?? (isZh ? "上下文预算与来源" : "Context Budget & Sources")}
+              {title ?? (isZh ? "上下文" : "Context")}
             </h3>
           </div>
           <span
@@ -4859,7 +4859,7 @@ export function ToneAgentGraph({
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="font-semibold text-[var(--tone-ink)]"
           >
-            {title ?? (isZh ? "Multi-Agent DAG 执行拓扑" : "Multi-Agent Execution DAG")}
+            {title ?? (isZh ? "Agent DAG" : "Agent DAG")}
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}

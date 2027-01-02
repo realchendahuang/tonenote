@@ -686,22 +686,14 @@ export function ToneAgentStudioBlock({
               {/* Preview Header + 3 KPI Summary Metrics */}
               <section className="space-y-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <h3
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className="tone-tabular font-semibold text-[var(--tone-ink)]"
-                    >
-                      {isZh
-                        ? `HKG-01 灰度性能预测 (${activeRevision.shortLabel})`
-                        : `HKG-01 Canary Projection (${activeRevision.shortLabel})`}
-                    </h3>
-                    <p
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="tone-tabular mt-0.5 text-[var(--tone-ink-muted)]"
-                    >
-                      {activeRevision.summary}
-                    </p>
-                  </div>
+                  <h3
+                    style={{ fontSize: "var(--tone-text-caption)" }}
+                    className="tone-tabular font-semibold text-[var(--tone-ink)]"
+                  >
+                    {isZh
+                      ? `HKG-01 灰度性能预测 (${activeRevision.shortLabel})`
+                      : `HKG-01 Canary Projection (${activeRevision.shortLabel})`}
+                  </h3>
                   <span
                     style={{ fontSize: "var(--tone-text-xs)" }}
                     className="tone-tabular font-mono text-[var(--tone-ink-muted)]"

@@ -93,21 +93,9 @@ export function ToneOnboardingWizardBlock({
   };
 
   const roleCards = [
-    {
-      id: "engineering",
-      label: isZh ? "研发与 AI" : "Engineering & AI",
-      hint: isZh ? "需求 · 评审 · AI 追踪" : "Issues · Reviews · AI",
-    },
-    {
-      id: "product",
-      label: isZh ? "产品与运营" : "Product & Ops",
-      hint: isZh ? "路线图 · 发布 · 反馈" : "Roadmaps · Releases",
-    },
-    {
-      id: "docs",
-      label: isZh ? "文档与知识库" : "Docs & Wiki",
-      hint: isZh ? "RFC · 手册 · 维基" : "RFCs · Runbooks · Wiki",
-    },
+    { id: "engineering", label: isZh ? "研发与 AI" : "Engineering & AI" },
+    { id: "product", label: isZh ? "产品与运营" : "Product & Ops" },
+    { id: "docs", label: isZh ? "文档与知识库" : "Docs & Wiki" },
   ] as const;
 
   const selectedRegion = REGION_OPTIONS.find((item) => item.id === region) ?? REGION_OPTIONS[0];
@@ -365,13 +353,8 @@ export function ToneOnboardingWizardBlock({
                             : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
                         )}
                       >
-                        <div className="min-w-0">
-                          <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                            {c.label}
-                          </div>
-                          <div className="mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-                            {c.hint}
-                          </div>
+                        <div className="min-w-0 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                          {c.label}
                         </div>
                         <span
                           aria-hidden="true"
@@ -414,33 +397,16 @@ export function ToneOnboardingWizardBlock({
             <div className="space-y-5">
               <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
                 {[
-                  {
-                    key: "github" as const,
-                    title: "GitHub",
-                    desc: isZh ? "提交与 PR" : "Commits & PRs",
-                  },
-                  {
-                    key: "slack" as const,
-                    title: "Slack",
-                    desc: isZh ? "频道提醒" : "Channel alerts",
-                  },
-                  {
-                    key: "sso" as const,
-                    title: isZh ? "企业 SSO" : "Enterprise SSO",
-                    desc: "SAML 2.0 / OIDC",
-                  },
+                  { key: "github" as const, title: "GitHub" },
+                  { key: "slack" as const, title: "Slack" },
+                  { key: "sso" as const, title: isZh ? "企业 SSO" : "Enterprise SSO" },
                 ].map((item) => (
                   <div
                     key={item.key}
                     className="flex items-center justify-between gap-4 px-4 py-3.5"
                   >
-                    <div className="min-w-0">
-                      <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                        {item.title}
-                      </div>
-                      <div className="mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
-                        {item.desc}
-                      </div>
+                    <div className="min-w-0 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                      {item.title}
                     </div>
                     <ToneSwitch
                       checked={integrations[item.key]}

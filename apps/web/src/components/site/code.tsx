@@ -345,7 +345,7 @@ export function SiteInstallCommand({
           "shadcn-vue@latest"
         );
       }
-      return `/* Load Tone UI pure CSS core inside Tailwind v4 components layer */\n@import "${origin}/packs/tone/tone.css" layer(components);`;
+      return `@import "${origin}/packs/tone/tone.css" layer(components);`;
     }
     if (effectiveFw === "html") {
       const rootClass = contract?.rootClass.replace(/^\./, "") ?? "tone-surface";
@@ -406,13 +406,7 @@ export function SiteInstallCommand({
 
           {!showFrameworkTabs && componentSlug ? (
             <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-              <span
-                title={t(
-                  "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk",
-                  "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
-                )}
-                className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]"
-              >
+              <span className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {t("React 19 · Registry", "React 19 · Registry")}
               </span>
               <a

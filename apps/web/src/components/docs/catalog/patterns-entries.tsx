@@ -56,7 +56,7 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("打开命令面板", "Open command palette")}
+          {t("命令面板", "Command palette")}
         </div>
         <ToneShortcutRecorder
           value={paletteKey}
@@ -69,7 +69,7 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
         <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("切换属性检查器", "Toggle property inspector")}
+          {t("属性检查器", "Property Inspector")}
         </div>
         <ToneShortcutRecorder
           value={inspectorKey}
@@ -309,7 +309,7 @@ function createInitialNotifications(
       id: "n1",
       category: "approval",
       actor: alderMemberName("zhiyao", locale),
-      title: t("请求审阅《文档同步协议 v3.4》", "Requested review for Doc Sync Spec v3.4"),
+      title: t("文档同步协议 v3.4", "Doc Sync Spec v3.4"),
       timestamp: tMeta(ALDER_TIMESTAMPS.justNow.zh, ALDER_TIMESTAMPS.justNow.en),
       read: false,
       actionLabel: t("批准发布", "Approve"),
@@ -318,22 +318,21 @@ function createInitialNotifications(
       id: "n2",
       category: "mention",
       actor: alderMemberName("mina", locale),
-      title: t("在 TN-214 中提到了你", "Mentioned you in TN-214"),
+      title: "@TN-214",
       timestamp: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
       read: false,
     },
     {
       id: "n3",
       category: "system",
-      title: t("知识库外链巡检全部通过", "Docs link audit passed"),
-      body: t("148 份文档 · 0 死链 · 37 ms P95", "148 docs · 0 broken links · 37 ms P95"),
+      title: t("外链巡检输出日志", "Link audit log"),
       timestamp: tMeta(ALDER_TIMESTAMPS.yesterday.zh, ALDER_TIMESTAMPS.yesterday.en),
       read: true,
     },
     {
       id: "n4",
       category: "update",
-      title: t("handbook.tonenote.app 证书已自动续期", "handbook.tonenote.app TLS cert renewed"),
+      title: "TLS · handbook.tonenote.app",
       timestamp: tMeta(ALDER_TIMESTAMPS.nov28.zh, ALDER_TIMESTAMPS.nov28.en),
       read: true,
     },
@@ -584,7 +583,7 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
       id: "k1",
       columnId: "todo",
       code: "TN-219",
-      title: t("补充离线编辑 90 秒重连防抖", "Add 90s offline reconnect alert debounce"),
+      title: t("弱网静默重连", "Silent reconnect"),
       priority: "medium",
       assignee: alderMemberName("linqi", locale),
       tags: ["sync", "alerts"],
@@ -593,7 +592,7 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
       id: "k2",
       columnId: "doing",
       code: "TN-214",
-      title: t("优化移动端编辑器键盘弹出间距", "Refine mobile editor keyboard inset"),
+      title: t("移动端导航优化", "Mobile Navigation"),
       priority: "high",
       assignee: alderMemberName("zhiyao", locale),
       tags: ["editor", "ios"],
@@ -602,7 +601,7 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
       id: "k3",
       columnId: "doing",
       code: "TN-227",
-      title: t("统一双语术语表与校对检查项", "Align bilingual glossary review checks"),
+      title: t("双语校对", "Bilingual QA"),
       priority: "urgent",
       assignee: alderMemberName("mina", locale),
       tags: ["i18n"],
@@ -611,7 +610,7 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
       id: "k4",
       columnId: "done",
       code: "TN-223",
-      title: t("核对团队月度导出配额与账单明细", "Audit team export quota and billing ledger"),
+      title: t("版本对比", "Diff View"),
       priority: "low",
       assignee: alderMemberName("alexandrina", locale),
       tags: ["audit"],
@@ -722,27 +721,27 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
       {
         id: "reg:read",
         group: t("文档", "Docs"),
-        label: t("读取团队知识库文档", "Read workspace docs"),
+        label: t("文档", "Docs"),
       },
       {
         id: "reg:publish",
         group: t("协作", "Review"),
-        label: t("合并行内批注与修订", "Merge inline revisions"),
+        label: t("行内批注", "Annotations"),
       },
       {
         id: "deploy:preview",
         group: t("发布", "Release"),
-        label: t("创建灰度预览链接", "Create preview links"),
+        label: t("预览与检查", "Preview & Review"),
       },
       {
         id: "deploy:prod",
         group: t("发布", "Release"),
-        label: t("发布至公开手册空间", "Publish to handbook"),
+        label: t("发布手册 v3.4", "Publish handbook"),
       },
       {
         id: "keys:manage",
         group: t("安全", "Security"),
-        label: t("轮换与吊销同步密钥", "Rotate & revoke sync keys"),
+        label: "API Keys",
       },
     ],
     [t]
@@ -871,10 +870,7 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
         unit: t("/月", "/mo"),
         ctaLabel:
           activeTierId === "starter" ? t("当前方案", "Selected") : t("免费开始", "Start free"),
-        features: [
-          t("不限个人笔记与 Markdown 导出", "Unlimited personal notes & MD export"),
-          t("7 天历史版本与离线快照", "7-day history & offline snapshots"),
-        ],
+        features: ["Markdown", t("7 天", "7d")],
       },
       {
         id: "pro",
@@ -887,10 +883,7 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
           activeTierId === "pro"
             ? t("已选择专业版", "Selected")
             : t("升级专业版", "Upgrade to Pro"),
-        features: [
-          t("实时协同编辑与行内批注", "Live co-editing & inline annotations"),
-          t("90 天历史版本与双语校对流", "90-day history & bilingual review"),
-        ],
+        features: [t("行内批注与审阅", "Inline annotations"), t("90 天", "90d")],
       },
       {
         id: "enterprise",
@@ -902,10 +895,7 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
           activeTierId === "enterprise"
             ? t("已选择团队版", "Selected")
             : t("升级团队版", "Upgrade to Team"),
-        features: [
-          t("无限历史版本与审计日志", "Unlimited history & audit logs"),
-          t("SSO / SCIM 成员与权限同步", "SSO / SCIM member & role sync"),
-        ],
+        features: [t("巡检", "Audit"), "SSO / SCIM"],
       },
     ],
     [activeTierId, t]

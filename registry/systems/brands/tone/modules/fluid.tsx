@@ -1424,10 +1424,7 @@ export function ToneSelectionToolbar({
                           }
                         }}
                         placeholder={
-                          activeInputAction.inlineInput.placeholder ??
-                          (isZh
-                            ? `输入${activeInputAction.label}指令...`
-                            : `${activeInputAction.label}...`)
+                          activeInputAction.inlineInput.placeholder ?? `${activeInputAction.label}…`
                         }
                         className="tone-input-focus h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
                       />

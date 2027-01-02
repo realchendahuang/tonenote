@@ -970,7 +970,7 @@ export function ToneIssueWorkspaceBlock({
       tags: isZh ? ["新建"] : ["New"],
       updatedAt: isZh ? "刚刚" : "Just now",
       dueLabel: isZh ? "本迭代" : "This sprint",
-      description: newDesc.trim() || (isZh ? "待补充验收标准。" : "Acceptance criteria pending."),
+      description: newDesc.trim() || undefined,
       checklist: [
         {
           id: `chk-init-${nextNum}`,
@@ -2386,7 +2386,6 @@ export function ToneIssueWorkspaceBlock({
                     estimatePts: 2,
                     tags: isZh ? ["新建"] : ["New"],
                     updatedAt: isZh ? "刚刚" : "Just now",
-                    description: isZh ? "看板快速创建。" : "Created from board.",
                     checklist: [],
                     activity: [
                       {
@@ -2536,7 +2535,7 @@ export function ToneIssueWorkspaceBlock({
               rows={3}
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
-              placeholder={isZh ? "简述改动与验收标准…" : "Scope & acceptance criteria…"}
+              placeholder={isZh ? "添加说明…" : "Add description…"}
             />
           </div>
         </form>

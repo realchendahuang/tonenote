@@ -248,13 +248,13 @@ function ShowcaseCardDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-xs">
       <ToneShowcaseCard
         index="01"
-        title={t("产品设计规范手册", "Design Handbook v3")}
+        title={t("设计规范手册", "Design Handbook")}
         badge={
           <ToneBadge tone={live ? "success" : "neutral"}>
             {live ? t("同步中", "Live") : t("快照", "Snapshot")}
           </ToneBadge>
         }
-        meta={live ? "v3.4.2 · 99.47%" : t("v3.4.1 · 148 份", "v3.4.1 · 148 docs")}
+        meta={live ? "v3.4.2 · 99.47%" : "v3.4.1 · 148"}
         onClick={() => setLive((v) => !v)}
         media={
           <div className="relative h-32 w-full overflow-hidden">
@@ -268,8 +268,8 @@ function ShowcaseCardDemo({ locale }: { locale: Locale }) {
                 <Activity className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
                 <span className="tone-tabular">
                   {live
-                    ? t("实时同步 · 37 ms", "Sync Live · 37 ms")
-                    : t("快照 · rev 7d3c9b4", "Snapshot · rev 7d3c9b4")}
+                    ? t("同步 · 37 ms", "Sync · 37 ms")
+                    : t("快照 · v3.4.2", "Snapshot · v3.4.2")}
                 </span>
               </ToneGlass>
             </div>
@@ -333,15 +333,9 @@ function createInitialAnnotationThreads(t: LocaleCopyFn): ToneAnnotationThreadIt
   return [
     {
       id: "t-1",
-      quote: t(
-        "列表接口默认按创建时间倒序返回游标分页结果。",
-        "List endpoints return keyset cursors sorted by created_at descending."
-      ),
+      quote: t("游标分页规范", "Keyset pagination"),
       status: "open",
-      suggestion: t(
-        "列表接口统一按创建时间倒序返回不透明游标，单页上限为 100 条。",
-        "List endpoints return opaque keyset cursors sorted by created_at descending with a 100-item page cap."
-      ),
+      suggestion: t("单页上限 100 条记录", "Capped at 100 rows"),
       comments: [
         {
           id: "c-1",
@@ -493,7 +487,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-xl space-y-3">
       <div className="flex items-center justify-end gap-2">
         <ToneButton size="sm" variant="secondary" onClick={() => setCompact((v) => !v)}>
-          {compact ? t("切换完整视图", "Show full") : t("切换紧凑视图", "Show compact")}
+          {compact ? t("完整", "Full") : t("紧凑", "Compact")}
         </ToneButton>
       </div>
       <ToneBookmarkCard
@@ -576,16 +570,14 @@ function EditorialSectionDemo({ locale }: { locale: Locale }) {
           variant="secondary"
           onClick={() => setLayout((l) => (l === "rail" ? "stacked" : "rail"))}
         >
-          {layout === "rail"
-            ? t("切换堆叠布局", "Stacked layout")
-            : t("切换左轨布局", "Rail layout")}
+          {layout === "rail" ? t("堆叠", "Stacked") : t("左轨", "Rail")}
         </ToneButton>
       </div>
       <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5">
         <ToneEditorialSection
           index="01"
           layout={layout}
-          title={t("同步与冲突合并规则", "Sync & merge policy")}
+          title={t("同步规则", "Sync")}
           spacing="compact"
           bordered={false}
           locale={locale}
@@ -593,7 +585,7 @@ function EditorialSectionDemo({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:calc(13.5px*var(--tone-font-scale,1))]">
               <div className="font-semibold text-[var(--tone-ink)]">
-                {t("不透明游标分页", "Opaque keyset cursors")}
+                {t("游标分页规范", "Keyset pagination")}
               </div>
               <div className="tone-tabular mt-1 font-mono text-[var(--tone-ink-muted)]">
                 100 / page
@@ -618,7 +610,7 @@ function DirectoryHeaderDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
       <ToneDirectoryHeader
-        title={t("ToneNote 文档目录", "ToneNote Docs Directory")}
+        title="ToneNote"
         avatars={ALDER_MEMBERS.slice(0, 4).map((m) => ({
           name: resolveLocaleCopy(locale, "components-meta", m.zh, m.en),
         }))}

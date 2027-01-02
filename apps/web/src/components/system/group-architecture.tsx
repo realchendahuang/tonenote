@@ -756,57 +756,42 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
     id: ArchDocsSectionId;
     titleZh: string;
     titleEn: string;
-    detailZh: string;
-    detailEn: string;
     artifact: string;
   }> = [
     {
       id: "preview",
       titleZh: "实时预览",
       titleEn: "Live Preview",
-      detailZh: "明暗双模式可交互实例，覆盖核心状态与变体。",
-      detailEn: "Interactive Light & Dark live stage covering core variants and states.",
       artifact: "apps/web/src/components/docs/catalog/",
     },
     {
       id: "install",
       titleZh: "安装与依赖",
       titleEn: "Install & Dependencies",
-      detailZh: "单组件 CLI 命令，显式列出 npm dependencies 与 registryDependencies。",
-      detailEn: "Single-component CLI command with explicit npm and registry dependencies.",
       artifact: "/r/tone/<slug>.json",
     },
     {
       id: "anatomy",
       titleZh: "结构解剖",
       titleEn: "Anatomy",
-      detailZh: "展示组合子部件层级、语义 data-slot 与最小可用骨架。",
-      detailEn: "Compound sub-part hierarchy, semantic data-slot map, and minimal JSX skeleton.",
       artifact: "data-slot + Root/Header/Content/Footer",
     },
     {
       id: "props",
       titleZh: "Props 与类型",
       titleEn: "Props & Types",
-      detailZh: "从源码 AST 与 JSDoc 自动提取接口定义。",
-      detailEn: "Auto-extracted from TypeScript AST and JSDoc.",
       artifact: "/r/tone/docs/<slug>.md",
     },
     {
       id: "a11y",
       titleZh: "无障碍与键盘",
       titleEn: "Accessibility",
-      detailZh: "明确 ARIA 角色、快捷键映射、焦点管理与 CJK IME 保护。",
-      detailEn: "Documents ARIA roles, keyboard maps, focus recovery, and CJK IME safety.",
       artifact: "WAI-ARIA + :focus-visible",
     },
     {
       id: "redlines",
       titleZh: "品质基准",
       titleEn: "Craft Standards",
-      detailZh: "聚焦推荐组合模式、语义变量边界与跨端一致性规范。",
-      detailEn:
-        "Canonical composition patterns, semantic token boundaries, and cross-platform standards.",
       artifact: "/guidelines/principles#craft-benchmarks",
     },
   ];
@@ -1731,7 +1716,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   locale={locale}
                   value={imeText}
                   onChange={(e) => setImeText(e.target.value)}
-                  placeholder={t("输入后按 Enter 测试 isComposing", "Type & press Enter to test")}
+                  placeholder="isComposing"
                   aria-label={t("IME 提交保护测试输入框", "IME submission guard test input")}
                   className="min-h-[44px] sm:min-h-0"
                   onKeyDown={(e) => {
@@ -1911,9 +1896,6 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                     {activeDocsItem.artifact}
                   </code>
                 </div>
-                <p className="mt-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                  {t(activeDocsItem.detailZh, activeDocsItem.detailEn)}
-                </p>
               </div>
             </div>
 
@@ -2590,10 +2572,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
               <ToneInput
                 value={promptInput}
                 locale={locale}
-                placeholder={t(
-                  "输入审计指令，按 Enter 运行（支持中文输入法）…",
-                  "Ask AI to audit a token, press Enter…"
-                )}
+                placeholder="audit --strict"
                 aria-label={t("AI 审计指令", "AI audit prompt")}
                 onChange={(e) => setPromptInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -2627,9 +2606,6 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                 />
               )}
             </div>
-            <span className="tone-tabular text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              {t("深色模式 · WCAG AA", "Dark mode · WCAG AA")}
-            </span>
           </div>
 
           {/* 1. Collapsible Reasoning / Thinking Panel */}

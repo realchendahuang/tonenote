@@ -1843,14 +1843,6 @@ export function Example() {
       ];
       return (
         <div className="w-full max-w-sm overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-          <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-sm">
-            <span className="font-medium text-[var(--tone-ink)]">
-              {resolveLocaleCopy(locale, "components-core", "版本记录", "Changelog")}
-            </span>
-            <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              7 releases
-            </span>
-          </div>
           <ToneScrollArea className="h-48 w-full">
             <div className="divide-y divide-[var(--tone-border-subtle)] px-3.5 py-1">
               {releases.map((r) => (

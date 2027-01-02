@@ -191,25 +191,16 @@ export function ToneEditorialPortalBlock({
         {
           id: "architecture" as const,
           label: isZh ? "令牌架构" : "Token Architecture",
-          summary: isZh
-            ? "单一 Schema 生成中性色阶与暗色映射。"
-            : "Single schema for neutral ramps and dark mode.",
           meta: "AAA",
         },
         {
           id: "native" as const,
           label: isZh ? "多端原生导出" : "Native Exports",
-          summary: isZh
-            ? "同步导出 SwiftUI、Compose 与小程序资产。"
-            : "Synced SwiftUI, Compose, and Mini Program exports.",
           meta: isZh ? "3 端" : "3 targets",
         },
         {
           id: "pipeline" as const,
           label: isZh ? "发布门禁校验" : "Release Gate",
-          summary: isZh
-            ? "自动校验对比度、令牌覆盖与键盘可达性。"
-            : "Automated contrast, token, and keyboard checks.",
           meta: "100%",
         },
       ] as const,
@@ -282,36 +273,24 @@ export function ToneEditorialPortalBlock({
         id: "cli",
         icon: Terminal,
         title: isZh ? "安装模块切片" : "Install Slices",
-        description: isZh
-          ? "按需拉取单个组件或区块切片"
-          : "Pull individual slices via CLI or registry JSON",
         meta: "/r/tone/editorial.json",
       },
       {
         id: "spec",
         icon: BookOpen,
         title: isZh ? "表面与语义规范" : "Surfaces & Elevation Spec",
-        description: isZh
-          ? "实色层级、极细描边与浮层材质"
-          : "Solid surfaces, hairlines, and overlay rules",
         meta: "DESIGN.md",
       },
       {
         id: "type",
         icon: Type,
         title: isZh ? "字体标尺与变量" : "Type Scale & Tokens",
-        description: isZh
-          ? "中英字阶、12px 底线与等宽数字"
-          : "CJK-Latin scale, 12px floor, and tabular nums",
         meta: "tokens.css",
       },
       {
         id: "native",
         icon: Compass,
         title: isZh ? "全端原生导出" : "Native Platform Exports",
-        description: isZh
-          ? "同步生成的 iOS、Android 与小程序资产"
-          : "Synced iOS, Android, and Mini Program assets",
         meta: "Swift · Kotlin · WXSS",
       },
     ],
@@ -422,11 +401,6 @@ export function ToneEditorialPortalBlock({
         maxWidth={portalMaxWidth}
         size={contained ? "sm" : "md"}
         title={title ?? (isZh ? `${brandName} 模块目录` : `${brandName} Directory`)}
-        lead={
-          isZh
-            ? "面向 Web、iOS 与 Android 的纯中性设计系统与模块目录。"
-            : "Pure-neutral design system and composable directory for web, iOS, and Android."
-        }
         actions={
           <ToneButton
             variant="primary"
@@ -480,25 +454,14 @@ export function ToneEditorialPortalBlock({
                       : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   )}
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div
-                      style={{ fontSize: "var(--tone-text-base)" }}
-                      className={toneCn(
-                        "tracking-[var(--tone-tracking-heading)]",
-                        isActive ? "font-semibold text-[var(--tone-ink)]" : "font-medium"
-                      )}
-                    >
-                      {tab.label}
-                    </div>
-                    <p
-                      style={{
-                        fontSize: "var(--tone-text-caption)",
-                        lineHeight: "var(--tone-leading-normal)",
-                      }}
-                      className="text-[var(--tone-ink-muted)]"
-                    >
-                      {tab.summary}
-                    </p>
+                  <div
+                    style={{ fontSize: "var(--tone-text-base)" }}
+                    className={toneCn(
+                      "min-w-0 tracking-[var(--tone-tracking-heading)]",
+                      isActive ? "font-semibold text-[var(--tone-ink)]" : "font-medium"
+                    )}
+                  >
+                    {tab.label}
                   </div>
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -646,13 +609,7 @@ export function ToneEditorialPortalBlock({
                       },
                     ]}
                   />
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border)] pt-4">
-                    <span
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className="text-[var(--tone-ink-secondary)]"
-                    >
-                      {isZh ? "全部门禁校验已通过" : "All release gate checks passed"}
-                    </span>
+                  <div className="flex justify-end border-t border-[var(--tone-border)] pt-4">
                     <span
                       style={{
                         fontFamily: "var(--tone-font-mono)",
@@ -784,27 +741,16 @@ export function ToneEditorialPortalBlock({
                           : "hover:bg-[var(--tone-bg-hover)]"
                       )}
                     >
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            style={{ fontSize: "var(--tone-text-base)" }}
-                            className="font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-                          >
-                            {isZh ? entry.titleZh : entry.titleEn}
-                          </span>
-                          <ToneBadge tone="neutral" className="tone-tabular font-mono">
-                            {entry.version}
-                          </ToneBadge>
-                        </div>
-                        <p
-                          style={{
-                            fontSize: "var(--tone-text-caption)",
-                            lineHeight: "var(--tone-leading-normal)",
-                          }}
-                          className="text-[var(--tone-ink-muted)]"
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <span
+                          style={{ fontSize: "var(--tone-text-base)" }}
+                          className="font-medium tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
                         >
-                          {isZh ? entry.descZh : entry.descEn}
-                        </p>
+                          {isZh ? entry.titleZh : entry.titleEn}
+                        </span>
+                        <ToneBadge tone="neutral" className="tone-tabular font-mono">
+                          {entry.version}
+                        </ToneBadge>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-3">
@@ -889,26 +835,15 @@ export function ToneEditorialPortalBlock({
                     : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-subtle)]"
                 )}
               >
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-center gap-3.5">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
                     <ToneIcon icon={item.icon} size="md" />
                   </span>
-                  <div className="min-w-0 space-y-1">
-                    <div
-                      style={{ fontSize: "var(--tone-text-base)" }}
-                      className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-                    >
-                      {item.title}
-                    </div>
-                    <p
-                      style={{
-                        fontSize: "var(--tone-text-caption)",
-                        lineHeight: "var(--tone-leading-normal)",
-                      }}
-                      className="text-[var(--tone-ink-muted)]"
-                    >
-                      {item.description}
-                    </p>
+                  <div
+                    style={{ fontSize: "var(--tone-text-base)" }}
+                    className="min-w-0 font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+                  >
+                    {item.title}
                   </div>
                 </div>
 

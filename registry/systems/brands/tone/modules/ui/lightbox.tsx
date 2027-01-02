@@ -560,7 +560,7 @@ export function ToneLightbox({
                             aria-hidden="true"
                           />
                           <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                            {isZh ? "图片加载失败" : "Failed to load image"}
+                            {isZh ? "加载失败" : "Load failed"}
                           </span>
                         </div>
                       ) : (

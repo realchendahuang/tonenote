@@ -298,34 +298,29 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                   : "border-[var(--tone-border-subtle)]",
             ].join(" ")}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-                {t("ARIA 实时播报", "ARIA live announcements")}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <ToneButton
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => {
-                    setLiveCount((c) => c + 1);
-                    setLiveMode("polite");
-                  }}
-                  className="tone-touch-target"
-                >
-                  {t("温和提示", "Gentle notice")}
-                </ToneButton>
-                <ToneButton
-                  variant={forcedColors ? "secondary" : "destructive"}
-                  size="xs"
-                  onClick={() => {
-                    setLiveCount((c) => c + 1);
-                    setLiveMode("alert");
-                  }}
-                  className="tone-touch-target"
-                >
-                  {t("紧急告警", "Urgent alert")}
-                </ToneButton>
-              </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <ToneButton
+                variant="secondary"
+                size="xs"
+                onClick={() => {
+                  setLiveCount((c) => c + 1);
+                  setLiveMode("polite");
+                }}
+                className="tone-touch-target"
+              >
+                {t("温和提示", "Gentle notice")}
+              </ToneButton>
+              <ToneButton
+                variant={forcedColors ? "secondary" : "destructive"}
+                size="xs"
+                onClick={() => {
+                  setLiveCount((c) => c + 1);
+                  setLiveMode("alert");
+                }}
+                className="tone-touch-target"
+              >
+                {t("紧急告警", "Urgent alert")}
+              </ToneButton>
             </div>
 
             <div className="grid min-h-[44px] items-center">
@@ -387,13 +382,9 @@ function RtlI18nTopic({ locale, embedded = false }: { locale: Locale; embedded?:
         leaf: "تحديث رموز التصميم",
         badge: "متزامن",
         cardTitle: "تمت مراجعة تحديثات الرموز وأصبحت جاهزة للنشر",
-        cardBody:
-          "تم تحديث رموز الألوان والخطوط في حزمة الإصدار ٢.٤ بعد مراجعة التباين عبر منصات الويب وتطبيقات الجوال.",
         time: "قبل دقيقتين",
-        verified: "تم التحقق من التباين",
         primaryBtn: "نشر كل التغييرات",
         secondaryBtn: "تصدير تقرير المراجعة",
-        nextLink: "الانتقال إلى سجل الإصدارات",
       };
     }
     if (isRtl) {
@@ -403,12 +394,9 @@ function RtlI18nTopic({ locale, embedded = false }: { locale: Locale; embedded?:
         leaf: "رموز التصميم",
         badge: "نشط",
         cardTitle: "مراجعة تغييرات نظام التصميم",
-        cardBody: "تم تحديث حزمة الرموز وإرسال إشعار المراجعة إلى جميع أعضاء الفريق قبل النشر.",
         time: "١٤:٣٠",
-        verified: "تم التحقق",
         primaryBtn: "اعتماد التغييرات",
         secondaryBtn: "معاينة الفروق",
-        nextLink: "متابعة المراجعة",
       };
     }
     if (stressLong) {
@@ -418,13 +406,9 @@ function RtlI18nTopic({ locale, embedded = false }: { locale: Locale; embedded?:
         leaf: "Design-Tokens",
         badge: "Abgestimmt",
         cardTitle: "Token-Änderungen sind geprüft und bereit für die Freigabe",
-        cardBody:
-          "Die aktualisierten Farb- und Abstands-Tokens für das Quartals-Release wurden geprüft und stehen ab sofort für alle Produktteams bereit.",
         time: "Vor 2 Min.",
-        verified: "Kontrast bestätigt",
         primaryBtn: "Änderungen speichern",
         secondaryBtn: "Protokoll exportieren",
-        nextLink: "Weiter zum nächsten Schritt",
       };
     }
     return {
@@ -436,15 +420,9 @@ function RtlI18nTopic({ locale, embedded = false }: { locale: Locale; embedded?:
         "设计变量更新已审阅，可以发布了",
         "Token updates are reviewed and ready to ship"
       ),
-      cardBody: t(
-        "本季度的色彩与间距变量已完成对比度校验，确认后将同步推送到 Web 与原生端代码库。",
-        "Color and spacing tokens for this release passed contrast checks and are ready to sync across Web and native repositories."
-      ),
       time: "14:30",
-      verified: t("对比度达标", "Contrast checked"),
       primaryBtn: t("批准并发布", "Approve & Publish"),
       secondaryBtn: t("查看改动", "See changes"),
-      nextLink: t("继续审阅", "Keep reviewing"),
     };
   }, [isRtl, stressLong, t]);
 
@@ -552,34 +530,12 @@ function RtlI18nTopic({ locale, embedded = false }: { locale: Locale; embedded?:
           </div>
 
           {/* 2. Logical border-s-2 Accent Content (zero card-inside-card nesting) */}
-          <div className="min-w-0 space-y-3 border-s-2 border-[var(--tone-accent)] ps-3.5 text-start">
-            <div className="min-w-0 space-y-1">
-              <div
-                className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]"
-                title={copy.cardTitle}
-              >
-                {copy.cardTitle}
-              </div>
-              <p className="line-clamp-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                {copy.cardBody}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <span className="inline-flex items-center gap-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-                <Check size={13} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />
-                <span>{copy.verified}</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]">
-                <span>{copy.nextLink}</span>
-                <ArrowRight
-                  size={13}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  aria-hidden="true"
-                  className="tone-rtl-flip"
-                />
-              </span>
+          <div className="min-w-0 border-s-2 border-[var(--tone-accent)] ps-3.5 text-start">
+            <div
+              className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]"
+              title={copy.cardTitle}
+            >
+              {copy.cardTitle}
             </div>
           </div>
 

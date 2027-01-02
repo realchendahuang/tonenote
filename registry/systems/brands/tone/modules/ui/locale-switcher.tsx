@@ -402,8 +402,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         : isZh
           ? "选择语言"
           : "Select language");
-    const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "筛选语言..." : "Filter...");
-    const resolvedEmptyMessage = emptyMessage ?? (isZh ? "无匹配语言" : "No matching language");
+    const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "筛选…" : "Filter…");
+    const resolvedEmptyMessage = emptyMessage ?? (isZh ? "无结果" : "No results");
 
     const resolvedColumnCount: 1 | 2 | 3 =
       columns === "auto"

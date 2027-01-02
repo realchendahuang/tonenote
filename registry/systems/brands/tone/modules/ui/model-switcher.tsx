@@ -199,13 +199,7 @@ export function ToneModelSwitcher({
 
   const resolvedEmptyMessage =
     emptyMessage ??
-    (models.length === 0
-      ? isZh
-        ? "暂无可用模型"
-        : "No models available"
-      : isZh
-        ? "无匹配模型"
-        : "No matching models");
+    (models.length === 0 ? (isZh ? "无模型" : "No models") : isZh ? "无结果" : "No results");
 
   const indexMap = new Map<string, number>();
   flatOptions.forEach((item, idx) => indexMap.set(item.value, idx));
@@ -263,7 +257,7 @@ export function ToneModelSwitcher({
           aria-activedescendant={safeIdx >= 0 ? `${switcherId}-opt-${safeIdx}` : undefined}
           onChange={(e) => setQuery(e.target.value)}
           leadingIcon={<Search size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={isZh ? "搜索模型..." : "Search models..."}
+          placeholder={isZh ? "搜索…" : "Search…"}
           clearable
           onClear={() => setQuery("")}
           locale={locale}

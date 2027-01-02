@@ -478,8 +478,8 @@ function ToneDataTableInner<T extends RowData>(
     typeof error === "string" && error.trim().length > 0
       ? error
       : isZh
-        ? "数据加载失败"
-        : "Failed to load data";
+        ? "加载失败"
+        : "Load failed";
 
   const rowPadY = DENSITY_ROW_PAD[density];
   const headerHeight = density === "compact" ? "h-8" : density === "spacious" ? "h-11" : "h-9";
@@ -628,7 +628,7 @@ function ToneDataTableInner<T extends RowData>(
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between px-1 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-                  <span>{isZh ? "显示列" : "Visible columns"}</span>
+                  <span>{isZh ? "列" : "Columns"}</span>
                   {hiddenCount > 0 && (
                     <button
                       type="button"
@@ -734,7 +734,7 @@ function ToneDataTableInner<T extends RowData>(
             ))
           ) : pageRows.length === 0 ? (
             <ToneEmptyState
-              title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+              title={emptyTitle ?? (isZh ? "无结果" : "No results")}
               description={emptyDescription}
               action={resolvedEmptyAction}
             />
@@ -987,7 +987,7 @@ function ToneDataTableInner<T extends RowData>(
                   <tr>
                     <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-6">
                       <ToneEmptyState
-                        title={emptyTitle ?? (isZh ? "暂无匹配记录" : "No results")}
+                        title={emptyTitle ?? (isZh ? "无结果" : "No results")}
                         description={emptyDescription}
                         action={resolvedEmptyAction}
                         className="bg-transparent"

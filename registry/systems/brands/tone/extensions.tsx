@@ -1714,12 +1714,12 @@ export function ToneFilterBar({
                   style={{ fontSize: "var(--tone-text-caption)" }}
                   className="font-semibold text-[var(--tone-ink)]"
                 >
-                  {isZh ? "保存为新视图" : "Save current filters"}
+                  {isZh ? "保存视图" : "Save view"}
                 </div>
                 <ToneInput
                   value={newViewName}
                   onChange={(e) => setNewViewName(e.target.value)}
-                  placeholder={isZh ? "输入视图名称..." : "View name..."}
+                  placeholder={isZh ? "视图名称…" : "View name…"}
                   onKeyDown={(e) => {
                     if (isImeComposing(e)) return;
                     if (e.key === "Enter") {
@@ -2214,9 +2214,7 @@ export function ToneFilterBar({
                       }
                       value={draftVal}
                       onChange={(e) => setDraftVal(e.target.value)}
-                      placeholder={
-                        selectedField?.placeholder ?? (isZh ? "输入筛选值..." : "Enter value...")
-                      }
+                      placeholder={selectedField?.placeholder ?? (isZh ? "筛选值…" : "Value...")}
                       onKeyDown={(e) => {
                         if (isImeComposing(e)) return;
                         if (e.key === "Enter") {
@@ -2612,7 +2610,7 @@ export function ToneShortcutSheet({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
-              {isZh ? "未找到匹配的快捷键" : "No matching shortcuts"}
+              {isZh ? "无匹配项" : "No matches"}
             </div>
           ) : (
             grouped.map(([group, items]) => (
@@ -2879,7 +2877,7 @@ export function ToneShortcutRecorder({
           style={{ fontSize: "var(--tone-text-sm)" }}
           className="text-[var(--tone-danger-ink)]"
         >
-          {isZh ? `快捷键 ${conflict} 已被占用` : `Shortcut "${conflict}" is already in use`}
+          {isZh ? `${conflict} 已被占用` : `${conflict} in use`}
         </span>
       )}
     </div>
@@ -3626,7 +3624,7 @@ export function ToneNotificationCenter({
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-10 text-center text-[var(--tone-ink-muted)]"
           >
-            {isZh ? "当前分类暂无通知" : "You're all caught up"}
+            {isZh ? "暂无通知" : "No notifications"}
           </div>
         ) : (
           filtered.map((item) => {
@@ -4817,7 +4815,7 @@ export function ToneApiKeyList({
                 style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
-                {isZh ? "密钥已生成，请立即复制" : "Key created — copy now"}
+                {isZh ? "请立即复制" : "Copy now"}
               </div>
               <code
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
@@ -4856,7 +4854,7 @@ export function ToneApiKeyList({
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="py-8 text-center text-[var(--tone-ink-muted)]"
           >
-            {isZh ? "尚未创建 API 密钥" : "No API keys configured"}
+            {isZh ? "暂无密钥" : "No API keys"}
           </div>
         ) : (
           items.map((item) => {
@@ -11376,7 +11374,7 @@ export function ToneAgentTree({
                     style={{ fontSize: "var(--tone-text-sm)" }}
                     className="font-semibold text-[var(--tone-ink-muted)]"
                   >
-                    {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
+                    {isZh ? "I/O" : "I/O"}
                   </span>
                   <ToneCopyButton
                     value={safeAiJsonStringify({
@@ -11471,7 +11469,7 @@ export function ToneAgentTree({
           style={{ fontSize: "var(--tone-text-caption)" }}
           className="font-semibold text-[var(--tone-ink)]"
         >
-          {isZh ? "Multi-Agent 执行树" : "Multi-Agent Execution Tree"}
+          {isZh ? "Agent 树" : "Agent Tree"}
         </span>
         <span
           style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
@@ -11753,7 +11751,7 @@ export function ToneTokenMeter({
               className="w-full justify-center"
             >
               <SlidersHorizontal size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "管理上下文预算" : "Manage context budget"}</span>
+              <span>{isZh ? "管理上下文" : "Manage context"}</span>
             </ToneButton>
           </div>
         )}
@@ -12518,7 +12516,7 @@ export function ToneArtifactCanvas({
                           style={{ fontSize: "var(--tone-text-caption)" }}
                           className="py-8 text-center text-[var(--tone-ink-muted)]"
                         >
-                          {isZh ? "暂无可预览内容" : "No preview content available"}
+                          {isZh ? "暂无预览" : "No preview"}
                         </p>
                       )}
                     </div>
@@ -12530,7 +12528,7 @@ export function ToneArtifactCanvas({
                         style={{ fontSize: "var(--tone-text-caption)" }}
                         className="py-8 text-center text-[var(--tone-ink-muted)]"
                       >
-                        {isZh ? "暂无可预览内容" : "No preview content available"}
+                        {isZh ? "暂无预览" : "No preview"}
                       </p>
                     )}
                   </div>
@@ -13800,7 +13798,7 @@ export function ToneToolCallCard({
             {/* Approval / Cancel / Retry Action Strip */}
             {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
               <ToneApprovalCard
-                title={approvalReason ?? (isZh ? "需要确认后执行" : "Approval required")}
+                title={approvalReason ?? (isZh ? "需要确认" : "Approval required")}
                 riskLevel="medium"
                 status="pending"
                 onApprove={onApprove}
@@ -14028,7 +14026,7 @@ export function ToneContextTray({
               style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-ink)]"
             >
-              {title ?? (isZh ? "上下文预算与来源" : "Context Budget & Sources")}
+              {title ?? (isZh ? "上下文" : "Context")}
             </h3>
           </div>
           <span
@@ -14776,7 +14774,7 @@ export function ToneAgentGraph({
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="font-semibold text-[var(--tone-ink)]"
           >
-            {title ?? (isZh ? "Multi-Agent DAG 执行拓扑" : "Multi-Agent Execution DAG")}
+            {title ?? (isZh ? "Agent DAG" : "Agent DAG")}
           </span>
           <span
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
@@ -18706,10 +18704,7 @@ export function ToneSelectionToolbar({
                           }
                         }}
                         placeholder={
-                          activeInputAction.inlineInput.placeholder ??
-                          (isZh
-                            ? `输入${activeInputAction.label}指令...`
-                            : `${activeInputAction.label}...`)
+                          activeInputAction.inlineInput.placeholder ?? `${activeInputAction.label}…`
                         }
                         className="tone-input-focus h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
                       />
@@ -20516,7 +20511,7 @@ export function ToneSlashMenu({
             aria-label={isZh ? "筛选斜杠指令" : "Filter slash commands"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={placeholder ?? (isZh ? "筛选指令…" : "Filter commands…")}
+            placeholder={placeholder ?? (isZh ? "筛选…" : "Filter…")}
             className="tone-input-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
@@ -20557,7 +20552,7 @@ export function ToneSlashMenu({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
-              {emptyLabel ?? (isZh ? "无匹配指令" : "No commands")}
+              {emptyLabel ?? (isZh ? "无匹配" : "No matches")}
             </div>
           ) : (
             grouped.map(([group, groupItems], groupIdx) => {
@@ -20660,13 +20655,6 @@ export function ToneSlashMenu({
                   {activeItem.description}
                 </p>
               )}
-            </div>
-            <div
-              style={{ fontSize: "var(--tone-text-sm)" }}
-              className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2 text-[var(--tone-ink-faint)]"
-            >
-              <span>{isZh ? "回车插入" : "Enter to insert"}</span>
-              <ToneKbd>↵</ToneKbd>
             </div>
           </div>
         )}
@@ -20844,8 +20832,8 @@ export function ToneAnnotationThread({
                   ? "暂无批注"
                   : "No open annotations"
                 : isZh
-                  ? "暂无已解决批注"
-                  : "No resolved threads"
+                  ? "暂无已解决"
+                  : "No resolved"
             }
             className="m-3"
           />
@@ -21001,7 +20989,7 @@ export function ToneAnnotationThread({
                       onChange={(e) =>
                         setReplyDrafts((prev) => ({ ...prev, [thread.id]: e.target.value }))
                       }
-                      placeholder={isZh ? "回复此批注…" : "Reply to thread…"}
+                      placeholder={isZh ? "回复…" : "Reply…"}
                       onKeyDown={(e) => {
                         if (isImeComposing(e)) return;
                         if (e.key === "Enter") {
@@ -21235,8 +21223,8 @@ export function ToneDocumentHeader({
                 <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>
                   {isZh
-                    ? `约 ${formatToneNumber(readingMinutes, { locale: "zh" })} 分钟阅读`
-                    : `${formatToneNumber(readingMinutes, { locale: "en" })} min read`}
+                    ? `${formatToneNumber(readingMinutes, { locale: "zh" })} 分钟`
+                    : `${formatToneNumber(readingMinutes, { locale: "en" })} min`}
                 </span>
               </span>
             )}

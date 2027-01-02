@@ -154,16 +154,16 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <ToneButton variant="secondary" size="xs">
-            {t("极小 xs", "XS")}
+            xs
           </ToneButton>
           <ToneButton variant="secondary" size="sm">
-            {t("小号 sm", "Small")}
+            sm
           </ToneButton>
           <ToneButton variant="secondary" size="md">
-            {t("默认 md", "Medium")}
+            md
           </ToneButton>
           <ToneButton variant="secondary" size="lg">
-            {t("大号 lg", "Large")}
+            lg
           </ToneButton>
           <ToneButton
             variant="secondary"
@@ -1017,7 +1017,6 @@ function InputDemo({ locale }: { locale: Locale }) {
                 </ToneKbd>
               )
             }
-            placeholder={t("搜索项目、成员或部署记录…", "Search projects or deployments…")}
           />
         </div>
 

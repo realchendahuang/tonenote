@@ -153,7 +153,7 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
         }}
         mentions={mentions}
         onRemoveMention={(id) => setMentions((m) => m.filter((item) => item.id !== id))}
-        placeholder={t("输入指令，Enter 发送...", "Ask anything, Enter to send...")}
+        placeholder={t("输入问题…", "Ask anything...")}
       />
     </div>
   );
@@ -183,19 +183,15 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           role="user"
           author={t("林知遥", "Zhiyao Lin")}
           timestamp="14:02"
-          content={t("生成修订摘要与上线检查结论", "Synthesize review summary and rollout notes")}
+          content={t("整理修订摘要", "Summarize notes")}
         />
         <ToneChatMessage
           role="assistant"
           author="Tone Assistant"
           timestamp="14:02"
           streaming={streaming}
-          copyText="Complete QA checks before Friday's release."
-          content={
-            streaming
-              ? t("精简首页与引导文案，去掉生僻技术词", "Simplify onboarding copy for clarity")
-              : t("本周五前完成回归测试并发布上线", "Complete QA checks before Friday's release")
-          }
+          copyText="3 actions drafted."
+          content={streaming ? t("同步中…", "Syncing…") : t("3 项待办已生成", "3 actions drafted")}
         />
       </div>
     </div>
@@ -226,9 +222,9 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
         defaultOpen
         locale={locale}
         steps={[
-          t("读取 handbook-v3.md 修订记录", "Load handbook-v3.md revision log"),
-          t("核对 sync-protocol.ts 游标上限规则", "Verify sync-protocol.ts keyset cursor cap"),
-          t("生成修订摘要与上线检查结论", "Synthesize review summary and rollout notes"),
+          t("读取目录索引", "Read docs index"),
+          t("校验游标规则", "Check cursor cap"),
+          t("汇总审校意见", "Draft summary"),
         ]}
       />
     </div>
@@ -241,7 +237,7 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-2.5">
       <ToneApprovalCard
-        title={t("发布《产品设计规范手册 v3.4》", "Publish Design Handbook v3.4 dry-run")}
+        title={t("发布手册 v3.4", "Publish handbook")}
         scope={["tonenote publish handbook-v3 --dry-run"]}
         status={status}
         onApprove={() => setStatus("approved")}
@@ -251,7 +247,7 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
       {status !== "pending" ? (
         <div className="flex justify-center">
           <ToneButton size="sm" variant="secondary" onClick={() => setStatus("pending")}>
-            {t("重置为待审批", "Reset status")}
+            {t("重置", "Reset")}
           </ToneButton>
         </div>
       ) : null}
@@ -295,17 +291,17 @@ function createInitialPlanSteps(t: LocaleCopyFn): ToneAgentPlanStep[] {
   return [
     {
       id: "1",
-      title: t("拉取 handbook-v3 修订快照", "Fetch handbook-v3 revision snapshot"),
+      title: t("读取目录索引", "Read docs index"),
       status: "done",
     },
     {
       id: "2",
-      title: t("校验游标分页与离线防抖规则", "Verify cursor cap & reconnect debounce"),
+      title: t("校验游标规则", "Check cursor cap"),
       status: "in_progress",
     },
     {
       id: "3",
-      title: t("核对 148 份文档外链完整性", "Audit 148 docs external links"),
+      title: t("外链与引用核查", "Link Check"),
       status: "pending",
     },
   ];
@@ -609,28 +605,19 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
   const branches = [
     {
       latencyMs: 38,
-      reply: t(
-        "方案 A：直接在 SQL 查询中为 `workspace_id, updated_at` 建复合索引，可将 P95 从 420ms 降至 38ms。",
-        "Option A: Add a composite index on (workspace_id, updated_at) to cut P95 from 420ms to 38ms."
-      ),
+      reply: t("单页上限 100 条记录", "Capped at 100 rows"),
       copySql:
         "CREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);",
     },
     {
       latencyMs: 24,
-      reply: t(
-        "方案 B：在复合索引基础上增加游标分页（keyset pagination），彻底消除深翻页的 OFFSET 全表扫描。",
-        "Option B: Pair the composite index with keyset pagination to eliminate deep OFFSET scans."
-      ),
+      reply: t("游标上限 100", "100-row cap"),
       copySql:
         "CREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);",
     },
     {
       latencyMs: 19,
-      reply: t(
-        "方案 C：结合读写分离与只读副本路由，把修订检索查询从主库剥离，同时保留事务一致性。",
-        "Option C: Route read-heavy revision queries to a replica while keeping writes isolated."
-      ),
+      reply: t("弱网静默重连", "Silent reconnect"),
       copySql: "SET replica_lag_fallback_ms = 150;",
     },
   ];
@@ -644,10 +631,7 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       role: "user",
       author: leadAuthor,
       timestamp: "09:14",
-      content: t(
-        "文档修订表超过 50 万条记录后翻页变慢，怎么在不改接口的前提下优化？",
-        "Document revision pagination slows past 500k rows. How can we optimize without breaking the API?"
-      ),
+      content: t("游标分页规范", "Keyset pagination"),
     },
     {
       id: "m2",
@@ -676,17 +660,7 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
     role: i % 2 === 0 ? "user" : "assistant",
     author: i % 2 === 0 ? leadAuthor : ALDER_AI_MODELS[0].label,
     timestamp: `09:${17 + i}`,
-    content:
-      i % 2 === 0
-        ? t(
-            "补充核对第 {v0} 项：预发环境写入峰值如何？",
-            "Follow-up #{v0}: what is the write peak on staging?",
-            { v0: i + 1 }
-          )
-        : t(
-            "预发写入峰值约 1.2k/s，CONCURRENTLY 建索引期间 CPU 增幅低于 8%。",
-            "Staging peaks around 1.2k writes/s; CONCURRENTLY index build stays under +8% CPU."
-          ),
+    content: i % 2 === 0 ? `#${i + 1} · P95` : "37 ms · 148 docs",
   }));
 
   return (
@@ -757,7 +731,7 @@ function ScreenshotToolPreview({ locale }: { locale: Locale }) {
       <ToneToolCallCard
         kind="screenshot"
         toolName="browser_capture"
-        title={t("截取 handbook-v3 首屏预览", "Capture handbook-v3 viewport")}
+        title="handbook-v3"
         status="success"
         durationMs={318}
         url="https://tonenote.app/handbook/v3"
@@ -799,16 +773,12 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="terminal"
           toolName="run_command"
-          title={t("校验 handbook-v3 链接完整性", "Verify handbook-v3 link graph")}
+          title={t("外链巡检输出日志", "Link audit log")}
           status="success"
           durationMs={612}
           command="tonenote audit --space handbook-v3"
           exitCode={0}
-          logs={[
-            "✓ Loaded 148 markdown documents from spaces/handbook-v3",
-            "✓ Verified 412 internal cross-references within 37 ms P95",
-            "✓ All bilingual glossary entries match glossary.json",
-          ]}
+          logs={["✓ 148 docs loaded", "✓ 412 refs · 37 ms P95", "✓ 0 errors"]}
           locale={locale}
         />
       )}
@@ -817,7 +787,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="sql"
           toolName="postgres_query"
-          title={t("查询近 24h 高延迟文档路由", "Query slow docs routes (24h)")}
+          title="docs_metrics · 24h"
           status="success"
           durationMs={84}
           query="SELECT route, p95_ms, error_rate FROM docs_metrics ORDER BY p95_ms DESC LIMIT 3;"
@@ -838,18 +808,18 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="search"
           toolName="docs_search"
-          title={t("检索离线同步与冲突合并规范", "Search offline sync & merge spec")}
+          title={t("游标分页规范", "Keyset pagination")}
           status="success"
           durationMs={245}
           searchQuery="keyset cursor reconnect debounce 90s"
           searchResults={[
             {
-              title: t("文档同步协议 v3.4 — ToneNote", "Doc Sync Spec v3.4 — ToneNote"),
+              title: t("文档同步协议 v3.4", "Doc Sync Spec v3.4"),
               domain: "tonenote.app",
               url: "https://tonenote.app/docs/sync-protocol",
             },
             {
-              title: t("弱网重连防抖说明 — ToneNote 指南", "Reconnect Debounce Guide — ToneNote"),
+              title: t("弱网静默重连", "Silent reconnect"),
               domain: "handbook.tonenote.app",
               url: "https://handbook.tonenote.app/guides/offline",
             },
@@ -864,7 +834,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="generic"
           toolName="publish_space"
-          title={t("推送手册发布配置", "Push handbook release config")}
+          title={t("发布手册 v3.4", "Publish handbook")}
           status="success"
           durationMs={430}
           input={{ space: "handbook-v3", region: "global", canaryPercent: 25 }}
@@ -881,7 +851,7 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
     {
       id: "sys",
       category: "system",
-      label: t("空间写作规范与术语约束", "Workspace rules & glossary"),
+      label: "glossary.json",
       tokens: 6400,
       enabled: true,
       pinned: true,
@@ -898,7 +868,7 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
     {
       id: "hist",
       category: "history",
-      label: t("历史审校讨论 (18 轮)", "Review history (18 turns)"),
+      label: "history · 18",
       tokens: 46200,
       enabled: true,
       priority: "normal",
@@ -999,19 +969,12 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
         onCompact={handleCompact}
         onPrune={handlePrune}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {undoSnapshot ? (
-          <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            <span className="tone-tabular">
-              {t("已裁剪 {n} 项", "Pruned {n} item(s)", { n: undoSnapshot.removedCount })}
-            </span>
-            <ToneButton size="sm" variant="secondary" onClick={handleUndo}>
-              {t("撤销", "Undo")}
-            </ToneButton>
-          </div>
-        ) : (
-          <span />
-        )}
+          <ToneButton size="sm" variant="secondary" onClick={handleUndo}>
+            {t("撤销", "Undo")}
+          </ToneButton>
+        ) : null}
         <ToneButton
           size="sm"
           variant="ghost"
@@ -1020,7 +983,7 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
             setUndoSnapshot(null);
           }}
         >
-          {t("重置示例条目", "Reset items")}
+          {t("重置", "Reset")}
         </ToneButton>
       </div>
     </div>
@@ -1076,16 +1039,8 @@ function ToolTraceDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-md space-y-2.5">
-      <div className="flex items-center justify-end gap-2">
-        <ToneButton
-          size="sm"
-          variant="secondary"
-          disabled={playing}
-          onClick={() => setStage((s) => (s === 2 ? 3 : 2))}
-        >
-          {stage === 2 ? t("完成当前步", "Finish step") : t("回到运行中", "Set running")}
-        </ToneButton>
-        <ToneButton size="sm" variant="ghost" disabled={playing} onClick={handleReplay}>
+      <div className="flex items-center justify-end">
+        <ToneButton size="sm" variant="secondary" disabled={playing} onClick={handleReplay}>
           <RotateCcw className="size-3.5" strokeWidth={1.6} />
           {t("重放", "Replay")}
         </ToneButton>

@@ -34,19 +34,12 @@ import {
   ToneToolTrace,
   type ToneToolTraceStep,
 } from "@registry/systems/brands/tone/modules/ui/tool-trace";
-import { Link } from "@tanstack/react-router";
 import { Check, RotateCw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { type HomeSceneProps, useIsCompactViewport } from "@/components/home/scene-kit";
 import { SiteCopyButton } from "@/components/site/code";
 import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n";
-import {
-  getLocalizedAiRoute,
-  getLocalizedComponentsRoute,
-  getLocalizedSystemRoute,
-} from "@/lib/locale-url";
-import { preloadRouteSection } from "@/routes/route-loaders";
 
 /* ==========================================================================
  * Scene 15 — Synchronized Archival Data Visualization (3-Beat Live Morph)
@@ -1050,7 +1043,6 @@ const SKILL_INSTALL_CMD = "curl -fsSL https://tonenote.chendahuang.com/skill/ins
 const WORKBENCH_MAX_TOKENS = 128_000;
 
 export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
-  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [prompt, setPrompt] = React.useState("");
@@ -1225,8 +1217,8 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
         />
       </div>
 
-      {/* Whisper-Quiet Single Install & Explore Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Whisper-Quiet Single Install Command */}
+      <div className="flex items-center">
         <div className="flex max-w-full min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1 ps-3.5 pe-1">
           <span
             aria-hidden="true"
@@ -1238,33 +1230,6 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             {SKILL_INSTALL_CMD}
           </code>
           <SiteCopyButton text={SKILL_INSTALL_CMD} locale={locale} className="shrink-0" />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
-          <Link
-            to={getLocalizedComponentsRoute(locale)}
-            onPointerEnter={() => preloadRouteSection("components")}
-            onFocus={() => preloadRouteSection("components")}
-            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-          >
-            <span>{t("组件", "Components")}</span>
-          </Link>
-          <Link
-            to={getLocalizedSystemRoute(locale)}
-            onPointerEnter={() => preloadRouteSection("system")}
-            onFocus={() => preloadRouteSection("system")}
-            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-          >
-            <span>{t("规范", "Specs")}</span>
-          </Link>
-          <Link
-            to={getLocalizedAiRoute(locale)}
-            onPointerEnter={() => preloadRouteSection("ai")}
-            onFocus={() => preloadRouteSection("ai")}
-            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
-          >
-            <span>AI</span>
-          </Link>
         </div>
       </div>
     </div>

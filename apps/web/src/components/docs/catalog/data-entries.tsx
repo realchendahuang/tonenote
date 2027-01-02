@@ -1002,21 +1002,16 @@ export function Example() {
             {members.map((m) => {
               const displayName = tMeta(m.zh, m.en);
               return (
-                <div key={m.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <ToneAvatar name={displayName} size="md" status={m.status} />
-                    <div className="min-w-0">
-                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                        {displayName}
-                      </div>
-                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {tMeta(m.roleZh, m.roleEn)}
-                      </div>
+                <div key={m.id} className="flex items-center gap-2.5 py-2.5">
+                  <ToneAvatar name={displayName} size="md" status={m.status} />
+                  <div className="min-w-0">
+                    <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                      {displayName}
+                    </div>
+                    <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {tMeta(m.roleZh, m.roleEn)}
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    {m.status}
-                  </span>
                 </div>
               );
             })}

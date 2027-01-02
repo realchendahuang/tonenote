@@ -386,7 +386,7 @@ function ShortcutSheetDemo({ locale }: { locale: Locale }) {
       <div className="flex items-center justify-center py-4">
         <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
           <Keyboard className="h-3.5 w-3.5" />
-          <span>{t("展开完整快捷键表", "Open full shortcut sheet")}</span>
+          <span>{t("快捷键速查表", "Shortcut Sheet")}</span>
           <ToneKbd variant="plain">?</ToneKbd>
         </ToneButton>
       </div>

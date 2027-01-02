@@ -54,8 +54,6 @@ const STATUS_META: Record<
     illustration: "not-found",
     titleZh: "页面不存在",
     titleEn: "Not found",
-    descZh: "路径无效或已移除",
-    descEn: "Path not found or removed.",
     icon: FileQuestion,
   },
   "403": {
@@ -63,8 +61,6 @@ const STATUS_META: Record<
     illustration: "forbidden",
     titleZh: "无权访问",
     titleEn: "Access restricted",
-    descZh: "请联系管理员授权",
-    descEn: "Contact an administrator for access.",
     icon: ShieldAlert,
   },
   "500": {
@@ -72,8 +68,6 @@ const STATUS_META: Record<
     illustration: "error",
     titleZh: "服务异常",
     titleEn: "Service error",
-    descZh: "请稍后重试",
-    descEn: "Please try again later.",
     icon: AlertTriangle,
   },
   offline: {
@@ -81,8 +75,6 @@ const STATUS_META: Record<
     illustration: "offline",
     titleZh: "网络连接已断开",
     titleEn: "You are offline",
-    descZh: "恢复连接后自动同步",
-    descEn: "Syncs automatically when back online.",
     icon: WifiOff,
   },
   "rate-limited": {
@@ -90,8 +82,6 @@ const STATUS_META: Record<
     illustration: "rate-limited",
     titleZh: "请求过于频繁",
     titleEn: "Rate limit exceeded",
-    descZh: "请稍候重试",
-    descEn: "Wait a moment and retry.",
     icon: Clock,
   },
 };

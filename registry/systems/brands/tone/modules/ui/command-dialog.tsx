@@ -2,7 +2,7 @@
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import uFuzzy from "@leeoniya/ufuzzy";
-import { CornerDownLeft, X } from "lucide-react";
+import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
@@ -394,7 +394,7 @@ export function ToneCommandDialog({
         >
           {grouped.entries.length === 0 ? (
             <div className="py-10 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-              {isZh ? "未找到匹配的指令" : "No matching commands"}
+              {isZh ? "无结果" : "No results"}
             </div>
           ) : (
             grouped.entries.map((entry) => (
@@ -479,24 +479,6 @@ export function ToneCommandDialog({
               </div>
             ))
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] px-4 py-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          <span className="inline-flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1">
-              <ToneKbd>↑↓</ToneKbd>
-              <span>{isZh ? "选择" : "Move"}</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ToneKbd>
-                <CornerDownLeft size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </ToneKbd>
-              <span>{isZh ? "执行" : "Run"}</span>
-            </span>
-          </span>
-          <span className="tone-tabular text-[length:var(--tone-text-sm)]">
-            {grouped.flat.length} {isZh ? "项" : "items"}
-          </span>
         </div>
       </ToneGlassSurfaceProvider>
     </div>
