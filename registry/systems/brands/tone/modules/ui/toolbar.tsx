@@ -12,10 +12,12 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../runtime";
+import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneToolbarProps {
   orientation?: "horizontal" | "vertical";
+  /** Surface material: opaque inline paper (`"solid"`, default) or floating Liquid Glass capsule (`"glass"`). */
+  surface?: "solid" | "glass";
   wrap?: boolean;
   disabled?: boolean;
   loopFocus?: boolean;
@@ -28,12 +30,14 @@ export interface ToneToolbarProps {
 }
 
 /**
- * Keyboard-roving opaque paper action toolbar backed by `@base-ui/react/toolbar`,
- * pairing a clean card host with crisp active toggle surfaces (zero glass-on-glass).
+ * Keyboard-roving action toolbar backed by `@base-ui/react/toolbar`.
+ * Supports inline opaque paper (`surface="solid"`, default) or floating Apple-grade Liquid Glass
+ * capsules (`surface="glass"`), paired with liquid droplet active button states.
  */
 export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(function ToneToolbar(
   {
     orientation = "horizontal",
+    surface = "solid",
     wrap = false,
     disabled = false,
     loopFocus = true,
@@ -50,6 +54,7 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
   const isZh = locale === "zh" || locale === "zh-tw";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "工具栏" : "Toolbar");
   const isVertical = orientation === "vertical";
+  const isGlass = surface === "glass";
 
   return (
     <BaseToolbar.Root
@@ -58,9 +63,20 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
       disabled={disabled}
       loopFocus={loopFocus}
       aria-label={resolvedAriaLabel}
+      data-tone-glass-host={isGlass ? "" : undefined}
+      data-tone-glass-surface={isGlass ? "true" : undefined}
+      data-tone-glass-radius={isGlass ? (isVertical ? "xl" : "lg") : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex max-w-full items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 shadow-[var(--tone-shadow-xs)]",
+        "inline-flex max-w-full items-center gap-0.5 border p-1",
+        isGlass
+          ? toneCn(
+              "tone-glass-floating",
+              isVertical
+                ? "rounded-[var(--tone-radius-xl)]"
+                : "rounded-[var(--tone-radius-lg)] px-1.5"
+            )
+          : "rounded-[var(--tone-radius-md)] border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-xs)]",
         isVertical
           ? "flex-col items-stretch"
           : wrap
@@ -70,7 +86,11 @@ export const ToneToolbar = React.forwardRef<HTMLDivElement, ToneToolbarProps>(fu
         className
       )}
     >
-      {children}
+      {isGlass ? (
+        <ToneGlassSurfaceProvider tier="floating">{children}</ToneGlassSurfaceProvider>
+      ) : (
+        children
+      )}
     </BaseToolbar.Root>
   );
 });
@@ -166,7 +186,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
                     : { opacity: 0, transition: { duration: 0 } }
               }
               transition={resolveToneTransition(TONE_SPRING_TACTILE, motionMode)}
-              className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+              className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
             />
           )}
         </AnimatePresence>

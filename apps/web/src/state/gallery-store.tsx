@@ -1,6 +1,8 @@
 import { ToneLocaleProvider } from "@registry/systems/brands/tone/modules/portal";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import {
+  clampToneGlass,
+  DEFAULT_TONE_GLASS,
   deriveToneOklchTheme,
   getToneLocaleMeta,
   resolveToneFontPreset,
@@ -45,6 +47,7 @@ export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   density: "default",
   fontWeight: "normal",
   radius: "md",
+  glass: DEFAULT_TONE_GLASS,
 };
 
 function isCanvasId(v: string | null | undefined): v is ToneCanvasId {
@@ -81,6 +84,17 @@ function isRadiusId(v: string | null | undefined): v is ToneRadiusId {
   return v === "none" || v === "sm" || v === "md" || v === "lg" || v === "full";
 }
 
+function parseGlassLevel(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) {
+    return clampToneGlass(v);
+  }
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v);
+    if (Number.isFinite(n)) return clampToneGlass(n);
+  }
+  return null;
+}
+
 function isThemeConfigCustomized(config: Required<ToneThemeConfig>): boolean {
   return (
     config.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
@@ -89,7 +103,8 @@ function isThemeConfigCustomized(config: Required<ToneThemeConfig>): boolean {
     config.fontSize !== DEFAULT_TONE_THEME_CONFIG.fontSize ||
     config.density !== DEFAULT_TONE_THEME_CONFIG.density ||
     config.fontWeight !== DEFAULT_TONE_THEME_CONFIG.fontWeight ||
-    config.radius !== DEFAULT_TONE_THEME_CONFIG.radius
+    config.radius !== DEFAULT_TONE_THEME_CONFIG.radius ||
+    config.glass !== DEFAULT_TONE_THEME_CONFIG.glass
   );
 }
 
@@ -183,6 +198,7 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
   let density: ToneDensityId = DEFAULT_TONE_THEME_CONFIG.density;
   let fontWeight: ToneFontWeightId = DEFAULT_TONE_THEME_CONFIG.fontWeight;
   let radius: ToneRadiusId = DEFAULT_TONE_THEME_CONFIG.radius;
+  let glass: number = DEFAULT_TONE_THEME_CONFIG.glass;
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (raw) {
@@ -194,6 +210,8 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
       if (isDensityId(parsed.density)) density = parsed.density;
       if (isFontWeightId(parsed.fontWeight)) fontWeight = parsed.fontWeight;
       if (isRadiusId(parsed.radius)) radius = parsed.radius;
+      const parsedGlass = parseGlassLevel(parsed.glass);
+      if (parsedGlass !== null) glass = parsedGlass;
     }
   } catch {
     // Ignore malformed stored theme.
@@ -207,6 +225,7 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
     const urlDensity = params.get("density");
     const urlWeight = params.get("weight");
     const urlRadius = params.get("radius");
+    const urlGlass = parseGlassLevel(params.get("glass"));
     if (urlAccent) accent = urlAccent;
     if (isCanvasId(urlCanvas)) canvas = urlCanvas;
     if (isFontPresetId(urlFont)) font = urlFont;
@@ -214,10 +233,11 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
     if (isDensityId(urlDensity)) density = urlDensity;
     if (isFontWeightId(urlWeight)) fontWeight = urlWeight;
     if (isRadiusId(urlRadius)) radius = urlRadius;
+    if (urlGlass !== null) glass = urlGlass;
   } catch {
     // Ignore malformed query string.
   }
-  return { accent, canvas, font, fontSize, density, fontWeight, radius };
+  return { accent, canvas, font, fontSize, density, fontWeight, radius, glass };
 }
 
 function clearThemeUrlParams(keys: readonly string[]) {
@@ -251,6 +271,7 @@ const ALL_THEME_URL_KEYS = [
   "density",
   "weight",
   "radius",
+  "glass",
 ] as const;
 
 function mapThemePatchToUrlKeys(patch: Partial<ToneThemeConfig>): string[] {
@@ -262,6 +283,7 @@ function mapThemePatchToUrlKeys(patch: Partial<ToneThemeConfig>): string[] {
   if (patch.density !== undefined) keys.push("density");
   if (patch.fontWeight !== undefined) keys.push("weight");
   if (patch.radius !== undefined) keys.push("radius");
+  if (patch.glass !== undefined) keys.push("glass");
   return keys;
 }
 
@@ -316,6 +338,11 @@ function syncDisplayAttrsToRoot(derived: DerivedToneTheme) {
     root.removeAttribute("data-tone-radius");
   } else {
     root.setAttribute("data-tone-radius", derived.radius);
+  }
+  if (derived.glass === DEFAULT_TONE_GLASS) {
+    root.removeAttribute("data-tone-glass-level");
+  } else {
+    root.setAttribute("data-tone-glass-level", String(derived.glass));
   }
 }
 
@@ -583,6 +610,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         density: patch.density ?? prev.density,
         fontWeight: patch.fontWeight ?? prev.fontWeight,
         radius: patch.radius ?? prev.radius,
+        glass: patch.glass !== undefined ? clampToneGlass(patch.glass) : prev.glass,
       };
       if (next.font !== "system") {
         ensureCjkFontStylesheet(next.font);
@@ -614,6 +642,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         density: patch.density ?? themeConfig.density,
         fontWeight: patch.fontWeight ?? themeConfig.fontWeight,
         radius: patch.radius ?? themeConfig.radius,
+        glass: patch.glass !== undefined ? clampToneGlass(patch.glass) : themeConfig.glass,
       };
       if (patch.font && patch.font !== "system") {
         ensureCjkFontStylesheet(patch.font);

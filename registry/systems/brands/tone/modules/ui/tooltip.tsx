@@ -123,8 +123,8 @@ export function ToneTooltip({
                   data-slot="tooltip"
                   data-variant={variant}
                   data-tone-floating-popup="true"
-                  data-tone-glass-host=""
-                  data-tone-glass-surface="true"
+                  data-tone-glass-host={variant === "inverted" ? undefined : ""}
+                  data-tone-glass-surface={variant === "inverted" ? undefined : "true"}
                   style={{ fontFamily: "var(--tone-font-sans)" }}
                   className={toneCn(
                     "tone-popup-motion relative inline-flex w-max max-w-[min(280px,calc(100vw-24px))] items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-sm)] leading-snug font-medium outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
@@ -155,7 +155,7 @@ export function ToneTooltip({
                           "h-2 w-2 rotate-45",
                           variant === "inverted"
                             ? "bg-[var(--tone-primary)]"
-                            : "border-[var(--tone-border)] bg-[var(--tone-bg-popover)] data-[side=bottom]:border-s data-[side=bottom]:border-t data-[side=left]:border-e data-[side=left]:border-t data-[side=right]:border-b data-[side=right]:border-s data-[side=top]:border-b data-[side=top]:border-e"
+                            : "tone-glass-arrow data-[side=bottom]:border-s data-[side=bottom]:border-t data-[side=left]:border-e data-[side=left]:border-t data-[side=right]:border-b data-[side=right]:border-s data-[side=top]:border-b data-[side=top]:border-e"
                         )}
                       />
                     )}

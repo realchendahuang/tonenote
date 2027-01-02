@@ -13,7 +13,15 @@ import {
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
 import { useModalStack } from "../portal";
-import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
+
+export type ToneMobileSearchBarSurface = "solid" | "glass";
 
 export interface ToneMobileSearchBarProps {
   value?: string;
@@ -34,6 +42,8 @@ export interface ToneMobileSearchBarProps {
   /** Optional live suggestions shown while typing. */
   suggestions?: ReadonlyArray<string>;
   onSelectSuggestion?: (query: string) => void;
+  /** Surface mode for the search capsule: opaque recessed `"solid"` (default) or floating Liquid Glass `"glass"`. */
+  surface?: ToneMobileSearchBarSurface;
   disabled?: boolean;
   locale?: ToneLocale;
   className?: string;
@@ -60,6 +70,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
       hotSearches,
       suggestions,
       onSelectSuggestion,
+      surface = "solid",
       disabled = false,
       locale: localeProp,
       className = "",
@@ -165,11 +176,20 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
           className="flex w-full min-w-0 items-center gap-2"
         >
           <div
+            data-tone-glass-host={surface === "glass" ? "" : undefined}
+            data-tone-glass-surface={surface === "glass" ? "true" : undefined}
+            data-tone-glass-radius={surface === "glass" ? "pill" : undefined}
             className={toneCn(
               "relative flex h-10 min-w-0 flex-1 items-center rounded-[var(--tone-radius-pill)] border px-3 transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-              focused
-                ? "border-[var(--tone-control-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-input-focus)]"
-                : "border-transparent bg-[var(--tone-bg-subtle)]",
+              surface === "glass"
+                ? toneCn(
+                    "tone-glass-floating",
+                    focused &&
+                      "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]"
+                  )
+                : focused
+                  ? "border-[var(--tone-control-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-input-focus)]"
+                  : "border-transparent bg-[var(--tone-bg-subtle)]",
               disabled && "opacity-45"
             )}
           >
@@ -302,104 +322,118 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               }
               transition={springTx}
               onMouseDown={(e) => e.preventDefault()}
-              className="tone-scrollbar mt-2.5 max-h-60 space-y-3.5 overflow-y-auto overscroll-contain rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)]"
+              data-tone-glass-host=""
+              data-tone-glass-surface="true"
+              className="tone-glass-floating relative mt-2.5 overflow-visible rounded-[var(--tone-radius-xl)] border"
             >
-              {hasSuggestionPanel && suggestions ? (
-                <ul
-                  id={listboxId}
-                  role="listbox"
-                  aria-label={isZh ? "搜索建议" : "Search suggestions"}
-                  className="divide-y divide-[var(--tone-border-subtle)]"
-                >
-                  {suggestions.map((item, idx) => {
-                    const isActive = idx === activeSugIdx;
-                    return (
-                      <li
-                        key={item}
-                        id={`${searchId}-opt-${idx}`}
-                        role="option"
-                        aria-selected={isActive}
-                      >
-                        <button
-                          type="button"
-                          onMouseEnter={() => setActiveSugIdx(idx)}
-                          onClick={() => handlePickTerm(item)}
-                          className={toneCn(
-                            "tone-focus-inset tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                            isActive
-                              ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                              : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-                          )}
-                        >
-                          <Search
-                            size={13}
-                            strokeWidth={TONE_ICON_STROKE}
-                            absoluteStrokeWidth
-                            className="shrink-0 text-[var(--tone-ink-faint)]"
-                          />
-                          <span className="truncate">{item}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <>
-                  {recentSearches && recentSearches.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-                          <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                          <span>{isZh ? "最近搜索" : "Recent"}</span>
-                        </span>
-                        {onClearRecent && (
-                          <button
-                            type="button"
-                            onClick={onClearRecent}
-                            aria-label={isZh ? "清空最近搜索" : "Clear recent searches"}
-                            className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              <ToneGlassSurfaceProvider tier="floating">
+                <div className="tone-scrollbar relative z-10 max-h-60 space-y-3.5 overflow-y-auto overscroll-contain rounded-[inherit] p-3.5">
+                  {hasSuggestionPanel && suggestions ? (
+                    <ul
+                      id={listboxId}
+                      role="listbox"
+                      aria-label={isZh ? "搜索建议" : "Search suggestions"}
+                      className="divide-y divide-[var(--tone-border-subtle)]"
+                    >
+                      {suggestions.map((item, idx) => {
+                        const isActive = idx === activeSugIdx;
+                        return (
+                          <li
+                            key={item}
+                            id={`${searchId}-opt-${idx}`}
+                            role="option"
+                            aria-selected={isActive}
                           >
-                            <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                          </button>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {recentSearches.map((term) => (
-                          <button
-                            key={term}
-                            type="button"
-                            onClick={() => handlePickTerm(term)}
-                            className="tone-focus tone-pressable tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
-                          >
-                            {term}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                            <button
+                              type="button"
+                              onMouseEnter={() => setActiveSugIdx(idx)}
+                              onClick={() => handlePickTerm(item)}
+                              className={toneCn(
+                                "tone-focus-inset tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                isActive
+                                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                                  : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                              )}
+                            >
+                              <Search
+                                size={13}
+                                strokeWidth={TONE_ICON_STROKE}
+                                absoluteStrokeWidth
+                                className="shrink-0 text-[var(--tone-ink-faint)]"
+                              />
+                              <span className="truncate">{item}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <>
+                      {recentSearches && recentSearches.length > 0 && (
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                              <Clock size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                              <span>{isZh ? "最近搜索" : "Recent"}</span>
+                            </span>
+                            {onClearRecent && (
+                              <button
+                                type="button"
+                                onClick={onClearRecent}
+                                aria-label={isZh ? "清空最近搜索" : "Clear recent searches"}
+                                className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                              >
+                                <Trash2
+                                  size={12}
+                                  strokeWidth={TONE_ICON_STROKE}
+                                  absoluteStrokeWidth
+                                />
+                              </button>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {recentSearches.map((term) => (
+                              <button
+                                key={term}
+                                type="button"
+                                onClick={() => handlePickTerm(term)}
+                                className="tone-focus tone-pressable tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+                              >
+                                {term}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-                  {hotSearches && hotSearches.length > 0 && (
-                    <div className="space-y-2">
-                      <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-                        <TrendingUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                        <span>{isZh ? "热门搜索" : "Trending"}</span>
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {hotSearches.map((term) => (
-                          <button
-                            key={term}
-                            type="button"
-                            onClick={() => handlePickTerm(term)}
-                            className="tone-focus tone-pressable tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
-                          >
-                            {term}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                      {hotSearches && hotSearches.length > 0 && (
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                            <TrendingUp
+                              size={12}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                            />
+                            <span>{isZh ? "热门搜索" : "Trending"}</span>
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {hotSearches.map((term) => (
+                              <button
+                                key={term}
+                                type="button"
+                                onClick={() => handlePickTerm(term)}
+                                className="tone-focus tone-pressable tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+                              >
+                                {term}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
-                </>
-              )}
+                </div>
+              </ToneGlassSurfaceProvider>
             </motion.div>
           )}
         </AnimatePresence>

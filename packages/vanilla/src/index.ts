@@ -1,4 +1,9 @@
-import { TONE_UI_VERSION } from "@tonenote/core";
+import {
+  clampToneGlass,
+  DEFAULT_TONE_GLASS,
+  deriveToneGlassVars,
+  TONE_UI_VERSION,
+} from "@tonenote/core";
 import {
   getToneDensity,
   getToneMode,
@@ -884,12 +889,38 @@ export function autoInitToneDom(options: ToneAutoInitOptions = {}): ToneDomHandl
   };
 }
 
+function syncVanillaGlassVars(level: number, target?: HTMLElement | null): number {
+  const clamped = clampToneGlass(level);
+  const el = target ?? (typeof document !== "undefined" ? document.documentElement : null);
+  if (!el) return clamped;
+  const derived = deriveToneGlassVars(clamped);
+  if (clamped === DEFAULT_TONE_GLASS) {
+    el.removeAttribute("data-tone-glass-level");
+    for (const key of Object.keys(derived.lightVars)) {
+      el.style.removeProperty(key);
+    }
+    return clamped;
+  }
+  el.setAttribute("data-tone-glass-level", String(clamped));
+  const vars = getToneMode(el) === "dark" ? derived.darkVars : derived.lightVars;
+  for (const [key, value] of Object.entries(vars)) {
+    el.style.setProperty(key, value);
+  }
+  return clamped;
+}
+
 export const ToneTheme = {
   getMode: getToneMode,
-  setMode: setToneMode,
+  setMode: (mode: ToneColorMode, root?: HTMLElement | null) => {
+    setToneMode(mode, root);
+    const el = root ?? (typeof document !== "undefined" ? document.documentElement : null);
+    if (el?.hasAttribute("data-tone-glass-level")) {
+      syncVanillaGlassVars(Number(el.getAttribute("data-tone-glass-level")), el);
+    }
+  },
   toggleMode: (root?: HTMLElement | null): ToneColorMode => {
     const next: ToneColorMode = getToneMode(root) === "dark" ? "light" : "dark";
-    setToneMode(next, root);
+    ToneTheme.setMode(next, root);
     return next;
   },
   getDensity: getToneDensity,
@@ -898,6 +929,14 @@ export const ToneTheme = {
     setToneMotionMode(mode, root),
   setSurfaceMode: (surface: ToneSurfaceMode, root?: HTMLElement | null) =>
     setToneSurfaceMode(surface, root),
+  getGlass: (target?: HTMLElement | null): number => {
+    const el = target ?? (typeof document !== "undefined" ? document.documentElement : null);
+    const raw = el?.getAttribute("data-tone-glass-level");
+    if (raw === null || raw === undefined || raw.trim() === "") return DEFAULT_TONE_GLASS;
+    return clampToneGlass(Number(raw));
+  },
+  setGlass: (level: number, target?: HTMLElement | null): number =>
+    syncVanillaGlassVars(level, target),
   setFontSize: (size: ToneFontSize, root?: HTMLElement | null) => setToneFontSize(size, root),
 };
 

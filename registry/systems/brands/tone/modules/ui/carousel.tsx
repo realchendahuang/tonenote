@@ -470,7 +470,14 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
 
           {indicatorsPlacement === "overlay" && indicatorDots && (
             <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
-              <div className="pointer-events-auto">{indicatorDots}</div>
+              <div
+                data-tone-glass-host=""
+                data-tone-glass-surface="true"
+                data-tone-glass-radius="pill"
+                className="tone-glass-floating pointer-events-auto inline-flex items-center rounded-[var(--tone-radius-pill)] border px-2.5 py-1.5"
+              >
+                {indicatorDots}
+              </div>
             </div>
           )}
         </div>

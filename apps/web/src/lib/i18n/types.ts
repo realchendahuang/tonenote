@@ -121,6 +121,11 @@ export interface SiteMessages {
     readonly radiusMd: string;
     readonly radiusLg: string;
     readonly radiusFull: string;
+    readonly glassHeading: string;
+    readonly glassAria: string;
+    readonly glassPreviewSearch: string;
+    readonly glassPreviewTitle: string;
+    readonly glassPreviewSubtitle: string;
     readonly copyFontCli: string;
     readonly copyFontCliTitle: (fontId: string) => string;
     readonly colorPanelAria: string;

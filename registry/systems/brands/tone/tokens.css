@@ -4234,6 +4234,12 @@ tr.tone-focus:focus-visible {
   box-shadow: var(--tone-shadow-popover);
 }
 
+/* Seamless Glass Arrow Fallback for Popover / Tooltip / HoverCard */
+.tone-glass-arrow {
+  background-color: var(--tone-bg-popover);
+  border-color: var(--tone-border);
+}
+
 /* Scroll-Aware Header: Flush & Invisible at Rest, Floats into .tone-glass-bar Liquid Glass on Scroll */
 .tone-scroll-header {
   background-color: transparent;
@@ -4295,7 +4301,7 @@ tr.tone-focus:focus-visible {
       contrast(var(--tone-glass-contrast));
   }
 
-  /* Pure Achromatic 135° Fresnel Hairline Rim with G² corner-shape Inheritance */
+  /* Apple Convex 135° Fresnel Hairline Rim with G² corner-shape Inheritance */
   .tone-glass-floating::before,
   .tone-glass-media::before {
     content: "";
@@ -4309,8 +4315,9 @@ tr.tone-focus:focus-visible {
     background: linear-gradient(
       135deg,
       var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 34%,
-      transparent 54%,
+      var(--tone-glass-specular-mid) 28%,
+      transparent 52%,
+      var(--tone-glass-specular-mid) 76%,
       var(--tone-glass-specular-bottom) 100%
     );
     -webkit-mask:
@@ -4321,6 +4328,16 @@ tr.tone-focus:focus-visible {
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
+  }
+
+  /* Seamless Glass Arrow for Floating Popover / Tooltip / HoverCard */
+  .tone-glass-arrow {
+    background-color: var(--tone-glass-floating-bg);
+    border-color: var(--tone-glass-floating-border);
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur))
+      saturate(var(--tone-glass-floating-saturate));
+    backdrop-filter: blur(var(--tone-glass-floating-blur))
+      saturate(var(--tone-glass-floating-saturate));
   }
 
   /* Edge-to-Edge Full-Width Glass Bars: Suppress 4-Sided Box Rim */
@@ -4334,10 +4351,14 @@ tr.tone-focus:focus-visible {
     border-color: var(--tone-glass-edge-outer, var(--tone-glass-floating-border));
   }
 
-  /* Tactile Active Switch & Slider Drag Crystal Bead (Semantic Tokens Only, Polarity-Safe) */
+  /* Tactile Active Switch, Slider, Slide-to-Confirm & Audio Scrubber Crystal Drag Bead (Semantic Tokens Only, Polarity-Safe) */
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
-  .tone-slider-thumb[data-dragging=""] {
+  .tone-slider-thumb[data-dragging=""],
+  .tone-slide-thumb[data-dragging="true"],
+  .tone-slide-thumb[data-dragging=""],
+  .tone-audio-thumb[data-dragging="true"],
+  .tone-audio-thumb[data-dragging=""] {
     background-color: color-mix(in srgb, var(--tone-neutral-0) 32%, transparent);
     border-color: color-mix(in srgb, var(--tone-neutral-0) 88%, transparent);
     box-shadow:
@@ -4353,7 +4374,11 @@ tr.tone-focus:focus-visible {
     :is(
       .tone-switch:active:not(:disabled) .tone-switch-thumb,
       .tone-slider-thumb[data-dragging="true"],
-      .tone-slider-thumb[data-dragging=""]
+      .tone-slider-thumb[data-dragging=""],
+      .tone-slide-thumb[data-dragging="true"],
+      .tone-slide-thumb[data-dragging=""],
+      .tone-audio-thumb[data-dragging="true"],
+      .tone-audio-thumb[data-dragging=""]
     ) {
     background-color: color-mix(in srgb, var(--tone-neutral-50) 20%, transparent);
     border-color: var(--tone-glass-border);
@@ -4657,7 +4682,7 @@ tr.tone-focus:focus-visible {
       brightness(var(--tone-glass-brightness));
   }
 
-  /* 135° Pure Achromatic Fresnel Hairline Specular Rim with G² corner-shape Inheritance */
+  /* Apple Convex 135° Fresnel Hairline Specular Rim with G² corner-shape Inheritance */
   .tone-glass-pill-active::before {
     content: "";
     position: absolute;
@@ -4669,8 +4694,9 @@ tr.tone-focus:focus-visible {
     background: linear-gradient(
       135deg,
       var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 34%,
-      transparent 54%,
+      var(--tone-glass-specular-mid) 28%,
+      transparent 52%,
+      var(--tone-glass-specular-mid) 76%,
       var(--tone-glass-specular-bottom) 100%
     );
     -webkit-mask:
@@ -4737,7 +4763,11 @@ tr.tone-focus:focus-visible {
 /* Disable droplet glass translucency under explicit opaque opt-out (non-!important so forced-colors in tone.utilities wins) */
 [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
 [data-tone-surface="solid"] .tone-slider-thumb[data-dragging="true"],
-[data-tone-surface="solid"] .tone-slider-thumb[data-dragging=""] {
+[data-tone-surface="solid"] .tone-slider-thumb[data-dragging=""],
+[data-tone-surface="solid"] .tone-slide-thumb[data-dragging="true"],
+[data-tone-surface="solid"] .tone-slide-thumb[data-dragging=""],
+[data-tone-surface="solid"] .tone-audio-thumb[data-dragging="true"],
+[data-tone-surface="solid"] .tone-audio-thumb[data-dragging=""] {
   background-color: var(--tone-neutral-0);
   border-color: var(--tone-border-control);
   -webkit-backdrop-filter: none;
@@ -4750,12 +4780,26 @@ tr.tone-focus:focus-visible {
     [data-tn-mode="dark"],
     [data-tone-mode="dark"]
   )[data-tone-surface="solid"]
-  .tone-switch:active:not(:disabled)
-  .tone-switch-thumb,
+  :is(
+    .tone-switch:active:not(:disabled) .tone-switch-thumb,
+    .tone-slider-thumb[data-dragging="true"],
+    .tone-slider-thumb[data-dragging=""],
+    .tone-slide-thumb[data-dragging="true"],
+    .tone-slide-thumb[data-dragging=""],
+    .tone-audio-thumb[data-dragging="true"],
+    .tone-audio-thumb[data-dragging=""]
+  ),
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   [data-tone-surface="solid"]
-  .tone-switch:active:not(:disabled)
-  .tone-switch-thumb {
+  :is(
+    .tone-switch:active:not(:disabled) .tone-switch-thumb,
+    .tone-slider-thumb[data-dragging="true"],
+    .tone-slider-thumb[data-dragging=""],
+    .tone-slide-thumb[data-dragging="true"],
+    .tone-slide-thumb[data-dragging=""],
+    .tone-audio-thumb[data-dragging="true"],
+    .tone-audio-thumb[data-dragging=""]
+  ) {
   background-color: var(--tone-neutral-50);
 }
 
@@ -5638,6 +5682,14 @@ tr.tone-focus:focus-visible {
   backdrop-filter: none;
 }
 
+[data-tone-surface="solid"].tone-glass-arrow,
+[data-tone-surface="solid"] .tone-glass-arrow {
+  background-color: var(--tone-bg-popover);
+  border-color: var(--tone-border-strong);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 [data-tone-surface="solid"]:is(
   .tone-glass-pill-active,
   .tone-tabs-trigger:is(
@@ -5797,6 +5849,13 @@ tr.tone-focus:focus-visible {
     backdrop-filter: none !important;
   }
 
+  .tone-glass-arrow {
+    background-color: var(--tone-bg-popover) !important;
+    border-color: var(--tone-border-strong) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
   .tone-glass-pill-active::after,
   .tone-glass-interactive:not(.tone-touch-target)::after,
@@ -5812,7 +5871,11 @@ tr.tone-focus:focus-visible {
 @media (prefers-reduced-transparency: reduce) {
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
-  .tone-slider-thumb[data-dragging=""] {
+  .tone-slider-thumb[data-dragging=""],
+  .tone-slide-thumb[data-dragging="true"],
+  .tone-slide-thumb[data-dragging=""],
+  .tone-audio-thumb[data-dragging="true"],
+  .tone-audio-thumb[data-dragging=""] {
     background-color: var(--tone-bg-surface) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -6020,6 +6083,13 @@ tr.tone-focus:focus-visible {
     backdrop-filter: none !important;
   }
 
+  .tone-glass-arrow {
+    background-color: Canvas !important;
+    border-color: CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   .tone-glass-floating::before,
   .tone-glass-media::before,
   .tone-glass-pill-active::before,
@@ -6189,6 +6259,13 @@ tr.tone-focus:focus-visible {
   :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
   .tone-glass-pill-active::after {
     display: none !important;
+  }
+
+  .tone-glass-arrow {
+    background-color: var(--tone-bg) !important;
+    border-color: var(--tone-border) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
   .tone-prose {

@@ -183,7 +183,10 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                   aria-hidden="true"
                   className="text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:text-[var(--tone-ink)]"
                 />
-                <BaseNumberField.ScrubAreaCursor className="tone-glass-floating pointer-events-none flex h-6 w-6 items-center justify-center rounded-full border text-[var(--tone-ink)]">
+                <BaseNumberField.ScrubAreaCursor
+                  data-tone-glass-surface="true"
+                  className="tone-glass-floating pointer-events-none flex h-6 w-6 items-center justify-center rounded-full border text-[var(--tone-ink)]"
+                >
                   <MoveHorizontal size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </BaseNumberField.ScrubAreaCursor>
               </BaseNumberField.ScrubArea>

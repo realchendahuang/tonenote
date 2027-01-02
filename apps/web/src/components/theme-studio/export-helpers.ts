@@ -1,4 +1,5 @@
 import {
+  DEFAULT_TONE_GLASS,
   TONE_ACCENT_PRESETS,
   TONE_BRAND_HOUSE,
   type DerivedToneTheme,
@@ -23,7 +24,8 @@ export function buildThemeCliCommand(
     themeConfig.fontSize === "15" &&
     themeConfig.density === "default" &&
     themeConfig.fontWeight === "normal" &&
-    themeConfig.radius === "md";
+    themeConfig.radius === "md" &&
+    themeConfig.glass === DEFAULT_TONE_GLASS;
   if (
     STATIC_THEME_PRESET_IDS.has(normalizedAccent) &&
     themeConfig.canvas === "sand" &&
@@ -36,6 +38,7 @@ export function buildThemeCliCommand(
     themeConfig.density !== "default" ? `--density ${themeConfig.density}` : "",
     themeConfig.fontWeight !== "normal" ? `--weight ${themeConfig.fontWeight}` : "",
     themeConfig.radius !== "md" ? `--radius ${themeConfig.radius}` : "",
+    themeConfig.glass !== DEFAULT_TONE_GLASS ? `--glass ${themeConfig.glass}` : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -53,7 +56,7 @@ export function buildThemeExportText(
   if (kind === "ai") {
     const cliCmd = buildThemeCliCommand(themeConfig, derivedTheme);
     return [
-      `Apply this Tone UI theme (7 dimensions):`,
+      `Apply this Tone UI theme (8 dimensions, preserving --tone-glass-* & --tone-g2-scale):`,
       `- accent: ${themeConfig.accent} (${derivedTheme.accentHex.toUpperCase()})`,
       `- canvas: ${themeConfig.canvas}`,
       `- font: ${themeConfig.font}`,
@@ -61,6 +64,7 @@ export function buildThemeExportText(
       `- density: ${themeConfig.density}`,
       `- fontWeight: ${themeConfig.fontWeight}`,
       `- radius: ${themeConfig.radius}`,
+      `- glass: ${themeConfig.glass}%`,
       `- mode: ${mode}`,
       ``,
       `Run:`,
@@ -99,6 +103,11 @@ export function buildThemeExportText(
     url.searchParams.set("radius", themeConfig.radius);
   } else {
     url.searchParams.delete("radius");
+  }
+  if (themeConfig.glass !== DEFAULT_TONE_GLASS) {
+    url.searchParams.set("glass", String(themeConfig.glass));
+  } else {
+    url.searchParams.delete("glass");
   }
   url.searchParams.set("mode", mode);
   return url.toString();

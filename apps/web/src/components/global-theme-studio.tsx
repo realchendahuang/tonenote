@@ -134,7 +134,8 @@ export function GlobalThemeStudio({
     themeConfig.fontWeight !== DEFAULT_TONE_THEME_CONFIG.fontWeight;
   const isShapeCustomized =
     themeConfig.radius !== DEFAULT_TONE_THEME_CONFIG.radius ||
-    themeConfig.density !== DEFAULT_TONE_THEME_CONFIG.density;
+    themeConfig.density !== DEFAULT_TONE_THEME_CONFIG.density ||
+    themeConfig.glass !== DEFAULT_TONE_THEME_CONFIG.glass;
   const isAnyCustomized = isColorCustomized || isTypographyCustomized || isShapeCustomized;
 
   const activeArchetype = React.useMemo(
@@ -148,7 +149,8 @@ export function GlobalThemeStudio({
           themeConfig.fontSize === cfg.fontSize &&
           themeConfig.density === cfg.density &&
           themeConfig.fontWeight === cfg.fontWeight &&
-          themeConfig.radius === cfg.radius
+          themeConfig.radius === cfg.radius &&
+          themeConfig.glass === (cfg.glass ?? DEFAULT_TONE_THEME_CONFIG.glass)
         );
       }) ?? null,
     [themeConfig]
@@ -938,6 +940,7 @@ export function GlobalThemeStudio({
                         />
                       ) : (
                         <ThemeStudioShapeTab
+                          locale={locale}
                           messages={messages}
                           themeConfig={themeConfig}
                           updateThemeConfig={updateThemeConfig}

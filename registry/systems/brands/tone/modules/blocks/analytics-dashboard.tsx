@@ -470,11 +470,10 @@ export function ToneAnalyticsDashboardBlock({
             </HeadingTag>
           </div>
           <ToneSegmentedControl
-            variant="track"
             value={range}
             onChange={(v) => setRange(v as "7d" | "30d" | "90d")}
             ariaLabel={isZh ? "时间窗口" : "Time range"}
-            className="tone-tabular border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 tabular-nums"
+            className="tone-tabular tabular-nums"
             options={[
               { value: "7d", label: "7D" },
               { value: "30d", label: "30D" },

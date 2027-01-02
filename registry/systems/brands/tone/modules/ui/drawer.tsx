@@ -95,7 +95,7 @@ export function ToneDrawer({
       locale={locale}
       className={toneCn(
         variant === "inset" &&
-          "mx-3 mb-[max(0.75rem,var(--tone-safe-bottom))] w-[calc(100%-1.5rem)] rounded-[var(--tone-radius-xl)] border shadow-[var(--tone-shadow-popover)]",
+          "mx-3 mb-[max(0.75rem,var(--tone-safe-bottom))] w-[calc(100%-1.5rem)] rounded-[var(--tone-radius-xl)] border",
         className
       )}
     >

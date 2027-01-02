@@ -486,12 +486,40 @@ describe("@tone-ui/vanilla progressive enhancement runtime", () => {
     host.remove();
   });
 
-  it("wires unified Liquid Glass surface attributes on toneToast without multi-stop clarity modes", () => {
+  it("wires unified Liquid Glass surface attributes on toneToast and ToneTheme.getGlass/setGlass", () => {
     const dismiss = toneToast("Glass notice", { duration: 0 });
     const toastEl = document.querySelector<HTMLElement>(".tone-toast-item");
     expect(toastEl?.getAttribute("data-tone-glass")).toBe("floating");
     expect(toastEl?.getAttribute("data-tone-glass-surface")).toBe("true");
     expect(toastEl?.hasAttribute("data-tone-glass-clarity")).toBe(false);
     dismiss();
+
+    const root = document.createElement("div");
+    expect(ToneTheme.getGlass(root)).toBe(50);
+
+    // Setting level 0 sets data-tone-glass-level and applies crystal light vars
+    expect(ToneTheme.setGlass(-10, root)).toBe(0);
+    expect(ToneTheme.getGlass(root)).toBe(0);
+    expect(root.getAttribute("data-tone-glass-level")).toBe("0");
+    expect(root.style.getPropertyValue("--tone-glass-floating-bg")).toBe(
+      "rgba(255, 255, 255, 0.28)"
+    );
+    expect(root.style.getPropertyValue("--tone-glass-floating-blur")).toBe("8px");
+
+    // Switching to dark mode re-syncs inline dark Liquid Glass vars
+    ToneTheme.setMode("dark", root);
+    expect(root.style.getPropertyValue("--tone-glass-floating-bg")).toBe("rgba(18, 18, 22, 0.32)");
+
+    // Setting level 100 clamps and updates dark dense vars
+    expect(ToneTheme.setGlass(140, root)).toBe(100);
+    expect(ToneTheme.getGlass(root)).toBe(100);
+    expect(root.style.getPropertyValue("--tone-glass-floating-bg")).toBe("rgba(20, 20, 24, 0.90)");
+    expect(root.style.getPropertyValue("--tone-glass-floating-blur")).toBe("28px");
+
+    // Resetting to 50 removes data-tone-glass-level and clears inline --tone-glass-* overrides
+    expect(ToneTheme.setGlass(50, root)).toBe(50);
+    expect(root.hasAttribute("data-tone-glass-level")).toBe(false);
+    expect(root.style.getPropertyValue("--tone-glass-floating-bg")).toBe("");
+    expect(root.style.getPropertyValue("--tone-glass-floating-blur")).toBe("");
   });
 });

@@ -824,7 +824,9 @@ function ChartFrame({
                 width: resolvedTipWidth,
                 maxHeight: resolvedTipMaxH,
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 flex flex-col overflow-hidden rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-sm)]"
+              data-tone-glass="floating"
+              data-tone-glass-surface="true"
+              className="tone-glass-floating pointer-events-none absolute z-[var(--tone-z-tooltip)] flex flex-col overflow-visible rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-sm)]"
             >
               <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
                 <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
@@ -1713,12 +1715,16 @@ export function ToneSparkline({
               left: tooltipLeft,
               maxWidth: resolvedWidth,
             }}
-            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 overflow-hidden rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight text-ellipsis whitespace-nowrap text-[var(--tone-ink)]"
+            data-tone-glass="floating"
+            data-tone-glass-surface="true"
+            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-[var(--tone-z-tooltip)] -translate-y-1/2 overflow-visible rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight text-[var(--tone-ink)]"
           >
-            {activeLabel && (
-              <span className="me-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
-            )}
-            <span className="font-semibold">{activeValueText}</span>
+            <span className="block truncate">
+              {activeLabel && (
+                <span className="me-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>
+              )}
+              <span className="font-semibold">{activeValueText}</span>
+            </span>
           </motion.span>
         )}
       </AnimatePresence>
@@ -3681,7 +3687,9 @@ export function ToneComboChart({
                 width: comboTipWidth,
                 maxHeight: Math.max(72, height - 16),
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 flex flex-col overflow-hidden rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-sm)]"
+              data-tone-glass="floating"
+              data-tone-glass-surface="true"
+              className="tone-glass-floating pointer-events-none absolute z-[var(--tone-z-tooltip)] flex flex-col overflow-visible rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-sm)]"
             >
               <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
                 <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>

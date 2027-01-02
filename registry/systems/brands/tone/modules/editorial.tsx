@@ -1597,7 +1597,7 @@ export function ToneSlashMenu({
   query: controlledQuery,
   onQueryChange,
   onSelect,
-  surface = "solid",
+  surface = "glass",
   showSearch = true,
   showPreview = false,
   placeholder,
@@ -1878,7 +1878,12 @@ export function ToneSlashMenu({
         </div>
 
         {showPreview && activeItem && (
-          <div className="hidden flex-col justify-between border-s border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-3 sm:flex">
+          <div
+            className={toneCn(
+              "hidden flex-col justify-between border-s border-[var(--tone-border-subtle)] p-3 sm:flex",
+              surface === "glass" ? "bg-transparent" : "bg-[var(--tone-bg-subtle)]"
+            )}
+          >
             <div className="space-y-1.5">
               <div
                 style={{ fontSize: "var(--tone-text-sm)" }}
@@ -1909,8 +1914,8 @@ export function ToneSlashMenu({
 
   const surfaceNode =
     surface === "glass" ? (
-      <ToneGlass tier="floating" rounded="xl" className={toneCn("w-full max-w-[380px]", className)}>
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)]">{body}</div>
+      <ToneGlass tier="floating" rounded="lg" className={toneCn("w-full max-w-[380px]", className)}>
+        <div className="overflow-hidden rounded-[var(--tone-radius-lg)]">{body}</div>
       </ToneGlass>
     ) : (
       <div

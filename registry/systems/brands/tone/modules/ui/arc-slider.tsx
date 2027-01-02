@@ -444,6 +444,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
                       : { opacity: 0, scale: 0.88, y: 3, transition: tooltipExitTx }
                   }
                   transition={tooltipEnterTx}
+                  data-tone-glass-surface="true"
                   className="tone-glass-floating tone-tabular block rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-semibold whitespace-nowrap text-[var(--tone-ink)]"
                 >
                   {valueText}
@@ -464,8 +465,11 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
             <span
               data-dragging={dragging ? "true" : undefined}
               className={toneCn(
-                "tone-slider-thumb block h-full w-full rounded-full border border-[var(--tone-control-thumb-border)] shadow-[var(--tone-control-thumb-shadow)]",
-                !effectiveDisabled &&
+                "tone-slider-thumb block h-full w-full rounded-full border",
+                !dragging &&
+                  "border-[var(--tone-control-thumb-border)] shadow-[var(--tone-control-thumb-shadow)]",
+                !dragging &&
+                  !effectiveDisabled &&
                   !readOnly &&
                   "group-hover:border-[var(--tone-border-hover)] group-hover:shadow-[var(--tone-shadow-sm)]"
               )}

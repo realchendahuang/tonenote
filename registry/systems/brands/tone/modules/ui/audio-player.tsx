@@ -5,10 +5,16 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { resolveToneLocaleDirection } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
 
 export type ToneAudioPlayerSize = "sm" | "md";
 export type ToneAudioPlayerTone = "primary" | "accent";
+export type ToneAudioPlayerSurface = "solid" | "glass";
 
 export interface ToneAudioPlayerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Optional audio source URL. When omitted, runs a deterministic preview clock for waveform demos and TTS placeholders. */
@@ -25,6 +31,8 @@ export interface ToneAudioPlayerProps extends Omit<React.HTMLAttributes<HTMLDivE
   playbackRates?: readonly number[];
   /** Compact inline pill (`sm`) or full architectural card (`md`). */
   size?: ToneAudioPlayerSize;
+  /** Surface material: opaque card (`"solid"`, default) or floating Liquid Glass mini-player (`"glass"`). */
+  surface?: ToneAudioPlayerSurface;
   /** Active waveform & play button tint. */
   tone?: ToneAudioPlayerTone;
   /** Show mute toggle in `md` mode. */
@@ -58,6 +66,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
       peaks = DEFAULT_PEAKS,
       playbackRates = [1, 1.25, 1.5, 2],
       size = "md",
+      surface = "solid",
       tone = "primary",
       showMute = true,
       locale: localeProp,
@@ -193,23 +202,10 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
 
     const barCount = peaks.length;
     const activeIndex = Math.floor(progress * barCount);
+    const isGlass = surface === "glass";
 
-    return (
-      <div
-        ref={ref}
-        data-slot="audio-player"
-        data-size={size}
-        data-state={playing ? "playing" : "paused"}
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "tone-card flex w-full min-w-0 flex-col",
-          size === "sm"
-            ? "rounded-[var(--tone-radius-lg)] px-3 py-2.5"
-            : "gap-3 rounded-[var(--tone-radius-lg)] p-4",
-          className
-        )}
-        {...rest}
-      >
+    const playerContent = (
+      <>
         {src ? (
           <audio
             ref={audioRef}
@@ -376,14 +372,16 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
               aria-hidden="true"
               data-dragging={dragging ? "true" : undefined}
               style={{
-                insetInlineStart: `clamp(2px, calc(${(progress * 100).toFixed(2)}% - 2px), calc(100% - 6px))`,
+                insetInlineStart: `clamp(2px, calc(${(progress * 100).toFixed(2)}% - ${dragging ? 6 : 2}px), calc(100% - ${dragging ? 14 : 6}px))`,
               }}
               className={toneCn(
-                "pointer-events-none absolute inset-y-0.5 w-1 rounded-[var(--tone-radius-pill)] ring-1 ring-[var(--tone-bg-surface)] transition-[opacity,scale] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)]",
-                activeBarClass,
+                "tone-audio-thumb pointer-events-none absolute transition-[opacity,scale,width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)]",
                 dragging
-                  ? "scale-110 opacity-100"
-                  : "scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+                  ? "top-1/2 h-3.5 w-3.5 -translate-y-1/2 scale-110 rounded-full border opacity-100"
+                  : toneCn(
+                      "inset-y-0.5 w-1 scale-90 rounded-[var(--tone-radius-pill)] opacity-0 ring-1 ring-[var(--tone-bg-surface)] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100",
+                      activeBarClass
+                    )
               )}
             />
           </div>
@@ -437,6 +435,33 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             {isZh ? "播放失败" : "Playback failed"}
           </p>
         )}
+      </>
+    );
+
+    return (
+      <div
+        ref={ref}
+        data-slot="audio-player"
+        data-size={size}
+        data-state={playing ? "playing" : "paused"}
+        data-tone-glass-host={isGlass ? "" : undefined}
+        data-tone-glass-surface={isGlass ? "true" : undefined}
+        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+        className={toneCn(
+          "flex w-full min-w-0 flex-col",
+          isGlass ? "tone-glass-floating border" : "tone-card",
+          size === "sm"
+            ? "rounded-[var(--tone-radius-lg)] px-3 py-2.5"
+            : "gap-3 rounded-[var(--tone-radius-lg)] p-4",
+          className
+        )}
+        {...rest}
+      >
+        {isGlass ? (
+          <ToneGlassSurfaceProvider tier="floating">{playerContent}</ToneGlassSurfaceProvider>
+        ) : (
+          playerContent
+        )}
       </div>
     );
   }
@@ -448,3 +473,4 @@ export const AudioPlayer = ToneAudioPlayer;
 export type AudioPlayerProps = ToneAudioPlayerProps;
 export type AudioPlayerSize = ToneAudioPlayerSize;
 export type AudioPlayerTone = ToneAudioPlayerTone;
+export type AudioPlayerSurface = ToneAudioPlayerSurface;

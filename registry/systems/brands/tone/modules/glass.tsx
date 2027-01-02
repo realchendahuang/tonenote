@@ -633,6 +633,8 @@ export function ToneSpatialPin({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      data-tone-glass-host=""
+      data-tone-glass-surface="true"
       style={{ left, top }}
       className={toneCn(
         "tone-focus tone-pressable tone-touch-target tone-glass-floating absolute -translate-x-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]",
@@ -1112,6 +1114,7 @@ export function ToneSlideToConfirm({
       <div
         ref={thumbRef}
         data-tone-slide-thumb=""
+        data-dragging={dragging ? "true" : undefined}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={(e) => finishDrag(e, false)}
@@ -1124,8 +1127,9 @@ export function ToneSlideToConfirm({
           transform: "translate3d(0px, 0, 0) scale(1)",
         }}
         className={toneCn(
-          "absolute z-20 flex touch-none items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)]",
-          dragging && "shadow-[var(--tone-shadow-md)]",
+          "tone-slide-thumb absolute z-20 flex touch-none items-center justify-center rounded-full border text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-control)]",
+          !dragging &&
+            "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)]",
           armed && "border-[var(--tone-accent)] text-[var(--tone-accent)]",
           disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"
         )}

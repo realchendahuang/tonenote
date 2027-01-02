@@ -387,11 +387,10 @@ export function ToneBillingTeamBlock({
                   </span>
                   <ToneSegmentedControl<"monthly" | "yearly">
                     size="sm"
-                    variant="track"
                     value={billing}
                     onChange={setBilling}
                     ariaLabel={isZh ? "计费周期" : "Billing cycle"}
-                    className="tone-tabular border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5 tabular-nums"
+                    className="tone-tabular tabular-nums"
                     options={[
                       { value: "monthly", label: isZh ? "按月计费" : "Monthly" },
                       {

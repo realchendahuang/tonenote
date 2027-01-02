@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneLocale } from "../runtime";
+import { ToneGlassSurfaceProvider, useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCollapse } from "./presence";
 
@@ -38,6 +38,8 @@ export interface ToneBannerProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   onOpenChange?: (open: boolean) => void;
   onDismiss?: () => void;
   sticky?: boolean;
+  /** Optional surface mode (`"solid"` default paper, or `"glass"` unified `.tone-glass-bar` for sticky top banners). */
+  surface?: "solid" | "glass";
   locale?: ToneLocale;
 }
 
@@ -131,6 +133,7 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
     onOpenChange,
     onDismiss,
     sticky = false,
+    surface = "solid",
     role: roleProp,
     locale: localeProp,
     className = "",
@@ -148,14 +151,20 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
   const meta = BANNER_TONE_META[resolvedTone] ?? BANNER_TONE_META.neutral;
   const IconComp = meta.icon;
 
-  const isSolid = variant === "solid";
-  const surfaceClass = isSolid
-    ? resolvedTone === "destructive"
-      ? "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]"
-      : "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-    : variant === "accent"
-      ? meta.accentSurface
-      : meta.surface;
+  const isGlass = surface === "glass";
+  const isSolid = !isGlass && variant === "solid";
+  const surfaceClass = isGlass
+    ? toneCn(
+        "tone-glass-bar text-[var(--tone-ink-secondary)]",
+        resolvedTone === "destructive" && "border-[var(--tone-danger-border)]"
+      )
+    : isSolid
+      ? resolvedTone === "destructive"
+        ? "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]"
+        : "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+      : variant === "accent"
+        ? meta.accentSurface
+        : meta.surface;
 
   const handleDismiss = () => {
     if (!isControlled) setUncontrolledOpen(false);
@@ -174,29 +183,8 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
           : "Announcement banner"
         : undefined;
 
-  const bannerNode = (
-    <div
-      ref={ref}
-      role={resolvedRole}
-      data-slot="banner"
-      data-tone={resolvedTone}
-      data-variant={variant}
-      data-size={size}
-      aria-label={resolvedAriaLabel}
-      style={{
-        fontFamily: "var(--tone-font-sans)",
-        ...(sticky && !dismissible && !isControlled ? { zIndex: "var(--tone-z-sticky, 20)" } : {}),
-        ...style,
-      }}
-      className={toneCn(
-        "flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y px-4 text-[length:var(--tone-text-caption)]",
-        size === "sm" ? "py-1.5" : "py-2.5",
-        sticky && !dismissible && !isControlled && "sticky top-0",
-        surfaceClass,
-        className
-      )}
-      {...rest}
-    >
+  const innerContent = (
+    <>
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         {icon ?? (
           <IconComp
@@ -237,6 +225,41 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
             </ToneButton>
           )}
         </div>
+      )}
+    </>
+  );
+
+  const bannerNode = (
+    <div
+      ref={ref}
+      role={resolvedRole}
+      data-slot="banner"
+      data-tone={resolvedTone}
+      data-variant={variant}
+      data-size={size}
+      data-surface={surface}
+      data-tone-glass={isGlass ? "bar" : undefined}
+      data-tone-glass-edge={isGlass ? "bar" : undefined}
+      data-tone-glass-surface={isGlass ? "true" : undefined}
+      aria-label={resolvedAriaLabel}
+      style={{
+        fontFamily: "var(--tone-font-sans)",
+        ...(sticky && !dismissible && !isControlled ? { zIndex: "var(--tone-z-sticky, 20)" } : {}),
+        ...style,
+      }}
+      className={toneCn(
+        "flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y px-4 text-[length:var(--tone-text-caption)]",
+        size === "sm" ? "py-1.5" : "py-2.5",
+        sticky && !dismissible && !isControlled && "sticky top-0",
+        surfaceClass,
+        className
+      )}
+      {...rest}
+    >
+      {isGlass ? (
+        <ToneGlassSurfaceProvider tier="bar">{innerContent}</ToneGlassSurfaceProvider>
+      ) : (
+        innerContent
       )}
     </div>
   );

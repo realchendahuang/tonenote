@@ -279,8 +279,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               onBlur={() => setDraggingIdx(null)}
               className={toneCn(
                 "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full",
-                "h-[18px] w-[18px]",
-                isDragging && "shadow-[var(--tone-shadow-md)]"
+                "h-[18px] w-[18px]"
               )}
             >
               <AnimatePresence>
@@ -304,6 +303,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                           : { opacity: 0, scale: 0.88, y: 3, transition: tooltipExitTx }
                     }
                     transition={tooltipEnterTx}
+                    data-tone-glass-surface="true"
                     className={toneCn(
                       "tone-tabular tone-glass-floating pointer-events-none absolute z-20 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink)]",
                       isVertical ? "end-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"

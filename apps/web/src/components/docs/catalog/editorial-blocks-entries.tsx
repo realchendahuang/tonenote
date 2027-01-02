@@ -324,7 +324,7 @@ function SlashMenuDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-xl">
-      <ToneSlashMenu items={items} surface="solid" showPreview locale={locale} />
+      <ToneSlashMenu items={items} showPreview locale={locale} />
     </div>
   );
 }
@@ -984,7 +984,6 @@ export function Example() {
 export function Example() {
   return (
     <ToneSlashMenu
-      surface="solid"
       showPreview
       items={[
         { id: "h2", label: "Heading 2", group: "Basic", shortcut: "##" },

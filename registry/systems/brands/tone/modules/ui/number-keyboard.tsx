@@ -13,7 +13,12 @@ import {
   TONE_SPRING_FLUID,
 } from "../motion-tokens";
 import { TonePortal, useModalStack } from "../portal";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  ToneGlassSurfaceProvider,
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
 import { ToneCollapse } from "./presence";
 
 export type ToneNumberKeyboardMode = "default" | "sidebar";
@@ -203,6 +208,9 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
         aria-label={title ?? (isZh ? "数字键盘" : "Number keyboard")}
         data-tone-number-keyboard="true"
         data-disabled={disabled ? "true" : undefined}
+        data-tone-glass-host={!inline ? "" : undefined}
+        data-tone-glass-surface={!inline ? "true" : undefined}
+        data-tone-glass-edge={!inline ? "bar" : undefined}
         style={
           {
             fontFamily: "var(--tone-font-sans)",
@@ -215,10 +223,10 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
           } as React.CSSProperties
         }
         className={toneCn(
-          "w-full border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] pt-2 select-none",
+          "w-full border-t pt-2 select-none",
           inline
-            ? "rounded-[var(--tone-radius-xl)] border px-2 pb-2"
-            : "pl-[max(8px,var(--tone-safe-left))] pr-[max(8px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
+            ? "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 pb-2"
+            : "tone-glass-floating pl-[max(8px,var(--tone-safe-left))] pr-[max(8px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
           disabled && "pointer-events-none opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
@@ -430,9 +438,9 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
               }
               transition={drawerEnterTx}
               style={{ zIndex: Math.max(zIndex, 60) }}
-              className="fixed inset-x-0 bottom-0 shadow-[var(--tone-shadow-popover)]"
+              className="fixed inset-x-0 bottom-0"
             >
-              {keypadBody}
+              <ToneGlassSurfaceProvider tier="floating">{keypadBody}</ToneGlassSurfaceProvider>
             </motion.div>
           )}
         </AnimatePresence>

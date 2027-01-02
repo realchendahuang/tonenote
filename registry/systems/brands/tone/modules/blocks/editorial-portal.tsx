@@ -12,6 +12,7 @@ import {
   triggerToneSound,
   type ToneLocale,
 } from "../format";
+import { ToneScrollHeader } from "../glass";
 import { ToneIcon } from "../icons";
 import { isImeComposing, triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneBadge } from "../ui/badge";
@@ -321,7 +322,7 @@ export function ToneEditorialPortalBlock({
     >
       {/* Minimal Editorial Top Nav (standalone only) */}
       {!contained && (
-        <header className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]">
+        <ToneScrollHeader borderedAtRest>
           <div
             style={{ maxWidth: "var(--tone-container-editorial)" }}
             className="mx-auto flex h-14 w-full items-center justify-between gap-6 px-5 sm:px-8"
@@ -400,7 +401,7 @@ export function ToneEditorialPortalBlock({
               </ToneButton>
             </div>
           </div>
-        </header>
+        </ToneScrollHeader>
       )}
 
       {/* 1. Architectural Brand Hero */}

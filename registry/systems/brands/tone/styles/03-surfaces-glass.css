@@ -33,6 +33,12 @@
   box-shadow: var(--tone-shadow-popover);
 }
 
+/* Seamless Glass Arrow Fallback for Popover / Tooltip / HoverCard */
+.tone-glass-arrow {
+  background-color: var(--tone-bg-popover);
+  border-color: var(--tone-border);
+}
+
 /* Scroll-Aware Header: Flush & Invisible at Rest, Floats into .tone-glass-bar Liquid Glass on Scroll */
 .tone-scroll-header {
   background-color: transparent;
@@ -94,7 +100,7 @@
       contrast(var(--tone-glass-contrast));
   }
 
-  /* Pure Achromatic 135° Fresnel Hairline Rim with G² corner-shape Inheritance */
+  /* Apple Convex 135° Fresnel Hairline Rim with G² corner-shape Inheritance */
   .tone-glass-floating::before,
   .tone-glass-media::before {
     content: "";
@@ -108,8 +114,9 @@
     background: linear-gradient(
       135deg,
       var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 34%,
-      transparent 54%,
+      var(--tone-glass-specular-mid) 28%,
+      transparent 52%,
+      var(--tone-glass-specular-mid) 76%,
       var(--tone-glass-specular-bottom) 100%
     );
     -webkit-mask:
@@ -120,6 +127,16 @@
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
+  }
+
+  /* Seamless Glass Arrow for Floating Popover / Tooltip / HoverCard */
+  .tone-glass-arrow {
+    background-color: var(--tone-glass-floating-bg);
+    border-color: var(--tone-glass-floating-border);
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur))
+      saturate(var(--tone-glass-floating-saturate));
+    backdrop-filter: blur(var(--tone-glass-floating-blur))
+      saturate(var(--tone-glass-floating-saturate));
   }
 
   /* Edge-to-Edge Full-Width Glass Bars: Suppress 4-Sided Box Rim */
@@ -133,10 +150,14 @@
     border-color: var(--tone-glass-edge-outer, var(--tone-glass-floating-border));
   }
 
-  /* Tactile Active Switch & Slider Drag Crystal Bead (Semantic Tokens Only, Polarity-Safe) */
+  /* Tactile Active Switch, Slider, Slide-to-Confirm & Audio Scrubber Crystal Drag Bead (Semantic Tokens Only, Polarity-Safe) */
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
-  .tone-slider-thumb[data-dragging=""] {
+  .tone-slider-thumb[data-dragging=""],
+  .tone-slide-thumb[data-dragging="true"],
+  .tone-slide-thumb[data-dragging=""],
+  .tone-audio-thumb[data-dragging="true"],
+  .tone-audio-thumb[data-dragging=""] {
     background-color: color-mix(in srgb, var(--tone-neutral-0) 32%, transparent);
     border-color: color-mix(in srgb, var(--tone-neutral-0) 88%, transparent);
     box-shadow:
@@ -152,7 +173,11 @@
     :is(
       .tone-switch:active:not(:disabled) .tone-switch-thumb,
       .tone-slider-thumb[data-dragging="true"],
-      .tone-slider-thumb[data-dragging=""]
+      .tone-slider-thumb[data-dragging=""],
+      .tone-slide-thumb[data-dragging="true"],
+      .tone-slide-thumb[data-dragging=""],
+      .tone-audio-thumb[data-dragging="true"],
+      .tone-audio-thumb[data-dragging=""]
     ) {
     background-color: color-mix(in srgb, var(--tone-neutral-50) 20%, transparent);
     border-color: var(--tone-glass-border);
@@ -456,7 +481,7 @@
       brightness(var(--tone-glass-brightness));
   }
 
-  /* 135° Pure Achromatic Fresnel Hairline Specular Rim with G² corner-shape Inheritance */
+  /* Apple Convex 135° Fresnel Hairline Specular Rim with G² corner-shape Inheritance */
   .tone-glass-pill-active::before {
     content: "";
     position: absolute;
@@ -468,8 +493,9 @@
     background: linear-gradient(
       135deg,
       var(--tone-glass-specular) 0%,
-      var(--tone-glass-specular-mid) 34%,
-      transparent 54%,
+      var(--tone-glass-specular-mid) 28%,
+      transparent 52%,
+      var(--tone-glass-specular-mid) 76%,
       var(--tone-glass-specular-bottom) 100%
     );
     -webkit-mask:
@@ -536,7 +562,11 @@
 /* Disable droplet glass translucency under explicit opaque opt-out (non-!important so forced-colors in tone.utilities wins) */
 [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
 [data-tone-surface="solid"] .tone-slider-thumb[data-dragging="true"],
-[data-tone-surface="solid"] .tone-slider-thumb[data-dragging=""] {
+[data-tone-surface="solid"] .tone-slider-thumb[data-dragging=""],
+[data-tone-surface="solid"] .tone-slide-thumb[data-dragging="true"],
+[data-tone-surface="solid"] .tone-slide-thumb[data-dragging=""],
+[data-tone-surface="solid"] .tone-audio-thumb[data-dragging="true"],
+[data-tone-surface="solid"] .tone-audio-thumb[data-dragging=""] {
   background-color: var(--tone-neutral-0);
   border-color: var(--tone-border-control);
   -webkit-backdrop-filter: none;
@@ -549,12 +579,26 @@
     [data-tn-mode="dark"],
     [data-tone-mode="dark"]
   )[data-tone-surface="solid"]
-  .tone-switch:active:not(:disabled)
-  .tone-switch-thumb,
+  :is(
+    .tone-switch:active:not(:disabled) .tone-switch-thumb,
+    .tone-slider-thumb[data-dragging="true"],
+    .tone-slider-thumb[data-dragging=""],
+    .tone-slide-thumb[data-dragging="true"],
+    .tone-slide-thumb[data-dragging=""],
+    .tone-audio-thumb[data-dragging="true"],
+    .tone-audio-thumb[data-dragging=""]
+  ),
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   [data-tone-surface="solid"]
-  .tone-switch:active:not(:disabled)
-  .tone-switch-thumb {
+  :is(
+    .tone-switch:active:not(:disabled) .tone-switch-thumb,
+    .tone-slider-thumb[data-dragging="true"],
+    .tone-slider-thumb[data-dragging=""],
+    .tone-slide-thumb[data-dragging="true"],
+    .tone-slide-thumb[data-dragging=""],
+    .tone-audio-thumb[data-dragging="true"],
+    .tone-audio-thumb[data-dragging=""]
+  ) {
   background-color: var(--tone-neutral-50);
 }
 

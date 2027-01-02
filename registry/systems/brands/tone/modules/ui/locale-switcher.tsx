@@ -683,10 +683,11 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         <div
           data-slot="locale-switcher"
           data-variant="segmented"
+          data-tone-glass-host=""
           role="radiogroup"
           aria-label={resolvedAriaLabel}
           className={toneCn(
-            "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5",
+            "inline-flex items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5",
             className
           )}
         >
@@ -740,7 +741,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                     }
                     transition={pillTransition}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
+                    data-tone-glass-highlight=""
+                    className="tone-glass-pill-active pointer-events-none absolute inset-0"
                   />
                 ) : null}
                 <span

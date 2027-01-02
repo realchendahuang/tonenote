@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { validateToneTokenSchema } from "../../../tokens/src/index.ts";
+import { TONE_GLASS_SCHEMA, validateToneTokenSchema } from "../../../tokens/src/index.ts";
 import { computeConcentricRadius, getAppleSquirclePath } from "../squircle.ts";
 import {
+  clampToneGlass,
+  DEFAULT_TONE_GLASS,
+  DEFAULT_TONE_THEME_CONFIG,
+  deriveToneGlassVars,
   deriveToneOklchTheme,
   hexToOklch,
   oklchToHex,
@@ -79,7 +83,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
       expect(themed.lightVars["--tone-bg-popover"]).toBe(expectedLightPopover);
       expect(themed.lightVars["--tone-bg-input"]).toBe(expectedLightInput);
       expect(themed.lightVars["--tone-border-control"]).toBe(canvas.light.borderControl);
-      expect(themed.lightVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.84\)$/);
+      expect(themed.lightVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.68\)$/);
       expect(themed.darkVars["--tone-bg"]).toBe(canvas.dark.bg);
       expect(themed.darkVars["--tone-bg-sidebar"]).toBe(canvas.dark.subtle);
       expect(themed.darkVars["--tone-bg-elevated"]).toBe(canvas.dark.stage);
@@ -87,7 +91,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
       expect(themed.darkVars["--tone-bg-popover"]).toBe(expectedDarkPopover);
       expect(themed.darkVars["--tone-bg-input"]).toBe(expectedDarkInput);
       expect(themed.darkVars["--tone-border-control"]).toBe(canvas.dark.borderControl);
-      expect(themed.darkVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.82\)$/);
+      expect(themed.darkVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.70?\)$/);
       expect(themed.css).toContain("@media screen {");
       expect(themed.css).toContain(
         "@media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {"
@@ -112,7 +116,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(sandTheme.lightVars["--tone-bg-input"]).toBe("#ffffff");
     expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
     expect(sandTheme.lightVars["--tone-border-control"]).toBe("#8c8984");
-    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(253, 253, 252, 0.84)");
+    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(253, 253, 252, 0.68)");
     expect(sandTheme.darkVars["--tone-bg-surface"]).toBe("#1b1a19");
     expect(sandTheme.darkVars["--tone-bg-popover"]).toBe("#201f1e");
     expect(sandTheme.darkVars["--tone-bg-input"]).toBe("#161515");
@@ -120,13 +124,13 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(sandTheme.darkVars["--tone-bg-sidebar"]).toBe("#161515");
     expect(sandTheme.darkVars["--tone-bg-elevated"]).toBe("#232221");
     expect(sandTheme.darkVars["--tone-border-control"]).toBe("#706d68");
-    expect(sandTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(16, 16, 16, 0.82)");
+    expect(sandTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(16, 16, 16, 0.7)");
     const slateTheme = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slateTheme.darkVars["--tone-bg-surface"]).toBe("#161c28");
     expect(slateTheme.darkVars["--tone-bg-popover"]).toBe("#1b2230");
     expect(slateTheme.darkVars["--tone-bg-input"]).toBe("#111620");
     expect(slateTheme.darkVars["--tone-border-control"]).toBe("#627187");
-    expect(slateTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(13, 17, 23, 0.82)");
+    expect(slateTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(13, 17, 23, 0.7)");
     expect(deriveToneOklchTheme({ accent: "apple-red" }).semanticCollision).toBe("danger");
     expect(deriveToneOklchTheme({ accent: "apple-blue" }).lightVars["--tone-danger"]).toBe(
       "#ff3b30"
@@ -315,5 +319,107 @@ describe("Tone UI OKLCH Theme Engine", () => {
         }
       }
     }
+  });
+
+  it("derives monotonic global Liquid Glass variables (0..100) matching TONE_GLASS_SCHEMA 1:1 at 50 with dark saturate <= 150%", () => {
+    expect(DEFAULT_TONE_GLASS).toBe(50);
+    expect(DEFAULT_TONE_THEME_CONFIG.glass).toBe(50);
+    expect(clampToneGlass(undefined)).toBe(50);
+    expect(clampToneGlass(Number.NaN)).toBe(50);
+    expect(clampToneGlass(-15)).toBe(0);
+    expect(clampToneGlass(140)).toBe(100);
+    expect(clampToneGlass(49.6)).toBe(50);
+
+    const g0 = deriveToneGlassVars(0);
+    const g50 = deriveToneGlassVars(50);
+    const g100 = deriveToneGlassVars(100);
+
+    // glass = 50 matches TONE_GLASS_SCHEMA 1:1 across light & dark
+    expect(g50.glass).toBe(50);
+    expect(g50.lightVars["--tone-glass-floating-bg"]).toBe(TONE_GLASS_SCHEMA.light.floating.bg);
+    expect(g50.lightVars["--tone-glass-floating-blur"]).toBe(TONE_GLASS_SCHEMA.light.floating.blur);
+    expect(g50.lightVars["--tone-glass-floating-saturate"]).toBe(
+      TONE_GLASS_SCHEMA.light.floating.saturate
+    );
+    expect(g50.lightVars["--tone-glass-bar-bg"]).toBe(TONE_GLASS_SCHEMA.light.barBg);
+    expect(g50.lightVars["--tone-glass-bar-blur"]).toBe(TONE_GLASS_SCHEMA.light.barBlur);
+    expect(g50.lightVars["--tone-glass-bar-saturate"]).toBe(TONE_GLASS_SCHEMA.light.barSaturate);
+    expect(g50.lightVars["--tone-glass-pill-bg"]).toBe(TONE_GLASS_SCHEMA.light.pillBg);
+    expect(g50.lightVars["--tone-glass-pill-blur"]).toBe(TONE_GLASS_SCHEMA.light.pillBlur);
+    expect(g50.lightVars["--tone-glass-pill-saturate"]).toBe(TONE_GLASS_SCHEMA.light.pillSaturate);
+    expect(g50.lightVars["--tone-glass-media-bg"]).toBe(TONE_GLASS_SCHEMA.light.media.bg);
+
+    expect(g50.darkVars["--tone-glass-floating-bg"]).toBe(TONE_GLASS_SCHEMA.dark.floating.bg);
+    expect(g50.darkVars["--tone-glass-floating-blur"]).toBe(TONE_GLASS_SCHEMA.dark.floating.blur);
+    expect(g50.darkVars["--tone-glass-floating-saturate"]).toBe(
+      TONE_GLASS_SCHEMA.dark.floating.saturate
+    );
+    expect(g50.darkVars["--tone-glass-bar-bg"]).toBe(TONE_GLASS_SCHEMA.dark.barBg);
+    expect(g50.darkVars["--tone-glass-bar-blur"]).toBe(TONE_GLASS_SCHEMA.dark.barBlur);
+    expect(g50.darkVars["--tone-glass-bar-saturate"]).toBe(TONE_GLASS_SCHEMA.dark.barSaturate);
+    expect(g50.darkVars["--tone-glass-pill-bg"]).toBe(TONE_GLASS_SCHEMA.dark.pillBg);
+    expect(g50.darkVars["--tone-glass-pill-blur"]).toBe(TONE_GLASS_SCHEMA.dark.pillBlur);
+    expect(g50.darkVars["--tone-glass-pill-saturate"]).toBe(TONE_GLASS_SCHEMA.dark.pillSaturate);
+    expect(g50.darkVars["--tone-glass-media-bg"]).toBe(TONE_GLASS_SCHEMA.dark.media.bg);
+
+    // Exact endpoints 0 & 100
+    expect(g0.lightVars["--tone-glass-floating-bg"]).toBe("rgba(255, 255, 255, 0.28)");
+    expect(g0.lightVars["--tone-glass-floating-blur"]).toBe("8px");
+    expect(g0.darkVars["--tone-glass-floating-bg"]).toBe("rgba(18, 18, 22, 0.32)");
+    expect(g0.darkVars["--tone-glass-bar-bg"]).toBe("rgba(12, 12, 14, 0.42)");
+    expect(g100.lightVars["--tone-glass-floating-bg"]).toBe("rgba(255, 255, 255, 0.88)");
+    expect(g100.lightVars["--tone-glass-floating-blur"]).toBe("28px");
+    expect(g100.darkVars["--tone-glass-floating-bg"]).toBe("rgba(20, 20, 24, 0.90)");
+    expect(g100.darkVars["--tone-glass-pill-bg"]).toBe("rgba(255, 255, 255, 0.18)");
+
+    // Monotonic alpha & blur and strict dark polarity caps across 0..100
+    const parseAlpha = (rgba: string) => Number(rgba.match(/,\s*([0-9.]+)\)$/)?.[1] ?? Number.NaN);
+    const parsePx = (v: string) => Number(v.replace("px", ""));
+    const parsePct = (v: string) => Number(v.replace("%", ""));
+
+    for (const key of [
+      "--tone-glass-floating-bg",
+      "--tone-glass-bar-bg",
+      "--tone-glass-pill-bg",
+    ] as const) {
+      expect(parseAlpha(g0.lightVars[key]!)).toBeLessThan(parseAlpha(g50.lightVars[key]!));
+      expect(parseAlpha(g50.lightVars[key]!)).toBeLessThan(parseAlpha(g100.lightVars[key]!));
+      expect(parseAlpha(g0.darkVars[key]!)).toBeLessThan(parseAlpha(g50.darkVars[key]!));
+      expect(parseAlpha(g50.darkVars[key]!)).toBeLessThan(parseAlpha(g100.darkVars[key]!));
+    }
+
+    for (const blurKey of [
+      "--tone-glass-floating-blur",
+      "--tone-glass-bar-blur",
+      "--tone-glass-pill-blur",
+    ] as const) {
+      expect(parsePx(g0.lightVars[blurKey]!)).toBeLessThan(parsePx(g50.lightVars[blurKey]!));
+      expect(parsePx(g50.lightVars[blurKey]!)).toBeLessThan(parsePx(g100.lightVars[blurKey]!));
+    }
+
+    for (const lvl of [0, 25, 50, 75, 100]) {
+      const d = deriveToneGlassVars(lvl);
+      for (const satKey of [
+        "--tone-glass-floating-saturate",
+        "--tone-glass-bar-saturate",
+        "--tone-glass-pill-saturate",
+      ] as const) {
+        expect(parsePct(d.darkVars[satKey]!)).toBeLessThanOrEqual(150);
+      }
+      expect(d.darkVars["--tone-glass-brightness"]).toBeUndefined();
+    }
+
+    // Wired into deriveToneOklchTheme().css cleanly
+    const crystal = deriveToneOklchTheme({ accent: "obsidian", glass: 0 });
+    expect(crystal.glass).toBe(0);
+    expect(crystal.css).toContain("--tone-glass-floating-bg: rgba(255, 255, 255, 0.28);");
+    expect(crystal.css).toContain("--tone-glass-floating-blur: 8px;");
+    expect(crystal.css).toContain("glass=0%");
+
+    const rich = deriveToneOklchTheme({ accent: "obsidian", glass: 100 });
+    expect(rich.glass).toBe(100);
+    expect(rich.css).toContain("--tone-glass-floating-bg: rgba(255, 255, 255, 0.88);");
+    expect(rich.css).toContain("--tone-glass-floating-blur: 28px;");
+    expect(rich.css).toContain("glass=100%");
   });
 });

@@ -92,6 +92,7 @@ import { ToneButton } from "./ui/button";
 import { ToneCheckbox } from "./ui/checkbox";
 import { ToneCodeBlock, type ToneCodeLanguage } from "./ui/code-block";
 import { ToneCopyButton } from "./ui/copy-button";
+import { ToneHoverCard } from "./ui/hover-card";
 import { ToneInput } from "./ui/input";
 import { TonePopover } from "./ui/popover";
 import { ToneCollapse } from "./ui/presence";
@@ -359,13 +360,13 @@ export function ToneSourcesBar({
         className
       )}
     >
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((v) => !v)}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] px-3.5 py-2 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
-      >
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="flex items-center justify-between gap-2 px-1.5 py-1">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+          className="tone-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] px-2 py-1 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+        >
           <BookOpen
             size={13}
             strokeWidth={TONE_ICON_STROKE}
@@ -378,26 +379,80 @@ export function ToneSourcesBar({
           >
             {isZh ? `来源 (${sources.length})` : `Sources (${sources.length})`}
           </span>
-          <div className="hidden min-w-0 items-center gap-1 overflow-hidden sm:flex">
-            {sources.slice(0, 3).map((s) => (
-              <span
-                key={s.id}
-                style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-                className="inline-block truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)]"
-              >
-                {s.domain}
-              </span>
-            ))}
-          </div>
+        </button>
+        <div className="hidden min-w-0 items-center gap-1 overflow-hidden sm:flex">
+          {sources.slice(0, 3).map((s) => (
+            <ToneHoverCard
+              key={s.id}
+              side="top"
+              align="end"
+              className="w-64 p-3"
+              trigger={
+                <button
+                  type="button"
+                  onClick={() => onSelectSource?.(s)}
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+                  className="tone-focus inline-block max-w-[140px] cursor-pointer truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                >
+                  {s.domain}
+                </button>
+              }
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    style={{ fontSize: "var(--tone-text-caption)" }}
+                    className="tone-tabular font-semibold text-[var(--tone-ink)]"
+                  >
+                    [{s.index}] {s.title}
+                  </span>
+                  <ArrowUpRight
+                    size={12}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    className="mt-0.5 shrink-0 text-[var(--tone-ink-faint)]"
+                  />
+                </div>
+                <div
+                  style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+                  className="truncate text-[var(--tone-ink-muted)]"
+                >
+                  {s.domain}
+                </div>
+                <p
+                  style={{ fontSize: "var(--tone-text-caption)" }}
+                  className="line-clamp-3 leading-relaxed text-[var(--tone-ink-secondary)]"
+                >
+                  {s.excerpt}
+                </p>
+              </div>
+            </ToneHoverCard>
+          ))}
         </div>
-        <ChevronDown
-          size={13}
-          strokeWidth={TONE_ICON_STROKE}
-          absoluteStrokeWidth
-          data-state={expanded ? "open" : "closed"}
-          className="tone-chevron shrink-0 text-[var(--tone-ink-faint)]"
-        />
-      </button>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={
+            expanded
+              ? isZh
+                ? "收起来源列表"
+                : "Collapse sources"
+              : isZh
+                ? "展开来源列表"
+                : "Expand sources"
+          }
+          onClick={() => setExpanded((v) => !v)}
+          className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-control)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px] [@media(hover:none),(pointer:coarse)]:min-w-[44px]"
+        >
+          <ChevronDown
+            size={13}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            data-state={expanded ? "open" : "closed"}
+            className="tone-chevron shrink-0"
+          />
+        </button>
+      </div>
 
       <ToneCollapse open={expanded} unmountOnExit>
         <div className="border-t border-[var(--tone-border-subtle)]">
@@ -4048,6 +4103,8 @@ export interface ToneContextTrayProps {
   onCompact?: () => void;
   onPrune?: () => void;
   compacting?: boolean;
+  /** Solid neutral paper card (default `"solid"`) or floating Liquid Glass tray (`"glass"`). */
+  surface?: "solid" | "glass";
   locale?: ToneLocale;
   className?: string;
 }
@@ -4068,6 +4125,7 @@ export function ToneContextTray({
   onCompact,
   onPrune,
   compacting = false,
+  surface = "solid",
   locale: localeProp,
   className = "",
 }: ToneContextTrayProps) {
@@ -4341,7 +4399,12 @@ export function ToneContextTray({
 
       {/* Footer Actions: Compact & Prune */}
       {(onCompact || onPrune) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
+        <div
+          className={toneCn(
+            "flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border)] px-4 py-2.5",
+            surface === "glass" ? "bg-transparent" : "bg-[var(--tone-bg-subtle)]"
+          )}
+        >
           {onPrune ? (
             <ToneButton
               variant="secondary"
@@ -4386,6 +4449,19 @@ export function ToneContextTray({
       )}
     </div>
   );
+
+  if (surface === "glass") {
+    return (
+      <ToneGlass
+        tier="floating"
+        rounded="xl"
+        data-tone-context-tray="true"
+        className={toneCn("w-full", className)}
+      >
+        {trayInner}
+      </ToneGlass>
+    );
+  }
 
   return (
     <div
@@ -4864,7 +4940,7 @@ export function ToneAgentGraph({
       data-tone-agent-graph="true"
       className={toneCn("tone-card overflow-hidden", className)}
     >
-      {/* Top Toolbar with Zoom Controls */}
+      {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <Cpu
@@ -4886,18 +4962,26 @@ export function ToneAgentGraph({
             {nodes.length} {isZh ? "节点" : "nodes"}
           </span>
         </div>
+      </div>
 
-        <div
+      {/* Interactive React Flow DAG Canvas */}
+      <div
+        style={{ height: canvasHeight }}
+        className="relative w-full bg-[var(--tone-bg-recessed)]"
+      >
+        <ToneGlass
+          tier="floating"
+          rounded="pill"
           role="group"
           aria-label={isZh ? "拓扑缩放控制" : "Graph zoom controls"}
-          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5"
+          className="absolute end-3 bottom-3 z-10 inline-flex items-center gap-0.5 px-1.5 py-1"
         >
           <button
             type="button"
             onClick={() => adjustZoom(-0.15)}
             disabled={zoom <= 0.6}
             aria-label={isZh ? "缩小" : "Zoom out"}
-            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
           >
             <Minus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
@@ -4905,7 +4989,7 @@ export function ToneAgentGraph({
             type="button"
             onClick={resetZoom}
             style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-            className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11"
+            className="tone-focus tone-tabular h-6 min-w-[44px] cursor-pointer rounded-[var(--tone-radius-pill)] px-1.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -4914,18 +4998,11 @@ export function ToneAgentGraph({
             onClick={() => adjustZoom(0.15)}
             disabled={zoom >= 1.4}
             aria-label={isZh ? "放大" : "Zoom in"}
-            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+            className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35 [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
           >
             <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </button>
-        </div>
-      </div>
-
-      {/* Interactive React Flow DAG Canvas */}
-      <div
-        style={{ height: canvasHeight }}
-        className="relative w-full bg-[var(--tone-bg-recessed)]"
-      >
+        </ToneGlass>
         <ReactFlow<ToneAgentFlowNodeType, FlowEdge>
           nodes={flowNodes}
           edges={flowEdges}

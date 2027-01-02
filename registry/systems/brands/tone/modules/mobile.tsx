@@ -27,7 +27,6 @@ import {
   useToneMotionMode,
   useTonePillScrub,
 } from "./runtime";
-import { ToneButton } from "./ui/button";
 import { ToneKbd } from "./ui/kbd";
 import { ToneSheet } from "./ui/sheet";
 import { ToneSpinner } from "./ui/spinner";
@@ -454,7 +453,7 @@ export function ToneActionSheet({
       className={className}
     >
       <div className="space-y-2.5">
-        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+        <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-transparent">
           {actions.map((action) => (
             <button
               key={action.id}
@@ -488,14 +487,14 @@ export function ToneActionSheet({
           ))}
         </div>
 
-        <ToneButton
-          variant="secondary"
-          size="lg"
+        <button
+          type="button"
           onClick={onClose}
-          className="tone-tap-highlight-none min-h-[46px] w-full justify-center font-semibold"
+          style={{ fontSize: "var(--tone-text-base)" }}
+          className="tone-focus tone-pressable tone-press-card tone-tap-highlight-none inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-transparent px-4 py-2.5 font-semibold text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]"
         >
           {resolvedCancel}
-        </ToneButton>
+        </button>
       </div>
     </ToneSheet>
   );
@@ -1111,8 +1110,10 @@ export function TonePullRefresh({
         type="button"
         disabled={disabled || refreshing}
         onClick={() => void triggerRefresh()}
+        data-tone-glass-surface="true"
+        data-tone-glass-radius="pill"
         className={toneCn(
-          "tone-focus tone-pressable tone-touch-target inline-flex items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-bg-hover)]",
+          "tone-glass-floating tone-corner-capsule tone-focus tone-pressable tone-touch-target inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",
           showRefreshButton
             ? "mx-auto my-2 flex cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             : "sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-1/2 focus:z-20 focus:-translate-x-1/2"
@@ -1134,11 +1135,13 @@ export function TonePullRefresh({
         className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-12 w-full items-center justify-center"
       >
         <motion.div
+          data-tone-glass-surface="true"
+          data-tone-glass-radius="pill"
           style={{
             opacity: refreshing ? 1 : indicatorOpacity,
             fontSize: "var(--tone-text-sm)",
           }}
-          className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]"
+          className="tone-glass-floating tone-corner-capsule inline-flex items-center gap-2 rounded-[var(--tone-radius-pill)] border px-3 py-1.5 text-[var(--tone-ink)]"
         >
           <span
             key={refreshing ? "loading" : "idle"}

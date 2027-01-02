@@ -14,15 +14,16 @@ import {
 import * as React from "react";
 import { ToneAvatar } from "../avatar";
 import { toneCn } from "../cn";
-import { resolveToneLocaleDirection, type ToneLocale } from "../format";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIcon } from "../icons";
-import { isImeComposing, triggerToneHaptic, useToneLocale } from "../runtime";
+import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneAppShell, TonePageHeader, ToneSettingsSection } from "../shells";
 import { ToneBadge } from "../ui/badge";
 import { ToneBreadcrumb } from "../ui/breadcrumb";
 import { ToneButton } from "../ui/button";
 import { ToneInput } from "../ui/input";
 import { ToneMark } from "../ui/mark";
+import { ToneSegmentedControl } from "../ui/segmented-control";
 import { ToneSelect } from "../ui/select";
 import { ToneSidebarNav } from "../ui/sidebar-nav";
 import { ToneSlider } from "../ui/slider";
@@ -229,34 +230,6 @@ function ToneSettingsWorkspaceInner({
   const currentMeta = sectionMeta[nav];
   const currentRegionLabel =
     regionOptions.find((item) => item.value === region)?.label ?? regionOptions[0].label;
-
-  const densityButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const handleDensityKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    if (isImeComposing(e)) return;
-    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
-    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
-    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
-    let nextIdx: number | null = null;
-    if (e.key === nextKey || e.key === "ArrowDown") {
-      nextIdx = (idx + 1) % densityOptions.length;
-    } else if (e.key === prevKey || e.key === "ArrowUp") {
-      nextIdx = (idx - 1 + densityOptions.length) % densityOptions.length;
-    } else if (e.key === "Home") {
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      nextIdx = densityOptions.length - 1;
-    }
-    if (nextIdx !== null) {
-      e.preventDefault();
-      const target = densityOptions[nextIdx];
-      if (target) {
-        setDensity(target.value);
-        markDirty();
-        triggerToneHaptic("selection");
-        densityButtonRefs.current[nextIdx]?.focus();
-      }
-    }
-  };
 
   const membersList = [
     {
@@ -471,41 +444,17 @@ function ToneSettingsWorkspaceInner({
                     <SettingsRow
                       title={isZh ? "布局密度" : "Layout density"}
                       control={
-                        <div
-                          role="radiogroup"
-                          aria-label={isZh ? "布局密度" : "Layout density"}
-                          className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-0.5"
-                        >
-                          {densityOptions.map((opt, idx) => {
-                            const active = density === opt.value;
-                            return (
-                              <button
-                                key={opt.value}
-                                ref={(el) => {
-                                  densityButtonRefs.current[idx] = el;
-                                }}
-                                type="button"
-                                role="radio"
-                                aria-checked={active}
-                                tabIndex={active ? 0 : -1}
-                                onKeyDown={(e) => handleDensityKeyDown(e, idx)}
-                                onClick={() => {
-                                  setDensity(opt.value);
-                                  markDirty();
-                                  triggerToneHaptic("selection");
-                                }}
-                                className={toneCn(
-                                  "tone-focus tone-touch-target inline-flex h-8 cursor-pointer items-center justify-center rounded-[calc(var(--tone-radius-md)-2px)] px-3 text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] motion-reduce:transition-none",
-                                  active
-                                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                                    : "font-normal text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                                )}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <ToneSegmentedControl<"compact" | "default" | "spacious">
+                          size="sm"
+                          value={density}
+                          onChange={(next) => {
+                            setDensity(next);
+                            markDirty();
+                            triggerToneHaptic("selection");
+                          }}
+                          ariaLabel={isZh ? "布局密度" : "Layout density"}
+                          options={densityOptions}
+                        />
                       }
                     />
 

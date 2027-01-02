@@ -647,105 +647,107 @@ export function ToneLightbox({
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
                   data-tone-glass-radius="pill"
-                  className="tone-glass-floating relative inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-[var(--tone-radius-pill)] border p-1.5 text-[var(--tone-ink)] max-md:gap-2.5"
+                  className="tone-glass-floating tone-corner-capsule relative inline-flex max-w-full overflow-visible rounded-[var(--tone-radius-pill)] border text-[var(--tone-ink)]"
                 >
-                  {hasMultiple && (
-                    <>
-                      <button
-                        type="button"
-                        data-slot="lightbox-action"
-                        disabled={!canPrev}
-                        onClick={() => goTo(safeIdx - 1, -1)}
-                        aria-label={isZh ? "上一张" : "Previous"}
-                        className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
-                      >
-                        <ChevronLeft
-                          size={15}
-                          strokeWidth={TONE_ICON_STROKE}
-                          absoluteStrokeWidth
-                          className="tone-rtl-flip"
+                  <div className="tone-no-scrollbar relative z-10 flex max-w-full items-center gap-1.5 overflow-x-auto p-1.5 max-md:gap-2.5">
+                    {hasMultiple && (
+                      <>
+                        <button
+                          type="button"
+                          data-slot="lightbox-action"
+                          disabled={!canPrev}
+                          onClick={() => goTo(safeIdx - 1, -1)}
+                          aria-label={isZh ? "上一张" : "Previous"}
+                          className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          <ChevronLeft
+                            size={15}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            className="tone-rtl-flip"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          data-slot="lightbox-action"
+                          disabled={!canNext}
+                          onClick={() => goTo(safeIdx + 1, 1)}
+                          aria-label={isZh ? "下一张" : "Next"}
+                          className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          <ChevronRight
+                            size={15}
+                            strokeWidth={TONE_ICON_STROKE}
+                            absoluteStrokeWidth
+                            className="tone-rtl-flip"
+                          />
+                        </button>
+                        <span
+                          aria-hidden="true"
+                          className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
                         />
-                      </button>
-                      <button
-                        type="button"
-                        data-slot="lightbox-action"
-                        disabled={!canNext}
-                        onClick={() => goTo(safeIdx + 1, 1)}
-                        aria-label={isZh ? "下一张" : "Next"}
-                        className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
-                      >
-                        <ChevronRight
-                          size={15}
-                          strokeWidth={TONE_ICON_STROKE}
-                          absoluteStrokeWidth
-                          className="tone-rtl-flip"
-                        />
-                      </button>
-                      <span
-                        aria-hidden="true"
-                        className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
-                      />
-                    </>
-                  )}
+                      </>
+                    )}
 
-                  <button
-                    type="button"
-                    data-slot="lightbox-action"
-                    disabled={zoom <= LIGHTBOX_MIN_ZOOM}
-                    onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
-                    aria-label={isZh ? "缩小" : "Zoom out"}
-                    className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <ZoomOut size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-
-                  <button
-                    type="button"
-                    data-slot="lightbox-action"
-                    onClick={resetTransform}
-                    aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
-                    className="tone-focus-inset tone-pressable tone-press-icon tone-tabular inline-flex h-9 min-w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:var(--tone-text-sm)] font-medium hover:bg-[var(--tone-bg-hover)]"
-                  >
-                    {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
-                  </button>
-
-                  <button
-                    type="button"
-                    data-slot="lightbox-action"
-                    disabled={zoom >= LIGHTBOX_MAX_ZOOM}
-                    onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
-                    aria-label={isZh ? "放大" : "Zoom in"}
-                    className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <ZoomIn size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-
-                  <span
-                    aria-hidden="true"
-                    className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
-                  />
-
-                  <button
-                    type="button"
-                    data-slot="lightbox-action"
-                    onClick={rotateRight}
-                    aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
-                    className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
-                  >
-                    <RotateCw size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-
-                  {allowDownload && (
                     <button
                       type="button"
                       data-slot="lightbox-action"
-                      onClick={handleDownload}
-                      aria-label={isZh ? "下载原图" : "Download image"}
+                      disabled={zoom <= LIGHTBOX_MIN_ZOOM}
+                      onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
+                      aria-label={isZh ? "缩小" : "Zoom out"}
+                      className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ZoomOut size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+
+                    <button
+                      type="button"
+                      data-slot="lightbox-action"
+                      onClick={resetTransform}
+                      aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
+                      className="tone-focus-inset tone-pressable tone-press-icon tone-tabular inline-flex h-9 min-w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:var(--tone-text-sm)] font-medium hover:bg-[var(--tone-bg-hover)]"
+                    >
+                      {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
+                    </button>
+
+                    <button
+                      type="button"
+                      data-slot="lightbox-action"
+                      disabled={zoom >= LIGHTBOX_MAX_ZOOM}
+                      onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
+                      aria-label={isZh ? "放大" : "Zoom in"}
+                      className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ZoomIn size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+
+                    <span
+                      aria-hidden="true"
+                      className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
+                    />
+
+                    <button
+                      type="button"
+                      data-slot="lightbox-action"
+                      onClick={rotateRight}
+                      aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
                       className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
                     >
-                      <Download size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <RotateCw size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
-                  )}
+
+                    {allowDownload && (
+                      <button
+                        type="button"
+                        data-slot="lightbox-action"
+                        onClick={handleDownload}
+                        aria-label={isZh ? "下载原图" : "Download image"}
+                        className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
+                      >
+                        <Download size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </ToneGlassSurfaceProvider>
 
@@ -1041,7 +1043,9 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {beforeLabel && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+            data-tone-glass-surface="true"
+            data-tone-glass-radius="pill"
+            className="tone-glass-floating tone-corner-capsule pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
           >
             {beforeLabel}
           </span>
@@ -1049,7 +1053,9 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {afterLabel && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+            data-tone-glass-surface="true"
+            data-tone-glass-radius="pill"
+            className="tone-glass-floating tone-corner-capsule pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
           >
             {afterLabel}
           </span>
@@ -1085,8 +1091,10 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
           />
           <span
             aria-hidden="true"
+            data-tone-glass-surface="true"
+            data-dragging={dragging ? "true" : undefined}
             className={toneCn(
-              "absolute inline-flex h-8 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-md)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)] group-hover:scale-105 motion-reduce:transition-none",
+              "tone-glass-floating tone-slide-thumb absolute inline-flex h-8 w-8 items-center justify-center rounded-full border text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-spring-snappy)] group-hover:scale-105 motion-reduce:transition-none",
               dragging && "scale-110"
             )}
           >

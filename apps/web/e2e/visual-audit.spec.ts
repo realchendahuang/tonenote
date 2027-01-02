@@ -3368,6 +3368,72 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
           `[${mode}] ${sel} under data-tone-surface="solid" must degrade to opaque (alpha === 1)`
         ).toBeCloseTo(1, 2);
       }
+
+      // 4. GlobalThemeStudio Shape tab — live Global Liquid Glass slider (0 -> 50 -> 100)
+      await page.goto("/zh/components/glass-pill", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.waitForTimeout(80);
+
+      const studioTrigger = page.locator("button[data-theme-studio-trigger]").first();
+      await expect(studioTrigger).toBeVisible();
+      await studioTrigger.click();
+      const studioDialog = page.locator('[role="dialog"]').first();
+      await expect(studioDialog).toBeVisible();
+
+      const shapeTab = studioDialog.locator("#tone-studio-tab-shape");
+      await expect(shapeTab).toBeVisible();
+      await shapeTab.click();
+
+      const livePreview = studioDialog.locator("[data-glass-live-preview]");
+      await expect(livePreview).toBeVisible();
+      const glassSliderWrap = studioDialog.locator("[data-glass-slider]");
+      await expect(glassSliderWrap).toBeVisible();
+
+      // Verify zero frosted/tinted copy inside Theme Studio Shape tab
+      const shapeTabText = (await studioDialog.textContent()) ?? "";
+      expect(shapeTabText).not.toMatch(/磨砂|柔雾|Frosted|Tinted/i);
+
+      const previewPillSel = '[data-glass-preview-pill="search"]';
+      const pagePillSel = "#preview .tone-glass-floating";
+
+      // Level 0 (crystal): click min button
+      await studioDialog.locator("button[data-glass-min]").click();
+      await page.waitForTimeout(60);
+      const preview0 = await inspectGlassElement(previewPillSel);
+      const page0 = await inspectGlassElement(pagePillSel);
+      expect(preview0, `[${mode}] missing preview pill at glass=0`).not.toBeNull();
+      expect(page0, `[${mode}] missing page pill at glass=0`).not.toBeNull();
+      expect(preview0!.backdrop).toContain("blur(");
+      expect(preview0!.blurPx).toBeCloseTo(8, 1);
+
+      // Level 50 (golden default): click reset readout
+      await studioDialog.locator("button[data-glass-reset]").click();
+      await page.waitForTimeout(60);
+      const preview50 = await inspectGlassElement(previewPillSel);
+      const page50 = await inspectGlassElement(pagePillSel);
+      expect(preview50!.blurPx).toBeCloseTo(16, 1);
+
+      // Level 100 (dense rich): click max button
+      await studioDialog.locator("button[data-glass-max]").click();
+      await page.waitForTimeout(60);
+      const preview100 = await inspectGlassElement(previewPillSel);
+      const page100 = await inspectGlassElement(pagePillSel);
+      expect(preview100!.blurPx).toBeCloseTo(28, 1);
+
+      // Strictly monotonic global linkage across both preview capsule AND live page pill!
+      expect(preview50!.alpha).toBeGreaterThan(preview0!.alpha);
+      expect(preview100!.alpha).toBeGreaterThan(preview50!.alpha);
+      expect(preview50!.blurPx).toBeGreaterThan(preview0!.blurPx);
+      expect(preview100!.blurPx).toBeGreaterThan(preview50!.blurPx);
+      expect(page50!.alpha).toBeGreaterThan(page0!.alpha);
+      expect(page100!.alpha).toBeGreaterThan(page50!.alpha);
+      expect(page50!.blurPx).toBeGreaterThan(page0!.blurPx);
+      expect(page100!.blurPx).toBeGreaterThan(page50!.blurPx);
+
+      // Reset back to default 50% and close Theme Studio cleanly
+      await studioDialog.locator("button[data-glass-reset]").click();
+      await page.keyboard.press("Escape");
+      await expect(studioDialog).toBeHidden();
     }
   });
 });

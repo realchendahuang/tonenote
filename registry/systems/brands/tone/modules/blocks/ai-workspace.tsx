@@ -8,6 +8,7 @@ import { ToneInlineReview, ToneStreamMarkdown } from "../ai-stream";
 import { toneCn } from "../cn";
 import { ToneDynamicPill, type ToneDynamicPillStatus } from "../fluid";
 import { triggerToneSound, type ToneLocale } from "../format";
+import { ToneGlass, ToneScrollHeader } from "../glass";
 import { TONE_ICON_STROKE, ToneIcon } from "../icons";
 import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneButton } from "../ui/button";
@@ -432,6 +433,7 @@ export function ToneAiWorkspaceBlock({
   const fullMarkdown = activeThreadData.replyMarkdown;
   const reviewStatus = reviewStatuses[activeThreadData.id] ?? "pending";
   const followUps = followUpsByThread[activeThreadData.id] ?? [];
+  const threadScrollRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     setStreaming(false);
@@ -691,69 +693,125 @@ export function ToneAiWorkspaceBlock({
       </aside>
 
       {/* Main Agent Conversation Column */}
-      <MainTag className="flex min-h-0 min-w-0 flex-col bg-[var(--tone-bg)]">
+      <MainTag className="relative flex min-h-0 min-w-0 flex-col bg-[var(--tone-bg)]">
         {/* Top Workspace Header Bar */}
-        <div
-          className={toneCn(
-            "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2",
-            !contained && "px-5 py-2.5 sm:px-6"
-          )}
-        >
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <TitleTag
-              style={{ fontSize: "var(--tone-text-base)" }}
-              className="tone-tabular truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-            >
-              {activeThreadData.title}
-            </TitleTag>
-            <ToneDynamicPill
-              status={pillStatus}
-              label={
-                pillStatus === "loading"
-                  ? isZh
-                    ? "正在生成诊断"
-                    : "Analyzing trace"
-                  : isZh
-                    ? "3 项校验通过"
-                    : "3 checks passed"
-              }
-              detail={isZh ? "1.2s · 1,840 tok" : "1.2s · 1,840 tok"}
-              expanded={pillExpanded}
-              onExpandedChange={setPillExpanded}
-              expandedContent={
-                <div className="space-y-1 text-[length:var(--tone-text-sm)]">
-                  <div className="flex justify-between">
-                    <span className="text-[var(--tone-ink-muted)]">trace_edge_latency</span>
-                    <span className="tone-tabular font-mono text-[var(--tone-ink)]">312 ms</span>
+        {contained ? (
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <TitleTag
+                style={{ fontSize: "var(--tone-text-base)" }}
+                className="tone-tabular truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+              >
+                {activeThreadData.title}
+              </TitleTag>
+              <ToneDynamicPill
+                status={pillStatus}
+                label={
+                  pillStatus === "loading"
+                    ? isZh
+                      ? "正在生成诊断"
+                      : "Analyzing trace"
+                    : isZh
+                      ? "3 项校验通过"
+                      : "3 checks passed"
+                }
+                detail={isZh ? "1.2s · 1,840 tok" : "1.2s · 1,840 tok"}
+                expanded={pillExpanded}
+                onExpandedChange={setPillExpanded}
+                expandedContent={
+                  <div className="space-y-1 text-[length:var(--tone-text-sm)]">
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">trace_edge_latency</span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">312 ms</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">inspect_tls_pool</span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">184 ms</span>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--tone-ink-muted)]">inspect_tls_pool</span>
-                    <span className="tone-tabular font-mono text-[var(--tone-ink)]">184 ms</span>
-                  </div>
-                </div>
-              }
-              locale={activeLocale}
-            />
-          </div>
+                }
+                locale={activeLocale}
+              />
+            </div>
 
-          <div className="flex shrink-0 items-center gap-1">
-            <ToneButton variant="ghost" size="sm" onClick={handleExportThread}>
-              <Download size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "导出" : "Export"}</span>
-            </ToneButton>
-            <ToneButton variant="ghost" size="sm" onClick={handleShareThread}>
-              {sharedCopied ? (
-                <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              ) : (
-                <Share2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              )}
-              <span>{sharedCopied ? (isZh ? "已复制" : "Copied") : isZh ? "分享" : "Share"}</span>
-            </ToneButton>
+            <div className="flex shrink-0 items-center gap-1">
+              <ToneButton variant="ghost" size="sm" onClick={handleExportThread}>
+                <Download size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "导出" : "Export"}</span>
+              </ToneButton>
+              <ToneButton variant="ghost" size="sm" onClick={handleShareThread}>
+                {sharedCopied ? (
+                  <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                ) : (
+                  <Share2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
+                <span>{sharedCopied ? (isZh ? "已复制" : "Copied") : isZh ? "分享" : "Share"}</span>
+              </ToneButton>
+            </div>
           </div>
-        </div>
+        ) : (
+          <ToneScrollHeader
+            scrollTarget={threadScrollRef}
+            borderedAtRest
+            className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-5 py-2.5 sm:px-6"
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <TitleTag
+                style={{ fontSize: "var(--tone-text-base)" }}
+                className="tone-tabular truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+              >
+                {activeThreadData.title}
+              </TitleTag>
+              <ToneDynamicPill
+                status={pillStatus}
+                label={
+                  pillStatus === "loading"
+                    ? isZh
+                      ? "正在生成诊断"
+                      : "Analyzing trace"
+                    : isZh
+                      ? "3 项校验通过"
+                      : "3 checks passed"
+                }
+                detail={isZh ? "1.2s · 1,840 tok" : "1.2s · 1,840 tok"}
+                expanded={pillExpanded}
+                onExpandedChange={setPillExpanded}
+                expandedContent={
+                  <div className="space-y-1 text-[length:var(--tone-text-sm)]">
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">trace_edge_latency</span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">312 ms</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[var(--tone-ink-muted)]">inspect_tls_pool</span>
+                      <span className="tone-tabular font-mono text-[var(--tone-ink)]">184 ms</span>
+                    </div>
+                  </div>
+                }
+                locale={activeLocale}
+              />
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <ToneButton variant="ghost" size="sm" onClick={handleExportThread}>
+                <Download size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "导出" : "Export"}</span>
+              </ToneButton>
+              <ToneButton variant="ghost" size="sm" onClick={handleShareThread}>
+                {sharedCopied ? (
+                  <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                ) : (
+                  <Share2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
+                <span>{sharedCopied ? (isZh ? "已复制" : "Copied") : isZh ? "分享" : "Share"}</span>
+              </ToneButton>
+            </div>
+          </ToneScrollHeader>
+        )}
 
         {/* Scrollable Thread Body */}
         <div
+          ref={threadScrollRef}
           className={toneCn(
             "tone-scrollbar min-h-0 flex-1 overflow-y-auto",
             contained ? "space-y-3 p-4" : "px-4 py-4 sm:px-8"
@@ -853,24 +911,44 @@ export function ToneAiWorkspaceBlock({
         {/* Bottom Prompt Composer */}
         <div
           className={toneCn(
-            "shrink-0 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)]",
-            contained ? "p-3" : "px-4 py-3 sm:px-8"
+            "shrink-0",
+            contained
+              ? "border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] p-3"
+              : "bg-transparent px-4 py-3 sm:px-8"
           )}
         >
           <div className={contained ? undefined : "mx-auto w-full max-w-[820px]"}>
-            <TonePromptComposer
-              value={prompt}
-              onChange={setPrompt}
-              onSubmit={handleSubmit}
-              onStop={() => {
-                setStreaming(false);
-                setPillStatus("idle");
-              }}
-              streaming={streaming}
-              placeholder={isZh ? "追问或输入 /apply…" : "Follow up or /apply…"}
-              locale={activeLocale}
-              className="p-2.5"
-            />
+            {contained ? (
+              <TonePromptComposer
+                value={prompt}
+                onChange={setPrompt}
+                onSubmit={handleSubmit}
+                onStop={() => {
+                  setStreaming(false);
+                  setPillStatus("idle");
+                }}
+                streaming={streaming}
+                placeholder={isZh ? "追问或输入 /apply…" : "Follow up or /apply…"}
+                locale={activeLocale}
+                className="p-2.5"
+              />
+            ) : (
+              <ToneGlass tier="floating" rounded="xl" className="w-full">
+                <TonePromptComposer
+                  value={prompt}
+                  onChange={setPrompt}
+                  onSubmit={handleSubmit}
+                  onStop={() => {
+                    setStreaming(false);
+                    setPillStatus("idle");
+                  }}
+                  streaming={streaming}
+                  placeholder={isZh ? "追问或输入 /apply…" : "Follow up or /apply…"}
+                  locale={activeLocale}
+                  className="rounded-none border-0 bg-transparent p-2.5 shadow-none"
+                />
+              </ToneGlass>
+            )}
           </div>
         </div>
       </MainTag>

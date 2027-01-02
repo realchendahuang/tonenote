@@ -62,6 +62,7 @@ import {
 import {
   isImeComposing,
   isToneEditableTarget,
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneIsMobile,
   useToneLocale,
@@ -1308,6 +1309,8 @@ export interface ToneFilterBarProps {
   allowSaveView?: boolean;
   onCreateView?: (label: string, rules: ToneFilterRule[]) => void;
   onDeleteView?: (viewId: string) => void;
+  /** Surface mode: transparent inline `"solid"` (default) or sticky Liquid Glass `"glass"` bar. */
+  surface?: "solid" | "glass";
   locale?: ToneLocale;
   className?: string;
 }
@@ -1358,6 +1361,7 @@ export function ToneFilterBar({
   allowSaveView = false,
   onCreateView,
   onDeleteView,
+  surface = "solid",
   locale: localeProp,
   className = "",
 }: ToneFilterBarProps) {
@@ -1522,8 +1526,9 @@ export function ToneFilterBar({
   const ALL_VIEWS_VALUE = "__tone_all_views__";
   const activeSavedView = savedViews.find((v) => v.id === activeViewId) ?? null;
 
-  return (
-    <div className={toneCn("space-y-2.5", className)}>
+  const isGlassSurface = surface === "glass";
+  const barBody = (
+    <>
       {/* Saved Views Strip */}
       {(savedViews.length > 0 || (allowSaveView && rules.length > 0)) && (
         <div className="tone-no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
@@ -2130,8 +2135,25 @@ export function ToneFilterBar({
           </ToneButton>
         )}
       </div>
-    </div>
+    </>
   );
+
+  if (isGlassSurface) {
+    return (
+      <div
+        data-tone-glass-edge="bar"
+        data-tone-glass-surface="true"
+        className={toneCn(
+          "tone-glass-bar space-y-2.5 rounded-[var(--tone-radius-lg)] border px-3 py-2",
+          className
+        )}
+      >
+        <ToneGlassSurfaceProvider tier="bar">{barBody}</ToneGlassSurfaceProvider>
+      </div>
+    );
+  }
+
+  return <div className={toneCn("space-y-2.5", className)}>{barBody}</div>;
 }
 
 /* --- 2.6 ToneShortcutProvider + useToneShortcut + ToneShortcutSheet --- */
@@ -2512,7 +2534,7 @@ export function ToneShortcutSheet({
                 >
                   {group}
                 </div>
-                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
+                <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-transparent">
                   {items.map((item) => {
                     const tokens = formatToneShortcutTokens(item.keys, isMac);
                     return (

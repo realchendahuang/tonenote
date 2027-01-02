@@ -1830,6 +1830,107 @@ function buildRadiusVars(radius: ToneRadiusId): Record<string, string> {
   };
 }
 
+export const DEFAULT_TONE_GLASS = 50;
+
+export function clampToneGlass(value?: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_TONE_GLASS;
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+function lerpGlassAnchor(glass: number, v0: number, v50: number, v100: number): number {
+  if (glass <= 50) return v0 + ((v50 - v0) * glass) / 50;
+  return v50 + ((v100 - v50) * (glass - 50)) / 50;
+}
+
+function formatGlassRgba(r: number, g: number, b: number, alpha: number): string {
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha.toFixed(2)})`;
+}
+
+export interface DerivedToneGlassVars {
+  glass: number;
+  lightVars: Record<string, string>;
+  darkVars: Record<string, string>;
+}
+
+/**
+ * Derives monotonic Light & Dark Liquid Glass CSS variables for global `glass` (0–100).
+ * Piecewise-linear across `0 → 50 → 100`, where `glass = 50` matches `TONE_GLASS_SCHEMA` 1:1.
+ * Enforces dark-mode saturation caps (`<= 150%`) and never emits dark `brightness > 1`.
+ */
+export function deriveToneGlassVars(glassInput?: number): DerivedToneGlassVars {
+  const glass = clampToneGlass(glassInput);
+
+  const lFloatA = lerpGlassAnchor(glass, 0.28, 0.54, 0.88);
+  const lFloatBlur = `${Math.round(lerpGlassAnchor(glass, 8, 16, 28))}px`;
+  const lFloatSat = `${Math.round(lerpGlassAnchor(glass, 175, 185, 195))}%`;
+  const lBarA = lerpGlassAnchor(glass, 0.4, 0.68, 0.9);
+  const lBarBlur = `${Math.round(lerpGlassAnchor(glass, 10, 18, 28))}px`;
+  const lBarSat = `${Math.round(lerpGlassAnchor(glass, 160, 170, 180))}%`;
+  const lPillA = lerpGlassAnchor(glass, 0.3, 0.48, 0.78);
+  const lPillBlur = `${Math.round(lerpGlassAnchor(glass, 6, 10, 16))}px`;
+  const lPillSat = `${Math.round(lerpGlassAnchor(glass, 185, 195, 195))}%`;
+
+  const dFloatR = lerpGlassAnchor(glass, 18, 20, 20);
+  const dFloatB = lerpGlassAnchor(glass, 22, 24, 24);
+  const dFloatA = lerpGlassAnchor(glass, 0.32, 0.58, 0.9);
+  const dFloatBlur = `${Math.round(lerpGlassAnchor(glass, 8, 16, 28))}px`;
+  const dFloatSat = `${Math.min(150, Math.round(lerpGlassAnchor(glass, 135, 145, 148)))}%`;
+  const dBarR = lerpGlassAnchor(glass, 12, 14, 14);
+  const dBarB = lerpGlassAnchor(glass, 14, 16, 16);
+  const dBarA = lerpGlassAnchor(glass, 0.42, 0.7, 0.9);
+  const dBarBlur = `${Math.round(lerpGlassAnchor(glass, 10, 18, 28))}px`;
+  const dBarSat = `${Math.min(150, Math.round(lerpGlassAnchor(glass, 130, 140, 145)))}%`;
+  const dPillA = lerpGlassAnchor(glass, 0.06, 0.09, 0.18);
+  const dPillBlur = `${Math.round(lerpGlassAnchor(glass, 6, 10, 16))}px`;
+  const dPillSat = `${Math.min(150, Math.round(lerpGlassAnchor(glass, 138, 148, 148)))}%`;
+
+  const lightFloatBg = formatGlassRgba(255, 255, 255, lFloatA);
+  const lightBarBg = formatGlassRgba(255, 255, 255, lBarA);
+  const lightPillBg = formatGlassRgba(255, 255, 255, lPillA);
+
+  const darkFloatBg = formatGlassRgba(dFloatR, dFloatR, dFloatB, dFloatA);
+  const darkBarBg = formatGlassRgba(dBarR, dBarR, dBarB, dBarA);
+  const darkPillBg = formatGlassRgba(255, 255, 255, dPillA);
+
+  return {
+    glass,
+    lightVars: {
+      "--tone-glass-bg": lightFloatBg,
+      "--tone-glass-blur": lFloatBlur,
+      "--tone-glass-saturate": lFloatSat,
+      "--tone-glass-floating-bg": lightFloatBg,
+      "--tone-glass-floating-blur": lFloatBlur,
+      "--tone-glass-floating-saturate": lFloatSat,
+      "--tone-glass-media-bg": lightFloatBg,
+      "--tone-glass-media-blur": lFloatBlur,
+      "--tone-glass-media-saturate": lFloatSat,
+      "--tone-glass-bar-bg": lightBarBg,
+      "--tone-glass-bar-blur": lBarBlur,
+      "--tone-glass-bar-saturate": lBarSat,
+      "--tone-glass-pill-bg": lightPillBg,
+      "--tone-glass-pill-blur": lPillBlur,
+      "--tone-glass-pill-saturate": lPillSat,
+    },
+    darkVars: {
+      "--tone-glass-bg": darkFloatBg,
+      "--tone-glass-blur": dFloatBlur,
+      "--tone-glass-saturate": dFloatSat,
+      "--tone-glass-floating-bg": darkFloatBg,
+      "--tone-glass-floating-blur": dFloatBlur,
+      "--tone-glass-floating-saturate": dFloatSat,
+      "--tone-glass-media-bg": darkFloatBg,
+      "--tone-glass-media-blur": dFloatBlur,
+      "--tone-glass-media-saturate": dFloatSat,
+      "--tone-glass-bar-bg": darkBarBg,
+      "--tone-glass-bar-blur": dBarBlur,
+      "--tone-glass-bar-saturate": dBarSat,
+      "--tone-glass-pill-bg": darkPillBg,
+      "--tone-glass-pill-blur": dPillBlur,
+      "--tone-glass-pill-saturate": dPillSat,
+    },
+  };
+}
+
 export interface ToneThemeConfig {
   /** Curated preset ID or any `#RRGGBB` hex. */
   accent?: string;
@@ -1845,7 +1946,20 @@ export interface ToneThemeConfig {
   fontWeight?: ToneFontWeightId;
   /** Global parametric concentric radius tier (`none` | `sm` | `md` | `lg` | `full`, default `md`). */
   radius?: ToneRadiusId;
+  /** Global Liquid Glass optical intensity (`0`..`100`, default `50`). */
+  glass?: number;
 }
+
+export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
+  accent: "obsidian",
+  canvas: "neutral",
+  font: "misans",
+  fontSize: "15",
+  density: "default",
+  fontWeight: "normal",
+  radius: "md",
+  glass: DEFAULT_TONE_GLASS,
+};
 
 export interface ToneThemeArchetype {
   id: ToneThemeArchetypeId;
@@ -1854,7 +1968,7 @@ export interface ToneThemeArchetype {
   config: Required<ToneThemeConfig>;
 }
 
-/** 4 curated 7-dimension Brand Archetype presets for 1-click theme switching. */
+/** 4 curated Brand Archetype presets for 1-click theme switching. */
 export const TONE_THEME_ARCHETYPES: readonly ToneThemeArchetype[] = [
   {
     id: "tone",
@@ -1868,6 +1982,7 @@ export const TONE_THEME_ARCHETYPES: readonly ToneThemeArchetype[] = [
       density: "default",
       fontWeight: "normal",
       radius: "md",
+      glass: DEFAULT_TONE_GLASS,
     },
   },
   {
@@ -1882,6 +1997,7 @@ export const TONE_THEME_ARCHETYPES: readonly ToneThemeArchetype[] = [
       density: "compact",
       fontWeight: "normal",
       radius: "sm",
+      glass: DEFAULT_TONE_GLASS,
     },
   },
   {
@@ -1896,6 +2012,7 @@ export const TONE_THEME_ARCHETYPES: readonly ToneThemeArchetype[] = [
       density: "spacious",
       fontWeight: "normal",
       radius: "lg",
+      glass: DEFAULT_TONE_GLASS,
     },
   },
   {
@@ -1910,6 +2027,7 @@ export const TONE_THEME_ARCHETYPES: readonly ToneThemeArchetype[] = [
       density: "spacious",
       fontWeight: "bold",
       radius: "md",
+      glass: DEFAULT_TONE_GLASS,
     },
   },
 ] as const;
@@ -1925,6 +2043,7 @@ export interface DerivedToneTheme {
   density: ToneDensityId;
   fontWeight: ToneFontWeightId;
   radius: ToneRadiusId;
+  glass: number;
   familyId: TonePaletteFamilyId;
   presetId: ToneAccentPresetId | null;
   isMono: boolean;
@@ -2487,6 +2606,10 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     config.radius && (TONE_RADIUS_IDS as readonly string[]).includes(config.radius)
       ? config.radius
       : "md";
+  const glass = clampToneGlass(config.glass);
+  const derivedGlass = deriveToneGlassVars(glass);
+  const lightBarAlpha = Number(lerpGlassAnchor(glass, 0.4, 0.68, 0.9).toFixed(2));
+  const darkBarAlpha = Number(lerpGlassAnchor(glass, 0.42, 0.7, 0.9).toFixed(2));
 
   const canvasPreset =
     TONE_CANVAS_PRESETS.find((c) => c.id === config.canvas) ?? TONE_CANVAS_PRESETS[0];
@@ -2739,7 +2862,11 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-optical-grid-line": hexWithAlpha(canvasPreset.light.ink, 0.08),
     "--tone-grid-line": hexWithAlpha(canvasPreset.light.ink, 0.045),
     "--tone-stage-frame-mark": hexWithAlpha(canvasPreset.light.ink, 0.16),
-    "--tone-glass-bar-bg": hexWithAlpha(lightBg, 0.84),
+    ...derivedGlass.lightVars,
+    "--tone-glass-bar-bg":
+      canvasPreset.id === "neutral"
+        ? derivedGlass.lightVars["--tone-glass-bar-bg"]!
+        : hexWithAlpha(lightBg, lightBarAlpha),
     "--tone-secondary": lightStage,
     "--tone-secondary-hover": canvasPreset.light.border,
     "--tone-ink-on-secondary": canvasPreset.light.ink,
@@ -2805,7 +2932,11 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-optical-grid-line": hexWithAlpha(canvasPreset.dark.ink, 0.09),
     "--tone-grid-line": hexWithAlpha(canvasPreset.dark.ink, 0.055),
     "--tone-stage-frame-mark": hexWithAlpha(canvasPreset.dark.ink, 0.2),
-    "--tone-glass-bar-bg": hexWithAlpha(darkBg, 0.82),
+    ...derivedGlass.darkVars,
+    "--tone-glass-bar-bg":
+      canvasPreset.id === "neutral"
+        ? derivedGlass.darkVars["--tone-glass-bar-bg"]!
+        : hexWithAlpha(darkBg, darkBarAlpha),
     "--tone-secondary": darkStage,
     "--tone-secondary-hover": canvasPreset.dark.borderStrong,
     "--tone-ink-on-secondary": canvasPreset.dark.ink,
@@ -2847,6 +2978,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     density !== "default" ? `density=${density}` : "",
     fontWeight !== "normal" ? `weight=${fontWeight}` : "",
     radius !== "md" ? `radius=${radius}` : "",
+    glass !== DEFAULT_TONE_GLASS ? `glass=${glass}%` : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -2869,6 +3001,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     density,
     fontWeight,
     radius,
+    glass,
     familyId,
     presetId: resolvedAccent.presetId,
     isMono,

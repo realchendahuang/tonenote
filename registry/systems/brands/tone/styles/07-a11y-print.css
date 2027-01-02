@@ -573,6 +573,14 @@
   backdrop-filter: none;
 }
 
+[data-tone-surface="solid"].tone-glass-arrow,
+[data-tone-surface="solid"] .tone-glass-arrow {
+  background-color: var(--tone-bg-popover);
+  border-color: var(--tone-border-strong);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 [data-tone-surface="solid"]:is(
   .tone-glass-pill-active,
   .tone-tabs-trigger:is(
@@ -732,6 +740,13 @@
     backdrop-filter: none !important;
   }
 
+  .tone-glass-arrow {
+    background-color: var(--tone-bg-popover) !important;
+    border-color: var(--tone-border-strong) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
   .tone-glass-pill-active::after,
   .tone-glass-interactive:not(.tone-touch-target)::after,
@@ -747,7 +762,11 @@
 @media (prefers-reduced-transparency: reduce) {
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
-  .tone-slider-thumb[data-dragging=""] {
+  .tone-slider-thumb[data-dragging=""],
+  .tone-slide-thumb[data-dragging="true"],
+  .tone-slide-thumb[data-dragging=""],
+  .tone-audio-thumb[data-dragging="true"],
+  .tone-audio-thumb[data-dragging=""] {
     background-color: var(--tone-bg-surface) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -955,6 +974,13 @@
     backdrop-filter: none !important;
   }
 
+  .tone-glass-arrow {
+    background-color: Canvas !important;
+    border-color: CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   .tone-glass-floating::before,
   .tone-glass-media::before,
   .tone-glass-pill-active::before,
@@ -1124,6 +1150,13 @@
   :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
   .tone-glass-pill-active::after {
     display: none !important;
+  }
+
+  .tone-glass-arrow {
+    background-color: var(--tone-bg) !important;
+    border-color: var(--tone-border) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
   .tone-prose {
