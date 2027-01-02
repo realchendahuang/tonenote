@@ -1,15 +1,8 @@
-import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
-import {
-  useToneMotionMode,
-  useToneMotionTransition,
-} from "@registry/systems/brands/tone/modules/portal";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
-import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import { ChevronRight, Search } from "lucide-react";
-import { motion } from "motion/react";
 import * as React from "react";
 import {
   COMPONENT_INDEX_CATEGORIES,
@@ -21,7 +14,6 @@ import {
   matchesComponentIndexQuery,
   type ComponentCatalogIndexEntry,
 } from "@/components/docs/catalog-index";
-import { SiteCodeBlock } from "@/components/site/code";
 import {
   CONTENT_SIDEBAR_ASIDE,
   CONTENT_SIDEBAR_NAV,
@@ -837,92 +829,21 @@ export function DocsToc({
 }
 
 export function DocPreviewFrame({
-  filename,
-  code,
-  locale,
   wide = false,
   children,
 }: {
-  filename: string;
-  code: string;
-  locale: Locale;
   wide?: boolean;
   children: React.ReactNode;
 }) {
-  const [tab, setTab] = React.useState<"preview" | "code">("preview");
-  const motionMode = useToneMotionMode();
-  const fadeTransition = useToneMotionTransition({
-    duration: TONE_DURATIONS.micro,
-    ease: TONE_EASE_OUT,
-  });
-
   return (
     <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex h-12 items-center border-b border-[var(--tone-border)] px-3">
-        <ToneSegmentedControl<"preview" | "code">
-          ariaLabel={filename}
-          size="sm"
-          value={tab}
-          onChange={setTab}
-          options={[
-            {
-              value: "preview",
-              label: pickLocalized(locale, {
-                en: "Preview",
-                zh: "预览",
-                "zh-tw": "預覽",
-                ja: "プレビュー",
-                ko: "미리보기",
-                fr: "Aperçu",
-                de: "Vorschau",
-                es: "Vista previa",
-                pt: "Prévia",
-                ar: "معاينة",
-              }),
-            },
-            {
-              value: "code",
-              label: pickLocalized(locale, {
-                en: "Code",
-                zh: "代码",
-                "zh-tw": "程式碼",
-                ja: "コード",
-                ko: "코드",
-                fr: "Code",
-                de: "Code",
-                es: "Código",
-                pt: "Código",
-                ar: "الشيفرة",
-              }),
-            },
-          ]}
-        />
-      </div>
-
-      <motion.div
-        animate={{ opacity: tab === "preview" ? 1 : 0 }}
-        transition={fadeTransition}
-        className={tab === "preview" ? "" : "hidden"}
+      <Stage
+        className={`min-h-[340px] has-[[role='tablist']]:items-start! has-[button[aria-expanded]:not([aria-haspopup])]:items-start! has-[details]:items-start! has-[>[data-bleed]]:px-0! ${
+          wide ? "p-3.5 sm:p-5 lg:p-6" : "p-3.5 sm:p-6 lg:p-8"
+        }`}
       >
-        <Stage
-          className={`min-h-[340px] has-[[role='tablist']]:items-start! has-[button[aria-expanded]:not([aria-haspopup])]:items-start! has-[details]:items-start! has-[>[data-bleed]]:px-0! ${
-            wide ? "p-3.5 sm:p-5 lg:p-6" : "p-3.5 sm:p-6 lg:p-8"
-          }`}
-        >
-          {children}
-        </Stage>
-      </motion.div>
-
-      {tab === "code" ? (
-        <motion.div
-          key="code-pane"
-          initial={motionMode === "instant" ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={fadeTransition}
-        >
-          <SiteCodeBlock code={code} locale={locale} bare />
-        </motion.div>
-      ) : null}
+        {children}
+      </Stage>
     </div>
   );
 }

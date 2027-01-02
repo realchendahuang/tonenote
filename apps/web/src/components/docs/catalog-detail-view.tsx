@@ -1,5 +1,6 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
-import { TONE_COMPONENT_CONTRACTS, type Locale } from "@tonenote/core";
+import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
+import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import {
   ORDERED_COMPONENT_INDEX,
@@ -10,19 +11,15 @@ import {
   type ComponentCatalogIndexEntry,
 } from "@/components/docs/catalog-index";
 import { loadCatalogChunk, resolvedCatalogBySlug } from "@/components/docs/catalog-loader";
-import type { ComponentDocEntry } from "@/components/docs/catalog/types";
-import { SiteInstallCommand } from "@/components/site/code";
 import {
   CONTENT_DETAIL_COL,
   ContentDetailHeader,
   ContentPrevNextNav,
 } from "@/components/site/content-shell";
 import { DocPreviewFrame, DocsShell } from "@/components/site/docs-shell";
-import { InlineText } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { PlainLink } from "@/components/site/plain-link";
-import { CATALOG_CHUNK_TO_CONTENT_SECTION, useLocaleCopy } from "@/lib/i18n";
-import { resolveManifestPropDescription } from "@/lib/i18n/manifest-props";
+import { pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
@@ -124,33 +121,40 @@ export async function preloadCatalogDetailPrerenderData(
   await Promise.all(tasks);
 }
 
-let cachedManifestValue: ToneManifestPayload | null = null;
-let cachedManifestPromise: Promise<ToneManifestPayload | null> | null = null;
-
-export function seedToneManifestForPrerender(manifest: ToneManifestPayload | null): void {
-  cachedManifestValue = manifest;
-  cachedManifestPromise = manifest ? Promise.resolve(manifest) : null;
+export interface ToneManifestPayload {
+  items?: Record<
+    string,
+    {
+      layer?: string;
+      repoPath?: string;
+      docUrl?: string;
+      githubUrl?: string;
+      githubRawUrl?: string;
+    }
+  >;
+  components?:
+    | Record<
+        string,
+        {
+          name?: string;
+          installCommand?: string;
+          registryItem?: string;
+          category?: string;
+          description?: string;
+        }
+      >
+    | Array<{
+        name?: string;
+        installCommand?: string;
+        registryItem?: string;
+        category?: string;
+        description?: string;
+      }>;
 }
 
-function loadToneManifest(): Promise<ToneManifestPayload | null> {
-  if (cachedManifestValue) return Promise.resolve(cachedManifestValue);
-  if (!cachedManifestPromise) {
-    cachedManifestPromise = fetch("/r/tone/manifest.json")
-      .then((res) => (res.ok ? (res.json() as Promise<ToneManifestPayload>) : null))
-      .then((json) => {
-        if (json) cachedManifestValue = json;
-        else cachedManifestPromise = null;
-        return json;
-      })
-      .catch(() => {
-        cachedManifestPromise = null;
-        return null;
-      });
-  }
-  return cachedManifestPromise;
-}
+export function seedToneManifestForPrerender(_manifest: ToneManifestPayload | null): void {}
 
-const AGGREGATE_REGISTRY_ITEMS = new Set(["primitives", "extensions", "all"]);
+const TONE_SKILL_URL = "https://tonenote.chendahuang.com/packs/tone/SKILL.md";
 
 const GRID_BACKDROP_SLUGS = new Set([
   "button",
@@ -199,102 +203,9 @@ const POPUP_STAGE_SLUGS = new Set([
   "filter-bar",
 ]);
 
-interface ToneManifestPropEntry {
-  name: string;
-  type: string;
-  required?: boolean;
-  defaultValue?: string;
-  default?: string;
-  description?: string;
-}
-
-interface ToneManifestComponentEntry {
-  name?: string;
-  installCommand?: string;
-  registryItem?: string;
-  category?: string;
-  description?: string;
-  props?: ToneManifestPropEntry[];
-}
-
-interface ToneManifestItemMeta {
-  layer?: string;
-  repoPath?: string;
-  docUrl?: string;
-  githubUrl?: string;
-  githubRawUrl?: string;
-}
-
-export interface ToneManifestPayload {
-  items?: Record<string, ToneManifestItemMeta>;
-  components?: Record<string, ToneManifestComponentEntry> | ToneManifestComponentEntry[];
-}
-
-interface MergedPropRow {
-  name: string;
-  type: string;
-  required?: boolean;
-  defaultValue?: string;
-  descriptionZh?: string;
-  descriptionEn?: string;
-}
-
-function isDeprecatedProp(prop: MergedPropRow): boolean {
-  return Boolean(
-    prop.descriptionZh?.includes("已弃用") ||
-    (prop.descriptionEn && /\bdeprecated\b/i.test(prop.descriptionEn))
-  );
-}
-
-function mergeComponentProps(
-  docEntry: ComponentDocEntry | null,
-  manifestEntry: ToneManifestComponentEntry | null
-): MergedPropRow[] {
-  const manualProps = docEntry?.props ?? [];
-  const docByName = new Map(manualProps.map((p) => [p.name, p]));
-  const manifestProps = manifestEntry?.props ?? [];
-
-  if (manifestProps.length === 0) {
-    return manualProps
-      .map((p) => ({
-        name: p.name,
-        type: p.type,
-        defaultValue: p.defaultValue,
-        descriptionZh: p.descriptionZh,
-        descriptionEn: p.descriptionEn,
-      }))
-      .filter((p) => !isDeprecatedProp(p));
-  }
-
-  const seen = new Set<string>();
-  const rows: MergedPropRow[] = [];
-
-  for (const mp of manifestProps) {
-    if (!mp.name || seen.has(mp.name)) continue;
-    seen.add(mp.name);
-    const manual = docByName.get(mp.name);
-    const row: MergedPropRow = {
-      name: mp.name,
-      type: mp.type || manual?.type || "unknown",
-      required: mp.required,
-      defaultValue: mp.defaultValue ?? mp.default ?? manual?.defaultValue,
-      descriptionZh: manual?.descriptionZh,
-      descriptionEn: manual?.descriptionEn ?? mp.description,
-    };
-    if (!isDeprecatedProp(row)) {
-      rows.push(row);
-    }
-  }
-
-  return rows;
-}
-
-export const DOC_H2 =
-  "scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]";
-
 /**
- * Shared editorial documentation detail view for both `/components/$name` and `/patterns/$name`.
- * Scopes sidebar, mobile drawer, pagination, titles, and back-links strictly to the active catalog kind.
+ * Shared AI-Native detail view for `/components/$name` and `/patterns/$name`:
+ * Title -> Pure Interactive Preview Stage -> One-Line AI Prompt Card -> Prev/Next Navigation.
  */
 function toRouteTitleKey(raw: string): string {
   const url = new URL(raw, window.location.origin);
@@ -327,23 +238,16 @@ export function CatalogDetailView({
   const { locale } = useGallery();
   const isPattern = kind === "pattern";
   const t = useLocaleCopy("components-meta", locale);
-  const entrySection = CATALOG_CHUNK_TO_CONTENT_SECTION[indexEntry.chunk];
-  const tEntry = useLocaleCopy(entrySection, locale);
   const displayName = t(indexEntry.nameZh, indexEntry.name);
 
   const hasGridBackdrop = GRID_BACKDROP_SLUGS.has(indexEntry.slug);
 
-  const [manifestData, setManifestData] = React.useState<ToneManifestPayload | null>(
-    () => cachedManifestValue
-  );
-  const [showAllProps, setShowAllProps] = React.useState(false);
   const [chunkLoadError, setChunkLoadError] = React.useState(false);
   const [retryCount, setRetryCount] = React.useState(0);
   const [, setRuntimeTick] = React.useState(0);
   const needsFlagship = FLAGSHIP_DEMO_SLUGS.has(indexEntry.slug);
 
   React.useEffect(() => {
-    setShowAllProps(false);
     setChunkLoadError(false);
   }, [indexEntry]);
 
@@ -396,17 +300,6 @@ export function CatalogDetailView({
     };
   }, [hasGridBackdrop, indexEntry.chunk, indexEntry.slug, needsFlagship, retryCount]);
 
-  React.useEffect(() => {
-    if (manifestData) return;
-    let cancelled = false;
-    void loadToneManifest().then((json) => {
-      if (!cancelled && json) setManifestData(json);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [manifestData]);
-
   const activeDocEntry = resolvedCatalogBySlug.get(indexEntry.slug) ?? null;
   const isWideStage = Boolean(activeDocEntry?.wideStage);
   const flagshipModule = resolvedFlagshipDemos;
@@ -415,53 +308,47 @@ export function CatalogDetailView({
     : undefined;
   const CenteredHairlineGrid = flagshipModule?.CenteredHairlineGrid;
 
-  const manifestEntry = React.useMemo<ToneManifestComponentEntry | null>(() => {
-    if (!manifestData?.components) return null;
-    if (Array.isArray(manifestData.components)) {
-      return (
-        manifestData.components.find(
-          (item) =>
-            item.name?.toLowerCase() === indexEntry.exportName.toLowerCase() ||
-            item.name?.toLowerCase() === indexEntry.slug.toLowerCase()
-        ) ?? null
-      );
-    }
-    return (
-      manifestData.components[indexEntry.exportName] ??
-      manifestData.components[indexEntry.slug] ??
-      null
-    );
-  }, [indexEntry.exportName, indexEntry.slug, manifestData]);
+  const apiUrl = `https://tonenote.chendahuang.com/r/tone/api/${indexEntry.slug}.md`;
+  const aiPrompt = pickLocalized(locale, {
+    zh: `请在当前项目中使用 Tone UI 的「${displayName}」（${indexEntry.exportName}），按需读取 ${apiUrl} 与 ${TONE_SKILL_URL} 完成接入与实现。`,
+    "zh-tw": `請在目前專案中使用 Tone UI 的「${displayName}」（${indexEntry.exportName}），按需讀取 ${apiUrl} 與 ${TONE_SKILL_URL} 完成接入與實作。`,
+    en: `Use Tone UI's ${displayName} (${indexEntry.exportName}) in this project — read ${apiUrl} and ${TONE_SKILL_URL} on demand to install and implement it.`,
+    ja: `このプロジェクトで Tone UI の「${displayName}」（${indexEntry.exportName}）を使用してください。必要に応じて ${apiUrl} と ${TONE_SKILL_URL} を参照し、導入と実装を行ってください。`,
+    ko: `이 프로젝트에서 Tone UI의 ${displayName}(${indexEntry.exportName})을(를) 사용하세요. 필요 시 ${apiUrl} 및 ${TONE_SKILL_URL}을(를) 참고해 설치와 구현을 진행하세요.`,
+    fr: `Utilisez ${displayName} (${indexEntry.exportName}) de Tone UI dans ce projet — consultez ${apiUrl} et ${TONE_SKILL_URL} à la demande pour l'installer et l'implémenter.`,
+    de: `Verwende ${displayName} (${indexEntry.exportName}) aus Tone UI in diesem Projekt — lies bei Bedarf ${apiUrl} und ${TONE_SKILL_URL} zur Installation und Umsetzung.`,
+    es: `Usa ${displayName} (${indexEntry.exportName}) de Tone UI en este proyecto — consulta ${apiUrl} y ${TONE_SKILL_URL} bajo demanda para instalarlo e implementarlo.`,
+    pt: `Use ${displayName} (${indexEntry.exportName}) do Tone UI neste projeto — consulte ${apiUrl} e ${TONE_SKILL_URL} sob demanda para instalar e implementar.`,
+    ar: `استخدم ${displayName} (${indexEntry.exportName}) من Tone UI في هذا المشروع — راجع ${apiUrl} و${TONE_SKILL_URL} عند الحاجة للتثبيت والتنفيذ.`,
+  });
 
-  const resolvedRegistryItem = manifestData?.items?.[indexEntry.slug]
-    ? indexEntry.slug
-    : AGGREGATE_REGISTRY_ITEMS.has(indexEntry.registryItem)
-      ? indexEntry.registryItem
-      : indexEntry.slug;
-  const registryUrl = `https://tonenote.chendahuang.com/r/tone/${resolvedRegistryItem}.json`;
+  const copyPromptLabel = pickLocalized(locale, {
+    zh: "复制 Prompt",
+    "zh-tw": "複製 Prompt",
+    en: "Copy Prompt",
+    ja: "プロンプトをコピー",
+    ko: "프롬프트 복사",
+    fr: "Copier le prompt",
+    de: "Prompt kopieren",
+    es: "Copiar prompt",
+    pt: "Copiar prompt",
+    ar: "نسخ الأمر",
+  });
 
-  const mergedProps = React.useMemo(() => {
-    const raw = mergeComponentProps(activeDocEntry, manifestEntry);
-    const rank = (p: MergedPropRow): number => {
-      const hasLocalizedZh = Boolean(
-        p.descriptionZh ||
-        (p.descriptionEn &&
-          resolveManifestPropDescription("zh", p.descriptionEn) !== p.descriptionEn)
-      );
-      if (hasLocalizedZh && p.required) return 0;
-      if (hasLocalizedZh) return 1;
-      if (p.descriptionEn && p.required) return 2;
-      if (p.descriptionEn) return 3;
-      if (p.required) return 4;
-      return 5;
-    };
-    return [...raw].sort((a, b) => rank(a) - rank(b));
-  }, [activeDocEntry, manifestEntry]);
+  const copiedLabel = pickLocalized(locale, {
+    zh: "已复制",
+    "zh-tw": "已複製",
+    en: "Copied",
+    ja: "コピー済み",
+    ko: "복사됨",
+    fr: "Copié",
+    de: "Kopiert",
+    es: "Copiado",
+    pt: "Copiado",
+    ar: "تم النسخ",
+  });
 
-  const visibleProps = React.useMemo(() => {
-    if (showAllProps || mergedProps.length <= 12) return mergedProps;
-    return mergedProps.slice(0, 10);
-  }, [mergedProps, showAllProps]);
+  const toneCopyLocale = locale === "zh" || locale === "zh-tw" ? "zh" : "en";
 
   const orderedIndex = isPattern ? ORDERED_PATTERN_INDEX : ORDERED_COMPONENT_INDEX;
   const activeIndex = orderedIndex.findIndex((item) => item.slug === indexEntry.slug);
@@ -484,7 +371,6 @@ export function CatalogDetailView({
     "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer select-none flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
   const FlagshipComponent = flagshipDemo?.Component;
-  const demoCode = flagshipDemo?.source ?? activeDocEntry?.code ?? "";
   const isWaitingForFlagship = needsFlagship && !FlagshipComponent;
 
   return (
@@ -497,15 +383,9 @@ export function CatalogDetailView({
       <article className={CONTENT_DETAIL_COL(isWideStage)}>
         <ContentDetailHeader title={displayName} />
 
-        {/* Live Preview & Code Frame */}
+        {/* Pure Interactive Preview Stage */}
         <section id="preview" className="scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]">
-          <DocPreviewFrame
-            key={indexEntry.slug}
-            filename={`${indexEntry.slug}.tsx`}
-            code={demoCode}
-            locale={locale}
-            wide={isWideStage}
-          >
+          <DocPreviewFrame key={indexEntry.slug} wide={isWideStage}>
             {!isWaitingForFlagship && (FlagshipComponent || activeDocEntry) ? (
               FlagshipComponent ? (
                 <FlagshipComponent locale={locale} />
@@ -552,124 +432,24 @@ export function CatalogDetailView({
           </DocPreviewFrame>
         </section>
 
-        {/* Installation */}
+        {/* One-Line AI Prompt Card */}
         <section
-          id="installation"
-          className="flex scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] flex-col gap-3"
+          id="ai-prompt"
+          className="scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:p-5"
         >
-          <h2 className={DOC_H2}>{t("安装", "Installation")}</h2>
-          <SiteInstallCommand
-            registryUrl={registryUrl}
-            componentSlug={indexEntry.slug}
-            contract={TONE_COMPONENT_CONTRACTS[indexEntry.slug]}
-            locale={locale}
-          />
-        </section>
-
-        {/* API / Props Reference Table */}
-        <section
-          id="api"
-          className="flex scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] flex-col gap-3"
-        >
-          <h2 className={DOC_H2}>API</h2>
-
-          <div className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-            <div className="tone-scrollbar overflow-x-auto">
-              <table className="w-full min-w-[540px] border-collapse text-start">
-                <thead>
-                  <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                    <th scope="col" className="w-[44%] px-4 py-3 font-medium">
-                      {t("属性", "Prop")}
-                    </th>
-                    <th scope="col" className="w-[34%] px-4 py-3 font-medium">
-                      {t("类型", "Type")}
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      {t("默认值", "Default")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--tone-border-subtle)]">
-                  {visibleProps.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={3}
-                        className="px-4 py-8 text-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                      >
-                        {t("暂无可配置属性", "No configurable props documented.")}
-                      </td>
-                    </tr>
-                  ) : (
-                    visibleProps.map((prop) => {
-                      const desc =
-                        prop.descriptionZh && prop.descriptionEn
-                          ? tEntry(prop.descriptionZh, prop.descriptionEn)
-                          : prop.descriptionEn
-                            ? locale === "zh" || locale === "zh-tw"
-                              ? resolveManifestPropDescription(locale, prop.descriptionEn)
-                              : tEntry(prop.descriptionEn, prop.descriptionEn)
-                            : prop.descriptionZh;
-                      return (
-                        <tr key={prop.name} className="align-top">
-                          <td className="px-4 py-3.5">
-                            <code className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                              {prop.name}
-                              {prop.required ? (
-                                <span
-                                  aria-label={t("必填", "Required")}
-                                  title={t("必填", "Required")}
-                                  className="ms-0.5 text-[var(--tone-danger-ink)]"
-                                >
-                                  *
-                                </span>
-                              ) : null}
-                            </code>
-                            {desc ? (
-                              <p className="mt-1 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                                <InlineText text={desc} />
-                              </p>
-                            ) : null}
-                          </td>
-                          <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
-                            {prop.type.includes(" | ") && prop.type.length > 18 ? (
-                              <span className="inline-flex flex-wrap gap-x-1 gap-y-0.5">
-                                {prop.type.split(" | ").map((member, idx, arr) => (
-                                  <span key={`${member}-${idx}`} className="whitespace-nowrap">
-                                    {member}
-                                    {idx < arr.length - 1 ? " |" : ""}
-                                  </span>
-                                ))}
-                              </span>
-                            ) : (
-                              prop.type
-                            )}
-                          </td>
-                          <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
-                            {prop.defaultValue ?? "—"}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {mergedProps.length > visibleProps.length || showAllProps ? (
-              <div className="border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowAllProps((prev) => !prev)}
-                  className="tone-touch-target tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-                >
-                  {showAllProps
-                    ? t("只看主要属性", "Show core props only")
-                    : t("展开全部 {length} 个属性", "Show all {length} props", {
-                        length: mergedProps.length,
-                      })}
-                </button>
-              </div>
-            ) : null}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <p className="min-w-0 flex-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.6] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)] [unicode-bidi:isolate]">
+              {aiPrompt}
+            </p>
+            <ToneCopyButton
+              value={aiPrompt}
+              variant="primary"
+              size="sm"
+              label={copyPromptLabel}
+              copiedLabel={copiedLabel}
+              locale={toneCopyLocale}
+              className="tone-touch-target w-full shrink-0 sm:w-auto"
+            />
           </div>
         </section>
 
