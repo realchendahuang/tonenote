@@ -370,7 +370,7 @@ export function ToneCommandDialog({
                 inputRef.current?.focus();
               }}
               aria-label={isZh ? "清除搜索" : "Clear search"}
-              className="tone-focus tone-touch-target inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pop-in tone-pressable tone-press-icon tone-touch-target inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -437,7 +437,7 @@ export function ToneCommandDialog({
                         handleClose();
                       }}
                       className={toneCn(
-                        "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:var(--tone-text-caption)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                        "tone-focus tone-pressable tone-press-card relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:var(--tone-text-caption)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                         active
                           ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",

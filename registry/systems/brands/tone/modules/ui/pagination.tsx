@@ -145,7 +145,7 @@ export function TonePagination({
           disabled={disabled || safePage <= 1}
           aria-label={isZh ? "首页" : "First page"}
           onClick={() => onPageChange(1)}
-          className="tone-touch-target rounded-[var(--tone-radius-pill)]"
+          className="tone-touch-target rounded-[var(--tone-radius-pill)] [&_svg]:transition-[translate] [&_svg]:duration-[var(--tone-dur-control)] [&_svg]:ease-[var(--tone-ease-spring-snappy)] motion-reduce:[&_svg]:transition-none [@media(hover:hover)_and_(pointer:fine)]:[&:hover:not(:disabled)_svg]:-translate-x-[2px] motion-reduce:[@media(hover:hover)_and_(pointer:fine)]:[&:hover:not(:disabled)_svg]:translate-x-0 rtl:[@media(hover:hover)_and_(pointer:fine)]:[&:hover:not(:disabled)_svg]:translate-x-[2px] [[data-tone-motion=instant]_&]:[&_svg]:transition-none [[data-tone-motion=instant]_&]:[&:hover:not(:disabled)_svg]:translate-x-0"
         >
           <ChevronsLeft
             size={14}
@@ -160,7 +160,7 @@ export function TonePagination({
           disabled={disabled || safePage <= 1}
           aria-label={isZh ? "上一页" : "Previous page"}
           onClick={() => onPageChange(safePage - 1)}
-          className="tone-touch-target rounded-[var(--tone-radius-pill)]"
+          className="tone-touch-target rounded-[var(--tone-radius-pill)] [&_svg]:transition-[translate] [&_svg]:duration-[var(--tone-dur-control)] [&_svg]:ease-[var(--tone-ease-spring-snappy)] motion-reduce:[&_svg]:transition-none [@media(hover:hover)_and_(pointer:fine)]:[&:hover:not(:disabled)_svg]:-translate-x-[2px] motion-reduce:[@media(hover:hover)_and_(pointer:fine)]:[&:hover:not(:disabled)_svg]:translate-x-0 rtl:[@media(hover:hover)_and_(pointer:fine)]:[&:hover:not(:disabled)_svg]:translate-x-[2px] [[data-tone-motion=instant]_&]:[&_svg]:transition-none [[data-tone-motion=instant]_&]:[&:hover:not(:disabled)_svg]:translate-x-0"
         >
           <ChevronLeft
             size={14}
@@ -208,7 +208,7 @@ export function TonePagination({
                     }}
                     onClick={() => onPageChange(tok)}
                     className={toneCn(
-                      "tone-focus tone-touch-target tone-tabular relative inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-pressable tone-press-icon tone-focus tone-touch-target tone-tabular relative inline-flex h-[var(--tone-control-h-sm)] min-w-[var(--tone-control-h-sm)] items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[length:var(--tone-text-sm)] font-medium",
                       disabled ? "cursor-not-allowed" : "cursor-pointer",
                       active
                         ? "font-semibold text-[var(--tone-ink)]"
@@ -247,13 +247,13 @@ export function TonePagination({
           disabled={disabled || safePage >= safeCount}
           aria-label={isZh ? "下一页" : "Next page"}
           onClick={() => onPageChange(safePage + 1)}
-          className="tone-touch-target rounded-[var(--tone-radius-pill)]"
+          className="tone-nudge-host tone-touch-target rounded-[var(--tone-radius-pill)]"
         >
           <ChevronRight
             size={14}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className="tone-rtl-flip"
+            className="tone-rtl-flip tone-nudge"
           />
         </ToneButton>
         <ToneButton
@@ -262,13 +262,13 @@ export function TonePagination({
           disabled={disabled || safePage >= safeCount}
           aria-label={isZh ? "末页" : "Last page"}
           onClick={() => onPageChange(safeCount)}
-          className="tone-touch-target rounded-[var(--tone-radius-pill)]"
+          className="tone-nudge-host tone-touch-target rounded-[var(--tone-radius-pill)]"
         >
           <ChevronsRight
             size={14}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className="tone-rtl-flip"
+            className="tone-rtl-flip tone-nudge"
           />
         </ToneButton>
       </div>

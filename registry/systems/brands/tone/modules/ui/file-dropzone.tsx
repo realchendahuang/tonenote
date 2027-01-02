@@ -295,14 +295,25 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           animate={reduced ? undefined : { scale: dragging ? 1.01 : 1 }}
           transition={dragSpringTx}
           className={toneCn(
-            "tone-dropzone tone-focus flex flex-col items-center justify-center gap-1.5 px-4 py-5 text-center",
-            hasError && "border-[var(--tone-danger)]",
+            "tone-dropzone tone-focus group flex flex-col items-center justify-center gap-1.5 px-4 py-5 text-center transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            dragging &&
+              "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-input-focus)]",
+            hasError && !dragging && "border-[var(--tone-danger)]",
             effectiveDisabled
               ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
               : "cursor-pointer"
           )}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
+          <span
+            className={toneCn(
+              "flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] transition-[translate,border-color,background-color,color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
+              dragging
+                ? "-translate-y-0.5 border-[var(--tone-accent-border)] text-[var(--tone-accent-ink)] shadow-[var(--tone-shadow-xs)] motion-reduce:translate-y-0"
+                : effectiveDisabled
+                  ? "border-[var(--tone-border)] text-[var(--tone-ink)]"
+                  : "border-[var(--tone-border)] text-[var(--tone-ink)] group-hover:-translate-y-0.5 group-hover:border-[var(--tone-border-hover)] group-hover:shadow-[var(--tone-shadow-xs)] motion-reduce:group-hover:translate-y-0"
+            )}
+          >
             <ToneIconUpload size={16} hovered={dragging} />
           </span>
           <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
@@ -344,7 +355,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
               <ToneAnimatedItem
                 key={file.id}
                 className={toneCn(
-                  "flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2",
+                  "flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 transition-[border-color,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:border-[var(--tone-border-hover)]",
                   status === "error" && "border-[var(--tone-danger-border)]"
                 )}
               >
@@ -412,7 +423,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                       disabled={effectiveDisabled}
                       aria-label={isZh ? `重试 ${file.name}` : `Retry ${file.name}`}
                       onClick={() => onRetryFile(file.id)}
-                      className="tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:p-2.5"
+                      className="tone-pressable tone-press-icon tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:p-2.5"
                     >
                       <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -422,7 +433,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                     disabled={effectiveDisabled}
                     aria-label={isZh ? `移除 ${file.name}` : `Remove ${file.name}`}
                     onClick={() => onRemoveFile(file.id)}
-                    className="tone-pressable tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:p-2.5"
+                    className="tone-pressable tone-press-icon tone-focus inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:p-2.5"
                   >
                     <ToneIconTrash size={13} />
                   </button>

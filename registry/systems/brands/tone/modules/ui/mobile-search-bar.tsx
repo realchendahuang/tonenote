@@ -164,7 +164,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
         >
           <div
             className={toneCn(
-              "relative flex h-10 min-w-0 flex-1 items-center rounded-[var(--tone-radius-pill)] border px-3 transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-micro)]",
+              "relative flex h-10 min-w-0 flex-1 items-center rounded-[var(--tone-radius-pill)] border px-3 transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
               focused
                 ? "border-[var(--tone-control-accent)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-input-focus)]"
                 : "border-transparent bg-[var(--tone-bg-subtle)]",
@@ -255,7 +255,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                     updateValue("");
                     inputRef.current?.focus();
                   }}
-                  className="tone-focus tone-touch-target tone-tap-highlight-none ms-1 inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tone-bg-active)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-pressable tone-press-icon tone-touch-target tone-tap-highlight-none ms-1 inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tone-bg-active)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
                 >
                   <X size={11} strokeWidth={2} absoluteStrokeWidth />
                 </motion.button>
@@ -278,7 +278,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                 transition={springTx}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleCancel}
-                className="tone-focus tone-tap-highlight-none inline-flex h-9 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11"
+                className="tone-focus tone-pressable tone-tap-highlight-none inline-flex h-9 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11"
               >
                 {resolvedCancel}
               </motion.button>
@@ -322,10 +322,10 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                           onMouseEnter={() => setActiveSugIdx(idx)}
                           onClick={() => handlePickTerm(item)}
                           className={toneCn(
-                            "tone-focus tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1 text-start text-[length:var(--tone-text-caption)]",
+                            "tone-focus tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                             isActive
                               ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                              : "text-[var(--tone-ink)] hover:text-[var(--tone-accent-ink)]"
+                              : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                           )}
                         >
                           <Search
@@ -354,7 +354,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                             type="button"
                             onClick={onClearRecent}
                             aria-label={isZh ? "清空最近搜索" : "Clear recent searches"}
-                            className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             <Trash2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           </button>
@@ -366,7 +366,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                             key={term}
                             type="button"
                             onClick={() => handlePickTerm(term)}
-                            className="tone-focus tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+                            className="tone-focus tone-pressable tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                           >
                             {term}
                           </button>
@@ -387,7 +387,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                             key={term}
                             type="button"
                             onClick={() => handlePickTerm(term)}
-                            className="tone-focus tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+                            className="tone-focus tone-pressable tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
                           >
                             {term}
                           </button>

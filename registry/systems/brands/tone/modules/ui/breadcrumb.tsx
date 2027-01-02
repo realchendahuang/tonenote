@@ -42,7 +42,11 @@ function renderToneBreadcrumbItem(
 ) {
   const content = (
     <span className="inline-flex min-w-0 items-center gap-1.5">
-      {item.icon && <span className="inline-flex shrink-0 opacity-75">{item.icon}</span>}
+      {item.icon && (
+        <span className="inline-flex shrink-0 opacity-75 transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:opacity-100">
+          {item.icon}
+        </span>
+      )}
       <span className={isLast ? "max-w-[min(240px,60vw)] truncate" : undefined}>{item.label}</span>
     </span>
   );
@@ -56,7 +60,7 @@ function renderToneBreadcrumbItem(
   }
   const safeHref = sanitizeToneSafeHref(item.href);
   const linkClass =
-    "tone-focus tone-touch-target inline-flex cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
+    "group tone-pressable tone-focus tone-touch-target inline-flex cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
   if (safeHref) {
     if (renderLink) {
       return renderLink(item, content, linkClass);
@@ -145,7 +149,7 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
                     <button
                       type="button"
                       aria-label={isZh ? "更多路径" : "More breadcrumbs"}
-                      className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <MoreHorizontal
                         size={14}

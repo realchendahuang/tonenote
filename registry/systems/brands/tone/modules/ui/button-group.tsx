@@ -78,7 +78,7 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
             role="group"
             data-orientation={orientation}
             className={toneCn(
-              "inline-flex gap-1.5 overflow-visible",
+              "inline-flex gap-1.5 overflow-visible [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
               isVertical ? "flex-col items-stretch" : "flex-row items-center",
               className
             )}
@@ -105,7 +105,7 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
               rest.onMouseLeave?.(e);
             }}
             className={toneCn(
-              "relative isolate inline-flex overflow-visible rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
+              "relative isolate inline-flex overflow-visible rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] [&>*:focus-visible]:z-10 [&>*:has(:focus-visible)]:z-10",
               isVertical ? "flex-col items-stretch" : "flex-row items-center",
               className
             )}

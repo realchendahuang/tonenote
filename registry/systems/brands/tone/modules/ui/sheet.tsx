@@ -409,7 +409,7 @@ export function ToneSheet({
         if (!closeDisabled) handleClose();
       }}
       aria-label={isZh ? "关闭抽屉" : "Close drawer"}
-      className="tone-overlay-close tone-touch-target shrink-0"
+      className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
     >
       <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
     </ToneButton>
@@ -434,11 +434,11 @@ export function ToneSheet({
                 commitSnapIdx((snapIdx + 1) % sortedSnaps.length);
               }
             }}
-            className="flex shrink-0 cursor-grab touch-none flex-col items-center gap-1.5 pt-2.5 pb-1 active:cursor-grabbing"
+            className="group flex shrink-0 cursor-grab touch-none flex-col items-center gap-1.5 pt-2.5 pb-1 active:cursor-grabbing"
           >
             <span
               aria-hidden="true"
-              className="tone-drawer-handle h-1 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
+              className="tone-drawer-handle h-1 w-9 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)] transition-[width,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:w-11 group-hover:bg-[var(--tone-ink-muted)] group-active:w-12 group-active:bg-[var(--tone-ink-secondary)] motion-reduce:transition-none"
             />
             {sortedSnaps.length > 1 && (
               <div
@@ -457,12 +457,12 @@ export function ToneSheet({
                     }}
                     aria-label={`${Math.round(snap * 100)}%`}
                     aria-pressed={idx === snapIdx}
-                    className="tone-focus tone-touch-target group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
+                    className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
                   >
                     <span
                       aria-hidden="true"
                       className={toneCn(
-                        "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-micro)]",
+                        "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
                         idx === snapIdx
                           ? "w-5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
                           : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"

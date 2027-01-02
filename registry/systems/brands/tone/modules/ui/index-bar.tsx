@@ -213,8 +213,10 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                       type="button"
                       onClick={() => onItemClick?.(item, sec.index)}
                       className={toneCn(
-                        "tone-focus tone-tap-highlight-none flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
-                        onItemClick ? "cursor-pointer" : "cursor-default"
+                        "tone-focus tone-tap-highlight-none flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
+                        onItemClick
+                          ? "cursor-pointer active:bg-[var(--tone-bg-active)]"
+                          : "cursor-default"
                       )}
                     >
                       <span className="min-w-0 truncate font-medium">{item.label}</span>
@@ -271,7 +273,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                 }
               }}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex max-h-5 min-h-0 w-5 flex-1 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] leading-none font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-focus tone-pressable tone-press-icon tone-tap-highlight-none inline-flex max-h-5 min-h-0 w-5 flex-1 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] leading-none font-semibold",
                 isCurrent
                   ? "bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"

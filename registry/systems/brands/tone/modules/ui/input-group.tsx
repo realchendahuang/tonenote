@@ -132,7 +132,7 @@ export const ToneInputGroupButton = React.forwardRef<HTMLButtonElement, ToneInpu
         ref={ref}
         type={type}
         className={toneCn(
-          "tone-focus tone-pressable inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] first:rounded-s-[calc(var(--tone-radius-md)-1px)] first:border-e first:border-s-0 last:rounded-e-[calc(var(--tone-radius-md)-1px)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]",
+          "tone-focus tone-pressable relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] first:rounded-s-[calc(var(--tone-radius-md)-1px)] first:border-e first:border-s-0 last:rounded-e-[calc(var(--tone-radius-md)-1px)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]",
           size === "sm"
             ? "px-2.5 text-[length:var(--tone-text-xs)]"
             : size === "lg"

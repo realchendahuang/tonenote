@@ -422,18 +422,14 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
       <>
         <span className="relative z-10 flex min-w-0 items-center gap-1.5">
           {isBranch ? (
-            <motion.span
-              animate={{ rotate: isOpen ? 90 : 0 }}
-              transition={springTx}
-              className="inline-flex shrink-0 text-[var(--tone-ink-faint)]"
-            >
-              <ChevronRight
-                size={12}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                className={!isOpen ? "tone-rtl-flip" : undefined}
-              />
-            </motion.span>
+            <ChevronRight
+              size={12}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              data-state={isOpen ? "open" : "closed"}
+              data-tone-chevron="quarter"
+              className="tone-chevron tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
+            />
           ) : (
             <span className="inline-block w-3 shrink-0" />
           )}

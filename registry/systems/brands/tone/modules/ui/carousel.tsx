@@ -304,13 +304,13 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   triggerToneHaptic("selection");
                   scrollToSlide(idx);
                 }}
-                className="tone-focus tone-touch-target group inline-flex h-7 min-w-[28px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1"
+                className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-7 min-w-[28px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1"
               >
                 <motion.span
                   layout={!reduced}
                   transition={indicatorSpring}
                   className={toneCn(
-                    "relative block h-1.5 transition-colors duration-[var(--tone-dur-micro)]",
+                    "relative block h-1.5 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                     active
                       ? "w-5 rounded-[var(--tone-radius-pill)] bg-transparent"
                       : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
@@ -396,13 +396,13 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
+                  className="group/prev tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)] hover:border-[var(--tone-border-hover)]"
                 >
                   <ChevronLeft
                     size={15}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className="tone-rtl-flip"
+                    className="tone-rtl-flip transition-[translate] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-safe:group-hover/prev:-translate-x-0.5 rtl:motion-safe:group-hover/prev:translate-x-0.5"
                   />
                 </button>
               </div>
@@ -422,13 +422,13 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
+                  className="tone-nudge-host tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)] hover:border-[var(--tone-border-hover)]"
                 >
                   <ChevronRight
                     size={15}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className="tone-rtl-flip"
+                    className="tone-rtl-flip tone-nudge"
                   />
                 </button>
               </div>
@@ -451,11 +451,16 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
               }
               className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target absolute end-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
             >
-              {userPaused ? (
-                <Play size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              ) : (
-                <Pause size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              )}
+              <span
+                key={userPaused ? "play" : "pause"}
+                className="tone-swap-in inline-flex items-center justify-center"
+              >
+                {userPaused ? (
+                  <Play size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                ) : (
+                  <Pause size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
+              </span>
             </button>
           )}
 

@@ -193,6 +193,12 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           copyText="3 actions drafted."
           content={streaming ? t("同步中…", "Syncing…") : t("3 项待办已生成", "3 actions drafted")}
         />
+        <ToneChatMessage
+          role="assistant"
+          variant="bubble"
+          timestamp="14:03"
+          content={t("汇总审校意见", "Draft summary")}
+        />
       </div>
     </div>
   );

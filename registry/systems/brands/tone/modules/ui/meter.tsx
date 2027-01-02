@@ -8,13 +8,23 @@ import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneMeterSemanticTone =
+  | "default"
   | "neutral"
   | "accent"
   | "info"
   | "success"
   | "warning"
   | "destructive"
+  | "danger"
   | "ai";
+
+type ResolvedMeterTone = Exclude<ToneMeterSemanticTone, "default" | "danger">;
+
+function normalizeMeterTone(tone: ToneMeterSemanticTone): ResolvedMeterTone {
+  if (tone === "default") return "neutral";
+  if (tone === "danger") return "destructive";
+  return tone;
+}
 
 export type ToneMeterTone = ToneMeterSemanticTone | "usage" | "completion";
 
@@ -50,7 +60,7 @@ export interface ToneMeterProps extends Omit<React.HTMLAttributes<HTMLDivElement
   className?: string;
 }
 
-const METER_FILL_MAP: Record<ToneMeterSemanticTone, string> = {
+const METER_FILL_MAP: Record<ResolvedMeterTone, string> = {
   neutral: "var(--tone-primary)",
   accent: "var(--tone-accent)",
   info: "var(--tone-info)",
@@ -96,7 +106,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
   const pct = Math.round(((clamped - min) / safeSpan) * 100);
   const ratio = Math.max(0, Math.min(1, (clamped - min) / safeSpan));
 
-  const resolvedTone: ToneMeterSemanticTone =
+  const resolvedTone: ResolvedMeterTone =
     tone === "usage"
       ? pct >= 90
         ? "destructive"
@@ -109,7 +119,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
           : pct >= 40
             ? "warning"
             : "destructive"
-        : tone;
+        : normalizeMeterTone(tone);
 
   const trackHeight = size === "sm" ? "h-1.5" : size === "lg" ? "h-3.5" : "h-2.5";
   const segmentCount =
@@ -213,7 +223,7 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
             className={toneCn(
               "h-full origin-left rtl:origin-right",
               !reduced &&
-                "transition-[transform,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)]",
+                "transition-[transform,background-color] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-drawer)]",
               segmentCount > 0
                 ? "rounded-[var(--tone-radius-sm)]"
                 : "rounded-[var(--tone-radius-pill)]"
@@ -228,7 +238,9 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
                 title={t.label}
                 style={{
                   insetInlineStart: `${t.pct}%`,
-                  backgroundColor: METER_FILL_MAP[t.tone ?? "neutral"] ?? METER_FILL_MAP.neutral,
+                  backgroundColor:
+                    METER_FILL_MAP[normalizeMeterTone(t.tone ?? "neutral")] ??
+                    METER_FILL_MAP.neutral,
                 }}
                 className="absolute -inset-y-[3px] w-[2px] -translate-x-1/2 rounded-[var(--tone-radius-pill)] rtl:translate-x-1/2"
               />
@@ -243,7 +255,9 @@ export const ToneMeter = React.forwardRef<HTMLDivElement, ToneMeterProps>(functi
               <span
                 aria-hidden="true"
                 style={{
-                  backgroundColor: METER_FILL_MAP[t.tone ?? "neutral"] ?? METER_FILL_MAP.neutral,
+                  backgroundColor:
+                    METER_FILL_MAP[normalizeMeterTone(t.tone ?? "neutral")] ??
+                    METER_FILL_MAP.neutral,
                 }}
                 className="h-2.5 w-[2px] shrink-0 rounded-[var(--tone-radius-pill)]"
               />

@@ -109,7 +109,7 @@ const SPLIT_BUTTON_SEGMENT_INTERACTION: Record<ToneSplitButtonVariant, string> =
 const SPLIT_BUTTON_DIVIDER_VARIANT: Record<ToneSplitButtonVariant, string> = {
   primary: "bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_24%,transparent)]",
   accent: "bg-[color-mix(in_srgb,var(--tone-ink-on-accent)_26%,transparent)]",
-  secondary: "bg-[var(--tone-border)]",
+  secondary: "bg-[var(--tone-border-strong)]",
   destructive: "bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_26%,transparent)]",
 };
 
@@ -153,7 +153,7 @@ function renderSplitButtonMenuItems(
             item.onSelect?.();
           }}
           className={toneCn(
-            "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+            "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
             item.disabled
               ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
               : "cursor-pointer"
@@ -162,13 +162,13 @@ function renderSplitButtonMenuItems(
           <span className="flex min-w-0 items-center gap-2">
             <span
               className={toneCn(
-                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-check-box inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 checked
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                   : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)]"
               )}
             >
-              <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
+              <Menu.CheckboxItemIndicator className="tone-mark-pop inline-flex items-center justify-center">
                 <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />
               </Menu.CheckboxItemIndicator>
             </span>
@@ -210,15 +210,15 @@ function renderSplitButtonMenuItems(
                 value={opt.value}
                 disabled={Boolean(item.disabled || opt.disabled)}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   item.disabled || opt.disabled
                     ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                     : "cursor-pointer"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border-control)]">
-                    <Menu.RadioItemIndicator className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink)]" />
+                  <span className="tone-check-box inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border-control)]">
+                    <Menu.RadioItemIndicator className="tone-mark-pop h-1.5 w-1.5 rounded-full bg-[var(--tone-ink)]" />
                   </span>
                   {opt.icon && <span className="shrink-0 opacity-75">{opt.icon}</span>}
                   <span className="min-w-0">
@@ -243,7 +243,7 @@ function renderSplitButtonMenuItems(
           <Menu.SubmenuTrigger
             disabled={item.disabled}
             className={toneCn(
-              "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
+              "tone-focus tone-nudge-host flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
               item.disabled
                 ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
                 : "cursor-pointer"
@@ -257,7 +257,7 @@ function renderSplitButtonMenuItems(
               size={13}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
+              className="tone-rtl-flip tone-nudge shrink-0 text-[var(--tone-ink-faint)]"
             />
           </Menu.SubmenuTrigger>
           <Menu.Portal container={portal.container}>
@@ -310,7 +310,7 @@ function renderSplitButtonMenuItems(
           item.onSelect?.();
         }}
         className={toneCn(
-          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
           item.destructive
             ? "text-[var(--tone-danger-ink)] data-[highlighted]:bg-[var(--tone-danger-soft)]"
             : "text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
@@ -602,7 +602,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             : undefined
         }
         className={toneCn(
-          "tone-focus tone-pressable tone-press-icon tone-touch-target relative z-10 inline-flex shrink-0 items-center justify-center rounded-e-[var(--tone-radius-md)]",
+          "tone-focus tone-pressable tone-press-icon tone-chevron-host tone-touch-target relative z-0 inline-flex shrink-0 items-center justify-center rounded-e-[var(--tone-radius-md)] focus-visible:z-10",
           SPLIT_BUTTON_TRIGGER_SIZE[size],
           SPLIT_BUTTON_SEGMENT_INTERACTION[variant],
           menuOpen &&
@@ -625,10 +625,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           size={size === "lg" ? 15 : 13}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className={toneCn(
-            "transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-            menuOpen && "rotate-180"
-          )}
+          className="tone-chevron"
         />
       </button>
     );
@@ -667,7 +664,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             onPrimaryClick?.(e);
           }}
           className={toneCn(
-            "tone-focus tone-pressable tone-touch-target relative z-10 inline-flex items-center justify-center rounded-s-[var(--tone-radius-md)] whitespace-nowrap",
+            "tone-focus tone-pressable tone-touch-target relative z-0 inline-flex items-center justify-center rounded-s-[var(--tone-radius-md)] whitespace-nowrap focus-visible:z-10",
             SPLIT_BUTTON_PRIMARY_SIZE[size],
             SPLIT_BUTTON_SEGMENT_INTERACTION[variant],
             isPrimaryDisabled
@@ -684,8 +681,8 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         >
           <span
             className={toneCn(
-              "inline-flex items-center justify-center gap-[inherit]",
-              loading && "invisible"
+              "inline-flex items-center justify-center gap-[inherit] transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+              loading && "opacity-0"
             )}
           >
             {children}
@@ -693,7 +690,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           {loading && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+              className="tone-pop-in pointer-events-none absolute inset-0 flex items-center justify-center"
             >
               <ToneSpinner
                 size={size === "lg" ? "md" : "sm"}
@@ -708,7 +705,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         <span
           aria-hidden="true"
           className={toneCn(
-            "relative z-10 my-1.5 w-px shrink-0 self-stretch",
+            "relative z-0 my-1.5 w-px shrink-0 self-stretch",
             SPLIT_BUTTON_DIVIDER_VARIANT[variant]
           )}
         />

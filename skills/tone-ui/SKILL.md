@@ -9,7 +9,7 @@ metadata:
   version: "1.3.0"
   systemId: TN-BRAND-111
   ssot: https://tonenote.chendahuang.com
-  contentHash: "13b26d5ece33d131"
+  contentHash: "aa796912fa1063eb"
   syncScript: scripts/tone.mjs
   compatibility: Node 18+ CLI; CDP Node 22+ & Chrome
 ---

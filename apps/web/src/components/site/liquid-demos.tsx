@@ -423,7 +423,7 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setConfirmed(false)}
-            className="tone-touch-target tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+            className="tone-pressable tone-touch-target tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
           >
             <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span>{t("重新演示", "Reset")}</span>
@@ -601,31 +601,44 @@ function SwitchDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
   const [alerts, setAlerts] = React.useState(true);
   const [previews, setPreviews] = React.useState(true);
-  const [strictMode, setStrictMode] = React.useState(false);
+  const [autoDeploy, setAutoDeploy] = React.useState(true);
+  const [strictMode, setStrictMode] = React.useState(true);
 
   return (
     <div className="w-full max-w-sm divide-y divide-[var(--tone-border-subtle)]">
-      <div className="px-4 py-3.5">
+      <div className="px-4 py-3">
         <ToneSwitch
           checked={alerts}
           onCheckedChange={setAlerts}
           label={t("部署异常通知", "Deployment alerts")}
         />
       </div>
-      <div className="px-4 py-3.5">
+      <div className="px-4 py-3">
         <ToneSwitch
+          tone="accent"
           checked={previews}
           onCheckedChange={setPreviews}
           label={t("分支预览链接", "Branch preview URLs")}
         />
       </div>
-      <div className="px-4 py-3.5">
+      <div className="px-4 py-3">
         <ToneSwitch
+          tone="success"
+          checked={autoDeploy}
+          onCheckedChange={setAutoDeploy}
+          label={t("预览环境自动部署", "Preview Deployments")}
+        />
+      </div>
+      <div className="px-4 py-3">
+        <ToneSwitch
+          tone="danger"
           checked={strictMode}
           onCheckedChange={setStrictMode}
-          disabled
           label={t("严格审计日志", "Strict audit trail")}
         />
+      </div>
+      <div className="px-4 py-3">
+        <ToneSwitch checked={false} disabled label={t("禁用态", "Disabled")} />
       </div>
     </div>
   );
@@ -691,6 +704,29 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
           label={t("删除工作区（仅所有者）", "Delete workspace (owner only)")}
         />
       </div>
+      <div className="mt-4 space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-3.5">
+        <ToneCheckbox
+          variant="card"
+          checked={manageDeploy}
+          onCheckedChange={setManageDeploy}
+          size="md"
+          label={t("预览环境自动部署", "Preview Deployments")}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneCheckbox
+            variant="pill"
+            checked={readLogs}
+            onCheckedChange={setReadLogs}
+            label={t("读取运行日志", "Read runtime logs")}
+          />
+          <ToneCheckbox
+            variant="pill"
+            checked={editSecrets}
+            onCheckedChange={setEditSecrets}
+            label={t("部署异常通知", "Deployment alerts")}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -702,9 +738,22 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
 function SelectDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
   const [region, setRegion] = React.useState("hnd1");
+  const options = React.useMemo(
+    () => [
+      { value: "hnd1", label: t("东京 · hnd1（18 ms）", "Tokyo · hnd1 (18 ms)") },
+      { value: "sin1", label: t("新加坡 · sin1（24 ms）", "Singapore · sin1 (24 ms)") },
+      { value: "fra1", label: t("法兰克福 · fra1（31 ms）", "Frankfurt · fra1 (31 ms)") },
+      {
+        value: "sfo1",
+        label: t("旧金山 · sfo1（维护中）", "San Francisco · sfo1 (Maintenance)"),
+        disabled: true,
+      },
+    ],
+    [t]
+  );
 
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-md space-y-3.5">
       <div className="space-y-1.5">
         <label className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
           {t("主部署区域", "Primary region")}
@@ -715,16 +764,29 @@ function SelectDemo({ locale }: { locale: Locale }) {
           onValueChange={setRegion}
           size="md"
           placeholder={t("选择区域", "Choose region")}
-          options={[
-            { value: "hnd1", label: t("东京 · hnd1（18 ms）", "Tokyo · hnd1 (18 ms)") },
-            { value: "sin1", label: t("新加坡 · sin1（24 ms）", "Singapore · sin1 (24 ms)") },
-            { value: "fra1", label: t("法兰克福 · fra1（31 ms）", "Frankfurt · fra1 (31 ms)") },
-            {
-              value: "sfo1",
-              label: t("旧金山 · sfo1（维护中）", "San Francisco · sfo1 (Maintenance)"),
-              disabled: true,
-            },
-          ]}
+          options={options}
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--tone-border-subtle)] pt-3.5 sm:grid-cols-2">
+        <ToneSelect
+          surface="soft"
+          locale={locale}
+          value={region}
+          onValueChange={setRegion}
+          size="sm"
+          ariaLabel="soft"
+          placeholder={t("选择区域", "Choose region")}
+          options={options}
+        />
+        <ToneSelect
+          surface="underline"
+          locale={locale}
+          value={region}
+          onValueChange={setRegion}
+          size="sm"
+          ariaLabel="underline"
+          placeholder={t("选择区域", "Choose region")}
+          options={options}
         />
       </div>
     </div>
@@ -1061,6 +1123,21 @@ function InputDemo({ locale }: { locale: Locale }) {
             className="font-mono"
           />
         </div>
+
+        {/* Surface Variants */}
+        <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--tone-border-subtle)] pt-3.5 sm:grid-cols-3">
+          {(["soft", "ghost", "underline"] as const).map((surface) => (
+            <ToneInput
+              key={surface}
+              locale={locale}
+              size="sm"
+              surface={surface}
+              defaultValue={surface}
+              aria-label={surface}
+              placeholder={surface}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -1148,7 +1225,7 @@ function PopoverDemo({ locale }: { locale: Locale }) {
                 setOnlyProd(false);
                 setOnlyFailed(false);
               }}
-              className="tone-touch-target tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+              className="tone-pressable tone-touch-target tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               {t("重置", "Reset")}
             </button>
@@ -1185,10 +1262,10 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
       <ToneDropdownMenu
         locale={locale}
         trigger={
-          <ToneButton variant="secondary" size="md">
+          <ToneButton variant="secondary" size="md" className="tone-chevron-host">
             <span>{t("项目操作", "Project actions")}</span>
             <ChevronDown
-              className="size-3.5 text-[var(--tone-ink-muted)]"
+              className="tone-chevron size-3.5 text-[var(--tone-ink-muted)]"
               strokeWidth={1.5}
               absoluteStrokeWidth
             />

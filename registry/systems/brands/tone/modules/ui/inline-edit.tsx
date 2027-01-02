@@ -405,7 +405,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                       }
                     }}
                     className={toneCn(
-                      "tone-input-focus col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                      "tone-input-focus col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] placeholder:text-[var(--tone-ink-faint)]",
                       errorMessage
                         ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                         : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
@@ -453,7 +453,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                       }
                     }}
                     className={toneCn(
-                      "tone-input-focus col-start-1 row-start-1 w-full min-w-[4ch] rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                      "tone-input-focus col-start-1 row-start-1 w-full min-w-[4ch] rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] placeholder:text-[var(--tone-ink-faint)]",
                       errorMessage
                         ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                         : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
@@ -509,7 +509,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                   absoluteStrokeWidth
                   aria-hidden="true"
                   className={toneCn(
-                    "pointer-events-none shrink-0 text-[var(--tone-ink-faint)] opacity-0 transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none),(pointer:coarse)]:opacity-100",
+                    "pointer-events-none shrink-0 translate-x-0.5 text-[var(--tone-ink-faint)] opacity-0 transition-[opacity,translate] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:translate-x-0 motion-reduce:transition-opacity [@media(hover:none),(pointer:coarse)]:translate-x-0 [@media(hover:none),(pointer:coarse)]:opacity-100",
                     multiline && "absolute top-1.5 end-1.5"
                   )}
                 />
@@ -586,16 +586,21 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                           onClick={() => void commitEditing()}
                           className="tone-pressable tone-press-icon tone-bevel-cta tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-concentric)] border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                         >
-                          {saving ? (
-                            <ToneSpinner
-                              size="xs"
-                              role="presentation"
-                              aria-hidden="true"
-                              className="text-current"
-                            />
-                          ) : (
-                            <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                          )}
+                          <span
+                            key={saving ? "saving" : "save"}
+                            className="tone-swap-in inline-flex items-center justify-center"
+                          >
+                            {saving ? (
+                              <ToneSpinner
+                                size="xs"
+                                role="presentation"
+                                aria-hidden="true"
+                                className="text-current"
+                              />
+                            ) : (
+                              <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                            )}
+                          </span>
                         </button>
                       </ToneGlassSurfaceProvider>
                     </div>

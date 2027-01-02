@@ -364,7 +364,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           onKeyDown={handleKeyDown}
           style={{ width: `${width}px`, aspectRatio: `${VB_W} / ${VB_H}` }}
           className={toneCn(
-            "tone-focus relative max-w-full shrink touch-none rounded-[var(--tone-radius-xl)] outline-none",
+            "tone-focus group relative max-w-full shrink touch-none rounded-[var(--tone-radius-xl)] outline-none",
             effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
           )}
         >
@@ -403,6 +403,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
                 strokeOpacity={tk.major ? 0.72 : 0.42}
                 strokeWidth={tk.major ? 1.15 : 0.9}
                 strokeLinecap="round"
+                className="transition-[stroke,stroke-opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]"
               />
             ))}
 
@@ -462,7 +463,12 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
           >
             <span
               data-dragging={dragging ? "true" : undefined}
-              className="tone-slider-thumb block h-full w-full rounded-full border border-[var(--tone-control-thumb-border)] shadow-[var(--tone-control-thumb-shadow)]"
+              className={toneCn(
+                "tone-slider-thumb block h-full w-full rounded-full border border-[var(--tone-control-thumb-border)] shadow-[var(--tone-control-thumb-shadow)]",
+                !effectiveDisabled &&
+                  !readOnly &&
+                  "group-hover:border-[var(--tone-border-hover)] group-hover:shadow-[var(--tone-shadow-sm)]"
+              )}
             />
           </span>
         </div>

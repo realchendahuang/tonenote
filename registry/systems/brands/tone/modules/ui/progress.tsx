@@ -15,13 +15,17 @@ import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneProgressTone =
+  | "default"
   | "neutral"
   | "accent"
   | "info"
   | "success"
   | "warning"
   | "destructive"
+  | "danger"
   | "ai";
+
+type ResolvedProgressTone = Exclude<ToneProgressTone, "default" | "danger">;
 
 export interface ToneProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value?: number;
@@ -36,7 +40,7 @@ export interface ToneProgressProps extends React.HTMLAttributes<HTMLDivElement> 
   className?: string;
 }
 
-const PROGRESS_FILL_MAP: Record<ToneProgressTone, string> = {
+const PROGRESS_FILL_MAP: Record<ResolvedProgressTone, string> = {
   neutral: "var(--tone-primary)",
   accent: "var(--tone-accent)",
   info: "var(--tone-info)",
@@ -77,7 +81,9 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
     const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
     const clampedValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value)) : 0;
     const pct = (clampedValue / safeMax) * 100;
-    const fill = PROGRESS_FILL_MAP[tone] ?? PROGRESS_FILL_MAP.neutral;
+    const resolvedTone: ResolvedProgressTone =
+      tone === "default" ? "neutral" : tone === "danger" ? "destructive" : tone;
+    const fill = PROGRESS_FILL_MAP[resolvedTone] ?? PROGRESS_FILL_MAP.neutral;
     // Avoid overriding BaseProgress.Label association when visible `label` is rendered
     const resolvedAriaLabel = label
       ? undefined
@@ -92,7 +98,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
         value={indeterminate ? null : clampedValue}
         max={safeMax}
         aria-label={resolvedAriaLabel}
-        data-tone={tone}
+        data-tone={resolvedTone}
         data-size={size}
         data-indeterminate={indeterminate ? "true" : undefined}
         className={toneCn("w-full min-w-0 space-y-1.5", className)}

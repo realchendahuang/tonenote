@@ -568,7 +568,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={action.onRun}
                           className={toneCn(
-                            "tone-focus tone-pressable tone-press-icon relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] max-md:h-9 max-md:w-9",
+                            "tone-focus tone-pressable tone-press-icon relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] max-md:h-9 max-md:w-9",
                             action.active
                               ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border)] ring-inset"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -616,7 +616,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
                   }}
                   placeholder={isZh ? "https://example.com" : "https://example.com"}
                   aria-label={isZh ? "链接地址" : "Link URL"}
-                  className="tone-focus h-7 min-w-[160px] flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
+                  className="tone-focus h-7 min-w-[160px] flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] sm:text-[length:var(--tone-text-sm)]"
                 />
                 <ToneButton variant="primary" size="xs" onClick={applyLink}>
                   <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

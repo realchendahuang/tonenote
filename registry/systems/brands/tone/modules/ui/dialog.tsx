@@ -283,7 +283,7 @@ export function ToneDialog({
         disabled={closeDisabled}
         onClick={handleClose}
         aria-label={isZh ? "关闭对话框" : "Close dialog"}
-        className="tone-overlay-close tone-touch-target shrink-0"
+        className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
       >
         <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
       </ToneButton>
@@ -296,7 +296,7 @@ export function ToneDialog({
             size="icon-sm"
             disabled={closeDisabled}
             aria-label={isZh ? "关闭对话框" : "Close dialog"}
-            className="tone-overlay-close tone-touch-target shrink-0"
+            className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
           />
         }
       >
@@ -311,7 +311,7 @@ export function ToneDialog({
             size="icon-sm"
             disabled={closeDisabled}
             aria-label={isZh ? "关闭对话框" : "Close dialog"}
-            className="tone-overlay-close tone-touch-target shrink-0"
+            className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
           />
         }
       >

@@ -398,21 +398,22 @@ function PaginationDemo({ locale }: { locale: Locale }) {
 function StepperDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
   const [step, setStep] = React.useState(1);
+  const steps = [
+    {
+      id: "source",
+      label: t("选择仓库", "Repository"),
+      meta: "GitHub",
+    },
+    { id: "build", label: t("构建配置", "Build"), meta: "Vite 8" },
+    { id: "deploy", label: t("部署上线", "Deploy"), meta: "Workers" },
+  ];
   return (
     <div className="w-full max-w-lg space-y-4">
-      <ToneStepper
-        currentIndex={step}
-        onStepClick={setStep}
-        steps={[
-          {
-            id: "source",
-            label: t("选择仓库", "Repository"),
-            meta: "GitHub",
-          },
-          { id: "build", label: t("构建配置", "Build"), meta: "Vite 8" },
-          { id: "deploy", label: t("部署上线", "Deploy"), meta: "Workers" },
-        ]}
-      />
+      <ToneStepper currentIndex={step} onStepClick={setStep} steps={steps} />
+      <div className="space-y-3 border-t border-[var(--tone-border-subtle)] pt-3.5">
+        <ToneStepper variant="card" currentIndex={step} onStepClick={setStep} steps={steps} />
+        <ToneStepper variant="compact" currentIndex={step} onStepClick={setStep} steps={steps} />
+      </div>
       <div className="flex justify-center gap-2">
         <ToneButton
           variant="secondary"

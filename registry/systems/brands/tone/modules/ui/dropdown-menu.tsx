@@ -23,7 +23,15 @@ import { ToneKbd } from "./kbd";
 import { ToneSheet } from "./sheet";
 
 function ToneMenuCheckGlyph() {
-  return <Check size={11} strokeWidth={2.2} absoluteStrokeWidth aria-hidden="true" />;
+  return (
+    <Check
+      size={11}
+      strokeWidth={2.2}
+      absoluteStrokeWidth
+      aria-hidden="true"
+      className="tone-mark-pop"
+    />
+  );
 }
 
 function ToneMenuCheckboxBox({
@@ -36,8 +44,9 @@ function ToneMenuCheckboxBox({
   return (
     <span
       aria-hidden="true"
+      data-checked={checked ? "" : undefined}
       className={toneCn(
-        "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)]",
+        "tone-check-box inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border",
         checked
           ? "border-[var(--tone-accent-solid)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
           : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
@@ -114,7 +123,7 @@ export function renderToneMobileMenuSheetItems(
               item.onCheckedChange?.(!item.checked);
               item.onSelect?.();
             }}
-            className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="tone-focus tone-pressable tone-press-card tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
@@ -142,6 +151,7 @@ export function renderToneMobileMenuSheetItems(
                   key={opt.value}
                   type="button"
                   data-slot="menu-sheet-item"
+                  data-checked={selected ? "" : undefined}
                   disabled={Boolean(item.disabled || opt.disabled)}
                   onClick={() => {
                     if (item.disabled || opt.disabled) return;
@@ -149,7 +159,7 @@ export function renderToneMobileMenuSheetItems(
                     item.onValueChange?.(opt.value);
                     onClose();
                   }}
-                  className="tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="tone-focus tone-pressable tone-press-card tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {opt.icon && <span className="shrink-0 opacity-75">{opt.icon}</span>}
@@ -160,7 +170,7 @@ export function renderToneMobileMenuSheetItems(
                       size={15}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
-                      className="shrink-0 text-[var(--tone-ink)]"
+                      className="tone-mark-pop shrink-0 text-[var(--tone-ink)]"
                     />
                   )}
                 </button>
@@ -197,7 +207,7 @@ export function renderToneMobileMenuSheetItems(
             item.onSelect?.();
           }}
           className={toneCn(
-            "tone-focus tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-40",
+            "tone-focus tone-pressable tone-press-card tone-tap-highlight-none flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[length:var(--tone-text-base)] font-medium disabled:cursor-not-allowed disabled:opacity-40",
             item.destructive
               ? "text-[var(--tone-danger-ink)] active:bg-[var(--tone-danger-soft)]"
               : "text-[var(--tone-ink)] active:bg-[var(--tone-bg-hover)]"
@@ -272,7 +282,7 @@ export function renderToneBaseMenuItems(
             item.onSelect?.();
           }}
           className={toneCn(
-            "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+            "tone-focus tone-pressable tone-press-card flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none data-[highlighted]:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
             item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
           )}
         >
@@ -312,7 +322,7 @@ export function renderToneBaseMenuItems(
                 value={opt.value}
                 disabled={Boolean(item.disabled || opt.disabled)}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                  "tone-focus tone-pressable tone-press-card flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none data-[highlighted]:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                   item.disabled || opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
@@ -323,7 +333,12 @@ export function renderToneBaseMenuItems(
                 <span className="flex shrink-0 items-center gap-2">
                   {opt.shortcut && <ToneKbd>{opt.shortcut}</ToneKbd>}
                   <Menu.RadioItemIndicator className="inline-flex items-center justify-center text-[var(--tone-ink)]">
-                    <Check size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <Check
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      className="tone-mark-pop"
+                    />
                   </Menu.RadioItemIndicator>
                 </span>
               </Menu.RadioItem>
@@ -338,7 +353,7 @@ export function renderToneBaseMenuItems(
           <Menu.SubmenuTrigger
             disabled={item.disabled}
             className={toneCn(
-              "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+              "tone-focus tone-pressable tone-press-card tone-nudge-host group flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
               item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
             )}
           >
@@ -350,7 +365,7 @@ export function renderToneBaseMenuItems(
               size={13}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]"
+              className="tone-rtl-flip tone-nudge shrink-0 text-[var(--tone-ink-faint)] group-data-[highlighted]:text-[var(--tone-ink-secondary)] group-data-[popup-open]:text-[var(--tone-ink-secondary)]"
             />
           </Menu.SubmenuTrigger>
           <Menu.Portal container={portal.container}>
@@ -397,7 +412,7 @@ export function renderToneBaseMenuItems(
           item.onSelect?.();
         }}
         className={toneCn(
-          "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] outline-none transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+          "tone-focus tone-pressable tone-press-card flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] outline-none [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
           item.destructive
             ? "text-[var(--tone-danger-ink)] data-[highlighted]:bg-[var(--tone-danger-soft)]"
             : "text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-bg-hover)]",

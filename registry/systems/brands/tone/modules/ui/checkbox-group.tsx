@@ -182,6 +182,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   htmlFor={itemId}
                   className={toneCn(
                     "tone-pressable tone-press-card flex justify-between gap-3 rounded-[var(--tone-radius-lg)] border px-3 py-[var(--tone-row-py)] select-none [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                    !itemDisabled && "tone-lift",
                     opt.description ? "items-start" : "items-center",
                     hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
@@ -247,7 +248,7 @@ export const ToneCheckboxGroup = React.forwardRef<HTMLDivElement, ToneCheckboxGr
                   id={itemLabelId}
                   htmlFor={itemId}
                   className={toneCn(
-                    "tone-control-row-body min-w-0 select-none",
+                    "tone-control-row-body min-w-0 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] select-none",
                     itemDisabled
                       ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"
                       : "cursor-pointer text-[var(--tone-ink)]"

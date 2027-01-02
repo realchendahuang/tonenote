@@ -43,6 +43,7 @@
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   .tone-glass-floating {
   border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-popover);
 }
 
 /* Scroll-Aware Header: Flush & Invisible at Rest, Crisp Solid Surface + Hairline Rail on Scroll */
@@ -92,11 +93,11 @@
     display: none;
   }
 
-  /* Tactile Press Magnifying Lens on Active Switch & Slider Drag (Semantic Tokens Only) */
+  /* Tactile Press Magnifying Lens on Active Switch & Slider Drag (Semantic Tokens Only, Polarity-Safe) */
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
   .tone-slider-thumb[data-dragging=""] {
-    background-color: color-mix(in srgb, var(--tone-bg-surface) 78%, transparent);
+    background-color: color-mix(in srgb, var(--tone-neutral-0) 88%, transparent);
     border-color: var(--tone-border-control);
     box-shadow: var(--tone-shadow-sm);
     -webkit-backdrop-filter: blur(2px) saturate(140%);
@@ -109,11 +110,48 @@
       .tone-slider-thumb[data-dragging="true"],
       .tone-slider-thumb[data-dragging=""]
     ) {
-    background-color: color-mix(in srgb, var(--tone-bg-elevated) 78%, transparent);
+    background-color: color-mix(in srgb, var(--tone-neutral-50) 88%, transparent);
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-switch:is(
+      [data-state="checked"],
+      [data-checked="true"],
+      [data-checked=""],
+      [aria-checked="true"]
+    ):active:not(:disabled)
+    .tone-switch-thumb {
+    background-color: color-mix(
+      in srgb,
+      var(--tone-switch-thumb-checked, var(--tone-neutral-0)) 88%,
+      transparent
+    );
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-switch[data-tone="primary"]:is(
+      [data-state="checked"],
+      [data-checked="true"],
+      [data-checked=""],
+      [aria-checked="true"]
+    ):active:not(:disabled)
+    .tone-switch-thumb {
+    background-color: color-mix(in srgb, var(--tone-ink-on-primary) 88%, transparent);
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-switch:is([data-tone="success"], [data-tone="danger"], [aria-invalid="true"]):is(
+      [data-state="checked"],
+      [data-checked="true"],
+      [data-checked=""],
+      [aria-checked="true"]
+    ):active:not(:disabled)
+    .tone-switch-thumb {
+    background-color: color-mix(in srgb, var(--tone-neutral-0) 88%, transparent);
   }
 
   /* Canonical 4-Layer Progressive Feathered Edge Blur (Mount as -z-10 Sibling Inside Sticky Headers / Docks) */
@@ -359,6 +397,7 @@
   .tone-glass-pill-active {
   background-color: var(--tone-bg-elevated);
   border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
 }
 
 /* Smooth cross-browser proximity lens magnification on tab/segmented labels under the droplet */
@@ -428,7 +467,7 @@
 }
 
 [data-tone-surface="solid"]
-  .tone-switch[aria-invalid="true"]:is(
+  .tone-switch:is([data-tone="success"], [data-tone="danger"], [aria-invalid="true"]):is(
     [data-state="checked"],
     [data-checked="true"],
     [data-checked=""],

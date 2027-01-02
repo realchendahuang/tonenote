@@ -233,10 +233,11 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                   }
                   transition={chipEnterTx}
                   className={toneCn(
-                    "inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-concentric)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                    "inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-concentric)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-[border-color,background-color,color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                     isArmed
                       ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]",
+                    !isArmed && !effectiveDisabled && "hover:border-[var(--tone-border-hover)]"
                   )}
                 >
                   <span className="truncate">{tag}</span>
@@ -253,7 +254,12 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                         );
                       }
                     }}
-                    className="tone-focus inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)] disabled:cursor-not-allowed [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
+                    className={toneCn(
+                      "tone-focus tone-pressable tone-press-icon inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] disabled:cursor-not-allowed [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6",
+                      isArmed
+                        ? "text-[var(--tone-danger-ink)] hover:bg-[var(--tone-bg-hover)]"
+                        : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    )}
                   >
                     <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>

@@ -1291,32 +1291,34 @@ export function Example() {
     ],
     renderDemo: (locale) => {
       const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
+      const events = [
+        {
+          id: "1",
+          title: t("ToneNote 同步服务 3.4.2 已生效", "ToneNote sync 3.4.2 live"),
+          time: t("今天 09:14", "Today 09:14"),
+          detail: "7d3c9b4 · cn-northwest-1",
+          tone: "success" as const,
+        },
+        {
+          id: "2",
+          title: t("46 个工作区同步校验完成", "46 workspaces verified"),
+          time: t("今天 09:08", "Today 09:08"),
+          detail: t("1,482 篇文档 · 37 ms P95", "1,482 docs · 37 ms P95"),
+          tone: "info" as const,
+        },
+        {
+          id: "3",
+          title: t("旧版归档策略已生效", "Legacy archive policy enabled"),
+          time: t("昨天 16:42", "Yesterday 16:42"),
+          tone: "neutral" as const,
+        },
+      ];
       return (
-        <div className="w-full max-w-md">
-          <ToneTimeline
-            items={[
-              {
-                id: "1",
-                title: t("ToneNote 同步服务 3.4.2 已生效", "ToneNote sync 3.4.2 live"),
-                time: t("今天 09:14", "Today 09:14"),
-                detail: "7d3c9b4 · cn-northwest-1",
-                tone: "success",
-              },
-              {
-                id: "2",
-                title: t("46 个工作区同步校验完成", "46 workspaces verified"),
-                time: t("今天 09:08", "Today 09:08"),
-                detail: t("1,482 篇文档 · 37 ms P95", "1,482 docs · 37 ms P95"),
-                tone: "info",
-              },
-              {
-                id: "3",
-                title: t("旧版归档策略已生效", "Legacy archive policy enabled"),
-                time: t("昨天 16:42", "Yesterday 16:42"),
-                tone: "neutral",
-              },
-            ]}
-          />
+        <div className="w-full max-w-md space-y-5">
+          <ToneTimeline variant="card" currentId="2" items={events} />
+          <div className="border-t border-[var(--tone-border-subtle)] pt-4">
+            <ToneTimeline variant="compact" items={events.slice(0, 2)} />
+          </div>
         </div>
       );
     },

@@ -6,7 +6,7 @@ import { useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
-import { TONE_DURATIONS, TONE_EASE_OUT, TONE_ERROR_SHAKE } from "../motion-tokens";
+import { TONE_ERROR_SHAKE, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
@@ -53,11 +53,7 @@ function OtpSlotFrame({
     const prev = prevCharRef.current;
     prevCharRef.current = char;
     if (reduced || !char || char === prev || !slotScope.current) return;
-    const controls = animateSlot(
-      slotScope.current,
-      { scale: [0.94, 1] },
-      { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT }
-    );
+    const controls = animateSlot(slotScope.current, { scale: [0.9, 1] }, TONE_SPRING_SNAPPY);
     return () => {
       controls.stop();
     };
@@ -272,14 +268,21 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                     }
                     data-invalid={hasError ? "true" : undefined}
                     data-disabled={effectiveDisabled ? "true" : undefined}
+                    data-filled={currentValue[idx] ? "true" : undefined}
                     aria-invalid={hasError ? true : undefined}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none focus:z-10 sm:text-[length:var(--tone-text-base)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                       length > 6
                         ? "w-8 sm:w-[var(--tone-control-h-md)]"
                         : "w-[var(--tone-control-h-md)]",
-                      !hasError && completeFlash && "border-[var(--tone-success)]"
+                      !hasError &&
+                        !completeFlash &&
+                        Boolean(currentValue[idx]) &&
+                        "border-[var(--tone-border-strong)]",
+                      !hasError &&
+                        completeFlash &&
+                        "border-[var(--tone-success)] shadow-[var(--tone-shadow-xs)]"
                     )}
                   />
                 </OtpSlotFrame>

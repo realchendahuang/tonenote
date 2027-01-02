@@ -318,7 +318,8 @@ export const ToneMobileNavStack = React.forwardRef<HTMLDivElement, ToneMobileNav
             aria-label={topEntry.title}
             className={toneCn(
               "absolute inset-0 z-10 flex h-full w-full min-w-0 flex-col bg-[var(--tone-bg)]",
-              stack.length > 1 && "shadow-[var(--tone-shadow-lg)]"
+              stack.length > 1 &&
+                "border-s border-[var(--tone-border-subtle)] shadow-[var(--tone-shadow-lg)]"
             )}
           >
             {/* Subtle interactive start-edge grab zone indicator */}

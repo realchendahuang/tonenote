@@ -229,7 +229,7 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
               onClick={handleDismiss}
               aria-label={isZh ? "关闭横幅" : "Dismiss banner"}
               className={toneCn(
-                "tone-overlay-close tone-touch-target",
+                "tone-overlay-close tone-press-icon tone-touch-target",
                 isSolid && "text-current hover:bg-current/15 hover:text-current"
               )}
             >

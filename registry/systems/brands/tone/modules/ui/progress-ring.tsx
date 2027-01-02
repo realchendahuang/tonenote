@@ -16,12 +16,14 @@ import { ToneRollingNumber } from "./rolling-number";
 export type ToneProgressRingSize = "xs" | "sm" | "md" | "lg";
 
 export type ToneProgressRingTone =
+  | "default"
   | "neutral"
   | "accent"
   | "info"
   | "success"
   | "warning"
   | "destructive"
+  | "danger"
   | "ai"
   | "completion"
   | "usage";
@@ -75,6 +77,8 @@ type ResolvedRingTone =
   | "ai";
 
 function resolveProgressRingTone(tone: ToneProgressRingTone, pct: number): ResolvedRingTone {
+  if (tone === "default") return "neutral";
+  if (tone === "danger") return "destructive";
   if (tone === "completion") {
     if (pct >= 75) return "success";
     if (pct >= 40) return "warning";

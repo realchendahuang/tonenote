@@ -6,7 +6,12 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import {
+  resolveToneTransition,
+  TONE_EXIT_TRANSITION,
+  TONE_SPRING_SNAPPY,
+  toneOverlayMotion,
+} from "../motion-tokens";
 import { TonePortal, useModalStack } from "../portal";
 import {
   isImeComposing,
@@ -270,7 +275,6 @@ export const ToneMentionInput = React.forwardRef<
   const locale = useToneLocale(localeProp);
   const isZh = isToneZhLocale(locale);
   const motionMode = useToneMotionMode();
-  const reduced = motionMode !== "normal";
   const popupEnterTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const popupExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
 
@@ -610,6 +614,8 @@ export const ToneMentionInput = React.forwardRef<
     inputClassName
   );
 
+  const popupMotion = toneOverlayMotion(popupPos.flipped ? "top" : "bottom", motionMode);
+
   return (
     <div
       ref={wrapperRef}
@@ -647,22 +653,9 @@ export const ToneMentionInput = React.forwardRef<
             >
               <motion.div
                 data-tone-glass-surface="true"
-                initial={
-                  reduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.96, y: popupPos.flipped ? 5 : -5 }
-                }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={
-                  reduced
-                    ? { opacity: 0, transition: popupExitTx }
-                    : {
-                        opacity: 0,
-                        scale: 0.97,
-                        y: popupPos.flipped ? 3 : -3,
-                        transition: popupExitTx,
-                      }
-                }
+                initial={{ ...popupMotion.initial }}
+                animate={{ ...popupMotion.animate }}
+                exit={{ ...popupMotion.exit, transition: popupExitTx }}
                 transition={popupEnterTx}
                 style={{
                   fontFamily: "var(--tone-font-sans)",
@@ -729,7 +722,7 @@ export const ToneMentionInput = React.forwardRef<
                                 }}
                                 onClick={() => applyMention(item)}
                                 className={toneCn(
-                                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                                  "tone-focus tone-pressable flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                                   highlighted
                                     ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
                                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

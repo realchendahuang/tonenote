@@ -88,7 +88,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                   item.onClick?.();
                 }}
                 className={toneCn(
-                  "tone-focus tone-tap-highlight-none tone-pressable relative flex min-h-[44px] min-w-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1.5 hover:bg-[var(--tone-bg-hover)]",
+                  "tone-focus tone-tap-highlight-none tone-pressable tone-press-icon relative flex min-h-[44px] min-w-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[var(--tone-radius-md)] px-1.5 hover:bg-[var(--tone-bg-hover)]",
                   item.active
                     ? "text-[var(--tone-accent-ink)]"
                     : "text-[var(--tone-ink-secondary)]",
@@ -100,7 +100,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                   {item.badge !== undefined && item.badge !== false && (
                     <span
                       className={toneCn(
-                        "tone-tabular absolute -top-1.5 -end-2 inline-flex items-center justify-center bg-[var(--tone-accent-solid)] text-[length:var(--tone-text-xs)] leading-none font-semibold text-[var(--tone-ink-on-accent)]",
+                        "tone-pop-in tone-tabular absolute -top-1.5 -end-2 inline-flex items-center justify-center bg-[var(--tone-accent-solid)] text-[length:var(--tone-text-xs)] leading-none font-semibold text-[var(--tone-ink-on-accent)]",
                         item.badge === true
                           ? "h-2 w-2 rounded-full"
                           : "min-h-[16px] min-w-[16px] rounded-[var(--tone-radius-pill)] px-1"

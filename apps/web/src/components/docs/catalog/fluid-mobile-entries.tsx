@@ -1756,7 +1756,7 @@ function ListCellDemo({ locale }: { locale: Locale }) {
   const [wlan, setWlan] = React.useState(true);
 
   return (
-    <div className="w-full max-w-sm space-y-4">
+    <div className="w-full max-w-sm space-y-3">
       <ToneListGroup title={t("通用", "General")}>
         <ToneListCell
           leadingIcon={<Wifi size={15} strokeWidth={1.5} absoluteStrokeWidth />}
@@ -1769,21 +1769,23 @@ function ListCellDemo({ locale }: { locale: Locale }) {
           value={t("简体中文", "English")}
           onClick={() => undefined}
         />
+      </ToneListGroup>
+      <div className="tone-card p-1.5">
         <ToneListCell
+          variant="inset"
           leadingIcon={<Shield size={15} strokeWidth={1.5} absoluteStrokeWidth />}
           title={t("隐私与安全", "Privacy")}
           value={t("面容 ID", "Face ID")}
           onClick={() => undefined}
         />
-      </ToneListGroup>
-      <ToneListGroup>
-        <ToneListCell
-          title={t("退出登录", "Sign Out")}
-          destructive
-          showChevron={false}
-          onClick={() => undefined}
-        />
-      </ToneListGroup>
+      </div>
+      <ToneListCell
+        variant="card"
+        title={t("退出登录", "Sign Out")}
+        destructive
+        showChevron={false}
+        onClick={() => undefined}
+      />
     </div>
   );
 }

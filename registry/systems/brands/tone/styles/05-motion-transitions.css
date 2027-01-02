@@ -189,10 +189,13 @@
   inset: 0;
   border-radius: inherit;
   corner-shape: inherit;
+  will-change: transform;
   background: linear-gradient(
-    90deg,
+    100deg,
     transparent 0%,
-    var(--tone-skeleton-shimmer, rgba(255, 255, 255, 0.55)) 50%,
+    transparent 18%,
+    var(--tone-skeleton-shimmer) 50%,
+    transparent 82%,
     transparent 100%
   );
   animation: tone-skeleton-sweep var(--tone-dur-skeleton, 1600ms)
@@ -203,18 +206,6 @@
 [dir="rtl"] .tone-skeleton::after,
 .tone-skeleton[dir="rtl"]::after {
   animation-name: tone-skeleton-sweep-rtl;
-}
-
-.dark .tone-skeleton::after,
-[data-theme="dark"] .tone-skeleton::after,
-[data-tn-mode="dark"] .tone-skeleton::after,
-[data-tone-mode="dark"] .tone-skeleton::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--tone-skeleton-shimmer, rgba(255, 255, 255, 0.06)) 50%,
-    transparent 100%
-  );
 }
 
 /* Calm zero-CLS content reveal after skeleton exits (fails safe to opacity: 1 without @starting-style) */
@@ -580,6 +571,12 @@
   transform: translate3d(var(--tone-indicator-x, 0px), var(--tone-indicator-y, 0px), 0);
 }
 
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-indicator {
+  background-color: var(--tone-bg-elevated);
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
+}
+
 /* GPU-compositor only (transform + opacity): JS publishes --tone-indicator-x/y/w/h physically from left. */
 [data-tone-indicator-animated="true"] > .tone-indicator,
 .tone-indicator[data-tone-indicator-animated="true"] {
@@ -921,6 +918,11 @@
     translate: none !important;
   }
 
+  .tone-skeleton::after {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
   .tone-nudge-host:hover .tone-nudge {
     translate: none !important;
   }
@@ -930,6 +932,11 @@
 [data-tone-motion="instant"] .tone-rise-in,
 [data-tone-motion="instant"] .tone-swap-in {
   animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-skeleton::after {
+  display: none !important;
+  opacity: 0 !important;
 }
 
 [data-tone-motion="instant"] .tone-chevron,

@@ -342,7 +342,7 @@ export function ToneTour({
                     size="icon-sm"
                     onClick={() => onOpenChange(false)}
                     aria-label={isZh ? "关闭导览" : "Close tour"}
-                    className="tone-overlay-close tone-touch-target shrink-0"
+                    className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
                   >
                     <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </ToneButton>
@@ -368,15 +368,15 @@ export function ToneTour({
                         aria-current={isCurrent ? "step" : undefined}
                         aria-label={isZh ? `跳转到第 ${idx + 1} 步` : `Go to step ${idx + 1}`}
                         onClick={() => setStep(idx)}
-                        className="tone-focus tone-touch-target inline-flex h-5 cursor-pointer items-center justify-center rounded-full px-0.5"
+                        className="tone-focus tone-pressable tone-press-icon tone-touch-target group inline-flex h-5 cursor-pointer items-center justify-center rounded-full px-0.5"
                       >
                         <span
                           aria-hidden="true"
                           className={toneCn(
-                            "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+                            "h-1.5 transition-[width,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
                             isCurrent
                               ? "w-4 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
-                              : "w-1.5 rounded-full bg-[var(--tone-border-strong)]"
+                              : "w-1.5 rounded-full bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                           )}
                         />
                       </button>
@@ -415,6 +415,7 @@ export function ToneTour({
                   <ToneButton
                     variant="primary"
                     size="sm"
+                    className={!isLast ? "tone-nudge-host" : undefined}
                     onClick={() => {
                       if (isLast) {
                         onFinish?.();
@@ -430,7 +431,7 @@ export function ToneTour({
                         size={13}
                         strokeWidth={TONE_ICON_STROKE}
                         absoluteStrokeWidth
-                        className="tone-rtl-flip"
+                        className="tone-rtl-flip tone-nudge"
                       />
                     ) : null}
                   </ToneButton>

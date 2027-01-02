@@ -267,7 +267,7 @@ function LocaleGlyphKeycap({
     <span
       aria-hidden="true"
       className={toneCn(
-        "inline-flex shrink-0 items-center justify-center font-semibold leading-none tracking-[-0.02em] transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-instant)]",
+        "inline-flex shrink-0 items-center justify-center font-semibold leading-none tracking-[-0.02em] transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
         compact
           ? "size-6 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-xs)]"
           : "size-[30px] rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-xs)]",
@@ -493,10 +493,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         {resolvedShowChevron ? (
           <ChevronDown
             aria-hidden="true"
-            className={toneCn(
-              "size-3.5 shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)]",
-              side === "top" ? (open ? "" : "rotate-180") : open ? "rotate-180" : ""
-            )}
+            data-state={side === "top" ? (open ? "closed" : "open") : open ? "open" : "closed"}
+            className="tone-chevron size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
           />
@@ -505,7 +503,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
     );
 
     const triggerClasses = toneCn(
-      "tone-focus tone-pressable inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-micro)] disabled:cursor-not-allowed disabled:opacity-45",
+      "tone-focus tone-pressable inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] disabled:cursor-not-allowed disabled:opacity-45",
       variant === "icon"
         ? toneCn(
             "tone-touch-target text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]",
@@ -578,7 +576,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   handleSelect(opt.value);
                 }}
                 className={toneCn(
-                  "group tone-focus tone-pressable tone-touch-target flex w-full items-center gap-2.5 rounded-[var(--tone-radius-lg)] border text-start transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-45",
+                  "group tone-focus tone-pressable tone-touch-target flex w-full items-center gap-2.5 rounded-[var(--tone-radius-lg)] border text-start disabled:cursor-not-allowed disabled:opacity-45",
                   compact ? "min-h-[40px] px-2 py-1.5" : "min-h-[48px] px-2.5 py-2",
                   selected
                     ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
@@ -614,15 +612,17 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   showGlyph ? (
                     <span
                       aria-hidden="true"
-                      className="size-1.5 shrink-0 rounded-full bg-[var(--tone-primary)]"
+                      data-checked="true"
+                      className="tone-mark-pop size-1.5 shrink-0 rounded-full bg-[var(--tone-primary)]"
                     />
                   ) : (
                     <Check
                       aria-hidden="true"
+                      data-checked="true"
                       size={14}
                       strokeWidth={1.75}
                       absoluteStrokeWidth
-                      className="shrink-0 text-[var(--tone-ink)]"
+                      className="tone-mark-pop shrink-0 text-[var(--tone-ink)]"
                     />
                   )
                 ) : null}
@@ -723,7 +723,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   handleSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
+                  "tone-focus tone-touch-target relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-45",
                   size === "md" ? "h-8" : "h-7",
                   selected
                     ? "text-[var(--tone-ink)]"
@@ -771,10 +771,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                 >
                   <ChevronDown
                     aria-hidden="true"
-                    className={toneCn(
-                      "size-3.5 transition-transform duration-[var(--tone-dur-micro)]",
-                      open ? "rotate-180" : ""
-                    )}
+                    data-state={open ? "open" : "closed"}
+                    className="tone-chevron size-3.5"
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
                   />
@@ -1027,7 +1025,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                                       {opt.label}
                                     </bdi>
                                   </span>
-                                  <Menu.RadioItemIndicator className="inline-flex shrink-0 items-center justify-center text-[var(--tone-ink)]">
+                                  <Menu.RadioItemIndicator className="tone-mark-pop inline-flex shrink-0 items-center justify-center text-[var(--tone-ink)]">
                                     {showGlyph ? (
                                       <span
                                         aria-hidden="true"

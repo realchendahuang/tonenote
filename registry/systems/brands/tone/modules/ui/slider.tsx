@@ -245,7 +245,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           {!gradientBg && (
             <BaseSlider.Indicator
               style={{ backgroundColor: fillColor }}
-              className="rounded-[var(--tone-radius-pill)] transition-[background-color] duration-[var(--tone-dur-micro)]"
+              className="rounded-[var(--tone-radius-pill)] transition-[background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]"
             />
           )}
         </BaseSlider.Track>
@@ -268,6 +268,8 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               key={idx}
               ref={idx === 0 ? thumbRef : undefined}
               index={idx}
+              data-dragging={isDragging ? "true" : undefined}
+              data-orientation={orientation}
               aria-label={thumbAriaLabel}
               aria-labelledby={!isRange ? resolvedLabelledBy : undefined}
               aria-describedby={describedBy}
@@ -367,7 +369,10 @@ export function ToneSlider<T extends ToneSliderValue = number>({
                 e.preventDefault();
                 thumbRef.current?.focus();
               }}
-              className="font-medium text-[var(--tone-ink-secondary)]"
+              className={toneCn(
+                "font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                !effectiveDisabled && "cursor-pointer hover:text-[var(--tone-ink)]"
+              )}
             >
               {label}
             </label>

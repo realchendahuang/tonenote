@@ -60,7 +60,7 @@ export function ToneFontSizeControl<T extends number = ToneFontSizeStep>({
         >
           A-
         </ToneButton>
-        <span className="tone-tabular min-w-[40px] text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
+        <span className="tone-tabular min-w-[40px] text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] select-none">
           {size}px
         </span>
         <ToneButton

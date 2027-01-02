@@ -278,20 +278,25 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
               playBtnClass
             )}
           >
-            {playing ? (
-              <Pause
-                size={size === "sm" ? 13 : 15}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-              />
-            ) : (
-              <Play
-                size={size === "sm" ? 13 : 15}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                className="translate-x-[0.5px]"
-              />
-            )}
+            <span
+              key={playing ? "pause" : "play"}
+              className="tone-swap-in inline-flex items-center justify-center"
+            >
+              {playing ? (
+                <Pause
+                  size={size === "sm" ? 13 : 15}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                />
+              ) : (
+                <Play
+                  size={size === "sm" ? 13 : 15}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="translate-x-[0.5px]"
+                />
+              )}
+            </span>
           </button>
 
           {/* Interactive Waveform Scrubber */}
@@ -367,6 +372,20 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                 />
               );
             })}
+            <span
+              aria-hidden="true"
+              data-dragging={dragging ? "true" : undefined}
+              style={{
+                insetInlineStart: `clamp(2px, calc(${(progress * 100).toFixed(2)}% - 2px), calc(100% - 6px))`,
+              }}
+              className={toneCn(
+                "pointer-events-none absolute inset-y-0.5 w-1 rounded-[var(--tone-radius-pill)] ring-1 ring-[var(--tone-bg-surface)] transition-[opacity,scale] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)]",
+                activeBarClass,
+                dragging
+                  ? "scale-110 opacity-100"
+                  : "scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+              )}
+            />
           </div>
 
           {size === "sm" ? (
@@ -381,9 +400,11 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                 type="button"
                 onClick={cycleRate}
                 aria-label={isZh ? "切换播放倍速" : "Cycle playback speed"}
-                className="tone-focus tone-pressable tone-tabular tone-touch-target inline-flex h-7 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-tabular tone-touch-target inline-flex h-7 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                {currentRate}×
+                <span key={currentRate} className="tone-swap-in inline-block">
+                  {currentRate}×
+                </span>
               </button>
             ) : null}
 
@@ -392,13 +413,18 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
                 type="button"
                 onClick={() => setMuted((prev) => !prev)}
                 aria-label={muted ? (isZh ? "取消静音" : "Unmute") : isZh ? "静音" : "Mute"}
-                className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                {muted ? (
-                  <VolumeX size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                ) : (
-                  <Volume2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                )}
+                <span
+                  key={muted ? "muted" : "unmuted"}
+                  className="tone-swap-in inline-flex items-center justify-center"
+                >
+                  {muted ? (
+                    <VolumeX size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  ) : (
+                    <Volume2 size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  )}
+                </span>
               </button>
             ) : null}
           </div>

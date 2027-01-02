@@ -188,7 +188,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
             onRemove?.();
           }}
           aria-label={removeLabel ?? (isZh ? "移除标签" : "Remove badge")}
-          className="tone-focus ms-0.5 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70 transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-100"
+          className="tone-pressable tone-press-icon tone-focus ms-0.5 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70 hover:bg-[var(--tone-bg-hover)] hover:opacity-100"
         >
           <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth aria-hidden="true" />
         </button>

@@ -6,12 +6,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import {
-  resolveToneTransition,
-  TONE_DURATIONS,
-  TONE_EASE_OUT,
-  TONE_SPRING_SNAPPY,
-} from "../motion-tokens";
+import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_OUT } from "../motion-tokens";
 import { isImeComposing, useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneBadge } from "./badge";
 import { ToneButton } from "./button";
@@ -235,13 +230,13 @@ export function ToneModelSwitcher({
           )}
         </motion.span>
       </AnimatePresence>
-      <motion.span
-        animate={{ rotate: open ? 180 : 0 }}
-        transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-        className="inline-flex shrink-0 text-[var(--tone-ink-faint)]"
-      >
-        <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-      </motion.span>
+      <ChevronDown
+        size={13}
+        strokeWidth={TONE_ICON_STROKE}
+        absoluteStrokeWidth
+        data-state={open ? "open" : "closed"}
+        className="tone-chevron shrink-0 text-[var(--tone-ink-faint)]"
+      />
     </ToneButton>
   );
 
@@ -313,7 +308,7 @@ export function ToneModelSwitcher({
                       setOpen(false);
                     }}
                     className={toneCn(
-                      "tone-focus flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-45 [@media(hover:none),(pointer:coarse)]:min-h-[44px] [@media(hover:none),(pointer:coarse)]:items-center",
+                      "tone-focus flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] disabled:cursor-not-allowed disabled:opacity-45 [@media(hover:none),(pointer:coarse)]:min-h-[44px] [@media(hover:none),(pointer:coarse)]:items-center",
                       selected
                         ? "tone-nav-item-active"
                         : highlighted
@@ -352,7 +347,8 @@ export function ToneModelSwitcher({
                           size={13}
                           strokeWidth={TONE_ICON_STROKE}
                           absoluteStrokeWidth
-                          className="text-[var(--tone-ink)]"
+                          data-checked="true"
+                          className="tone-mark-pop text-[var(--tone-ink)]"
                         />
                       )}
                     </div>

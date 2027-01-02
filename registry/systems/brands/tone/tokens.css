@@ -2498,6 +2498,26 @@ html::-webkit-scrollbar-thumb:hover {
  * Zero-Reflow 60/120fps Component Micro-Interactions & Motion Primitives
  * ========================================================================== */
 
+/* 0. Smooth Focus-Ring Halo & Menu-Item Tactile Transitions (Zero transition-all, Reduced/Instant Safe) */
+:where(.tone-focus) {
+  transition: box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-focus-ring {
+  transition:
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-menu-item {
+  transition:
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    color var(--tone-dur-instant) var(--tone-ease-out),
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+}
+
 /* 1. Asymmetric Tactile Button Press (90ms Zero-Lag Press-In / 230ms Short-Window Rebound) & Card Hover */
 .tone-press,
 .tone-pressable {
@@ -2538,9 +2558,9 @@ html::-webkit-scrollbar-thumb:hover {
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
-/* Interactive cards compose hover + press: keep the spring press-release on transform (the bare
- * .tone-hover-card rule above otherwise replaces .tone-pressable's transition list and snaps the release). */
-.tone-hover-card:is(.tone-press, .tone-pressable) {
+/* Interactive cards & lifted surfaces compose hover + press: keep the spring press-release on
+ * transform (bare .tone-hover-card / .tone-lift otherwise replace .tone-pressable's transition list). */
+:is(.tone-hover-card, .tone-lift):is(.tone-press, .tone-pressable) {
   transition:
     transform var(--tone-dur-press-out) var(--tone-ease-press-release),
     translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
@@ -2551,7 +2571,7 @@ html::-webkit-scrollbar-thumb:hover {
     opacity var(--tone-dur-micro) var(--tone-ease-out);
 }
 
-.tone-hover-card:is(.tone-press, .tone-pressable):active:not(:disabled) {
+:is(.tone-hover-card, .tone-lift):is(.tone-press, .tone-pressable):active:not(:disabled) {
   transition:
     transform var(--tone-dur-press-in) var(--tone-ease-out),
     translate var(--tone-dur-press-in) var(--tone-ease-out),
@@ -2587,7 +2607,10 @@ html::-webkit-scrollbar-thumb:hover {
   }
 
   :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
-    .tone-card.tone-hover-card:hover {
+    :is(
+      .tone-card.tone-hover-card:hover,
+      .tone-lift:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"])
+    ) {
     box-shadow: var(--tone-specular-top), var(--tone-shadow-sm);
   }
 }
@@ -2691,16 +2714,30 @@ html::-webkit-scrollbar-thumb:hover {
   box-shadow: var(--tone-shadow-xs);
 }
 
-.tone-switch[aria-invalid="true"][data-state="checked"] .tone-switch-thumb,
-.tone-switch[aria-invalid="true"][data-checked="true"] .tone-switch-thumb,
-.tone-switch[aria-invalid="true"][data-checked=""] .tone-switch-thumb,
-.tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
+.tone-switch:is([data-tone="success"], [data-tone="danger"], [aria-invalid="true"]):is(
+    [data-state="checked"],
+    [data-checked="true"],
+    [data-checked=""],
+    [aria-checked="true"]
+  )
+  .tone-switch-thumb {
   background-color: var(--tone-neutral-0);
   box-shadow: var(--tone-shadow-xs);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .tone-switch:hover:not(:disabled):not([data-disabled="true"]) .tone-switch-thumb {
+    box-shadow: var(--tone-shadow-sm);
+  }
+}
+
 .tone-switch:active:not(:disabled) .tone-switch-thumb {
   transform: translate3d(0, 0, 0) scale(1.18, 1.08);
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out);
 }
 
 .tone-switch[data-state="checked"]:active:not(:disabled) .tone-switch-thumb,
@@ -2760,7 +2797,10 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]) {
+  .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]):not(:disabled):not(
+      [data-disabled="true"]
+    ) {
+    scale: 1.07;
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
   }
@@ -2775,7 +2815,9 @@ html::-webkit-scrollbar-thumb:hover {
 
 @media (hover: hover) and (pointer: fine) {
   :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
-    .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]) {
+    .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]):not(:disabled):not(
+      [data-disabled="true"]
+    ) {
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
   }
@@ -3266,10 +3308,13 @@ html::-webkit-scrollbar-thumb:hover {
   inset: 0;
   border-radius: inherit;
   corner-shape: inherit;
+  will-change: transform;
   background: linear-gradient(
-    90deg,
+    100deg,
     transparent 0%,
-    var(--tone-skeleton-shimmer, rgba(255, 255, 255, 0.55)) 50%,
+    transparent 18%,
+    var(--tone-skeleton-shimmer) 50%,
+    transparent 82%,
     transparent 100%
   );
   animation: tone-skeleton-sweep var(--tone-dur-skeleton, 1600ms)
@@ -3280,18 +3325,6 @@ html::-webkit-scrollbar-thumb:hover {
 [dir="rtl"] .tone-skeleton::after,
 .tone-skeleton[dir="rtl"]::after {
   animation-name: tone-skeleton-sweep-rtl;
-}
-
-.dark .tone-skeleton::after,
-[data-theme="dark"] .tone-skeleton::after,
-[data-tn-mode="dark"] .tone-skeleton::after,
-[data-tone-mode="dark"] .tone-skeleton::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--tone-skeleton-shimmer, rgba(255, 255, 255, 0.06)) 50%,
-    transparent 100%
-  );
 }
 
 /* Calm zero-CLS content reveal after skeleton exits (fails safe to opacity: 1 without @starting-style) */
@@ -3657,6 +3690,12 @@ html::-webkit-scrollbar-thumb:hover {
   transform: translate3d(var(--tone-indicator-x, 0px), var(--tone-indicator-y, 0px), 0);
 }
 
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-indicator {
+  background-color: var(--tone-bg-elevated);
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
+}
+
 /* GPU-compositor only (transform + opacity): JS publishes --tone-indicator-x/y/w/h physically from left. */
 [data-tone-indicator-animated="true"] > .tone-indicator,
 .tone-indicator[data-tone-indicator-animated="true"] {
@@ -3998,6 +4037,11 @@ html::-webkit-scrollbar-thumb:hover {
     translate: none !important;
   }
 
+  .tone-skeleton::after {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
   .tone-nudge-host:hover .tone-nudge {
     translate: none !important;
   }
@@ -4007,6 +4051,11 @@ html::-webkit-scrollbar-thumb:hover {
 [data-tone-motion="instant"] .tone-rise-in,
 [data-tone-motion="instant"] .tone-swap-in {
   animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-skeleton::after {
+  display: none !important;
+  opacity: 0 !important;
 }
 
 [data-tone-motion="instant"] .tone-chevron,
@@ -4065,6 +4114,7 @@ html::-webkit-scrollbar-thumb:hover {
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   .tone-glass-floating {
   border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-popover);
 }
 
 /* Scroll-Aware Header: Flush & Invisible at Rest, Crisp Solid Surface + Hairline Rail on Scroll */
@@ -4114,11 +4164,11 @@ html::-webkit-scrollbar-thumb:hover {
     display: none;
   }
 
-  /* Tactile Press Magnifying Lens on Active Switch & Slider Drag (Semantic Tokens Only) */
+  /* Tactile Press Magnifying Lens on Active Switch & Slider Drag (Semantic Tokens Only, Polarity-Safe) */
   .tone-switch:active:not(:disabled) .tone-switch-thumb,
   .tone-slider-thumb[data-dragging="true"],
   .tone-slider-thumb[data-dragging=""] {
-    background-color: color-mix(in srgb, var(--tone-bg-surface) 78%, transparent);
+    background-color: color-mix(in srgb, var(--tone-neutral-0) 88%, transparent);
     border-color: var(--tone-border-control);
     box-shadow: var(--tone-shadow-sm);
     -webkit-backdrop-filter: blur(2px) saturate(140%);
@@ -4131,11 +4181,48 @@ html::-webkit-scrollbar-thumb:hover {
       .tone-slider-thumb[data-dragging="true"],
       .tone-slider-thumb[data-dragging=""]
     ) {
-    background-color: color-mix(in srgb, var(--tone-bg-elevated) 78%, transparent);
+    background-color: color-mix(in srgb, var(--tone-neutral-50) 88%, transparent);
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-switch:is(
+      [data-state="checked"],
+      [data-checked="true"],
+      [data-checked=""],
+      [aria-checked="true"]
+    ):active:not(:disabled)
+    .tone-switch-thumb {
+    background-color: color-mix(
+      in srgb,
+      var(--tone-switch-thumb-checked, var(--tone-neutral-0)) 88%,
+      transparent
+    );
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-switch[data-tone="primary"]:is(
+      [data-state="checked"],
+      [data-checked="true"],
+      [data-checked=""],
+      [aria-checked="true"]
+    ):active:not(:disabled)
+    .tone-switch-thumb {
+    background-color: color-mix(in srgb, var(--tone-ink-on-primary) 88%, transparent);
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-switch:is([data-tone="success"], [data-tone="danger"], [aria-invalid="true"]):is(
+      [data-state="checked"],
+      [data-checked="true"],
+      [data-checked=""],
+      [aria-checked="true"]
+    ):active:not(:disabled)
+    .tone-switch-thumb {
+    background-color: color-mix(in srgb, var(--tone-neutral-0) 88%, transparent);
   }
 
   /* Canonical 4-Layer Progressive Feathered Edge Blur (Mount as -z-10 Sibling Inside Sticky Headers / Docks) */
@@ -4381,6 +4468,7 @@ html::-webkit-scrollbar-thumb:hover {
   .tone-glass-pill-active {
   background-color: var(--tone-bg-elevated);
   border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
 }
 
 /* Smooth cross-browser proximity lens magnification on tab/segmented labels under the droplet */
@@ -4450,7 +4538,7 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 [data-tone-surface="solid"]
-  .tone-switch[aria-invalid="true"]:is(
+  .tone-switch:is([data-tone="success"], [data-tone="danger"], [aria-invalid="true"]):is(
     [data-state="checked"],
     [data-checked="true"],
     [data-checked=""],

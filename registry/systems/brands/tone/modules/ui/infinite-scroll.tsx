@@ -161,15 +161,19 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
       >
         {isLoading ? (
           <span
+            key="loading"
             role="status"
             aria-live="polite"
-            className="inline-flex items-center gap-2 text-[var(--tone-ink-muted)]"
+            className="tone-swap-in inline-flex items-center gap-2 text-[var(--tone-ink-muted)]"
           >
             <ToneSpinner size="sm" />
             <span>{loadingLabel ?? (isZh ? "加载中…" : "Loading…")}</span>
           </span>
         ) : hasError ? (
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div
+            key="error"
+            className="tone-rise-in flex flex-wrap items-center justify-center gap-2"
+          >
             <span role="alert" className="sr-only">
               {displayError}
             </span>
@@ -180,18 +184,21 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
           </div>
         ) : !hasMore ? (
           <div
+            key="end"
             role="status"
             aria-live="polite"
-            className="flex w-full max-w-[260px] items-center gap-3"
+            className="tone-rise-in flex w-full max-w-[260px] items-center gap-3"
           >
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
             <span className="shrink-0">{endLabel ?? (isZh ? "已经到底了" : "No more items")}</span>
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
           </div>
         ) : (
-          <ToneButton variant="ghost" size="sm" onClick={() => void triggerLoad(true)}>
-            {loadMoreLabel ?? (isZh ? "加载更多" : "Load more")}
-          </ToneButton>
+          <span key="idle" className="tone-swap-in inline-flex">
+            <ToneButton variant="ghost" size="sm" onClick={() => void triggerLoad(true)}>
+              {loadMoreLabel ?? (isZh ? "加载更多" : "Load more")}
+            </ToneButton>
+          </span>
         )}
       </div>
     );

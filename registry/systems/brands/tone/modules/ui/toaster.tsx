@@ -286,6 +286,9 @@ function ToneToastRow({
   const hasDescription = Boolean(item.description);
   const isAlert = item.tone === "destructive";
   const isEnding = toast.transitionStatus === "ending";
+  const iconStateKey = item.loading ? "loading" : (item.tone ?? "neutral");
+  const initialIconKeyRef = React.useRef(iconStateKey);
+  const iconChanged = iconStateKey !== initialIconKeyRef.current;
 
   const computeTopTransform = () => {
     if (isEnding) {
@@ -371,25 +374,37 @@ function ToneToastRow({
             >
               {item.loading ? (
                 <ToneSpinner
+                  key="loading"
                   size="sm"
                   role="presentation"
                   aria-hidden="true"
-                  className={hasDescription ? "mt-0.5 shrink-0" : "shrink-0"}
+                  className={toneCn(
+                    "shrink-0",
+                    hasDescription && "mt-0.5",
+                    iconChanged && "tone-swap-in"
+                  )}
                 />
               ) : item.icon ? (
                 <span
+                  key={iconStateKey}
                   aria-hidden="true"
-                  className={`flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)] ${hasDescription ? "mt-0.5" : ""}`}
+                  className={toneCn(
+                    "flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)]",
+                    hasDescription && "mt-0.5",
+                    iconChanged && "tone-swap-in"
+                  )}
                 >
                   {item.icon}
                 </span>
               ) : (
                 <span
+                  key={iconStateKey}
                   aria-hidden="true"
                   className={toneCn(
                     "flex shrink-0 items-center justify-center",
                     toastToneMeta.colorClass,
-                    hasDescription ? "mt-0.5" : ""
+                    hasDescription && "mt-0.5",
+                    iconChanged && "tone-swap-in"
                   )}
                 >
                   <ToneToastIcon size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -442,7 +457,7 @@ function ToneToastRow({
                   <ToneButton
                     variant="ghost"
                     size="icon-sm"
-                    className="tone-overlay-close tone-touch-target"
+                    className="tone-overlay-close tone-press-icon tone-touch-target"
                   />
                 }
               >

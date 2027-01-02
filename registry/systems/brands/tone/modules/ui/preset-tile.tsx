@@ -1,9 +1,11 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { resolveToneLocaleDirection, type ToneLocale, triggerToneSound } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
   TONE_DURATIONS,
@@ -83,6 +85,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
         disabled={disabled}
         aria-pressed={props.role === "radio" ? undefined : active}
         data-active={active ? "true" : undefined}
+        data-checked={active ? "" : undefined}
         onClick={(e) => {
           if (!disabled) {
             if (haptic) triggerToneHaptic("selection");
@@ -92,6 +95,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
         }}
         className={toneCn(
           "tone-pressable tone-press-card tone-focus tone-tap-highlight-none group relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center",
+          !disabled && "tone-lift",
           active
             ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
             : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
@@ -100,6 +104,15 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
         )}
         {...props}
       >
+        <span
+          aria-hidden="true"
+          className={toneCn(
+            "tone-mark-pop pointer-events-none absolute top-2 end-2 z-10 inline-flex items-center justify-center",
+            activeIconTone
+          )}
+        >
+          <Check size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        </span>
         <AnimatePresence initial={false}>
           {active && (
             <motion.span

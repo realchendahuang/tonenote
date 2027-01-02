@@ -173,7 +173,7 @@ export function TonePopover({
                               <ToneButton
                                 variant="ghost"
                                 size="icon-sm"
-                                className="tone-overlay-close tone-touch-target shrink-0"
+                                className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
                               />
                             }
                           >

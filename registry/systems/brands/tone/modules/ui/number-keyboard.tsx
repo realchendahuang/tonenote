@@ -187,7 +187,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       ? "rounded-[var(--tone-radius-concentric)]"
       : "rounded-[var(--tone-radius-md)]";
     const keyCls = toneCn(
-      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center bg-[var(--tone-bg-surface)] text-[length:var(--tone-text-xl)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none active:bg-[var(--tone-bg-active)]",
+      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center bg-[var(--tone-bg-surface)] text-[length:var(--tone-text-xl)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
       keyRadiusCls
     );
 
@@ -236,7 +236,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                   onClose();
                 }}
                 aria-label={isZh ? "收起键盘" : "Hide keyboard"}
-                className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex h-7 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-press-icon tone-touch-target tone-tap-highlight-none inline-flex h-7 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <ChevronDown size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
