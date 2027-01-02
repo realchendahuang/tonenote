@@ -230,14 +230,12 @@ export function ToneAnalyticsDashboardBlock({
     });
   }, [allRows, rules, searchQuery, isZh]);
 
-  const { regionCount, degradedCount } = React.useMemo(() => {
-    const regions = new Set<string>();
+  const degradedCount = React.useMemo(() => {
     let degraded = 0;
     for (const row of filteredRows) {
-      regions.add(row.region);
       if (row.status === "degraded") degraded += 1;
     }
-    return { regionCount: regions.size, degradedCount: degraded };
+    return degraded;
   }, [filteredRows]);
 
   const kpiPreset =
@@ -629,11 +627,7 @@ export function ToneAnalyticsDashboardBlock({
                 leadingIcon={
                   <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 }
-                placeholder={
-                  isZh
-                    ? `筛选 ${formatToneNumber(totalCount, { locale: "zh" })} 个节点...`
-                    : `Filter ${formatToneNumber(totalCount, { locale: "en" })} nodes...`
-                }
+                placeholder={isZh ? "筛选节点…" : "Filter nodes…"}
                 aria-label={isZh ? "筛选边缘节点" : "Filter edge nodes"}
                 wrapperClassName="w-full sm:w-[240px]"
               />
@@ -645,26 +639,18 @@ export function ToneAnalyticsDashboardBlock({
               />
             </div>
 
-            <div className="tone-tabular flex flex-wrap items-center gap-2.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] tabular-nums">
-              <span>
-                {formatToneNumber(regionCount, { locale: activeLocale })}{" "}
-                {isZh ? "区域" : regionCount === 1 ? "region" : "regions"}
-              </span>
-              <span aria-hidden="true" className="text-[var(--tone-border-strong)]">
-                ·
-              </span>
-              <span
-                className={
-                  degradedCount > 0 ? "font-medium text-[var(--tone-warning-ink)]" : undefined
-                }
-              >
-                {degradedCount > 0
-                  ? `${formatToneNumber(degradedCount, { locale: activeLocale })} ${isZh ? "降级" : "degraded"}`
-                  : isZh
-                    ? "全部正常"
-                    : "All healthy"}
-              </span>
-              <span aria-hidden="true" className="h-3.5 w-px bg-[var(--tone-border)]" />
+            <div className="tone-tabular flex flex-wrap items-center gap-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] tabular-nums">
+              {degradedCount > 0 && (
+                <>
+                  <span className="font-medium text-[var(--tone-warning-ink)]">
+                    {formatToneNumber(degradedCount, { locale: activeLocale })}{" "}
+                    {isZh ? "降级" : "degraded"}
+                  </span>
+                  <span aria-hidden="true" className="text-[var(--tone-border-strong)]">
+                    ·
+                  </span>
+                </>
+              )}
               <span>
                 {formatToneNumber(filteredCount, { locale: activeLocale })}
                 {filteredCount !== totalCount && (

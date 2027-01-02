@@ -2069,9 +2069,7 @@ export function ToneAgentPlanCard({
           <ToneInput
             value={newStepTitle}
             onChange={(e) => setNewStepTitle(e.target.value)}
-            placeholder={
-              isZh ? "添加新执行步骤，回车确认..." : "Add a plan step and press Enter..."
-            }
+            placeholder={isZh ? "添加步骤…" : "Add step…"}
             onKeyDown={(e) => {
               if (isImeComposing(e)) return;
               if (e.key === "Enter") {
@@ -3034,8 +3032,7 @@ export function ToneChatThread({
                       )}
                       {(msg.status === "error" || msg.error) && !isMsgStreaming && (
                         <ToneAlert tone="destructive" locale={localeProp} className="mt-2">
-                          {msg.error ??
-                            (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
+                          {msg.error ?? (isZh ? "生成失败" : "Generation failed")}
                         </ToneAlert>
                       )}
                       <AnimatePresence initial={false}>
@@ -3877,7 +3874,7 @@ export function ToneToolCallCard({
                     style={{ fontSize: "var(--tone-text-sm)" }}
                     className="flex h-32 items-center justify-center text-[var(--tone-ink-faint)]"
                   >
-                    {isZh ? "等待浏览器截图帧…" : "Waiting for browser frame…"}
+                    {isZh ? "等待画面…" : "Waiting for frame…"}
                   </div>
                 )}
               </div>
@@ -3886,12 +3883,7 @@ export function ToneToolCallCard({
             {/* Approval / Cancel / Retry Action Strip */}
             {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
               <ToneApprovalCard
-                title={
-                  approvalReason ??
-                  (isZh
-                    ? "此工具调用需要人工确认后执行。"
-                    : "This tool call requires approval before execution.")
-                }
+                title={approvalReason ?? (isZh ? "需要确认后执行" : "Approval required")}
                 riskLevel="medium"
                 status="pending"
                 onApprove={onApprove}
@@ -4205,7 +4197,7 @@ export function ToneContextTray({
         {visibleItems.length === 0 ? (
           <ToneEmptyState
             compact
-            title={isZh ? "当前分类暂无上下文条目" : "No context items in this category"}
+            title={isZh ? "暂无上下文" : "No context items"}
             className="my-2"
           />
         ) : (

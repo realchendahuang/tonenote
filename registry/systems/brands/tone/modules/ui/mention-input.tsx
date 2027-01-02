@@ -542,11 +542,7 @@ export const ToneMentionInput = React.forwardRef<
     evaluateCaret(next, e.currentTarget);
   };
 
-  const resolvedPlaceholder =
-    placeholder ??
-    (isZh
-      ? "输入内容，键入 @ 提及成员、# 关联话题或 / 执行命令..."
-      : "Type @ to mention, # for tags, or / for commands...");
+  const resolvedPlaceholder = placeholder ?? (isZh ? "输入消息…" : "Write a message…");
   const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配建议" : "No matches");
 
   const sharedInputProps = {
@@ -689,9 +685,7 @@ export const ToneMentionInput = React.forwardRef<
                     <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
                         {renderMentionTriggerGlyph(match.trigger)}
-                        <span>
-                          {match.query ? match.query : isZh ? "选择联想项" : "Suggestions"}
-                        </span>
+                        <span>{match.query ? match.query : isZh ? "建议" : "Suggestions"}</span>
                       </span>
                       <span className="tone-tabular text-[length:var(--tone-text-xs)]">↑↓ · ↵</span>
                     </div>

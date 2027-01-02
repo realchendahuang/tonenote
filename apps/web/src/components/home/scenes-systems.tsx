@@ -931,13 +931,7 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   aria-hidden="true"
                   className="shrink-0"
                 />
-                <ToneThinkingShimmer
-                  text={t(
-                    "正在推导 OKLCH 对比度与合规规则…",
-                    "Deriving OKLCH contrast & compliance rules…"
-                  )}
-                  className="truncate"
-                />
+                <ToneThinkingShimmer text="OKLCH · RFC 2119…" className="truncate" />
               </motion.div>
             ) : treePhase === "settled" ? (
               <motion.div
@@ -955,8 +949,8 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   aria-hidden="true"
                   className="shrink-0 text-[var(--tone-success-ink)]"
                 />
-                <span className="tone-tabular truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                  {t("三层校验通过 · 52/52 · 1.18s", "Verified · 52/52 · 1.18s")}
+                <span className="tone-tabular truncate font-mono text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
+                  52 / 52 · 1.18s
                 </span>
               </motion.div>
             ) : (
@@ -968,8 +962,8 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                 transition={swapTx}
                 className="flex min-w-0 items-center gap-2"
               >
-                <span className="tone-tabular truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
-                  {t("已暂缓写入 · tokens.css", "Paused · tokens.css")}
+                <span className="tone-tabular truncate font-mono text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
+                  — · tokens.css
                 </span>
               </motion.div>
             )}
@@ -1128,7 +1122,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
       {
         id: "audit",
         tool: "audit + verify",
-        label: streaming ? "52 rules (24+16+12)" : "52 / 52",
+        label: streaming ? "24 + 16 + 12" : "52 / 52",
         status: streaming ? "running" : "done",
         durationMs: streaming ? undefined : 18 + runCount,
         diff: [
@@ -1218,7 +1212,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             setStreaming(false);
           }}
           streaming={streaming}
-          placeholder={t("输入指令，回车运行审计…", "Type a prompt and press Enter…")}
+          placeholder="audit --strict"
           models={AI_MODELS}
           model={model}
           onModelChange={(next) => {

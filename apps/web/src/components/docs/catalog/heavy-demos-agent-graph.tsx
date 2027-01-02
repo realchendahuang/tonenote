@@ -6,17 +6,14 @@ import {
 } from "@registry/systems/brands/tone/modules/ai";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
-import { useLocaleCopy } from "@/lib/i18n";
 
 export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-blocks", locale);
-
   const nodes = React.useMemo<ToneAgentGraphNode[]>(
     () => [
       {
         id: "planner",
         name: "docs-planner",
-        role: t("发布拆解", "Coordinator"),
+        role: "Planner",
         status: "done",
         durationMs: 420,
         tokens: 1850,
@@ -26,7 +23,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "audit",
         name: "link-auditor",
-        role: t("外链与引用核查", "Link Check"),
+        role: "Auditor",
         status: "done",
         durationMs: 780,
         tokens: 3120,
@@ -36,7 +33,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "author",
         name: "copy-polisher",
-        role: t("双语摘要生成", "Summary Builder"),
+        role: "Author",
         status: "done",
         durationMs: 1460,
         tokens: 8420,
@@ -46,7 +43,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "verify",
         name: "schema-verifier",
-        role: t("结构与排版校验", "Spec Check"),
+        role: "Verifier",
         status: "running",
         durationMs: 640,
         tokens: 1290,
@@ -55,12 +52,12 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "publish",
         name: "space-publish",
-        role: t("灰度发布", "Canary Push"),
+        role: "Release",
         status: "queued",
         input: { target: "handbook.tonenote.app" },
       },
     ],
-    [t]
+    []
   );
 
   const edges = React.useMemo<ToneAgentGraphEdge[]>(
@@ -103,7 +100,6 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
     <div ref={containerRef} className="w-full min-w-0">
       <ToneAgentGraph
         key={initialZoom}
-        title={t("文档发布流水线：多智能体协同", "Docs Publish Agent Pipeline")}
         nodes={nodes}
         edges={edges}
         defaultZoom={initialZoom}

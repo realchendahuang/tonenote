@@ -25837,14 +25837,14 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
             }}
             placeholder={
               value.length === 0
-                ? (placeholder ?? (isZh ? "输入标签后回车..." : "Type tag and press Enter..."))
+                ? (placeholder ?? (isZh ? "添加标签…" : "Add tag…"))
                 : value.length >= maxTags
                   ? isZh
                     ? `已达上限 ${maxTags}`
                     : `Max ${maxTags}`
                   : isZh
-                    ? "添加..."
-                    : "Add..."
+                    ? "添加…"
+                    : "Add…"
             }
             className="tone-input-focus min-w-[88px] flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed sm:text-[length:var(--tone-text-caption)]"
           />
@@ -27476,7 +27476,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
         const candidate = trim ? draft.trim() : draft;
 
         if (!allowEmpty && candidate.length === 0) {
-          setErrorMessage(isZh ? "内容不能为空" : "Value cannot be empty");
+          setErrorMessage(isZh ? "不能为空" : "Cannot be empty");
           return;
         }
         if (validate) {
@@ -27522,11 +27522,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
           focusTriggerLater();
         } catch (err) {
           const msg =
-            err instanceof Error && err.message
-              ? err.message
-              : isZh
-                ? "保存失败，请重试"
-                : "Failed to save";
+            err instanceof Error && err.message ? err.message : isZh ? "保存失败" : "Save failed";
           setErrorMessage(msg);
         } finally {
           setSaving(false);
@@ -27568,8 +27564,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       }
     };
 
-    const resolvedEmpty =
-      emptyText ?? placeholder ?? (isZh ? "点击输入内容..." : "Click to edit...");
+    const resolvedEmpty = emptyText ?? placeholder ?? (isZh ? "点击编辑" : "Click to edit");
     const hasValue = committedValue.length > 0;
     const describedBy =
       [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
@@ -27811,17 +27806,6 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                       className="tone-glass-floating pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border p-1 [@media(hover:none),(pointer:coarse)]:gap-1.5"
                     >
                       <ToneGlassSurfaceProvider tier="floating">
-                        {multiline && (
-                          <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-muted)]">
-                            {submitOnEnter
-                              ? isZh
-                                ? "↵ 保存 · ⇧↵ 换行"
-                                : "↵ save · ⇧↵ newline"
-                              : isZh
-                                ? "⌘/Ctrl+↵ 保存 · Esc 取消"
-                                : "⌘/Ctrl+↵ save · Esc cancel"}
-                          </span>
-                        )}
                         <button
                           type="button"
                           disabled={saving}
@@ -31867,15 +31851,15 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           const msg =
             first.reason === "accept"
               ? isZh
-                ? `不支持的文件格式：${first.file.name}`
-                : `Unsupported file type: ${first.file.name}`
+                ? `格式不支持：${first.file.name}`
+                : `Unsupported format: ${first.file.name}`
               : first.reason === "maxSize"
                 ? isZh
-                  ? `${first.file.name} 超过大小上限 (${formatMaxBytes(maxSizeBytes!)})`
+                  ? `${first.file.name} 超过 ${formatMaxBytes(maxSizeBytes!)}`
                   : `${first.file.name} exceeds ${formatMaxBytes(maxSizeBytes!)}`
                 : isZh
-                  ? `最多仅支持上传 ${maxFiles} 个文件`
-                  : `Maximum ${maxFiles} files allowed`;
+                  ? `最多 ${maxFiles} 个文件`
+                  : `Max ${maxFiles} files`;
           setRejectMessage(msg);
         } else {
           setRejectMessage(null);
@@ -31948,8 +31932,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
         if (maxFiles !== undefined) {
           parts.push(isZh ? `最多 ${maxFiles} 个` : `up to ${maxFiles} files`);
         }
-        if (parts.length > 0) return parts.join(" · ");
-        return isZh ? "支持任意格式文件" : "Any file type supported";
+        return parts.length > 0 ? parts.join(" · ") : null;
       })();
 
     return (
@@ -31984,15 +31967,17 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
             {dragging
               ? isZh
-                ? "松开即可上传"
+                ? "松开上传"
                 : "Release to upload"
               : isZh
-                ? "拖拽文件到此处，或点击选择"
+                ? "拖拽或点击上传"
                 : "Drop files here or click to browse"}
           </div>
-          <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-            {resolvedHint}
-          </div>
+          {resolvedHint && (
+            <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+              {resolvedHint}
+            </div>
+          )}
         </motion.div>
 
         <ToneCollapse open={Boolean(displayedError)} unmountOnExit>
@@ -33244,8 +33229,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
     };
 
     const resolvedPlaceholder = placeholder ?? (isZh ? "选择节点..." : "Select item...");
-    const resolvedSearchPlaceholder =
-      searchPlaceholder ?? (isZh ? "搜索层级节点..." : "Search tree...");
+    const resolvedSearchPlaceholder = searchPlaceholder ?? (isZh ? "搜索…" : "Search…");
     const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配节点" : "No matching nodes");
     const sheetTitle = mobileTitle ?? resolvedPlaceholder;
 
@@ -34080,7 +34064,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
       commitPath([], false);
     };
 
-    const resolvedPlaceholder = placeholder ?? (isZh ? "请选择级联项..." : "Select...");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "选择…" : "Select…");
     const resolvedEmpty = emptyLabel ?? (isZh ? "暂无选项" : "No options");
     const sheetTitle = mobileTitle ?? resolvedPlaceholder;
 
@@ -35316,8 +35300,8 @@ const STATUS_META: Record<
     illustration: ToneEmptyIllustrationVariant;
     titleZh: string;
     titleEn: string;
-    descZh: string;
-    descEn: string;
+    descZh?: string;
+    descEn?: string;
     icon: React.ComponentType<{
       size?: number;
       strokeWidth?: number;
@@ -35329,36 +35313,34 @@ const STATUS_META: Record<
     code: "EMPTY",
     illustration: "empty",
     titleZh: "暂无记录",
-    titleEn: "No records yet",
-    descZh: "创建第一条条目或调整筛选条件以查看内容。",
-    descEn: "Create your first item or adjust filters to see results.",
+    titleEn: "No records",
     icon: Inbox,
   },
   "404": {
     code: "404",
     illustration: "not-found",
-    titleZh: "页面不存在或已被移除",
-    titleEn: "Resource not found",
-    descZh: "请核对访问路径，或返回工作区首页继续。",
-    descEn: "Verify the path or return to your workspace overview.",
+    titleZh: "页面不存在",
+    titleEn: "Not found",
+    descZh: "路径无效或已移除",
+    descEn: "Path not found or removed.",
     icon: FileQuestion,
   },
   "403": {
     code: "403",
     illustration: "forbidden",
-    titleZh: "无权访问该资源",
+    titleZh: "无权访问",
     titleEn: "Access restricted",
-    descZh: "当前账号缺少所需工作区权限，请联系管理员授权。",
-    descEn: "Your role does not include access to this resource.",
+    descZh: "请联系管理员授权",
+    descEn: "Contact an administrator for access.",
     icon: ShieldAlert,
   },
   "500": {
     code: "500",
     illustration: "error",
-    titleZh: "服务响应异常",
-    titleEn: "Internal service error",
-    descZh: "请求未能正常完成，可携带 Trace ID 重试或排查日志。",
-    descEn: "Something went wrong on our side. Retry or share the Trace ID.",
+    titleZh: "服务异常",
+    titleEn: "Service error",
+    descZh: "请稍后重试",
+    descEn: "Please try again later.",
     icon: AlertTriangle,
   },
   offline: {
@@ -35366,17 +35348,17 @@ const STATUS_META: Record<
     illustration: "offline",
     titleZh: "网络连接已断开",
     titleEn: "You are offline",
-    descZh: "检查本地网络或代理配置，连接恢复后将自动同步。",
-    descEn: "Check your connection. Local edits will sync once back online.",
+    descZh: "恢复连接后自动同步",
+    descEn: "Syncs automatically when back online.",
     icon: WifiOff,
   },
   "rate-limited": {
     code: "429",
     illustration: "rate-limited",
-    titleZh: "请求频率已达上限",
+    titleZh: "请求过于频繁",
     titleEn: "Rate limit exceeded",
-    descZh: "请稍候数秒后重试，或升级工作区并发配额。",
-    descEn: "Wait a moment before retrying or review your workspace quota.",
+    descZh: "请稍候重试",
+    descEn: "Wait a moment and retry.",
     icon: Clock,
   },
 };
@@ -37889,11 +37871,7 @@ export const ToneMentionInput = React.forwardRef<
     evaluateCaret(next, e.currentTarget);
   };
 
-  const resolvedPlaceholder =
-    placeholder ??
-    (isZh
-      ? "输入内容，键入 @ 提及成员、# 关联话题或 / 执行命令..."
-      : "Type @ to mention, # for tags, or / for commands...");
+  const resolvedPlaceholder = placeholder ?? (isZh ? "输入消息…" : "Write a message…");
   const resolvedEmpty = emptyLabel ?? (isZh ? "无匹配建议" : "No matches");
 
   const sharedInputProps = {
@@ -38036,9 +38014,7 @@ export const ToneMentionInput = React.forwardRef<
                     <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
                         {renderMentionTriggerGlyph(match.trigger)}
-                        <span>
-                          {match.query ? match.query : isZh ? "选择联想项" : "Suggestions"}
-                        </span>
+                        <span>{match.query ? match.query : isZh ? "建议" : "Suggestions"}</span>
                       </span>
                       <span className="tone-tabular text-[length:var(--tone-text-xs)]">↑↓ · ↵</span>
                     </div>
@@ -38281,8 +38257,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const resolvedPlaceholder =
-      placeholder ?? (isZh ? "输入正文内容，支持 Markdown 快捷语法…" : "Write something…");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "输入正文…" : "Write something…");
 
     const onChangeRef = React.useRef(onChange);
     onChangeRef.current = onChange;
@@ -38416,7 +38391,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
       const candidate = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw) ? raw : `https://${raw}`;
       const safeHref = sanitizeToneSafeHref(candidate);
       if (!safeHref) {
-        setLinkError(isZh ? "请输入有效的链接地址" : "Enter a valid URL");
+        setLinkError(isZh ? "链接格式无效" : "Invalid URL");
         return;
       }
       editor.chain().focus().extendMarkRange("link").setLink({ href: safeHref }).run();
@@ -40816,7 +40791,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             role="alert"
             className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
           >
-            {isZh ? "音频加载或播放失败，请稍后重试" : "Audio playback failed. Please try again."}
+            {isZh ? "音频播放失败" : "Audio playback failed"}
           </p>
         )}
       </div>
@@ -41486,8 +41461,8 @@ export const ToneQrCode = React.forwardRef<HTMLDivElement, ToneQrCodeProps>(func
           </span>
           <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
             {isZh
-              ? `当前 ${encoded.byteLength} 字节，ECC-${encoded.ecc} 上限 ${encoded.maxBytes} 字节`
-              : `${encoded.byteLength} bytes > ${encoded.maxBytes} bytes max (ECC-${encoded.ecc})`}
+              ? `${encoded.byteLength} / ${encoded.maxBytes} 字节 (ECC-${encoded.ecc})`
+              : `${encoded.byteLength} / ${encoded.maxBytes} bytes (ECC-${encoded.ecc})`}
           </span>
         </div>
       </div>
@@ -41894,7 +41869,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
       emitChange();
     };
 
-    const guideText = placeholder ?? (isZh ? "在此手写签名" : "Sign here");
+    const guideText = placeholder ?? (isZh ? "签名" : "Sign");
     const isCompact = height < 110;
 
     return (
@@ -41935,7 +41910,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
               />
             ) : null}
 
-            {!signed ? (
+            {!signed && guideText ? (
               <div
                 aria-hidden="true"
                 className={toneCn(
@@ -41969,15 +41944,13 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
                     absoluteStrokeWidth
                     className="shrink-0 text-[var(--tone-ink-secondary)]"
                   />
-                  <span className="truncate whitespace-nowrap">
-                    {isZh ? `已签名 · ${strokeCount} 笔` : `Signed · ${strokeCount} strokes`}
+                  <span className="tone-tabular truncate whitespace-nowrap">
+                    {isZh
+                      ? `${strokeCount} 笔`
+                      : `${strokeCount} ${strokeCount === 1 ? "stroke" : "strokes"}`}
                   </span>
                 </>
-              ) : (
-                <span className="hidden truncate whitespace-nowrap @[320px]:inline">
-                  {isZh ? "支持鼠标、触控与压感笔" : "Mouse, touch & stylus"}
-                </span>
-              )}
+              ) : null}
             </span>
 
             <div className="flex shrink-0 items-center gap-1">
@@ -44705,7 +44678,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
       query.trim().length > 0 && Boolean(suggestions && suggestions.length > 0);
     const showPanel = focused && (hasEmptyPanel || hasSuggestionPanel);
 
-    const resolvedPlaceholder = placeholder ?? (isZh ? "搜索商品、内容或服务…" : "Search…");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "搜索…" : "Search…");
     const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
 
     return (
@@ -46610,10 +46583,7 @@ export function ToneApprovalCard({
           <ToneCheckbox
             checked={alwaysSession}
             onCheckedChange={setAlwaysSession}
-            label={
-              alwaysApproveLabel ??
-              (isZh ? "本次会话内始终允许同类操作" : "Always allow for this session")
-            }
+            label={alwaysApproveLabel ?? (isZh ? "本会话始终允许" : "Always allow in session")}
           />
         </div>
       </ToneCollapse>
@@ -46645,8 +46615,7 @@ export function ToneApprovalCard({
                 }
               }}
               placeholder={
-                rejectReasonPlaceholder ??
-                (isZh ? "请说明暂缓或修改建议（必填）..." : "Reason or guidance (required)...")
+                rejectReasonPlaceholder ?? (isZh ? "输入原因（必填）…" : "Reason (required)…")
               }
               wrapperClassName="min-w-0 flex-1"
             />
@@ -46677,7 +46646,7 @@ export function ToneApprovalCard({
               role="alert"
               className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
             >
-              {isZh ? "请填写暂缓原因后再提交" : "Please enter a reason before declining."}
+              {isZh ? "请填写原因" : "Reason required"}
             </p>
           )}
         </div>
@@ -46866,9 +46835,7 @@ export function ToneChatMessage({
       {hasError && !streaming && (
         <ToneAlert tone="destructive" locale={locale}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {error ?? (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
-            </span>
+            <span>{error ?? (isZh ? "生成失败" : "Generation failed")}</span>
             {onRetry && (
               <ToneButton variant="secondary" size="sm" onClick={onRetry}>
                 <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -47459,8 +47426,8 @@ function ToneDataTableInner<T extends RowData>(
     typeof error === "string" && error.trim().length > 0
       ? error
       : isZh
-        ? "数据加载失败，请稍后重试"
-        : "Failed to load data. Please retry.";
+        ? "数据加载失败"
+        : "Failed to load data";
 
   const rowPadY = DENSITY_ROW_PAD[density];
   const headerHeight = density === "compact" ? "h-8" : density === "spacious" ? "h-11" : "h-9";
@@ -49402,9 +49369,7 @@ export function TonePromptComposer({
     contextPercent !== undefined && Number.isFinite(contextPercent)
       ? Math.min(100, Math.max(0, contextPercent))
       : null;
-  const resolvedPlaceholder =
-    placeholder ??
-    (isZh ? "输入任务、/ 命令或 @ 引用文件..." : "Ask, type / command, or @mention...");
+  const resolvedPlaceholder = placeholder ?? (isZh ? "输入消息…" : "Ask anything…");
 
   useIsomorphicLayoutEffect(() => {
     const el = textareaRef.current;

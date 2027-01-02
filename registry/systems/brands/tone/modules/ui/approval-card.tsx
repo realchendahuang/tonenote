@@ -296,10 +296,7 @@ export function ToneApprovalCard({
           <ToneCheckbox
             checked={alwaysSession}
             onCheckedChange={setAlwaysSession}
-            label={
-              alwaysApproveLabel ??
-              (isZh ? "本次会话内始终允许同类操作" : "Always allow for this session")
-            }
+            label={alwaysApproveLabel ?? (isZh ? "本会话始终允许" : "Always allow in session")}
           />
         </div>
       </ToneCollapse>
@@ -331,8 +328,7 @@ export function ToneApprovalCard({
                 }
               }}
               placeholder={
-                rejectReasonPlaceholder ??
-                (isZh ? "请说明暂缓或修改建议（必填）..." : "Reason or guidance (required)...")
+                rejectReasonPlaceholder ?? (isZh ? "输入原因（必填）…" : "Reason (required)…")
               }
               wrapperClassName="min-w-0 flex-1"
             />
@@ -363,7 +359,7 @@ export function ToneApprovalCard({
               role="alert"
               className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
             >
-              {isZh ? "请填写暂缓原因后再提交" : "Please enter a reason before declining."}
+              {isZh ? "请填写原因" : "Reason required"}
             </p>
           )}
         </div>

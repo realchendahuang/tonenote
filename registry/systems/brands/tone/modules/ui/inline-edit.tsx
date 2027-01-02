@@ -238,7 +238,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
         const candidate = trim ? draft.trim() : draft;
 
         if (!allowEmpty && candidate.length === 0) {
-          setErrorMessage(isZh ? "内容不能为空" : "Value cannot be empty");
+          setErrorMessage(isZh ? "不能为空" : "Cannot be empty");
           return;
         }
         if (validate) {
@@ -284,11 +284,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
           focusTriggerLater();
         } catch (err) {
           const msg =
-            err instanceof Error && err.message
-              ? err.message
-              : isZh
-                ? "保存失败，请重试"
-                : "Failed to save";
+            err instanceof Error && err.message ? err.message : isZh ? "保存失败" : "Save failed";
           setErrorMessage(msg);
         } finally {
           setSaving(false);
@@ -330,8 +326,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       }
     };
 
-    const resolvedEmpty =
-      emptyText ?? placeholder ?? (isZh ? "点击输入内容..." : "Click to edit...");
+    const resolvedEmpty = emptyText ?? placeholder ?? (isZh ? "点击编辑" : "Click to edit");
     const hasValue = committedValue.length > 0;
     const describedBy =
       [ariaDescribedbyProp, errorMessage ? errorId : undefined].filter(Boolean).join(" ") ||
@@ -573,17 +568,6 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                       className="tone-glass-floating pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border p-1 [@media(hover:none),(pointer:coarse)]:gap-1.5"
                     >
                       <ToneGlassSurfaceProvider tier="floating">
-                        {multiline && (
-                          <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-muted)]">
-                            {submitOnEnter
-                              ? isZh
-                                ? "↵ 保存 · ⇧↵ 换行"
-                                : "↵ save · ⇧↵ newline"
-                              : isZh
-                                ? "⌘/Ctrl+↵ 保存 · Esc 取消"
-                                : "⌘/Ctrl+↵ save · Esc cancel"}
-                          </span>
-                        )}
                         <button
                           type="button"
                           disabled={saving}

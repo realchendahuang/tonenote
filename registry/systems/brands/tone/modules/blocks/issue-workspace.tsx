@@ -135,26 +135,22 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       overdue: true,
       dueLabel: isZh ? "已延期 1 天" : "1d overdue",
       description: isZh
-        ? "为香港与新加坡边缘集群补齐连接排空与双写路由探针，确保灰度切换窗口内 P99 尾延迟波动不超过 12 ms，并支持 15 秒内自动回切。"
-        : "Add graceful connection draining and dual-route probes across HKG/SIN edge nodes so canary cutovers stay within a 12 ms P99 budget with 15s automatic rollback.",
+        ? "HKG/SIN 边缘排空与双写探针，P99 ≤ 12 ms，15s 自动回切。"
+        : "Drain & dual-route probes for HKG/SIN edge; P99 ≤ 12 ms, 15s rollback.",
       checklist: [
         {
           id: "c-401-1",
-          label: isZh ? "完成连接排空与优雅关闭探针" : "Implement graceful drain readiness probe",
+          label: isZh ? "优雅关闭探针" : "Graceful drain probe",
           done: true,
         },
         {
           id: "c-401-2",
-          label: isZh
-            ? "压测 5% 至 50% 流量切换尾延迟"
-            : "Benchmark P99 tail latency at 5% to 50% shift",
+          label: isZh ? "5%–50% 切换 P99 压测" : "5%–50% shift P99 benchmark",
           done: true,
         },
         {
           id: "c-401-3",
-          label: isZh
-            ? "补齐自动回滚演练与告警路由"
-            : "Verify automatic rollback trigger & alert route",
+          label: isZh ? "自动回滚与告警演练" : "Auto-rollback & alert drill",
           done: false,
         },
       ],
@@ -162,21 +158,21 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-401-1",
           actor: isZh ? "沈清音" : "Alex Chen",
-          action: isZh ? "将优先级调整为「紧急」" : "raised priority to Urgent",
+          action: isZh ? "优先级 → 紧急" : "set priority to Urgent",
           detail: "hkg-01-canary",
           timestamp: isZh ? "8 分钟前" : "8m ago",
         },
         {
           id: "a-401-2",
           actor: isZh ? "陈屿" : "Kevin Chen",
-          action: isZh ? "提交连接排空压测报告" : "attached drain benchmark results",
+          action: isZh ? "提交排空压测" : "attached drain benchmark",
           detail: "P99 84 ms",
           timestamp: isZh ? "42 分钟前" : "42m ago",
         },
         {
           id: "a-401-3",
           actor: isZh ? "林知夏" : "Maya Lin",
-          action: isZh ? "关联发布阻断检查清单" : "linked release checklist",
+          action: isZh ? "关联发布清单" : "linked release checklist",
           timestamp: isZh ? "3 小时前" : "3h ago",
         },
       ],
@@ -194,22 +190,22 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "26 分钟前" : "26m ago",
       dueLabel: isZh ? "明天" : "Tomorrow",
       description: isZh
-        ? "在产物画布右侧栏统一预览、源码与版本差异三视图切换，保持滚动锚点同步，避免切换版本时丢失当前阅读行。"
-        : "Unify preview, source, and version diff tabs in the artifact canvas while preserving scroll anchors across revisions.",
+        ? "产物画布三视图切换并保持滚动锚点同步。"
+        : "Unified preview, source, and diff tabs with synced scroll anchors.",
       checklist: [
         {
           id: "c-402-1",
-          label: isZh ? "对齐预览与差异视图头部高度" : "Align preview & diff header bar height",
+          label: isZh ? "统一三视图顶栏高度" : "Align tab header height",
           done: true,
         },
         {
           id: "c-402-2",
-          label: isZh ? "补齐双向行号锚点同步" : "Sync dual-pane line anchor on scroll",
+          label: isZh ? "双向滚动锚点同步" : "Dual-pane scroll sync",
           done: true,
         },
         {
           id: "c-402-3",
-          label: isZh ? "补充暗色模式对比度回归截图" : "Capture dark-mode contrast regression pass",
+          label: isZh ? "暗色对比度回归" : "Dark-mode contrast check",
           done: false,
         },
       ],
@@ -217,14 +213,14 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-402-1",
           actor: isZh ? "林知夏" : "Maya Lin",
-          action: isZh ? "将状态更新为「评审中」" : "moved issue to In Review",
+          action: isZh ? "状态 → 评审中" : "moved to In Review",
           detail: "8f4c12a",
           timestamp: isZh ? "26 分钟前" : "26m ago",
         },
         {
           id: "a-402-2",
           actor: isZh ? "周明远" : "Daniel Zhou",
-          action: isZh ? "通过键盘切换焦点核验" : "approved keyboard focus check",
+          action: isZh ? "通过键盘焦点核验" : "approved focus check",
           timestamp: isZh ? "1 小时前" : "1h ago",
         },
       ],
@@ -243,24 +239,22 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       overdue: true,
       dueLabel: isZh ? "已延期 2 天" : "2d overdue",
       description: isZh
-        ? "拆分共享读写连接池为独立只读分片池，防止单个重查询租户耗尽连接配额导致邻近租户尾延迟飙升。"
-        : "Split the shared read/write connection pool into isolated read shard pools so heavy analytical queries cannot starve neighboring tenants.",
+        ? "拆分只读分片连接池，隔离重查询尾延迟影响。"
+        : "Isolate read shard pools so heavy queries never starve tenants.",
       checklist: [
         {
           id: "c-403-1",
-          label: isZh
-            ? "配置单租户连接上限与等待超时"
-            : "Enforce per-tenant pool cap & queue timeout",
+          label: isZh ? "单租户连接上限与超时" : "Per-tenant cap & timeout",
           done: true,
         },
         {
           id: "c-403-2",
-          label: isZh ? "灰度开启只读副本分流开关" : "Roll out read-replica routing flag",
+          label: isZh ? "只读副本分流灰度" : "Read-replica routing flag",
           done: false,
         },
         {
           id: "c-403-3",
-          label: isZh ? "接入慢查询熔断指标看板" : "Wire circuit-breaker metrics to dashboard",
+          label: isZh ? "慢查询熔断指标" : "Circuit-breaker metrics",
           done: false,
         },
       ],
@@ -268,14 +262,14 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-403-1",
           actor: isZh ? "陈屿" : "Kevin Chen",
-          action: isZh ? "更新分片池配置草案" : "updated shard pool config draft",
+          action: isZh ? "更新分片池配置" : "updated shard pool config",
           detail: "pool_cap=32",
           timestamp: isZh ? "42 分钟前" : "42m ago",
         },
         {
           id: "a-403-2",
           actor: isZh ? "沈清音" : "Alex Chen",
-          action: isZh ? "标记为迭代阻断项" : "flagged as sprint blocker",
+          action: isZh ? "标记为阻断项" : "flagged as blocker",
           timestamp: isZh ? "4 小时前" : "4h ago",
         },
       ],
@@ -293,17 +287,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "2 小时前" : "2h ago",
       dueLabel: isZh ? "已完成" : "Completed",
       description: isZh
-        ? "修复数据表横向滚动时固定列与非固定列在悬停和选中态下的背景叠色问题，确保浅色与暗色主题一致。"
-        : "Resolve background alpha bleed on sticky pinned columns during horizontal scroll across hover and selected row states.",
+        ? "修复横向滚动时固定列悬停与选中态叠色。"
+        : "Fix sticky column background bleed on horizontal scroll.",
       checklist: [
         {
           id: "c-404-1",
-          label: isZh ? "统一固定列不透明底色叠加层" : "Composite opaque surface under pinned tint",
+          label: isZh ? "固定列不透明底色层" : "Opaque pinned backing",
           done: true,
         },
         {
           id: "c-404-2",
-          label: isZh ? "通过 2,000 行滚动基准校验" : "Pass 2,000-row scroll regression check",
+          label: isZh ? "2,000 行滚动回归" : "2k-row scroll check",
           done: true,
         },
       ],
@@ -311,7 +305,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-404-1",
           actor: isZh ? "周明远" : "Daniel Zhou",
-          action: isZh ? "完成回归测试并关闭任务" : "verified regression suite & closed",
+          action: isZh ? "验证通过并关闭" : "verified & closed",
           detail: "26/26 passed",
           timestamp: isZh ? "2 小时前" : "2h ago",
         },
@@ -330,24 +324,22 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "3 小时前" : "3h ago",
       dueLabel: isZh ? "周五" : "Fri",
       description: isZh
-        ? "在角色权限矩阵中区分继承权限与自定义覆盖项，变更未提交前在底部展示轻量浮动保存条并支持一键还原。"
-        : "Distinguish inherited role permissions from local overrides with a bottom floating save bar and one-click revert before committing.",
+        ? "区分继承与覆盖权限，未保存变更提供浮动保存条。"
+        : "Differentiate inherited vs. local overrides with floating save bar.",
       checklist: [
         {
           id: "c-405-1",
-          label: isZh
-            ? "渲染继承锁提示与来源角色说明"
-            : "Display inherited lock tooltip with source role",
+          label: isZh ? "继承锁来源提示" : "Inherited lock tooltip",
           done: true,
         },
         {
           id: "c-405-2",
-          label: isZh ? "接入未保存变更离开拦截确认" : "Guard navigation when unsaved diffs exist",
+          label: isZh ? "未保存离开拦截" : "Unsaved diff guard",
           done: true,
         },
         {
           id: "c-405-3",
-          label: isZh ? "补齐权限变更审计日志写入" : "Emit structured audit event on commit",
+          label: isZh ? "变更审计日志" : "Audit log emission",
           done: false,
         },
       ],
@@ -355,13 +347,13 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-405-1",
           actor: isZh ? "林知夏" : "Maya Lin",
-          action: isZh ? "提交安全团队评审请求" : "requested security team review",
+          action: isZh ? "请求安全评审" : "requested security review",
           timestamp: isZh ? "3 小时前" : "3h ago",
         },
         {
           id: "a-405-2",
           actor: isZh ? "陆沉" : "Marcus Lu",
-          action: isZh ? "核对最小权限默认策略" : "checked least-privilege defaults",
+          action: isZh ? "核对默认策略" : "checked default policy",
           timestamp: isZh ? "昨天" : "Yesterday",
         },
       ],
@@ -379,17 +371,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "4 小时前" : "4h ago",
       dueLabel: isZh ? "下周一" : "Next Mon",
       description: isZh
-        ? "校准桌面壳在 macOS 与 Windows 下的窗口控制按钮安全区，避免顶部搜索框和视图切换器遮挡原生拖拽热区。"
-        : "Calibrate window control safe-area insets on macOS and Windows so top bar actions never collide with native window drag regions.",
+        ? "校准 macOS / Windows 标题栏安全区与拖拽热区。"
+        : "Calibrate macOS/Windows titlebar safe insets and drag regions.",
       checklist: [
         {
           id: "c-406-1",
-          label: isZh ? "校准 macOS 红绿灯右侧安全边距" : "Measure macOS traffic-light safe inset",
+          label: isZh ? "macOS 交通灯边距" : "macOS traffic-light inset",
           done: true,
         },
         {
           id: "c-406-2",
-          label: isZh ? "验证高 DPI 缩放下按钮点击热区" : "Verify hit targets at 125% / 150% DPI",
+          label: isZh ? "125%/150% DPI 热区验证" : "125%/150% DPI hit targets",
           done: false,
         },
       ],
@@ -397,7 +389,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-406-1",
           actor: isZh ? "苏清禾" : "Claire Su",
-          action: isZh ? "更新标题栏布局参数" : "adjusted titlebar inset tokens",
+          action: isZh ? "更新标题栏间距" : "adjusted inset tokens",
           timestamp: isZh ? "4 小时前" : "4h ago",
         },
       ],
@@ -415,17 +407,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "昨天" : "Yesterday",
       dueLabel: isZh ? "下周二" : "Next Tue",
       description: isZh
-        ? "将 10 万条以上审计日志导出改为游标流式分批拉取，降低服务端峰值内存占用并在前端实时反馈导出进度。"
-        : "Switch 100k+ audit log exports to keyset cursor streaming to cut peak server memory and surface live export progress.",
+        ? "10 万+ 审计日志改为游标流式导出并反馈进度。"
+        : "Keyset cursor streaming for 100k+ audit log exports.",
       checklist: [
         {
           id: "c-407-1",
-          label: isZh ? "实现按时间戳与主键的游标分页" : "Add composite timestamp/id keyset cursor",
+          label: isZh ? "时间戳 + 主键游标" : "Keyset cursor pagination",
           done: false,
         },
         {
           id: "c-407-2",
-          label: isZh ? "限制单次导出并发令牌数" : "Cap concurrent export workers per workspace",
+          label: isZh ? "单区导出并发上限" : "Per-workspace worker cap",
           done: false,
         },
       ],
@@ -433,7 +425,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-407-1",
           actor: isZh ? "陆沉" : "Marcus Lu",
-          action: isZh ? "完成接口契约方案确认" : "finalized streaming API contract",
+          action: isZh ? "确认流式接口契约" : "finalized API contract",
           timestamp: isZh ? "昨天" : "Yesterday",
         },
       ],
@@ -451,17 +443,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "昨天" : "Yesterday",
       dueLabel: isZh ? "下周三" : "Next Wed",
       description: isZh
-        ? "为全局命令面板补充拼音首字母与同义词别名索引，确保中英文混合输入时能在 10 ms 内返回高相关命令。"
-        : "Index fuzzy aliases and abbreviations inside the command palette so bilingual queries resolve top commands under 10 ms.",
+        ? "命令面板支持拼音首字母与别名索引，匹配 < 10 ms。"
+        : "Fuzzy alias matching in command bar under 10 ms.",
       checklist: [
         {
           id: "c-408-1",
-          label: isZh ? "构建静态词表与别名索引" : "Build static command alias dictionary",
+          label: isZh ? "静态别名词表" : "Alias dictionary",
           done: true,
         },
         {
           id: "c-408-2",
-          label: isZh ? "兼容中文输入法合成态防误触发" : "Guard IME composition key events",
+          label: isZh ? "IME 合成态拦截" : "IME composition guard",
           done: false,
         },
       ],
@@ -469,7 +461,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-408-1",
           actor: isZh ? "周明远" : "Daniel Zhou",
-          action: isZh ? "开始实现索引匹配器" : "started alias matcher implementation",
+          action: isZh ? "开始实现匹配器" : "started alias matcher",
           timestamp: isZh ? "昨天" : "Yesterday",
         },
       ],
@@ -487,19 +479,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "昨天" : "Yesterday",
       dueLabel: isZh ? "周五" : "Fri",
       description: isZh
-        ? "支持在 24 小时宽限期内同时接受新旧两版签名密钥校验，并向管理员发送旧密钥即将失效提醒。"
-        : "Validate both primary and expiring webhook signing secrets during a 24-hour grace window before revoking legacy keys.",
+        ? "24h 宽限期双密钥验签，到期自动吊销旧密钥。"
+        : "Dual-secret validation during 24h rotation grace window.",
       checklist: [
         {
           id: "c-409-1",
-          label: isZh
-            ? "实现双密钥恒定时间签名比对"
-            : "Implement constant-time dual signature check",
+          label: isZh ? "双密钥恒定时间验签" : "Constant-time dual verify",
           done: true,
         },
         {
           id: "c-409-2",
-          label: isZh ? "补齐宽限期到期自动吊销任务" : "Schedule automatic legacy key revocation",
+          label: isZh ? "旧密钥定时吊销" : "Scheduled key revocation",
           done: true,
         },
       ],
@@ -507,7 +497,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-409-1",
           actor: isZh ? "陈屿" : "Kevin Chen",
-          action: isZh ? "提交双窗轮换单元测试" : "pushed dual-window rotation tests",
+          action: isZh ? "提交轮换单测" : "pushed rotation tests",
           detail: "18/18 passed",
           timestamp: isZh ? "昨天" : "Yesterday",
         },
@@ -526,19 +516,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "2 天前" : "2d ago",
       dueLabel: isZh ? "下周四" : "Next Thu",
       description: isZh
-        ? "降低暗色主题下高饱和度柱状图眩光，统一网格线与坐标轴刻度灰度，确保数据阅读满足 AA 对比度标准。"
-        : "Tone down high-luminance bar fills in dark mode and harmonize gridlines and tick labels to meet WCAG AA contrast.",
+        ? "校准暗色图表亮度与网格线灰度，满足 AA 对比度。"
+        : "Tune dark-mode bar luminance and gridlines to WCAG AA.",
       checklist: [
         {
           id: "c-410-1",
-          label: isZh ? "校准暗色表面与主序列亮度阶梯" : "Tune dark surface to primary series ramp",
+          label: isZh ? "暗色主序列亮度阶梯" : "Dark series luminance ramp",
           done: false,
         },
         {
           id: "c-410-2",
-          label: isZh
-            ? "检查折线图与组合图悬浮提示对比度"
-            : "Verify tooltip contrast on line & combo charts",
+          label: isZh ? "悬浮提示对比度校验" : "Tooltip contrast check",
           done: false,
         },
       ],
@@ -546,7 +534,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-410-1",
           actor: isZh ? "苏清禾" : "Claire Su",
-          action: isZh ? "整理暗色主题视觉走查清单" : "compiled dark-mode contrast checklist",
+          action: isZh ? "整理走查清单" : "compiled contrast checklist",
           timestamp: isZh ? "2 天前" : "2d ago",
         },
       ],
@@ -564,19 +552,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "2 天前" : "2d ago",
       dueLabel: isZh ? "已完成" : "Completed",
       description: isZh
-        ? "为批量导入任务增加内容哈希幂等键，避免网络重试导致重复建单，并在摘要中展示跳过与新增明细。"
-        : "Attach content-hash idempotency keys to batch imports so retries skip duplicates cleanly and report created vs. skipped counts.",
+        ? "批量导入增加内容哈希幂等键，跳过重复记录。"
+        : "Content-hash idempotency keys to skip duplicate CSV rows.",
       checklist: [
         {
           id: "c-411-1",
-          label: isZh
-            ? "按批次与外部编号生成幂等键"
-            : "Derive idempotency key from batch & external ID",
+          label: isZh ? "批次 + 外部 ID 幂等键" : "Batch/external ID key",
           done: true,
         },
         {
           id: "c-411-2",
-          label: isZh ? "返回重复记录跳过报告" : "Return skipped duplicate summary payload",
+          label: isZh ? "重复跳过摘要" : "Skipped count summary",
           done: true,
         },
       ],
@@ -584,7 +570,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-411-1",
           actor: isZh ? "陆沉" : "Marcus Lu",
-          action: isZh ? "发布至生产环境并完成验收" : "deployed to production & verified",
+          action: isZh ? "发布并验收" : "deployed & verified",
           timestamp: isZh ? "2 天前" : "2d ago",
         },
       ],
@@ -602,19 +588,17 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
       updatedAt: isZh ? "3 天前" : "3d ago",
       dueLabel: isZh ? "已完成" : "Completed",
       description: isZh
-        ? "修复嵌套弹层按下 Esc 关闭后焦点丢失回退到页面根节点的缺陷，确保键盘流能够精确回到触发按钮。"
-        : "Fix focus loss to document body when dismissing nested overlays via Escape so keyboard focus reliably returns to the trigger.",
+        ? "修复嵌套弹层 Esc 关闭后焦点回到触发按钮。"
+        : "Restore trigger focus on Escape from nested overlays.",
       checklist: [
         {
           id: "c-412-1",
-          label: isZh
-            ? "记录弹层打开前激活元素引用"
-            : "Capture active element before opening overlay",
+          label: isZh ? "记录打开前焦点元素" : "Capture opener element",
           done: true,
         },
         {
           id: "c-412-2",
-          label: isZh ? "补充 Esc 关闭焦点断言测试" : "Add Escape focus restoration test",
+          label: isZh ? "Esc 焦点恢复单测" : "Escape focus test",
           done: true,
         },
       ],
@@ -622,7 +606,7 @@ function buildDefaultIssues(isZh: boolean): ToneIssueItem[] {
         {
           id: "a-412-1",
           actor: isZh ? "沈清音" : "Alex Chen",
-          action: isZh ? "合并无障碍回归补丁" : "merged accessibility regression fix",
+          action: isZh ? "合并焦点修复补丁" : "merged focus fix",
           detail: "a91e4c0",
           timestamp: isZh ? "3 天前" : "3d ago",
         },
@@ -776,22 +760,18 @@ export function ToneIssueWorkspaceBlock({
       {
         id: "n-1",
         title: zh ? "林知夏请求评审 TN-402" : "Maya Lin requested review on TN-402",
-        body: zh
-          ? "产物画布已完成预览、源码与差异三视图对齐"
-          : "Artifact canvas preview, source, and diff aligned",
+        body: zh ? "三视图对齐已完成" : "Preview, source & diff aligned",
         category: "mention",
         timestamp: zh ? "26 分钟前" : "26m ago",
         actor: zh ? "林知夏" : "Maya Lin",
         read: false,
-        actionLabel: zh ? "查看任务" : "Inspect",
+        actionLabel: zh ? "查看" : "Inspect",
         onAction: () => setSelectedId("iss-2"),
       },
       {
         id: "n-2",
-        title: zh ? "TN-404 回归测试全部通过" : "TN-404 regression suite passed",
-        body: zh
-          ? "26/26 单测与 2,000 行滚动基准通过"
-          : "26/26 unit tests and 2k-row scroll benchmark passed",
+        title: zh ? "TN-404 回归全部通过" : "TN-404 regression passed",
+        body: zh ? "26/26 单测与滚动基准通过" : "26/26 tests & 2k-row scroll passed",
         category: "system",
         timestamp: zh ? "2 小时前" : "2h ago",
         read: true,
@@ -990,15 +970,11 @@ export function ToneIssueWorkspaceBlock({
       tags: isZh ? ["新建"] : ["New"],
       updatedAt: isZh ? "刚刚" : "Just now",
       dueLabel: isZh ? "本迭代" : "This sprint",
-      description:
-        newDesc.trim() ||
-        (isZh
-          ? "待补充详细技术方案、边界条件与验收基准。"
-          : "Technical design notes, edge cases, and acceptance criteria to be refined."),
+      description: newDesc.trim() || (isZh ? "待补充验收标准。" : "Acceptance criteria pending."),
       checklist: [
         {
           id: `chk-init-${nextNum}`,
-          label: isZh ? "确认验收范围与回归用例" : "Confirm acceptance scope & test cases",
+          label: isZh ? "确认验收用例" : "Confirm test cases",
           done: false,
         },
       ],
@@ -1006,7 +982,7 @@ export function ToneIssueWorkspaceBlock({
         {
           id: `act-init-${nextNum}`,
           actor: newAssignee || (teamMembers[0] ?? "Alex Chen"),
-          action: isZh ? "创建了该任务" : "created this issue",
+          action: isZh ? "创建任务" : "created issue",
           timestamp: isZh ? "刚刚" : "Just now",
         },
       ],
@@ -1509,7 +1485,7 @@ export function ToneIssueWorkspaceBlock({
                     size="sm"
                     value={tagDraft}
                     onChange={(e) => setTagDraft(e.target.value)}
-                    placeholder={isZh ? "输入标签回车…" : "Add label…"}
+                    placeholder={isZh ? "新标签…" : "Add label…"}
                     aria-label={isZh ? "新标签名称" : "New label name"}
                     onKeyDown={(e) => {
                       if (isImeComposing(e)) return;
@@ -1538,10 +1514,7 @@ export function ToneIssueWorkspaceBlock({
             {isZh ? "任务说明" : "Description"}
           </h3>
           <p className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]">
-            {selectedIssue.description ??
-              (isZh
-                ? "暂未填写详细任务说明，可结合上下文补充验收标准与技术边界。"
-                : "No detailed description provided yet. Add acceptance criteria and rollout notes.")}
+            {selectedIssue.description ?? (isZh ? "暂无说明。" : "No description.")}
           </p>
         </section>
 
@@ -1595,7 +1568,7 @@ export function ToneIssueWorkspaceBlock({
               surface="ghost"
               value={checklistDraft}
               onChange={(e) => setChecklistDraft(e.target.value)}
-              placeholder={isZh ? "添加检查项并回车…" : "Add checklist item…"}
+              placeholder={isZh ? "添加检查项…" : "Add item…"}
               aria-label={isZh ? "新增检查项" : "New checklist item"}
               wrapperClassName="min-w-0 flex-1"
               onKeyDown={(e) => {
@@ -1828,7 +1801,7 @@ export function ToneIssueWorkspaceBlock({
             }}
             locale={activeLocale}
             leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-            placeholder={isZh ? "搜索编号、标题或负责人…" : "Search ID, title, or assignee…"}
+            placeholder={isZh ? "搜索任务…" : "Search issues…"}
             aria-label={isZh ? "搜索任务" : "Search issues"}
             wrapperClassName="w-full sm:w-[240px]"
           />
@@ -2175,11 +2148,6 @@ export function ToneIssueWorkspaceBlock({
                           <ToneEmptyState
                             illustration="search"
                             title={isZh ? "没有匹配的任务" : "No matching issues"}
-                            description={
-                              isZh
-                                ? "尝试调整搜索关键词或清空当前筛选条件。"
-                                : "Try adjusting your search query or clearing active filters."
-                            }
                             className="bg-transparent"
                           />
                           <ToneButton variant="secondary" size="sm" onClick={clearAllFilters}>
@@ -2418,15 +2386,13 @@ export function ToneIssueWorkspaceBlock({
                     estimatePts: 2,
                     tags: isZh ? ["新建"] : ["New"],
                     updatedAt: isZh ? "刚刚" : "Just now",
-                    description: isZh
-                      ? "通过看板快速创建，待补充验收标准。"
-                      : "Quick-created from board; acceptance criteria pending.",
+                    description: isZh ? "看板快速创建。" : "Created from board.",
                     checklist: [],
                     activity: [
                       {
                         id: `act-${Date.now().toString(36)}`,
                         actor: teamMembers[0] ?? "Alex Chen",
-                        action: isZh ? "创建了该任务" : "created this issue",
+                        action: isZh ? "创建任务" : "created issue",
                         timestamp: isZh ? "刚刚" : "Just now",
                       },
                     ],
@@ -2455,12 +2421,7 @@ export function ToneIssueWorkspaceBlock({
       <ToneDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title={isZh ? "新建迭代任务" : "New Issue"}
-        description={
-          isZh
-            ? "填写任务标题与交付属性，创建后自动加入当前工作台。"
-            : "Specify the issue title and delivery properties to add it to this workspace."
-        }
+        title={isZh ? "新建任务" : "New Issue"}
         locale={activeLocale}
         maxWidth="md"
         footer={
@@ -2492,9 +2453,7 @@ export function ToneIssueWorkspaceBlock({
               id={titleInputId}
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder={
-                isZh ? "例如：补齐灰度切换回滚探针" : "e.g. Add canary rollback readiness probe"
-              }
+              placeholder={isZh ? "输入任务标题" : "Issue title"}
               autoFocus
             />
           </div>
@@ -2577,11 +2536,7 @@ export function ToneIssueWorkspaceBlock({
               rows={3}
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
-              placeholder={
-                isZh
-                  ? "补充背景上下文、改动范围与验收基准…"
-                  : "Add context, implementation scope, and acceptance criteria…"
-              }
+              placeholder={isZh ? "简述改动与验收标准…" : "Scope & acceptance criteria…"}
             />
           </div>
         </form>

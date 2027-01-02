@@ -717,14 +717,15 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
                 <ToneButton
                   variant="secondary"
-                  size="sm"
+                  size="icon-sm"
+                  aria-label={t("重播", "Replay")}
+                  title={t("重播", "Replay")}
                   onClick={() => {
                     cancelEntry();
                     setView("preset");
                   }}
                 >
                   <RotateCw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  {t("重播", "Replay")}
                 </ToneButton>
               </div>
             )}
@@ -882,28 +883,22 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             </div>
           }
           detail={
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
-                  <div className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
-                    Registry
-                  </div>
-                  <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    r/tone/*.json
-                  </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+                <div className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
+                  Registry
                 </div>
-                <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
-                  <div className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
-                    Specs
-                  </div>
-                  <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    /guidelines
-                  </div>
+                <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  r/tone/*.json
                 </div>
               </div>
-
-              <div className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                React 19 · Vue 3 · Svelte 5 · Vanilla · SwiftUI · Compose
+              <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
+                <div className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
+                  Specs
+                </div>
+                <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  /guidelines
+                </div>
               </div>
             </div>
           }

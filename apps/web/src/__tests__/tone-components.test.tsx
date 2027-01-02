@@ -3320,7 +3320,7 @@ describe("ToneAudioPlayer, ToneQrCode, ToneSignaturePad, ToneTransfer & ToneTour
     expect(sigHtml).toContain("@container");
     expect(sigHtml).toContain("whitespace-nowrap");
     expect(sigHtml).toContain("<canvas");
-    expect(sigHtml).toContain("在此手写签名");
+    expect(sigHtml).toContain("签名");
 
     const transferHtml = renderToStaticMarkup(
       <ToneTransfer

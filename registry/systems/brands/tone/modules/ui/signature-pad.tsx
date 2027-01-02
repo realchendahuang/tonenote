@@ -260,7 +260,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
       emitChange();
     };
 
-    const guideText = placeholder ?? (isZh ? "在此手写签名" : "Sign here");
+    const guideText = placeholder ?? (isZh ? "签名" : "Sign");
     const isCompact = height < 110;
 
     return (
@@ -301,7 +301,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
               />
             ) : null}
 
-            {!signed ? (
+            {!signed && guideText ? (
               <div
                 aria-hidden="true"
                 className={toneCn(
@@ -335,15 +335,13 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
                     absoluteStrokeWidth
                     className="shrink-0 text-[var(--tone-ink-secondary)]"
                   />
-                  <span className="truncate whitespace-nowrap">
-                    {isZh ? `已签名 · ${strokeCount} 笔` : `Signed · ${strokeCount} strokes`}
+                  <span className="tone-tabular truncate whitespace-nowrap">
+                    {isZh
+                      ? `${strokeCount} 笔`
+                      : `${strokeCount} ${strokeCount === 1 ? "stroke" : "strokes"}`}
                   </span>
                 </>
-              ) : (
-                <span className="hidden truncate whitespace-nowrap @[320px]:inline">
-                  {isZh ? "支持鼠标、触控与压感笔" : "Mouse, touch & stylus"}
-                </span>
-              )}
+              ) : null}
             </span>
 
             <div className="flex shrink-0 items-center gap-1">

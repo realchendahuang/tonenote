@@ -101,7 +101,7 @@ function StudioSqlTrace({ isZh, locale }: { isZh: boolean; locale: ToneLocale })
             style={{ fontSize: "var(--tone-text-sm)" }}
             className="tone-tabular hidden truncate text-[var(--tone-ink-muted)] sm:inline"
           >
-            {isZh ? "HKG 近 15 分钟 P95 采样" : "HKG 15m P95 sample"}
+            {isZh ? "HKG 15m 采样" : "HKG 15m sample"}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -215,18 +215,6 @@ function StudioSqlTrace({ isZh, locale }: { isZh: boolean; locale: ToneLocale })
                 ))}
               </tbody>
             </table>
-            <div
-              style={{ fontSize: "var(--tone-text-xs)" }}
-              className="tone-tabular mt-1 flex items-center justify-between text-[var(--tone-ink-muted)]"
-            >
-              <span>{isZh ? "返回 2 行" : "2 rows"}</span>
-              <span
-                style={{ fontVariantNumeric: "tabular-nums" }}
-                className="tone-tabular font-mono tabular-nums"
-              >
-                {isZh ? "3 列" : "3 cols"}
-              </span>
-            </div>
           </div>
         </div>
       )}
@@ -274,7 +262,7 @@ export function ToneAgentStudioBlock({
       id: "ctx-sys",
       category: "system" as const,
       label: "tone-ui-design-rules.md",
-      detail: isZh ? "核心规范与配色约束" : "Design contract & token rules",
+      detail: isZh ? "规范与令牌约束" : "Token rules",
       tokens: 3400,
       enabled: true,
       pinned: true,
@@ -292,7 +280,7 @@ export function ToneAgentStudioBlock({
     {
       id: "ctx-hist",
       category: "history" as const,
-      label: isZh ? "历史对话轮次 (6 轮)" : "Conversation history (6 turns)",
+      label: isZh ? "历史对话 (6 轮)" : "History (6 turns)",
       tokens: 14200,
       enabled: true,
       priority: "normal" as const,
@@ -300,7 +288,7 @@ export function ToneAgentStudioBlock({
     {
       id: "ctx-tool",
       category: "tool" as const,
-      label: isZh ? "trace_edge_latency 采样输出" : "trace_edge_latency output",
+      label: isZh ? "trace_edge_latency 输出" : "trace_edge_latency",
       tokens: 4980,
       enabled: true,
       priority: "low" as const,
@@ -317,8 +305,8 @@ export function ToneAgentStudioBlock({
         title: "src/pool/sqlite-wal.ts",
         domain: "repo/edge-worker",
         excerpt: isZh
-          ? "单写者租约配合 8 路只读连接池，busyTimeoutMs 设为 5000ms。"
-          : "Single-writer lease with 8 readers and busyTimeoutMs set to 5000ms.",
+          ? "单写者 + 8 读池，busyTimeoutMs=5000ms。"
+          : "1 writer + 8 readers, busyTimeoutMs=5000ms.",
         confidence: 0.98,
         publishedAt: "v2.4.1",
       },
@@ -328,8 +316,8 @@ export function ToneAgentStudioBlock({
         title: "bench/hkg-p95-report.md",
         domain: "metrics.edge",
         excerpt: isZh
-          ? "HKG 节点在开启连接池复用后 P95 延迟从 84ms 降至 39ms。"
-          : "HKG P95 latency dropped from 84ms to 39ms after warm socket reuse.",
+          ? "连接复用后 HKG P95 84ms → 39ms。"
+          : "HKG P95 84ms → 39ms with warm sockets.",
         confidence: 0.95,
         publishedAt: "2026-12-04",
       },
@@ -341,12 +329,12 @@ export function ToneAgentStudioBlock({
     () =>
       isZh
         ? [
-            "方案 A：仅将 `busyTimeoutMs` 提至 `5000ms`[1]，无需拆分读写连接池，适合最小改动热修。",
-            "方案 B（推荐）：采用单写者租约与 8 路只读池[1]，并将 `keepAliveTimeout` 调至 `30s`[2]，HKG P95 预计降 **53%**。",
+            "方案 A：仅设 `busyTimeoutMs=5000ms`[1]，最小热修。",
+            "方案 B（推荐）：单写者 + 8 读池[1]，`keepAliveTimeout=30s`[2]，HKG P95 **−53%**。",
           ]
         : [
-            "Option A: Raise `busyTimeoutMs` to `5000ms`[1] without splitting pools for a minimal hotfix.",
-            "Option B (Recommended): Isolate a single writer lease with 8 readers[1] and raise `keepAliveTimeout` to `30s`[2], cutting HKG P95 latency by **53%**.",
+            "Option A: Bump `busyTimeoutMs` to `5000ms`[1] only (minimal hotfix).",
+            "Option B (Recommended): 1 writer + 8 readers[1], `keepAliveTimeout=30s`[2]; HKG P95 **−53%**.",
           ],
     [isZh]
   );
@@ -365,8 +353,8 @@ export function ToneAgentStudioBlock({
         id: replyId,
         role: "assistant",
         text: isZh
-          ? `已同步更新右侧产物 v2 补丁并针对「${text.slice(0, 24)}」运行回归校验，26/26 断言全部通过[2]。`
-          : `Updated v2 patch for "${text.slice(0, 24)}" and verified all 26/26 regression assertions[2].`,
+          ? `已更新 v2 补丁并核验「${text.slice(0, 24)}」，26/26 通过[2]。`
+          : `Updated v2 for "${text.slice(0, 24)}" — 26/26 passed[2].`,
       },
     ]);
     if (streamTimerRef.current !== null) {
@@ -383,7 +371,7 @@ export function ToneAgentStudioBlock({
       v1: {
         id: "v1",
         shortLabel: "v1",
-        summary: isZh ? "仅延长忙等超时（保守热修）" : "Timeout bump only (minimal hotfix)",
+        summary: isZh ? "仅调大忙等超时" : "Timeout bump only",
         code: `import { createWalPool } from "./sqlite-wal";\n\nexport const pool = createWalPool("./data/runtime.db", {\n  max: 16,\n  mode: "rw",\n  busyTimeoutMs: 5000,\n});`,
         hunks: [
           {
@@ -449,12 +437,12 @@ export function ToneAgentStudioBlock({
         checks: [
           {
             id: "v1-c1",
-            label: isZh ? "连接池基础回归单测" : "Baseline pool unit tests",
+            label: isZh ? "连接池回归单测" : "Pool unit tests",
             detail: "26/26 · 138 ms",
           },
           {
             id: "v1-c2",
-            label: isZh ? "HKG-01 10% 灰度回滚预案" : "HKG-01 10% canary rollback",
+            label: isZh ? "HKG-01 灰度回滚" : "HKG-01 canary rollback",
             detail: isZh ? "< 3s 切换" : "< 3s switch",
           },
         ],
@@ -462,9 +450,7 @@ export function ToneAgentStudioBlock({
       v2: {
         id: "v2",
         shortLabel: "v2",
-        summary: isZh
-          ? "单写者租约 + 8 路只读池 · 30s 长连接"
-          : "Single-writer lease + 8 readers · 30s keepalive",
+        summary: isZh ? "单写者 + 8 读池 · 30s 长连接" : "1 writer + 8 readers · 30s keepalive",
         code: `import { createWalPool } from "./sqlite-wal";\n\nexport const pool = createWalPool("./data/runtime.db", {\n  writer: 1,\n  readers: 8,\n  busyTimeoutMs: 5000,\n  keepAliveTimeoutMs: 30_000,\n});`,
         hunks: [
           {
@@ -544,22 +530,22 @@ export function ToneAgentStudioBlock({
         checks: [
           {
             id: "v2-c1",
-            label: isZh ? "单写者租约与并发读单元测试" : "Single-writer lease & reader unit suite",
+            label: isZh ? "单写者与并发读单测" : "Writer/reader unit suite",
             detail: "26/26 · 142 ms",
           },
           {
             id: "v2-c2",
-            label: isZh ? "500 req/s 混合读写 10 分钟压测" : "500 req/s mixed R/W 10m soak test",
+            label: isZh ? "500 req/s 10m 压测" : "500 req/s 10m soak",
             detail: isZh ? "0 冲突 · P99 62 ms" : "0 locks · P99 62 ms",
           },
           {
             id: "v2-c3",
-            label: isZh ? "HKG-01 10% 灰度回滚预案校验" : "HKG-01 10% canary rollback probe",
+            label: isZh ? "HKG-01 灰度回滚" : "HKG-01 canary rollback",
             detail: isZh ? "< 3s 切换" : "< 3s switch",
           },
           {
             id: "v2-c4",
-            label: isZh ? "WAL 自动检查点页数阈值检查" : "WAL autocheckpoint page threshold",
+            label: isZh ? "WAL 自动检查点阈值" : "WAL autocheckpoint",
             detail: isZh ? "1,000 页" : "1,000 pages",
           },
         ],
@@ -577,8 +563,8 @@ export function ToneAgentStudioBlock({
         role: "user" as const,
         timestamp: "14:18",
         content: isZh
-          ? "诊断 HKG 尾延迟，给出读写分离补丁并验证 WAL 无锁冲突。"
-          : "Diagnose HKG tail latency, prepare a read/write isolation patch, and verify zero WAL locks.",
+          ? "诊断 HKG 尾延迟，给出读写分离补丁并验锁。"
+          : "Trace HKG tail latency; patch R/W isolation and verify zero locks.",
       },
       {
         id: "m-ai-1",
@@ -598,9 +584,7 @@ export function ToneAgentStudioBlock({
               {branchReplies[branchIdx - 1] ?? branchReplies[1]}
             </ToneStreamMarkdown>
             <ToneApprovalCard
-              title={
-                isZh ? "应用 v2 连接池补丁至 HKG 10% 灰度" : "Apply v2 pool patch to HKG 10% canary"
-              }
+              title={isZh ? "应用 v2 至 HKG 10% 灰度" : "Apply v2 to HKG 10% canary"}
               scope={["src/pool/sqlite-wal.ts (+4 / -1)", "pnpm --filter edge-worker test (26/26)"]}
               status={approvalStatus}
               onApprove={() => setApprovalStatus("approved")}
@@ -722,7 +706,7 @@ export function ToneAgentStudioBlock({
                     style={{ fontSize: "var(--tone-text-xs)" }}
                     className="tone-tabular font-mono text-[var(--tone-ink-muted)]"
                   >
-                    {isZh ? "HKG-01 · 15 分钟窗口" : "HKG-01 · 15m window"}
+                    {isZh ? "15m 窗口" : "15m window"}
                   </span>
                 </div>
 
@@ -931,15 +915,13 @@ export function ToneAgentStudioBlock({
                     style={{ fontSize: "var(--tone-text-caption)" }}
                     className="font-semibold text-[var(--tone-ink)]"
                   >
-                    {isZh ? "灰度发布核验清单" : "Rollout Verification Checklist"}
+                    {isZh ? "灰度核验" : "Rollout Checks"}
                   </h3>
                   <span
                     style={{ fontSize: "var(--tone-text-xs)", fontVariantNumeric: "tabular-nums" }}
                     className="tone-tabular font-medium text-[var(--tone-ink-secondary)] tabular-nums"
                   >
-                    {isZh
-                      ? `${activeRevision.checks.length} / ${activeRevision.checks.length} 已通过`
-                      : `${activeRevision.checks.length} / ${activeRevision.checks.length} passed`}
+                    {`${activeRevision.checks.length}/${activeRevision.checks.length}`}
                   </span>
                 </div>
 
@@ -1017,9 +999,7 @@ export function ToneAgentStudioBlock({
           onSubmit={handleSend}
           onStop={() => setStreaming(false)}
           streaming={streaming}
-          placeholder={
-            isZh ? "追问或指令，例如「输出压测脚本」…" : "Ask a follow-up or request a revision…"
-          }
+          placeholder={isZh ? "追问或输入指令…" : "Ask or revise…"}
           locale={activeLocale}
           className="p-2.5"
         />
@@ -1061,11 +1041,11 @@ export function ToneAgentStudioBlock({
               label={
                 streaming
                   ? isZh
-                    ? "正在更新产物…"
-                    : "Updating artifact…"
+                    ? "更新中…"
+                    : "Updating…"
                   : isZh
-                    ? `产物 ${activeRevision.shortLabel} 已校验`
-                    : `Artifact ${activeRevision.shortLabel} verified`
+                    ? `${activeRevision.shortLabel} 已校验`
+                    : `${activeRevision.shortLabel} verified`
               }
               detail="396ms"
               progress={streaming ? 65 : 100}

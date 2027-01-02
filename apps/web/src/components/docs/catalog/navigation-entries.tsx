@@ -1,9 +1,4 @@
-import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { ToneSplitPane } from "@registry/systems/brands/tone/modules/patterns";
-import {
-  useToneMotionMode,
-  useToneMotionTransition,
-} from "@registry/systems/brands/tone/modules/portal";
 import {
   ToneAppShell,
   TonePageHeader,
@@ -32,7 +27,6 @@ import { ToneToc, type ToneTocItem } from "@registry/systems/brands/tone/modules
 import { ToneTreeView } from "@registry/systems/brands/tone/modules/ui/tree-view";
 import type { Locale } from "@tonenote/core";
 import { Check, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { isChineseLocale, resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
@@ -105,30 +99,41 @@ function TabsDemo({ locale }: { locale: Locale }) {
         >
           <ToneTabPanel
             value="overview"
-            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+            className="grid grid-cols-2 gap-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3"
           >
-            {t(
-              "概览面板：展示模块结构与核心指标。",
-              "Overview panel: module summary and core metrics."
-            )}
+            <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+              <div className="tone-tabular text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                99.98%
+              </div>
+              <span className="mt-1 block h-1.5 w-12 rounded-full bg-[var(--tone-border-strong)]" />
+            </div>
+            <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+              <div className="tone-tabular text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                24 ms
+              </div>
+              <span className="mt-1 block h-1.5 w-10 rounded-full bg-[var(--tone-border-strong)]" />
+            </div>
           </ToneTabPanel>
           <ToneTabPanel
             value="tokens"
-            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+            className="flex items-center gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3"
           >
-            {t("12 个语义化 CSS 自定义变量实时生效。", "12 semantic CSS custom properties active.")}
+            <span className="h-7 flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]" />
+            <span className="h-7 flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-ink-muted)]" />
+            <span className="h-7 flex-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-border-strong)]" />
+            <span className="h-7 flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
           </ToneTabPanel>
           <ToneTabPanel
             value="api"
-            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]"
           >
-            {t("完整 TypeScript 泛型 Props 定义。", "Full TypeScript generic prop contracts.")}
+            {"<ToneTabs value={tab} onChange={setTab} />"}
           </ToneTabPanel>
           <ToneTabPanel
             value="audit"
-            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+            className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
           >
-            {t("审计记录面板。", "Audit trail panel.")}
+            v3.4.2
           </ToneTabPanel>
         </ToneTabs>
       </div>
@@ -140,11 +145,6 @@ const SEGMENTED_RANGE_ORDER = ["day", "week", "month", "year"] as const;
 
 function SegmentedControlDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
-  const motionMode = useToneMotionMode();
-  const captionTx = useToneMotionTransition({
-    duration: TONE_DURATIONS.control,
-    ease: TONE_EASE_OUT,
-  });
   const [range, setRange] = React.useState<"day" | "week" | "month" | "year">("week");
   const prevIdxRef = React.useRef(SEGMENTED_RANGE_ORDER.indexOf("week"));
   const currIdx = SEGMENTED_RANGE_ORDER.indexOf(range);
@@ -156,51 +156,23 @@ function SegmentedControlDemo({ locale }: { locale: Locale }) {
   };
 
   const metrics = {
-    day: { value: 8.4, decimals: 1, caption: t("今日里程", "Distance today") },
-    week: { value: 52.1, decimals: 1, caption: t("本周里程", "Distance this week") },
-    month: { value: 214.6, decimals: 1, caption: t("本月里程", "Distance this month") },
-    year: { value: 1842, decimals: 0, caption: t("今年累计", "Distance this year") },
+    day: { value: 8.4, decimals: 1 },
+    week: { value: 52.1, decimals: 1 },
+    month: { value: 214.6, decimals: 1 },
+    year: { value: 1842, decimals: 0 },
   }[range];
 
   return (
-    <div className="flex flex-col items-center gap-6 py-4">
-      <div className="flex flex-col items-center text-center">
-        <div className="tone-tabular text-4xl font-semibold tracking-[-0.04em] text-[var(--tone-ink)] sm:text-5xl">
-          <ToneRollingNumber
-            value={metrics.value}
-            decimals={metrics.decimals}
-            trend={direction}
-            locale="en"
-            suffix="km"
-            suffixClassName="ms-1.5 text-lg font-medium tracking-normal text-[var(--tone-ink-muted)]"
-          />
-        </div>
-        <div className="relative mt-1.5 h-5 overflow-hidden text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <AnimatePresence initial={false} mode="wait">
-            <motion.span
-              key={range}
-              initial={
-                motionMode === "normal"
-                  ? { opacity: 0, x: direction * 8, filter: "blur(2px)" }
-                  : motionMode === "instant"
-                    ? false
-                    : { opacity: 0 }
-              }
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={
-                motionMode === "normal"
-                  ? { opacity: 0, x: direction * -8, filter: "blur(2px)" }
-                  : motionMode === "instant"
-                    ? undefined
-                    : { opacity: 0 }
-              }
-              transition={captionTx}
-              className="inline-block whitespace-nowrap"
-            >
-              {metrics.caption}
-            </motion.span>
-          </AnimatePresence>
-        </div>
+    <div className="flex flex-col items-center gap-5 py-4">
+      <div className="tone-tabular text-4xl font-semibold tracking-[-0.04em] text-[var(--tone-ink)] sm:text-5xl">
+        <ToneRollingNumber
+          value={metrics.value}
+          decimals={metrics.decimals}
+          trend={direction}
+          locale="en"
+          suffix="km"
+          suffixClassName="ms-1.5 text-lg font-medium tracking-normal text-[var(--tone-ink-muted)]"
+        />
       </div>
 
       <ToneSegmentedControl
@@ -220,137 +192,72 @@ function SegmentedControlDemo({ locale }: { locale: Locale }) {
 
 function NavigationMenuDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
-  const [activeTarget, setActiveTarget] = React.useState("Tokens");
 
   return (
-    <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          Tone
-        </span>
-        <ToneNavigationMenu
-          items={[
-            {
-              id: "system",
-              label: t("样式", "Styles"),
-              columns: 2,
-              links: [
-                {
-                  title: "Overlay Glass",
-                  badge: "v1.0",
-                  onSelect: () => setActiveTarget("Overlay Glass"),
-                },
-                {
-                  title: "Tokens",
-                  onSelect: () => setActiveTarget("Tokens"),
-                },
-                {
-                  title: "Motion",
-                  onSelect: () => setActiveTarget("Motion"),
-                },
-                {
-                  title: "Icons",
-                  onSelect: () => setActiveTarget("Icons"),
-                },
-              ],
-            },
-            {
-              id: "resources",
-              label: t("同步与报告", "Sync & Reports"),
-              links: [
-                {
-                  title: t("文档版本历史接口", "Revisions API"),
-                  badge: "API",
-                  description: "/v1/docs/handbook-v3/revisions",
-                  onSelect: () => setActiveTarget("/v1/docs/handbook-v3/revisions"),
-                },
-                {
-                  title: t("Q4 版本发布说明", "Q4 Release Notes"),
-                  description: "/docs/2026-q4-release",
-                  onSelect: () => setActiveTarget("/docs/2026-q4-release"),
-                },
-              ],
-            },
-            { id: "releases", label: "v3.4", onSelect: () => setActiveTarget("ToneNote v3.4.2") },
-          ]}
-        />
-      </div>
-      <div className="px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-        {activeTarget}
-      </div>
+    <div className="flex w-full max-w-lg items-center justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
+      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+        Tone
+      </span>
+      <ToneNavigationMenu
+        items={[
+          {
+            id: "system",
+            label: t("样式", "Styles"),
+            columns: 2,
+            links: [
+              { title: "Overlay Glass", badge: "v1.0" },
+              { title: "Tokens" },
+              { title: "Motion" },
+              { title: "Icons" },
+            ],
+          },
+          {
+            id: "resources",
+            label: t("同步与报告", "Sync & Reports"),
+            links: [
+              { title: t("文档版本历史接口", "Revisions API"), badge: "API" },
+              { title: t("Q4 版本发布说明", "Q4 Release Notes") },
+            ],
+          },
+          { id: "releases", label: "v3.4" },
+        ]}
+      />
     </div>
   );
 }
 
 function MenubarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
-  const [lastCmd, setLastCmd] = React.useState("File → Ready");
 
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
-        <ToneMenubar
-          menus={[
-            {
-              id: "file",
-              label: t("文件", "File"),
-              items: [
-                {
-                  id: "new",
-                  label: t("新建文件", "New File"),
-                  shortcut: "⌘N",
-                  onSelect: () => setLastCmd("File → New (⌘N)"),
-                },
-                {
-                  id: "save",
-                  label: t("保存", "Save"),
-                  shortcut: "⌘S",
-                  onSelect: () => setLastCmd("File → Save (⌘S)"),
-                },
-                { type: "separator" },
-                {
-                  id: "export",
-                  label: t("导出 JSON", "Export JSON"),
-                  onSelect: () => setLastCmd("File → Export JSON"),
-                },
-              ],
-            },
-            {
-              id: "edit",
-              label: t("编辑", "Edit"),
-              items: [
-                {
-                  id: "undo",
-                  label: t("撤销", "Undo"),
-                  shortcut: "⌘Z",
-                  onSelect: () => setLastCmd("Edit → Undo"),
-                },
-                {
-                  id: "redo",
-                  label: t("重做", "Redo"),
-                  shortcut: "⇧⌘Z",
-                  onSelect: () => setLastCmd("Edit → Redo"),
-                },
-              ],
-            },
-            {
-              id: "view",
-              label: t("视图", "View"),
-              items: [
-                {
-                  id: "sidebar",
-                  label: t("切换侧栏", "Toggle Sidebar"),
-                  shortcut: "⌘B",
-                  onSelect: () => setLastCmd("View → Toggle Sidebar"),
-                },
-              ],
-            },
-          ]}
-        />
-      </div>
-      <div className="px-4 py-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-        {lastCmd}
-      </div>
+    <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
+      <ToneMenubar
+        menus={[
+          {
+            id: "file",
+            label: t("文件", "File"),
+            items: [
+              { id: "new", label: t("新建文件", "New File"), shortcut: "⌘N" },
+              { id: "save", label: t("保存", "Save"), shortcut: "⌘S" },
+              { type: "separator" },
+              { id: "export", label: t("导出 JSON", "Export JSON") },
+            ],
+          },
+          {
+            id: "edit",
+            label: t("编辑", "Edit"),
+            items: [
+              { id: "undo", label: t("撤销", "Undo"), shortcut: "⌘Z" },
+              { id: "redo", label: t("重做", "Redo"), shortcut: "⇧⌘Z" },
+            ],
+          },
+          {
+            id: "view",
+            label: t("视图", "View"),
+            items: [{ id: "sidebar", label: t("切换侧栏", "Toggle Sidebar"), shortcut: "⌘B" }],
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -466,10 +373,7 @@ function AppShellDemo({ locale }: { locale: Locale }) {
           </div>
         ) : (
           <div className="p-4">
-            <ToneSwitch
-              defaultChecked
-              label={t("开启弱网离线自动保存", "Enable offline auto-save")}
-            />
+            <ToneSwitch defaultChecked label={t("自动保存", "Auto-save")} />
           </div>
         )}
       </ToneAppShell>
@@ -618,10 +522,7 @@ function PageHeaderDemo({ locale }: { locale: Locale }) {
         headingAs="h2"
         title={t("文档发布记录", "Release history")}
         status={<ToneBadge tone="success">{t("已发布", "Live")}</ToneBadge>}
-        meta={t("共 {releases} 次发布 · {when}", "{releases} releases · {when}", {
-          releases,
-          when: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
-        })}
+        meta={`v3.4.${releases} · ${tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en)}`}
         actions={
           <div className="flex gap-2">
             <ToneButton size="sm" onClick={() => setReleases((n) => n + 1)}>
@@ -681,11 +582,7 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
           </div>
         }
       >
-        <ToneSwitch
-          checked={autoSave}
-          onCheckedChange={setAutoSave}
-          label={t("开启云端自动保存", "Enable cloud auto-save")}
-        />
+        <ToneSwitch checked={autoSave} onCheckedChange={setAutoSave} label={t("同步", "Sync")} />
       </ToneSettingsSection>
     </div>
   );
@@ -695,44 +592,11 @@ function TocDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
   const [activeId, setActiveId] = React.useState("toc-demo-overview");
 
-  const sections: ReadonlyArray<ToneTocItem & { summary: string }> = [
-    {
-      id: "toc-demo-overview",
-      title: t("快速概览", "Overview"),
-      depth: 0,
-      summary: t(
-        "接口基础地址、统一响应格式以及写操作幂等键的请求约定。",
-        "Base URL, response envelope, and idempotency keys across all REST endpoints."
-      ),
-    },
-    {
-      id: "toc-demo-auth",
-      title: t("身份认证与访问令牌", "Authentication"),
-      depth: 1,
-      summary: t(
-        "按工作区签发的访问令牌，具备自动轮换窗口与客户端 IP 白名单。",
-        "Workspace-scoped bearer tokens, rotation windows, and per-IP allowlists."
-      ),
-    },
-    {
-      id: "toc-demo-limits",
-      title: t("速率限制策略", "Rate Limits"),
-      depth: 1,
-      badge: "v2",
-      summary: t(
-        "按组织分配令牌桶配额，超限时按 Retry-After 退避重试。",
-        "Token-bucket bursts per organization with standard Retry-After headers."
-      ),
-    },
-    {
-      id: "toc-demo-webhooks",
-      title: t("事件回调签名", "Webhooks"),
-      depth: 0,
-      summary: t(
-        "基于 HMAC-SHA256 的请求体签名验签、指数退避重试与投递审计。",
-        "Signed HMAC-SHA256 payloads, exponential retries, and delivery logs."
-      ),
-    },
+  const sections: ReadonlyArray<ToneTocItem> = [
+    { id: "toc-demo-overview", title: t("快速概览", "Overview"), depth: 0 },
+    { id: "toc-demo-auth", title: t("身份认证与访问令牌", "Authentication"), depth: 1 },
+    { id: "toc-demo-limits", title: t("速率限制策略", "Rate Limits"), depth: 1, badge: "v2" },
+    { id: "toc-demo-webhooks", title: t("事件回调签名", "Webhooks"), depth: 0 },
   ];
 
   const current = sections.find((s) => s.id === activeId) ?? sections[0]!;
@@ -740,14 +604,16 @@ function TocDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl">
       <div className="grid grid-cols-1 gap-4 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:grid-cols-[1fr_196px]">
-        <div className="flex flex-col rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
-          <div className="space-y-2">
+        <div className="flex flex-col justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
+          <div className="space-y-3">
             <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
               {current.title}
             </div>
-            <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-              {current.summary}
-            </p>
+            <div aria-hidden="true" className="space-y-2">
+              <span className="block h-1.5 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
+              <span className="block h-1.5 w-5/6 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]" />
+              <span className="block h-1.5 w-2/3 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]" />
+            </div>
           </div>
         </div>
 
@@ -794,28 +660,15 @@ function AccordionDemo({ locale }: { locale: Locale }) {
         items={[
           {
             id: "tokens",
-            title: t("支持深色模式吗？", "Does it support dark mode?"),
+            title: t("深色模式", "Dark mode"),
             meta: t("主题", "Theme"),
-            content: t(
-              "支持浅色与深色两套配色，也可按需替换强调色和圆角风格。",
-              "Yes. Both light and dark themes are built in, and accents can be customized."
-            ),
+            content: <span className="font-mono">--tone-bg · --tone-ink · --tone-border</span>,
           },
           {
             id: "base-ui",
-            title: t("支持键盘操作吗？", "Is it keyboard accessible?"),
+            title: t("快捷键", "Shortcuts"),
             meta: t("交互", "Keys"),
-            content: t(
-              "常用表单、菜单和弹窗均内置键盘导航与焦点高亮，开箱即用。",
-              "Forms, menus, and dialogs include keyboard navigation and focus rings out of the box."
-            ),
-          },
-          {
-            id: "legacy",
-            title: t("旧版样式迁移（已归档）", "Legacy stylesheet notes (archived)"),
-            meta: t("禁用", "Disabled"),
-            disabled: true,
-            content: t("已由语义化变量取代。", "Replaced by semantic design tokens."),
+            content: <span className="font-mono">Tab · ↑ ↓ · Enter · Esc</span>,
           },
         ]}
       />
@@ -828,134 +681,75 @@ function CollapsibleDemo({ locale }: { locale: Locale }) {
   const [open, setOpen] = React.useState(true);
 
   return (
-    <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex items-center justify-end">
-        <ToneButton size="xs" variant="secondary" onClick={() => setOpen((v) => !v)}>
-          {open ? t("全部收起", "Collapse log") : t("展开输出", "Expand log")}
-        </ToneButton>
-      </div>
-      <div className="divide-y divide-[var(--tone-border)] border-y border-[var(--tone-border)]">
-        <ToneCollapsible
-          open={open}
-          onOpenChange={setOpen}
-          className="py-1"
-          trigger={
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {t("同步输出 (3 行)", "Sync output (3 lines)")}
-            </span>
-          }
-        >
-          <div className="space-y-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            <div>✓ handbook-v3 index (46 docs)</div>
-            <div>✓ markdown checksums matched</div>
-            <div>✓ verified in 0.9s (37 ms P95)</div>
-          </div>
-        </ToneCollapsible>
-        <ToneCollapsible
-          defaultOpen={false}
-          className="py-1"
-          trigger={
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-              {t("高级同步参数", "Advanced sync options")}
-            </span>
-          }
-        >
-          <div className="text-[length:calc(13px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-muted)]">
-            {t(
-              "默认启用增量校验，仅上传正文哈希变更的文档分片。",
-              "Incremental checks upload only document chunks whose content hash changed."
-            )}
-          </div>
-        </ToneCollapsible>
-      </div>
+    <div className="w-full max-w-sm border-y border-[var(--tone-border)]">
+      <ToneCollapsible
+        open={open}
+        onOpenChange={setOpen}
+        className="py-1"
+        trigger={
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            {t("同步输出", "Sync output")}
+          </span>
+        }
+      >
+        <div className="space-y-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+          <div>✓ handbook-v3 (46)</div>
+          <div>✓ checksums matched</div>
+          <div>✓ 0.9s · 37 ms P95</div>
+        </div>
+      </ToneCollapsible>
     </div>
   );
 }
 
 function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
   const [selected, setSelected] = React.useState(isChineseLocale(locale) ? "zh" : "en");
 
   return (
-    <div className="grid w-full max-w-lg grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-      <div className="flex flex-col items-start gap-2.5">
-        <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("贴靠下拉浮层", "Anchored Popover")}
-        </span>
-        <div className="flex items-center gap-2">
-          <ToneLocaleSwitcher
-            locales={TONE_COMMON_LOCALES}
-            value={selected}
-            onValueChange={setSelected}
-            variant="outline"
-            presentation="popover"
-            align="start"
-            locale={locale}
-          />
-          <ToneLocaleSwitcher
-            locales={TONE_COMMON_LOCALES}
-            value={selected}
-            onValueChange={setSelected}
-            variant="glyph"
-            presentation="popover"
-            align="start"
-            locale={locale}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col items-start gap-2.5">
-        <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("居中轻弹窗", "Centered Dialog")}
-        </span>
-        <div className="flex items-center gap-2">
-          <ToneLocaleSwitcher
-            locales={TONE_COMMON_LOCALES}
-            value={selected}
-            onValueChange={setSelected}
-            variant="outline"
-            presentation="dialog"
-            locale={locale}
-          />
-          <ToneLocaleSwitcher
-            locales={TONE_COMMON_LOCALES}
-            value={selected}
-            onValueChange={setSelected}
-            variant="icon"
-            presentation="dialog"
-            locale={locale}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col items-start gap-2.5">
-        <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("原位分段直切", "Segmented Pill")}
-        </span>
-        <ToneLocaleSwitcher
-          locales={TONE_COMMON_LOCALES}
-          value={selected}
-          onValueChange={setSelected}
-          variant="segmented"
-          align="start"
-          locale={locale}
-        />
-      </div>
-
-      <div className="flex flex-col items-start gap-2.5">
-        <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("紧凑单列菜单", "Compact Menu")}
-        </span>
-        <ToneLocaleSwitcher
-          locales={TONE_COMMON_LOCALES}
-          value={selected}
-          onValueChange={setSelected}
-          variant="ghost"
-          presentation="menu"
-          align="start"
-          locale={locale}
-        />
-      </div>
+    <div className="flex w-full max-w-lg flex-wrap items-center justify-center gap-3">
+      <ToneLocaleSwitcher
+        locales={TONE_COMMON_LOCALES}
+        value={selected}
+        onValueChange={setSelected}
+        variant="outline"
+        presentation="popover"
+        align="start"
+        locale={locale}
+      />
+      <ToneLocaleSwitcher
+        locales={TONE_COMMON_LOCALES}
+        value={selected}
+        onValueChange={setSelected}
+        variant="glyph"
+        presentation="popover"
+        align="start"
+        locale={locale}
+      />
+      <ToneLocaleSwitcher
+        locales={TONE_COMMON_LOCALES}
+        value={selected}
+        onValueChange={setSelected}
+        variant="icon"
+        presentation="dialog"
+        locale={locale}
+      />
+      <ToneLocaleSwitcher
+        locales={TONE_COMMON_LOCALES}
+        value={selected}
+        onValueChange={setSelected}
+        variant="segmented"
+        align="start"
+        locale={locale}
+      />
+      <ToneLocaleSwitcher
+        locales={TONE_COMMON_LOCALES}
+        value={selected}
+        onValueChange={setSelected}
+        variant="ghost"
+        presentation="menu"
+        align="start"
+        locale={locale}
+      />
     </div>
   );
 }

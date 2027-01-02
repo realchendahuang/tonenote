@@ -162,8 +162,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const resolvedPlaceholder =
-      placeholder ?? (isZh ? "输入正文内容，支持 Markdown 快捷语法…" : "Write something…");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "输入正文…" : "Write something…");
 
     const onChangeRef = React.useRef(onChange);
     onChangeRef.current = onChange;
@@ -297,7 +296,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
       const candidate = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw) ? raw : `https://${raw}`;
       const safeHref = sanitizeToneSafeHref(candidate);
       if (!safeHref) {
-        setLinkError(isZh ? "请输入有效的链接地址" : "Enter a valid URL");
+        setLinkError(isZh ? "链接格式无效" : "Invalid URL");
         return;
       }
       editor.chain().focus().extendMarkRange("link").setLink({ href: safeHref }).run();

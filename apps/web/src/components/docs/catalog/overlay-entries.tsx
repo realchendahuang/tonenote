@@ -20,22 +20,12 @@ import {
   type ToneLightboxItem,
 } from "@registry/systems/brands/tone/modules/ui/lightbox";
 import { TonePopover } from "@registry/systems/brands/tone/modules/ui/popover";
-import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
 import { ToneTooltip, ToneTooltipProvider } from "@registry/systems/brands/tone/modules/ui/tooltip";
 import { ToneTour } from "@registry/systems/brands/tone/modules/ui/tour";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
-import {
-  Copy,
-  Download,
-  Keyboard,
-  Maximize2,
-  MoreHorizontal,
-  Search,
-  Settings,
-  Trash2,
-} from "lucide-react";
+import { Copy, Download, Keyboard, MoreHorizontal, Search, Settings, Trash2 } from "lucide-react";
 import * as React from "react";
 import { useHostDarkMode } from "@/components/docs/optical-demo-stage";
 import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
@@ -146,7 +136,7 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
             sk_live_•••8a2f
           </div>
           <div className="mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {revoked ? t("已吊销", "Revoked") : t("生产环境只读访问令牌", "Production read token")}
+            {revoked ? t("已吊销", "Revoked") : t("有效", "Active")}
           </div>
         </div>
         <ToneButton
@@ -166,10 +156,6 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
         }}
         destructive
         title={t("确认吊销访问令牌？", "Revoke access token?")}
-        message={t(
-          "吊销后，还在使用该令牌的请求会立即失效。",
-          "Active clients using this key will immediately lose access."
-        )}
         locale={locale}
       />
     </div>
@@ -183,35 +169,27 @@ function SheetDemo({ locale }: { locale: Locale }) {
   const [side, setSide] = React.useState<"right" | "bottom">("right");
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="flex items-center justify-between gap-2 pb-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <span className="font-medium text-[var(--tone-ink)]">
-          {t("边缘部署配置", "Edge Deployment")}
-        </span>
-        <ToneBadge tone="neutral">ap-northeast-1</ToneBadge>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <ToneButton
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            setSide("right");
-            setOpen(true);
-          }}
-        >
-          {t("右侧抽屉", "Right sheet")}
-        </ToneButton>
-        <ToneButton
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            setSide("bottom");
-            setOpen(true);
-          }}
-        >
-          {t("底部抽屉", "Bottom sheet")}
-        </ToneButton>
-      </div>
+    <div className="flex flex-wrap items-center justify-center gap-2 py-4">
+      <ToneButton
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          setSide("right");
+          setOpen(true);
+        }}
+      >
+        {t("右侧抽屉", "Right sheet")}
+      </ToneButton>
+      <ToneButton
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          setSide("bottom");
+          setOpen(true);
+        }}
+      >
+        {t("底部抽屉", "Bottom sheet")}
+      </ToneButton>
       <ToneSheet
         open={open}
         onClose={() => setOpen(false)}
@@ -247,20 +225,10 @@ function DrawerDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-overlay", locale);
   const [open, setOpen] = React.useState(false);
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <div className="text-sm font-semibold text-[var(--tone-ink)]">
-            {t("环境变量", "Environment variables")}
-          </div>
-          <div className="mt-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            NODE_ENV · TONE_REGISTRY
-          </div>
-        </div>
-        <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
-          {t("查看面板", "Inspect")}
-        </ToneButton>
-      </div>
+    <div className="flex items-center justify-center py-4">
+      <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
+        {t("环境变量", "Environment variables")}
+      </ToneButton>
       <ToneDrawer
         open={open}
         onClose={() => setOpen(false)}
@@ -291,10 +259,9 @@ function DrawerDemo({ locale }: { locale: Locale }) {
 
 function DropdownMenuDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-overlay", locale);
-  const [selected, setSelected] = React.useState("");
 
   return (
-    <div className="flex flex-col items-center gap-2.5">
+    <div className="flex flex-col items-center py-4">
       <ToneDropdownMenu
         locale={locale}
         trigger={
@@ -309,13 +276,11 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
             label: t("复制路径", "Copy path"),
             icon: <Copy className="h-3.5 w-3.5" />,
             shortcut: "⌘C",
-            onSelect: () => setSelected("copy → docs/handbook-v3.md"),
           },
           {
             id: "settings",
             label: t("偏好设置", "Settings"),
             icon: <Settings className="h-3.5 w-3.5" />,
-            onSelect: () => setSelected("open → workspace-settings"),
           },
           { type: "separator" },
           {
@@ -323,15 +288,9 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
             label: t("删除模块", "Delete module"),
             icon: <Trash2 className="h-3.5 w-3.5" />,
             destructive: true,
-            onSelect: () => setSelected("delete → handbook-v3.md"),
           },
         ]}
       />
-      {selected ? (
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {selected}
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -379,20 +338,14 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
 function CommandDialogDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-overlay", locale);
   const [open, setOpen] = React.useState(false);
-  const [lastCmd, setLastCmd] = React.useState("");
 
   return (
-    <div className="flex flex-col items-center gap-2.5 py-6">
+    <div className="flex flex-col items-center py-6">
       <ToneButton variant="secondary" className="h-10 px-5" onClick={() => setOpen(true)}>
         <Search className="h-3.5 w-3.5" />
         <span>{t("打开命令面板", "Open Command Palette")}</span>
         <ToneKbd variant="plain">⌘K</ToneKbd>
       </ToneButton>
-      {lastCmd ? (
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {lastCmd}
-        </span>
-      ) : null}
 
       <ToneCommandDialog
         open={open}
@@ -405,7 +358,6 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
             label: t("新建文档", "New document"),
             hint: "docs/new",
             shortcut: "⌘N",
-            onSelect: () => setLastCmd("new-doc → docs/new"),
           },
           {
             id: "deploy",
@@ -413,14 +365,12 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
             label: t("部署预览环境", "Deploy preview"),
             hint: "workers",
             shortcut: "⌘⇧D",
-            onSelect: () => setLastCmd("deploy → workers preview"),
           },
           {
             id: "tokens",
             group: t("导航", "Navigation"),
             label: "Design Tokens",
             hint: "/guidelines",
-            onSelect: () => setLastCmd("navigate → /guidelines"),
           },
         ]}
       />
@@ -433,22 +383,11 @@ function ShortcutSheetDemo({ locale }: { locale: Locale }) {
   const [open, setOpen] = React.useState(false);
   return (
     <ToneShortcutProvider enableDefaultSheetShortcut={false}>
-      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        <div className="mb-3 space-y-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-          <div className="flex items-center justify-between">
-            <span className="text-[var(--tone-ink-muted)]">{t("全局检索", "Quick search")}</span>
-            <ToneKbd>⌘K</ToneKbd>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[var(--tone-ink-muted)]">
-              {t("折叠侧边栏", "Toggle sidebar")}
-            </span>
-            <ToneKbd>⌘B</ToneKbd>
-          </div>
-        </div>
-        <ToneButton variant="secondary" size="sm" className="w-full" onClick={() => setOpen(true)}>
+      <div className="flex items-center justify-center py-4">
+        <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
           <Keyboard className="h-3.5 w-3.5" />
           <span>{t("展开完整快捷键表", "Open full shortcut sheet")}</span>
+          <ToneKbd variant="plain">?</ToneKbd>
         </ToneButton>
       </div>
       <ToneShortcutSheet
@@ -509,37 +448,28 @@ function buildNeutralLightboxPlatesFromVars(
   <circle cx="480" cy="300" r="72" fill="${subtle}" stroke="${accent}" stroke-width="1.5" stroke-dasharray="6 6"/>
   <line x1="320" y1="300" x2="640" y2="300" stroke="${muted}" stroke-width="1"/>
   <line x1="480" y1="150" x2="480" y2="450" stroke="${muted}" stroke-width="1"/>
-  <text x="196" y="164" font-family="ui-monospace, monospace" font-size="14" fill="${muted}">Architectural Grid</text>
-  <text x="196" y="452" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Tone Spatial Geometry</text>
-  <text x="764" y="452" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">960 × 600</text>
 </svg>`);
 
   const elevationPlate = buildPlateUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
   <rect width="960" height="600" fill="${subtle}"/>
   <rect x="140" y="100" width="680" height="400" rx="24" fill="${surface}" stroke="${border}" stroke-width="1.5"/>
-  <rect x="190" y="166" width="250" height="214" rx="14" fill="${subtle}" stroke="${border}" stroke-width="1"/>
-  <rect x="466" y="166" width="304" height="96" rx="14" fill="${bg}" stroke="${border}" stroke-width="1"/>
-  <rect x="466" y="284" width="304" height="96" rx="14" fill="${bg}" stroke="${strong}" stroke-width="1"/>
-  <text x="190" y="142" font-family="ui-monospace, monospace" font-size="14" fill="${muted}">Surface Elevation</text>
-  <text x="190" y="446" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Restrained Neutral Layers</text>
-  <text x="770" y="446" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">Radix Sand</text>
+  <rect x="190" y="156" width="250" height="288" rx="14" fill="${subtle}" stroke="${border}" stroke-width="1"/>
+  <rect x="466" y="156" width="304" height="132" rx="14" fill="${bg}" stroke="${border}" stroke-width="1"/>
+  <rect x="466" y="312" width="304" height="132" rx="14" fill="${bg}" stroke="${strong}" stroke-width="1"/>
 </svg>`);
 
   const tokensPlate = buildPlateUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
   <rect width="960" height="600" fill="${subtle}"/>
-  <rect x="110" y="96" width="740" height="408" rx="20" fill="${surface}" stroke="${border}" stroke-width="1.5"/>
-  <text x="150" y="146" font-family="ui-monospace, monospace" font-size="14" fill="${muted}">90 / 9 / 1 Token Ramp</text>
-  <g transform="translate(150, 184)">
-    <rect x="0" y="0" width="120" height="170" rx="12" fill="${ink}"/>
-    <rect x="136" y="0" width="120" height="170" rx="12" fill="${muted}"/>
-    <rect x="272" y="0" width="120" height="170" rx="12" fill="${strong}"/>
-    <rect x="408" y="0" width="120" height="170" rx="12" fill="${subtle}" stroke="${border}"/>
-    <rect x="544" y="0" width="116" height="170" rx="12" fill="${accent}"/>
+  <rect x="110" y="116" width="740" height="368" rx="20" fill="${surface}" stroke="${border}" stroke-width="1.5"/>
+  <g transform="translate(150, 174)">
+    <rect x="0" y="0" width="120" height="252" rx="12" fill="${ink}"/>
+    <rect x="136" y="0" width="120" height="252" rx="12" fill="${muted}"/>
+    <rect x="272" y="0" width="120" height="252" rx="12" fill="${strong}"/>
+    <rect x="408" y="0" width="120" height="252" rx="12" fill="${subtle}" stroke="${border}"/>
+    <rect x="544" y="0" width="116" height="252" rx="12" fill="${accent}"/>
   </g>
-  <text x="150" y="408" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Monochrome-First Token System</text>
-  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">TN-BRAND-111</text>
 </svg>`);
 
   return [gridPlate, elevationPlate, tokensPlate] as const;
@@ -598,7 +528,7 @@ function useNeutralLightboxPlates(
   return plates;
 }
 
-function buildComparePlateSvg(vars: Record<string, string>, label: string): string {
+function buildComparePlateSvg(vars: Record<string, string>): string {
   const bg = vars["--tone-bg"];
   const surface = vars["--tone-bg-surface"];
   const subtle = vars["--tone-bg-subtle"];
@@ -622,25 +552,25 @@ function buildComparePlateSvg(vars: Record<string, string>, label: string): stri
   <rect x="44" y="150" width="136" height="24" rx="6" fill="${border}"/>
   <rect x="44" y="186" width="112" height="24" rx="6" fill="${border}"/>
   <rect x="44" y="222" width="124" height="24" rx="6" fill="${border}"/>
-  <text x="226" y="60" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="${ink}">Radix Sand · ${label}</text>
+  <rect x="226" y="48" width="132" height="12" rx="6" fill="${ink}"/>
   <rect x="652" y="42" width="100" height="26" rx="8" fill="${ink}"/>
   <rect x="226" y="108" width="166" height="96" rx="12" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
   <rect x="408" y="108" width="166" height="96" rx="12" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
   <rect x="590" y="108" width="162" height="96" rx="12" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
-  <text x="244" y="142" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">P99 Latency</text>
-  <text x="244" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="${ink}">24 ms</text>
-  <text x="426" y="142" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">Contrast</text>
-  <text x="426" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="${ink}">15.8 : 1</text>
-  <text x="608" y="142" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">Bundle</text>
-  <text x="608" y="180" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="${accent}">14 KB</text>
+  <rect x="244" y="132" width="64" height="8" rx="4" fill="${muted}"/>
+  <rect x="244" y="160" width="92" height="18" rx="6" fill="${ink}"/>
+  <rect x="426" y="132" width="56" height="8" rx="4" fill="${muted}"/>
+  <rect x="426" y="160" width="84" height="18" rx="6" fill="${ink}"/>
+  <rect x="608" y="132" width="52" height="8" rx="4" fill="${muted}"/>
+  <rect x="608" y="160" width="80" height="18" rx="6" fill="${accent}"/>
   <rect x="226" y="224" width="526" height="226" rx="14" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
   <path d="M254 396 L326 352 L398 370 L470 302 L542 320 L614 274 L724 288" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M254 416 L326 392 L398 398 L470 356 L542 368 L614 334 L724 344" fill="none" stroke="${faint}" stroke-width="2" stroke-dasharray="5 5"/>
 </svg>`);
 }
 
-const COMPARE_LIGHT_SVG = buildComparePlateSvg(BASE_SAND_THEME.lightVars, "Light Canvas");
-const COMPARE_DARK_SVG = buildComparePlateSvg(BASE_SAND_THEME.darkVars, "Dark Canvas");
+const COMPARE_LIGHT_SVG = buildComparePlateSvg(BASE_SAND_THEME.lightVars);
+const COMPARE_DARK_SVG = buildComparePlateSvg(BASE_SAND_THEME.darkVars);
 
 function LightboxSpecimenPreview({ kind }: { kind: "grid" | "surface" | "tokens" }) {
   if (kind === "grid") {
@@ -697,58 +627,35 @@ function LightboxDemo({ locale }: { locale: Locale }) {
       kind: "grid",
       src: plates[0],
       alt: t("建筑网格样图", "Architectural grid specimen"),
-      title: t("建筑网格", "Spatial Grid"),
     },
     {
       kind: "surface",
       src: plates[1],
       alt: t("中性表面层次样图", "Neutral surface elevation specimen"),
-      title: t("中性层次", "Neutral Layers"),
     },
     {
       kind: "tokens",
       src: plates[2],
       alt: t("90/9/1 色阶样图", "90/9/1 token ramp specimen"),
-      title: t("色阶", "Token Ramp"),
     },
   ];
 
   return (
-    <div
-      ref={hostRef}
-      className="w-full max-w-lg space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4"
-    >
-      <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <span className="font-medium text-[var(--tone-ink)]">{t("图版画廊", "Gallery")}</span>
-        <ToneButton
-          size="sm"
-          variant="secondary"
-          onClick={() => {
-            setIndex(0);
-            setOpen(true);
-          }}
-        >
-          <Maximize2 className="h-3.5 w-3.5" />
-          <span>{t("打开", "Open")}</span>
-        </ToneButton>
-      </div>
-
-      <div className="grid grid-cols-3 gap-2.5">
+    <div ref={hostRef} className="w-full max-w-lg">
+      <div className="grid grid-cols-3 gap-3">
         {items.map((item, idx) => (
           <button
-            key={item.title}
+            key={item.kind}
             type="button"
+            aria-label={item.alt}
             onClick={() => {
               setIndex(idx);
               setOpen(true);
             }}
-            className="tone-focus tone-pressable group cursor-pointer overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-start transition-colors hover:border-[var(--tone-border-strong)]"
+            className="tone-focus tone-pressable group cursor-pointer overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-colors hover:border-[var(--tone-border-strong)]"
           >
             <div className="transition-transform duration-[var(--tone-dur-surface)] group-hover:scale-[1.02]">
               <LightboxSpecimenPreview kind={item.kind} />
-            </div>
-            <div className="truncate border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-              {item.title}
             </div>
           </button>
         ))}
@@ -809,25 +716,16 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
               </ToneButton>
             );
           })}
-          <span className="tone-tabular ms-1 inline-flex min-w-[3.2ch] justify-end font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            <ToneRollingNumber
-              locale={locale}
-              value={Math.round(split)}
-              decimals={0}
-              suffix="%"
-              stagger={false}
-            />
-          </span>
         </div>
       </div>
 
       <ToneImageCompare
         beforeSrc={COMPARE_LIGHT_SVG}
         afterSrc={COMPARE_DARK_SVG}
-        beforeAlt={t("亮色浮层玻璃示意图", "Light Overlay Glass architecture")}
-        afterAlt={t("暗色黑曜石玻璃示意图", "Dark Obsidian Glass architecture")}
-        beforeLabel={t("亮色浮层玻璃", "Light Glass")}
-        afterLabel={t("暗色黑曜石玻璃", "Dark Glass")}
+        beforeAlt={t("浅色画布", "Light canvas")}
+        afterAlt={t("深色画布", "Dark canvas")}
+        beforeLabel="Light"
+        afterLabel="Dark"
         value={split}
         onValueChange={setSplit}
         orientation={orientation}
@@ -895,28 +793,19 @@ function TourDemo({ locale }: { locale: Locale }) {
             id: "tree",
             target: () => treeRef.current,
             title: t("目录树", "Handbook tree"),
-            description: t(
-              "按模块整理文档层级，支持方向键切换与 Esc 退出。",
-              "Organize handbook hierarchy with arrow-key stepping and Esc dismiss."
-            ),
+            description: t("侧边栏", "Sidebar"),
           },
           {
             id: "search",
             target: () => searchRef.current,
             title: t("检索框", "Quick search"),
-            description: t(
-              "输入关键词直达任意标题或段落，快速定位目标文档。",
-              "Jump directly to any heading or paragraph across the workspace."
-            ),
+            description: "⌘K",
           },
           {
             id: "sync",
             target: () => syncRef.current,
             title: t("同步状态", "Sync status"),
-            description: t(
-              "查看当前文档的离线缓存与冲突合并状态。",
-              "Inspect offline cache and merge state for the active document."
-            ),
+            description: t("已同步", "Synced"),
           },
         ]}
       />
@@ -1177,15 +1066,7 @@ export function Example() {
           </ToneButton>
         }
       >
-        <div className="w-60 space-y-2 p-1 text-[length:calc(14px*var(--tone-font-scale,1))]">
-          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {resolveLocaleCopy(
-              locale,
-              "components-overlay",
-              "文档同步信息",
-              "Document sync metadata"
-            )}
-          </div>
+        <div className="w-56 space-y-2 p-1 text-[length:calc(14px*var(--tone-font-scale,1))]">
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
             <span>{resolveLocaleCopy(locale, "components-overlay", "空间", "Space")}</span>
             <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.subdomain}</span>
@@ -1310,39 +1191,24 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => (
-      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        <div className="flex items-center gap-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-          <span>
-            {resolveLocaleCopy(locale, "components-overlay", "维护团队", "Maintained by")}
-          </span>
-          <ToneHoverCard
-            trigger={
-              <button
-                type="button"
-                className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
-              >
-                {ALDER_BRAND.handle}
-              </button>
-            }
-          >
-            <div className="w-60 space-y-1.5 p-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {resolveLocaleCopy(locale, "components-meta", ALDER_BRAND.zh, ALDER_BRAND.en)}
-                </span>
-                <ToneBadge tone="accent">v{ALDER_BRAND.releaseVersion}</ToneBadge>
-              </div>
-              <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {resolveLocaleCopy(
-                  locale,
-                  "components-overlay",
-                  "文档同步 · 99.4% 在线",
-                  "Doc sync · 99.4% uptime"
-                )}
-              </div>
-            </div>
-          </ToneHoverCard>
-        </div>
+      <div className="flex items-center justify-center py-4">
+        <ToneHoverCard
+          trigger={
+            <button
+              type="button"
+              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
+            >
+              {ALDER_BRAND.handle}
+            </button>
+          }
+        >
+          <div className="flex w-52 items-center justify-between gap-2 p-1">
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {resolveLocaleCopy(locale, "components-meta", ALDER_BRAND.zh, ALDER_BRAND.en)}
+            </span>
+            <ToneBadge tone="accent">v{ALDER_BRAND.releaseVersion}</ToneBadge>
+          </div>
+        </ToneHoverCard>
       </div>
     ),
     renderThumbnail: () => <HoverCardThumb />,

@@ -6,7 +6,6 @@ import { ToneButtonGroup } from "@registry/systems/brands/tone/modules/ui/button
 import {
   ToneCard,
   ToneCardContent,
-  ToneCardDescription,
   ToneCardFooter,
   ToneCardHeader,
   ToneCardTitle,
@@ -126,24 +125,8 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-xl">
-      <div className="space-y-5">
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-              {t("形态", "Variants")}
-            </div>
-            <ToneSegmentedControl<"cobalt" | "obsidian">
-              size="sm"
-              locale={locale}
-              ariaLabel={t("品牌强调色预览", "Accent preview")}
-              value={accentDemo}
-              onChange={setAccentDemo}
-              options={[
-                { value: "cobalt", label: t("钴蓝 Accent", "Cobalt") },
-                { value: "obsidian", label: t("黑曜默认", "Obsidian") },
-              ]}
-            />
-          </div>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <ToneButton variant="primary">{t("保存变更", "Primary")}</ToneButton>
             <span style={accentPreviewVars} className="inline-flex">
@@ -154,72 +137,73 @@ function ButtonDemo({ locale }: { locale: Locale }) {
             <ToneButton variant="destructive">{t("删除项目", "Destructive")}</ToneButton>
             <ToneButton variant="link">{t("文本链接", "Link")}</ToneButton>
           </div>
+          <ToneSegmentedControl<"cobalt" | "obsidian">
+            size="sm"
+            locale={locale}
+            ariaLabel={t("品牌强调色预览", "Accent preview")}
+            value={accentDemo}
+            onChange={setAccentDemo}
+            options={[
+              { value: "cobalt", label: t("钴蓝 Accent", "Cobalt") },
+              { value: "obsidian", label: t("黑曜默认", "Obsidian") },
+            ]}
+          />
         </div>
 
         <div className="h-px bg-[var(--tone-border-subtle)]" />
 
-        <div className="space-y-2.5">
-          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-            {t("尺寸", "Sizes")}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <ToneButton variant="secondary" size="xs">
-              {t("极小 xs", "XS")}
-            </ToneButton>
-            <ToneButton variant="secondary" size="sm">
-              {t("小号 sm", "Small")}
-            </ToneButton>
-            <ToneButton variant="secondary" size="md">
-              {t("默认 md", "Medium")}
-            </ToneButton>
-            <ToneButton variant="secondary" size="lg">
-              {t("大号 lg", "Large")}
-            </ToneButton>
-            <ToneButton
-              variant="secondary"
-              size="icon-xs"
-              aria-label={t("新建（icon-xs）", "Create (icon-xs)")}
-            >
-              <Plus className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-            </ToneButton>
-            <ToneButton
-              variant="secondary"
-              size="icon-sm"
-              aria-label={t("新建（icon-sm）", "Create (icon-sm)")}
-            >
-              <Plus className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            </ToneButton>
-            <ToneButton
-              variant="secondary"
-              size="icon"
-              aria-label={t("新建项目（icon）", "Create project (icon)")}
-            >
-              <Plus className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-            </ToneButton>
-            <ToneButton
-              variant="secondary"
-              size="icon-lg"
-              aria-label={t("新建（icon-lg）", "Create (icon-lg)")}
-            >
-              <Plus className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-            </ToneButton>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton variant="secondary" size="xs">
+            {t("极小 xs", "XS")}
+          </ToneButton>
+          <ToneButton variant="secondary" size="sm">
+            {t("小号 sm", "Small")}
+          </ToneButton>
+          <ToneButton variant="secondary" size="md">
+            {t("默认 md", "Medium")}
+          </ToneButton>
+          <ToneButton variant="secondary" size="lg">
+            {t("大号 lg", "Large")}
+          </ToneButton>
+          <ToneButton
+            variant="secondary"
+            size="icon-xs"
+            aria-label={t("新建（icon-xs）", "Create (icon-xs)")}
+          >
+            <Plus className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
+          </ToneButton>
+          <ToneButton
+            variant="secondary"
+            size="icon-sm"
+            aria-label={t("新建（icon-sm）", "Create (icon-sm)")}
+          >
+            <Plus className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          </ToneButton>
+          <ToneButton
+            variant="secondary"
+            size="icon"
+            aria-label={t("新建项目（icon）", "Create project (icon)")}
+          >
+            <Plus className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+          </ToneButton>
+          <ToneButton
+            variant="secondary"
+            size="icon-lg"
+            aria-label={t("新建（icon-lg）", "Create (icon-lg)")}
+          >
+            <Plus className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+          </ToneButton>
         </div>
 
         <div className="h-px bg-[var(--tone-border-subtle)]" />
 
-        <div className="space-y-2.5">
-          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-            {t("状态", "States")}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <ToneButton variant="secondary" loading={loading} onClick={triggerLoading}>
-              {t("点击加载", "Save changes")}
-            </ToneButton>
-            <ToneButton variant="secondary" disabled>
-              {t("禁用态", "Disabled")}
-            </ToneButton>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton variant="secondary" loading={loading} onClick={triggerLoading}>
+            {t("点击加载", "Save changes")}
+          </ToneButton>
+          <ToneButton variant="secondary" disabled>
+            {t("禁用态", "Disabled")}
+          </ToneButton>
         </div>
       </div>
     </div>
@@ -252,7 +236,7 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center">
       <ToneStatefulButton
         variant="primary"
         status={status}
@@ -262,10 +246,6 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
         locale={locale}
         onClick={run}
       />
-      <ToneButton variant="ghost" size="sm" onClick={() => setStatus("idle")}>
-        <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-        <span>{t("重置状态", "Reset")}</span>
-      </ToneButton>
     </div>
   );
 }
@@ -330,26 +310,21 @@ function TabsDemo({ locale }: { locale: Locale }) {
             <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)]">
               {[
                 {
+                  id: "lin",
                   name: t("林知夏", "Maya Lin"),
                   role: t("所有者", "Owner"),
-                  handle: t("lin@acme.dev", "maya@acme.dev"),
                 },
                 {
+                  id: "chen",
                   name: t("陈屿", "David Chen"),
                   role: t("维护者", "Maintainer"),
-                  handle: t("chen@acme.dev", "david@acme.dev"),
                 },
               ].map((member) => (
                 <div
-                  key={member.handle}
+                  key={member.id}
                   className="flex items-center justify-between px-3.5 py-2.5 text-[length:calc(14px*var(--tone-font-scale,1))]"
                 >
-                  <div>
-                    <div className="font-medium text-[var(--tone-ink)]">{member.name}</div>
-                    <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {member.handle}
-                    </div>
-                  </div>
+                  <span className="font-medium text-[var(--tone-ink)]">{member.name}</span>
                   <ToneBadge tone="neutral">{member.role}</ToneBadge>
                 </div>
               ))}
@@ -358,14 +333,9 @@ function TabsDemo({ locale }: { locale: Locale }) {
 
           <ToneTabPanel value="billing" className="pt-1">
             <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
-              <div>
-                <div className="font-medium text-[var(--tone-ink)]">
-                  {t("团队专业版", "Team Pro")}
-                </div>
-                <div className="mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("7 月 1 日续费 · 6 席位", "Renews Jul 1 · 6 seats")}
-                </div>
-              </div>
+              <span className="font-medium text-[var(--tone-ink)]">
+                {t("团队专业版", "Team Pro")}
+              </span>
               <span className="tone-tabular font-mono text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 $120/mo
               </span>
@@ -410,9 +380,6 @@ function TabsDemo({ locale }: { locale: Locale }) {
               <span className="font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                 tn_live_••••94a2
               </span>
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t("30 天前轮换", "Rotated 30d ago")}
-              </span>
             </div>
           </ToneTabPanel>
         </ToneTabs>
@@ -431,15 +398,10 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
 
   return (
     <ToneCard className="w-full max-w-sm p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t("发布至生产环境", "Promote to production")}
-          </p>
-          <div className="mt-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            release/v2.4.0 · 12 checks
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          {t("发布至生产环境", "Promote to production")}
+        </p>
         <ToneBadge tone={confirmed ? "success" : "neutral"}>
           {confirmed ? t("已发布", "Live") : t("待确认", "Ready")}
         </ToneBadge>
@@ -494,7 +456,7 @@ function CardDemo({ locale }: { locale: Locale }) {
           <div className="tone-tabular text-3xl leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
             12,840
           </div>
-          <div className="mt-3 flex items-end gap-1">
+          <div className="mt-4 flex items-end gap-1">
             {[28, 36, 32, 48, 44, 58, 52, 68].map((h, idx) => (
               <span
                 key={idx}
@@ -507,12 +469,6 @@ function CardDemo({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>{t("过去 30 天", "Last 30 days")}</span>
-          <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-            p95 22ms
-          </span>
-        </div>
       </ToneCard>
 
       {/* Content Card */}
@@ -524,17 +480,9 @@ function CardDemo({ locale }: { locale: Locale }) {
               2026-06-12
             </span>
           </div>
-          <div className="space-y-1.5">
-            <ToneCardTitle className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold">
-              {t("统一设计变量与圆角", "Unified Token System")}
-            </ToneCardTitle>
-            <ToneCardDescription className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed">
-              {t(
-                "调整暖灰色阶并检查深浅色对比度。",
-                "Updated Sand neutral ramp and contrast tokens."
-              )}
-            </ToneCardDescription>
-          </div>
+          <ToneCardTitle className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold">
+            {t("统一设计变量与圆角", "Unified Token System")}
+          </ToneCardTitle>
         </ToneCardHeader>
         <ToneCardFooter className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] px-5 py-3">
           <span className="inline-flex items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -757,33 +705,27 @@ function SelectDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-sm">
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <label className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            {t("主部署区域", "Primary region")}
-          </label>
-          <ToneSelect
-            locale={locale}
-            value={region}
-            onValueChange={setRegion}
-            size="md"
-            placeholder={t("选择区域", "Choose region")}
-            options={[
-              { value: "hnd1", label: t("东京 · hnd1（18 ms）", "Tokyo · hnd1 (18 ms)") },
-              { value: "sin1", label: t("新加坡 · sin1（24 ms）", "Singapore · sin1 (24 ms)") },
-              { value: "fra1", label: t("法兰克福 · fra1（31 ms）", "Frankfurt · fra1 (31 ms)") },
-              {
-                value: "sfo1",
-                label: t("旧金山 · sfo1（维护中）", "San Francisco · sfo1 (Maintenance)"),
-                disabled: true,
-              },
-            ]}
-          />
-        </div>
-        <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span>{t("当前节点", "Active node")}</span>
-          <span className="font-mono font-medium text-[var(--tone-ink)]">{region}</span>
-        </div>
+      <div className="space-y-1.5">
+        <label className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("主部署区域", "Primary region")}
+        </label>
+        <ToneSelect
+          locale={locale}
+          value={region}
+          onValueChange={setRegion}
+          size="md"
+          placeholder={t("选择区域", "Choose region")}
+          options={[
+            { value: "hnd1", label: t("东京 · hnd1（18 ms）", "Tokyo · hnd1 (18 ms)") },
+            { value: "sin1", label: t("新加坡 · sin1（24 ms）", "Singapore · sin1 (24 ms)") },
+            { value: "fra1", label: t("法兰克福 · fra1（31 ms）", "Frankfurt · fra1 (31 ms)") },
+            {
+              value: "sfo1",
+              label: t("旧金山 · sfo1（维护中）", "San Francisco · sfo1 (Maintenance)"),
+              disabled: true,
+            },
+          ]}
+        />
       </div>
     </div>
   );
@@ -796,7 +738,6 @@ function SelectDemo({ locale }: { locale: Locale }) {
 function ButtonGroupDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
   const [view, setView] = React.useState<"list" | "board" | "timeline">("list");
-  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -813,37 +754,18 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
       />
 
       <ToneButtonGroup attached>
-        <ToneButton
-          variant="ghost"
-          size="sm"
-          onClick={() => setLastAction(t("已复制链接", "Link copied"))}
-        >
+        <ToneButton variant="ghost" size="sm">
           <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           <span>{t("复制", "Copy")}</span>
         </ToneButton>
-        <ToneButton
-          variant="ghost"
-          size="sm"
-          onClick={() => setLastAction(t("已归档条目", "Item archived"))}
-        >
+        <ToneButton variant="ghost" size="sm">
           <Archive className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           <span>{t("归档", "Archive")}</span>
         </ToneButton>
-        <ToneButton
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t("更多操作", "More actions")}
-          onClick={() => setLastAction(t("打开更多选项", "Opened more options"))}
-        >
+        <ToneButton variant="ghost" size="icon-sm" aria-label={t("更多操作", "More actions")}>
           <MoreHorizontal className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
         </ToneButton>
       </ToneButtonGroup>
-
-      {lastAction ? (
-        <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {lastAction}
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -922,20 +844,18 @@ function DialogDemo({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
-          <span className="max-w-full min-w-0 truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {savedNotice
-              ? t("已保存", "Saved")
-              : t("当前：{workspaceName}", "Current: {workspaceName}", { workspaceName })}
-          </span>
-          <div className="ms-auto flex shrink-0 items-center gap-2">
-            <ToneButton variant="secondary" size="sm" onClick={() => setDraft(workspaceName)}>
-              {t("取消", "Cancel")}
-            </ToneButton>
-            <ToneButton variant="primary" size="sm" onClick={handleSave}>
-              {t("保存更改", "Save changes")}
-            </ToneButton>
-          </div>
+        <div className="mt-3 flex items-center justify-end gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
+          {savedNotice ? (
+            <span className="me-auto text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
+              {t("已保存", "Saved")}
+            </span>
+          ) : null}
+          <ToneButton variant="secondary" size="sm" onClick={() => setDraft(workspaceName)}>
+            {t("取消", "Cancel")}
+          </ToneButton>
+          <ToneButton variant="primary" size="sm" onClick={handleSave}>
+            {t("保存更改", "Save changes")}
+          </ToneButton>
         </div>
       </div>
 
@@ -1047,7 +967,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
 
 function InputDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
-  const [domain, setDomain] = React.useState("docs.acme.dev");
+  const [domain, setDomain] = React.useState("docs.tonenote.app");
   const [search, setSearch] = React.useState("");
   const [slug, setSlug] = React.useState("Team Space!");
 
@@ -1260,10 +1180,9 @@ function PopoverDemo({ locale }: { locale: Locale }) {
 
 function DropdownMenuDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-meta", locale);
-  const [last, setLast] = React.useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center">
       <ToneDropdownMenu
         locale={locale}
         trigger={
@@ -1282,36 +1201,31 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
             label: t("创建副本", "Duplicate"),
             icon: <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
             shortcut: "⌘D",
-            onSelect: () => setLast(t("已创建副本", "Duplicated")),
+            onSelect: () => {},
           },
           {
             id: "share",
             label: t("复制链接", "Copy link"),
             icon: <Link2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
             shortcut: "⌘L",
-            onSelect: () => setLast(t("已复制分享链接", "Link copied")),
+            onSelect: () => {},
           },
           { type: "separator" },
           {
             id: "archive",
             label: t("归档项目", "Archive project"),
             icon: <Archive className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
-            onSelect: () => setLast(t("已归档项目", "Archived")),
+            onSelect: () => {},
           },
           {
             id: "delete",
             label: t("删除项目", "Delete project"),
             icon: <Trash2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
             destructive: true,
-            onSelect: () => setLast(t("已弹出删除确认", "Delete requested")),
+            onSelect: () => {},
           },
         ]}
       />
-      {last ? (
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {last}
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -1325,30 +1239,20 @@ function BadgeDemo({ locale }: { locale: Locale }) {
 
   return (
     <ToneCard className="w-full max-w-md space-y-4 p-5">
-      <div className="space-y-2.5">
-        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("语义色阶", "Semantic Tones")}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ToneBadge tone="neutral">{t("草稿", "Neutral")}</ToneBadge>
-          <ToneBadge tone="accent">{t("精选", "Accent")}</ToneBadge>
-          <ToneBadge tone="info">{t("信息", "Info")}</ToneBadge>
-          <ToneBadge tone="ai">AI</ToneBadge>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <ToneBadge tone="neutral">{t("草稿", "Neutral")}</ToneBadge>
+        <ToneBadge tone="accent">{t("精选", "Accent")}</ToneBadge>
+        <ToneBadge tone="info">{t("信息", "Info")}</ToneBadge>
+        <ToneBadge tone="ai">AI</ToneBadge>
       </div>
 
       <div className="h-px bg-[var(--tone-border-subtle)]" />
 
-      <div className="space-y-2.5">
-        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("状态语义", "Status")}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ToneBadge tone="success">{t("运行正常", "Operational")}</ToneBadge>
-          <ToneBadge tone="warning">{t("构建排队", "Queued")}</ToneBadge>
-          <ToneBadge tone="destructive">{t("校验失败", "Failed")}</ToneBadge>
-          <ToneBadge tone="neutral">{t("已归档", "Archived")}</ToneBadge>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <ToneBadge tone="success">{t("运行正常", "Operational")}</ToneBadge>
+        <ToneBadge tone="warning">{t("构建排队", "Queued")}</ToneBadge>
+        <ToneBadge tone="destructive">{t("校验失败", "Failed")}</ToneBadge>
+        <ToneBadge tone="neutral">{t("已归档", "Archived")}</ToneBadge>
       </div>
     </ToneCard>
   );

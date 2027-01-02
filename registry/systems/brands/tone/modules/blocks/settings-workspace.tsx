@@ -199,51 +199,30 @@ function ToneSettingsWorkspaceInner({
     { value: "spacious" as const, label: isZh ? "宽松" : "Spacious" },
   ];
 
-  const sectionMeta: Record<
-    ToneSettingsSectionId,
-    { navLabel: string; title: string; subtitle: string }
-  > = {
+  const sectionMeta: Record<ToneSettingsSectionId, { navLabel: string; title: string }> = {
     general: {
       navLabel: isZh ? "通用" : "General",
       title: isZh ? "通用设置" : "General",
-      subtitle: isZh
-        ? "管理工作区基础资料、访问域名与默认数据存储节点。"
-        : "Manage workspace identity, URL slug, and default data storage region.",
     },
     appearance: {
       navLabel: isZh ? "外观与交互" : "Appearance",
-      title: isZh ? "外观与交互" : "Appearance & interaction",
-      subtitle: isZh
-        ? "调整界面布局密度、阅读字号、浮层材质与交互反馈。"
-        : "Customize layout density, base typography, overlay optics, and workspace identity.",
+      title: isZh ? "外观与交互" : "Appearance",
     },
     notifications: {
       navLabel: isZh ? "通知" : "Notifications",
       title: isZh ? "通知偏好" : "Notifications",
-      subtitle: isZh
-        ? "控制站内提醒、审批动态与安全告警的送达方式。"
-        : "Choose which activity updates, approvals, and security alerts reach you.",
     },
     security: {
       navLabel: isZh ? "安全与凭据" : "Security",
-      title: isZh ? "安全与凭据" : "Security & sessions",
-      subtitle: isZh
-        ? "配置硬件通行密钥策略、会话超时时间与活跃登录设备。"
-        : "Manage passkey enforcement, idle session timeout, and active devices.",
+      title: isZh ? "安全与凭据" : "Security",
     },
     members: {
       navLabel: isZh ? "成员" : "Members",
       title: isZh ? "成员与角色" : "Members",
-      subtitle: isZh
-        ? "查看当前工作区成员与权限分配，管理席位配额。"
-        : "Review workspace members, roles, and active seat allocation.",
     },
     "api-keys": {
       navLabel: isZh ? "API 密钥" : "API Keys",
       title: isZh ? "API 密钥" : "API Keys",
-      subtitle: isZh
-        ? "签发与轮换服务端访问令牌，限制调用权限范围。"
-        : "Manage scoped service credentials for CI pipelines and automation.",
     },
   };
 
@@ -307,15 +286,15 @@ function ToneSettingsWorkspaceInner({
       id: "prod-sync",
       name: isZh ? "生产环境同步密钥" : "Production sync key",
       prefix: "tn_live_••••94a2",
-      scope: isZh ? "读写 · 工作区" : "Read/Write · Workspace",
-      lastUsed: isZh ? "最近使用：8 分钟前" : "Last used 8m ago",
+      scope: isZh ? "读写" : "Read/Write",
+      lastUsed: isZh ? "8 分钟前" : "8m ago",
     },
     {
       id: "ci-deploy",
-      name: isZh ? "CI 构建与发布令牌" : "CI release token",
+      name: isZh ? "CI 发布令牌" : "CI release token",
       prefix: "tn_ci_••••31f8",
-      scope: isZh ? "只读 · 发布产物" : "Read-only · Releases",
-      lastUsed: isZh ? "最近使用：3 小时前" : "Last used 3h ago",
+      scope: isZh ? "只读" : "Read-only",
+      lastUsed: isZh ? "3 小时前" : "3h ago",
     },
   ];
 
@@ -462,7 +441,6 @@ function ToneSettingsWorkspaceInner({
           <TonePageHeader
             headingAs={contained ? "h2" : "h1"}
             title={currentMeta.title}
-            meta={<span>{currentMeta.subtitle}</span>}
             actions={
               <ToneButton variant="primary" size="sm" onClick={handleSave}>
                 {saveState === "saved" && !isDirty ? (
@@ -483,21 +461,11 @@ function ToneSettingsWorkspaceInner({
                 <ToneSettingsSection
                   surface={false}
                   title={isZh ? "外观与排版" : "Appearance & typography"}
-                  hint={
-                    isZh
-                      ? "控制信息密度与正文基准字号，即时生效于当前视图。"
-                      : "Control layout density and base text size across this workspace."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
                     <SettingsRow
                       title={isZh ? "布局密度" : "Layout density"}
-                      description={
-                        isZh
-                          ? "调节列表行高、表格间距与面板留白。"
-                          : "Adjust list row height and panel padding."
-                      }
                       control={
                         <div
                           role="radiogroup"
@@ -539,11 +507,6 @@ function ToneSettingsWorkspaceInner({
 
                     <SettingsRow
                       title={isZh ? "基础字号" : "Base font size"}
-                      description={
-                        isZh
-                          ? "设置正文与控件的基准字号（13–16 px）。"
-                          : "Set the base font size for body copy and controls (13–16 px)."
-                      }
                       control={
                         <div className="flex w-full items-center gap-3 sm:w-auto">
                           <div className="w-full sm:w-[260px]">
@@ -576,21 +539,11 @@ function ToneSettingsWorkspaceInner({
                   bordered
                   surface={false}
                   title={isZh ? "材质与音效" : "Surface & feedback"}
-                  hint={
-                    isZh
-                      ? "控制浮层光学材质与轻量化微声学反馈。"
-                      : "Control floating layer optics and subtle acoustic feedback."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
                     <SettingsRow
                       title={isZh ? "毛玻璃浮层" : "Overlay glass"}
-                      description={
-                        isZh
-                          ? "在媒体浮层与弹出面板上启用细腻半透明层次。"
-                          : "Enable subtle translucent surfacing on floating media layers."
-                      }
                       control={
                         <ToneSwitch
                           checked={glassEnabled}
@@ -606,11 +559,6 @@ function ToneSettingsWorkspaceInner({
 
                     <SettingsRow
                       title={isZh ? "交互音效" : "Sound feedback"}
-                      description={
-                        isZh
-                          ? "切换开关与完成操作时播放轻柔触觉提示音。"
-                          : "Play subtle acoustic cues on toggles and confirmations."
-                      }
                       control={
                         <div className="flex items-center gap-3">
                           <ToneButton
@@ -646,21 +594,11 @@ function ToneSettingsWorkspaceInner({
                   bordered
                   surface={false}
                   title={isZh ? "工作区信息" : "Workspace identity"}
-                  hint={
-                    isZh
-                      ? "独立管理工作区展示名称与默认数据驻留区域。"
-                      : "Manage workspace display name and default data region separately."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
                     <SettingsRow
                       title={isZh ? "工作区名称" : "Workspace name"}
-                      description={
-                        isZh
-                          ? "显示在侧边栏顶部、通知标题与邀请邮件中。"
-                          : "Displayed in the sidebar header and invitation emails."
-                      }
                       control={
                         <div className="w-full sm:w-[260px]">
                           <ToneInput
@@ -677,11 +615,6 @@ function ToneSettingsWorkspaceInner({
 
                     <SettingsRow
                       title={isZh ? "默认数据区域" : "Primary region"}
-                      description={
-                        isZh
-                          ? "工作区文档、索引与操作日志的默认存储节点。"
-                          : "Default storage region for documents, indexes, and logs."
-                      }
                       control={
                         <div className="w-full sm:w-[260px]">
                           <ToneSelect
@@ -706,21 +639,11 @@ function ToneSettingsWorkspaceInner({
                 <ToneSettingsSection
                   surface={false}
                   title={isZh ? "工作区资料" : "Workspace profile"}
-                  hint={
-                    isZh
-                      ? "配置工作区名称、访问路径与默认存储节点。"
-                      : "Configure public name, URL slug, and default data node."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
                     <SettingsRow
                       title={isZh ? "工作区名称" : "Workspace name"}
-                      description={
-                        isZh
-                          ? "所有成员在导航栏中看到的工作区名称。"
-                          : "Visible to all members in the navigation rail."
-                      }
                       control={
                         <div className="w-full sm:w-[260px]">
                           <ToneInput
@@ -736,11 +659,6 @@ function ToneSettingsWorkspaceInner({
                     />
                     <SettingsRow
                       title={isZh ? "访问路径" : "Workspace URL"}
-                      description={
-                        isZh
-                          ? "根据工作区名称自动生成的唯一访问标识。"
-                          : "Unique workspace address derived from your workspace name."
-                      }
                       control={
                         <span
                           style={{ fontFamily: "var(--tone-font-mono)" }}
@@ -752,11 +670,6 @@ function ToneSettingsWorkspaceInner({
                     />
                     <SettingsRow
                       title={isZh ? "数据驻留区域" : "Data region"}
-                      description={
-                        isZh
-                          ? "决定主数据库与边缘缓存的默认归属地区。"
-                          : "Determines where primary storage and caches reside."
-                      }
                       control={
                         <div className="w-full sm:w-[260px]">
                           <ToneSelect
@@ -781,11 +694,6 @@ function ToneSettingsWorkspaceInner({
                 <ToneSettingsSection
                   surface={false}
                   title={isZh ? "消息送达" : "Notification delivery"}
-                  hint={
-                    isZh
-                      ? "按事件类型管理站内与邮件提醒，减少无关打扰。"
-                      : "Tune in-app and email alerts by event category."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
@@ -793,36 +701,23 @@ function ToneSettingsWorkspaceInner({
                       {
                         key: "mentions" as const,
                         title: isZh ? "评论与提及" : "Comments & mentions",
-                        desc: isZh
-                          ? "当协作者在文档或任务中 @提及你时立即提醒。"
-                          : "Notify immediately when someone mentions you in docs or issues.",
                       },
                       {
                         key: "approvals" as const,
                         title: isZh ? "审批与变更请求" : "Approval requests",
-                        desc: isZh
-                          ? "有待你确认的发布单或权限申请时推送提醒。"
-                          : "Alert when a release or access request awaits your review.",
                       },
                       {
                         key: "digest" as const,
                         title: isZh ? "每周摘要" : "Weekly digest",
-                        desc: isZh
-                          ? "每周一上午汇总工作区活跃进度与待办事项。"
-                          : "Monday summary of workspace activity and open items.",
                       },
                       {
                         key: "securityAlerts" as const,
                         title: isZh ? "异常登录与安全告警" : "Security alerts",
-                        desc: isZh
-                          ? "新设备登录或密钥变更时发送高优先级通知。"
-                          : "High-priority alerts for new sign-ins and key rotations.",
                       },
                     ].map((item) => (
                       <SettingsRow
                         key={item.key}
                         title={item.title}
-                        description={item.desc}
                         control={
                           <ToneSwitch
                             checked={notifications[item.key]}
@@ -845,21 +740,12 @@ function ToneSettingsWorkspaceInner({
                 <ToneSettingsSection
                   surface={false}
                   title={isZh ? "身份认证策略" : "Authentication policy"}
-                  hint={
-                    isZh
-                      ? "要求成员使用强凭据并限制长时间空闲会话。"
-                      : "Enforce strong credentials and limit idle session lifetimes."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
                     <SettingsRow
                       title={isZh ? "强制使用硬件通行密钥" : "Require hardware passkey"}
-                      description={
-                        isZh
-                          ? "管理员与成员登录敏感操作前须完成 WebAuthn 验证。"
-                          : "Require WebAuthn passkeys before accessing sensitive settings."
-                      }
+                      description="WebAuthn"
                       control={
                         <ToneSwitch
                           checked={passkeyRequired}
@@ -875,11 +761,6 @@ function ToneSettingsWorkspaceInner({
 
                     <SettingsRow
                       title={isZh ? "保留 90 天审计日志" : "90-day audit retention"}
-                      description={
-                        isZh
-                          ? "记录权限变更、成员加入与密钥吊销等安全事件。"
-                          : "Retain immutable logs for role changes and key revocations."
-                      }
                       control={
                         <ToneSwitch
                           checked={auditRetention}
@@ -895,11 +776,6 @@ function ToneSettingsWorkspaceInner({
 
                     <SettingsRow
                       title={isZh ? "会话空闲自动锁定" : "Idle session timeout"}
-                      description={
-                        isZh
-                          ? "超过空闲阈值后自动要求重新验证身份。"
-                          : "Require re-authentication after a period of inactivity."
-                      }
                       control={
                         <div className="flex w-full items-center gap-3 sm:w-auto">
                           <div className="w-full sm:w-[260px]">
@@ -929,18 +805,13 @@ function ToneSettingsWorkspaceInner({
                   bordered
                   surface={false}
                   title={isZh ? "活跃设备会话" : "Active device sessions"}
-                  hint={
-                    isZh
-                      ? "查看已登录当前账户的终端，随时注销异常会话。"
-                      : "Review signed-in devices and revoke unfamiliar sessions."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">
                     {[
                       {
                         device: "MacBook Pro · Safari",
-                        loc: isZh ? "香港 · 当前设备" : "Hong Kong · Current device",
+                        loc: isZh ? "香港 · 当前设备" : "Hong Kong · Current",
                         active: true,
                       },
                       {
@@ -971,11 +842,11 @@ function ToneSettingsWorkspaceInner({
                     <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       {revokedOtherSessions
                         ? isZh
-                          ? "已注销其他设备会话"
-                          : "Other device sessions revoked"
+                          ? "1 台在线"
+                          : "1 active"
                         : isZh
-                          ? "当前共有 2 台已登录终端"
-                          : "2 signed-in devices"}
+                          ? "2 台在线"
+                          : "2 active"}
                     </span>
                     <ToneButton
                       variant={revokedOtherSessions ? "secondary" : "destructive"}
@@ -1009,9 +880,7 @@ function ToneSettingsWorkspaceInner({
                   surface={false}
                   title={isZh ? "工作区成员" : "Workspace members"}
                   hint={
-                    <span className="tone-tabular">
-                      {isZh ? "已使用 4 / 10 个成员席位。" : "Using 4 of 10 active seats."}
-                    </span>
+                    <span className="tone-tabular">{isZh ? "4 / 10 席位" : "4 / 10 seats"}</span>
                   }
                   contentClassName="tone-card overflow-hidden"
                 >
@@ -1050,11 +919,6 @@ function ToneSettingsWorkspaceInner({
                 <ToneSettingsSection
                   surface={false}
                   title={isZh ? "服务端密钥" : "Service keys"}
-                  hint={
-                    isZh
-                      ? "密钥仅在创建时完整展示，请妥善保管并定期轮换。"
-                      : "Keys are displayed in full once at creation. Rotate regularly."
-                  }
                   contentClassName="tone-card overflow-hidden"
                 >
                   <div className="divide-y divide-[var(--tone-border-subtle)]">

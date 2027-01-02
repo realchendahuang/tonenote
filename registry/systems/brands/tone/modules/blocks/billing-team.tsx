@@ -259,7 +259,7 @@ export function ToneBillingTeamBlock({
                 : "text-[24px] leading-[var(--tone-leading-tight)] tracking-[var(--tone-tracking-display)]"
             )}
           >
-            {isZh ? "团队权限与计费中心" : "Billing, RBAC & Credentials"}
+            {isZh ? "计费与权限" : "Billing & Access"}
           </HeadingTag>
 
           <ToneTabs<"billing" | "rbac" | "keys">
@@ -354,7 +354,7 @@ export function ToneBillingTeamBlock({
                 <ToneBreakdownBar
                   locale={activeLocale}
                   height={8}
-                  title={isZh ? "本月算力账单构成" : "Current Cycle Cost Breakdown"}
+                  title={isZh ? "本月账单构成" : "Cycle Cost"}
                   segments={[
                     {
                       id: "compute",
@@ -578,7 +578,7 @@ export function ToneBillingTeamBlock({
                   prefix: `tn_live_${suffix}••`,
                   secret: "tn_live_••••••••••••••••••••••••",
                   scope,
-                  lastUsed: isZh ? "待服务端签发" : "Pending server issue",
+                  lastUsed: isZh ? "待签发" : "Pending",
                   status: "active",
                 };
                 setApiKeys((prev) => [created, ...prev]);
@@ -592,7 +592,7 @@ export function ToneBillingTeamBlock({
                           ...k,
                           prefix: `tn_live_r${idx + 1}•`,
                           secret: "tn_live_••••••••••••••••••••••••",
-                          lastUsed: isZh ? "待服务端轮换" : "Pending rotation",
+                          lastUsed: isZh ? "待轮换" : "Pending",
                           status: "active",
                         }
                       : k

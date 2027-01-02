@@ -164,9 +164,7 @@ export function ToneChatMessage({
       {hasError && !streaming && (
         <ToneAlert tone="destructive" locale={locale}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {error ?? (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
-            </span>
+            <span>{error ?? (isZh ? "生成失败" : "Generation failed")}</span>
             {onRetry && (
               <ToneButton variant="secondary" size="sm" onClick={onRetry}>
                 <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

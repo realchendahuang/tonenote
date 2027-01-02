@@ -1190,14 +1190,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   ? "暂无数据"
                   : "No data")
             }
-            description={
-              emptyDescription ??
-              (hasAnyFilter
-                ? isZh
-                  ? "尝试缩短关键词或清除筛选条件。"
-                  : "Try a different keyword or clear active filters."
-                : undefined)
-            }
+            description={emptyDescription}
             className="bg-transparent"
           />
           {hasAnyFilter && (
@@ -1211,7 +1204,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                 setColumnFilters([]);
               }}
             >
-              {isZh ? "重置全部筛选" : "Reset filters"}
+              {isZh ? "重置筛选" : "Reset filters"}
             </ToneButton>
           )}
         </div>

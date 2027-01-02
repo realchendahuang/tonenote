@@ -20,7 +20,6 @@ import { ToneCombobox } from "@registry/systems/brands/tone/modules/ui/combobox"
 import { ToneDatePicker } from "@registry/systems/brands/tone/modules/ui/date-picker";
 import {
   ToneField,
-  ToneFieldDescription,
   ToneFieldError,
   ToneFieldLabel,
 } from "@registry/systems/brands/tone/modules/ui/field";
@@ -268,22 +267,9 @@ function TextareaDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
   const textareaId = React.useId();
   const composingRef = React.useRef(false);
-  const defaultText = t(
-    "产品手册与 API 指南已开启双语同步，审阅批注支持实时归档与回溯。",
-    "Product handbook and API guide sync in two languages with live review archiving."
-  );
-  const prevDefaultRef = React.useRef(defaultText);
-  const [text, setText] = React.useState(defaultText);
+  const [text, setText] = React.useState("");
   const [size, setSize] = React.useState<"sm" | "md" | "lg">("md");
   const [disabled, setDisabled] = React.useState(false);
-
-  React.useEffect(() => {
-    const prevDefault = prevDefaultRef.current;
-    if (prevDefault !== defaultText) {
-      setText((prev) => (prev === prevDefault ? defaultText : prev));
-      prevDefaultRef.current = defaultText;
-    }
-  }, [defaultText]);
 
   const errorMessage =
     text.trim().length > 0 && text.trim().length < 6
@@ -342,7 +328,7 @@ function TextareaDemo({ locale }: { locale: Locale }) {
           }
         }}
         onChange={(e) => setText(e.target.value)}
-        placeholder={t("输入本次更新说明...", "Write a concise release note...")}
+        placeholder={t("版本发布备注", "Release note")}
       />
     </div>
   );
@@ -360,7 +346,7 @@ function NumberFieldDemo({ locale }: { locale: Locale }) {
         max={128}
         step={1}
         scrub
-        label={t("活跃文档（拖动标签可调数）", "Active docs (drag label to scrub)")}
+        label={t("活跃文档", "Active docs")}
         suffix={t("篇", "docs")}
         locale={locale}
       />
@@ -400,20 +386,15 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
         size={size}
         checked={updates}
         onCheckedChange={setUpdates}
-        label={t("自动同步外观偏好", "Sync optical preferences")}
+        label={t("自动同步", "Auto-sync")}
       />
       <ToneCheckbox
         size={size}
         checked={partial}
         onCheckedChange={(next) => setPartial(next)}
-        label={t("同步子文档目录（半选）", "Sync nested folders (mixed)")}
+        label={t("文档同步", "Doc sync")}
       />
-      <ToneCheckbox
-        size={size}
-        checked
-        disabled
-        label={t("强制两步验证（策略锁定）", "Require 2FA (locked)")}
-      />
+      <ToneCheckbox size={size} checked disabled label={t("已启用", "Enabled")} />
     </div>
   );
 }
@@ -428,7 +409,7 @@ function CheckboxGroupDemo({ locale }: { locale: Locale }) {
         onValueChange={setSelected}
         variant="cards"
         locale={locale}
-        label={t("订阅通知频道", "Notification channels")}
+        ariaLabel={t("订阅通知频道", "Notification channels")}
         options={[
           { value: "sync", label: t("文档同步", "Doc sync") },
           { value: "mentions", label: t("评论提及", "Mentions") },
@@ -476,14 +457,9 @@ function SwitchDemo({ locale }: { locale: Locale }) {
         tone="accent"
         checked={autosave}
         onCheckedChange={setAutosave}
-        label={t("自动保存草稿", "Auto-save drafts")}
+        label={t("自动同步", "Auto-sync")}
       />
-      <ToneSwitch
-        locale={locale}
-        checked
-        disabled
-        label={t("端到端加密（已锁定）", "E2E encryption (locked)")}
-      />
+      <ToneSwitch locale={locale} checked disabled label={t("静默模式", "Quiet")} />
     </div>
   );
 }
@@ -543,20 +519,14 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
   const [level, setLevel] = React.useState(72);
   const kelvin = 2700 + Math.round((level / 100) * 2800);
-  const warmthLabel =
-    level < 35
-      ? t("暖烛微光", "Warm Candle")
-      : level < 75
-        ? t("柔和日光", "Soft Sun")
-        : t("清澈日光", "Crisp Daylight");
 
   return (
     <div className="flex w-full max-w-xs flex-col items-center py-2">
       <div className="tone-telemetry-num text-[length:calc(44px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
         <ToneRollingNumber locale={locale} value={level} decimals={0} suffix="%" stagger={false} />
       </div>
-      <div className="mt-1.5 inline-flex items-center gap-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        <span className="tone-tabular inline-flex items-baseline gap-1">
+      <div className="mt-1.5 inline-flex items-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular">
           <ToneRollingNumber
             locale={locale}
             value={kelvin}
@@ -564,7 +534,6 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
             suffix="K"
             stagger={false}
           />
-          <span>· {warmthLabel}</span>
         </span>
       </div>
       <div className="mt-3">
@@ -588,11 +557,9 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
 
 function PresetTileDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
-  const labelId = React.useId();
   const [preset, setPreset] = React.useState<"morning" | "focus" | "lounge" | "dusk">("morning");
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <ToneLabel id={labelId}>{t("空间预设", "Room presets")}</ToneLabel>
+    <div className="w-full max-w-sm">
       <TonePresetTileGroup
         value={preset}
         onValueChange={setPreset}
@@ -681,7 +648,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
           { value: "same-day", label: t("当日达", "Same day") },
           {
             value: "pickup",
-            label: t("门店自提（今日休息）", "Pickup (closed today)"),
+            label: t("禁用", "Disabled"),
             disabled: true,
           },
         ]}
@@ -692,30 +659,15 @@ function SelectDemo({ locale }: { locale: Locale }) {
 
 function ComboboxDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
-  const comboId = React.useId();
   const [val, setVal] = React.useState<string | string[]>("tokyo");
-  const latencyMap: Record<string, string> = {
-    tokyo: "18 ms · 12 PoPs",
-    singapore: "24 ms · 8 PoPs",
-    frankfurt: "31 ms · 14 PoPs",
-    virginia: "22 ms · 22 PoPs",
-  };
-  const selectedKey = Array.isArray(val) ? (val[0] ?? "tokyo") : val;
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <div className="flex items-center justify-between text-sm">
-        <ToneLabel htmlFor={comboId}>{t("主同步区域", "Primary sync region")}</ToneLabel>
-        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {latencyMap[selectedKey] ?? "18 ms"}
-        </span>
-      </div>
+    <div className="w-full max-w-sm">
       <ToneCombobox
-        id={comboId}
         locale={locale}
         value={val}
         onChange={setVal}
         placeholder={t("选择区域", "Select region")}
-        searchPlaceholder={t("搜索区域...", "Filter regions...")}
+        searchPlaceholder={t("搜索...", "Filter...")}
         options={[
           { value: "tokyo", label: "Tokyo (ap-northeast-1)", count: 12 },
           { value: "singapore", label: "Singapore (ap-southeast-1)", count: 8 },
@@ -729,17 +681,19 @@ function ComboboxDemo({ locale }: { locale: Locale }) {
 
 function OtpInputDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
-  const otpId = React.useId();
   const [code, setCode] = React.useState("4829");
   const complete = code.length === 6;
   return (
-    <div className="w-full max-w-sm space-y-3">
-      <div className="flex items-center justify-between text-sm">
-        <ToneLabel htmlFor={otpId}>{t("双重身份验证 (2FA)", "Two-Factor Verification")}</ToneLabel>
+    <div className="flex w-full max-w-sm flex-col items-center gap-3">
+      <ToneOtpInput
+        value={code}
+        onChange={setCode}
+        length={6}
+        locale={locale}
+        ariaLabel={t("验证码", "Verification code")}
+      />
+      <div className="flex items-center gap-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
         {complete ? <ToneBadge tone="success">{t("已校验", "Verified")}</ToneBadge> : null}
-      </div>
-      <ToneOtpInput id={otpId} value={code} onChange={setCode} length={6} locale={locale} />
-      <div className="flex justify-end text-[length:calc(14px*var(--tone-font-scale,1))]">
         <ToneButton variant="link" size="xs" onClick={() => setCode(complete ? "" : "482916")}>
           {complete ? t("重置", "Reset") : t("填入示例", "Fill sample")}
         </ToneButton>
@@ -750,16 +704,14 @@ function OtpInputDemo({ locale }: { locale: Locale }) {
 
 function TagInputDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
-  const tagId = React.useId();
   const [tags, setTags] = React.useState(["react", "tailwind", "base-ui"]);
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <ToneLabel htmlFor={tagId}>{t("技术栈标签", "Stack tags")}</ToneLabel>
+    <div className="w-full max-w-sm">
       <ToneTagInput
-        id={tagId}
         value={tags}
         onChange={setTags}
-        placeholder={t("输入标签并回车...", "Add tag and press Enter...")}
+        aria-label={t("技术栈标签", "Stack tags")}
+        placeholder={t("添加标签...", "Add tag...")}
         locale={locale}
       />
     </div>
@@ -772,33 +724,27 @@ function CalendarDemo({ locale }: { locale: Locale }) {
 }
 
 function DatePickerDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const dateId = React.useId();
   const [date, setDate] = React.useState("2026-12-10");
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <ToneLabel htmlFor={dateId}>{t("版本发布排期", "Release schedule")}</ToneLabel>
-      <ToneDatePicker id={dateId} value={date} onChange={setDate} locale={locale} />
+    <div className="w-full max-w-sm">
+      <ToneDatePicker value={date} onChange={setDate} locale={locale} />
     </div>
   );
 }
 
 function DateRangePickerDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
   const [range, setRange] = React.useState<ToneDateRange>({
     from: "2026-12-01",
     to: "2026-12-14",
   });
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <ToneLabel>{t("协作统计周期", "Activity window")}</ToneLabel>
+    <div className="w-full max-w-sm">
       <ToneDateRangePicker value={range} onChange={setRange} locale={locale} />
     </div>
   );
 }
 
 function FileDropzoneDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
   const [files, setFiles] = React.useState<ToneUploadFile[]>([
     { id: "1", name: "tokens.json", size: "18 KB", progress: 100 },
     { id: "2", name: "release-notes.md", size: "6.4 KB", progress: 72 },
@@ -818,7 +764,6 @@ function FileDropzoneDemo({ locale }: { locale: Locale }) {
           }));
           setFiles((prev) => [...prev, ...added]);
         }}
-        hint={t("支持 JSON / MD / PNG，单文件 ≤ 10MB", "JSON, MD or PNG up to 10MB")}
       />
     </div>
   );
@@ -904,10 +849,10 @@ function FormDemo({ locale }: { locale: Locale }) {
       </ToneFieldset>
       <div className="flex items-center justify-between">
         <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-          {saved ? t("✓ 校验通过并已保存", "✓ Validated & saved") : ""}
+          {saved ? t("✓ 已保存", "✓ Saved") : ""}
         </span>
         <ToneButton type="submit" size="sm">
-          {t("提交校验", "Submit")}
+          {t("提交", "Submit")}
         </ToneButton>
       </div>
     </ToneForm>
@@ -927,9 +872,6 @@ function FieldDemo({ locale }: { locale: Locale }) {
       <ToneField name="work-email" required invalid={Boolean(error)}>
         <ToneFieldLabel>{t("工作邮箱", "Work email")}</ToneFieldLabel>
         <ToneInput locale={locale} value={email} onChange={(e) => setEmail(e.target.value)} />
-        <ToneFieldDescription>
-          {t("用于接收构建完成与告警邮件", "Used for build alerts and reports")}
-        </ToneFieldDescription>
         {error ? <ToneFieldError message={error} /> : null}
       </ToneField>
     </div>
@@ -985,7 +927,6 @@ function FilterBarDemo({ locale }: { locale: Locale }) {
 }
 
 function TimePickerDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
   const [time, setTime] = React.useState("09:30");
   const [showSeconds, setShowSeconds] = React.useState(false);
   const [use12Hour, setUse12Hour] = React.useState(false);
@@ -1002,8 +943,7 @@ function TimePickerDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <ToneLabel>{t("每日备份窗口", "Daily backup window")}</ToneLabel>
+      <div className="flex justify-end">
         <div className="inline-flex items-center gap-1">
           <ToneToggle
             size="sm"
@@ -1042,13 +982,10 @@ function TimePickerDemo({ locale }: { locale: Locale }) {
 }
 
 function DateTimePickerDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
   const [dateTime, setDateTime] = React.useState("2026-12-10T14:30");
 
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <ToneLabel>{t("定时发布生效时间", "Scheduled publish time")}</ToneLabel>
-
+    <div className="w-full max-w-sm">
       <ToneDateTimePicker
         value={dateTime}
         onChange={setDateTime}
@@ -1093,8 +1030,7 @@ function TreeSelectDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex items-center justify-between text-sm">
-        <ToneLabel>{t("目标所属模块", "Target module")}</ToneLabel>
+      <div className="flex justify-end">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -1193,8 +1129,7 @@ function CascaderDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex items-center justify-between text-sm">
-        <ToneLabel>{t("边缘部署可用区", "Edge availability zone")}</ToneLabel>
+      <div className="flex justify-end">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -1222,10 +1157,7 @@ function CascaderDemo({ locale }: { locale: Locale }) {
 
 function MentionInputDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-form", locale);
-  const defaultMentionText = t(
-    "请 @lin 复核 #tokens 变更，输入 @ # 或 / 弹出候选菜单。",
-    "Ask @lin to review #tokens changes — type @, #, or / to open suggestions."
-  );
+  const defaultMentionText = t("请 @lin 复核", "Ask @lin");
   const prevDefaultRef = React.useRef(defaultMentionText);
   const [text, setText] = React.useState(defaultMentionText);
 
@@ -1244,7 +1176,6 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
       value: "lin",
       trigger: "@",
       group: t("成员", "People"),
-      description: t("设计系统负责人", "Design Systems"),
     },
     {
       id: "alex",
@@ -1252,7 +1183,6 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
       value: "alex",
       trigger: "@",
       group: t("成员", "People"),
-      description: t("前端基础设施", "Frontend Infra"),
     },
     {
       id: "tokens",
@@ -1273,26 +1203,21 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
       label: "assign",
       trigger: "/",
       group: t("快捷指令", "Commands"),
-      description: t("指派审阅人", "Assign a reviewer"),
     },
     {
       id: "ship",
       label: "ship",
       trigger: "/",
       group: t("快捷指令", "Commands"),
-      description: t("标记为可发布", "Mark ready to ship"),
     },
   ];
 
   return (
     <div className="w-full max-w-md space-y-2">
-      <div className="flex items-center justify-between text-sm">
-        <ToneLabel>{t("评审评论", "Review comment")}</ToneLabel>
-        <div className="flex items-center gap-1">
-          {(["@", "#", "/"] as const).map((trigger) => (
-            <ToneKbd key={trigger}>{trigger}</ToneKbd>
-          ))}
-        </div>
+      <div className="flex justify-end gap-1">
+        {(["@", "#", "/"] as const).map((trigger) => (
+          <ToneKbd key={trigger}>{trigger}</ToneKbd>
+        ))}
       </div>
 
       <ToneMentionInput
@@ -1302,24 +1227,18 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
         triggers={["@", "#", "/"]}
         rows={3}
         locale={locale}
-        placeholder={t(
-          "输入 @ 提及成员、# 关联标签或 / 执行命令...",
-          "Type @ to mention, # to tag, / for commands..."
-        )}
+        placeholder={t("输入 @ 或 #", "Type @ or #")}
       />
     </div>
   );
 }
 
 function ColorPickerDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
   const [color, setColor] = React.useState("oklch(0.606 0.214 256.4)");
   const [format, setFormat] = React.useState<ToneColorFormat>("oklch");
 
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <ToneLabel>{t("品牌强调色变量", "Brand accent token")}</ToneLabel>
-
+    <div className="w-full max-w-sm">
       <ToneColorPicker
         value={color}
         onChange={setColor}
@@ -3011,27 +2930,22 @@ export function Example() {
             {
               id: "tokens",
               label: resolveLocaleCopy(locale, "components-form", "令牌发布", "Token Publish"),
-              description: "SSOT schema",
             },
             {
               id: "audit",
               label: resolveLocaleCopy(locale, "components-form", "视觉体检", "Visual Gate"),
-              description: "52 rules",
             },
             {
               id: "deploy",
               label: resolveLocaleCopy(locale, "components-form", "生产部署", "Edge Deploy"),
-              description: "Cloudflare",
             },
             {
               id: "billing",
               label: resolveLocaleCopy(locale, "components-form", "账单管理", "Billing Admin"),
-              description: "Invoices",
             },
             {
               id: "webhooks",
               label: resolveLocaleCopy(locale, "components-form", "事件回调", "Webhooks"),
-              description: "HMAC-SHA256",
             },
           ]}
         />

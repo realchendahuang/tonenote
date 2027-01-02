@@ -662,8 +662,8 @@ export const ToneQrCode = React.forwardRef<HTMLDivElement, ToneQrCodeProps>(func
           </span>
           <span className="tone-tabular text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
             {isZh
-              ? `当前 ${encoded.byteLength} 字节，ECC-${encoded.ecc} 上限 ${encoded.maxBytes} 字节`
-              : `${encoded.byteLength} bytes > ${encoded.maxBytes} bytes max (ECC-${encoded.ecc})`}
+              ? `${encoded.byteLength} / ${encoded.maxBytes} 字节 (ECC-${encoded.ecc})`
+              : `${encoded.byteLength} / ${encoded.maxBytes} bytes (ECC-${encoded.ecc})`}
           </span>
         </div>
       </div>

@@ -712,20 +712,17 @@ export function RecognitionAndClarityDemo({ locale }: { locale: Locale }) {
   const frontLabel = t("推荐", "Recommended");
   const backLabel = t("反例", "Avoid");
 
-  const routeDetails: Record<"train" | "walk" | "taxi", { note: string; cta: string }> = {
+  const routeDetails: Record<"train" | "walk" | "taxi", { fare: string; cta: string }> = {
     train: {
-      note: t("岚电直达岚山站，不用转车，约 ¥250。", "Direct Randen tram to Arashiyama, ¥250."),
+      fare: "¥250",
       cta: t("选定电车路线", "Use train route"),
     },
     walk: {
-      note: t("沿桂川步道慢走，适合天气好时顺路逛。", "Scenic walk along the Katsura River path."),
+      fare: "¥0",
       cta: t("选定步行路线", "Use walking route"),
     },
     taxi: {
-      note: t(
-        "町屋门口出发直达竹林小径，约 ¥2,400。",
-        "Door-to-door to the Bamboo Grove, ~¥2,400."
-      ),
+      fare: "~¥2,400",
       cta: t("选定打车路线", "Use taxi route"),
     },
   };
@@ -807,8 +804,8 @@ export function RecognitionAndClarityDemo({ locale }: { locale: Locale }) {
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-              {currentRoute.note}
+            <span className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+              {currentRoute.fare}
             </span>
             <ToneButton
               variant={routeSaved ? "secondary" : "primary"}

@@ -1742,9 +1742,7 @@ export function ToneSlashMenu({
             aria-label={isZh ? "筛选斜杠指令" : "Filter slash commands"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
-            }
+            placeholder={placeholder ?? (isZh ? "筛选指令…" : "Filter commands…")}
             className="tone-input-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
@@ -1785,7 +1783,7 @@ export function ToneSlashMenu({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
-              {emptyLabel ?? (isZh ? "未找到匹配的块指令" : "No matching commands")}
+              {emptyLabel ?? (isZh ? "无匹配指令" : "No commands")}
             </div>
           ) : (
             grouped.map(([group, groupItems], groupIdx) => {
@@ -2069,8 +2067,8 @@ export function ToneAnnotationThread({
             title={
               filter === "open"
                 ? isZh
-                  ? "暂无待处理批注 · 划选正文即可添加"
-                  : "No open annotations · select text to comment"
+                  ? "暂无批注"
+                  : "No open annotations"
                 : isZh
                   ? "暂无已解决批注"
                   : "No resolved threads"

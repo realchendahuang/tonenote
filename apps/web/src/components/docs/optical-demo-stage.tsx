@@ -232,11 +232,13 @@ export interface OpticalDemoStageRenderState {
 
 const STAGE_BARS = [42, 74, 58, 96, 66, 88, 72, 92] as const;
 
-const STAGE_NODES = [
-  { id: "HKG-01", service: "edge-router", p95: "18 ms", load: 74, accent: false },
-  { id: "NRT-04", service: "asset-cdn", p95: "24 ms", load: 86, accent: true },
-  { id: "SIN-02", service: "sync-worker", p95: "29 ms", load: 58, accent: false },
-  { id: "FRA-03", service: "auth-gateway", p95: "31 ms", load: 64, accent: false },
+const STAGE_GEOMETRY_ROWS = [
+  { barW: "w-24", load: 74, chipW: "w-9", accent: false },
+  { barW: "w-20", load: 86, chipW: "w-11", accent: true },
+  { barW: "w-28", load: 58, chipW: "w-8", accent: false },
+  { barW: "w-16", load: 64, chipW: "w-10", accent: false },
+  { barW: "w-24", load: 78, chipW: "w-9", accent: true },
+  { barW: "w-20", load: 52, chipW: "w-8", accent: false },
 ] as const;
 
 const DEFAULT_LIGHT_VARS = deriveToneOklchTheme({
@@ -402,16 +404,21 @@ export function OpticalDemoStage({
           {renderScrollContent ? (
             renderScrollContent(renderState)
           ) : (
-            <div className="space-y-4 p-5 pb-20">
-              {/* Top restrained metric header */}
+            <div
+              aria-hidden="true"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, var(--tone-border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--tone-border-subtle) 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
+              }}
+              className="space-y-4 p-5 pb-20"
+            >
+              {/* Top architectural geometry header */}
               <div className="grid grid-cols-3 items-end gap-3 border-b border-[var(--tone-border-subtle)] pb-4">
-                <div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                    {t("边缘集群", "Edge Cluster")}
-                  </div>
-                  <div className="tone-tabular mt-1 text-2xl leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
-                    148,920
-                  </div>
+                <div className="space-y-2">
+                  <span className="block h-1.5 w-14 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
+                  <span className="block h-3 w-24 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
+                  <span className="block h-1.5 w-16 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
                 </div>
                 <div className="flex items-end justify-center gap-1">
                   {STAGE_BARS.map((pct, i) => (
@@ -429,73 +436,68 @@ export function OpticalDemoStage({
                     />
                   ))}
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2">
-                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    SLA
+                <div className="space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block h-1.5 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
+                    <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
                   </div>
-                  <div className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    99.99%
-                  </div>
+                  <span className="block h-2 w-16 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
                 </div>
               </div>
 
-              {/* Restrained monochrome + single accent metric trio (high contrast for glass blur legibility) */}
+              {/* High-contrast monochrome + accent surface trio for glass refraction legibility */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
-                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] opacity-80">
-                    HKG-01
-                  </div>
-                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-                    18 ms
-                  </div>
+                <div className="space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 py-3">
+                  <span className="block h-1.5 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink-on-primary)] opacity-55" />
+                  <span className="block h-2 w-14 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink-on-primary)]" />
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-accent)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
-                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] opacity-90">
-                    NRT-04
-                  </div>
-                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-                    99.98%
-                  </div>
+                <div className="space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-accent)] px-3 py-3">
+                  <span className="block h-1.5 w-12 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink-on-accent)] opacity-65" />
+                  <span className="block h-2 w-16 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink-on-accent)]" />
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    SIN-02
-                  </div>
-                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    24 ms
-                  </div>
+                <div className="space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-3">
+                  <span className="block h-1.5 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
+                  <span className="block h-2 w-14 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
                 </div>
               </div>
 
-              {/* Clean node status rows */}
-              <div className="space-y-1.5">
-                {STAGE_NODES.map((node) => (
+              {/* Minimalist geometric proportion rows */}
+              <div className="space-y-2">
+                {STAGE_GEOMETRY_ROWS.map((row, idx) => (
                   <div
-                    key={node.id}
-                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]"
+                    key={idx}
+                    className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3 py-2.5"
                   >
-                    <span className="flex items-center gap-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    <div className="flex items-center gap-2.5">
                       <span
                         className={[
-                          "h-1.5 w-1.5 rounded-full",
-                          node.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-ink-muted)]",
+                          "h-2 w-2 shrink-0 rounded-full",
+                          row.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-ink-muted)]",
                         ].join(" ")}
                       />
-                      <span>{node.service}</span>
-                    </span>
+                      <span
+                        className={[
+                          "block h-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]/70",
+                          row.barW,
+                        ].join(" ")}
+                      />
+                    </div>
                     <div className="flex items-center gap-3">
                       <div className="hidden h-1.5 w-20 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] sm:block">
                         <div
-                          style={{ width: `${node.load}%` }}
+                          style={{ width: `${row.load}%` }}
                           className={[
                             "h-full rounded-[var(--tone-radius-pill)]",
-                            node.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-ink)]/70",
+                            row.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-ink)]/70",
                           ].join(" ")}
                         />
                       </div>
-                      <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {node.p95}
-                      </span>
+                      <span
+                        className={[
+                          "block h-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]",
+                          row.chipW,
+                        ].join(" ")}
+                      />
                     </div>
                   </div>
                 ))}

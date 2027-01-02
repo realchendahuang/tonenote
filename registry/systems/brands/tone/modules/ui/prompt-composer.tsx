@@ -124,9 +124,7 @@ export function TonePromptComposer({
     contextPercent !== undefined && Number.isFinite(contextPercent)
       ? Math.min(100, Math.max(0, contextPercent))
       : null;
-  const resolvedPlaceholder =
-    placeholder ??
-    (isZh ? "输入任务、/ 命令或 @ 引用文件..." : "Ask, type / command, or @mention...");
+  const resolvedPlaceholder = placeholder ?? (isZh ? "输入消息…" : "Ask anything…");
 
   useIsomorphicLayoutEffect(() => {
     const el = textareaRef.current;

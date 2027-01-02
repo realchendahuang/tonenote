@@ -42,8 +42,6 @@ import {
   TonePageTransition,
   type TonePageTransitionKind,
 } from "@registry/systems/brands/tone/modules/ui/page-transition";
-import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
-import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneStickyActionBar } from "@registry/systems/brands/tone/modules/ui/sticky-action-bar";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
@@ -58,7 +56,6 @@ import {
   Archive,
   Bell,
   Check,
-  ChevronRight,
   Compass,
   Copy,
   Globe,
@@ -134,23 +131,6 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-xl min-w-0 space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <span
-          style={{ fontFamily: "var(--tone-font-mono)" }}
-          className="tone-tabular inline-flex items-baseline gap-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-        >
-          <span>{stop === "solid" ? "solid" : `media · ${stop}`}</span>
-          <span>·</span>
-          <ToneRollingNumber
-            locale={locale}
-            value={actualBlurPx}
-            decimals={0}
-            suffix="px"
-            stagger={false}
-          />
-        </span>
-      </div>
-
       <div
         ref={dragBoxRef}
         data-tone-mode={isHostDark ? "dark" : "light"}
@@ -173,18 +153,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_58%]"
         />
 
-        {/* Default solid bar (zero blur) */}
-        <ToneGlass
-          as="header"
-          tier="bar"
-          rounded="none"
-          className="absolute inset-x-0 top-0 z-[var(--tone-z-sticky)] flex items-center justify-between border-0 border-b border-[var(--tone-rail)] px-4 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
-        >
-          <span className="font-mono font-medium text-[var(--tone-ink)]">tier="bar"</span>
-          <span className="font-mono text-[var(--tone-ink-secondary)]">bar · solid</span>
-        </ToneGlass>
-
-        {/* Optional media-only frosted pill directly over photography */}
+        {/* Media-only frosted pill directly over photography */}
         <div className="pointer-events-none absolute inset-x-0 top-[118px] z-[var(--tone-z-sticky)] flex justify-center">
           <motion.div
             drag
@@ -216,19 +185,9 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             </ToneGlass>
           </motion.div>
         </div>
-
-        {/* Default solid floating surface */}
-        <ToneGlass
-          tier="floating"
-          rounded="md"
-          className="absolute end-3 bottom-3 z-[var(--tone-z-sticky)] flex items-center gap-2 border-[var(--tone-border)] px-3 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))]"
-        >
-          <span className="font-mono font-medium text-[var(--tone-ink)]">tier="floating"</span>
-          <span className="font-mono text-[var(--tone-ink-muted)]">floating · solid</span>
-        </ToneGlass>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex justify-center">
         <ToneSegmentedControl<GlassMediaStop>
           size="sm"
           locale={locale}
@@ -242,9 +201,6 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             { value: "solid", label: t("实底", "Solid") },
           ]}
         />
-        <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("可拖动胶囊观察照片透景", "Drag the pill over the photo")}
-        </span>
       </div>
     </div>
   );
@@ -553,31 +509,18 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
         </ToneButton>
       </div>
     ) : (
-      <div className="space-y-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <p className="text-[var(--tone-ink-secondary)]">
-          {t(
-            "旧密钥将在 10 分钟宽限期后失效，请确认已更新环境变量。",
-            "The current key expires after a 10-minute grace window."
-          )}
-        </p>
-        <div className="flex gap-2">
-          <ToneButton
-            variant="secondary"
-            size="sm"
-            className="flex-1"
-            onClick={() => setStep("keys")}
-          >
-            {t("取消", "Cancel")}
-          </ToneButton>
-          <ToneButton
-            variant="primary"
-            size="sm"
-            className="flex-1"
-            onClick={() => setStep("root")}
-          >
-            {t("确认轮换", "Confirm")}
-          </ToneButton>
-        </div>
+      <div className="flex gap-2">
+        <ToneButton
+          variant="secondary"
+          size="sm"
+          className="flex-1"
+          onClick={() => setStep("keys")}
+        >
+          {t("取消", "Cancel")}
+        </ToneButton>
+        <ToneButton variant="primary" size="sm" className="flex-1" onClick={() => setStep("root")}>
+          {t("确认轮换", "Confirm")}
+        </ToneButton>
       </div>
     );
 
@@ -599,12 +542,8 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
           <div
             aria-hidden="true"
             data-tone-mode={tone === "dark" ? "dark" : undefined}
-            className="flex h-full flex-col justify-between p-5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] opacity-40"
+            className="flex h-full flex-col justify-end p-5 opacity-40"
           >
-            <div className="flex justify-between">
-              <span>Vault · Production</span>
-              <span>AES-256-GCM</span>
-            </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="h-16 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]" />
               <div className="h-16 rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent-soft)]" />
@@ -721,14 +660,12 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
 function SelectionToolbarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [highlighted, setHighlighted] = React.useState<string>("");
-  const [lastAction, setLastAction] = React.useState("");
 
   return (
     <div className="w-full max-w-lg space-y-3">
       <ToneSelectionToolbar
         locale={locale}
         onAction={(id, text) => {
-          setLastAction(`${id} → "${text.slice(0, 28)}"`);
           if (id === "highlight") setHighlighted(text);
         }}
         actions={[
@@ -749,32 +686,19 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
           },
         ]}
       >
-        <div className="tone-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-            <span className="font-mono text-[var(--tone-ink-muted)]">notes.md</span>
-          </div>
-          <div className="space-y-2 p-4">
-            <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink)]">
-              {t(
-                "发布摘要：87 项资源已同步至 12 个边缘节点，平均响应 24ms。",
-                "Release digest: 87 assets synced across 12 edge nodes at 24ms average."
-              )}
-            </p>
-          </div>
+        <div className="tone-card p-4">
+          <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink)]">
+            {t(
+              "发布摘要：87 项资源已同步至 12 个边缘节点，平均响应 24ms。",
+              "Release digest: 87 assets synced across 12 edge nodes at 24ms average."
+            )}
+          </p>
         </div>
       </ToneSelectionToolbar>
 
-      {lastAction || highlighted ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-          {lastAction ? (
-            <span className="font-mono text-[var(--tone-ink-muted)]">{lastAction}</span>
-          ) : null}
-          {highlighted ? (
-            <ToneBadge tone="warning">
-              {t("已标注：", "Marked: ")}
-              {highlighted.slice(0, 14)}
-            </ToneBadge>
-          ) : null}
+      {highlighted ? (
+        <div className="flex justify-end">
+          <ToneBadge tone="warning">{highlighted.slice(0, 18)}</ToneBadge>
         </div>
       ) : null}
     </div>
@@ -804,7 +728,6 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
     },
   ];
 
-  const [detailsOpen, setDetailsOpen] = React.useState(false);
   const select = (next: number) => {
     setDir(next >= idx ? 1 : -1);
     setIdx(next);
@@ -861,33 +784,6 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
           </span>
         </div>
       </ToneTransitionPanel>
-
-      {/* Paired zero-reflow ToneCollapse disclosure demo */}
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
-        <button
-          type="button"
-          aria-expanded={detailsOpen}
-          onClick={() => setDetailsOpen((prev) => !prev)}
-          className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
-        >
-          <span>{t("ToneCollapse 零重排展开", "ToneCollapse zero-reflow disclosure")}</span>
-          <ChevronRight
-            className={`tone-rtl-flip size-3.5 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)] ${
-              detailsOpen ? "rotate-90" : ""
-            }`}
-            strokeWidth={1.5}
-            absoluteStrokeWidth
-          />
-        </button>
-        <ToneCollapse open={detailsOpen} innerClassName="pt-2.5">
-          <p className="border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-muted)]">
-            {t(
-              "基于纯 CSS grid-template-rows: 0fr → 1fr（入 180ms / 出 120ms），随时可中断且自动适配减弱与 0ms 瞬时模式。",
-              "Pure CSS grid-template-rows: 0fr → 1fr (180ms enter / 120ms exit), interruptible with reduced & 0ms instant parity."
-            )}
-          </p>
-        </ToneCollapse>
-      </div>
     </div>
   );
 }
@@ -971,10 +867,7 @@ function AnimatedListDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-xs space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {items.length} {t("项", "items")}
-        </span>
+      <div className="flex justify-end">
         <ToneButton size="sm" variant="secondary" onClick={addItem}>
           <Plus className="h-3.5 w-3.5" />
           <span>{t("插入条目", "Prepend")}</span>
@@ -1020,13 +913,13 @@ function SpatialStageDemo({ locale }: { locale: Locale }) {
       >
         <div className="h-28 w-28 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-soft)]" />
         <ToneSpatialPin x="50%" y="14%" active>
-          {t("主内容区 · 180 ms", "Content well · 180 ms")}
+          01
         </ToneSpatialPin>
         <ToneSpatialPin x="18%" y="54%" active={warm} onClick={() => setWarm((v) => !v)}>
-          {t("导航栏 · 锚定", "Nav · pinned")}
+          02
         </ToneSpatialPin>
         <ToneSpatialPin x="82%" y="82%" icon={null}>
-          {t("检视器 · 按需", "Inspector · on demand")}
+          03
         </ToneSpatialPin>
       </ToneSpatialStage>
       <div className="flex justify-center">
@@ -1057,26 +950,25 @@ function MobileHeaderDemo({ locale }: { locale: Locale }) {
           />
         </div>
         <div className="tone-no-scrollbar h-full overflow-y-auto pt-14">
-          <div className="space-y-2 p-3">
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] p-3.5 text-[var(--tone-ink-on-primary)]">
-              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] opacity-80">
-                {t("全球吞吐", "Global Throughput")}
-              </div>
-              <div className="tone-tabular mt-1 text-xl font-semibold">148.9k req/s</div>
+          <div className="space-y-2.5 p-3">
+            <div
+              aria-hidden="true"
+              className="h-16 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5"
+            >
+              <div className="h-2 w-16 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
+              <div className="mt-2.5 h-3 w-28 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)] opacity-80" />
             </div>
-            {[
-              { name: "Hong Kong · docs-sync", ms: "18 ms" },
-              { name: "Tokyo · search-index", ms: "24 ms" },
-              { name: "Singapore · auth-service", ms: "29 ms" },
-            ].map((row) => (
+            {[72, 58, 66].map((w) => (
               <div
-                key={row.name}
-                className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                key={w}
+                aria-hidden="true"
+                className="flex h-11 items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3.5"
               >
-                <span className="font-mono text-[var(--tone-ink)]">{row.name}</span>
-                <span className="tone-tabular font-mono text-[var(--tone-ink-muted)]">
-                  {row.ms}
-                </span>
+                <span
+                  style={{ width: `${w}%` }}
+                  className="h-2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
+                />
+                <span className="h-2 w-8 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]" />
               </div>
             ))}
           </div>
@@ -1098,30 +990,17 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
             <ArchitecturalOpticalBackdrop />
           </div>
           <div className="space-y-2 p-3">
-            {[
-              { id: "home", title: "Edge Overview", accent: true },
-              { id: "explore", title: "Latency Budget", accent: false },
-              { id: "inbox", title: "Release 1.0", accent: false },
-            ].map((card) => (
+            {[68, 52, 60].map((w) => (
               <div
-                key={card.id}
-                className="flex items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-[length:calc(14px*var(--tone-font-scale,1))]"
+                key={w}
+                aria-hidden="true"
+                className="flex h-10 items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3.5"
               >
-                <span className="flex items-center gap-2 font-medium text-[var(--tone-ink)]">
-                  <Compass
-                    className={[
-                      "h-3.5 w-3.5 shrink-0",
-                      card.accent
-                        ? "text-[var(--tone-accent-ink)]"
-                        : "text-[var(--tone-ink-muted)]",
-                    ].join(" ")}
-                    strokeWidth={1.5}
-                  />
-                  {card.title}
-                </span>
-                <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {active}
-                </span>
+                <span
+                  style={{ width: `${w}%` }}
+                  className="h-2 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
+                />
+                <span className="h-2 w-8 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]" />
               </div>
             ))}
           </div>
@@ -1179,11 +1058,6 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
           data-tone-mode={tone === "dark" ? "dark" : undefined}
           className="pointer-events-none absolute inset-x-4 bottom-4 z-[var(--tone-z-sticky)] flex flex-col items-center gap-2"
         >
-          {search ? (
-            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-              {search}
-            </span>
-          ) : null}
           <div className="pointer-events-auto">
             <ToneFloatingDock
               activeId={active}
@@ -1220,7 +1094,6 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
 function ActionSheetDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [open, setOpen] = React.useState(false);
-  const [lastAction, setLastAction] = React.useState("");
 
   return (
     <div className="relative h-[300px] w-full max-w-[340px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
@@ -1229,24 +1102,13 @@ function ActionSheetDemo({ locale }: { locale: Locale }) {
       </div>
       <div className="p-4">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              tokens-v1.json
-            </div>
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              18.4 KB · 2m ago
-            </div>
+          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+            tokens-v1.json
           </div>
           <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
             {t("操作", "Actions")}
           </ToneButton>
         </div>
-        {lastAction ? (
-          <div className="mt-3 flex items-center gap-1.5 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-            <Check className="h-3.5 w-3.5" />
-            <span>{lastAction}</span>
-          </div>
-        ) : null}
       </div>
 
       <ToneActionSheet
@@ -1254,36 +1116,26 @@ function ActionSheetDemo({ locale }: { locale: Locale }) {
         contained
         onClose={() => setOpen(false)}
         title={t("文件操作", "File actions")}
-        description="tokens-v1.json"
         locale={locale}
         actions={[
           {
             id: "copy",
             label: t("复制下载链接", "Copy link"),
             icon: <Copy className="h-4 w-4" />,
-            onSelect: () => {
-              setLastAction(t("已复制链接", "Link copied"));
-              setOpen(false);
-            },
+            onSelect: () => setOpen(false),
           },
           {
             id: "archive",
             label: t("移入归档", "Archive file"),
             icon: <Archive className="h-4 w-4" />,
-            onSelect: () => {
-              setLastAction(t("已移入归档", "Archived"));
-              setOpen(false);
-            },
+            onSelect: () => setOpen(false),
           },
           {
             id: "delete",
             label: t("永久删除", "Delete permanently"),
             icon: <Trash2 className="h-4 w-4" />,
             destructive: true,
-            onSelect: () => {
-              setLastAction(t("已删除文件", "Deleted"));
-              setOpen(false);
-            },
+            onSelect: () => setOpen(false),
           },
         ]}
       />
@@ -1295,18 +1147,8 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const initial = React.useMemo(
     () => [
-      {
-        id: "1",
-        title: "Release v1.0",
-        desc: t("12 项资源已同步至边缘", "12 assets synced to edge"),
-        time: "2m",
-      },
-      {
-        id: "2",
-        title: t("首页文案更新", "Homepage copy update"),
-        desc: t("等待设计确认", "Awaiting design review"),
-        time: "18m",
-      },
+      { id: "1", title: "Release v1.0", time: "2m" },
+      { id: "2", title: t("首页文案更新", "Homepage copy update"), time: "18m" },
     ],
     [t]
   );
@@ -1348,12 +1190,7 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
               ]}
             >
               <div className="flex items-center justify-between bg-[var(--tone-bg-surface)] px-4 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
-                <div>
-                  <div className="font-medium text-[var(--tone-ink)]">{r.title}</div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    {r.desc}
-                  </div>
-                </div>
+                <span className="font-medium text-[var(--tone-ink)]">{r.title}</span>
                 <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {r.time}
                 </span>
@@ -1420,10 +1257,7 @@ function PullRefreshDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="tone-card w-full max-w-sm overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("工作区同步流", "Workspace Sync")}
-        </span>
+      <div className="flex justify-end border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
         <ToneButton
           size="sm"
           variant="secondary"
@@ -1475,16 +1309,8 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
           <div className="ps-3">fluid.tsx</div>
           <div className="ps-3">mobile.tsx</div>
         </div>
-        <div className="col-span-8 flex flex-col justify-between p-4 text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <div className="font-mono text-[var(--tone-ink-secondary)]">
-            {searched
-              ? t("✓ 已触发全局命令搜索框 (⌘P)", "✓ Quick command palette triggered (⌘P)")
-              : 'export const appTitle = "Tone Studio";'}
-          </div>
-          <div className="mt-4 flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            <span>UTF-8 · TSX</span>
-            <span>Ln 12, Col 4</span>
-          </div>
+        <div className="col-span-8 flex items-center p-4 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+          {searched ? "⌘P" : 'export const appTitle = "Tone Studio";'}
         </div>
       </div>
     </div>
@@ -1559,9 +1385,6 @@ function WheelPickerDemo({ locale }: { locale: Locale }) {
     [t]
   );
 
-  const dayLabel = columns[0]!.options.find((o) => o.value === values[0])?.label ?? values[0];
-  const slotLabel = values[1] ?? "14:00";
-
   return (
     <div className="relative flex w-full max-w-sm flex-col gap-3">
       <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
@@ -1572,10 +1395,7 @@ function WheelPickerDemo({ locale }: { locale: Locale }) {
           locale={locale}
         />
       </div>
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-          {dayLabel} · {slotLabel}
-        </span>
+      <div className="flex justify-end px-1">
         <ToneButton variant="secondary" size="xs" onClick={() => setSheetOpen(true)}>
           {t("底部弹层", "Sheet")}
         </ToneButton>
@@ -1749,12 +1569,6 @@ function MobileSearchBarDemo({ locale }: { locale: Locale }) {
 
 function IndexBarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const defaultCity = t("上海", "Shanghai");
-  const [picked, setPicked] = React.useState<string>(defaultCity);
-
-  React.useEffect(() => {
-    setPicked(defaultCity);
-  }, [defaultCity]);
 
   const sections = React.useMemo(
     () => [
@@ -1799,17 +1613,8 @@ function IndexBarDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full max-w-sm space-y-2.5">
-      <div className="flex items-center justify-between px-1 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">{t("当前城市", "City")}</span>
-        <span className="font-medium text-[var(--tone-ink)]">{picked}</span>
-      </div>
-      <ToneIndexBar
-        sections={sections}
-        height={240}
-        onItemClick={(item) => setPicked(item.label)}
-        locale={locale}
-      />
+    <div className="w-full max-w-sm">
+      <ToneIndexBar sections={sections} height={240} locale={locale} />
     </div>
   );
 }
@@ -1849,25 +1654,20 @@ function InfiniteScrollDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-sm space-y-2">
-      <div className="flex items-center justify-between px-1">
-        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {count} / 18
-        </span>
-        <div className="flex items-center gap-1.5">
-          <ToneButton variant="secondary" size="xs" onClick={() => setHasError((e) => !e)}>
-            {hasError ? t("清除错误", "Clear") : t("模拟失败", "Error")}
-          </ToneButton>
-          <ToneButton
-            variant="ghost"
-            size="xs"
-            onClick={() => {
-              setHasError(false);
-              setCount(6);
-            }}
-          >
-            {t("重置", "Reset")}
-          </ToneButton>
-        </div>
+      <div className="flex items-center justify-end gap-1.5 px-1">
+        <ToneButton variant="secondary" size="xs" onClick={() => setHasError((e) => !e)}>
+          {hasError ? t("清除错误", "Clear") : t("模拟失败", "Error")}
+        </ToneButton>
+        <ToneButton
+          variant="ghost"
+          size="xs"
+          onClick={() => {
+            setHasError(false);
+            setCount(6);
+          }}
+        >
+          {t("重置", "Reset")}
+        </ToneButton>
       </div>
       <div
         ref={rootRef}
@@ -1916,16 +1716,17 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-[340px] space-y-2.5">
       <div className="flex items-center justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           <span className="tone-tabular text-[length:calc(22px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
             ¥{amount || "0"}
           </span>
           {confirmedAmount ? (
-            <span className="block text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-              {t("已确认支付 ¥{confirmedAmount}", "Confirmed ¥{confirmedAmount}", {
-                confirmedAmount,
-              })}
-            </span>
+            <Check
+              aria-hidden="true"
+              className="size-4 shrink-0 text-[var(--tone-success-ink)]"
+              strokeWidth={2}
+              absoluteStrokeWidth
+            />
           ) : null}
         </div>
         <ToneButton
@@ -1956,7 +1757,6 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
 function ListCellDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [wlan, setWlan] = React.useState(true);
-  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
     <div className="w-full max-w-sm space-y-4">
@@ -1970,13 +1770,13 @@ function ListCellDemo({ locale }: { locale: Locale }) {
           leadingIcon={<Globe size={15} strokeWidth={1.5} absoluteStrokeWidth />}
           title={t("语言与地区", "Language")}
           value={t("简体中文", "English")}
-          onClick={() => setLastAction(t("已打开「语言与地区」", "Opened Language"))}
+          onClick={() => undefined}
         />
         <ToneListCell
           leadingIcon={<Shield size={15} strokeWidth={1.5} absoluteStrokeWidth />}
           title={t("隐私与安全", "Privacy")}
           value={t("面容 ID", "Face ID")}
-          onClick={() => setLastAction(t("已打开「隐私与安全」", "Opened Privacy"))}
+          onClick={() => undefined}
         />
       </ToneListGroup>
       <ToneListGroup>
@@ -1984,10 +1784,9 @@ function ListCellDemo({ locale }: { locale: Locale }) {
           title={t("退出登录", "Sign Out")}
           destructive
           showChevron={false}
-          onClick={() => setLastAction(t("已触发退出确认", "Triggered Sign Out"))}
+          onClick={() => undefined}
         />
       </ToneListGroup>
-      {lastAction ? <p className="text-sm text-[var(--tone-ink-muted)]">{lastAction}</p> : null}
     </div>
   );
 }
@@ -1996,10 +1795,9 @@ function StickyActionBarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [liked, setLiked] = React.useState(false);
   const [cartCount, setCartCount] = React.useState(2);
-  const [feedback, setFeedback] = React.useState<string | null>(null);
 
   return (
-    <div className="w-full max-w-md space-y-3">
+    <div className="w-full max-w-md">
       <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] pt-8">
         <ToneStickyActionBar
           position="static"
@@ -2008,62 +1806,34 @@ function StickyActionBarDemo({ locale }: { locale: Locale }) {
               id: "support",
               label: t("客服", "Chat"),
               icon: <Headphones size={17} strokeWidth={1.5} absoluteStrokeWidth />,
-              onClick: () => setFeedback(t("已打开客服会话", "Support chat opened")),
+              onClick: () => undefined,
             },
             {
               id: "fav",
               label: t("收藏", "Save"),
               icon: <Heart size={17} strokeWidth={1.5} absoluteStrokeWidth />,
               active: liked,
-              onClick: () => {
-                setLiked((v) => {
-                  const next = !v;
-                  setFeedback(
-                    next
-                      ? t("已加入收藏", "Saved to favorites")
-                      : t("已取消收藏", "Removed from favorites")
-                  );
-                  return next;
-                });
-              },
+              onClick: () => setLiked((v) => !v),
             },
             {
               id: "cart",
               label: t("购物袋", "Bag"),
               icon: <ShoppingBag size={17} strokeWidth={1.5} absoluteStrokeWidth />,
               badge: cartCount,
-              onClick: () =>
-                setFeedback(
-                  t("购物袋共 {cartCount} 件商品", "{cartCount} items in bag", { cartCount })
-                ),
+              onClick: () => undefined,
             },
           ]}
           secondaryAction={{
             label: t("加入购物袋", "Add to Bag"),
-            onClick: () =>
-              setCartCount((c) => {
-                const next = c + 1;
-                setFeedback(t("已加入购物袋（共 {next} 件）", "Added to bag ({next})", { next }));
-                return next;
-              }),
+            onClick: () => setCartCount((c) => c + 1),
           }}
           primaryAction={{
             label: t("立即购买", "Buy Now"),
-            onClick: () =>
-              setFeedback(
-                t("已进入结算（{cartCount} 件）", "Checkout started ({cartCount} items)", {
-                  cartCount,
-                })
-              ),
+            onClick: () => undefined,
           }}
           locale={locale}
         />
       </div>
-      {feedback ? (
-        <p className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {feedback}
-        </p>
-      ) : null}
     </div>
   );
 }

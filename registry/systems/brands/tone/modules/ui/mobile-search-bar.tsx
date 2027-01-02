@@ -141,7 +141,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
       query.trim().length > 0 && Boolean(suggestions && suggestions.length > 0);
     const showPanel = focused && (hasEmptyPanel || hasSuggestionPanel);
 
-    const resolvedPlaceholder = placeholder ?? (isZh ? "搜索商品、内容或服务…" : "Search…");
+    const resolvedPlaceholder = placeholder ?? (isZh ? "搜索…" : "Search…");
     const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
 
     return (

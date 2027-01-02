@@ -1125,18 +1125,14 @@ function LoadingTopic({ locale, embedded = false }: { locale: Locale; embedded?:
                 <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   tokens-v1-spec.md
                 </div>
-                <div
-                  aria-live="polite"
-                  className="min-h-[20px] text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                >
-                  {rollbackMsg ? (
-                    <span className="text-[var(--tone-danger-ink)]">{rollbackMsg}</span>
-                  ) : starred ? (
-                    t("已加入收藏", "Bookmarked")
-                  ) : (
-                    t("未收藏", "Not bookmarked")
-                  )}
-                </div>
+                {rollbackMsg ? (
+                  <div
+                    aria-live="polite"
+                    className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-danger-ink)]"
+                  >
+                    {rollbackMsg}
+                  </div>
+                ) : null}
               </div>
               <ToneButton
                 size="sm"
@@ -1186,8 +1182,7 @@ function LoadingTopic({ locale, embedded = false }: { locale: Locale; embedded?:
               </ToneButton>
             </div>
 
-            <div className="flex items-center justify-between text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              <span>{t("加载时锁定宽度", "Width stays locked")}</span>
+            <div className="flex items-center justify-end text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               <span className="tone-tabular" aria-live="polite">
                 {draftSaved
                   ? t("已存为草稿", "Saved as draft")
@@ -1360,7 +1355,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
           ? t("已打开分享面板", "Share sheet opened")
           : contextLogKey === "archive"
             ? t("已归档，可撤销", "Archived (undoable)")
-            : t("未触发", "idle");
+            : null;
 
   const handleRowSelect = (id: string, idx: number, shiftKey: boolean) => {
     if (shiftKey && lastClickedIdx !== null) {
@@ -1627,9 +1622,11 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                     <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                       {t("设计变量规范", "Design tokens")}
                     </div>
-                    <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {contextLog}
-                    </div>
+                    {contextLog ? (
+                      <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {contextLog}
+                      </div>
+                    ) : null}
                   </div>
 
                   <ToneDropdownMenu
@@ -2509,7 +2506,7 @@ function MotionTopic({
                     stiffness 520 · damping 38
                   </div>
                 </div>
-                <div className="space-y-2.5">
+                <div>
                   <ToneSegmentedControl
                     size="sm"
                     value={segMode}
@@ -2521,18 +2518,6 @@ function MotionTopic({
                       { value: "code", label: t("源码", "Code") },
                     ]}
                   />
-                  <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]">
-                    <span className="text-[var(--tone-ink-muted)]">
-                      {t("当前面板", "Active view")}
-                    </span>
-                    <span className="font-medium text-[var(--tone-ink)]">
-                      {segMode === "design"
-                        ? t("视觉规范", "Visual spec")
-                        : segMode === "tokens"
-                          ? t("设计变量", "Design tokens")
-                          : t("组件源码", "Source code")}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -3021,9 +3006,11 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
             label={t("控件音效", "Control sounds")}
           />
         </div>
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {lastCueNote ?? (soundEnabled ? t("已开启", "On") : t("静音", "Muted"))}
-        </span>
+        {lastCueNote ? (
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {lastCueNote}
+          </span>
+        ) : null}
       </SystemControlBar>
 
       {/* 1. Real Interactive Controls Wired to Micro-Acoustics */}
@@ -3470,10 +3457,6 @@ function TransitionsTopic({
     {
       token: "Layout Boundary",
       value: "Homogeneous vs Heterogeneous",
-      note: t(
-        "同构壳用 View Transitions；跨侧栏宽度的异构路由关闭 defaultViewTransition，改用容器 opacity settle / TonePageTransition",
-        "Use native View Transitions for matching shells; disable defaultViewTransition across heterogeneous sidebars and use container opacity settle / TonePageTransition"
-      ),
     },
   ];
 
@@ -3779,22 +3762,24 @@ function TransitionsTopic({
         label={t("路由外壳选型边界", "Shell Transition Boundary")}
       >
         <div className="grid grid-cols-1 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] md:grid-cols-2 md:divide-x md:divide-y-0">
-          <div className="p-4">
+          <div className="space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t("同构布局路由", "Homogeneous Shell Routes")}
               </span>
               <ToneBadge tone="success">View Transitions</ToneBadge>
             </div>
-            <p className="mt-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-              {t(
-                "顶栏与侧栏宽度保持一致的同区切换（如列表 ↔ 详情、文档页内跳转）启用原生 View Transitions，配合 .tone-vt-persist-header 与 data-tone-nav-dir 锚定壳层。",
-                "Routes sharing identical header and sidebar geometry (list ↔ detail or in-section drill-in) use native View Transitions with .tone-vt-persist-header and data-tone-nav-dir."
-              )}
-            </p>
+            <div className="flex flex-wrap gap-1.5">
+              <code className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                .tone-vt-persist-header
+              </code>
+              <code className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                data-tone-nav-dir
+              </code>
+            </div>
           </div>
 
-          <div className="p-4">
+          <div className="space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t("异构侧栏布局", "Heterogeneous Sidebar Shells")}
@@ -3803,12 +3788,14 @@ function TransitionsTopic({
                 Opacity Settle
               </code>
             </div>
-            <p className="mt-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-              {t(
-                "跨异构侧栏栏目切换时设 defaultViewTransition: false，保持顶栏常驻，由 TonePageTransition 承载主井落位。",
-                "Set defaultViewTransition: false across heterogeneous sidebar shells so AppShell stays mounted while TonePageTransition settles the content well."
-              )}
-            </p>
+            <div className="flex flex-wrap gap-1.5">
+              <code className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                defaultViewTransition: false
+              </code>
+              <code className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                TonePageTransition
+              </code>
+            </div>
           </div>
         </div>
       </SystemStageFrame>

@@ -18,7 +18,7 @@ import {
   TONE_PALETTE_FAMILIES,
   type Locale,
 } from "@tonenote/core";
-import { Check, Download, Play } from "lucide-react";
+import { Download, Play } from "lucide-react";
 import * as React from "react";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
 import {
@@ -546,9 +546,7 @@ function GraphicsTopic({
               <span className="size-2 rounded-full bg-[#d4d4d8]" />
               <span className="size-2 rounded-full bg-[#d4d4d8]" />
             </div>
-            <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-              tonenote.app/workspace
-            </span>
+            <span className="h-1.5 w-20 rounded-[var(--tone-radius-pill)] bg-[#e4e4e7]" />
             <span className="size-2 rounded-full bg-[#bc5215]" />
           </div>
 
@@ -566,26 +564,20 @@ function GraphicsTopic({
                 <div className="h-4 w-12 rounded-[min(var(--tone-radius-sm),4px)] bg-[#09090b]" />
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
-                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                    {t("文档", "Docs")}
-                  </div>
+                <div className="space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
+                  <div className="h-1.5 w-8 rounded-[var(--tone-radius-pill)] bg-[#d4d4d8]" />
                   <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#09090b]">
                     12
                   </div>
                 </div>
-                <div className="rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
-                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                    {t("已完成", "Done")}
-                  </div>
+                <div className="space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
+                  <div className="h-1.5 w-10 rounded-[var(--tone-radius-pill)] bg-[#d4d4d8]" />
                   <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#1a7e64]">
                     86%
                   </div>
                 </div>
-                <div className="rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
-                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                    {t("本周", "This week")}
-                  </div>
+                <div className="space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
+                  <div className="h-1.5 w-7 rounded-[var(--tone-radius-pill)] bg-[#d4d4d8]" />
                   <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#09090b]">
                     +3
                   </div>
@@ -744,19 +736,10 @@ export function RedlinesSection({
 }) {
   const t = useLocaleCopy("system-brand", locale);
   const [category, setCategory] = React.useState<CraftCategory>("all");
-  const [primaryFired, setPrimaryFired] = React.useState(false);
   const [loadingDemo, setLoadingDemo] = React.useState(false);
   const [motionMoved, setMotionMoved] = React.useState(false);
   const [focusPreview, setFocusPreview] = React.useState(true);
-  const [copyFeedback, setCopyFeedback] = React.useState<"save" | "delete" | null>(null);
   const loadingTimerRef = React.useRef<number | null>(null);
-  const primaryTimerRef = React.useRef<number | null>(null);
-
-  const triggerPrimary = React.useCallback(() => {
-    setPrimaryFired(true);
-    if (primaryTimerRef.current !== null) window.clearTimeout(primaryTimerRef.current);
-    primaryTimerRef.current = window.setTimeout(() => setPrimaryFired(false), 1600);
-  }, []);
 
   const triggerLoading = React.useCallback(() => {
     setLoadingDemo(true);
@@ -767,7 +750,6 @@ export function RedlinesSection({
   React.useEffect(() => {
     return () => {
       if (loadingTimerRef.current !== null) window.clearTimeout(loadingTimerRef.current);
-      if (primaryTimerRef.current !== null) window.clearTimeout(primaryTimerRef.current);
     };
   }, []);
 
@@ -786,28 +768,12 @@ export function RedlinesSection({
             <span className="h-full w-[9%] bg-[var(--tone-primary)]" />
             <span className="h-full w-[1%] min-w-[6px] bg-[var(--tone-accent)]" />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <ToneButton
-              variant="primary"
-              size="xs"
-              className="tone-touch-target"
-              onClick={triggerPrimary}
-            >
+          <div className="flex items-center justify-between gap-2">
+            <ToneButton variant="primary" size="xs" className="tone-touch-target">
               {t("发布版本", "Ship release")}
             </ToneButton>
-            <span className="tone-tabular inline-flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-              <Check
-                size={13}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                aria-hidden="true"
-                className="text-[var(--tone-accent)]"
-              />
-              <span>
-                {primaryFired
-                  ? t("已触发主操作", "Primary action")
-                  : t("单一视觉焦点", "Single focal accent")}
-              </span>
+            <span className="tone-tabular text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              90 · 9 · 1
             </span>
           </div>
         </div>
@@ -825,11 +791,11 @@ export function RedlinesSection({
       specimen: (
         <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-[6px]">
           <div className="flex h-10 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 shadow-[var(--tone-shadow-xs)]">
-            <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {t("外 16px · 内 10px", "Outer 16px · Inner 10px")}
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              16px → 10px
             </span>
             <span className="tone-tabular text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              pad 6px
+              6px
             </span>
           </div>
         </div>
@@ -845,20 +811,15 @@ export function RedlinesSection({
       locale,
       specimen: (
         <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
-          <div className="min-w-0">
-            <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {t("默认全实底纸面", "Crisp solid paper")}
-            </div>
-            <div className="truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              --tone-bg-surface
-            </div>
-          </div>
+          <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            --tone-bg-surface
+          </span>
           <ToneGlass
             tier="floating"
             rounded="md"
             className="shrink-0 border-[var(--tone-border)] px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
           >
-            {t("实底浮层", "Solid overlay")}
+            .tone-glass-floating
           </ToneGlass>
         </div>
       ),
@@ -943,7 +904,7 @@ export function RedlinesSection({
       specMeta: "0px shift",
       locale,
       specimen: (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center">
           <div className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="h-5 w-px bg-[var(--tone-border-strong)]" />
             <ToneButton
@@ -957,11 +918,6 @@ export function RedlinesSection({
             </ToneButton>
             <span aria-hidden="true" className="h-5 w-px bg-[var(--tone-border-strong)]" />
           </div>
-          <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {loadingDemo
-              ? t("宽度恒定不抖动", "Width stays locked")
-              : t("点击体验", "Click to test")}
-          </span>
         </div>
       ),
     },
@@ -974,32 +930,13 @@ export function RedlinesSection({
       titleEn: "Concrete verb + object copy",
       locale,
       specimen: (
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <ToneButton
-              size="xs"
-              variant="primary"
-              className="tone-touch-target"
-              onClick={() => setCopyFeedback("save")}
-            >
-              {t("保存密钥", "Save key")}
-            </ToneButton>
-            <ToneButton
-              size="xs"
-              variant="destructive"
-              className="tone-touch-target"
-              onClick={() => setCopyFeedback("delete")}
-            >
-              {t("删除密钥", "Delete key")}
-            </ToneButton>
-          </div>
-          <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {copyFeedback === "save"
-              ? t("已保存密钥配置", "Key settings saved")
-              : copyFeedback === "delete"
-                ? t("待确认删除密钥", "Confirm key deletion")
-                : t("访问密钥", "API Keys")}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton size="xs" variant="primary" className="tone-touch-target">
+            {t("保存密钥", "Save key")}
+          </ToneButton>
+          <ToneButton size="xs" variant="destructive" className="tone-touch-target">
+            {t("删除密钥", "Delete key")}
+          </ToneButton>
         </div>
       ),
     },
@@ -1013,7 +950,7 @@ export function RedlinesSection({
       specMeta: ":focus-visible",
       locale,
       specimen: (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center">
           <ToneButton
             variant="secondary"
             size="sm"
@@ -1024,9 +961,6 @@ export function RedlinesSection({
           >
             {t("键盘焦点环", "Keyboard focus")}
           </ToneButton>
-          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {t("2px 间隙 + 4px 焦点环", "2px gap + 4px ring")}
-          </span>
         </div>
       ),
     },
@@ -1084,8 +1018,8 @@ export function RedlinesSection({
             }}
             className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] border border-[#262629] bg-[#171719] px-3.5 py-2.5"
           >
-            <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[#fafafa]">
-              {t("纯黑浮层表面", "Pure obsidian surface")}
+            <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[#fafafa]">
+              --tone-bg-surface
             </span>
             <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[#b4b4ba]">
               1px rim

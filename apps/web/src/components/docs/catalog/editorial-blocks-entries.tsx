@@ -283,7 +283,6 @@ function ShowcaseCardDemo({ locale }: { locale: Locale }) {
 
 function SlashMenuDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [selected, setSelected] = React.useState<string | null>(null);
   const items = React.useMemo<ToneSlashCommandItem[]>(
     () => [
       {
@@ -324,20 +323,8 @@ function SlashMenuDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full max-w-xl space-y-2">
-      <ToneSlashMenu
-        items={items}
-        surface="solid"
-        showPreview
-        locale={locale}
-        onSelect={(item) => setSelected(item.label)}
-      />
-      {selected ? (
-        <div className="text-end font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("已插入：", "Inserted: ")}
-          {selected}
-        </div>
-      ) : null}
+    <div className="w-full max-w-xl">
+      <ToneSlashMenu items={items} surface="solid" showPreview locale={locale} />
     </div>
   );
 }
@@ -359,18 +346,8 @@ function createInitialAnnotationThreads(t: LocaleCopyFn): ToneAnnotationThreadIt
         {
           id: "c-1",
           author: t("林栖", "Lin Qi"),
-          body: t(
-            "建议补充不透明游标格式与每页 100 条的上限说明，防止调用方依赖偏移量。",
-            "Calling out the opaque cursor format and 100-item page cap avoids client offset assumptions."
-          ),
+          body: t("游标上限 100", "100-row cap"),
           timestamp: "10:18",
-        },
-        {
-          id: "c-2",
-          author: t("文档审校助手", "Doc Review"),
-          body: t("已生成补充上限说明的修订建议。", "Calibrated wording suggestion drafted."),
-          timestamp: "10:19",
-          isAi: true,
         },
       ],
     },
@@ -511,7 +488,6 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const tMeta = useLocaleCopy("components-meta", locale);
   const [compact, setCompact] = React.useState(false);
-  const [lastOpened, setLastOpened] = React.useState<string | null>(null);
 
   return (
     <div className="w-full max-w-xl space-y-3">
@@ -523,14 +499,6 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
       <ToneBookmarkCard
         compact={compact}
         title={tMeta(ALDER_DOCS.quarterlyReport.zh, ALDER_DOCS.quarterlyReport.en)}
-        description={
-          compact
-            ? undefined
-            : t(
-                "汇总 Q3 协作文档发布节奏、双语校对通过率与跨空间同步延迟指标。",
-                "Summary of Q3 publishing cadence, bilingual review throughput, and sync latency."
-              )
-        }
         url={ALDER_DOCS.quarterlyReport.url}
         domain={ALDER_BRAND.domain}
         meta={tMeta(ALDER_DOCS.quarterlyReport.metaZh, ALDER_DOCS.quarterlyReport.metaEn)}
@@ -541,7 +509,6 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
             </div>
           )
         }
-        onClick={() => setLastOpened(ALDER_DOCS.quarterlyReport.url)}
       />
       <ToneBookmarkCard
         compact
@@ -549,14 +516,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         url={ALDER_DOCS.syncSpec.url}
         domain={ALDER_BRAND.domain}
         meta={tMeta(ALDER_DOCS.syncSpec.metaZh, ALDER_DOCS.syncSpec.metaEn)}
-        onClick={() => setLastOpened(ALDER_DOCS.syncSpec.url)}
       />
-      {lastOpened ? (
-        <div className="truncate text-end font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("已选中：", "Opened: ")}
-          {lastOpened}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -564,9 +524,8 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
 function EditorialHeroDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [align, setAlign] = React.useState<"left" | "center">("left");
-  const [feedback, setFeedback] = React.useState<string | null>(null);
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full">
       <ToneEditorialHero
         headingAs="h2"
         locale={locale}
@@ -574,88 +533,34 @@ function EditorialHeroDemo({ locale }: { locale: Locale }) {
         title={t("更清晰的团队文档空间", "Clearer docs for calm teams")}
         actions={
           <div className="flex flex-wrap gap-2">
-            <ToneButton
-              size="sm"
-              onClick={() =>
-                setFeedback(t("已创建草稿：未命名指南", "Draft created: Untitled guide"))
-              }
-            >
-              {t("新建文档", "New doc")}
-            </ToneButton>
+            <ToneButton size="sm">{t("新建文档", "New doc")}</ToneButton>
             <ToneButton
               variant="secondary"
               size="sm"
-              onClick={() => {
-                setAlign((a) => (a === "left" ? "center" : "left"));
-                setFeedback(null);
-              }}
+              onClick={() => setAlign((a) => (a === "left" ? "center" : "left"))}
             >
               {align === "left" ? t("居中排版", "Center align") : t("左对齐", "Left align")}
             </ToneButton>
           </div>
         }
       />
-      {feedback ? (
-        <div className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {feedback}
-        </div>
-      ) : null}
     </div>
   );
 }
 
 function IndexedListDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [selectedId, setSelectedId] = React.useState("1");
   const rows = React.useMemo(
     () => [
-      {
-        id: "1",
-        title: t("产品设计规范手册", "Design Handbook v3"),
-        meta: "v3.4",
-        summary: t(
-          "涵盖双语排版、明暗表面层级与空间动效约束。",
-          "Bilingual type, surface hierarchy, and spatial motion."
-        ),
-      },
-      {
-        id: "2",
-        title: t("文档同步与冲突合并协议", "Doc Sync & Merge Spec"),
-        meta: "REST / WS",
-        summary: t(
-          "定义不透明游标分页与弱网 90 秒重连防抖。",
-          "Opaque keyset cursors and 90s reconnect debounce."
-        ),
-      },
-      {
-        id: "3",
-        title: t("Q4 版本发布说明", "Q4 Release Notes"),
-        meta: "PDF / MD",
-        summary: t(
-          "本季度离线批注、导出配额与团队权限更新记录。",
-          "Quarterly notes on annotations, exports, and permissions."
-        ),
-      },
+      { id: "1", title: t("产品设计规范手册", "Design Handbook v3"), meta: "v3.4" },
+      { id: "2", title: t("文档同步与冲突合并协议", "Doc Sync & Merge Spec"), meta: "REST / WS" },
+      { id: "3", title: t("Q4 版本发布说明", "Q4 Release Notes"), meta: "PDF / MD" },
     ],
     [t]
   );
-  const active = rows.find((r) => r.id === selectedId) ?? rows[0];
   return (
-    <div className="w-full max-w-xl space-y-2.5">
-      <ToneIndexedList
-        variant="bordered"
-        locale={locale}
-        items={rows.map((r) => ({
-          id: r.id,
-          title: r.title,
-          meta: r.meta,
-          onClick: () => setSelectedId(r.id),
-        }))}
-      />
-      <div className="flex items-baseline justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <span className="truncate font-medium text-[var(--tone-ink)]">{active.title}</span>
-        <span className="truncate text-[var(--tone-ink-muted)]">{active.summary}</span>
-      </div>
+    <div className="w-full max-w-xl">
+      <ToneIndexedList variant="bordered" locale={locale} items={rows} />
     </div>
   );
 }
@@ -690,23 +595,15 @@ function EditorialSectionDemo({ locale }: { locale: Locale }) {
               <div className="font-semibold text-[var(--tone-ink)]">
                 {t("不透明游标分页", "Opaque keyset cursors")}
               </div>
-              <p className="mt-1 text-[var(--tone-ink-muted)]">
-                {t(
-                  "按更新时间倒序返回，单页上限 100 条。",
-                  "Sorted by updated_at desc, capped at 100 rows."
-                )}
-              </p>
+              <div className="tone-tabular mt-1 font-mono text-[var(--tone-ink-muted)]">
+                100 / page
+              </div>
             </div>
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 text-[length:calc(13.5px*var(--tone-font-scale,1))]">
               <div className="font-semibold text-[var(--tone-ink)]">
                 {t("弱网静默重连", "Silent reconnect")}
               </div>
-              <p className="mt-1 text-[var(--tone-ink-muted)]">
-                {t(
-                  "断线后先等待 90 秒重试，减少打断写作。",
-                  "Waits 90s before showing the offline banner."
-                )}
-              </p>
+              <div className="tone-tabular mt-1 font-mono text-[var(--tone-ink-muted)]">90s</div>
             </div>
           </div>
         </ToneEditorialSection>
@@ -725,7 +622,6 @@ function DirectoryHeaderDemo({ locale }: { locale: Locale }) {
         avatars={ALDER_MEMBERS.slice(0, 4).map((m) => ({
           name: resolveLocaleCopy(locale, "components-meta", m.zh, m.en),
         }))}
-        avatarLabel={t("文档维护团队", "Docs maintainers")}
         stats={[
           { id: "guides", label: t("指南", "Guides"), value: guidesCount },
           { id: "specs", label: t("规范", "Specs"), value: TONE_DOC_COUNTS.specs },
@@ -887,26 +783,17 @@ export function Example() {
                       <div className="font-medium text-[var(--tone-ink)]">
                         {t("初稿完成", "Drafted")}
                       </div>
-                      <div className="mt-0.5 text-[var(--tone-ink-muted)]">
-                        {t("林栖 · 10:12", "Lin Qi · 10:12")}
-                      </div>
                     </div>
                     <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
                       <div className="mb-1.5 font-mono text-[var(--tone-accent-ink)]">v3.4.1</div>
                       <div className="font-medium text-[var(--tone-ink)]">
                         {t("批注修订", "In review")}
                       </div>
-                      <div className="mt-0.5 text-[var(--tone-ink-muted)]">
-                        {t("游标上限 100", "100-row cap")}
-                      </div>
                     </div>
                     <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
                       <div className="mb-1.5 font-mono text-[var(--tone-success-ink)]">v3.4.2</div>
                       <div className="font-medium text-[var(--tone-ink)]">
                         {t("已发布", "Published")}
-                      </div>
-                      <div className="mt-0.5 text-[var(--tone-ink-muted)]">
-                        {t("148 份同步", "148 synced")}
                       </div>
                     </div>
                   </div>

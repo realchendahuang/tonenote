@@ -4272,7 +4272,7 @@ export function ToneFunnelChart({
                     />
                   </svg>
                   <span>
-                    {isZh ? "步间留存" : "Step retention"}{" "}
+                    <span className="sr-only">{isZh ? "步间留存 " : "Step retention "}</span>
                     <strong className="font-medium text-[var(--tone-ink-secondary)]">
                       {fmtPct(stepRate)}
                     </strong>
@@ -4750,7 +4750,7 @@ export function ToneChartCard({
                 />
               </svg>
             }
-            title={emptyTitle ?? (isZh ? "暂无可视化数据" : "No chart data")}
+            title={emptyTitle ?? (isZh ? "暂无数据" : "No data")}
             description={emptyDescription}
             className="min-h-[180px]"
           />

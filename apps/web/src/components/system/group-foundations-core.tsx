@@ -244,8 +244,6 @@ const SEMANTIC_STATUS_GROUPS = [
     id: "success" as const,
     zh: "成功",
     en: "Success",
-    msgZh: "已保存全部更改",
-    msgEn: "All changes saved",
     solid: "--tone-success-solid",
     soft: "--tone-success-soft",
     border: "--tone-success-border",
@@ -255,8 +253,6 @@ const SEMANTIC_STATUS_GROUPS = [
     id: "warning" as const,
     zh: "警告",
     en: "Warning",
-    msgZh: "本月额度即将用完",
-    msgEn: "Almost out of credits",
     solid: "--tone-warning-solid",
     soft: "--tone-warning-soft",
     border: "--tone-warning-border",
@@ -266,8 +262,6 @@ const SEMANTIC_STATUS_GROUPS = [
     id: "danger" as const,
     zh: "危险",
     en: "Danger",
-    msgZh: "删除后无法恢复",
-    msgEn: "This can't be undone",
     solid: "--tone-danger-solid",
     soft: "--tone-danger-soft",
     border: "--tone-danger-border",
@@ -277,8 +271,6 @@ const SEMANTIC_STATUS_GROUPS = [
     id: "info" as const,
     zh: "信息",
     en: "Info",
-    msgZh: "已同步到 3 台设备",
-    msgEn: "Synced to 3 devices",
     solid: "--tone-info-solid",
     soft: "--tone-info-soft",
     border: "--tone-info-border",
@@ -288,8 +280,6 @@ const SEMANTIC_STATUS_GROUPS = [
     id: "ai" as const,
     zh: "AI 语义",
     en: "AI",
-    msgZh: "AI 已起草，待你确认",
-    msgEn: "Drafted by AI, ready for review",
     solid: "--tone-ai-solid",
     soft: "--tone-ai-soft",
     border: "--tone-ai-border",
@@ -528,9 +518,6 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                   );
                 })}
               </div>
-              <div className="tone-tabular border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t("90% 中性底 · 9% 墨色 · 1% 强调", "90% Neutral · 9% Ink · 1% Accent")}
-              </div>
             </aside>
 
             {/* Main Surface Panel (Single Primary CTA + Hairline Rows) */}
@@ -582,9 +569,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                           <ToneBadge tone={isDestructive ? "destructive" : st.id}>
                             {t(st.zh, st.en)}
                           </ToneBadge>
-                          <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                            {t(st.msgZh, st.msgEn)}
-                          </span>
+                          <code className="truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                            {st.solid}
+                          </code>
                         </span>
                         <span className="tone-tabular inline-flex shrink-0 items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           <span
@@ -835,7 +822,6 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                     ].join(" ")}
                   >
                     <span className="font-medium">{t("浮起层", "Elevated")}</span>
-                    <span className="text-[var(--tone-ink-muted)]">{t("轻阴影", "Shadow")}</span>
                   </div>
                 </div>
               </div>
@@ -892,9 +878,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                             style={{ backgroundColor: `var(${sw.token})` }}
                             className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)] ring-inset"
                           />
-                          <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                            {copied ? t("已复制", "Copied") : t(sw.roleZh, sw.roleEn)}
-                          </span>
+                          <code className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                            {copied ? t("已复制", "Copied") : sw.token}
+                          </code>
                         </span>
                         <span className="tone-tabular shrink-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           {val}
@@ -925,9 +911,9 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                             style={{ border: `2px solid var(${sw.token})` }}
                             className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] bg-[var(--tone-bg)]"
                           />
-                          <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                            {copied ? t("已复制", "Copied") : t(sw.roleZh, sw.roleEn)}
-                          </span>
+                          <code className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                            {copied ? t("已复制", "Copied") : sw.token}
+                          </code>
                         </span>
                         <span className="tone-tabular shrink-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           {val}
@@ -1588,16 +1574,15 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 py-3.5 shadow-[var(--tone-shadow-xs)]"
               >
                 <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  <span className="shrink-0">{t(card.roleZh, card.roleEn)}</span>
-                  <span className="truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
+                  <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
+                    {card.family}
+                  </span>
+                  <span className="shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
                     {card.token}
                   </span>
                 </div>
                 <div style={card.style} className="truncate text-[var(--tone-ink)]">
                   {t(card.sampleZh, card.sampleEn)}
-                </div>
-                <div className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-                  {card.family}
                 </div>
               </div>
             ))}
@@ -1620,14 +1605,9 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                     <span className="tone-tabular w-11 shrink-0 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                       {step.px}px
                     </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                        {t(step.roleZh, step.roleEn)}
-                      </span>
-                      <code className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {step.token}
-                      </code>
-                    </span>
+                    <code className="min-w-0 truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {step.token}
+                    </code>
                   </div>
                   <div className="flex min-w-0 items-center justify-between gap-2 sm:col-span-7">
                     <span
@@ -1785,9 +1765,8 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                   },
                 ].map((w) => (
                   <div key={w.weight} className="space-y-1 px-4 py-3">
-                    <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      <span className="tone-tabular font-medium">{w.name}</span>
-                      <span>{t(w.roleZh, w.roleEn)}</span>
+                    <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+                      {w.name}
                     </div>
                     <div
                       style={{
@@ -2065,10 +2044,13 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                       <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                         {t(card.titleZh, card.titleEn)}
                       </span>
-                      {showGuides ? <SpacingGuideBadge px={card.guidePx} /> : null}
-                    </div>
-                    <div className="tone-tabular mt-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {card.metric}
+                      {showGuides ? (
+                        <SpacingGuideBadge px={card.guidePx} />
+                      ) : (
+                        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                          {card.metric}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}

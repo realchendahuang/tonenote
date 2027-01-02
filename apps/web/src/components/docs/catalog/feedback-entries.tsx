@@ -24,7 +24,7 @@ import type { Locale } from "@tonenote/core";
 import { Check } from "lucide-react";
 import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n";
-import { ALDER_BRAND, ALDER_MEMBERS, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
+import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
 import {
   AlertThumb,
   BannerThumb,
@@ -47,19 +47,6 @@ function ProgressDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t("发布更新至 46 个工作区", "Roll out update to 46 workspaces")}
-          </div>
-          <div className="mt-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {ALDER_BRAND.subdomain} · v{ALDER_BRAND.releaseVersion}
-          </div>
-        </div>
-        <ToneBadge tone={done ? "success" : "info"}>
-          {done ? t("已完成", "Complete") : t("进行中", "Running")}
-        </ToneBadge>
-      </div>
       <div className="space-y-3">
         <ToneProgress
           value={value}
@@ -75,38 +62,31 @@ function ProgressDemo({ locale }: { locale: Locale }) {
           showValue
         />
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {value === 100
-            ? `${ALDER_METRICS.workspaceSyncBatch} / ${ALDER_METRICS.workspaceSyncBatch}`
-            : `${Math.round((value / 100) * ALDER_METRICS.workspaceSyncBatch)} / ${ALDER_METRICS.workspaceSyncBatch}`}
-        </span>
-        <div className="inline-flex items-center gap-1.5">
-          <ToneButton
-            size="xs"
-            variant="secondary"
-            className="tone-tabular"
-            onClick={() => setValue((v) => Math.max(0, v - 15))}
-          >
-            −15%
-          </ToneButton>
-          <ToneButton
-            size="xs"
-            variant="secondary"
-            className="tone-tabular"
-            onClick={() => setValue((v) => Math.min(100, v + 15))}
-          >
-            +15%
-          </ToneButton>
-          <ToneButton
-            size="xs"
-            variant="secondary"
-            className="tone-tabular min-w-[4.5rem]"
-            onClick={() => setValue(done ? 42 : 100)}
-          >
-            {done ? t("重置", "Reset") : "100%"}
-          </ToneButton>
-        </div>
+      <div className="mt-4 flex items-center justify-center gap-1.5 border-t border-[var(--tone-border-subtle)] pt-3">
+        <ToneButton
+          size="xs"
+          variant="secondary"
+          className="tone-tabular"
+          onClick={() => setValue((v) => Math.max(0, v - 15))}
+        >
+          −15%
+        </ToneButton>
+        <ToneButton
+          size="xs"
+          variant="secondary"
+          className="tone-tabular"
+          onClick={() => setValue((v) => Math.min(100, v + 15))}
+        >
+          +15%
+        </ToneButton>
+        <ToneButton
+          size="xs"
+          variant="secondary"
+          className="tone-tabular min-w-[4.5rem]"
+          onClick={() => setValue(done ? 42 : 100)}
+        >
+          {done ? t("重置", "Reset") : "100%"}
+        </ToneButton>
       </div>
     </div>
   );
@@ -115,22 +95,9 @@ function ProgressDemo({ locale }: { locale: Locale }) {
 function MeterDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
   const [usage, setUsage] = React.useState(68);
-  const presets = [
-    { value: 34, label: t("正常 34%", "Healthy 34%") },
-    { value: 72, label: t("预警 72%", "Elevated 72%") },
-    { value: 92, label: t("临限 92%", "Critical 92%") },
-  ] as const;
 
   return (
     <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          {t("节点资源配额", "Node Resource Quota")}
-        </span>
-        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {usage} / 100 GB
-        </span>
-      </div>
       <div className="space-y-3">
         <ToneMeter
           value={usage}
@@ -154,10 +121,11 @@ function MeterDemo({ locale }: { locale: Locale }) {
           value={String(usage) as "34" | "72" | "92"}
           onChange={(next) => setUsage(Number(next))}
           ariaLabel={t("资源用量预设", "Usage presets")}
-          options={presets.map((preset) => ({
-            value: String(preset.value) as "34" | "72" | "92",
-            label: preset.label,
-          }))}
+          options={[
+            { value: "34", label: "34%" },
+            { value: "72", label: "72%" },
+            { value: "92", label: "92%" },
+          ]}
         />
       </div>
     </div>
@@ -166,43 +134,34 @@ function MeterDemo({ locale }: { locale: Locale }) {
 
 function AlertDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
-  const [restoreKey, setRestoreKey] = React.useState(0);
   const [undone, setUndone] = React.useState(false);
 
   const items: ReadonlyArray<{
     tone: ToneAlertTone;
     title: string;
-    body: string;
     action?: React.ReactNode;
     dismissible?: boolean;
   }> = [
     {
       tone: "neutral",
       title: t("备注", "Neutral"),
-      body: t("草稿将在 30 秒无输入后自动保存。", "Drafts save automatically after 30s idle."),
     },
     {
       tone: "info",
       title: t("信息", "Info"),
-      body: t("设置保存后将在所有设备生效。", "Changes take effect across devices after saving."),
       dismissible: true,
     },
     {
       tone: "success",
       title: t("成功", "Success"),
-      body: t("46 篇文档索引已完成校验。", "All 46 document indexes passed verification."),
     },
     {
       tone: "warning",
       title: t("警告", "Warning"),
-      body: t("本月导出配额已达 85%。", "Monthly export quota has reached 85%."),
     },
     {
       tone: "destructive",
       title: t("危险", "Destructive"),
-      body: undone
-        ? t("已撤销归档，handbook-v3 恢复可用。", "Archive undone; handbook-v3 is active.")
-        : t("已归档 handbook-v3，公开链接已暂停。", "handbook-v3 archived; public links paused."),
       action: (
         <ToneButton size="xs" variant="secondary" onClick={() => setUndone((v) => !v)}>
           {undone ? t("重新归档", "Archive") : t("撤销", "Undo")}
@@ -212,10 +171,6 @@ function AlertDemo({ locale }: { locale: Locale }) {
     {
       tone: "ai",
       title: t("智能建议", "AI"),
-      body: t(
-        "检测到 2 段跨文档术语不一致，可一键统一。",
-        "Detected 2 inconsistent glossary terms across linked docs."
-      ),
     },
   ];
 
@@ -223,28 +178,14 @@ function AlertDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md space-y-2.5">
       {items.map((item) => (
         <ToneAlert
-          key={item.dismissible ? `${item.tone}-${restoreKey}` : item.tone}
+          key={item.tone}
           locale={locale}
           tone={item.tone}
           title={item.title}
           action={item.action}
           dismissible={item.dismissible}
-        >
-          {item.body}
-        </ToneAlert>
+        />
       ))}
-      <div className="flex justify-end pt-0.5">
-        <ToneButton
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setRestoreKey((k) => k + 1);
-            setUndone(false);
-          }}
-        >
-          {t("重置提示状态", "Reset alerts")}
-        </ToneButton>
-      </div>
     </div>
   );
 }
@@ -267,16 +208,9 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
               <Check className="h-3 w-3" strokeWidth={2} />
             </span>
           )}
-          <div>
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-              {busy
-                ? t("正在校验 46 篇文档索引签名…", "Verifying 46 document index checksums…")
-                : t("队列空闲 · 等待触发", "Queue idle · Ready")}
-            </div>
-            <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              tonenote-sync · sha256
-            </div>
-          </div>
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            {busy ? t("同步中", "Syncing") : t("已通过", "Ready")}
+          </span>
         </div>
         <ToneButton
           size="sm"
@@ -336,45 +270,33 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           delayMs={0}
           minDurationMs={0}
           fallback={
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <ToneSkeleton variant="circle" className="h-9 w-9" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <ToneSkeleton className="h-3.5 w-2/3" />
-                  <ToneSkeleton className="h-2.5 w-2/5" />
-                </div>
-                <ToneSkeleton variant="pill" className="h-5 w-14" />
+            <div className="flex items-center gap-3">
+              <ToneSkeleton variant="circle" className="h-9 w-9" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <ToneSkeleton className="h-3.5 w-2/3" />
+                <ToneSkeleton className="h-2.5 w-2/5" />
               </div>
-              <ToneSkeleton variant="text" lines={2} />
+              <ToneSkeleton variant="pill" className="h-5 w-14" />
             </div>
           }
         >
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <ToneAvatar
-                  name={tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en)}
-                  size="md"
-                  locale={locale}
-                />
-                <div>
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en)}
-                  </div>
-                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    v{ALDER_BRAND.releaseVersion} ·{" "}
-                    {tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en)}
-                  </div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <ToneAvatar
+                name={tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en)}
+                size="md"
+                locale={locale}
+              />
+              <div>
+                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en)}
+                </div>
+                <div className="tone-tabular mt-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  v{ALDER_BRAND.releaseVersion}
                 </div>
               </div>
-              <ToneBadge tone="success">{t("已通过", "Ready")}</ToneBadge>
             </div>
-            <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-              {t(
-                "产品设计规范手册 v3.4 的排版校对与多语言索引校验已全部通过，可随时发布。",
-                "Design Handbook v3.4 typography review and localization index checks passed for rollout."
-              )}
-            </p>
+            <ToneBadge tone="success">{t("已通过", "Ready")}</ToneBadge>
           </div>
         </ToneSkeletonRegion>
       </div>
@@ -399,49 +321,31 @@ function BannerDemo({ locale }: { locale: Locale }) {
 
   const copyByTone: Record<
     Exclude<ToneBannerTone, "danger">,
-    { title: string; body: string; actionLabel: string }
+    { title: string; actionLabel: string }
   > = {
     neutral: {
       title: t("维护窗口", "Maintenance window"),
-      body: t(
-        "周日 02:00–02:15 例行升级索引节点。",
-        "Routine search index upgrade Sunday 02:00–02:15."
-      ),
       actionLabel: t("查看详情", "Details"),
     },
     info: {
       title: t("版本更新可用", "Update available"),
-      body: t(
-        "v3.4 运行时已发布，支持按地域自动切换就近节点。",
-        "v3.4 runtime is live with automatic region failover."
-      ),
-      actionLabel: t("撤销切换", "Undo"),
+      actionLabel: t("撤销", "Undo"),
     },
     success: {
       title: t("发布已完成", "Release live"),
-      body: t("46 篇手册页面均已通过构建校验。", "All 46 handbook pages passed build checks."),
       actionLabel: t("撤销", "Undo"),
     },
     warning: {
       title: t("配额提醒", "Quota notice"),
-      body: t("本月 API 用量已达 85%。", "Monthly API usage reached 85%."),
-      actionLabel: t("撤销任务", "Undo"),
+      actionLabel: t("撤销", "Undo"),
     },
     destructive: {
       title: t("同步已暂停", "Sync paused"),
-      body: t(
-        "handbook-v3 存在未解决的合并冲突，暂停对外分发。",
-        "handbook-v3 has unresolved conflicts; publishing paused."
-      ),
-      actionLabel: t("撤销暂停", "Undo"),
+      actionLabel: t("撤销", "Undo"),
     },
     ai: {
       title: t("智能校对就绪", "AI review ready"),
-      body: t(
-        "已完成全部英文与日文译稿的术语一致性扫描。",
-        "Glossary consistency scan finished across EN and JA drafts."
-      ),
-      actionLabel: t("撤销应用", "Undo"),
+      actionLabel: t("撤销", "Undo"),
     },
   };
 
@@ -479,11 +383,7 @@ function BannerDemo({ locale }: { locale: Locale }) {
               {undone ? t("已撤销", "Undone") : current.actionLabel}
             </ToneButton>
           }
-        >
-          {undone
-            ? t("操作已回滚至上一状态。", "Action reverted to previous state.")
-            : current.body}
-        </ToneBanner>
+        />
       ) : (
         <div className="flex justify-center py-2">
           <ToneButton variant="secondary" size="sm" onClick={() => setVisible(true)}>
@@ -503,11 +403,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
         <ToneButton
           variant="primary"
           size="md"
-          onClick={() =>
-            toneToast.success(t("配置已保存", "Settings saved"), {
-              description: t("更改已同步至边缘节点", "Changes synced to edge nodes"),
-            })
-          }
+          onClick={() => toneToast.success(t("配置已保存", "Settings saved"))}
         >
           {t("保存配置", "Save settings")}
         </ToneButton>
@@ -558,10 +454,7 @@ function EmptyStateDemo({ locale }: { locale: Locale }) {
           ? t("已重置筛选条件（第 {resetCount} 次）", "Filters reset ({resetCount}x)", {
               resetCount,
             })
-          : t(
-              "当前工作区与时间范围内没有匹配的日志记录。",
-              "No logs match the selected workspace and time window."
-            )
+          : undefined
       }
       action={
         <ToneButton size="sm" variant="secondary" onClick={() => setResetCount((c) => c + 1)}>
@@ -597,7 +490,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
       </div>
       <ToneStatusView
         status={status}
-        traceId={retries > 0 ? `req_94f2a8c · retry #${retries}` : "req_94f2a8c"}
+        traceId={retries > 0 ? `req_94f2a8c · #${retries}` : "req_94f2a8c"}
         primaryAction={{
           label: t("重试请求", "Retry"),
           onClick: () => setRetries((n) => n + 1),
@@ -615,36 +508,29 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-md space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5">
-          <ToneProgressRing
-            value={value}
-            indeterminate={indeterminate}
-            size="lg"
-            tone="completion"
-            showValue
-            locale={locale}
-          />
-          <div>
-            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("节点健康评分", "Node health score")}
-            </div>
-            <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              {indeterminate
-                ? t("检查同步状态...", "Checking sync...")
-                : value >= 75
-                  ? t("状态正常 · ≥ 75%", "Healthy · ≥ 75%")
-                  : value >= 40
-                    ? t("关注阈值 · 40–74%", "Elevated · 40–74%")
-                    : t("告警阈值 · < 40%", "Critical · < 40%")}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <ToneProgressRing locale={locale} value={value} size="sm" tone="accent" />
-          <ToneProgressRing locale={locale} value={value} size="xs" tone="neutral" />
-        </div>
+      <div className="flex items-center justify-center gap-6 py-1">
+        <ToneProgressRing
+          value={value}
+          indeterminate={indeterminate}
+          size="lg"
+          tone="completion"
+          showValue
+          locale={locale}
+        />
+        <ToneProgressRing
+          locale={locale}
+          value={value}
+          indeterminate={indeterminate}
+          size="md"
+          tone="accent"
+        />
+        <ToneProgressRing
+          locale={locale}
+          value={value}
+          indeterminate={indeterminate}
+          size="sm"
+          tone="neutral"
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
@@ -700,44 +586,19 @@ function CalloutDemo({ locale }: { locale: Locale }) {
     { id: "ai", en: "AI", zh: "AI" },
   ];
 
-  const copyMap: Record<Exclude<ToneCalloutTone, "danger">, { body: string; cite?: string }> = {
-    neutral: {
-      body: t(
-        "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。",
-        "Only measurable latency belongs in an SLO; everything else is an unverified assumption."
-      ),
-      cite: "Release Runbook · v2.4",
-    },
-    info: {
-      body: t(
-        "节点下线期间将保留现有连接最多 30 秒，确保正在进行的请求平稳完成。",
-        "Edge nodes retain active connections for up to 30 seconds during regional drain."
-      ),
-    },
-    success: {
-      body: t(
-        "对高频轮询接口传入 ETag 请求头，数据未变更时直接返回 304 以节省带宽。",
-        "Send ETag headers on polling endpoints to receive lightweight 304 responses when unchanged."
-      ),
-    },
-    warning: {
-      body: t(
-        "单工作区请求速率超过每分钟 1,200 次时将触发限流，并返回 Retry-After 响应头。",
-        "Workspaces exceeding 1,200 requests per minute receive HTTP 429 with a Retry-After header."
-      ),
-    },
-    destructive: {
-      body: t(
-        "吊销生产环境的访问令牌会立即断开在线客户端连接，请提前轮换备用令牌。",
-        "Revoking a production key disconnects active clients immediately; rotate backup keys first."
-      ),
-    },
-    ai: {
-      body: t(
-        "语义检索与推理摘要已自动接入当前知识库索引，可按段落引用原始文档。",
-        "Semantic retrieval and generated summaries are linked to the live workspace index."
-      ),
-    },
+  const copyMap: Record<Exclude<ToneCalloutTone, "danger">, string> = {
+    neutral: t("草稿将在 30 秒无输入后自动保存。", "Drafts save automatically after 30s idle."),
+    info: t("设置保存后将在所有设备生效。", "Changes take effect across devices after saving."),
+    success: t("46 篇文档索引已完成校验。", "All 46 document indexes passed verification."),
+    warning: t("本月导出配额已达 85%。", "Monthly export quota has reached 85%."),
+    destructive: t(
+      "已归档 handbook-v3，公开链接已暂停。",
+      "handbook-v3 archived; public links paused."
+    ),
+    ai: t(
+      "检测到 2 段跨文档术语不一致，可一键统一。",
+      "Detected 2 inconsistent glossary terms across linked docs."
+    ),
   };
 
   return (
@@ -766,13 +627,8 @@ function CalloutDemo({ locale }: { locale: Locale }) {
         </ToneToggle>
       </div>
 
-      <ToneCallout
-        tone={tone}
-        collapsible={collapsible}
-        cite={copyMap[tone === "danger" ? "destructive" : tone].cite}
-        locale={locale}
-      >
-        {copyMap[tone === "danger" ? "destructive" : tone].body}
+      <ToneCallout tone={tone} collapsible={collapsible} locale={locale}>
+        {copyMap[tone === "danger" ? "destructive" : tone]}
       </ToneCallout>
     </div>
   );

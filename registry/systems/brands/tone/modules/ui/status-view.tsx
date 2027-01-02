@@ -33,8 +33,8 @@ const STATUS_META: Record<
     illustration: ToneEmptyIllustrationVariant;
     titleZh: string;
     titleEn: string;
-    descZh: string;
-    descEn: string;
+    descZh?: string;
+    descEn?: string;
     icon: React.ComponentType<{
       size?: number;
       strokeWidth?: number;
@@ -46,36 +46,34 @@ const STATUS_META: Record<
     code: "EMPTY",
     illustration: "empty",
     titleZh: "暂无记录",
-    titleEn: "No records yet",
-    descZh: "创建第一条条目或调整筛选条件以查看内容。",
-    descEn: "Create your first item or adjust filters to see results.",
+    titleEn: "No records",
     icon: Inbox,
   },
   "404": {
     code: "404",
     illustration: "not-found",
-    titleZh: "页面不存在或已被移除",
-    titleEn: "Resource not found",
-    descZh: "请核对访问路径，或返回工作区首页继续。",
-    descEn: "Verify the path or return to your workspace overview.",
+    titleZh: "页面不存在",
+    titleEn: "Not found",
+    descZh: "路径无效或已移除",
+    descEn: "Path not found or removed.",
     icon: FileQuestion,
   },
   "403": {
     code: "403",
     illustration: "forbidden",
-    titleZh: "无权访问该资源",
+    titleZh: "无权访问",
     titleEn: "Access restricted",
-    descZh: "当前账号缺少所需工作区权限，请联系管理员授权。",
-    descEn: "Your role does not include access to this resource.",
+    descZh: "请联系管理员授权",
+    descEn: "Contact an administrator for access.",
     icon: ShieldAlert,
   },
   "500": {
     code: "500",
     illustration: "error",
-    titleZh: "服务响应异常",
-    titleEn: "Internal service error",
-    descZh: "请求未能正常完成，可携带 Trace ID 重试或排查日志。",
-    descEn: "Something went wrong on our side. Retry or share the Trace ID.",
+    titleZh: "服务异常",
+    titleEn: "Service error",
+    descZh: "请稍后重试",
+    descEn: "Please try again later.",
     icon: AlertTriangle,
   },
   offline: {
@@ -83,17 +81,17 @@ const STATUS_META: Record<
     illustration: "offline",
     titleZh: "网络连接已断开",
     titleEn: "You are offline",
-    descZh: "检查本地网络或代理配置，连接恢复后将自动同步。",
-    descEn: "Check your connection. Local edits will sync once back online.",
+    descZh: "恢复连接后自动同步",
+    descEn: "Syncs automatically when back online.",
     icon: WifiOff,
   },
   "rate-limited": {
     code: "429",
     illustration: "rate-limited",
-    titleZh: "请求频率已达上限",
+    titleZh: "请求过于频繁",
     titleEn: "Rate limit exceeded",
-    descZh: "请稍候数秒后重试，或升级工作区并发配额。",
-    descEn: "Wait a moment before retrying or review your workspace quota.",
+    descZh: "请稍候重试",
+    descEn: "Wait a moment and retry.",
     icon: Clock,
   },
 };

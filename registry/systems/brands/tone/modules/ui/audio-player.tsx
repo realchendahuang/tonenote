@@ -408,7 +408,7 @@ export const ToneAudioPlayer = React.forwardRef<HTMLDivElement, ToneAudioPlayerP
             role="alert"
             className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-danger-ink)]"
           >
-            {isZh ? "音频加载或播放失败，请稍后重试" : "Audio playback failed. Please try again."}
+            {isZh ? "音频播放失败" : "Audio playback failed"}
           </p>
         )}
       </div>

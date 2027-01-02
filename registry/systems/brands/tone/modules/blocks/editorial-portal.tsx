@@ -50,8 +50,8 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     category: "core",
     titleZh: "基础令牌集",
     titleEn: "Core Tokens",
-    descZh: "中性色阶、字号与边框变量。",
-    descEn: "Neutral scale, type scale, and border tokens.",
+    descZh: "中性色阶、字号与描边令牌",
+    descEn: "Neutral ramps, type scale & border tokens",
     version: "v1.3.0",
     downloads: 48200,
   },
@@ -60,8 +60,8 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     category: "core",
     titleZh: "门户组件切片",
     titleEn: "Editorial Slice",
-    descZh: "章节、目录筛选栏、分发视图与排版原语。",
-    descEn: "Sections, directory bars, distribution views, and editorial primitives.",
+    descZh: "章节、目录栏与排版原语",
+    descEn: "Sections, directory bars & editorial primitives",
     version: "v1.3.0",
     downloads: 29600,
   },
@@ -70,8 +70,8 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     category: "native",
     titleZh: "SwiftUI 导出",
     titleEn: "SwiftUI Export",
-    descZh: "Color 资产、圆角标尺与液态玻璃修饰器。",
-    descEn: "Color assets, corner radii, and liquid glass modifiers.",
+    descZh: "Color 资产、圆角与液态玻璃",
+    descEn: "Color assets, radii & liquid glass modifiers",
     version: "v1.2.4",
     downloads: 18900,
   },
@@ -80,8 +80,8 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     category: "native",
     titleZh: "Compose 主题",
     titleEn: "Compose Theme",
-    descZh: "LocalToneColors 与 Material 3 语义映射。",
-    descEn: "LocalToneColors and Material 3 semantic mapping.",
+    descZh: "LocalToneColors 与 M3 映射",
+    descEn: "LocalToneColors & Material 3 mapping",
     version: "v1.2.4",
     downloads: 15400,
   },
@@ -90,8 +90,8 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     category: "tooling",
     titleZh: "MCP 服务",
     titleEn: "MCP Server",
-    descZh: "面向编码智能体的按需组件与令牌检索。",
-    descEn: "On-demand component and token queries for coding agents.",
+    descZh: "智能体按需组件与令牌检索",
+    descEn: "On-demand component & token lookup for agents",
     version: "v1.3.0",
     downloads: 34100,
   },
@@ -192,24 +192,24 @@ export function ToneEditorialPortalBlock({
           id: "architecture" as const,
           label: isZh ? "令牌架构" : "Token Architecture",
           summary: isZh
-            ? "纯中性色阶、语义边框与自适应暗色映射由单一 Schema 生成。"
-            : "Neutral color ramps, hairline borders, and dark-mode mappings generated from one schema.",
+            ? "单一 Schema 生成中性色阶与暗色映射。"
+            : "Single schema for neutral ramps and dark mode.",
           meta: "AAA",
         },
         {
           id: "native" as const,
           label: isZh ? "多端原生导出" : "Native Exports",
           summary: isZh
-            ? "同步输出 SwiftUI、Jetpack Compose 与小程序样式资产，避免多端漂移。"
-            : "Synchronized SwiftUI, Jetpack Compose, and Mini Program assets with zero manual drift.",
+            ? "同步导出 SwiftUI、Compose 与小程序资产。"
+            : "Synced SwiftUI, Compose, and Mini Program exports.",
           meta: isZh ? "3 端" : "3 targets",
         },
         {
           id: "pipeline" as const,
           label: isZh ? "发布门禁校验" : "Release Gate",
           summary: isZh
-            ? "每次发布自动校验对比度、语义令牌覆盖率与键盘焦点可达性。"
-            : "Automated checks for contrast ratio, semantic token coverage, and keyboard accessibility.",
+            ? "自动校验对比度、令牌覆盖与键盘可达性。"
+            : "Automated contrast, token, and keyboard checks.",
           meta: "100%",
         },
       ] as const,
@@ -283,8 +283,8 @@ export function ToneEditorialPortalBlock({
         icon: Terminal,
         title: isZh ? "安装模块切片" : "Install Slices",
         description: isZh
-          ? "通过 CLI 或 Registry 清单按需拉取单个组件与区块。"
-          : "Pull individual primitives or blocks on demand via CLI or registry JSON.",
+          ? "按需拉取单个组件或区块切片"
+          : "Pull individual slices via CLI or registry JSON",
         meta: "/r/tone/editorial.json",
       },
       {
@@ -292,8 +292,8 @@ export function ToneEditorialPortalBlock({
         icon: BookOpen,
         title: isZh ? "表面与语义规范" : "Surfaces & Elevation Spec",
         description: isZh
-          ? "实色优先层级、极细描边与浮层材质的完整设计约束。"
-          : "Solid-first surface hierarchy, hairline borders, and overlay material rules.",
+          ? "实色层级、极细描边与浮层材质"
+          : "Solid surfaces, hairlines, and overlay rules",
         meta: "DESIGN.md",
       },
       {
@@ -301,8 +301,8 @@ export function ToneEditorialPortalBlock({
         icon: Type,
         title: isZh ? "字体标尺与变量" : "Type Scale & Tokens",
         description: isZh
-          ? "中英混排流式字阶、12px 最小字号底线与等宽数字约定。"
-          : "Fluid CJK-Latin typography scale, 12px readability floor, and tabular numerals.",
+          ? "中英字阶、12px 底线与等宽数字"
+          : "CJK-Latin scale, 12px floor, and tabular nums",
         meta: "tokens.css",
       },
       {
@@ -310,8 +310,8 @@ export function ToneEditorialPortalBlock({
         icon: Compass,
         title: isZh ? "全端原生导出" : "Native Platform Exports",
         description: isZh
-          ? "与 Web 令牌严格同步的 iOS、Android 与小程序样式资产。"
-          : "iOS, Android, and Mini Program theme assets generated from the web token source.",
+          ? "同步生成的 iOS、Android 与小程序资产"
+          : "Synced iOS, Android, and Mini Program assets",
         meta: "Swift · Kotlin · WXSS",
       },
     ],
@@ -424,8 +424,8 @@ export function ToneEditorialPortalBlock({
         title={title ?? (isZh ? `${brandName} 模块目录` : `${brandName} Directory`)}
         lead={
           isZh
-            ? "面向 Web、iOS 与 Android 的纯中性设计系统与可组合模块目录，统一语义令牌、排版标尺与无障碍交互基线。"
-            : "A pure-neutral design system and composable module directory for web, iOS, and Android, unified around semantic tokens and accessible defaults."
+            ? "面向 Web、iOS 与 Android 的纯中性设计系统与模块目录。"
+            : "Pure-neutral design system and composable directory for web, iOS, and Android."
         }
         actions={
           <ToneButton
@@ -448,11 +448,6 @@ export function ToneEditorialPortalBlock({
         maxWidth={portalMaxWidth}
         layout="stacked"
         title={isZh ? "核心特性" : "Core Capabilities"}
-        description={
-          isZh
-            ? "以单一语义令牌真源驱动多端样式与自动化无障碍校验。"
-            : "A single semantic token schema driving multi-platform styling and automated compliance."
-        }
         bordered={false}
       >
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
@@ -752,7 +747,7 @@ export function ToneEditorialPortalBlock({
             query={query}
             onQueryChange={setQuery}
             resultCount={filteredEntries.length}
-            searchPlaceholder={isZh ? "搜索包名或版本..." : "Search packages or versions..."}
+            searchPlaceholder={isZh ? "搜索包名或版本…" : "Search packages…"}
             chips={[
               { value: "all", label: isZh ? "全部" : "All", count: counts.all },
               { value: "core", label: isZh ? "核心" : "Core", count: counts.core },
@@ -873,11 +868,6 @@ export function ToneEditorialPortalBlock({
         maxWidth={portalMaxWidth}
         layout="stacked"
         title={isZh ? "规范与入口" : "Specs & Resources"}
-        description={
-          isZh
-            ? "查阅架构规范、排版标尺、CLI 安装方式与原生导出资产。"
-            : "Explore architecture specs, typography tokens, CLI installation, and native exports."
-        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {resourceItems.map((item) => {

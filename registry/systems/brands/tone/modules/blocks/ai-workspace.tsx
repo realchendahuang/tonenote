@@ -45,10 +45,7 @@ export interface ToneAiWorkspaceBlockProps {
   className?: string;
 }
 
-const AI_REPLY_ZH = `已完成 **HKG-01** 边缘节点延迟溯源，核心瓶颈集中在连接池复用与重试退避策略：
-
-1. 当前 \`keepAliveTimeout\` 仅设为 \`5000ms\`，导致跨区长尾请求频繁重建 TLS 握手。
-2. 建议调整为 \`30000ms\` 并启用单飞去重（singleflight），预计 P95 延迟降低 **38%**。
+const AI_REPLY_ZH = `**HKG-01** 尾延迟溯源：\`keepAliveTimeout\` 仅 \`5000ms\` 导致频繁重建 TLS。建议调至 \`30000ms\` 并启用 singleflight，P95 预计降 **38%**。
 
 \`\`\`ts
 export const edgePoolConfig = {
@@ -58,15 +55,12 @@ export const edgePoolConfig = {
 };
 \`\`\`
 
-| 指标 | 变更前 | 预估变更后 | 变化 |
+| 指标 | 变更前 | 预估 | 变化 |
 | --- | ---: | ---: | ---: |
 | P95 延迟 | 84 ms | 52 ms | −38.1% |
-| TLS 握手复用率 | 71.4% | 96.8% | +25.4pp |`;
+| TLS 复用率 | 71.4% | 96.8% | +25.4pp |`;
 
-const AI_REPLY_EN = `Completed latency trace for **HKG-01** edge node. Two bottlenecks dominate tail latency:
-
-1. \`keepAliveTimeout\` is capped at \`5000ms\`, forcing frequent TLS handshakes on bursty traffic.
-2. Raising it to \`30000ms\` with inflight coalescing trims P95 latency by **38%**.
+const AI_REPLY_EN = `**HKG-01** trace: \`keepAliveTimeout\` at \`5000ms\` triggers frequent TLS handshakes. Raise to \`30000ms\` with inflight coalescing for **−38%** P95.
 
 \`\`\`ts
 export const edgePoolConfig = {
@@ -76,7 +70,7 @@ export const edgePoolConfig = {
 };
 \`\`\`
 
-| Metric | Before | Projected | Delta |
+| Metric | Before | After | Delta |
 | --- | ---: | ---: | ---: |
 | P95 Latency | 84 ms | 52 ms | −38.1% |
 | TLS Reuse | 71.4% | 96.8% | +25.4pp |`;
@@ -89,26 +83,26 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "edge-pool.ts",
       title: isZh ? "HKG-01 尾延迟诊断" : "HKG-01 tail latency",
       prompt: isZh
-        ? "排查 HKG-01 最近 15 分钟 P95 延迟飙升的原因，并给出最小配置变更。"
-        : "Diagnose the HKG-01 P95 latency spike over the past 15m and propose the minimal config fix.",
+        ? "排查 HKG-01 近 15m P95 飙升，给出最小补丁。"
+        : "Trace HKG-01 15m P95 spike and propose minimal fix.",
       reasoningSteps: isZh
         ? [
-            "拉取 HKG-01 边缘节点 P95 采样（84ms vs 基线 34ms）",
-            "比对 TLS 握手复用率，定位 keepAliveTimeout=5000ms 过短",
-            "生成最小向后兼容连接池补丁并校验无回归",
+            "采样 HKG-01 P95（84ms vs 基线 34ms）",
+            "定位 keepAliveTimeout=5000ms 导致 TLS 重建",
+            "生成向后兼容连接池补丁",
           ]
         : [
-            "Fetched HKG-01 P95 samples (84ms vs 34ms baseline)",
-            "Correlated TLS reuse drop with keepAliveTimeout=5000ms",
-            "Prepared backward-compatible pool diff and verified budget",
+            "Sampled HKG-01 P95 (84ms vs 34ms)",
+            "Traced TLS drops to keepAliveTimeout=5000ms",
+            "Prepared backward-compatible pool diff",
           ],
       replyMarkdown: isZh ? AI_REPLY_ZH : AI_REPLY_EN,
       reviewOriginal: "keepAliveTimeoutMs: 5000, maxSocketsPerOrigin: 16",
       reviewProposed: "keepAliveTimeoutMs: 30000, maxSocketsPerOrigin: 64",
       reviewSource: "edge-router.ts:84",
       reviewRationale: isZh
-        ? "保持连接池长驻 30s 可减少 72% 重复 TLS 握手开销。"
-        : "Keeping warm sockets for 30s eliminates 72% of redundant TLS handshakes.",
+        ? "长驻 30s 减少 72% TLS 握手。"
+        : "30s keepalive cuts TLS handshakes by 72%.",
       tokensUsed: 28_400,
     },
     {
@@ -117,28 +111,28 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "tone-bundler.ts",
       title: isZh ? "Registry 体积优化" : "Registry size audit",
       prompt: isZh
-        ? "统计各独立切片的依赖传递体积，定位哪些切片误绑了全量原语包。"
-        : "Audit transitive sizes across registry slices and pinpoint accidental full-bundle dependencies.",
+        ? "审计切片依赖体积，找出误绑 primitives.json 的项。"
+        : "Audit slice bundle sizes for accidental primitives.json links.",
       reasoningSteps: isZh
         ? [
-            "扫描 tone-bundler.ts 12 个切片的 registryDependencies",
-            "定位 charts.json 仅需 motion + format，无需依赖 primitives.json",
-            "建议拆分为按需原子 ui/*.json 依赖，预计首包减少 64%",
+            "扫描 12 个切片 registryDependencies",
+            "确认 charts.json 无需 primitives.json",
+            "拆分为原子 ui/*.json 依赖（−64%）",
           ]
         : [
-            "Scanned registryDependencies across 12 slices in tone-bundler.ts",
-            "Confirmed charts.json only requires motion + format without primitives.json",
-            "Proposed atomic ui/*.json links, cutting install footprint by 64%",
+            "Scanned 12 slices in tone-bundler.ts",
+            "Confirmed charts.json skips primitives.json",
+            "Switched to atomic ui/*.json (−64%)",
           ],
       replyMarkdown: isZh
-        ? `审计结果显示 **3 个高频切片** 存在过度捆绑：\n\n- \`ai-stream.json\` 与 \`data-grid.json\` 仅依赖 5 个原子组件，却声明了全量 \`primitives.json\`\n- 改为按需依赖 \`ui/button.json\` 等原子项后，平均安装体积从 **653 KB** 降至 **92 KB**。\n\n| 切片 | 变更前 | 预估变更后 | 变化 |\n| --- | ---: | ---: | ---: |\n| ai-stream.json | 653 KB | 92 KB | −85.9% |\n| data-grid.json | 618 KB | 114 KB | −81.6% |`
-        : `Audit flagged **3 high-traffic slices** with oversized transitive bundles:\n\n- \`ai-stream.json\` and \`data-grid.json\` only use 5 primitives yet pull the full \`primitives.json\`\n- Switching to atomic \`ui/*.json\` links shrinks average install payload from **653 KB** to **92 KB**.\n\n| Slice | Before | Projected | Delta |\n| --- | ---: | ---: | ---: |\n| ai-stream.json | 653 KB | 92 KB | −85.9% |\n| data-grid.json | 618 KB | 114 KB | −81.6% |`,
+        ? `**3 个切片** 存在过度捆绑：改为按需依赖 \`ui/*.json\` 后，平均安装体积 **653 KB → 92 KB**。\n\n| 切片 | 变更前 | 预估 | 变化 |\n| --- | ---: | ---: | ---: |\n| ai-stream.json | 653 KB | 92 KB | −85.9% |\n| data-grid.json | 618 KB | 114 KB | −81.6% |`
+        : `**3 slices** over-bundle \`primitives.json\`. Switching to atomic \`ui/*.json\` cuts average install **653 KB → 92 KB**.\n\n| Slice | Before | After | Delta |\n| --- | ---: | ---: | ---: |\n| ai-stream.json | 653 KB | 92 KB | −85.9% |\n| data-grid.json | 618 KB | 114 KB | −81.6% |`,
       reviewOriginal: 'registryDependencies: ["base.json", "primitives.json"]',
       reviewProposed: 'registryDependencies: ["base.json", "ui/button.json", "ui/badge.json"]',
       reviewSource: "scripts/tone-bundler.ts:792",
       reviewRationale: isZh
-        ? "按需依赖原子 JSON 切片可避免重复写入未使用组件。"
-        : "Atomic slice dependencies avoid copying unused primitives into host repos.",
+        ? "按需原子依赖避免拷贝未用组件。"
+        : "Atomic links skip unused primitives.",
       tokensUsed: 19_200,
     },
     {
@@ -147,28 +141,28 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "sqlite-wal.ts",
       title: isZh ? "SQLite WAL 锁排查" : "SQLite WAL lock trace",
       prompt: isZh
-        ? "高并发写入时偶发 SQLITE_BUSY，帮我排查读写池配置并给出收口方案。"
-        : "Investigate intermittent SQLITE_BUSY under burst writes and propose a safe pool configuration.",
+        ? "高并发写偶发 SQLITE_BUSY，给出读写池收口方案。"
+        : "Fix intermittent SQLITE_BUSY under burst writes.",
       reasoningSteps: isZh
         ? [
-            "检查连接池并发写入数与 checkpoint 触发周期",
-            "收口为单写者租约（writer: 1）+ 8 路只读池",
-            "补充 busyTimeoutMs: 5000 防止瞬时锁竞争抛错",
+            "核查写并发与 checkpoint 周期",
+            "拆分为单写者（1）+ 8 路只读池",
+            "设置 busyTimeoutMs: 5000",
           ]
         : [
-            "Inspected writer concurrency and WAL checkpoint frequency",
-            "Isolated single writer lease (writer: 1) + 8 read connections",
-            "Added busyTimeoutMs: 5000 to absorb transient lock contention",
+            "Checked writer concurrency & checkpoints",
+            "Split into 1 writer + 8 readers",
+            "Added busyTimeoutMs: 5000",
           ],
       replyMarkdown: isZh
-        ? `已将读写连接池分离并在写路径启用 \`BEGIN IMMEDIATE\` 串行队列：\n\n- 写事务等待超时提升至 \`5000ms\`，\`wal_autocheckpoint\` 调整为 \`1000\` 页\n- 压测 500 req/s 下 \`SQLITE_BUSY\` 归零。\n\n| 指标 | 变更前 | 预估变更后 | 变化 |\n| --- | ---: | ---: | ---: |\n| 写锁报错率 | 1.8% | 0.0% | −100% |\n| 写事务 P99 | 124 ms | 41 ms | −66.9% |`
-        : `Split read/write pools and serialized writes via \`BEGIN IMMEDIATE\`:\n\n- Raised \`busy_timeout\` to \`5000ms\` with \`wal_autocheckpoint = 1000\`\n- Verified zero \`SQLITE_BUSY\` errors at 500 req/s.\n\n| Metric | Before | Projected | Delta |\n| --- | ---: | ---: | ---: |\n| Write Lock Errors | 1.8% | 0.0% | −100% |\n| Write P99 | 124 ms | 41 ms | −66.9% |`,
+        ? `分离读写池并串行 \`BEGIN IMMEDIATE\`，\`busy_timeout=5000ms\`，500 req/s 下 \`SQLITE_BUSY\` 归零。\n\n| 指标 | 变更前 | 预估 | 变化 |\n| --- | ---: | ---: | ---: |\n| 写锁报错 | 1.8% | 0.0% | −100% |\n| 写入 P99 | 124 ms | 41 ms | −66.9% |`
+        : `Isolated writer with \`BEGIN IMMEDIATE\` and \`busy_timeout=5000ms\`; zero \`SQLITE_BUSY\` at 500 req/s.\n\n| Metric | Before | After | Delta |\n| --- | ---: | ---: | ---: |\n| Lock Errors | 1.8% | 0.0% | −100% |\n| Write P99 | 124 ms | 41 ms | −66.9% |`,
       reviewOriginal: "createSharedPool(dbPath, { max: 16, mode: 'rw' })",
       reviewProposed: "createWalPool(dbPath, { writer: 1, readers: 8, busyTimeoutMs: 5000 })",
       reviewSource: "src/pool/sqlite-wal.ts:19",
       reviewRationale: isZh
-        ? "单写者租约配合多读连接彻底消除 WAL 写锁冲突。"
-        : "Single-writer lease paired with concurrent readers eliminates WAL write contention.",
+        ? "单写者 + 多读池消除 WAL 写锁冲突。"
+        : "Single writer + read pool eliminates WAL lock contention.",
       tokensUsed: 24_600,
     },
     {
@@ -177,28 +171,24 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "tls-renew.ts",
       title: isZh ? "SIN-02 证书轮换校验" : "SIN-02 cert rotation check",
       prompt: isZh
-        ? "核验 SIN-02 边缘集群 ACME 证书自动续期窗口，避免夜间热重载断连。"
-        : "Verify the ACME renewal window on SIN-02 edge nodes to prevent hot-reload connection drops.",
+        ? "核验 SIN-02 证书续期窗口，防热重载断连。"
+        : "Check SIN-02 ACME renewal window to prevent reload drops.",
       reasoningSteps: isZh
-        ? [
-            "检查 SIN-02 边缘节点当前证书到期时间与 OCSP 装订状态",
-            "比对热重载优雅排空窗口（当前 3s 偏短）",
-            "建议延长排空至 15s 并在到期前 21 天触发预签发",
-          ]
+        ? ["检查证书到期与 OCSP 状态", "当前热重载排空 3s 偏短", "延长排空至 15s、提前 21 天续期"]
         : [
-            "Inspected SIN-02 cert expiry and OCSP stapling status",
-            "Measured graceful drain window during reload (3s is too short)",
-            "Recommended 15s drain and 21-day pre-expiry renewal window",
+            "Checked cert expiry & OCSP status",
+            "3s reload drain is too tight",
+            "Set 15s drain & 21d pre-renewal",
           ],
       replyMarkdown: isZh
-        ? `SIN-02 证书自动续期链路正常，但热重载连接排空窗口偏短：\n\n- 将 \`drainTimeoutMs\` 由 \`3000ms\` 调整至 \`15000ms\`，避免长连接 SSE 在证书切换时被强制重置\n- 续期提前量设为 **21 天**，确保 OCSP 装订缓存平滑衔接。`
-        : `SIN-02 renewal pipeline is healthy, though reload drain is too tight:\n\n- Increase \`drainTimeoutMs\` from \`3000ms\` to \`15000ms\` so active SSE streams finish cleanly\n- Renew **21 days** before expiry to keep OCSP stapling warm.`,
+        ? `续期链路正常，建议 \`drainTimeoutMs\` 调至 \`15000ms\` 保护在途 SSE，并提前 **21 天** 续期。`
+        : `Renewal is healthy. Raise \`drainTimeoutMs\` to \`15000ms\` for active SSE streams and renew **21d** early.`,
       reviewOriginal: "drainTimeoutMs: 3000, renewBeforeDays: 7",
       reviewProposed: "drainTimeoutMs: 15000, renewBeforeDays: 21",
       reviewSource: "infra/edge/tls-renew.ts:42",
       reviewRationale: isZh
-        ? "15s 优雅排空可覆盖 99.9% 在途长连接请求。"
-        : "A 15s drain window covers 99.9% of inflight long-lived requests.",
+        ? "15s 排空覆盖 99.9% 在途长连接。"
+        : "15s drain covers 99.9% of inflight streams.",
       tokensUsed: 16_800,
     },
     {
@@ -207,28 +197,20 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "stream-queue.ts",
       title: isZh ? "流式 SSE 背压调优" : "SSE backpressure tuning",
       prompt: isZh
-        ? "弱网客户端订阅长输出时内存占用偏高，给出流式分片缓冲上限建议。"
-        : "Slow clients cause elevated memory during long SSE streams; recommend chunk buffer bounds.",
+        ? "弱网 SSE 订阅内存偏高，给出缓冲上限建议。"
+        : "Cap SSE chunk buffers for slow clients.",
       reasoningSteps: isZh
-        ? [
-            "分析慢消费者堆积队列与高水位线阈值",
-            "限制单连接缓冲上限为 64 KB 并启用块合并发送",
-            "验证峰值内存占用下降 58%",
-          ]
-        : [
-            "Profiled slow-consumer queue buildup and high-water marks",
-            "Capped per-socket buffer at 64 KB with micro-batch flushing",
-            "Verified 58% peak RSS reduction under throttled 3G links",
-          ],
+        ? ["分析慢消费者队列高水位", "单连接上限 64 KB + 16ms 合并", "峰值 RSS 下降 58%"]
+        : ["Profiled slow-consumer queues", "Capped at 64 KB + 16ms batching", "Peak RSS down 58%"],
       replyMarkdown: isZh
-        ? `弱网场景下未设高水位线导致未确认分片无限驻留堆内存：\n\n- 将单连接 \`highWaterMark\` 设为 **64 KB**，合并 16ms 窗口内增量 token 帧\n- 超过 250ms 未排空则自动降级为摘要帧并释放缓存。`
-        : `Unbounded write queues retain unacked chunks under slow links:\n\n- Cap per-stream \`highWaterMark\` at **64 KB** and coalesce frames over 16ms\n- Shed stale deltas after 250ms backpressure to protect worker RSS.`,
+        ? `单连接 \`highWaterMark\` 设为 **64 KB** 并按 16ms 合并帧，超 250ms 降级摘要以控内存。`
+        : `Cap \`highWaterMark\` at **64 KB** with 16ms coalescing; shed stale deltas after 250ms.`,
       reviewOriginal: "highWaterMark: Infinity, flushIntervalMs: 0",
       reviewProposed: "highWaterMark: 65536, flushIntervalMs: 16",
       reviewSource: "src/stream/stream-queue.ts:61",
       reviewRationale: isZh
-        ? "有界缓冲配合 16ms 合并可降低 58% 峰值内存开销。"
-        : "Bounded buffers with 16ms coalescing cut peak memory usage by 58%.",
+        ? "有界缓冲 + 16ms 合并降 58% 内存。"
+        : "Bounded buffers + 16ms batching cut RSS 58%.",
       tokensUsed: 21_300,
     },
     {
@@ -237,28 +219,24 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "turbo.json",
       title: isZh ? "CI 缓存命中率下降" : "CI cache hit regression",
       prompt: isZh
-        ? "本周构建缓存命中率从 91% 掉到 64%，定位失效的环境变量输入。"
-        : "Build cache hit rate fell from 91% to 64% this week; identify the busting env inputs.",
+        ? "CI 缓存命中率从 91% 跌至 64%，定位失效变量。"
+        : "CI cache hit dropped 91% → 64%; find busting env.",
       reasoningSteps: isZh
-        ? [
-            "比对最近 20 次 CI 构建哈希差异",
-            "定位 BUILD_TIMESTAMP 误写入 globalEnv 导致全量缓存穿透",
-            "将其移出哈希输入后缓存命中率恢复至 93%",
-          ]
+        ? ["比对近 20 次构建哈希", "定位 BUILD_TIMESTAMP 误入 globalEnv", "移出后命中率恢复 93%"]
         : [
-            "Diffed task hashes across the last 20 CI runs",
-            "Found BUILD_TIMESTAMP leaking into globalEnv and busting every build",
-            "Moved timestamp to passThroughEnv, restoring 93% cache hit rate",
+            "Diffed last 20 CI hashes",
+            "BUILD_TIMESTAMP leaked into globalEnv",
+            "Moved to passThroughEnv (93% hit)",
           ],
       replyMarkdown: isZh
-        ? `定位到 \`BUILD_TIMESTAMP\` 被误加入全局哈希输入，每次提交都会穿透全部任务缓存：\n\n- 迁移至 \`passThroughEnv\` 后，类型检查与单测平均耗时从 **4m 18s** 缩短至 **52s**。`
-        : `\`BUILD_TIMESTAMP\` was included in global hash inputs, busting all downstream tasks:\n\n- Moving it to \`passThroughEnv\` cuts average CI duration from **4m 18s** to **52s**.`,
+        ? `\`BUILD_TIMESTAMP\` 误入 \`globalEnv\` 导致缓存穿透；移至 \`passThroughEnv\` 后平均耗时 **4m 18s → 52s**。`
+        : `\`BUILD_TIMESTAMP\` in \`globalEnv\` busted all tasks. Moving it to \`passThroughEnv\` cuts CI **4m 18s → 52s**.`,
       reviewOriginal: 'globalEnv: ["NODE_ENV", "BUILD_TIMESTAMP"]',
       reviewProposed: 'globalEnv: ["NODE_ENV"], passThroughEnv: ["BUILD_TIMESTAMP"]',
       reviewSource: "turbo.json:14",
       reviewRationale: isZh
-        ? "移除易变时间戳输入即可恢复 93% 远程缓存命中率。"
-        : "Excluding volatile timestamps restores 93% remote cache hit rate.",
+        ? "移除时间戳输入恢复 93% 命中率。"
+        : "Excluding timestamp restores 93% cache hit.",
       tokensUsed: 14_900,
     },
     {
@@ -267,28 +245,24 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "rate-limiter.ts",
       title: isZh ? "边缘限流令牌桶重构" : "Edge token bucket refactor",
       prompt: isZh
-        ? "统一匿名与认证请求的突发限流配额，避免冷启动瞬间误拦截健康探测。"
-        : "Unify burst rate-limit quotas for anonymous and authed traffic without tripping health probes.",
+        ? "统一边缘限流桶并放行健康探测。"
+        : "Unify edge rate limits and exempt health probes.",
       reasoningSteps: isZh
-        ? [
-            "梳理健康探测路径与常规 API 突发曲线",
-            "将 /healthz 纳入只读白名单并收口双桶配置",
-            "压测确认误拦截率降至 0%",
-          ]
+        ? ["对比探测路径与突发曲线", "放行 /healthz 与 /readyz", "冷启动误拦截降至 0%"]
         : [
-            "Reviewed health probe paths against API burst profiles",
-            "Exempted /healthz and unified dual-bucket refill rates",
-            "Verified 0% false-positive throttles during cold starts",
+            "Mapped probe paths vs bursts",
+            "Exempted /healthz & /readyz",
+            "0% cold-start false throttles",
           ],
       replyMarkdown: isZh
-        ? `已收敛为统一滑动令牌桶，并将只读探测路径独立隔离：\n\n- 认证租户默认 **120 req/s**（突发 240），匿名流量 **30 req/s**（突发 60）\n- 健康探测不再占用业务桶配额。`
-        : `Consolidated into a single token bucket with probe isolation:\n\n- Authenticated tenants get **120 req/s** (240 burst); anonymous gets **30 req/s** (60 burst)\n- Health checks bypass tenant quotas cleanly.`,
+        ? `收敛为滑动令牌桶：认证 **120 req/s**（突发 240），匿名 **30 req/s**（突发 60），探测路径免限流。`
+        : `Unified bucket: authed **120 req/s** (240 burst), anon **30 req/s** (60 burst); probes exempt.`,
       reviewOriginal: "burst: 30, bypassPaths: []",
       reviewProposed: 'burst: 60, bypassPaths: ["/healthz", "/readyz"]',
       reviewSource: "src/edge/rate-limiter.ts:28",
       reviewRationale: isZh
-        ? "探测路径独立放行可杜绝节点冷启动阶段误报警。"
-        : "Bypassing readiness probes eliminates false alerts on cold boot.",
+        ? "放行探测路径消除冷启动误报。"
+        : "Probe bypass stops cold-boot false alerts.",
       tokensUsed: 18_100,
     },
     {
@@ -297,29 +271,29 @@ function buildDefaultAiThreads(isZh: boolean): ReadonlyArray<ToneAiWorkspaceThre
       codeFilename: "metrics-index.sql",
       title: isZh ? "慢查询索引覆盖分析" : "Slow query index coverage",
       prompt: isZh
-        ? "edge_metrics 按 region + created_at 聚合耗时超过 400ms，评估复合覆盖索引收益。"
-        : "Aggregations on edge_metrics by region + created_at exceed 400ms; evaluate a covering index.",
+        ? "edge_metrics 按 region + created_at 聚合 >400ms，评估覆盖索引。"
+        : "Evaluate covering index for >400ms edge_metrics queries.",
       reasoningSteps: isZh
         ? [
-            "解析 EXPLAIN QUERY PLAN，确认存在全表回表扫描",
-            "设计 (region, created_at DESC, pool_mode, p95_ms) 覆盖索引",
-            "预估 15 分钟窗口聚合耗时从 420ms 降至 14ms",
+            "EXPLAIN 显示存在回表扫描",
+            "设计 (region, created_at DESC, pool_mode, p95_ms)",
+            "聚合耗时 420ms → 14ms",
           ]
         : [
-            "Inspected EXPLAIN QUERY PLAN and found full table lookups",
-            "Designed covering index on (region, created_at DESC, pool_mode, p95_ms)",
-            "Projected 15m window query time drops from 420ms to 14ms",
+            "EXPLAIN showed heap fetches",
+            "Designed covering index on 4 cols",
+            "Latency 420ms → 14ms",
           ],
       replyMarkdown: isZh
-        ? `当前查询命中 \`region\` 单列索引后仍需回表读取 \`p95_ms\` 与 \`pool_mode\`：\n\n- 建立复合覆盖索引后可完全走 **Index-Only Scan**，聚合耗时由 **420 ms** 降至 **14 ms**。`
-        : `The single-column \`region\` index still incurs heap fetches for \`p95_ms\` and \`pool_mode\`:\n\n- Adding a covering index enables an **Index-Only Scan**, dropping query latency from **420 ms** to **14 ms**.`,
+        ? `单列 \`region\` 索引仍需回表；改用复合覆盖索引走 **Index-Only Scan**，耗时 **420 ms → 14 ms**。`
+        : `Single-col \`region\` index incurs heap fetches. Covering index enables **Index-Only Scan** (**420 ms → 14 ms**).`,
       reviewOriginal: "CREATE INDEX idx_edge_region ON edge_metrics(region);",
       reviewProposed:
         "CREATE INDEX idx_edge_region_ts ON edge_metrics(region, created_at DESC, pool_mode, p95_ms);",
       reviewSource: "db/migrations/014_metrics_index.sql:6",
       reviewRationale: isZh
-        ? "覆盖索引消除回表 IO，使看板 P95 查询稳定在 15ms 以内。"
-        : "Covering index avoids table lookups and keeps dashboard queries under 15ms.",
+        ? "消除回表 IO，查询稳在 15ms 内。"
+        : "Eliminates heap IO; queries stay <15ms.",
       tokensUsed: 15_400,
     },
   ];
@@ -521,8 +495,8 @@ export function ToneAiWorkspaceBlock({
     setPrompt("");
     setPillStatus("loading");
     const reply = isZh
-      ? `已围绕 **${trimmed.slice(0, 32)}** 完成补充核验：当前配置补丁通过全部回归断言，可在灰度环境直接应用。`
-      : `Verified follow-up on **${trimmed.slice(0, 32)}**: patch passes all regression checks and is ready for canary rollout.`;
+      ? `已核验 **${trimmed.slice(0, 32)}**：回归通过，可进入灰度。`
+      : `Verified **${trimmed.slice(0, 32)}**: regression green, ready for canary.`;
     setFollowUpsByThread((prev) => ({
       ...prev,
       [activeThreadData.id]: [
@@ -893,9 +867,7 @@ export function ToneAiWorkspaceBlock({
                 setPillStatus("idle");
               }}
               streaming={streaming}
-              placeholder={
-                isZh ? "继续追问或输入 /apply 应用补丁..." : "Ask a follow-up or type /apply..."
-              }
+              placeholder={isZh ? "追问或输入 /apply…" : "Follow up or /apply…"}
               locale={activeLocale}
               className="p-2.5"
             />

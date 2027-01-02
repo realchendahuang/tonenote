@@ -55,7 +55,6 @@ export function ToneAuthGlassBlock({
   const [method, setMethod] = React.useState<"otp" | "passkey">("otp");
   const [verifying, setVerifying] = React.useState(false);
   const [ssoMode, setSsoMode] = React.useState(false);
-  const [footerNotice, setFooterNotice] = React.useState<string | null>(null);
 
   const timerRef = React.useRef<number | null>(null);
   React.useEffect(() => {
@@ -75,7 +74,6 @@ export function ToneAuthGlassBlock({
     e.preventDefault();
     const normalized = email.trim();
     if (!normalized) return;
-    setFooterNotice(null);
     onSendCode?.(normalized);
     setMethod("otp");
     setOtp("");
@@ -100,7 +98,6 @@ export function ToneAuthGlassBlock({
 
   const triggerPasskey = () => {
     clearVerifyTimer();
-    setFooterNotice(null);
     setMethod("passkey");
     setStep("success");
     triggerToneHaptic("success");
@@ -112,7 +109,6 @@ export function ToneAuthGlassBlock({
     clearVerifyTimer();
     setOtp("");
     setVerifying(false);
-    setFooterNotice(null);
     setStep("email");
   };
 
@@ -136,22 +132,7 @@ export function ToneAuthGlassBlock({
           ? "身份已验证"
           : "Session verified";
 
-  const contextLine =
-    step === "email"
-      ? ssoMode
-        ? isZh
-          ? "输入企业工作邮箱以匹配所属组织单点登录策略。"
-          : "Enter your corporate email to route through your SAML provider."
-        : isZh
-          ? "使用工作邮箱或通行密钥进入工作区。"
-          : "Continue with your work email or hardware passkey."
-      : step === "otp"
-        ? isZh
-          ? `验证码已发送至 ${email.trim() || defaultEmail}，5 分钟内有效。`
-          : `Sent a 6-digit code to ${email.trim() || defaultEmail}. Valid for 5 minutes.`
-        : isZh
-          ? "当前设备会话已安全建立，可直接进入工作区。"
-          : "Your session is authenticated and ready on this device.";
+  const otpRecipient = step === "otp" ? email.trim() || defaultEmail : null;
 
   const RootTag = contained ? "div" : "main";
   const HeadingTag = contained ? "h2" : "h1";
@@ -207,7 +188,6 @@ export function ToneAuthGlassBlock({
                   type="button"
                   onClick={() => {
                     setSsoMode(false);
-                    setFooterNotice(null);
                   }}
                   className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
                 >
@@ -231,9 +211,11 @@ export function ToneAuthGlassBlock({
             >
               {headingText}
             </HeadingTag>
-            <p className="mt-1.5 text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-snug)] text-[var(--tone-ink-muted)]">
-              {contextLine}
-            </p>
+            {otpRecipient && (
+              <p className="mt-1.5 text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-snug)] text-[var(--tone-ink-muted)]">
+                {otpRecipient}
+              </p>
+            )}
           </div>
 
           {step === "email" && (
@@ -349,11 +331,11 @@ export function ToneAuthGlassBlock({
                   <div className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                     {method === "passkey"
                       ? isZh
-                        ? "通行密钥已验证 · 本机设备"
-                        : "Passkey verified · This device"
+                        ? "通行密钥 · 本机"
+                        : "Passkey · This device"
                       : isZh
-                        ? "会话有效期 14 天 · 香港节点"
-                        : "14-day session · Hong Kong"}
+                        ? "14 天 · HKG"
+                        : "14d · HKG"}
                   </div>
                 </div>
               </div>
@@ -376,54 +358,31 @@ export function ToneAuthGlassBlock({
             </div>
           )}
         </ToneFluidTray>
-
-        {footerNotice && !contained && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-4 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
-          >
-            {footerNotice}
-          </p>
-        )}
       </div>
 
       {!contained && (
         <footer className="relative z-10 mt-12 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          <button
-            type="button"
-            onClick={() =>
-              setFooterNotice(
-                isZh
-                  ? "服务条款适用于当前工作区的所有成员与组织账户。"
-                  : "Terms of service apply to all workspace members and organizations."
-              )
-            }
-            className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
+          <a
+            href="#terms"
+            onClick={(e) => e.preventDefault()}
+            className="tone-focus tone-touch-target rounded-[var(--tone-radius-sm)] px-1 py-0.5 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
           >
             {isZh ? "服务条款" : "Terms"}
-          </button>
+          </a>
           <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            onClick={() =>
-              setFooterNotice(
-                isZh
-                  ? "所有登录凭据均经端到端加密传输，默认不存储明文密钥。"
-                  : "Authentication credentials are encrypted in transit and never stored in plaintext."
-              )
-            }
-            className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
+          <a
+            href="#privacy"
+            onClick={(e) => e.preventDefault()}
+            className="tone-focus tone-touch-target rounded-[var(--tone-radius-sm)] px-1 py-0.5 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
           >
             {isZh ? "隐私政策" : "Privacy"}
-          </button>
+          </a>
           <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => {
               setSsoMode((prev) => !prev);
               setStep("email");
-              setFooterNotice(null);
             }}
             className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
           >

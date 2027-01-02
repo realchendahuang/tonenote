@@ -201,12 +201,11 @@ function DataTableDemo({ locale }: { locale: Locale }) {
         columns={columns}
         getRowId={(r) => r.id}
         searchKeys={["code", "version"]}
-        searchPlaceholder={t("筛选工作区或版本...", "Filter workspaces...")}
+        searchPlaceholder={t("筛选…", "Filter...")}
         facets={facets}
         selectable
         loading={tableState === "loading"}
         enableColumnVisibility={showCols}
-        emptyTitle={t("暂无匹配的工作区", "No matching workspaces")}
         locale={locale}
       />
     </div>
@@ -237,7 +236,6 @@ function DescriptionsDemo({ locale }: { locale: Locale }) {
         </ToneToggle>
       </div>
       <ToneDescriptions
-        title={t("ToneNote 同步配置", "ToneNote sync metadata")}
         columns={columns}
         bordered={bordered}
         items={[
@@ -335,7 +333,6 @@ function DonutChartDemo({ locale }: { locale: Locale }) {
             : `${Math.round((totalCount / allTotal) * 100)}%`
         }
         segments={activeSegments}
-        emptyLabel={t("请至少选择一个分组", "Select at least one segment")}
       />
     </div>
   );
@@ -349,10 +346,7 @@ function HeatmapGridDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("文档更新活跃度", "Docs Activity")}
-        </span>
+      <div className="flex justify-end">
         <ToneSegmentedControl<"28d" | "84d" | "empty">
           size="sm"
           locale={locale}
@@ -366,12 +360,7 @@ function HeatmapGridDemo({ locale }: { locale: Locale }) {
           ]}
         />
       </div>
-      <ToneHeatmapGrid
-        data={visibleData}
-        unitLabel={t("次提交", "commits")}
-        emptyLabel={t("当前周期暂无活动记录", "No activity in this range")}
-        locale={locale}
-      />
+      <ToneHeatmapGrid data={visibleData} unitLabel={t("次提交", "commits")} locale={locale} />
     </div>
   );
 }
@@ -391,7 +380,7 @@ function BreakdownBarDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-md space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex justify-end">
         <ToneSegmentedControl<"share" | "milestone" | "empty">
           size="sm"
           locale={locale}
@@ -404,16 +393,13 @@ function BreakdownBarDemo({ locale }: { locale: Locale }) {
             { value: "empty", label: t("空状态", "Empty") },
           ]}
         />
-        {activeId && mode !== "empty" ? <ToneBadge tone="neutral">{activeId}</ToneBadge> : null}
       </div>
       <ToneBreakdownBar
         locale={locale}
-        title={t("资源占比", "Workspace Breakdown")}
         total={mode === "milestone" ? 120 : undefined}
         segments={mode === "empty" ? [] : segments}
         activeId={activeId}
         onActiveChange={setActiveId}
-        emptyLabel={t("暂无可展示的资源分布", "No workspace segments")}
       />
     </div>
   );
@@ -428,7 +414,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {t("年度订阅净额", "Annual Net Spend")}
+          {t("年度净额", "Net Spend")}
         </span>
         <ToneBadge tone={delta >= 0 ? "success" : "destructive"}>
           <ToneRollingNumber
@@ -443,10 +429,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
       <div className="mt-2 text-3xl font-semibold tracking-tight text-[var(--tone-ink)]">
         <ToneRollingNumber locale={locale} value={val} prefix="$" decimals={0} />
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("ToneNote · USD", "ToneNote · USD")}
-        </span>
+      <div className="mt-4 flex items-center justify-end border-t border-[var(--tone-border-subtle)] pt-3">
         <div className="inline-flex items-center gap-1.5">
           <ToneButton
             variant="ghost"
@@ -491,10 +474,7 @@ function BarChartDemo({ locale }: { locale: Locale }) {
   const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
   return (
     <div className="w-full max-w-xl space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("季度请求分布", "Quarterly Throughput")}
-        </span>
+      <div className="flex justify-end">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -526,10 +506,7 @@ function LineAreaChartDemo({ locale }: { locale: Locale }) {
   const [smooth, setSmooth] = React.useState(true);
   return (
     <div className="w-full max-w-xl space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("近 7 日边缘请求与缓存命中", "7-Day Requests & Cache Hits")}
-        </span>
+      <div className="flex justify-end">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -569,32 +546,27 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("月度请求量与转化率双轴对比", "Monthly Volume vs Conversion Rate")}
-        </span>
-        <div className="flex items-center gap-2">
-          <ToneSegmentedControl
-            size="sm"
-            locale={locale}
-            ariaLabel={t("折线插值曲线", "Line curve mode")}
-            value={curve}
-            onChange={setCurve}
-            options={[
-              { value: "smooth", label: "smooth" },
-              { value: "linear", label: "linear" },
-              { value: "step", label: "step" },
-            ]}
-          />
-          <ToneToggle
-            variant="outline"
-            size="sm"
-            pressed={stackedBars}
-            onPressedChange={setStackedBars}
-          >
-            {t("堆叠柱", "Stacked")}
-          </ToneToggle>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={t("折线插值曲线", "Line curve mode")}
+          value={curve}
+          onChange={setCurve}
+          options={[
+            { value: "smooth", label: "smooth" },
+            { value: "linear", label: "linear" },
+            { value: "step", label: "step" },
+          ]}
+        />
+        <ToneToggle
+          variant="outline"
+          size="sm"
+          pressed={stackedBars}
+          onPressedChange={setStackedBars}
+        >
+          {t("堆叠柱", "Stacked")}
+        </ToneToggle>
       </div>
       <ToneComboChart
         height={240}
@@ -670,7 +642,6 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
   const [showValues, setShowValues] = React.useState(true);
   const [scale, setScale] = React.useState<"chart-1" | "chart-2" | "chart-3">("chart-1");
   const [isEmpty, setIsEmpty] = React.useState(false);
-  const [picked, setPicked] = React.useState<string | null>(null);
 
   return (
     <div className="w-full space-y-3">
@@ -709,15 +680,8 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
         showValues={showValues}
         unitLabel="ms"
         valueFormatter={(v) => `${v}ms`}
-        emptyLabel={t("当前筛选下无延迟数据", "No latency cells available")}
-        onCellClick={(cell) => setPicked(`${cell.yLabel} · ${cell.xLabel} · ${cell.value}ms`)}
         locale={locale}
       />
-      {picked && !isEmpty ? (
-        <div className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {picked}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -730,38 +694,35 @@ function FunnelChartDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "docs",
-        label: t("浏览组件文档", "Docs Visit"),
+        label: "Docs",
         value: 18400,
         compareValue: compare ? 15200 : undefined,
       },
       {
         id: "cli",
-        label: t("运行 CLI 安装", "CLI Install"),
+        label: "CLI",
         value: 9240,
         compareValue: compare ? 7180 : undefined,
       },
       {
         id: "preview",
-        label: t("启动本地预览", "Local Preview"),
+        label: "Preview",
         value: 5610,
         compareValue: compare ? 4290 : undefined,
       },
       {
         id: "deploy",
-        label: t("生产构建上线", "Production Build"),
+        label: "Deploy",
         value: 2890,
         compareValue: compare ? 2040 : undefined,
       },
     ],
-    [compare, t]
+    [compare]
   );
 
   return (
     <div className="w-full max-w-lg space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {t("开发者上手转化漏斗", "Developer Onboarding Funnel")}
-        </span>
+      <div className="flex justify-end">
         <ToneToggle variant="outline" size="sm" pressed={compare} onPressedChange={setCompare}>
           {t("对比上月", "Compare MoM")}
         </ToneToggle>
@@ -817,14 +778,7 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
         variant={variant}
         size={196}
         thickness={14}
-        label={t("节点 CPU 负载", "Cluster CPU")}
-        sublabel={
-          value >= 85
-            ? t("负载告警", "Critical load")
-            : value >= 65
-              ? t("偏高", "Elevated")
-              : t("运行健康", "Healthy")
-        }
+        label="CPU"
         valueFormatter={(v) => `${Math.round(v)}%`}
         thresholds={[
           { value: 0, colorVar: "var(--tone-success)" },
@@ -839,7 +793,6 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
 function ChartCardDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
   const [windowRange, setWindowRange] = React.useState<"7d" | "30d">("7d");
-  const [exportMsg, setExportMsg] = React.useState<string | null>(null);
 
   const labels =
     windowRange === "7d"
@@ -857,9 +810,9 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
   const cached = windowRange === "7d" ? [38, 51, 49, 63, 71, 62, 81] : [264, 336, 378, 452];
 
   return (
-    <div className="w-full min-w-0 space-y-2">
+    <div className="w-full min-w-0">
       <ToneChartCard
-        title={t("文档访问与缓存命中", "Docs Views & Cache Hits")}
+        title={t("访问量", "Views")}
         metric={
           windowRange === "7d" ? ALDER_METRICS.yesterdayViewsLabel : ALDER_METRICS.monthViewsLabel
         }
@@ -896,20 +849,7 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
             `${Math.round((cached[idx] / requests[idx]) * 100)}%`,
           ]),
         }}
-        onExportCsv={() =>
-          setExportMsg(
-            t("已导出 handbook-{windowRange}.csv", "Exported handbook-{windowRange}.csv", {
-              windowRange,
-            })
-          )
-        }
-        footer={
-          exportMsg ? (
-            <div className="flex items-center justify-end text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              <span className="font-mono text-[var(--tone-success-ink)]">{exportMsg}</span>
-            </div>
-          ) : null
-        }
+        onExportCsv={() => {}}
       >
         <ToneLineAreaChart
           height={200}
@@ -928,8 +868,6 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
 const SYNC_LABELS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
 
 function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-
   return (
     <div className="w-full">
       <ToneChartSyncProvider>
@@ -937,7 +875,7 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
           <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("同步请求 (RPS)", "Sync Throughput (RPS)")}
+                RPS
               </span>
             </div>
             <ToneLineAreaChart
@@ -958,7 +896,7 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
           <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("P95 延迟 (ms)", "P95 Latency (ms)")}
+                P95 (ms)
               </span>
             </div>
             <ToneBarChart
@@ -1006,7 +944,6 @@ function QrCodeDemo({ locale }: { locale: Locale }) {
         moduleStyle={moduleStyle}
         downloadable
         locale={locale}
-        caption="tonenote.chendahuang.com"
       />
     </div>
   );
@@ -1049,16 +986,12 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
       const tMeta = (zh: string, en: string) =>
         resolveLocaleCopy(locale, "components-meta", zh, en);
       const members = [ALDER_MEMBERS[0], ALDER_MEMBERS[1], ALDER_MEMBERS[3]];
       return (
         <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-          <div className="flex items-center justify-between gap-2 pb-3">
-            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {t("文档值班维护", "On-Call Maintainers")}
-            </span>
+          <div className="flex items-center justify-end pb-3">
             <ToneAvatarGroup
               max={4}
               size="sm"

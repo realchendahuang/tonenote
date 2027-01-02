@@ -1743,32 +1743,22 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [fullscreenOpen, setFullscreenOpen] = React.useState(false);
   const [published, setPublished] = React.useState(false);
-  const [lastEvent, setLastEvent] = React.useState<string>("");
 
   const fullscreenTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const fullscreenExitRef = React.useRef<HTMLButtonElement | null>(null);
 
-  const closeFullscreen = React.useCallback(
-    (reason: "esc" | "button") => {
-      setFullscreenOpen(false);
-      setLastEvent(
-        reason === "esc"
-          ? t("已按 Esc 退出全屏", "Left fullscreen via Esc")
-          : t("已退出全屏", "Left fullscreen")
-      );
-      window.requestAnimationFrame(() => {
-        fullscreenTriggerRef.current?.focus();
-      });
-    },
-    [t]
-  );
+  const closeFullscreen = React.useCallback(() => {
+    setFullscreenOpen(false);
+    window.requestAnimationFrame(() => {
+      fullscreenTriggerRef.current?.focus();
+    });
+  }, []);
 
   const fullscreenPanelRef = React.useRef<HTMLDivElement | null>(null);
-  const closeFullscreenOnEsc = React.useCallback(() => closeFullscreen("esc"), [closeFullscreen]);
   const { zIndex: fullscreenZIndex } = useDialogA11y(
     fullscreenOpen,
     fullscreenPanelRef,
-    closeFullscreenOnEsc,
+    closeFullscreen,
     { lockScroll: true, restoreFocus: true, closeOnEscape: true }
   );
 
@@ -1810,28 +1800,18 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
         id="modality-spectrum"
         label={t("打断程度对照", "Modality spectrum")}
         actions={
-          published || lastEvent ? (
-            <div className="flex items-center gap-2">
-              {lastEvent ? (
-                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {lastEvent}
-                </span>
-              ) : null}
-              {published ? (
-                <ToneButton
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => {
-                    setPublished(false);
-                    setStatus("review");
-                    setLastEvent("");
-                  }}
-                >
-                  <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{t("重置", "Reset")}</span>
-                </ToneButton>
-              ) : null}
-            </div>
+          published ? (
+            <ToneButton
+              size="xs"
+              variant="ghost"
+              onClick={() => {
+                setPublished(false);
+                setStatus("review");
+              }}
+            >
+              <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{t("重置", "Reset")}</span>
+            </ToneButton>
           ) : undefined
         }
       >
@@ -1866,12 +1846,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                 {/* 1. Non-modal Popover (instant reversible status) */}
                 <TonePopover
                   open={popoverOpen}
-                  onOpenChange={(open) => {
-                    setPopoverOpen(open);
-                    if (!open) {
-                      setLastEvent(t("浮层已关闭", "Popover closed"));
-                    }
-                  }}
+                  onOpenChange={setPopoverOpen}
                   locale={locale}
                   title={t("切换状态", "Change status")}
                   trigger={
@@ -1890,11 +1865,6 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                           setStatus(opt);
                           setPublished(false);
                           setPopoverOpen(false);
-                          setLastEvent(
-                            t("状态改成了「{v0}」", 'Status is now "{v0}"', {
-                              v0: t(statusMeta[opt].labelZh, statusMeta[opt].labelEn),
-                            })
-                          );
                         }}
                         className={[
                           "tone-focus tone-touch-target flex min-h-[38px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
@@ -1926,14 +1896,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                 </TonePopover>
 
                 {/* 2. Side Sheet (contextual editing) */}
-                <ToneButton
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setSheetOpen(true);
-                    setLastEvent(t("侧滑面板已打开", "Side panel opened"));
-                  }}
-                >
+                <ToneButton size="sm" variant="secondary" onClick={() => setSheetOpen(true)}>
                   <PanelRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{t("侧滑编辑", "Edit in sheet")}</span>
                 </ToneButton>
@@ -1943,10 +1906,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                   ref={fullscreenTriggerRef}
                   size="sm"
                   variant="secondary"
-                  onClick={() => {
-                    setFullscreenOpen(true);
-                    setLastEvent(t("已进入全屏", "Entered fullscreen"));
-                  }}
+                  onClick={() => setFullscreenOpen(true)}
                 >
                   <Maximize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{t("全屏写作", "Fullscreen edit")}</span>
@@ -1958,10 +1918,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                 size="sm"
                 variant="primary"
                 disabled={published}
-                onClick={() => {
-                  setDialogOpen(true);
-                  setLastEvent(t("发布确认弹窗已打开", "Publish dialog opened"));
-                }}
+                onClick={() => setDialogOpen(true)}
               >
                 <span>
                   {published ? t("已发布 v2.4", "v2.4 published") : t("发布 v2.4", "Publish v2.4")}
@@ -1975,33 +1932,16 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
       {/* Side Sheet */}
       <ToneSheet
         open={sheetOpen}
-        onClose={() => {
-          setSheetOpen(false);
-          setLastEvent(t("侧滑面板已关闭", "Side panel closed"));
-        }}
+        onClose={() => setSheetOpen(false)}
         side="right"
         locale={locale}
         title={t("编辑评审信息", "Edit review details")}
         footer={
           <>
-            <ToneButton
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setSheetOpen(false);
-                setLastEvent(t("已取消", "Canceled"));
-              }}
-            >
+            <ToneButton size="sm" variant="secondary" onClick={() => setSheetOpen(false)}>
               {t("取消", "Cancel")}
             </ToneButton>
-            <ToneButton
-              size="sm"
-              variant="primary"
-              onClick={() => {
-                setSheetOpen(false);
-                setLastEvent(t("已保存修改", "Changes saved"));
-              }}
-            >
+            <ToneButton size="sm" variant="primary" onClick={() => setSheetOpen(false)}>
               {t("保存变更", "Save changes")}
             </ToneButton>
           </>
@@ -2030,10 +1970,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
       {/* Blocking Dialog — Irreversible public release with clear consequences */}
       <ToneDialog
         open={dialogOpen}
-        onClose={() => {
-          setDialogOpen(false);
-          setLastEvent(t("确认弹窗已关闭", "Dialog dismissed"));
-        }}
+        onClose={() => setDialogOpen(false)}
         locale={locale}
         maxWidth="sm"
         title={t("正式发布 ToneNote v2.4？", "Publish ToneNote v2.4?")}
@@ -2043,14 +1980,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
         )}
         footer={
           <>
-            <ToneButton
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setDialogOpen(false);
-                setLastEvent(t("已取消", "Canceled"));
-              }}
-            >
+            <ToneButton size="sm" variant="secondary" onClick={() => setDialogOpen(false)}>
               {t("取消", "Cancel")}
             </ToneButton>
             <ToneButton
@@ -2060,7 +1990,6 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                 setStatus("ready");
                 setPublished(true);
                 setDialogOpen(false);
-                setLastEvent(t("已正式发布 v2.4", "Published v2.4"));
               }}
             >
               {t("发布 v2.4", "Publish v2.4")}
@@ -2105,7 +2034,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                 ref={fullscreenExitRef}
                 size="sm"
                 variant="secondary"
-                onClick={() => closeFullscreen("button")}
+                onClick={closeFullscreen}
               >
                 <Minimize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{t("退出全屏", "Exit fullscreen")}</span>
@@ -2131,10 +2060,10 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
               />
             </ToneField>
             <div className="flex items-center justify-end gap-2 pt-2">
-              <ToneButton size="sm" variant="secondary" onClick={() => closeFullscreen("button")}>
+              <ToneButton size="sm" variant="secondary" onClick={closeFullscreen}>
                 {t("取消", "Cancel")}
               </ToneButton>
-              <ToneButton size="sm" variant="primary" onClick={() => closeFullscreen("button")}>
+              <ToneButton size="sm" variant="primary" onClick={closeFullscreen}>
                 {t("保存并返回画布", "Save & return")}
               </ToneButton>
             </div>
@@ -2377,7 +2306,7 @@ function UndoDestructiveTopic({
             {!destroyed ? (
               unlockMode === "type" ? (
                 <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-3">
-                  <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                  <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     <span>
                       {t(
                         "输入 {WORKSPACE_TARGET_NAME} 以确认删除",
@@ -2385,11 +2314,6 @@ function UndoDestructiveTopic({
                         { WORKSPACE_TARGET_NAME }
                       )}
                     </span>
-                    {exactMatch ? (
-                      <span className="font-medium text-[var(--tone-success-ink)]">
-                        {t("名称已匹配", "Matched")}
-                      </span>
-                    ) : null}
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <div className="min-w-0 flex-1">

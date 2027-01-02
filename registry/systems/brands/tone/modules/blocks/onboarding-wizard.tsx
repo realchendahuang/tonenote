@@ -85,48 +85,28 @@ export function ToneOnboardingWizardBlock({
     { id: "ready", num: 4, label: isZh ? "完成" : "Ready" },
   ] as const;
 
-  const stepMeta: Record<WizardStep, { title: string; subtitle: string }> = {
-    workspace: {
-      title: isZh ? "创建工作区" : "Create your workspace",
-      subtitle: isZh
-        ? "设置工作区名称、访问域名与默认数据驻留区域。"
-        : "Set your workspace identity, URL slug, and primary data region.",
-    },
-    team: {
-      title: isZh ? "配置团队与成员" : "Configure your team",
-      subtitle: isZh
-        ? "选择默认协作模板并邀请首批协作者加入。"
-        : "Pick a default workflow template and invite initial teammates.",
-    },
-    connect: {
-      title: isZh ? "接入常用服务" : "Connect your tools",
-      subtitle: isZh
-        ? "按需启用代码仓库、告警通知与企业单点登录，稍后可随时调整。"
-        : "Optionally link repositories, alerts, or SSO. You can update these anytime.",
-    },
-    ready: {
-      title: isZh ? "工作区已就绪" : "Workspace ready",
-      subtitle: isZh
-        ? "核对以下基础配置后即可启动工作区。"
-        : "Review your settings below before opening the workspace.",
-    },
+  const stepTitle: Record<WizardStep, string> = {
+    workspace: isZh ? "创建工作区" : "Create workspace",
+    team: isZh ? "配置团队" : "Configure team",
+    connect: isZh ? "接入服务" : "Connect tools",
+    ready: isZh ? "工作区已就绪" : "Workspace ready",
   };
 
   const roleCards = [
     {
       id: "engineering",
-      label: isZh ? "研发与 AI 工作台" : "Engineering & AI",
-      hint: isZh ? "包含需求流、代码评审与模型追踪" : "Issue tracking, reviews, and AI traces",
+      label: isZh ? "研发与 AI" : "Engineering & AI",
+      hint: isZh ? "需求 · 评审 · AI 追踪" : "Issues · Reviews · AI",
     },
     {
       id: "product",
-      label: isZh ? "产品与运营协作" : "Product & Operations",
-      hint: isZh ? "包含路线图、版本发布与客户反馈" : "Roadmaps, releases, and customer triage",
+      label: isZh ? "产品与运营" : "Product & Ops",
+      hint: isZh ? "路线图 · 发布 · 反馈" : "Roadmaps · Releases",
     },
     {
       id: "docs",
-      label: isZh ? "文档与知识库" : "Docs & Knowledge",
-      hint: isZh ? "包含 RFC 评审、技术手册与团队维基" : "RFC reviews, runbooks, and team wiki",
+      label: isZh ? "文档与知识库" : "Docs & Wiki",
+      hint: isZh ? "RFC · 手册 · 维基" : "RFCs · Runbooks · Wiki",
     },
   ] as const;
 
@@ -256,11 +236,8 @@ export function ToneOnboardingWizardBlock({
               }}
               className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
             >
-              {stepMeta[step].title}
+              {stepTitle[step]}
             </HeadingTag>
-            <p className="mt-1.5 text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-snug)] text-[var(--tone-ink-muted)]">
-              {stepMeta[step].subtitle}
-            </p>
           </div>
 
           {step === "workspace" && (
@@ -413,11 +390,11 @@ export function ToneOnboardingWizardBlock({
                 </div>
               </div>
 
-              <ToneField label={isZh ? "邀请首批协作者" : "Invite teammates"}>
+              <ToneField label={isZh ? "邀请成员" : "Invite teammates"}>
                 <ToneTagInput
                   value={invites}
                   onChange={setInvites}
-                  placeholder={isZh ? "输入邮箱并按回车" : "Type email and press Enter"}
+                  placeholder={isZh ? "添加邮箱…" : "Add email…"}
                   locale={activeLocale}
                 />
               </ToneField>
@@ -440,23 +417,17 @@ export function ToneOnboardingWizardBlock({
                   {
                     key: "github" as const,
                     title: "GitHub",
-                    desc: isZh
-                      ? "同步仓库提交、分支与拉取请求状态。"
-                      : "Sync commits, branches, and pull request status.",
+                    desc: isZh ? "提交与 PR" : "Commits & PRs",
                   },
                   {
                     key: "slack" as const,
                     title: "Slack",
-                    desc: isZh
-                      ? "将评论提及与发布摘要推送至指定频道。"
-                      : "Route mentions and release summaries to channels.",
+                    desc: isZh ? "频道提醒" : "Channel alerts",
                   },
                   {
                     key: "sso" as const,
-                    title: isZh ? "企业单点登录" : "Enterprise SSO",
-                    desc: isZh
-                      ? "启用 SAML 2.0 或 OIDC 统一身份认证。"
-                      : "Require SAML 2.0 or OIDC sign-in for members.",
+                    title: isZh ? "企业 SSO" : "Enterprise SSO",
+                    desc: "SAML 2.0 / OIDC",
                   },
                 ].map((item) => (
                   <div

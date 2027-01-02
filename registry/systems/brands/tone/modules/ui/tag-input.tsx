@@ -308,14 +308,14 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
             }}
             placeholder={
               value.length === 0
-                ? (placeholder ?? (isZh ? "输入标签后回车..." : "Type tag and press Enter..."))
+                ? (placeholder ?? (isZh ? "添加标签…" : "Add tag…"))
                 : value.length >= maxTags
                   ? isZh
                     ? `已达上限 ${maxTags}`
                     : `Max ${maxTags}`
                   : isZh
-                    ? "添加..."
-                    : "Add..."
+                    ? "添加…"
+                    : "Add…"
             }
             className="tone-input-focus min-w-[88px] flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed sm:text-[length:var(--tone-text-caption)]"
           />

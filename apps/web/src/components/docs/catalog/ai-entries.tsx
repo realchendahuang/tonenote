@@ -165,10 +165,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-lg space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          handbook-review
-        </span>
+      <div className="flex justify-end">
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -186,48 +183,18 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           role="user"
           author={t("林知遥", "Zhiyao Lin")}
           timestamp="14:02"
-          content={t(
-            "帮我整理一下今天产品评审会的核心结论和下一步待办。",
-            "Summarize today's product review key decisions and next steps."
-          )}
+          content={t("生成修订摘要与上线检查结论", "Synthesize review summary and rollout notes")}
         />
         <ToneChatMessage
           role="assistant"
           author="Tone Assistant"
           timestamp="14:02"
           streaming={streaming}
-          copyText="1. Simplified onboarding copy. 2. Dark mode contrast verified. 3. Release scheduled for Friday."
+          copyText="Complete QA checks before Friday's release."
           content={
-            streaming ? (
-              t(
-                "整理会议纪要：已确定精简首页说明文案、统一深色模式细节，接下来生成行动清单…",
-                "Summarizing review notes: simplified homepage copy and dark mode polish, drafting action items…"
-              )
-            ) : (
-              <div className="space-y-1.5">
-                <p>{t("本次评审共确认 3 项结论：", "Key decisions from today's review:")}</p>
-                <ul className="list-disc space-y-1 ps-4 text-[var(--tone-ink-secondary)]">
-                  <li>
-                    {t(
-                      "精简首页与引导文案，去掉生僻技术词",
-                      "Simplify onboarding copy for clarity"
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "统一深浅色卡片层级与移动端间距",
-                      "Align dark-mode surface hierarchy on mobile"
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "本周五前完成回归测试并发布上线",
-                      "Complete QA checks before Friday's release"
-                    )}
-                  </li>
-                </ul>
-              </div>
-            )
+            streaming
+              ? t("精简首页与引导文案，去掉生僻技术词", "Simplify onboarding copy for clarity")
+              : t("本周五前完成回归测试并发布上线", "Complete QA checks before Friday's release")
           }
         />
       </div>
@@ -380,7 +347,6 @@ function AgentPlanCardDemo({ locale }: { locale: Locale }) {
 }
 
 function ModelSwitcherDemo({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-blocks", locale);
   const tMeta = useLocaleCopy("components-meta", locale);
   const [model, setModel] = React.useState("claude-sonnet-4.5");
   const [params, setParams] = React.useState<ToneModelParams>({
@@ -401,33 +367,18 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
     [tMeta]
   );
 
-  const selected = models.find((m) => m.value === model) ?? models[0];
-
   return (
-    <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToneModelSwitcher
-          models={models}
-          value={model}
-          onValueChange={setModel}
-          params={params}
-          onParamsChange={setParams}
-          showParams
-          searchable
-          locale={locale}
-        />
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {selected.contextWindow} ctx
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        <span>{selected.provider}</span>
-        <div className="flex items-center gap-2">
-          <span>temp {(params.temperature ?? 0.3).toFixed(1)}</span>
-          <span>·</span>
-          <span>{params.reasoning ? t("推理已开", "reasoning on") : t("直接回答", "direct")}</span>
-        </div>
-      </div>
+    <div className="flex justify-center">
+      <ToneModelSwitcher
+        models={models}
+        value={model}
+        onValueChange={setModel}
+        params={params}
+        onParamsChange={setParams}
+        showParams
+        searchable
+        locale={locale}
+      />
     </div>
   );
 }
@@ -553,7 +504,6 @@ const ARTIFACT_HUNKS_V2: readonly ToneDiffHunk[] = [
 
 function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [downloadNote, setDownloadNote] = React.useState<string | null>(null);
 
   const versions = React.useMemo<ToneArtifactVersion[]>(
     () => [
@@ -561,7 +511,6 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         id: "v1",
         label: "v1",
         timestamp: "14:06",
-        summary: t("初始同步读数卡", "Initial sync readout card"),
         filename: "sync-status-card.tsx",
         language: "tsx",
         code: ARTIFACT_CODE_V1,
@@ -585,7 +534,6 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         id: "v2",
         label: "v2",
         timestamp: "14:12",
-        summary: t("补充区域、可用率与文档分项指标", "Added region, uptime & docs breakdown"),
         filename: "sync-status-card.tsx",
         language: "tsx",
         code: ARTIFACT_CODE_V2,
@@ -639,7 +587,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full">
       <ToneArtifactCanvas
         title={t("同步状态卡片", "Sync Status Card")}
         typeLabel="React TSX"
@@ -647,15 +595,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         defaultVersionId="v2"
         defaultViewMode="preview"
         locale={locale}
-        onDownload={(_content, filename) =>
-          setDownloadNote(t("已导出 {filename}", "Exported {filename}", { filename }))
-        }
       />
-      {downloadNote ? (
-        <div className="text-end font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {downloadNote}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -673,14 +613,6 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
         "方案 A：直接在 SQL 查询中为 `workspace_id, updated_at` 建复合索引，可将 P95 从 420ms 降至 38ms。",
         "Option A: Add a composite index on (workspace_id, updated_at) to cut P95 from 420ms to 38ms."
       ),
-      followUp: t(
-        "请给出方案 A 对应的复合索引语句。",
-        "Share the composite index statement for Option A."
-      ),
-      followUpReply: t(
-        "在线创建复合索引：\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);",
-        "Create the index online:\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);"
-      ),
       copySql:
         "CREATE INDEX CONCURRENTLY idx_doc_rev_ws_ts ON doc_revisions (workspace_id, updated_at DESC);",
     },
@@ -690,14 +622,6 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
         "方案 B：在复合索引基础上增加游标分页（keyset pagination），彻底消除深翻页的 OFFSET 全表扫描。",
         "Option B: Pair the composite index with keyset pagination to eliminate deep OFFSET scans."
       ),
-      followUp: t(
-        "请给出方案 B 对应的迁移 SQL 与回滚语句。",
-        "Share the migration SQL and rollback statement for Option B."
-      ),
-      followUpReply: t(
-        "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。",
-        "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY."
-      ),
       copySql:
         "CREATE INDEX CONCURRENTLY idx_doc_rev_ws_cursor ON doc_revisions (workspace_id, updated_at DESC, id DESC);",
     },
@@ -706,14 +630,6 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       reply: t(
         "方案 C：结合读写分离与只读副本路由，把修订检索查询从主库剥离，同时保留事务一致性。",
         "Option C: Route read-heavy revision queries to a replica while keeping writes isolated."
-      ),
-      followUp: t(
-        "方案 C 的只读副本延迟保护阈值怎么设置？",
-        "What replication lag threshold should Option C enforce?"
-      ),
-      followUpReply: t(
-        "建议副本复制延迟超过 150ms 时自动回退主库，并在网关响应头透出 X-Read-Source 便于排查。",
-        "Fallback to primary when replica lag exceeds 150ms, and emit X-Read-Source for tracing."
       ),
       copySql: "SET replica_lag_fallback_ms = 150;",
     },
@@ -739,7 +655,7 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       author: ALDER_AI_MODELS[0].label,
       timestamp: "09:14",
       content: activeBranch.reply,
-      copyText: activeBranch.reply,
+      copyText: activeBranch.copySql,
       feedback: feedbackMap.m2 ?? null,
       branch: {
         current: branchIdx,
@@ -749,25 +665,9 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       onRegenerate: () => setBranchIdx((cur) => (cur % branches.length) + 1),
       meta: (
         <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("预估 {ms}ms", "est. {ms}ms", { ms: activeBranch.latencyMs })}
+          {activeBranch.latencyMs}ms
         </span>
       ),
-    },
-    {
-      id: "m3",
-      role: "user",
-      author: leadAuthor,
-      timestamp: "09:16",
-      content: activeBranch.followUp,
-    },
-    {
-      id: "m4",
-      role: "assistant",
-      author: ALDER_AI_MODELS[0].label,
-      timestamp: "09:16",
-      feedback: feedbackMap.m4 ?? null,
-      copyText: activeBranch.copySql,
-      content: activeBranch.followUpReply,
     },
   ];
 
@@ -947,19 +847,11 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
               title: t("文档同步协议 v3.4 — ToneNote", "Doc Sync Spec v3.4 — ToneNote"),
               domain: "tonenote.app",
               url: "https://tonenote.app/docs/sync-protocol",
-              snippet: t(
-                "列表接口统一返回不透明游标，单页上限 100 条。",
-                "List endpoints return opaque keyset cursors capped at 100 rows."
-              ),
             },
             {
               title: t("弱网重连防抖说明 — ToneNote 指南", "Reconnect Debounce Guide — ToneNote"),
               domain: "handbook.tonenote.app",
               url: "https://handbook.tonenote.app/guides/offline",
-              snippet: t(
-                "断线后静默等待 90 秒自动重试，减少打断写作。",
-                "Waits 90 seconds before surfacing the offline banner."
-              ),
             },
           ]}
           locale={locale}
@@ -990,7 +882,6 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
       id: "sys",
       category: "system",
       label: t("空间写作规范与术语约束", "Workspace rules & glossary"),
-      detail: t("docs-rules.md · 已固定", "docs-rules.md · pinned"),
       tokens: 6400,
       enabled: true,
       pinned: true,
@@ -1000,7 +891,6 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
       id: "f1",
       category: "file",
       label: "handbook/sync-protocol.md",
-      detail: t("当前编辑文档", "Active doc"),
       tokens: 28600,
       enabled: true,
       priority: "high",
@@ -1009,7 +899,6 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
       id: "hist",
       category: "history",
       label: t("历史审校讨论 (18 轮)", "Review history (18 turns)"),
-      detail: t("可压缩摘要", "Compactable"),
       tokens: 46200,
       enabled: true,
       priority: "normal",
@@ -1018,7 +907,6 @@ function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
       id: "tool",
       category: "tool",
       label: t("外链巡检输出日志", "Link audit log"),
-      detail: t("低优先级 · 可裁剪", "Low priority · prunable"),
       tokens: 18400,
       enabled: true,
       priority: "low",
@@ -1821,8 +1709,8 @@ export function Example() {
               excerpt: resolveLocaleCopy(
                 locale,
                 "components-blocks",
-                "列表接口统一返回不透明游标，按更新时间倒序并限制单页 100 条。",
-                "List endpoints return opaque keyset cursors sorted by updated_at desc, capped at 100 rows."
+                "游标上限 100",
+                "100-row cap"
               ),
               confidence: 0.95,
             },
@@ -1839,8 +1727,8 @@ export function Example() {
               excerpt: resolveLocaleCopy(
                 locale,
                 "components-blocks",
-                "断网切换时先等待 90 秒静默重连，避免频繁弹出提示打断写作。",
-                "Waits 90 seconds for silent reconnect during brief drops to keep writing calm."
+                "弱网静默重连",
+                "Silent reconnect"
               ),
               confidence: 0.92,
             },
@@ -2320,12 +2208,7 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="flex flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-4">
         <ToneThinkingShimmer
-          text={resolveLocaleCopy(
-            locale,
-            "components-blocks",
-            "正在检索组件契约与对比度指标…",
-            "Checking component contracts and contrast ratios…"
-          )}
+          text={`${resolveLocaleCopy(locale, "components-blocks", "思考中", "Thinking")}…`}
         />
       </div>
     ),

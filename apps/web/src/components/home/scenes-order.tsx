@@ -221,34 +221,23 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
               style={{ padding: "var(--tone-row-py) var(--tone-card-p)" }}
               className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] transition-[padding] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]"
             >
-              <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("本周事项", "This week")}
+              <span
+                dir="ltr"
+                className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]"
+              >
+                {rowHeightPx}px
               </span>
 
-              <ToneButton size="sm" variant="secondary" sound={false} onClick={toggleDoneSelected}>
-                <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span className="inline-grid text-start">
-                  <span
-                    aria-hidden={!isSelectedDone || undefined}
-                    className={
-                      isSelectedDone
-                        ? "col-start-1 row-start-1"
-                        : "invisible col-start-1 row-start-1"
-                    }
-                  >
-                    {t("已完成", "Done")}
-                  </span>
-                  <span
-                    aria-hidden={isSelectedDone || undefined}
-                    className={
-                      isSelectedDone
-                        ? "invisible col-start-1 row-start-1"
-                        : "col-start-1 row-start-1"
-                    }
-                  >
-                    {t("标记完成", "Mark done")}
-                  </span>
-                </span>
+              <ToneButton
+                size="icon-sm"
+                variant={isSelectedDone ? "primary" : "secondary"}
+                sound={false}
+                aria-pressed={isSelectedDone}
+                aria-label={isSelectedDone ? t("已完成", "Done") : t("标记完成", "Mark done")}
+                title={isSelectedDone ? t("已完成", "Done") : t("标记完成", "Mark done")}
+                onClick={toggleDoneSelected}
+              >
+                <Check size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </ToneButton>
             </div>
 
@@ -319,13 +308,31 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
             options={[
               {
                 value: "dark",
-                label: t("深色", "Dark"),
-                icon: <Moon size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                label: (
+                  <>
+                    <Moon
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">{t("深色", "Dark")}</span>
+                  </>
+                ),
               },
               {
                 value: "light",
-                label: t("浅色", "Light"),
-                icon: <Sun size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                label: (
+                  <>
+                    <Sun
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">{t("浅色", "Light")}</span>
+                  </>
+                ),
               },
             ]}
           />
@@ -365,8 +372,6 @@ interface MiniInboxItem {
   readonly titleEn: string;
   readonly senderZh: string;
   readonly senderEn: string;
-  readonly noteZh: string;
-  readonly noteEn: string;
   readonly timeZh: string;
   readonly timeEn: string;
   readonly unread: boolean;
@@ -379,8 +384,6 @@ const MINI_INBOX_ITEMS: ReadonlyArray<MiniInboxItem> = [
     titleEn: "Design review",
     senderZh: "林溪",
     senderEn: "Lin",
-    noteZh: "首页视觉稿已更新，周四下午一起过一遍细节。",
-    noteEn: "Updated the homepage mockups for Thursday's walkthrough.",
     timeZh: "14:20",
     timeEn: "14:20",
     unread: true,
@@ -391,8 +394,6 @@ const MINI_INBOX_ITEMS: ReadonlyArray<MiniInboxItem> = [
     titleEn: "Q4 plan",
     senderZh: "陈默",
     senderEn: "Chen",
-    noteZh: "第四季度排期表已同步到共享目录，请确认负责项。",
-    noteEn: "Q4 schedule is in the shared folder—please confirm owners.",
     timeZh: "11:05",
     timeEn: "11:05",
     unread: true,
@@ -403,8 +404,6 @@ const MINI_INBOX_ITEMS: ReadonlyArray<MiniInboxItem> = [
     titleEn: "Launch list",
     senderZh: "周安",
     senderEn: "Zhou",
-    noteZh: "上线前检查项全部勾选完毕，随时可以切换流量。",
-    noteEn: "All pre-launch checks are signed off and ready to roll out.",
     timeZh: "昨天",
     timeEn: "Yesterday",
     unread: false,
@@ -598,15 +597,16 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
           </div>
 
           <ToneButton
-            size="sm"
+            size="icon-sm"
             variant="secondary"
             loading={isLoading}
             sound={false}
+            aria-label={t("刷新", "Reload")}
+            title={t("刷新", "Reload")}
             onClick={handleReload}
             className="shrink-0"
           >
-            <RefreshCw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{t("刷新", "Reload")}</span>
+            <RefreshCw size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </ToneButton>
         </div>
 
@@ -683,19 +683,19 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
                       <ToneButton
-                        size="xs"
+                        size="icon-xs"
                         variant="secondary"
                         sound={false}
+                        aria-label={t("返回", "Back")}
+                        title={t("返回", "Back")}
                         onClick={handlePopBack}
-                        className="tone-touch-target"
                       >
                         <ArrowLeft
-                          size={12}
+                          size={13}
                           strokeWidth={TONE_ICON_STROKE}
                           absoluteStrokeWidth
                           className="tone-rtl-flip"
                         />
-                        <span>{t("返回", "Back")}</span>
                       </ToneButton>
                       <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {t(activeItem.timeZh, activeItem.timeEn)}
@@ -703,12 +703,13 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                     </div>
 
                     <div className="flex h-[180px] flex-col justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                           {t(activeItem.titleZh, activeItem.titleEn)}
                         </div>
-                        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                          {t(activeItem.noteZh, activeItem.noteEn)}
+                        <div aria-hidden="true" className="space-y-2 pt-0.5">
+                          <div className="h-2.5 w-4/5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]" />
+                          <div className="h-2.5 w-3/5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)]" />
                         </div>
                       </div>
 
@@ -723,8 +724,11 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                 ) : route === "inbox" ? (
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
-                      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                        {t("收件箱", "Inbox")}
+                      <span
+                        dir="ltr"
+                        className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]"
+                      >
+                        0{visibleInbox.length}
                       </span>
                       <ToneButton
                         size="xs"
@@ -790,8 +794,11 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                 ) : route === "docs" ? (
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
-                      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                        {t("文档", "Docs")}
+                      <span
+                        dir="ltr"
+                        className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]"
+                      >
+                        0{MINI_DOCS.length}
                       </span>
                     </div>
                     <div className="h-[180px] divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
@@ -813,8 +820,11 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                 ) : (
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
-                      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                        {t("成员", "Team")}
+                      <span
+                        dir="ltr"
+                        className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]"
+                      >
+                        0{MINI_TEAM.length}
                       </span>
                     </div>
                     <div className="h-[180px] divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
@@ -1106,13 +1116,16 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
       <div className="relative flex min-h-[268px] min-w-0 flex-col justify-center p-5 sm:p-8">
         <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
           {items.length === 0 ? (
-            <div className="flex h-[180px] flex-col items-center justify-center gap-3 px-4 text-center">
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t("已全部归档", "All archived")}
-              </span>
-              <ToneButton size="sm" variant="secondary" sound={false} onClick={handleRestoreAll}>
-                <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{t("恢复全部", "Restore all")}</span>
+            <div className="flex h-[180px] flex-col items-center justify-center px-4 text-center">
+              <ToneButton
+                size="icon-sm"
+                variant="secondary"
+                sound={false}
+                aria-label={t("恢复全部", "Restore all")}
+                title={t("恢复全部", "Restore all")}
+                onClick={handleRestoreAll}
+              >
+                <RotateCcw size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </ToneButton>
             </div>
           ) : (
@@ -1138,14 +1151,15 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
                     </div>
 
                     <ToneButton
-                      size="xs"
+                      size="icon-xs"
                       variant="secondary"
                       sound={false}
+                      aria-label={t("归档", "Archive")}
+                      title={t("归档", "Archive")}
                       onClick={() => handleArchiveItem(item, idx)}
-                      className="tone-touch-target shrink-0"
+                      className="shrink-0"
                     >
-                      <Archive size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      <span>{t("归档", "Archive")}</span>
+                      <Archive size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </ToneButton>
                   </motion.div>
                 ))}
@@ -1170,25 +1184,22 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex min-w-0 items-center gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                   <span className="truncate font-medium">
-                    {t("已归档「{titleZh}」", 'Archived "{titleEn}"', {
-                      titleZh: t(undoBanner.item.titleZh, undoBanner.item.titleEn),
-                      titleEn: t(undoBanner.item.titleZh, undoBanner.item.titleEn),
-                    })}
+                    {t(undoBanner.item.titleZh, undoBanner.item.titleEn)}
                   </span>
-                  <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <span className="tone-tabular shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {(undoBanner.remainingMs / 1000).toFixed(1)}s
                   </span>
                 </div>
 
                 <ToneButton
-                  size="xs"
+                  size="icon-xs"
                   variant="primary"
                   sound={false}
+                  aria-label={t("撤销", "Undo")}
+                  title={t("撤销", "Undo")}
                   onClick={handleUndoArchive}
-                  className="tone-touch-target"
                 >
-                  <Undo2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{t("撤销", "Undo")}</span>
+                  <Undo2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </ToneButton>
               </div>
 

@@ -971,13 +971,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                     </ToneCardAction>
                   ) : null}
                 </ToneCardHeader>
-                <ToneCardContent data-slot="card-content" className="space-y-3">
-                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                    {t(
-                      "每个子部件独立组合，增删插槽无需修改组件源码或堆叠布尔参数。",
-                      "Each sub-part composes independently—adding or removing slots requires zero new boolean props."
-                    )}
-                  </p>
+                <ToneCardContent data-slot="card-content">
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       "card",
@@ -1216,16 +1210,13 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
               </button>
 
               <ToneCollapse open={panelOpen} innerClassName="pt-3">
-                <p
+                <div
                   data-slot="panel-content"
                   data-state={panelOpen ? "open" : "closed"}
-                  className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]"
+                  className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]"
                 >
-                  {t(
-                    "面板边框、禁用透明度与图标旋转完全由 data-state 与 data-invalid 驱动。",
-                    "Border emphasis, disabled dimming, and chevron rotation are driven purely by data-state and data-invalid."
-                  )}
-                </p>
+                  HMAC-SHA256 · X-Tone-Signature
+                </div>
               </ToneCollapse>
             </div>
 
@@ -1781,7 +1772,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                       ? t("安全提交：{value}", "Submitted cleanly: {value}", {
                           value: imeLog.value,
                         })
-                      : t("按 Enter 验证提交保护", "Press Enter to verify guard")}
+                      : null}
                 </div>
               </div>
             </div>
@@ -1969,8 +1960,6 @@ interface PlatformSpec {
   tabZh: string;
   tabEn: string;
   fileName: string;
-  rulesZh: readonly string[];
-  rulesEn: readonly string[];
   endpoints: ReadonlyArray<{ labelZh: string; labelEn: string; href: string }>;
   snippet: string;
 }
@@ -1981,18 +1970,6 @@ const PLATFORM_SPECS: ReadonlyArray<PlatformSpec> = [
     tabZh: "Web · Tailwind",
     tabEn: "Web · Tailwind",
     fileName: "shadcn CLI + tokens.css",
-    rulesZh: [
-      "base.json 注入中性色阶（#ffffff / #0a0a0b）、三档密度与 G² 圆角",
-      "L1–L4 按需源码安装进 src/components/ui/",
-      "静态预设 themes/<preset>.json 与离线 tone.mjs theme 派生双模主题",
-      "基于 @base-ui/react，内置键盘导航与 ARIA 语义",
-    ],
-    rulesEn: [
-      "base.json installs neutral tokens (#ffffff / #0a0a0b), 3-tier density & G² radii",
-      "L1–L4 copy clean source directly into src/components/ui/",
-      "Static themes/<preset>.json or offline tone.mjs theme derives AA pairs",
-      "Built on @base-ui/react with keyboard & ARIA semantics",
-    ],
     endpoints: [
       { labelZh: "Registry 清单", labelEn: "Registry Index", href: "/r/tone/registry.json" },
       { labelZh: "基础 Token 包", labelEn: "Base Tokens", href: "/r/tone/base.json" },
@@ -2016,18 +1993,6 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
     tabZh: "iOS 26 · SwiftUI",
     tabEn: "iOS 26 · SwiftUI",
     fileName: "ToneTokens.swift · packages/native-swift",
-    rulesZh: [
-      "UIColor / NSColor 动态 trait 自动切换明暗 sRGB",
-      "容器圆角统一 .continuous 超椭圆曲率，浮层桥接 .glassEffect()",
-      "独立 SwiftPM 原生 GenUI 包（packages/native-swift）内置 59 个 SwiftUI 组件与 Flat Element Map 渲染器",
-      "微声反馈 1:1 映射 UIFeedbackGenerator，明暗语义与 Web 零漂移",
-    ],
-    rulesEn: [
-      "Dynamic UIColor/NSColor traits switch light/dark sRGB",
-      "Surfaces use .continuous corners; floating chrome bridges .glassEffect()",
-      "Standalone SwiftPM GenUI package (packages/native-swift) ships 59 SwiftUI components & Flat Element Map renderer",
-      "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity",
-    ],
     endpoints: [
       {
         labelZh: "SwiftUI Token 文件",
@@ -2058,18 +2023,6 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     tabZh: "Android · Compose",
     tabEn: "Android · Compose",
     fileName: "ToneTheme.kt · packages/native-kotlin",
-    rulesZh: [
-      "导出 Material 3 light/dark ColorScheme 与 ToneTokens.Radius.concentricRadius()",
-      "API 31+ 启用 RenderEffect 浮层模糊，低版本退回实色",
-      "独立 Gradle Compose GenUI 包（packages/native-kotlin），经 Skiko 浅暗渲染测试",
-      "触觉反馈桥接 Compose HapticFeedbackType，与 Web 语义状态保持一致",
-    ],
-    rulesEn: [
-      "Exports M3 light/dark ColorScheme & concentricRadius() helper",
-      "RenderEffect blur on API 31+; solid opaque fallback below",
-      "Standalone Gradle Compose GenUI package (packages/native-kotlin) verified under Light/Dark Skiko rendering",
-      "Tactile cues map directly to Compose HapticFeedbackType",
-    ],
     endpoints: [
       {
         labelZh: "Compose 主题文件",
@@ -2102,18 +2055,6 @@ fun ToneActionCard(spec: ToneSpec) {
     tabZh: "微信小程序 · WXSS",
     tabEn: "WeChat Mini Program",
     fileName: "tone.wxss · packages/native-miniprogram",
-    rulesZh: [
-      "page 节点注入 --tone-*，自动响应深色媒体查询并内置 .tone-dark 手动切换",
-      "提供 .tone-card、.tone-optical-grid 与安全区变量，app.wxss 首行 @import 生效",
-      "独立微信小程序 GenUI 包（packages/native-miniprogram），支持原生组件与双向数据绑定",
-      "零构建插件依赖，可直接消费同一份 ToneSpec JSON 驱动动态卡片",
-    ],
-    rulesEn: [
-      "Declares --tone-* on page with dark-mode media & .tone-dark toggle",
-      "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import",
-      "Standalone Mini Program GenUI package (packages/native-miniprogram) with native components & state binding",
-      "Zero build plugin required; renders the same declarative ToneSpec JSON",
-    ],
     endpoints: [
       { labelZh: "小程序样式表", labelEn: "WXSS Styles", href: "/r/tone/native/tone.wxss" },
       {
@@ -2140,18 +2081,6 @@ fun ToneActionCard(spec: ToneSpec) {
     tabZh: "DTCG · Figma",
     tabEn: "DTCG · Figma",
     fileName: "tokens.json · figma-variables.json",
-    rulesZh: [
-      "遵循 W3C DTCG 2025.10 与 Figma Variables 双模式导出，支持 Style Dictionary 流水线",
-      "VitePress / Astro Starlight / Fumadocs 零硬编码语义主题桥接",
-      "Flutter M3、React Native / NativeWind 与鸿蒙 ArkTS 同源令牌桥接",
-      "2025.10 交换标准 + Light/Dark Mode 与 codeSyntax",
-    ],
-    rulesEn: [
-      "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines",
-      "Zero-hex semantic CSS bridges for VitePress, Starlight & Fumadocs",
-      "Single-source Flutter M3, React Native / NativeWind & HarmonyOS ArkTS bridges",
-      "2025.10 exchange standard + Light/Dark modes & codeSyntax",
-    ],
     endpoints: [
       { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
       {
@@ -2249,56 +2178,31 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame bare id="platform-delivery" label={t("跨端接入", "Delivery")}>
         <div className="grid min-w-0 grid-cols-1 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          {/* Top: Platform Native Adaptation Rules + Direct Endpoint Links */}
-          <div className="flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-5">
-            <div className="space-y-2.5">
-              <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("平台适配要点", "Platform notes")}
-              </div>
-              <ul className="space-y-2 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                {current.rulesZh.map((ruleZh, idx) => {
-                  const ruleEn = current.rulesEn[idx] ?? ruleZh;
-                  return (
-                    <li key={ruleEn} className="flex items-start gap-2">
-                      <Check
-                        size={14}
-                        strokeWidth={TONE_ICON_STROKE}
-                        absoluteStrokeWidth
-                        aria-hidden="true"
-                        className="mt-1 shrink-0 text-[var(--tone-ink-muted)]"
-                      />
-                      <span className="min-w-0">{t(ruleZh, ruleEn)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-3">
-              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                {t("直接访问", "Resources")}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {current.endpoints.map((ep) => (
-                  <a
-                    key={ep.href}
-                    href={ep.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={ep.href}
-                    className="tone-touch-target tone-focus inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
-                  >
-                    <span className="truncate">{t(ep.labelZh, ep.labelEn)}</span>
-                    <ExternalLink
-                      size={12}
-                      strokeWidth={TONE_ICON_STROKE}
-                      absoluteStrokeWidth
-                      aria-hidden="true"
-                      className="shrink-0"
-                    />
-                  </a>
-                ))}
-              </div>
+          {/* Top: Direct Endpoint Links */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+            <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+              {t("直接访问", "Resources")}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {current.endpoints.map((ep) => (
+                <a
+                  key={ep.href}
+                  href={ep.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={ep.href}
+                  className="tone-touch-target tone-focus inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
+                >
+                  <span className="truncate">{t(ep.labelZh, ep.labelEn)}</span>
+                  <ExternalLink
+                    size={12}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                    className="shrink-0"
+                  />
+                </a>
+              ))}
             </div>
           </div>
 
@@ -2570,7 +2474,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
     GenUiSpecTab,
     {
       badge: string;
-      items: ReadonlyArray<{ title: string; spec: string; detail: string }>;
+      items: ReadonlyArray<{ title: string; spec: string }>;
       contractCmd: string;
     }
   > = {
@@ -2580,34 +2484,18 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
         {
           title: t("紧凑目录与分组 Prompt", "Compact Grouped Prompt"),
           spec: "toneCatalog.prompt({ includeGroups })",
-          detail: t(
-            "8 大分组 59 组件单一真源；Core 26 组件仅 ~2.2K tokens，比完整 JSON Schema 省 ~68%。",
-            "59 components across 8 groups from one source; Core-26 prompts take ~2.2K tokens (~68% smaller than full JSON Schema)."
-          ),
         },
         {
           title: t("流式防闪烁与自愈", "Anti-Flicker & Self-Healing"),
           spec: "lastValidChildren · createToneRepairStream",
-          detail: t(
-            "单节点错误边界隔离并保留最近合法子树，遇截断或非法字段自动增量修补，不闪白屏。",
-            "Per-node error boundaries keep last valid children while repair streams patch malformed chunks without blank flashes."
-          ),
         },
         {
           title: t("用户输入防覆写", "User-Input Preservation"),
           spec: "dirtyPaths · resetDirtyPaths()",
-          detail: t(
-            "用户已编辑的表单路径记入 dirtyPaths，后续流式状态补丁自动跳过该分支，直至显式重置。",
-            "Paths modified by users are tracked in dirtyPaths so incoming stream state patches never clobber in-progress input."
-          ),
         },
         {
           title: t("安全硬拦截", "Zero-Trust Guardrails"),
           spec: "isForbiddenObjectKey · isSafeCatalogUrl",
-          detail: t(
-            "统一阻断 __proto__/constructor、javascript:/data: URL、inline on* 与模型可控正则 ReDoS。",
-            "Blocks __proto__/constructor pollution, javascript:/data: URLs, inline on* handlers, and model-authored ReDoS patterns."
-          ),
         },
       ],
       contractCmd:
@@ -2619,34 +2507,18 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
         {
           title: t("对话内嵌 HITL 闭环", "In-Chat HITL Loop"),
           spec: "ToneGenUIMessage · present / prompt",
-          detail: t(
-            "present 展示卡片、prompt 收集表单并回传结构化回执。",
-            "present renders cards; prompt collects structured receipts."
-          ),
         },
         {
           title: t("高危动作强制人工审批", "Fail-Closed Destructive Gate"),
           spec: "risk: destructive · ticketOnlyApprovalGate",
-          detail: t(
-            "高危动作按 action + 参数绑定一次性审批票据，并发调用绝不静默放行。",
-            "Destructive actions require a single-use approval ticket bound to action and params — zero silent auto-approval."
-          ),
         },
         {
           title: t("W3C WebMCP 表面桥接", "W3C WebMCP Surface Bridge"),
           spec: "agent={toneAgent} · setField / validateForm",
-          detail: t(
-            "向浏览器 Agent 暴露结构化绑定字段、表单校验与动作清单，与人类操作共享同一状态源。",
-            "Exposes bound fields, form validation, and declared actions to browser agents on the same state store as humans."
-          ),
         },
         {
           title: t("100% 离线零遥测 DevTools", "100% Offline DevTools"),
           spec: "ToneGenUIDevtools · 0 CDN · 0 Telemetry",
-          detail: t(
-            "实时回放流式补丁、审查状态树与事件总线，零外部 CDN 与零 postinstall 遥测。",
-            "Inspects live specs, stream patches, state trees, and event bus fully offline with zero CDN or postinstall scripts."
-          ),
         },
       ],
       contractCmd:
@@ -2658,34 +2530,18 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
         {
           title: t("OpenUI 4 层零强依赖兼容", "OpenUI 4-Layer Compatibility"),
           spec: "createToneOpenUILibrary · fromOpenUIParseResult",
-          detail: t(
-            "3 行把 59 React 或 38 Vue SFC 注入 @openuidev/{react,vue}-lang，或零改 Prompt 迁移存量 OpenUI 应用。",
-            "Inject 59 React or 38 Vue SFCs into @openuidev/{react,vue}-lang in 3 lines, or migrate ParseResult with zero prompt edits."
-          ),
         },
         {
           title: t("AG-UI 零依赖 SSE 适配", "AG-UI Zero-Dep SSE"),
           spec: "createToneAgUiAdapter · STATE_DELTA",
-          detail: t(
-            "直连 LangGraph、CopilotKit、Mastra、ADK 事件流，内置工具参数前缀去重与断帧容错。",
-            "Consumes LangGraph, CopilotKit, Mastra, and ADK SSE streams with tool-arg dedup and split-frame recovery."
-          ),
         },
         {
           title: t("Google A2UI 1.0 双向桥", "Google A2UI 1.0 Bridge"),
           spec: "createToneA2UIAdapter · a2ui-catalog.json",
-          detail: t(
-            "支持多 Surface 隔离渲染（createSurface / updateComponents / updateDataModel）并回传标准 userAction。",
-            "Multi-surface isolated rendering (createSurface / updateComponents / updateDataModel) with standard userAction output."
-          ),
         },
         {
           title: t("8 路 IM/Email 与三端原生", "8 IM/Email Channels & Native"),
           spec: "createToneChannelEngine · Swift / Kotlin / MP",
-          detail: t(
-            "同一 ToneSpec 编译飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新卡片及三端 59 原生组件。",
-            "Compiles one ToneSpec to 8 IM/Email channels (zero-LLM in-place updates) plus 59-comp SwiftUI, Compose & Mini Program."
-          ),
         },
       ],
       contractCmd:
@@ -2945,13 +2801,8 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                 key={item.title}
                 className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]"
               >
-                <div className="space-y-1.5">
-                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {item.title}
-                  </div>
-                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
-                    {item.detail}
-                  </p>
+                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {item.title}
                 </div>
                 <code className="block truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {item.spec}

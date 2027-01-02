@@ -192,15 +192,15 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           const msg =
             first.reason === "accept"
               ? isZh
-                ? `不支持的文件格式：${first.file.name}`
-                : `Unsupported file type: ${first.file.name}`
+                ? `格式不支持：${first.file.name}`
+                : `Unsupported format: ${first.file.name}`
               : first.reason === "maxSize"
                 ? isZh
-                  ? `${first.file.name} 超过大小上限 (${formatMaxBytes(maxSizeBytes!)})`
+                  ? `${first.file.name} 超过 ${formatMaxBytes(maxSizeBytes!)}`
                   : `${first.file.name} exceeds ${formatMaxBytes(maxSizeBytes!)}`
                 : isZh
-                  ? `最多仅支持上传 ${maxFiles} 个文件`
-                  : `Maximum ${maxFiles} files allowed`;
+                  ? `最多 ${maxFiles} 个文件`
+                  : `Max ${maxFiles} files`;
           setRejectMessage(msg);
         } else {
           setRejectMessage(null);
@@ -273,8 +273,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
         if (maxFiles !== undefined) {
           parts.push(isZh ? `最多 ${maxFiles} 个` : `up to ${maxFiles} files`);
         }
-        if (parts.length > 0) return parts.join(" · ");
-        return isZh ? "支持任意格式文件" : "Any file type supported";
+        return parts.length > 0 ? parts.join(" · ") : null;
       })();
 
     return (
@@ -309,15 +308,17 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
           <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
             {dragging
               ? isZh
-                ? "松开即可上传"
+                ? "松开上传"
                 : "Release to upload"
               : isZh
-                ? "拖拽文件到此处，或点击选择"
+                ? "拖拽或点击上传"
                 : "Drop files here or click to browse"}
           </div>
-          <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-            {resolvedHint}
-          </div>
+          {resolvedHint && (
+            <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+              {resolvedHint}
+            </div>
+          )}
         </motion.div>
 
         <ToneCollapse open={Boolean(displayedError)} unmountOnExit>

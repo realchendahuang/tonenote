@@ -206,19 +206,19 @@ export function ToneKnowledgeDocsBlock({
       {
         id: "ann-1",
         quote: zh
-          ? "写操作通过作用域隔离的串行租约提交至本地 WAL，只读查询路由至常驻只读副本连接池，避免长查询阻塞 Checkpoint 回收。"
-          : "Write transactions acquire a scoped single-writer lease against the primary WAL, while read-only queries route to pooled read replicas so long scans never stall checkpoint truncation.",
+          ? "写操作经单写者租约提交至 WAL，只读查询路由至副本池。"
+          : "Writes acquire a single-writer WAL lease; reads route to replica pools.",
         status: "open",
         suggestion: zh
-          ? "将 PRAGMA busy_timeout 固定为 1500ms，并在连接回收前触发 PASSIVE checkpoint，避免尾部写入排队突增。"
-          : "Pin PRAGMA busy_timeout to 1500ms and schedule a PASSIVE checkpoint before pool eviction to keep p99 write queuing flat.",
+          ? "固定 PRAGMA busy_timeout = 1500ms，回收前执行 PASSIVE checkpoint。"
+          : "Pin PRAGMA busy_timeout = 1500ms and run PASSIVE checkpoint before eviction.",
         comments: [
           {
             id: "cm-1",
             author: zh ? "林知夏" : "Maya Lin",
             body: zh
-              ? "已对比压测曲线，读写池拆开后长查询不再拖慢写入队列，P95 延迟稳住了。"
-              : "Confirmed on the staging trace—separating the read pool keeps analytical scans from stalling the writer queue and holds p95 latency steady.",
+              ? "压测确认拆池后长查询不再阻塞写队列，P95 稳定。"
+              : "Staging trace confirms split pools stop read scans from stalling writes.",
             timestamp: zh ? "12 分钟前" : "12m ago",
           },
         ],
@@ -402,11 +402,11 @@ export function ToneKnowledgeDocsBlock({
   const visibleThreads = threads.filter((t) => t.status === threadFilter);
 
   const reviewOriginal = isZh
-    ? "读写查询共用单一全局 SQLite 连接池，未设置 busy_timeout 退避与定期 Checkpoint 回收。"
-    : "Read scans and write transactions share one global SQLite pool without busy_timeout backoff or periodic checkpoint truncation.";
+    ? "读写共用全局 SQLite 连接池，无 busy_timeout 退避与定期 Checkpoint。"
+    : "Reads and writes share one SQLite pool with no busy_timeout or checkpointing.";
   const reviewProposed = isZh
-    ? "将单写者连接与常驻只读副本池解耦，固定 PRAGMA busy_timeout = 1500，并在空闲窗口执行 PASSIVE WAL Checkpoint。"
-    : "Isolate a single-writer handle from pooled read replicas, pin PRAGMA busy_timeout = 1500, and run PASSIVE WAL checkpoints during idle windows.";
+    ? "单写者与只读副本池解耦，busy_timeout = 1500ms，空闲执行 PASSIVE Checkpoint。"
+    : "Split single writer from read pools, pin busy_timeout = 1500ms, run idle PASSIVE checkpoints.";
 
   const collaborators = isZh
     ? [{ name: "沈清音" }, { name: "林知夏" }, { name: "周明远" }]
@@ -642,9 +642,7 @@ export function ToneKnowledgeDocsBlock({
                         />
                       ),
                       inlineInput: {
-                        placeholder: isZh
-                          ? "输入批注意见，回车提交…"
-                          : "Add a note and press Enter…",
+                        placeholder: isZh ? "输入批注…" : "Add a note…",
                         submitLabel: isZh ? "发布" : "Post",
                         onSubmit: handleAddAnnotation,
                       },
@@ -654,7 +652,7 @@ export function ToneKnowledgeDocsBlock({
                       label: isZh ? "AI 精简" : "Tighten",
                       icon: <Cpu size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                       inlineInput: {
-                        placeholder: isZh ? "输入改写要求…" : "Describe rewrite…",
+                        placeholder: isZh ? "改写要求…" : "Rewrite instruction…",
                         submitLabel: isZh ? "生成" : "Apply",
                         onSubmit: (instruction, selected) =>
                           handleAddAnnotation(`[AI · ${instruction}]`, selected),
@@ -665,8 +663,8 @@ export function ToneKnowledgeDocsBlock({
                   <ToneProse>
                     <p>
                       {isZh
-                        ? "写操作通过作用域隔离的串行租约提交至本地 WAL，只读查询路由至常驻只读副本连接池，避免长查询阻塞 Checkpoint 回收。在高并发读放大场景下，句柄层隔离可将写入排队与分析型扫描彻底解耦，确保边缘节点 P99 写延迟稳定在可预测边界内。"
-                        : "Write transactions acquire a scoped single-writer lease against the primary WAL, while read-only queries route to pooled read replicas so long scans never stall checkpoint truncation. Under burst read amplification, handle-level isolation decouples write queuing from analytical scans and keeps edge node p99 write latency predictable."}
+                        ? "写操作经单写者租约提交至本地 WAL，只读查询路由至常驻副本池，避免长扫描阻塞 Checkpoint 并保持边缘写 P99 稳定。"
+                        : "Writes acquire a single-writer WAL lease while reads route to pooled replicas, preventing long scans from stalling checkpoints and keeping edge write p99 predictable."}
                     </p>
                   </ToneProse>
                 </ToneSelectionToolbar>
@@ -677,8 +675,8 @@ export function ToneKnowledgeDocsBlock({
                 >
                   <span className="tone-tabular">
                     {isZh
-                      ? "读写连接在句柄层彻底隔离，突发读流量仅在只读副本内排队，主库写入 P99 保持在 12ms 以内并支持降级直连。"
-                      : "Read and write handles are isolated at pool checkout; burst read traffic queues strictly against replicas while primary writes stay under 12ms p99 with direct fallback."}
+                      ? "句柄层彻底隔离，突发读仅在副本排队，主库写 P99 ≤ 12ms。"
+                      : "Handles isolate at checkout; read bursts queue on replicas while primary writes stay ≤ 12ms p99."}
                   </span>
                 </ToneAlert>
               </section>
@@ -861,9 +859,7 @@ export function ToneKnowledgeDocsBlock({
                       style={{ fontSize: "var(--tone-text-caption)" }}
                       className="flex items-center justify-between rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink-secondary)]"
                     >
-                      <span>
-                        {isZh ? `已通过 / 指令插入：${label}` : `Inserted via / menu: ${label}`}
-                      </span>
+                      <span>{isZh ? `已插入：${label}` : `Inserted: ${label}`}</span>
                       <ToneBadge tone="neutral" className="tone-tabular">
                         {isZh ? `块 #${idx + 1}` : `Block #${idx + 1}`}
                       </ToneBadge>
@@ -885,16 +881,16 @@ export function ToneKnowledgeDocsBlock({
                     className="font-semibold text-[var(--tone-ink)]"
                   >
                     {isZh
-                      ? "边缘存储基准报告：WAL 隔离池与副本尾延迟对照"
-                      : "Edge Storage Benchmark: WAL Pool Isolation & Replica Tail Latency"}
+                      ? "WAL 隔离池与副本尾延迟基准"
+                      : "WAL Pool Isolation & Replica Tail Latency"}
                   </div>
                   <p
                     style={{ fontSize: "var(--tone-text-caption)" }}
                     className="leading-relaxed text-[var(--tone-ink-muted)]"
                   >
                     {isZh
-                      ? "包含 12 节点并发读写压测曲线、Checkpoint 停顿分布与副本故障切换演练记录。"
-                      : "Includes 12-node concurrent read/write traces, checkpoint stall histograms, and failover drills."}
+                      ? "12 节点压测曲线、Checkpoint 停顿与故障切换演练。"
+                      : "12-node read/write traces, checkpoint stalls, and failover drills."}
                   </p>
                   <div
                     style={{
@@ -1156,7 +1152,7 @@ export function ToneKnowledgeDocsBlock({
                                       [thread.id]: e.target.value,
                                     }))
                                   }
-                                  placeholder={isZh ? "回复此批注…" : "Reply to note…"}
+                                  placeholder={isZh ? "回复…" : "Reply…"}
                                   aria-label={isZh ? "回复此批注" : "Reply to note"}
                                   onKeyDown={(e) => {
                                     if (isImeComposing(e)) return;

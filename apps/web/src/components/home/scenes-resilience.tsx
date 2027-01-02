@@ -28,7 +28,6 @@ type FontScaleId = "13" | "15" | "16";
 interface ScriptCopy {
   back: string;
   title: string;
-  body: string;
   time: string;
   draftSaved: string;
   sentNotice: string;
@@ -40,30 +39,27 @@ const SCRIPT_COPY: Record<ScriptId, ScriptCopy> = {
   zh: {
     back: "返回",
     title: "季度报告",
-    body: "第四季度数据已汇总，确认后发送给团队。",
     time: "14:30",
     draftSaved: "草稿已保存",
-    sentNotice: "已发送给团队",
+    sentNotice: "已发送",
     sendBtn: "发送",
     sentBtn: "撤回",
   },
   en: {
     back: "Back",
     title: "Quarterly Report",
-    body: "Q4 numbers are ready to share with the team.",
     time: "14:30",
     draftSaved: "Draft saved",
-    sentNotice: "Sent to team",
+    sentNotice: "Sent",
     sendBtn: "Send",
     sentBtn: "Undo",
   },
   ar: {
     back: "رجوع",
     title: "التقرير الفصلي",
-    body: "أرقام الربع الرابع جاهزة للمشاركة مع الفريق.",
     time: "14:30",
     draftSaved: "تم حفظ المسودة",
-    sentNotice: "تم الإرسال للفريق",
+    sentNotice: "تم الإرسال",
     sendBtn: "إرسال",
     sentBtn: "تراجع",
   },
@@ -141,20 +137,32 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
             {/* Simple Top Row */}
             <div className="flex min-w-0 items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-4 py-3 sm:px-5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-flex shrink-0 items-center gap-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
+                <span
+                  role="img"
+                  aria-label={copy.back}
+                  className="inline-flex shrink-0 items-center text-[var(--tone-ink-secondary)]"
+                >
                   <ArrowLeft
-                    size={14}
+                    size={15}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
                     aria-hidden="true"
                     className="tone-rtl-flip shrink-0"
                   />
-                  <span>{copy.back}</span>
                 </span>
                 <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-[var(--tone-border)]" />
-                <span className="truncate text-[length:var(--tone-text-lg)] font-semibold text-[var(--tone-ink)]">
-                  {copy.title}
-                </span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={script}
+                    initial={effectiveInstant ? false : { opacity: 0, x: direction * 6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={effectiveInstant ? undefined : { opacity: 0, transition: exitTx }}
+                    transition={effectiveInstant ? { duration: 0 } : swapTx}
+                    className="truncate text-[length:var(--tone-text-lg)] font-semibold text-[var(--tone-ink)]"
+                  >
+                    {copy.title}
+                  </motion.span>
+                </AnimatePresence>
               </div>
 
               <span
@@ -165,21 +173,8 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
               </span>
             </div>
 
-            {/* Quiet Document Body + Progress */}
-            <div className="space-y-4 px-4 py-5 text-start sm:px-5 sm:py-6">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={script}
-                  initial={effectiveInstant ? false : { opacity: 0, x: direction * 6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={effectiveInstant ? undefined : { opacity: 0, transition: exitTx }}
-                  transition={effectiveInstant ? { duration: 0 } : swapTx}
-                  className="text-[length:var(--tone-text-base)] leading-relaxed text-[var(--tone-ink-secondary)]"
-                >
-                  {copy.body}
-                </motion.p>
-              </AnimatePresence>
-
+            {/* Quiet Progress Well */}
+            <div className="px-4 py-5 text-start sm:px-5 sm:py-6">
               <div className="flex items-center gap-3.5 rounded-[var(--tone-radius-md)] border-s-2 border-s-[var(--tone-accent)] bg-[var(--tone-bg-subtle)] px-3.5 py-3 sm:px-4">
                 <div
                   role="progressbar"

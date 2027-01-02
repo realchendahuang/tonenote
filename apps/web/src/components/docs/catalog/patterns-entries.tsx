@@ -288,11 +288,7 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
               <h4 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {tMeta(active.titleZh, active.titleEn)}
               </h4>
-              <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                {tMeta(active.summaryZh, active.summaryEn)}
-              </p>
               <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t("范围：", "Scope: ")}
                 {active.scope}
               </div>
             </div>
@@ -314,10 +310,6 @@ function createInitialNotifications(
       category: "approval",
       actor: alderMemberName("zhiyao", locale),
       title: t("请求审阅《文档同步协议 v3.4》", "Requested review for Doc Sync Spec v3.4"),
-      body: t(
-        "包含游标分页上限与弱网 90 秒重连防抖说明。",
-        "Includes 100-row cursor cap and 90s reconnect debounce notes."
-      ),
       timestamp: tMeta(ALDER_TIMESTAMPS.justNow.zh, ALDER_TIMESTAMPS.justNow.en),
       read: false,
       actionLabel: t("批准发布", "Approve"),
@@ -327,10 +319,6 @@ function createInitialNotifications(
       category: "mention",
       actor: alderMemberName("mina", locale),
       title: t("在 TN-214 中提到了你", "Mentioned you in TN-214"),
-      body: t(
-        "请确认 iOS 软键盘升起时的底部工具栏间距。",
-        "Please confirm bottom toolbar inset when the iOS keyboard opens."
-      ),
       timestamp: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
       read: false,
     },
@@ -501,7 +489,7 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
                       </p>
                     ) : null}
                   </div>
-                  <span className="tone-tabular shrink-0 text-[length:calc(11.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
+                  <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
                     {item.timestamp}
                   </span>
                 </div>
@@ -886,7 +874,6 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
         features: [
           t("不限个人笔记与 Markdown 导出", "Unlimited personal notes & MD export"),
           t("7 天历史版本与离线快照", "7-day history & offline snapshots"),
-          t("基础全文检索", "Core full-text search"),
         ],
       },
       {
@@ -903,7 +890,6 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
         features: [
           t("实时协同编辑与行内批注", "Live co-editing & inline annotations"),
           t("90 天历史版本与双语校对流", "90-day history & bilingual review"),
-          t("团队权限与公开手册域名", "Team roles & custom handbook domain"),
         ],
       },
       {
@@ -919,7 +905,6 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
         features: [
           t("无限历史版本与审计日志", "Unlimited history & audit logs"),
           t("SSO / SCIM 成员与权限同步", "SSO / SCIM member & role sync"),
-          t("独立同步节点与专属支持", "Dedicated sync node & support"),
         ],
       },
     ],

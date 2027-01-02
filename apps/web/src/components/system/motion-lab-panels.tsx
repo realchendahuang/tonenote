@@ -317,9 +317,6 @@ export function MotionFirstFrameLab({
                     ].join(" ")}
                   />
                 </div>
-                <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  {t(track.noteZh, track.noteEn)}
-                </div>
               </div>
             );
           })}
@@ -356,9 +353,6 @@ export function MotionFirstFrameLab({
                   <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
                     {curve.durationMs}ms · {curve.bezier}
                   </span>
-                </div>
-                <div className="mt-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  {t(curve.summaryZh, curve.summaryEn)}
                 </div>
                 <div className="tone-tabular mt-2 flex items-center gap-3 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <span>16ms: {curve.p16}</span>
@@ -423,7 +417,7 @@ export function MotionFirstFrameLab({
                   exit={{ opacity: 0, transition: TONE_INSTANT_TRANSITION }}
                   className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
                 >
-                  {t("已无拖尾离场", "Exited cleanly")}
+                  —
                 </motion.span>
               )}
             </AnimatePresence>
@@ -530,7 +524,6 @@ export function MotionGuardrailsLab({
   const [morphExpanded, setMorphExpanded] = React.useState(false);
   const [collapseOpen, setCollapseOpen] = React.useState(true);
   const [exitOpen, setExitOpen] = React.useState(true);
-  const [exitToggleCount, setExitToggleCount] = React.useState(0);
   const [reducedPreview, setReducedPreview] = React.useState<"normal" | "reduced">("reduced");
   const [reducedVisible, setReducedVisible] = React.useState(true);
   const [marqueePaused, setMarqueePaused] = React.useState(false);
@@ -601,29 +594,21 @@ export function MotionGuardrailsLab({
           <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/40 px-4 py-3.5">
             {active.id === "aspect" ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0 space-y-1.5">
-                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                    {t(
-                      "clip-path 展开（比例差 1.6×，文字零拉伸）",
-                      "clip-path reveal (1.6× aspect delta, zero text stretch)"
-                    )}
-                  </div>
-                  <div
-                    style={{
-                      clipPath: morphExpanded
-                        ? "inset(0% 0% 0% 0% round var(--tone-radius-md))"
-                        : "inset(0% 34% 0% 0% round var(--tone-radius-md))",
-                      transition: disableTransform
-                        ? "none"
-                        : "clip-path var(--tone-dur-surface) var(--tone-ease-out)",
-                    }}
-                    className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  >
-                    {t(
-                      "核心文档库 · 同步正常率 98.47% · 37 ms",
-                      "Core handbook · 98.47% synced · 37 ms"
-                    )}
-                  </div>
+                <div
+                  style={{
+                    clipPath: morphExpanded
+                      ? "inset(0% 0% 0% 0% round var(--tone-radius-md))"
+                      : "inset(0% 34% 0% 0% round var(--tone-radius-md))",
+                    transition: disableTransform
+                      ? "none"
+                      : "clip-path var(--tone-dur-surface) var(--tone-ease-out)",
+                  }}
+                  className="min-w-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                >
+                  {t(
+                    "核心文档库 · 同步正常率 98.47% · 37 ms",
+                    "Core handbook · 98.47% synced · 37 ms"
+                  )}
                 </div>
                 <ToneButton
                   size="xs"
@@ -641,12 +626,9 @@ export function MotionGuardrailsLab({
             ) : active.id === "collapse" ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                    {t(
-                      "ToneCollapse（进 180ms · 出 120ms 加速）",
-                      "ToneCollapse (180ms in · 120ms accelerating out)"
-                    )}
-                  </span>
+                  <code className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    180ms / 120ms
+                  </code>
                   <ToneButton
                     size="xs"
                     variant="secondary"
@@ -661,11 +643,8 @@ export function MotionGuardrailsLab({
                   </ToneButton>
                 </div>
                 <ToneCollapse open={collapseOpen}>
-                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-                    {t(
-                      "内部轨道基于 grid-template-rows: 0fr → 1fr，零高度重排抖动。",
-                      "Driven by grid-template-rows: 0fr → 1fr with zero height reflow jank."
-                    )}
+                  <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+                    grid-template-rows: 0fr → 1fr
                   </div>
                 </ToneCollapse>
               </div>
@@ -718,24 +697,12 @@ export function MotionGuardrailsLab({
                         exit={{ opacity: 0, transition: TONE_INSTANT_TRANSITION }}
                         className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
                       >
-                        {t("已取消旧收尾", "Previous exit aborted")}
+                        —
                       </motion.span>
                     )}
                   </AnimatePresence>
-                  <span className="tone-tabular text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    {t("连点次数 {exitToggleCount}", "Toggles {exitToggleCount}", {
-                      exitToggleCount,
-                    })}
-                  </span>
                 </div>
-                <ToneButton
-                  size="xs"
-                  variant="secondary"
-                  onClick={() => {
-                    setExitOpen((v) => !v);
-                    setExitToggleCount((n) => n + 1);
-                  }}
-                >
+                <ToneButton size="xs" variant="secondary" onClick={() => setExitOpen((v) => !v)}>
                   {t("快速切换测试", "Rapid toggle")}
                 </ToneButton>
               </div>
@@ -856,7 +823,7 @@ export function MotionGuardrailsLab({
                         exit={{ opacity: 0, transition: TONE_INSTANT_TRANSITION }}
                         className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
                       >
-                        {t("点击显现验证无位移淡入", "Click Show to verify 0px fade")}
+                        —
                       </motion.span>
                     )}
                   </AnimatePresence>
@@ -864,15 +831,7 @@ export function MotionGuardrailsLab({
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
-                    {marqueePaused
-                      ? t("已手动暂停", "Paused manually")
-                      : t(
-                          "无缝轨道循环 · calc(-50% - gap / 2)",
-                          "Seamless loop · calc(-50% - gap / 2)"
-                        )}
-                  </div>
+                <div className="min-w-0 flex-1">
                   <div className="tone-marquee tone-marquee-fade" data-pause-on-hover="true">
                     <div
                       className="tone-marquee-track"

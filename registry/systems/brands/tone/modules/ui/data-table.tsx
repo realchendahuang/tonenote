@@ -478,8 +478,8 @@ function ToneDataTableInner<T extends RowData>(
     typeof error === "string" && error.trim().length > 0
       ? error
       : isZh
-        ? "数据加载失败，请稍后重试"
-        : "Failed to load data. Please retry.";
+        ? "数据加载失败"
+        : "Failed to load data";
 
   const rowPadY = DENSITY_ROW_PAD[density];
   const headerHeight = density === "compact" ? "h-8" : density === "spacious" ? "h-11" : "h-9";

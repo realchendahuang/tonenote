@@ -1153,8 +1153,8 @@ export function ToneDateRangePicker({
               >
                 {draftStart
                   ? isZh
-                    ? `${draftStart} 起，请选择结束日期`
-                    : `From ${draftStart}, pick end`
+                    ? `${draftStart} – 选择结束`
+                    : `${draftStart} – End date`
                   : range.from && range.to
                     ? `${range.from} – ${range.to}`
                     : (placeholder ?? (isZh ? "选择日期区间" : "Pick date range"))}
@@ -1210,11 +1210,11 @@ export function ToneDateRangePicker({
               >
                 {draftStart
                   ? isZh
-                    ? "请选择结束日期"
+                    ? "选择结束日期"
                     : "Select end date"
                   : isZh
-                    ? "点选起止日期"
-                    : "Tap start & end dates"}
+                    ? "选择起止日期"
+                    : "Select dates"}
               </span>
               <button
                 type="button"
@@ -1286,11 +1286,11 @@ export function ToneDateRangePicker({
             >
               {draftStart
                 ? isZh
-                  ? "请选择结束日期"
+                  ? "选择结束日期"
                   : "Select end date"
                 : isZh
-                  ? "点击起止日期"
-                  : "Click start & end dates"}
+                  ? "选择起止日期"
+                  : "Select dates"}
             </span>
             <button
               type="button"
@@ -2603,7 +2603,7 @@ export function ToneShortcutSheet({
           clearable
           onClear={() => setQuery("")}
           leadingIcon={<Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={isZh ? "搜索快捷键或动作..." : "Filter shortcuts..."}
+          placeholder={isZh ? "搜索快捷键…" : "Filter shortcuts…"}
         />
 
         <div className="tone-scrollbar max-h-[340px] space-y-4 overflow-y-auto pe-1">
@@ -2830,7 +2830,7 @@ export function ToneShortcutRecorder({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="truncate font-medium text-[var(--tone-accent-ink)]"
             >
-              {isZh ? "请按下组合键… (Esc 取消)" : "Press shortcut… (Esc to cancel)"}
+              {isZh ? "按下组合键…" : "Press shortcut…"}
             </span>
           ) : tokens.length > 0 ? (
             <span className="inline-flex items-center gap-1">
@@ -2853,7 +2853,7 @@ export function ToneShortcutRecorder({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="truncate text-[var(--tone-ink-faint)]"
             >
-              {placeholder ?? (isZh ? "点击录制快捷键" : "Click to record shortcut")}
+              {placeholder ?? (isZh ? "录制快捷键" : "Record shortcut")}
             </span>
           )}
         </button>
@@ -3422,9 +3422,7 @@ export function ToneMasterDetail({
         className="text-[var(--tone-ink-faint)]"
       />
       <p style={{ fontSize: "var(--tone-text-caption)" }} className="text-[var(--tone-ink-muted)]">
-        {isZh
-          ? "选择左侧条目查看详情（支持 J / K 切换）"
-          : "Select an item to inspect (use J / K to navigate)"}
+        {isZh ? "选择条目查看详情" : "Select an item"}
       </p>
     </div>
   );
@@ -3822,9 +3820,7 @@ export function ToneActivityFeed({
           clearable
           onClear={() => setQuery("")}
           leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={
-            isZh ? "搜索操作人、动作或目标对象..." : "Filter by actor, action, or target..."
-          }
+          placeholder={isZh ? "筛选日志…" : "Filter activity…"}
         />
       )}
 
@@ -3833,7 +3829,7 @@ export function ToneActivityFeed({
           style={{ fontSize: "var(--tone-text-caption)" }}
           className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-10 text-center text-[var(--tone-ink-muted)]"
         >
-          {emptyLabel ?? (isZh ? "暂无审计活动记录" : "No activity entries")}
+          {emptyLabel ?? (isZh ? "暂无记录" : "No activity")}
         </div>
       ) : (
         <div data-slot="card" className="tone-card overflow-hidden">
@@ -4410,9 +4406,7 @@ export function ToneKanbanBoard({
                             autoFocus
                             value={newCardTitle}
                             onChange={(e) => setNewCardTitle(e.target.value)}
-                            placeholder={
-                              isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."
-                            }
+                            placeholder={isZh ? "任务标题…" : "Card title…"}
                             onKeyDown={(e) => {
                               if (isImeComposing(e)) return;
                               if (e.key === "Enter") {
@@ -4802,7 +4796,7 @@ export function ToneApiKeyList({
               leadingIcon={
                 <KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               }
-              placeholder={isZh ? "输入密钥用途，例如 文档同步..." : "Key name, e.g. Doc sync..."}
+              placeholder={isZh ? "密钥名称…" : "Key name…"}
             />
           </div>
           <div className="w-36">
@@ -4823,7 +4817,7 @@ export function ToneApiKeyList({
                 style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
-                {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
+                {isZh ? "密钥已生成，请立即复制" : "Key created — copy now"}
               </div>
               <code
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
@@ -9485,7 +9479,7 @@ export function ToneFunnelChart({
                     />
                   </svg>
                   <span>
-                    {isZh ? "步间留存" : "Step retention"}{" "}
+                    <span className="sr-only">{isZh ? "步间留存 " : "Step retention "}</span>
                     <strong className="font-medium text-[var(--tone-ink-secondary)]">
                       {fmtPct(stepRate)}
                     </strong>
@@ -9963,7 +9957,7 @@ export function ToneChartCard({
                 />
               </svg>
             }
-            title={emptyTitle ?? (isZh ? "暂无可视化数据" : "No chart data")}
+            title={emptyTitle ?? (isZh ? "暂无数据" : "No data")}
             description={emptyDescription}
             className="min-h-[180px]"
           />
@@ -11992,9 +11986,7 @@ export function ToneAgentPlanCard({
           <ToneInput
             value={newStepTitle}
             onChange={(e) => setNewStepTitle(e.target.value)}
-            placeholder={
-              isZh ? "添加新执行步骤，回车确认..." : "Add a plan step and press Enter..."
-            }
+            placeholder={isZh ? "添加步骤…" : "Add step…"}
             onKeyDown={(e) => {
               if (isImeComposing(e)) return;
               if (e.key === "Enter") {
@@ -12957,8 +12949,7 @@ export function ToneChatThread({
                       )}
                       {(msg.status === "error" || msg.error) && !isMsgStreaming && (
                         <ToneAlert tone="destructive" locale={localeProp} className="mt-2">
-                          {msg.error ??
-                            (isZh ? "生成失败，请重试。" : "Generation failed. Please retry.")}
+                          {msg.error ?? (isZh ? "生成失败" : "Generation failed")}
                         </ToneAlert>
                       )}
                       <AnimatePresence initial={false}>
@@ -13800,7 +13791,7 @@ export function ToneToolCallCard({
                     style={{ fontSize: "var(--tone-text-sm)" }}
                     className="flex h-32 items-center justify-center text-[var(--tone-ink-faint)]"
                   >
-                    {isZh ? "等待浏览器截图帧…" : "Waiting for browser frame…"}
+                    {isZh ? "等待画面…" : "Waiting for frame…"}
                   </div>
                 )}
               </div>
@@ -13809,12 +13800,7 @@ export function ToneToolCallCard({
             {/* Approval / Cancel / Retry Action Strip */}
             {status === "awaiting_approval" && (onApprove || onReject || approvalReason) && (
               <ToneApprovalCard
-                title={
-                  approvalReason ??
-                  (isZh
-                    ? "此工具调用需要人工确认后执行。"
-                    : "This tool call requires approval before execution.")
-                }
+                title={approvalReason ?? (isZh ? "需要确认后执行" : "Approval required")}
                 riskLevel="medium"
                 status="pending"
                 onApprove={onApprove}
@@ -14128,7 +14114,7 @@ export function ToneContextTray({
         {visibleItems.length === 0 ? (
           <ToneEmptyState
             compact
-            title={isZh ? "当前分类暂无上下文条目" : "No context items in this category"}
+            title={isZh ? "暂无上下文" : "No context items"}
             className="my-2"
           />
         ) : (
@@ -20530,9 +20516,7 @@ export function ToneSlashMenu({
             aria-label={isZh ? "筛选斜杠指令" : "Filter slash commands"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
-            }
+            placeholder={placeholder ?? (isZh ? "筛选指令…" : "Filter commands…")}
             className="tone-input-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
@@ -20573,7 +20557,7 @@ export function ToneSlashMenu({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="py-6 text-center text-[var(--tone-ink-muted)]"
             >
-              {emptyLabel ?? (isZh ? "未找到匹配的块指令" : "No matching commands")}
+              {emptyLabel ?? (isZh ? "无匹配指令" : "No commands")}
             </div>
           ) : (
             grouped.map(([group, groupItems], groupIdx) => {
@@ -20857,8 +20841,8 @@ export function ToneAnnotationThread({
             title={
               filter === "open"
                 ? isZh
-                  ? "暂无待处理批注 · 划选正文即可添加"
-                  : "No open annotations · select text to comment"
+                  ? "暂无批注"
+                  : "No open annotations"
                 : isZh
                   ? "暂无已解决批注"
                   : "No resolved threads"

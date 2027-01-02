@@ -1044,8 +1044,8 @@ export function ToneDateRangePicker({
               >
                 {draftStart
                   ? isZh
-                    ? `${draftStart} 起，请选择结束日期`
-                    : `From ${draftStart}, pick end`
+                    ? `${draftStart} – 选择结束`
+                    : `${draftStart} – End date`
                   : range.from && range.to
                     ? `${range.from} – ${range.to}`
                     : (placeholder ?? (isZh ? "选择日期区间" : "Pick date range"))}
@@ -1101,11 +1101,11 @@ export function ToneDateRangePicker({
               >
                 {draftStart
                   ? isZh
-                    ? "请选择结束日期"
+                    ? "选择结束日期"
                     : "Select end date"
                   : isZh
-                    ? "点选起止日期"
-                    : "Tap start & end dates"}
+                    ? "选择起止日期"
+                    : "Select dates"}
               </span>
               <button
                 type="button"
@@ -1177,11 +1177,11 @@ export function ToneDateRangePicker({
             >
               {draftStart
                 ? isZh
-                  ? "请选择结束日期"
+                  ? "选择结束日期"
                   : "Select end date"
                 : isZh
-                  ? "点击起止日期"
-                  : "Click start & end dates"}
+                  ? "选择起止日期"
+                  : "Select dates"}
             </span>
             <button
               type="button"
@@ -2494,7 +2494,7 @@ export function ToneShortcutSheet({
           clearable
           onClear={() => setQuery("")}
           leadingIcon={<Search size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={isZh ? "搜索快捷键或动作..." : "Filter shortcuts..."}
+          placeholder={isZh ? "搜索快捷键…" : "Filter shortcuts…"}
         />
 
         <div className="tone-scrollbar max-h-[340px] space-y-4 overflow-y-auto pe-1">
@@ -2721,7 +2721,7 @@ export function ToneShortcutRecorder({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="truncate font-medium text-[var(--tone-accent-ink)]"
             >
-              {isZh ? "请按下组合键… (Esc 取消)" : "Press shortcut… (Esc to cancel)"}
+              {isZh ? "按下组合键…" : "Press shortcut…"}
             </span>
           ) : tokens.length > 0 ? (
             <span className="inline-flex items-center gap-1">
@@ -2744,7 +2744,7 @@ export function ToneShortcutRecorder({
               style={{ fontSize: "var(--tone-text-sm)" }}
               className="truncate text-[var(--tone-ink-faint)]"
             >
-              {placeholder ?? (isZh ? "点击录制快捷键" : "Click to record shortcut")}
+              {placeholder ?? (isZh ? "录制快捷键" : "Record shortcut")}
             </span>
           )}
         </button>
@@ -3313,9 +3313,7 @@ export function ToneMasterDetail({
         className="text-[var(--tone-ink-faint)]"
       />
       <p style={{ fontSize: "var(--tone-text-caption)" }} className="text-[var(--tone-ink-muted)]">
-        {isZh
-          ? "选择左侧条目查看详情（支持 J / K 切换）"
-          : "Select an item to inspect (use J / K to navigate)"}
+        {isZh ? "选择条目查看详情" : "Select an item"}
       </p>
     </div>
   );
@@ -3713,9 +3711,7 @@ export function ToneActivityFeed({
           clearable
           onClear={() => setQuery("")}
           leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-          placeholder={
-            isZh ? "搜索操作人、动作或目标对象..." : "Filter by actor, action, or target..."
-          }
+          placeholder={isZh ? "筛选日志…" : "Filter activity…"}
         />
       )}
 
@@ -3724,7 +3720,7 @@ export function ToneActivityFeed({
           style={{ fontSize: "var(--tone-text-caption)" }}
           className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-10 text-center text-[var(--tone-ink-muted)]"
         >
-          {emptyLabel ?? (isZh ? "暂无审计活动记录" : "No activity entries")}
+          {emptyLabel ?? (isZh ? "暂无记录" : "No activity")}
         </div>
       ) : (
         <div data-slot="card" className="tone-card overflow-hidden">
@@ -4301,9 +4297,7 @@ export function ToneKanbanBoard({
                             autoFocus
                             value={newCardTitle}
                             onChange={(e) => setNewCardTitle(e.target.value)}
-                            placeholder={
-                              isZh ? "输入任务标题，回车创建..." : "Card title, press Enter..."
-                            }
+                            placeholder={isZh ? "任务标题…" : "Card title…"}
                             onKeyDown={(e) => {
                               if (isImeComposing(e)) return;
                               if (e.key === "Enter") {
@@ -4693,7 +4687,7 @@ export function ToneApiKeyList({
               leadingIcon={
                 <KeyRound size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               }
-              placeholder={isZh ? "输入密钥用途，例如 文档同步..." : "Key name, e.g. Doc sync..."}
+              placeholder={isZh ? "密钥名称…" : "Key name…"}
             />
           </div>
           <div className="w-36">
@@ -4714,7 +4708,7 @@ export function ToneApiKeyList({
                 style={{ fontSize: "var(--tone-text-caption)" }}
                 className="font-semibold text-[var(--tone-ink)]"
               >
-                {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
+                {isZh ? "密钥已生成，请立即复制" : "Key created — copy now"}
               </div>
               <code
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
