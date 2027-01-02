@@ -70,7 +70,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "Einzelner visueller Akzent",
   "Concentric corner math": "Konzentrische Radiengeometrie",
   "Outer 16px · Inner 10px": "Außen 16 px · Innen 10 px",
-  "Solid UI & media glass": "Opake UI & Medien-Glas",
   "Crisp solid paper": "Scharf abgesetzte opake Fläche",
   "Solid overlay": "Opakes Overlay",
   "Three-tier weight hierarchy": "Dreistufige Schriftstärken-Hierarchie",
@@ -160,10 +159,6 @@ const dict: ContentDictionary = {
     "Häufiges griffbereit halten, Seltenes einklappen und Standardwerte still übernehmen.",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "Ein Banner über die erkannte Ortszeit Tokio samt Versicherungsnummer und Cache blockiert einfache Einstellungen. Häufiges nach vorn, Seltenes nach Bedarf.",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "Gliedere durch Weißraum und Ausrichtung; halte die UI opak und reserviere Frostglas für kleine Labels über Fotos.",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "Verschachtelte Rahmenkarten zerschneiden den Bildschirm in unruhige Kästchen. Streiche überflüssige Rahmen, trenne mit Weißraum und feinen Linien, halte Leisten, Popovers und Karten sauber opak und reserviere dezentes Frostglas strikt für kleine Steuerelemente über Fotos oder Video.",
   "Spotlight one primary button per section and save color for what truly matters.":
     "Pro Bereich genau eine Hauptaktion hervorheben und Farbe für das Wichtige aufsparen.",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

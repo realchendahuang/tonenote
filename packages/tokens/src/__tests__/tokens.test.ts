@@ -71,7 +71,7 @@ describe("@tone-ui/tokens single-source schema", () => {
     expect(sw.width - 2 * sw.pad - sw.thumb).toBe(sw.travel);
   });
 
-  it("enforces unified 4-stop Liquid Glass monotonic ladder, 1:1 media alias parity, and dark polarity invariants", () => {
+  it("enforces single unified Liquid Glass calibration, zero clarity presets, 1:1 media alias parity, and dark polarity invariants", () => {
     const parseAlpha = (rgba: string): number => {
       const m = rgba.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)/);
       expect(m, `Expected rgba() string, got ${rgba}`).toBeTruthy();
@@ -79,83 +79,36 @@ describe("@tone-ui/tokens single-source schema", () => {
     };
     const parsePx = (v: string): number => Number.parseFloat(v);
 
+    // Zero clarity / frosted / tinted presets anywhere in schema
+    expect("clarity" in TONE_GLASS_SCHEMA.light).toBe(false);
+    expect("clarity" in TONE_GLASS_SCHEMA.dark).toBe(false);
+
     for (const polarity of ["light", "dark"] as const) {
       const gl = TONE_GLASS_SCHEMA[polarity];
 
-      // 1:1 media alias alignment with floating across regular + all 3 clarity overrides
+      // 1:1 media alias alignment with floating
       expect(gl.media.bg).toBe(gl.floating.bg);
       expect(gl.media.border).toBe(gl.floating.border);
       expect(gl.media.blur).toBe(gl.floating.blur);
       expect(gl.media.saturate).toBe(gl.floating.saturate);
       expect(gl.media.shadow).toBe(gl.floating.shadow);
-      for (const stop of ["clear", "frosted", "tinted"] as const) {
-        expect(gl.clarity[stop].mediaBg).toBe(gl.clarity[stop].floatingBg);
-        expect(gl.clarity[stop].mediaBlur).toBe(gl.clarity[stop].floatingBlur);
-        expect(gl.clarity[stop].mediaSaturate).toBe(gl.clarity[stop].saturate);
-      }
 
-      // Strictly monotonic 4-stop alpha & blur ladder: clear < regular < frosted < tinted
-      const floatingAlphas = [
-        parseAlpha(gl.clarity.clear.floatingBg),
-        parseAlpha(gl.floating.bg),
-        parseAlpha(gl.clarity.frosted.floatingBg),
-        parseAlpha(gl.clarity.tinted.floatingBg),
-      ];
-      const floatingBlurs = [
-        parsePx(gl.clarity.clear.floatingBlur),
-        parsePx(gl.floating.blur),
-        parsePx(gl.clarity.frosted.floatingBlur),
-        parsePx(gl.clarity.tinted.floatingBlur),
-      ];
-      const barAlphas = [
-        parseAlpha(gl.clarity.clear.barBg),
-        parseAlpha(gl.barBg),
-        parseAlpha(gl.clarity.frosted.barBg),
-        parseAlpha(gl.clarity.tinted.barBg),
-      ];
-      const barBlurs = [
-        parsePx(gl.clarity.clear.barBlur),
-        parsePx(gl.barBlur),
-        parsePx(gl.clarity.frosted.barBlur),
-        parsePx(gl.clarity.tinted.barBlur),
-      ];
-      const pillBlurs = [
-        parsePx(gl.clarity.clear.pillBlur),
-        parsePx(gl.pillBlur),
-        parsePx(gl.clarity.frosted.pillBlur),
-        parsePx(gl.clarity.tinted.pillBlur),
-      ];
-
-      for (const ladder of [floatingAlphas, floatingBlurs, barAlphas, barBlurs, pillBlurs]) {
-        expect(ladder[0]).toBeLessThan(ladder[1]!);
-        expect(ladder[1]).toBeLessThan(ladder[2]!);
-        expect(ladder[2]).toBeLessThan(ladder[3]!);
-      }
-
-      // All stops stay genuinely translucent (< 1) with >= 10px floating/bar frost
-      for (const a of [...floatingAlphas, ...barAlphas]) {
-        expect(a).toBeGreaterThanOrEqual(0.3);
-        expect(a).toBeLessThanOrEqual(0.95);
-      }
-      expect(floatingBlurs[0]).toBeGreaterThanOrEqual(10);
-      expect(barBlurs[0]).toBeGreaterThanOrEqual(10);
+      // Single golden translucent calibration bounds & >= 10px frost
+      const floatingAlpha = parseAlpha(gl.floating.bg);
+      const barAlpha = parseAlpha(gl.barBg);
+      expect(floatingAlpha).toBeGreaterThanOrEqual(0.45);
+      expect(floatingAlpha).toBeLessThanOrEqual(0.65);
+      expect(barAlpha).toBeGreaterThanOrEqual(0.6);
+      expect(barAlpha).toBeLessThanOrEqual(0.78);
+      expect(parsePx(gl.floating.blur)).toBeGreaterThanOrEqual(10);
+      expect(parsePx(gl.barBlur)).toBeGreaterThanOrEqual(10);
+      expect(parsePx(gl.pillBlur)).toBeGreaterThanOrEqual(10);
     }
 
-    // Light/Dark blur parity across all 4 clarity stops
+    // Light/Dark blur parity across all 3 primitives
     expect(TONE_GLASS_SCHEMA.light.floating.blur).toBe(TONE_GLASS_SCHEMA.dark.floating.blur);
     expect(TONE_GLASS_SCHEMA.light.barBlur).toBe(TONE_GLASS_SCHEMA.dark.barBlur);
     expect(TONE_GLASS_SCHEMA.light.pillBlur).toBe(TONE_GLASS_SCHEMA.dark.pillBlur);
-    for (const stop of ["clear", "frosted", "tinted"] as const) {
-      expect(TONE_GLASS_SCHEMA.light.clarity[stop].floatingBlur).toBe(
-        TONE_GLASS_SCHEMA.dark.clarity[stop].floatingBlur
-      );
-      expect(TONE_GLASS_SCHEMA.light.clarity[stop].barBlur).toBe(
-        TONE_GLASS_SCHEMA.dark.clarity[stop].barBlur
-      );
-      expect(TONE_GLASS_SCHEMA.light.clarity[stop].pillBlur).toBe(
-        TONE_GLASS_SCHEMA.dark.clarity[stop].pillBlur
-      );
-    }
 
     // Strict dark polarity invariants across all saturates & gradient fills
     const d = TONE_GLASS_SCHEMA.dark;
@@ -166,12 +119,6 @@ describe("@tone-ui/tokens single-source schema", () => {
       d.pillSaturate,
       d.floating.saturate,
       d.media.saturate,
-      d.clarity.clear.saturate,
-      d.clarity.clear.pillSaturate,
-      d.clarity.frosted.saturate,
-      d.clarity.frosted.pillSaturate,
-      d.clarity.tinted.saturate,
-      d.clarity.tinted.pillSaturate,
     ]) {
       expect(Number.parseFloat(sat)).toBeLessThanOrEqual(150);
     }

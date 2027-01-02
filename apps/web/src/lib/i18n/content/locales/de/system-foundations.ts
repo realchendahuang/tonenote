@@ -236,13 +236,8 @@ const dict: ContentDictionary = {
     "Standard-Dialoge, Popovers, Menüs, ⌘K & Toasts (scharf abgesetzt, opak)",
   "Solid paper active capsule in horizontal switchers":
     "Opake Aktiv-Kapsel in horizontalen Umschaltern & Paginierern (ohne Blur)",
-  "Opt-in translucent frost strictly over photos, maps & video":
-    "Optionales Frostglas strikt für kleine Overlays über Fotos, Karten & Video",
   "Layout cards, tables & AI canvases stay opaque (zero blur)":
     "Layout-Karten, Tabellen & KI-Flächen bleiben stets opak (ohne Unschärfe)",
-  "Solid-First, Media Glass": "Opak zuerst, Glas nur auf Medien",
-  "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media":
-    "Reguläre UI bleibt opak (bar / floating / pill-active); nur Medien-Overlays nutzen .tone-glass-media",
   "Buttons (6-Variant Ceiling)": "Schaltflächen (6 Varianten max.)",
   "primary / secondary / ghost / destructive / link / accent only":
     "Nur primary / secondary / ghost / destructive / link / accent",
@@ -266,7 +261,6 @@ const dict: ContentDictionary = {
   "Docs, showcases & products enforce identical TONE-001..023 with zero overrides":
     "Doku, Showcase und Produkt erzwingen dieselben Regeln TONE-001..023 ohne Sonder-Overrides",
   "Turn off glass": "Glaseffekt abschalten",
-  "Solid-first surfaces & media glass": "Opake Flächen & Medien-Glas",
   "Quiet stone lane in Higashiyama, Kyoto": "Ruhige Steingasse in Higashiyama, Kyoto",
   "Sticky Bar (solid)": "Sticky-Leiste (opak)",
   "Layout card": "Layout-Karte",
@@ -394,16 +388,9 @@ const dict: ContentDictionary = {
     "Dialoge, Popover, Menüs, ⌘K, Pills & Medien-Overlays (135°-G²-Fresnel-Kante)",
   "Liquid droplet active capsule in horizontal switchers & pagination":
     "Flüssige Tropfen-Aktivkapsel in horizontalen Umschaltern & Paginierung",
-  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
-    "4 monotone Klarheitsstufen (10 / 20 / 26 / 32 px) auf Container oder Overlay",
   "Opaque Paper, Unified Overlay Glass": "Opakes Papier, einheitliches Overlay-Glas",
   "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
     "Layout-Karten und Formulare bleiben opak; bar / floating / pill-active teilen sich eine reine CSS-Liquid-Glass-Engine",
-  "Glass clarity": "Glasklarheit",
-  Clear: "Klar",
-  Regular: "Standard",
-  Frosted: "Mattiert",
-  Tinted: "Getönt",
   "Opaque paper × unified Liquid Glass": "Opakes Papier × einheitliches Liquid Glass",
   "Sticky Bar": "Sticky-Leiste",
   "Liquid droplet pill switcher demo": "Demo für flüssigen Pill-Umschalter",

@@ -68,7 +68,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "単一の視覚的焦点",
   "Concentric corner math": "同心角丸の幾何設計",
   "Outer 16px · Inner 10px": "外側 16px · 内側 10px",
-  "Solid UI & media glass": "実底 UI とメディアグラス",
   "Crisp solid paper": "すっきりした実底面",
   "Solid overlay": "実底オーバーレイ",
   "Three-tier weight hierarchy": "3 段階のウェイト階層",
@@ -158,10 +157,6 @@ const dict: ContentDictionary = {
     "よく使う選択肢は手元に置き、たまに使うものは畳み、デフォルトについては何も言わない。",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "設定を開くと「東京時間を検出しました」のバナー、その下に保険証券番号やキャッシュ設定。ちょっとした設定を変える邪魔になる。よく使う操作は手前に、めったに使わない詳細は奥にしまう。",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "余白と整列で階層を作り、UI は実底を基本にする。磨りガラスは写真上のバッジだけに留める。",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "枠の中に枠や線付きのカードを重ねると、画面が細切れでうるさくなる。余分な装飾を取り払い、余白と細線で整理する。バーやポップオーバー、パネルはすっきりした実底を保ち、控えめな磨りガラスは写真や動画に重ねる小さなコントロールだけに限定する。",
   "Spotlight one primary button per section and save color for what truly matters.":
     "各セクションで主ボタンを一つだけ目立たせ、色は本当に大事なものに残す。",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

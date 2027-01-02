@@ -23,7 +23,6 @@ export {
   TONE_STATUS_SCHEMA,
   type ToneCubicBezier,
   type ToneElevationTokens,
-  type ToneGlassClarityPreset,
   type ToneSchemaCanvasId,
   type ToneSchemaCanvasPolarity,
   type ToneSchemaCanvasPreset,

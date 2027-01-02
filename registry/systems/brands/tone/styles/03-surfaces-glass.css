@@ -8,7 +8,6 @@
  * Note: .tone-edge-blur-* is strictly an opt-in scroll-edge feathering helper.
  *       Tier 2 layout glass (Vessel) and legacy alias classes are permanently retired.
  *       Opaque layout surfaces (.tone-card, .tone-code-surface, .tone-dropzone) are never touched here.
- *       4-stop clarity presets ([data-tone-glass-clarity="clear|frosted|tinted"]) live in 01-tokens.generated.css.
  * ========================================================================== */
 
 :where(.tone-glass-bar, .tone-glass-floating, .tone-glass-media, .tone-glass-interactive) {
@@ -63,9 +62,9 @@
     border-color: var(--tone-glass-bar-border, var(--tone-rail));
     box-shadow: var(--tone-glass-bar-shadow);
     -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 155%)));
+      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 170%)));
     backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 155%)));
+      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 170%)));
   }
 
   .tone-scroll-header[data-scrolled="true"] {
@@ -75,9 +74,9 @@
     border-bottom-color: var(--tone-glass-bar-border, var(--tone-rail));
     box-shadow: var(--tone-glass-bar-shadow);
     -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 155%)));
+      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 170%)));
     backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 155%)));
+      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 170%)));
   }
 
   /* Primitive 2 — Unified Floating Overlay Chrome & Media Alias (.tone-glass-floating / .tone-glass-media) */

@@ -2348,8 +2348,6 @@ const CONTRAST_YIELD_VAR_KEYS = new Set<string>([
   "--tone-ring",
 ]);
 
-const CLARITY_YIELD_VAR_KEYS = new Set<string>(["--tone-glass-bar-bg"]);
-
 const DARK_MODE_SELECTOR =
   '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
 
@@ -2394,34 +2392,10 @@ function formatScopedThemeCss(
   const lightEntries = Object.entries(lightVars);
   const darkEntries = Object.entries(darkVars);
 
-  const lightScreen = lightEntries.filter(
-    ([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k) && !CLARITY_YIELD_VAR_KEYS.has(k)
-  );
-  const darkScreen = darkEntries.filter(
-    ([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k) && !CLARITY_YIELD_VAR_KEYS.has(k)
-  );
-  const lightClarity = lightEntries.filter(([k]) => CLARITY_YIELD_VAR_KEYS.has(k));
-  const darkClarity = darkEntries.filter(([k]) => CLARITY_YIELD_VAR_KEYS.has(k));
+  const lightScreen = lightEntries.filter(([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k));
+  const darkScreen = darkEntries.filter(([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k));
   const lightContrast = lightEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
   const darkContrast = darkEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
-
-  const lightClarityBlock =
-    lightClarity.length > 0
-      ? `
-
-  :root:not([data-tone-glass-clarity]) {
-${formatCssVarEntries(lightClarity)}
-  }`
-      : "";
-
-  const darkClarityBlock =
-    darkClarity.length > 0
-      ? `
-
-  :is(${DARK_MODE_SELECTOR}):not([data-tone-glass-clarity]) {
-${formatCssVarEntries(darkClarity)}
-  }`
-      : "";
 
   const fontOverrideLayer =
     fontPreset.id !== "misans"
@@ -2477,11 +2451,11 @@ ${formatCssVarEntries(darkClarity)}
 @media screen {
   :root {
 ${formatCssVarEntries(lightScreen)}
-  }${lightClarityBlock}
+  }
 
   ${DARK_MODE_SELECTOR} {
 ${formatCssVarEntries(darkScreen)}
-  }${darkClarityBlock}
+  }
 }
 
 @media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {

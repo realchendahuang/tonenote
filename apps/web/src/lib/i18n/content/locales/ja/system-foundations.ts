@@ -232,13 +232,8 @@ const dict: ContentDictionary = {
     "既定のダイアログ・ポップオーバー・メニュー・⌘K・トースト（実底）",
   "Solid paper active capsule in horizontal switchers":
     "水平切替やページネーションの実底アクティブカプセル（ぼかし・光沢なし）",
-  "Opt-in translucent frost strictly over photos, maps & video":
-    "写真・地図・動画上の小さなオーバーレイ限定（透過磨りガラス）",
   "Layout cards, tables & AI canvases stay opaque (zero blur)":
     "レイアウトカード、テーブル、AI キャンバスは常に不透明（ブラーなし）",
-  "Solid-First, Media Glass": "実底優先・メディアのみ磨りガラス",
-  "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media":
-    "通常の UI は実底を維持（bar / floating / pill-active）。メディア上のオーバーレイのみ .tone-glass-media を使用",
   "Buttons (6-Variant Ceiling)": "ボタン（6 バリアント上限）",
   "primary / secondary / ghost / destructive / link / accent only":
     "primary / secondary / ghost / destructive / link / accent の 6 種のみ",
@@ -262,7 +257,6 @@ const dict: ContentDictionary = {
   "Docs, showcases & products enforce identical TONE-001..023 with zero overrides":
     "ドキュメント・ショーケース・本番すべてに同一の TONE-001..023 監査を適用し、例外的な上書きを禁止",
   "Turn off glass": "グラス効果をオフ",
-  "Solid-first surfaces & media glass": "実底優先のサーフェスとメディアグラス",
   "Quiet stone lane in Higashiyama, Kyoto": "京都・東山の静かな石畳の小径",
   "Sticky Bar (solid)": "追従ナビバー（実底）",
   "Layout card": "通常のレイアウトカード",
@@ -390,16 +384,9 @@ const dict: ContentDictionary = {
     "ダイアログ・ポップオーバー・メニュー・⌘K・ピル・メディア浮層（135° G² フレネルリム）",
   "Liquid droplet active capsule in horizontal switchers & pagination":
     "水平スイッチャーとページネーションの液滴アクティブカプセル（滑走時微拡大）",
-  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
-    "単調な 4 段階クラリティ（10 / 20 / 26 / 32px）、コンテナまたは浮層に指定可能",
   "Opaque Paper, Unified Overlay Glass": "不透明ペーパーと統一オーバーレイグラス",
   "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
     "レイアウトカードとフォームは不透明を保ち、bar / floating / pill-active は単一の純 CSS リキッドグラスを共有します",
-  "Glass clarity": "ガラス透明度",
-  Clear: "クリア",
-  Regular: "標準",
-  Frosted: "フロスト",
-  Tinted: "ティント",
   "Opaque paper × unified Liquid Glass": "不透明ペーパー × 統一リキッドグラス",
   "Sticky Bar": "スティッキーバー",
   "Liquid droplet pill switcher demo": "液滴ピルスイッチャーデモ",

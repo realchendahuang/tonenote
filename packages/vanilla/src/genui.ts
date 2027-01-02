@@ -2125,12 +2125,6 @@ function createMountedRecord(
         backdrop.hidden = !open;
         backdrop.setAttribute("data-state", state);
         surface.setAttribute("data-state", state);
-        const clarity = asString(p.clarity);
-        if (clarity === "clear" || clarity === "frosted" || clarity === "tinted") {
-          surface.setAttribute("data-tone-glass-clarity", clarity);
-        } else {
-          surface.removeAttribute("data-tone-glass-clarity");
-        }
         titleEl.textContent = asString(p.title);
         titleEl.hidden = !p.title;
         descEl.textContent = asString(p.description ?? p.message);
@@ -2190,18 +2184,12 @@ function createMountedRecord(
         const p = nextNode.props;
         const tier = p.tier === "bar" ? "bar" : "floating";
         const interactive = asBoolean(p.interactive, false);
-        const clarity = asString(p.clarity);
         const rounded = asString(p.rounded, "lg");
         el.className = interactive
           ? `tone-glass-${tier} tone-glass-interactive`
           : `tone-glass-${tier}`;
         el.setAttribute("data-tone-glass", tier);
         el.setAttribute("data-tone-glass-radius", rounded);
-        if (clarity === "clear" || clarity === "frosted" || clarity === "tinted") {
-          el.setAttribute("data-tone-glass-clarity", clarity);
-        } else {
-          el.removeAttribute("data-tone-glass-clarity");
-        }
         reconcileChildren(
           el,
           nextNode.children.map((c) => renderChild(c))

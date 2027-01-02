@@ -378,13 +378,6 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     ["pill", TONE_GLASS_SCHEMA.dark.pillSaturate],
     ["floating", TONE_GLASS_SCHEMA.dark.floating.saturate],
     ["media", TONE_GLASS_SCHEMA.dark.media.saturate],
-    ...Object.entries(TONE_GLASS_SCHEMA.dark.clarity).flatMap(
-      ([name, preset]): Array<[string, string]> => [
-        [`clarity.${name}`, preset.saturate],
-        [`clarity.${name}.media`, preset.mediaSaturate],
-        [`clarity.${name}.pill`, preset.pillSaturate],
-      ]
-    ),
   ];
   for (const [label, rawSat] of darkSaturates) {
     const sat = Number.parseFloat(rawSat);
@@ -407,79 +400,52 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 5b. Unified 4-stop Liquid Glass translucency ([0.30, 0.94]), blur >= 10px, 1:1 media alias & monotonic clarity ladder
+  // 5b. Single Unified Liquid Glass contract (zero clarity presets, golden alpha/blur bounds, 1:1 media alias & Light/Dark blur parity)
   for (const polarity of ["light", "dark"] as const) {
     const gl = TONE_GLASS_SCHEMA[polarity];
-    const minAlpha = 0.3;
-    const maxAlpha = 0.94;
-
-    const floatingStops = [
-      ["clear", gl.clarity.clear.floatingBg, gl.clarity.clear.floatingBlur],
-      ["regular", gl.floating.bg, gl.floating.blur],
-      ["frosted", gl.clarity.frosted.floatingBg, gl.clarity.frosted.floatingBlur],
-      ["tinted", gl.clarity.tinted.floatingBg, gl.clarity.tinted.floatingBlur],
-    ] as const;
-
-    const barStops = [
-      ["clear", gl.clarity.clear.barBg, gl.clarity.clear.barBlur],
-      ["regular", gl.barBg, gl.barBlur],
-      ["frosted", gl.clarity.frosted.barBg, gl.clarity.frosted.barBlur],
-      ["tinted", gl.clarity.tinted.barBg, gl.clarity.tinted.barBlur],
-    ] as const;
-
-    for (const [role, stops] of [
-      ["floating", floatingStops],
-      ["bar", barStops],
+    if ("clarity" in gl) {
+      errors.push(`Unified Liquid Glass (${polarity}) must not declare clarity presets`);
+    }
+    const floatingAlpha = parseColorRgba(gl.floating.bg).a;
+    if (floatingAlpha < 0.45 || floatingAlpha > 0.65) {
+      errors.push(
+        `Unified Liquid Glass floating (${polarity}) alpha (${floatingAlpha}) outside [0.45, 0.65]`
+      );
+    }
+    const barAlpha = parseColorRgba(gl.barBg).a;
+    if (barAlpha < 0.6 || barAlpha > 0.78) {
+      errors.push(
+        `Unified Liquid Glass bar (${polarity}) alpha (${barAlpha}) outside [0.60, 0.78]`
+      );
+    }
+    for (const [label, rawBlur] of [
+      ["floating", gl.floating.blur],
+      ["bar", gl.barBlur],
+      ["pill", gl.pillBlur],
     ] as const) {
-      const alphas: number[] = [];
-      const blurs: number[] = [];
-      for (const [stopName, rawBg, rawBlur] of stops) {
-        const a = parseColorRgba(rawBg).a;
-        const b = Number.parseFloat(rawBlur);
-        alphas.push(a);
-        blurs.push(b);
-        if (a < minAlpha || a > maxAlpha) {
-          errors.push(
-            `Unified Liquid Glass ${role}.${stopName} (${polarity}) alpha (${a}) outside [${minAlpha}, ${maxAlpha}]`
-          );
-        }
-        if (Number.isNaN(b) || b < 10) {
-          errors.push(
-            `Unified Liquid Glass ${role}.${stopName} (${polarity}) blur (${rawBlur}) must be >= 10px`
-          );
-        }
-      }
-      if (!(alphas[0]! < alphas[1]! && alphas[1]! < alphas[2]! && alphas[2]! < alphas[3]!)) {
+      const b = Number.parseFloat(rawBlur);
+      if (Number.isNaN(b) || b < 10) {
         errors.push(
-          `Unified Liquid Glass ${role} alpha ladder (${polarity}) must stay strictly monotonic: clear=${alphas[0]} < regular=${alphas[1]} < frosted=${alphas[2]} < tinted=${alphas[3]}`
-        );
-      }
-      if (!(blurs[0]! < blurs[1]! && blurs[1]! < blurs[2]! && blurs[2]! < blurs[3]!)) {
-        errors.push(
-          `Unified Liquid Glass ${role} blur ladder (${polarity}) must stay strictly monotonic: clear=${blurs[0]} < regular=${blurs[1]} < frosted=${blurs[2]} < tinted=${blurs[3]}`
+          `Unified Liquid Glass ${label} (${polarity}) blur (${rawBlur}) must be >= 10px`
         );
       }
     }
-
     if (
       gl.media.bg !== gl.floating.bg ||
+      gl.media.border !== gl.floating.border ||
       gl.media.blur !== gl.floating.blur ||
-      gl.media.saturate !== gl.floating.saturate
+      gl.media.saturate !== gl.floating.saturate ||
+      gl.media.shadow !== gl.floating.shadow
     ) {
       errors.push(`Unified Liquid Glass (${polarity}) media alias must match floating 1:1`);
     }
-    for (const stopName of ["clear", "frosted", "tinted"] as const) {
-      const preset = gl.clarity[stopName];
-      if (
-        preset.mediaBg !== preset.floatingBg ||
-        preset.mediaBlur !== preset.floatingBlur ||
-        preset.mediaSaturate !== preset.saturate
-      ) {
-        errors.push(
-          `Unified Liquid Glass clarity.${stopName} (${polarity}) media alias must match floating 1:1`
-        );
-      }
-    }
+  }
+  if (
+    TONE_GLASS_SCHEMA.light.floating.blur !== TONE_GLASS_SCHEMA.dark.floating.blur ||
+    TONE_GLASS_SCHEMA.light.barBlur !== TONE_GLASS_SCHEMA.dark.barBlur ||
+    TONE_GLASS_SCHEMA.light.pillBlur !== TONE_GLASS_SCHEMA.dark.pillBlur
+  ) {
+    errors.push("Unified Liquid Glass blur radii must stay symmetric across Light & Dark");
   }
 
   // 6. Symmetrical switch geometry invariant: width - 2*pad - thumb === travel

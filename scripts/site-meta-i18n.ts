@@ -630,42 +630,42 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     ja: {
       title: "マテリアルとグラス",
       description:
-        "静的レイアウトカードは不透明な紙面（0px ブラー）を保ちつつ、バー（.tone-glass-bar）・浮層オーバーレイ（.tone-glass-floating）・ピル（.tone-glass-pill-active）を単一の純 CSS リキッドグラスで統一。4 段階クラリティと自動ソリッド退避を内蔵。",
+        "静的レイアウトカードは不透明な紙面（0px ブラー）を保ちつつ、バー（.tone-glass-bar）・浮層オーバーレイ（.tone-glass-floating）・ピル（.tone-glass-pill-active）を単一の純 CSS リキッドグラスと 135° G² フレネルエッジで統一し、自動ソリッド退避を内蔵。",
     },
     "zh-tw": {
       title: "材質與玻璃",
       description:
-        "靜態版面卡片維持 0px 實底紙面，頂欄（.tone-glass-bar）、浮層彈窗與玻璃膠囊（.tone-glass-floating / .tone-glass-pill-active）統一採用純 CSS 液態玻璃引擎，提供 4 檔清晰度並於低透明或高對比環境自動退回實色。",
+        "靜態版面卡片維持 0px 實底紙面，頂欄（.tone-glass-bar）、浮層彈窗與玻璃膠囊（.tone-glass-floating / .tone-glass-pill-active）統一採用單一精調純 CSS 液態玻璃引擎與 135° G² 折光邊線，並於低透明或高對比環境自動退回實色。",
     },
     ko: {
       title: "머티리얼 및 글래스",
       description:
-        "정적 레이아웃 카드는 불투명 종이 표면(0px 블러)을 유지하고, 바(.tone-glass-bar)·오버레이(.tone-glass-floating)·캡슐(.tone-glass-pill-active)은 단일 순수 CSS 리퀴드 글래스 엔진으로 통합하며 4단계 선명도와 자동 솔리드 폴백을 제공합니다.",
+        "정적 레이아웃 카드는 불투명 종이 표면(0px 블러)을 유지하고, 바(.tone-glass-bar)·오버레이(.tone-glass-floating)·캡슐(.tone-glass-pill-active)은 단일 순수 CSS 리퀴드 글래스 엔진과 135° G² 프레넬 림으로 통합하며 자동 솔리드 폴백을 제공합니다.",
     },
     fr: {
       title: "Matériaux et verre",
       description:
-        "Cartes statiques en papier opaque (0 px) et moteur unique Liquid Glass pur CSS pour barres (.tone-glass-bar), calques (.tone-glass-floating) et pilules (.tone-glass-pill-active), avec 4 niveaux de clarté et repli opaque automatique.",
+        "Cartes statiques en papier opaque (0 px) et moteur unique Liquid Glass pur CSS pour barres (.tone-glass-bar), calques (.tone-glass-floating) et pilules (.tone-glass-pill-active), avec liseré Fresnel G² 135° et repli opaque automatique.",
     },
     de: {
       title: "Materialien & Glas",
       description:
-        "Statische Layout-Karten bleiben opakes Papier (0 px), während Leisten (.tone-glass-bar), Overlays (.tone-glass-floating) und Pills (.tone-glass-pill-active) eine einheitliche reine CSS-Liquid-Glass-Engine mit 4 Klarheitsstufen und automatischem Solid-Fallback nutzen.",
+        "Statische Layout-Karten bleiben opakes Papier (0 px), während Leisten (.tone-glass-bar), Overlays (.tone-glass-floating) und Pills (.tone-glass-pill-active) eine einheitliche reine CSS-Liquid-Glass-Engine mit 135°-G²-Fresnel-Kante und automatischem Solid-Fallback nutzen.",
     },
     es: {
       title: "Materiales y vidrio",
       description:
-        "Tarjetas estáticas opacas (0 px) junto a un motor unificado Liquid Glass CSS puro en barras (.tone-glass-bar), capas (.tone-glass-floating) y cápsulas (.tone-glass-pill-active), con 4 niveles de claridad y respaldo sólido automático.",
+        "Tarjetas estáticas opacas (0 px) junto a un único motor Liquid Glass CSS puro en barras (.tone-glass-bar), capas (.tone-glass-floating) y cápsulas (.tone-glass-pill-active), con borde Fresnel G² a 135° y respaldo sólido automático.",
     },
     pt: {
       title: "Materiais e vidro",
       description:
-        "Cartões estáticos em papel opaco (0 px) e um motor unificado Liquid Glass CSS puro em barras (.tone-glass-bar), overlays (.tone-glass-floating) e pílulas (.tone-glass-pill-active), com 4 níveis de clareza e fallback sólido automático.",
+        "Cartões estáticos em papel opaco (0 px) e um único motor Liquid Glass CSS puro em barras (.tone-glass-bar), overlays (.tone-glass-floating) e pílulas (.tone-glass-pill-active), com borda Fresnel G² a 135° e fallback sólido automático.",
     },
     ar: {
       title: "الخامات والزجاج",
       description:
-        "بطاقات تخطيط مصمتة (0px تمويه) مع محرّك زجاج سائل CSS خالص موحّد للأشرطة (.tone-glass-bar) والطبقات (.tone-glass-floating) والكبسولات (.tone-glass-pill-active)، بـ 4 درجات وضوح وتراجع مصمت تلقائي.",
+        "بطاقات تخطيط مصمتة (0px تمويه) مع محرّك زجاج سائل CSS خالص موحّد للأشرطة (.tone-glass-bar) والطبقات (.tone-glass-floating) والكبسولات (.tone-glass-pill-active)، بحافة Fresnel G² بزاوية 135° وتراجع مصمت تلقائي.",
     },
   },
   icons: {

@@ -5,7 +5,6 @@ import {
   type ToneDynamicPillStatus,
 } from "@registry/systems/brands/tone/modules/fluid";
 import {
-  TONE_GLASS_CLARITY_STOPS,
   ToneGlass,
   ToneGlassPill,
   ToneProgressiveBlur,
@@ -13,7 +12,6 @@ import {
   ToneSlideToConfirm,
   ToneSpatialPin,
   ToneSpatialStage,
-  type ToneGlassClarity,
 } from "@registry/systems/brands/tone/modules/glass";
 import {
   ToneActionSheet,
@@ -117,13 +115,10 @@ import type { ComponentDocEntry } from "./types";
 
 function GlassShowcaseDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [clarity, setClarity] = React.useState<ToneGlassClarity>("clear");
   const [solidFallback, setSolidFallback] = React.useState(false);
   const dragBoxRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(dragBoxRef);
-  const activeStop =
-    TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === clarity) ?? TONE_GLASS_CLARITY_STOPS[1]!;
-  const actualBlurPx = solidFallback ? 0 : activeStop.blurPx;
+  const actualBlurPx = solidFallback ? 0 : 16;
 
   return (
     <div className="w-full max-w-xl min-w-0 space-y-3">
@@ -160,7 +155,6 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           >
             <ToneGlass
               tier="floating"
-              clarity={clarity}
               rounded="pill"
               interactive
               className="flex items-center gap-2.5 px-5 py-2.5 select-none"
@@ -178,22 +172,6 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <ToneSegmentedControl<ToneGlassClarity>
-          size="sm"
-          locale={locale}
-          ariaLabel={t("玻璃通透度", "Glass clarity")}
-          value={clarity}
-          onChange={(next) => {
-            setSolidFallback(false);
-            setClarity(next);
-          }}
-          options={[
-            { value: "clear", label: t("清透", "Clear") },
-            { value: "regular", label: t("标准", "Regular") },
-            { value: "frosted", label: t("磨砂", "Frosted") },
-            { value: "tinted", label: t("柔雾", "Tinted") },
-          ]}
-        />
         <ToneSwitch
           checked={solidFallback}
           onCheckedChange={setSolidFallback}
@@ -210,10 +188,9 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
   return (
     <OpticalDemoStage
       locale={locale}
-      defaultFrost={10}
       defaultMode="architectural"
       heightClass="h-[260px]"
-      renderOverlay={({ tone, clarity }) => {
+      renderOverlay={({ tone }) => {
         const isDarkGlass = tone === "dark";
         return (
           <div
@@ -222,7 +199,6 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
           >
             <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5">
               <ToneGlassPill
-                clarity={clarity}
                 interactive
                 onClick={() => setSelected("optics")}
                 icon={<Layers className="h-3.5 w-3.5" />}
@@ -231,7 +207,6 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 {t("光学图层", "Optics Layer")}
               </ToneGlassPill>
               <ToneGlassPill
-                clarity={clarity}
                 interactive
                 onClick={() => setSelected("search")}
                 icon={<Search className="h-3.5 w-3.5" />}
@@ -241,7 +216,6 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 {t("快捷搜索", "Quick Search")}
               </ToneGlassPill>
               <ToneGlassPill
-                clarity={clarity}
                 interactive
                 onClick={() => setSelected("live")}
                 icon={
@@ -612,7 +586,6 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
 
       <OpticalDemoStage
         locale={locale}
-        defaultFrost={35}
         defaultMode="architectural"
         heightClass="h-[260px]"
         showControls={false}
@@ -1063,7 +1036,6 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
   return (
     <OpticalDemoStage
       locale={locale}
-      defaultFrost={35}
       defaultMode="obsidian"
       heightClass="h-[260px]"
       showControls={false}
@@ -1881,7 +1853,7 @@ export function Example() {
   return (
     <div className="relative overflow-hidden rounded-[var(--tone-radius-lg)]">
       <img src="/cover.webp" alt="" className="h-48 w-full object-cover" />
-      <ToneGlass clarity="clear" rounded="pill" interactive className="absolute bottom-3 start-3 px-3.5 py-1.5">
+      <ToneGlass rounded="pill" interactive className="absolute bottom-3 start-3 px-3.5 py-1.5">
         Liquid Glass
       </ToneGlass>
     </div>
@@ -1894,14 +1866,6 @@ export function Example() {
         defaultValue: '"floating"',
         descriptionZh: "统一液态玻璃层级：吸顶导航栏（bar）或悬浮浮层（floating）。",
         descriptionEn: "Unified Liquid Glass tier: sticky chrome bar or floating overlay.",
-      },
-      {
-        name: "clarity",
-        type: '"clear" | "regular" | "frosted" | "tinted"',
-        defaultValue: '"regular"',
-        descriptionZh: "四档单调通透度预设（清透 10px / 标准 20px / 磨砂 26px / 柔雾 32px）。",
-        descriptionEn:
-          "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).",
       },
       {
         name: "rounded",
@@ -1942,19 +1906,12 @@ import { Layers } from "lucide-react";
 
 export function Example() {
   return (
-    <ToneGlassPill clarity="clear" interactive icon={<Layers className="h-3.5 w-3.5" />} badge="New">
+    <ToneGlassPill interactive icon={<Layers className="h-3.5 w-3.5" />} badge="New">
       Floating Pill
     </ToneGlassPill>
   );
 }`,
     props: [
-      {
-        name: "clarity",
-        type: '"clear" | "regular" | "frosted" | "tinted"',
-        defaultValue: '"regular"',
-        descriptionZh: "胶囊通透度档位，省略时自动继承外层 data-tone-glass-clarity。",
-        descriptionEn: "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.",
-      },
       {
         name: "interactive",
         type: "boolean",

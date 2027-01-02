@@ -235,13 +235,8 @@ const dict: ContentDictionary = {
     "الحوارات والمنبثقات والقوائم و⌘K والتنبيهات الافتراضية (سطح ورقي مصمت)",
   "Solid paper active capsule in horizontal switchers":
     "كبسولة التفعيل المصمتة في المبدّلات الأفقية (بلا تمويه)",
-  "Opt-in translucent frost strictly over photos, maps & video":
-    "تعتيم زجاجي اختياري فوق الصور والخرائط والفيديو فقط",
   "Layout cards, tables & AI canvases stay opaque (zero blur)":
     "تبقى بطاقات التخطيط والجداول ولوحات AI مصمتة بالكامل (دون ضبابية)",
-  "Solid-First, Media Glass": "المصمت أولًا، وزجاج الوسائط عند الحاجة",
-  "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media":
-    "تبقى الواجهة الاعتيادية مصمتة (`bar` / `floating` / `pill-active`)؛ وتستخدم طبقات الوسائط فقط `.tone-glass-media`",
   "Buttons (6-Variant Ceiling)": "الأزرار (سقف 6 أنماط)",
   "primary / secondary / ghost / destructive / link / accent only":
     "الأنماط primary وsecondary وghost وdestructive وlink وaccent فقط",
@@ -265,7 +260,6 @@ const dict: ContentDictionary = {
   "Docs, showcases & products enforce identical TONE-001..023 with zero overrides":
     "تلتزم الوثائق والمعرض والمنتجات بقواعد TONE-001..023 نفسها دون أي استثناءات",
   "Turn off glass": "إيقاف الزجاج",
-  "Solid-first surfaces & media glass": "أسطح مصمتة أولًا وزجاج الوسائط",
   "Quiet stone lane in Higashiyama, Kyoto": "زقاق حجري هادئ في هيغاشياما، كيوتو",
   "Sticky Bar (solid)": "شريط مثبّت (مصمت)",
   "Layout card": "بطاقة تخطيط",
@@ -391,16 +385,9 @@ const dict: ContentDictionary = {
     "الحوارات والنوافذ المنبثقة والقوائم و⌘K والكبسولات وطبقات الوسائط (حافة Fresnel G² بزاوية 135°)",
   "Liquid droplet active capsule in horizontal switchers & pagination":
     "كبسولة القطرة السائلة النشطة في المبدّلات الأفقية والترقيم",
-  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
-    "4 درجات وضوح رتيبة (10 / 20 / 26 / 32px) على الحاوية أو الطبقة",
   "Opaque Paper, Unified Overlay Glass": "ورق مصمت وزجاج طبقات موحّد",
   "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
     "تبقى بطاقات التخطيط والنماذج مصمتة؛ بينما تتشارك bar / floating / pill-active محرّك زجاج سائل CSS خالصاً واحداً",
-  "Glass clarity": "وضوح الزجاج",
-  Clear: "شفاف",
-  Regular: "قياسي",
-  Frosted: "مصنفر",
-  Tinted: "ملوّن",
   "Opaque paper × unified Liquid Glass": "ورق مصمت × زجاج سائل موحّد",
   "Sticky Bar": "شريط مثبّت",
   "Liquid droplet pill switcher demo": "عرض مبدّل كبسولة القطرة السائلة",

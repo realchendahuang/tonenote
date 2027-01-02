@@ -1,9 +1,5 @@
 import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
-import {
-  TONE_GLASS_CLARITY_STOPS,
-  ToneGlass,
-  type ToneGlassClarity,
-} from "@registry/systems/brands/tone/modules/glass";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import {
   TONE_ICON_SIZES,
   TONE_ICON_STROKE,
@@ -725,7 +721,6 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
 
 function MaterialsTopic({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-foundations", locale);
-  const [clarity, setClarity] = React.useState<ToneGlassClarity>("regular");
   const [solidFallback, setSolidFallback] = React.useState(false);
   const [pillTab, setPillTab] = React.useState<"design" | "tokens" | "code">("design");
   const [selectedMenu, setSelectedMenu] = React.useState<"export" | "duplicate" | "share">(
@@ -733,14 +728,12 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
   );
   const [troughValue, setTroughValue] = React.useState("tonenote-workspace");
 
-  const activeStop =
-    TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === clarity) ?? TONE_GLASS_CLARITY_STOPS[1]!;
-  const activeBlurPx = solidFallback ? 0 : activeStop.blurPx;
+  const activeBlurPx = solidFallback ? 0 : 16;
 
   const tokens: SystemTokenItem[] = [
     {
       token: ".tone-glass-bar",
-      value: "blur 18px · 74% / 76%",
+      value: "blur 18px · 68% / 70%",
       note: t(
         "吸顶栏与滚动导航栏（统一液态玻璃，零顶边白雾）",
         "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)"
@@ -748,7 +741,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
     },
     {
       token: ".tone-glass-floating",
-      value: "blur 20px · 68% / 72%",
+      value: "blur 16px · 54% / 58%",
       note: t(
         "弹窗、菜单、气泡、命令面板、玻璃胶囊与媒体浮层（135° G² 菲涅耳折光）",
         "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)"
@@ -760,14 +753,6 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
       note: t(
         "水平切换器与分页器的液态水滴激活胶囊（滑行微放大）",
         "Liquid droplet active capsule in horizontal switchers & pagination"
-      ),
-    },
-    {
-      token: "data-tone-glass-clarity",
-      value: "clear · regular · frosted · tinted",
-      note: t(
-        "四档单调通透度阶梯（10px / 20px / 26px / 32px），可设于容器或浮层",
-        "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay"
       ),
     },
     {
@@ -854,19 +839,6 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <ToneSegmentedControl<ToneGlassClarity>
-          size="sm"
-          locale={locale}
-          ariaLabel={t("玻璃通透度", "Glass clarity")}
-          value={clarity}
-          onChange={setClarity}
-          options={[
-            { value: "clear", label: t("清透", "Clear") },
-            { value: "regular", label: t("标准", "Regular") },
-            { value: "frosted", label: t("磨砂", "Frosted") },
-            { value: "tinted", label: t("柔雾", "Tinted") },
-          ]}
-        />
         <ToneSwitch
           checked={solidFallback}
           onCheckedChange={setSolidFallback}
@@ -881,7 +853,6 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
       >
         <div
           data-tone-surface={solidFallback ? "solid" : undefined}
-          data-tone-glass-clarity={clarity === "regular" ? undefined : clarity}
           className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12"
         >
           {/* Left: Unified Liquid Glass pill floating over real photography */}
@@ -898,7 +869,6 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2">
               <ToneGlass
                 tier="floating"
-                clarity={clarity}
                 rounded="pill"
                 className="inline-flex items-center gap-1.5 px-3 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
               >
@@ -926,7 +896,6 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
               {/* Unified Liquid Glass sticky bar (.tone-glass-bar) */}
               <ToneGlass
                 tier="bar"
-                clarity={clarity}
                 rounded="md"
                 className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2"
               >
@@ -975,7 +944,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                 </div>
 
                 {/* Right column: Unified Liquid Glass floating menu (.tone-glass-floating) */}
-                <ToneGlass tier="floating" clarity={clarity} rounded="lg" className="p-2">
+                <ToneGlass tier="floating" rounded="lg" className="p-2">
                   <div className="flex items-center justify-between px-2 py-1">
                     <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
                       {t("浮层菜单", "Floating Menu")}

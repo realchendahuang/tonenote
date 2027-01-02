@@ -68,7 +68,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "Point focal unique",
   "Concentric corner math": "Géométrie de rayons concentriques",
   "Outer 16px · Inner 10px": "Ext. 16 px · Int. 10 px",
-  "Solid UI & media glass": "Interface opaque et verre média",
   "Crisp solid paper": "Papier opaque net",
   "Solid overlay": "Surcouche opaque",
   "Three-tier weight hierarchy": "Hiérarchie typographique à trois graisses",
@@ -158,10 +157,6 @@ const dict: ContentDictionary = {
     "Gardez l’usage quotidien à portée de main, repliez le rare et restez discret sur les réglages par défaut.",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "Une bannière annonçant l’heure de Tokyo suivie des numéros d’assurance et du cache encombre un simple réglage. Mettez l’essentiel devant et cachez le secondaire.",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "Structurez par l'espace et l'alignement ; gardez l'interface opaque et réservez le verre dépoli aux pastilles posées sur une photo.",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "Empiler des cadres bordés découpe l'écran en boîtes bruyantes. Retirez le décor superflu, gardez les barres, menus et panneaux franchement opaques, et réservez un léger verre dépoli aux seuls petits contrôles superposés à une photo ou une vidéo.",
   "Spotlight one primary button per section and save color for what truly matters.":
     "Mettez un seul bouton principal en avant par section et gardez la couleur pour l’essentiel.",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

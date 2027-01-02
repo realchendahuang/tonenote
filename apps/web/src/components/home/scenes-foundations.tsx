@@ -1,4 +1,4 @@
-import { ToneGlass, type ToneGlassClarity } from "@registry/systems/brands/tone/modules/glass";
+import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import {
   resolveToneTransition,
   TONE_INSTANT_TRANSITION,
@@ -571,7 +571,6 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
  * ========================================================================== */
 
 type LensAnchor = "01" | "02" | "03";
-type GlassStageClarity = ToneGlassClarity;
 
 const REFRACTION_STRIPS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -588,7 +587,6 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   const modeToggleRef = React.useRef<HTMLButtonElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
 
-  const [clarity, setClarity] = React.useState<GlassStageClarity>("clear");
   const [isCompactStage, setIsCompactStage] = React.useState(false);
 
   React.useEffect(() => {
@@ -669,17 +667,14 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
     const applyBeat = () => {
       pulseCrystalGlide(460);
       if (beat === 0) {
-        setClarity("clear");
         setAnchor("02");
         setLensExpanded(false);
         setDragOffset({ x: 0, y: 0 });
       } else if (beat === 1) {
-        setClarity("clear");
         setAnchor("03");
         setLensExpanded(true);
         setDragOffset({ x: computeAnchorX("03") * 0.72, y: 4 });
       } else {
-        setClarity("frosted");
         setAnchor("01");
         setLensExpanded(false);
         setDragOffset({ x: computeAnchorX("01") * 0.78, y: -8 });
@@ -858,7 +853,6 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
           >
             <ToneGlass
               tier="floating"
-              clarity={clarity}
               interactive
               glintMode="both"
               data-tone-glass-radius={lensExpanded ? undefined : "pill"}
@@ -944,22 +938,6 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         />
 
         <div className="flex items-center gap-3">
-          <ToneSegmentedControl<GlassStageClarity>
-            ariaLabel={t("玻璃通透度", "Glass clarity")}
-            size="sm"
-            value={clarity}
-            onChange={(next) => {
-              cancelEntry();
-              setClarity(next);
-            }}
-            options={[
-              { value: "clear", label: t("清透", "Clear") },
-              { value: "regular", label: t("标准", "Regular") },
-              { value: "frosted", label: t("磨砂", "Frosted") },
-              { value: "tinted", label: t("柔雾", "Tinted") },
-            ]}
-          />
-
           <button
             ref={modeToggleRef}
             type="button"

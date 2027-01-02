@@ -676,10 +676,11 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     );
   });
 
-  it("enforces unified 3-primitive Liquid Glass engine, zero bar top-edge glare, G² Fresnel rims, and solid fallback", () => {
-    // Retired aliases and Tier 2 layout glass must stay purged from tokens.css
+  it("enforces pure single Liquid Glass engine, zero clarity presets, zero bar glare, G² Fresnel rims, and solid fallback", () => {
+    // Retired aliases, Tier 2 layout glass, and multi-stop clarity presets must stay purged from tokens.css
     expect(tokensCss).not.toContain(".tone-chrome-glass-bar");
     expect(tokensCss).not.toContain(".tone-glass-vessel");
+    expect(tokensCss).not.toContain("[data-tone-glass-clarity");
 
     // 1. Sticky bar & scroll header: base opaque fallback + @supports Liquid Glass upgrade, always zero top-edge white glare
     const glassBarBlocks = [

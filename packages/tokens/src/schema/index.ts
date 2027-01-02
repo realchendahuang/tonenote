@@ -1,6 +1,6 @@
 export { TONE_ELEVATION_SCHEMA, type ToneElevationTokens } from "./elevation.ts";
 export { TONE_GEOMETRY_SCHEMA } from "./geometry.ts";
-export { type ToneGlassClarityPreset, TONE_GLASS_SCHEMA } from "./glass.ts";
+export { TONE_GLASS_SCHEMA } from "./glass.ts";
 export {
   computeSpringMetrics,
   evaluateCubicBezier,

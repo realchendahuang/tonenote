@@ -1322,6 +1322,7 @@ export function BadPanel() {
       );
       expect(matMeta.description).toContain(".tone-glass-floating");
       expect(matMeta.description).not.toContain(".tone-glass-media");
+      expect(matMeta.description).not.toMatch(/4-stop|4 档|4 檔|磨砂|柔雾|frosted|tinted/i);
     }
 
     const templateHtml = readFileSync(join(ROOT, "apps/web/index.html"), "utf-8");

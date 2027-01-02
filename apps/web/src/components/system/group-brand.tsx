@@ -816,7 +816,6 @@ export function RedlinesSection({
           </span>
           <ToneGlass
             tier="floating"
-            clarity="clear"
             rounded="md"
             className="shrink-0 px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
           >

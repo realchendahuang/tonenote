@@ -269,14 +269,16 @@ describe("@tonenote/core design principles SSOT", () => {
     });
     expect(imeSafeHit.violations.some((v) => v.ruleId === "TONE-019")).toBe(false);
 
-    // P0-04: Unified Pure-CSS Liquid Glass principle (opaque layout paper + unified overlay glass, zero .tone-glass-media split)
+    // P0-04: Pure single unified Pure-CSS Liquid Glass principle (zero .tone-glass-media split, zero 4-stop clarity modes)
     const p04 = TONE_PRINCIPLES.find((p) => p.code === "P0-04");
     expect(p04?.zhRule).toContain(".tone-glass-floating");
     expect(p04?.enRule).toContain(".tone-glass-floating");
     expect(p04?.zhRule).not.toContain(".tone-glass-media");
     expect(p04?.enRule).not.toContain(".tone-glass-media");
+    expect(p04?.zhRule).not.toMatch(/4 档|磨砂|柔雾/);
+    expect(p04?.enRule).not.toMatch(/4-stop|frosted|tinted/i);
 
-    // TONE-007 still bans layout-card glass; TONE-008 bans WebGL2 APIs while permitting data-tone-glass-clarity
+    // TONE-007 still bans layout-card glass; TONE-008 bans WebGL2 APIs while permitting unified overlay glass
     const cardGlassHit = auditBrandComplianceRules({
       slug: "tone",
       filePath: "src/Card.tsx",
@@ -284,12 +286,12 @@ describe("@tonenote/core design principles SSOT", () => {
     });
     expect(cardGlassHit.violations.some((v) => v.ruleId === "TONE-007")).toBe(true);
 
-    const claritySafe = auditBrandComplianceRules({
+    const overlayGlassSafe = auditBrandComplianceRules({
       slug: "tone",
       filePath: "src/Pill.tsx",
-      code: `<div className="tone-glass-floating" data-tone-glass-clarity="clear">Overlay</div>`,
+      code: `<div className="tone-glass-floating">Overlay</div>`,
     });
-    expect(claritySafe.violations.some((v) => v.ruleId === "TONE-007")).toBe(false);
-    expect(claritySafe.violations.some((v) => v.ruleId === "TONE-008")).toBe(false);
+    expect(overlayGlassSafe.violations.some((v) => v.ruleId === "TONE-007")).toBe(false);
+    expect(overlayGlassSafe.violations.some((v) => v.ruleId === "TONE-008")).toBe(false);
   });
 });

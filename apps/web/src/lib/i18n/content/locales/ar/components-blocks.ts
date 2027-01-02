@@ -374,11 +374,7 @@ const dict: ContentDictionary = {
   "Optional wrapper class name.": "اسم فئة CSS اختياري للحاوية الخارجية.",
   "Quiet stone lane in Higashiyama, Kyoto": "زقاق حجري هادئ في هيغاشياما، كيوتو",
   "Solid Overlay": "طبقة عائمة مصمتة",
-  "Media Glass": "زجاج الوسائط",
-  "Media glass stop": "درجة زجاج الوسائط",
-  "Clear\u0000清透": "شفّاف",
   Regular: "قياسي",
-  Frosted: "مصنفر",
   Solid: "مصمت",
   "Drag the pill over the photo": "اسحب الكبسولة فوق الصورة لمعاينة الشفافية",
   "Optics Layer": "طبقة البصريات",
@@ -530,7 +526,6 @@ const dict: ContentDictionary = {
   "Added to bag ({next})": "أُضيف إلى الحقيبة ({next})",
   "Buy Now": "اشترِ الآن",
   "Checkout started ({cartCount} items)": "بدء إتمام الشراء (العناصر: {cartCount})",
-  Media: "زجاج الوسائط",
   New: "جديد",
   Active: "مفعّل",
   "Glass Pill": "كبسولة زجاجية",
@@ -584,8 +579,6 @@ const dict: ContentDictionary = {
   "Overlay Glass": "زجاج الطبقات العائمة",
   "Solid-first overlay tier: sticky chrome bar or floating overlay.":
     "طبقة مصمتة افتراضيًا: شريط مثبّت (`bar`) أو طبقة عائمة (`floating`).",
-  "Opt in to translucent frost strictly over photography, maps, or video.":
-    "تعتيم زجاجي اختياري فوق الصور أو الخرائط أو الفيديو فقط (`.tone-glass-media`).",
   "Continuous Apple G² corner radius preset.": "مقياس مسبق لانحناء G² المستمر (Squircle) من Apple.",
   "Enable pointer highlight and press feedback.": "تفعيل إضاءة المؤشر واستجابة الضغط اللمسي.",
   "Semantic host HTML element.": "عنصر HTML الدلالي المضيف.",
@@ -965,14 +958,8 @@ const dict: ContentDictionary = {
   "When false the shimmer settles into static muted ink.":
     "عند القيمة false يتوقف التلألؤ ويستقر على حبر خافت ثابت.",
   "Liquid Glass": "الزجاج السائل",
-  "Glass clarity": "وضوح الزجاج",
-  Tinted: "ملوّن",
   "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
     "مستوى الزجاج السائل الموحّد: شريط علوي مثبّت أو طبقة عائمة.",
-  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
-    "أربع درجات وضوح رتيبة (clear 10px، regular 20px، frosted 26px، tinted 32px).",
-  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
-    "درجة وضوح الكبسولة؛ ترث data-tone-glass-clarity من العنصر الأب عند حذفها.",
 };
 
 export default dict;

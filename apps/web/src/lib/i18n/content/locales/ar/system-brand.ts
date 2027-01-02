@@ -69,7 +69,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "بؤرة تركيز لونية واحدة",
   "Concentric corner math": "هندسة الزوايا متحدة المركز",
   "Outer 16px · Inner 10px": "خارجي 16px · داخلي 10px",
-  "Solid UI & media glass": "واجهة مصمتة وزجاج للوسائط",
   "Crisp solid paper": "ورق مصمت واضح افتراضيًا",
   "Solid overlay": "طبقة عائمة مصمتة",
   "Three-tier weight hierarchy": "تدرّج واضح بثلاثة أوزان خطّية",
@@ -159,10 +158,6 @@ const dict: ContentDictionary = {
     "أبقِ الخيارات اليومية قريبة، واطوِ النادرة، وطبّق الإعدادات التلقائية بصمت.",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "شريط يعلن ضبط توقيت طوكيو ثم يعرض رقم التأمين والذاكرة المؤقتة يعيق تعديلاً بسيطاً. أظهر المهم وأخفِ الثانوي.",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "نظّم العناصر بالفراغ والمحاذاة؛ أبقِ الواجهة مصمتة واحصر التعتيم الزجاجي بالشارات فوق الصور.",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "تكديس الصناديق المؤطّرة يقطّع الشاشة إلى إطارات مزدحمة. احذف الزخرفة الزائدة، وأبقِ الأشرطة والنوافذ المنبثقة واللوحات مصمتة ونظيفة، واحصر الزجاج المصنفر الخفيف بعناصر التحكّم الصغيرة فوق الصور أو الفيديو فقط.",
   "Spotlight one primary button per section and save color for what truly matters.":
     "أبرِز زراً أساسياً واحداً في كل قسم، وخصّص اللون لما يهم فعلاً.",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

@@ -277,6 +277,10 @@ describe("@tone-ui/css pure CSS recipes", () => {
         "@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))"
       );
       expect(css, `${label} missing ${token}`).toContain(token);
+      expect(css, `${label} must not emit data-tone-glass-clarity`).not.toContain(
+        "data-tone-glass-clarity"
+      );
     }
+    expect(overlaysCss).not.toContain("data-tone-glass-clarity");
   });
 });

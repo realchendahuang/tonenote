@@ -1164,13 +1164,6 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
 
     Glass: ({ node, renderChildren }) => {
       const p = node.props;
-      const clarity =
-        p.clarity === "clear" ||
-        p.clarity === "regular" ||
-        p.clarity === "frosted" ||
-        p.clarity === "tinted"
-          ? p.clarity
-          : undefined;
       const rounded =
         p.rounded === "none" ||
         p.rounded === "md" ||
@@ -1183,7 +1176,6 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
         ToneGlass,
         {
           tier: p.tier === "bar" ? "bar" : "floating",
-          ...(clarity ? { clarity } : {}),
           ...(rounded ? { rounded } : {}),
           ...(p.interactive === true ? { interactive: true } : {}),
           "data-spec-key": node.elementKey,

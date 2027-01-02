@@ -58,24 +58,30 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     const res = validateToneTokenSchema();
     expect(res.checkedCanvases).toBeGreaterThanOrEqual(4);
     expect(TONE_STATUS_SCHEMA.light.warning.base).toBe("#b87700");
-    expect(TONE_GLASS_SCHEMA.light.barSaturate).toBe("155%");
+    expect(TONE_GLASS_SCHEMA.light.barSaturate).toBe("170%");
     expect(TONE_GLASS_SCHEMA.dark.barSaturate).toBe("140%");
     expect(TONE_GLASS_SCHEMA.dark.pillFill).toContain("0.055");
+    expect("clarity" in TONE_GLASS_SCHEMA.light).toBe(false);
+    expect("clarity" in TONE_GLASS_SCHEMA.dark).toBe(false);
   });
 
-  it("isolates default dark tokens from dark clarity modifier selectors in extractCssVariablesByMode", () => {
+  it("emits single golden unified Liquid Glass tokens with zero data-tone-glass-clarity modifiers", () => {
+    expect(freshTokensCss).not.toContain("data-tone-glass-clarity");
     const { light, dark } = extractCssVariablesByMode(freshTokensCss);
 
-    // Must preserve default dark glass values rather than being polluted by [data-tone-glass-clarity="tinted"]
-    expect(dark.get("--tone-glass-bg")).toBe("rgba(22, 22, 26, 0.72)");
-    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(22, 22, 26, 0.72)");
-    expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(14, 14, 16, 0.76)");
+    // Pure unified Dark Liquid Glass tokens (brightness: 1, saturate <= 150%)
+    expect(dark.get("--tone-glass-bg")).toBe("rgba(20, 20, 24, 0.58)");
+    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(20, 20, 24, 0.58)");
+    expect(dark.get("--tone-glass-floating-blur")).toBe("16px");
+    expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(14, 14, 16, 0.70)");
     expect(dark.get("--tone-glass-saturate")).toBe("145%");
 
-    // Light defaults stay intact as well
-    expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.68)");
-    expect(light.get("--tone-glass-floating-bg")).toBe("rgba(255, 255, 255, 0.68)");
-    expect(light.get("--tone-glass-bar-saturate")).toBe("155%");
+    // Pure unified Light Liquid Glass tokens
+    expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.54)");
+    expect(light.get("--tone-glass-floating-bg")).toBe("rgba(255, 255, 255, 0.54)");
+    expect(light.get("--tone-glass-floating-blur")).toBe("16px");
+    expect(light.get("--tone-glass-floating-saturate")).toBe("185%");
+    expect(light.get("--tone-glass-bar-saturate")).toBe("170%");
     expect(light.get("--tone-warning")).toBe("#b87700");
     expect(dark.get("--tone-primary-hover")).toBe("#e4e4e7");
     expect(light.get("--tone-page-max-w")).toBe("var(--tone-container-lg)");
@@ -107,20 +113,20 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     expect(dtcg.shadow["tone-shadow-danger-focus"]).toBeDefined();
     expect(dtcg.shadow["tone-shadow-focus"]).toBeDefined();
 
-    // Ensure dark mode glass tokens in DTCG are NOT polluted by tinted clarity (0.92)
+    // Pure golden Dark Liquid Glass tokens in DTCG & Figma
     const glassBgModes = dtcg.color["tone-glass-bg"]?.$extensions?.["com.tonenote.modes"] as
       | { dark?: { alpha?: number } }
       | undefined;
     const glassFloatingModes = dtcg.color["tone-glass-floating-bg"]?.$extensions?.[
       "com.tonenote.modes"
     ] as { dark?: { alpha?: number } } | undefined;
-    expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.72, 2);
-    expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.72, 2);
+    expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.58, 2);
+    expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.58, 2);
 
     const figma = buildFigmaVariables(pack);
     expect(figma.color["tone-border-control-soft"]).toBeDefined();
     expect(figma.modes.dark?.color["tone-border-control-soft"]).toBeDefined();
-    expect(figma.modes.dark?.color["tone-glass-bg"]?.$value).toBe("#16161ab8");
+    expect(figma.modes.dark?.color["tone-glass-bg"]?.$value).toBe("#14141894");
   });
 
   it("calibrates all 6 core accent presets and all 6 palette families × 5 semantic statuses to WCAG AA", () => {
@@ -188,11 +194,11 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     }
   });
 
-  it("wraps scoped theme-engine CSS in @layer tone.tokens and yields to high-contrast & glass-clarity modes", () => {
+  it("wraps scoped theme-engine CSS in @layer tone.tokens and yields to high-contrast modes without glass-clarity selectors", () => {
     const derived = deriveToneOklchTheme({ accent: "cobalt", canvas: "sand" });
     expect(derived.css).toContain("@layer tone.tokens {\n@media screen {");
     expect(derived.css.trimEnd().endsWith("}\n}")).toBe(true);
-    expect(derived.css).toContain(":not([data-tone-glass-clarity])");
+    expect(derived.css).not.toContain("data-tone-glass-clarity");
     expect(derived.css).toContain("--tone-glass-bar-bg:");
 
     // Contrast-yielding tokens must live inside the prefers-contrast yield media query

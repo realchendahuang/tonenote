@@ -173,10 +173,6 @@ const dict: ContentDictionary = {
   Typeface: "Fonte",
   "Variable weight": "Peso variável",
   "Glass position": "Posição do vidro",
-  "Glass clarity": "Transparência do vidro",
-  Clear: "Cristalino",
-  Regular: "Padrão",
-  Frosted: "Fosco",
   Light: "Claro",
   Dark: "Escuro",
   Snappy: "Ágil",
@@ -355,7 +351,6 @@ const dict: ContentDictionary = {
   "AI-Native Offline Delivery": "Entrega offline nativa de IA",
   "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
     "Documentação progressiva, CLI sem dependências e auditorias estáticas para que agentes acertem de primeira.",
-  Tinted: "Matizado",
 };
 
 export default dict;

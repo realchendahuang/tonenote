@@ -69,7 +69,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "단일 시각 초점",
   "Concentric corner math": "동심 모서리 반경 계산",
   "Outer 16px · Inner 10px": "외부 16px · 내부 10px",
-  "Solid UI & media glass": "솔리드 UI · 미디어 글래스",
   "Crisp solid paper": "불투명 페이퍼 기본",
   "Solid overlay": "솔리드 오버레이",
   "Three-tier weight hierarchy": "3단계 굵기 위계",
@@ -159,10 +158,6 @@ const dict: ContentDictionary = {
     "자주 쓰는 설정은 앞에 두고, 드문 항목은 접어 두며, 자동 기본값은 조용히 적용합니다.",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "도쿄 시간대 자동 감지 배너와 보험 번호·캐시 설정이 앞에 쏟아지면 정작 필요한 옵션이 묻힙니다. 자주 쓰는 제어는 밖에 두고 드문 항목은 접어 두세요.",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "여백과 정렬만으로 위계를 세우고, 일반 UI는 불투명 배경으로 두세요. 블러 글래스는 사진 위 배지에만 남깁니다.",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "외곽선 상자 안에 회색 상자와 또 다른 테두리 카드를 겹치면 화면이 선으로 잘게 조각납니다. 불필요한 이중 프레임을 걷어 내고 여백과 얇은 구분선으로 나누세요. 내비게이션, 팝오버, 패널은 깔끔한 솔리드로 유지하고, 은은한 프로스트 글래스는 사진이나 비디오 위에 놓이는 작은 컨트롤에만 한정합니다.",
   "Spotlight one primary button per section and save color for what truly matters.":
     "영역마다 주 버튼은 하나만 강조하고, 색은 꼭 필요한 곳에만 씁니다.",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

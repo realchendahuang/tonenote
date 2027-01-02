@@ -568,7 +568,7 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
     container.remove();
   });
 
-  it("mounts unified Liquid Glass surface & clarity attributes on GenUI Glass and Dialog", () => {
+  it("mounts pure unified Liquid Glass surface attributes on GenUI Glass and Dialog without clarity modes", () => {
     const container = document.createElement("div");
     document.body.appendChild(container);
 
@@ -579,11 +579,11 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
           stack: { type: "Stack", props: {}, children: ["glass", "dlg"] },
           glass: {
             type: "Glass",
-            props: { tier: "floating", clarity: "clear", rounded: "pill", interactive: true },
+            props: { tier: "floating", rounded: "pill", interactive: true },
           },
           dlg: {
             type: "Dialog",
-            props: { open: true, title: "Confirm", clarity: "frosted" },
+            props: { open: true, title: "Confirm" },
           },
         },
       },
@@ -594,13 +594,13 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
     expect(glassEl?.className).toContain("tone-glass-interactive");
     expect(glassEl?.getAttribute("data-tone-glass")).toBe("floating");
     expect(glassEl?.getAttribute("data-tone-glass-surface")).toBe("true");
-    expect(glassEl?.getAttribute("data-tone-glass-clarity")).toBe("clear");
+    expect(glassEl?.hasAttribute("data-tone-glass-clarity")).toBe(false);
     expect(glassEl?.getAttribute("data-tone-glass-radius")).toBe("pill");
 
     const dialogSurface = container.querySelector<HTMLElement>(".tone-dialog-content");
     expect(dialogSurface?.getAttribute("data-tone-glass")).toBe("floating");
     expect(dialogSurface?.getAttribute("data-tone-glass-surface")).toBe("true");
-    expect(dialogSurface?.getAttribute("data-tone-glass-clarity")).toBe("frosted");
+    expect(dialogSurface?.hasAttribute("data-tone-glass-clarity")).toBe(false);
 
     handle.destroy();
     container.remove();

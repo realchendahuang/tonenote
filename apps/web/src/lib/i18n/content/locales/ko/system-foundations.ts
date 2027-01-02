@@ -232,13 +232,8 @@ const dict: ContentDictionary = {
     "기본 대화상자·팝오버·메뉴·⌘K·토스트(불투명 페이퍼)",
   "Solid paper active capsule in horizontal switchers":
     "수평 전환기·세그먼트의 솔리드 활성 캡슐(블러 없음)",
-  "Opt-in translucent frost strictly over photos, maps & video":
-    "사진·지도·비디오 위 작은 오버레이 전용 반투명 프로스트 글래스",
   "Layout cards, tables & AI canvases stay opaque (zero blur)":
     "레이아웃 카드, 테이블, AI 캔버스는 블러 없이 불투명 솔리드를 유지합니다",
-  "Solid-First, Media Glass": "솔리드 우선 · 미디어 글래스",
-  "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media":
-    "일반 UI는 모두 솔리드로 유지하고(bar / floating / pill-active), 사진·비디오·지도 위 오버레이만 .tone-glass-media를 사용합니다",
   "Buttons (6-Variant Ceiling)": "버튼 (6종 시맨틱 상한)",
   "primary / secondary / ghost / destructive / link / accent only":
     "primary / secondary / ghost / destructive / link / accent만 허용하며 outline과 glass는 두지 않습니다",
@@ -262,7 +257,6 @@ const dict: ContentDictionary = {
   "Docs, showcases & products enforce identical TONE-001..023 with zero overrides":
     "문서, 쇼케이스, 제품 코드가 예외 없이 동일한 TONE-001..023 준수 감사 기준을 따릅니다",
   "Turn off glass": "글래스 끄기",
-  "Solid-first surfaces & media glass": "솔리드 우선 표면과 미디어 글래스",
   "Quiet stone lane in Higashiyama, Kyoto": "오후의 교토 히가시야마 돌담길",
   "Sticky Bar (solid)": "고정 내비게이션 바(솔리드)",
   "Layout card": "일반 레이아웃 카드",
@@ -390,16 +384,9 @@ const dict: ContentDictionary = {
     "다이얼로그·팝오버·메뉴·⌘K·필·미디어 오버레이(135° G² 프레넬 림)",
   "Liquid droplet active capsule in horizontal switchers & pagination":
     "수평 스위처 및 페이지네이션의 리퀴드 드롭릿 활성 캡슐(이동 시 미세 확대)",
-  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
-    "4단계 단조 선명도(10 / 20 / 26 / 32px), 컨테이너 또는 오버레이에 적용",
   "Opaque Paper, Unified Overlay Glass": "불투명 페이퍼, 통합 오버레이 글래스",
   "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
     "레이아웃 카드와 폼은 불투명하게 유지하고 bar / floating / pill-active는 단일 순수 CSS 리퀴드 글래스 엔진을 공유합니다",
-  "Glass clarity": "글래스 선명도",
-  Clear: "투명",
-  Regular: "표준",
-  Frosted: "프로스트",
-  Tinted: "틴트",
   "Opaque paper × unified Liquid Glass": "불투명 페이퍼 × 통합 리퀴드 글래스",
   "Sticky Bar": "스티키 바",
   "Liquid droplet pill switcher demo": "리퀴드 드롭릿 필 스위처 데모",

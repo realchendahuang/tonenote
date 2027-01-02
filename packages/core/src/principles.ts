@@ -127,9 +127,9 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhName: "层次分明",
     enName: "Space Over Chrome & Honest Surfaces",
     zhRule:
-      '靠留白与对齐分层，不堆框线；静态布局坚持不透明纸面，浮层与导航 chrome 统一采用纯 CSS 液态玻璃引擎。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏、表单与表格保持 0px 模糊实心纸面，顶栏、浮层弹窗、菜单、抽屉与激活胶囊统一通过 .tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active 呈现 4 档通透度液态玻璃与 135° G² 菲涅尔高光边，深色模式遵循单调递升与 brightness: 1 零泛灰眩光，并自动支持 data-tone-surface="solid" 与减弱透明降级。',
+      '靠留白与对齐分层，不堆框线；静态布局坚持不透明纸面，浮层与导航 chrome 统一采用单一精调纯 CSS 液态玻璃引擎。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏、表单与表格保持 0px 模糊实心纸面，顶栏、浮层弹窗、菜单、抽屉与激活胶囊统一通过 .tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active 呈现统一液态玻璃与 135° G² 菲涅尔高光边，深色模式遵循单调递升与 brightness: 1 零泛灰眩光，并自动支持 data-tone-surface="solid" 与减弱透明降级。',
     enRule:
-      "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep static layout surfaces (cards, sidebars, forms, tables) crisp opaque paper with 0px blur; unify sticky chrome bars, floating overlays, and active glass pills onto ONE Pure-CSS Liquid Glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) with 4-stop clarity, 135° G² Fresnel rims, monotonic dark elevation (brightness: 1), and automatic solid degradation.",
+      "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep static layout surfaces (cards, sidebars, forms, tables) crisp opaque paper with 0px blur; unify sticky chrome bars, floating overlays, and active glass pills onto ONE refined Pure-CSS Liquid Glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) with 135° G² Fresnel rims, monotonic dark elevation (brightness: 1), and automatic solid degradation.",
     zhBad:
       "在描边大卡里再套描边子卡，给普通布局卡片或输入框滥用 backdrop-blur 造成背景透花，或在深色模式下叠加高亮泛灰眩光、圆角内外挤兑。",
     enBad:

@@ -378,11 +378,7 @@ const dict: ContentDictionary = {
   "Optional wrapper class name.": "Classe opcional do contêiner externo.",
   "Quiet stone lane in Higashiyama, Kyoto": "Viela de pedra tranquila em Higashiyama, Kyoto",
   "Solid Overlay": "Sobreposição sólida",
-  "Media Glass": "Vidro de mídia",
-  "Media glass stop": "Nível de vidro de mídia",
-  "Clear\u0000清透": "Límpido",
   Regular: "Padrão",
-  Frosted: "Fosco",
   Solid: "Sólido",
   "Drag the pill over the photo": "Arraste a cápsula sobre a foto",
   "Optics Layer": "Camada óptica",
@@ -534,7 +530,6 @@ const dict: ContentDictionary = {
   "Added to bag ({next})": "Adicionado à sacola ({next})",
   "Buy Now": "Comprar agora",
   "Checkout started ({cartCount} items)": "Checkout iniciado ({cartCount} itens)",
-  Media: "Mídia",
   New: "Novo",
   Active: "Ativo",
   "Glass Pill": "Pílula de vidro",
@@ -588,8 +583,6 @@ const dict: ContentDictionary = {
   "Overlay Glass": "Vidro de camada",
   "Solid-first overlay tier: sticky chrome bar or floating overlay.":
     "Camada de sobreposição sólida: barra fixa (bar) ou flutuante (floating).",
-  "Opt in to translucent frost strictly over photography, maps, or video.":
-    "Ative o vidro fosco translúcido apenas sobre fotos, mapas ou vídeos.",
   "Continuous Apple G² corner radius preset.": "Predefinição de curvatura contínua Apple G².",
   "Enable pointer highlight and press feedback.":
     "Habilita destaque ao apontar e resposta de pressão.",
@@ -991,14 +984,8 @@ const dict: ContentDictionary = {
   "When false the shimmer settles into static muted ink.":
     "Quando false, o shimmer se acalma em tinta atenuada estática.",
   "Liquid Glass": "Liquid Glass",
-  "Glass clarity": "Clareza do vidro",
-  Tinted: "Matizado",
   "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
     "Camada Liquid Glass unificada: barra fixa ou overlay flutuante.",
-  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
-    "Quatro níveis monotônicos de clareza (clear 10 px, regular 20 px, frosted 26 px, tinted 32 px).",
-  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
-    "Nível de clareza da pílula; herda data-tone-glass-clarity do ancestral quando omitido.",
 };
 
 export default dict;

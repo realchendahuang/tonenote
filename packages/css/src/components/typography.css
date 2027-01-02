@@ -949,11 +949,11 @@
     background-image: var(--tone-glass-floating-fill);
     border-color: var(--tone-glass-floating-border);
     box-shadow: var(--tone-glass-floating-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 20px))
-      saturate(var(--tone-glass-floating-saturate, 175%))
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 16px))
+      saturate(var(--tone-glass-floating-saturate, 185%))
       brightness(var(--tone-glass-brightness, 1)) contrast(var(--tone-glass-contrast, 1));
-    backdrop-filter: blur(var(--tone-glass-floating-blur, 20px))
-      saturate(var(--tone-glass-floating-saturate, 175%))
+    backdrop-filter: blur(var(--tone-glass-floating-blur, 16px))
+      saturate(var(--tone-glass-floating-saturate, 185%))
       brightness(var(--tone-glass-brightness, 1)) contrast(var(--tone-glass-contrast, 1));
   }
 

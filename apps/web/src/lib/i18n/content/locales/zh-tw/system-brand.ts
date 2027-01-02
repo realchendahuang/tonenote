@@ -68,7 +68,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "單一視覺焦點",
   "Concentric corner math": "同心圓角幾何",
   "Outer 16px · Inner 10px": "外 16px · 內 10px",
-  "Solid UI & media glass": "實底介面與媒體毛玻璃",
   "Crisp solid paper": "預設全實底紙面",
   "Solid overlay": "實底浮層",
   "Three-tier weight hierarchy": "三檔字重清晰分層",
@@ -157,10 +156,6 @@ const dict: ContentDictionary = {
     "常用的放在手邊，少用的收起來，系統能自己猜的就別吵人。",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "一進設定就橫著一條「已偵測到東京時間」，下面還攤開保單號碼、離線快取等少用選項，想改個常用偏好都費勁。常用控制項放前面，偶爾才用的細節收起來。",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "靠留白與對齊就能分出層次；介面維持俐落實底，毛玻璃只留給壓在照片上的小標籤。",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "外框套灰框再套描邊小卡，畫面一下就被線條切碎了。去掉多餘套框，靠留白和細線分區即可；導覽列、彈出視窗與卡片維持實心底色，只有直接疊在照片或影片上的小浮層才使用輕微毛玻璃。",
   "Spotlight one primary button per section and save color for what truly matters.":
     "每個區塊只突顯一個主按鈕，顏色留給真正重要的事。",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

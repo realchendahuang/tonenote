@@ -82,7 +82,6 @@ export function ToneLocaleProvider({
 
 const TONE_INHERITED_DATA_ATTRS = [
   "data-tone-surface",
-  "data-tone-glass-clarity",
   "data-tone-mode",
   "data-tone-density",
   "data-tone-font-size",

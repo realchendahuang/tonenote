@@ -170,10 +170,6 @@ const dict: ContentDictionary = {
   Typeface: "الخط",
   "Variable weight": "السُمك المتغيّر",
   "Glass position": "موضع الزجاج",
-  "Glass clarity": "شفافية الزجاج",
-  Clear: "شفاف",
-  Regular: "قياسي",
-  Frosted: "مصنفر",
   Light: "فاتح",
   Dark: "داكن",
   Snappy: "خاطف",
@@ -349,7 +345,6 @@ const dict: ContentDictionary = {
   "AI-Native Offline Delivery": "تسليم محلي أصيل للذكاء الاصطناعي",
   "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
     "توثيق متدرّج، وأداة CLI بلا تبعيات، وتدقيق ثابت لكي ينجز الوكلاء المطلوب بدقة من المرة الأولى.",
-  Tinted: "ملوّن",
 };
 
 export default dict;

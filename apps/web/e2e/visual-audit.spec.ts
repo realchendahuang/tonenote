@@ -1746,11 +1746,9 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               continue;
             const gcs = getComputedStyle(g);
             const gBg = parseColor(gcs.backgroundColor);
-            const isClear = g.closest('[data-tone-glass-clarity="clear"]') !== null;
-            const minAlpha = isClear ? 0.3 : 0.6;
-            if (gBg && (gBg.a < minAlpha || gBg.a > 0.95)) {
+            if (gBg && (gBg.a < 0.48 || gBg.a > 0.95)) {
               issues.push(
-                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} outside unified Liquid Glass range [${minAlpha.toFixed(2)}, 0.95]`
+                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} outside pure Liquid Glass range [0.48, 0.95]`
               );
             }
             const gBf =
@@ -3196,7 +3194,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     expect(runtimeErrors, "Zero runtime/console errors during theme toggle").toEqual([]);
   });
 
-  test("TONE-VIS-LIQUID-GLASS: Unified Liquid Glass renders real blur, Fresnel rims, monotonic 4-stop clarity, and solid fallback in Light & Dark", async ({
+  test("TONE-VIS-LIQUID-GLASS: Pure single Liquid Glass renders golden optics, Fresnel rims, zero clarity switchers, and solid fallback in Light & Dark", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -3251,115 +3249,103 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         };
       }, selector);
 
+    const assertZeroClarityUi = async (route: string, mode: "light" | "dark") => {
+      const violations = await page.evaluate(() => {
+        const out: string[] = [];
+        const clarityAttrs = document.querySelectorAll("[data-tone-glass-clarity]").length;
+        if (clarityAttrs > 0) {
+          out.push(`found ${clarityAttrs} forbidden [data-tone-glass-clarity] DOM attribute(s)`);
+        }
+        const forbiddenLabels = new Set(["清透", "磨砂", "柔雾", "Clear", "Frosted", "Tinted"]);
+        for (const el of Array.from(
+          document.querySelectorAll<HTMLElement>(
+            'main [role="radio"], main [role="radiogroup"] button, main button'
+          )
+        )) {
+          const text = (el.textContent ?? "").trim();
+          const aria = (el.getAttribute("aria-label") ?? "").trim();
+          if (forbiddenLabels.has(text) || aria === "玻璃通透度" || aria === "Glass clarity") {
+            out.push(`forbidden clarity control "${text || aria}" found in DOM`);
+          }
+        }
+        return out;
+      });
+      expect(violations, `[${mode}] ${route} must have ZERO clarity/frosted/tinted UI`).toEqual([]);
+    };
+
     for (const mode of ["light", "dark"] as const) {
-      // 1. /zh/components/glass-pill — live ToneGlassPill optics, Fresnel rim, and monotonic 4-stop clarity ladder
+      // 1. /zh/components/glass-pill — pure golden Liquid Glass pills, Fresnel rim, zero clarity controls
       await page.goto("/zh/components/glass-pill", { waitUntil: "networkidle" });
       await applyThemeMode(page, mode);
       await page.waitForTimeout(80);
+      await assertZeroClarityUi("/zh/components/glass-pill", mode);
 
       const pillSel = "#preview .tone-glass-floating";
       await expect(page.locator(pillSel).first()).toBeVisible();
-
-      const clarityGroup = page
-        .locator('#preview [role="radiogroup"][aria-label="玻璃通透度"]')
-        .first();
-      await expect(clarityGroup).toBeVisible();
-
-      const stopLabels = ["清透", "标准", "磨砂", "柔雾"] as const;
-      const measuredStops: Array<{ stop: string; alpha: number; blurPx: number }> = [];
-
-      for (const label of stopLabels) {
-        await clarityGroup.getByRole("radio", { name: label, exact: true }).click();
-        await page.waitForTimeout(60);
-        const sample = await inspectGlassElement(pillSel);
-        expect(sample, `[${mode}] /zh/components/glass-pill missing ${pillSel}`).not.toBeNull();
-        expect(
-          sample!.backdrop,
-          `[${mode}] ToneGlassPill (${label}) must have active backdrop-filter blur()`
-        ).toContain("blur(");
-        expect(
-          sample!.blurPx,
-          `[${mode}] ToneGlassPill (${label}) blurPx must be > 0`
-        ).toBeGreaterThan(0);
-        expect(
-          sample!.alpha,
-          `[${mode}] ToneGlassPill (${label}) background must stay translucent (< 1)`
-        ).toBeGreaterThan(0);
-        expect(
-          sample!.alpha,
-          `[${mode}] ToneGlassPill (${label}) background must stay translucent (< 1)`
-        ).toBeLessThan(1);
-        expect(
-          sample!.beforeContent,
-          `[${mode}] ToneGlassPill (${label}) ::before Fresnel rim must render`
-        ).not.toBe("none");
-        expect(
-          sample!.beforeBgImage,
-          `[${mode}] ToneGlassPill (${label}) ::before must use 135° linear-gradient Fresnel rim`
-        ).toContain("linear-gradient");
-        if (sample!.supportsCornerShape) {
-          expect(
-            sample!.beforeCornerShape,
-            `[${mode}] ToneGlassPill (${label}) ::before rim must inherit G² corner-shape`
-          ).toContain("superellipse(");
-        }
-        measuredStops.push({ stop: label, alpha: sample!.alpha, blurPx: sample!.blurPx });
+      const pillSample = await inspectGlassElement(pillSel);
+      expect(pillSample, `[${mode}] /zh/components/glass-pill missing ${pillSel}`).not.toBeNull();
+      expect(pillSample!.backdrop).toContain("blur(");
+      expect(pillSample!.blurPx).toBeCloseTo(16, 1);
+      expect(pillSample!.alpha).toBeGreaterThanOrEqual(0.45);
+      expect(pillSample!.alpha).toBeLessThanOrEqual(0.65);
+      expect(pillSample!.beforeContent).not.toBe("none");
+      expect(pillSample!.beforeBgImage).toContain("linear-gradient");
+      if (pillSample!.supportsCornerShape) {
+        expect(pillSample!.beforeCornerShape).toContain("superellipse(");
       }
 
-      for (let i = 1; i < measuredStops.length; i += 1) {
-        const prev = measuredStops[i - 1]!;
-        const curr = measuredStops[i]!;
-        expect(
-          curr.alpha,
-          `[${mode}] clarity alpha must strictly increase: ${prev.stop}(${prev.alpha}) < ${curr.stop}(${curr.alpha})`
-        ).toBeGreaterThan(prev.alpha);
-        expect(
-          curr.blurPx,
-          `[${mode}] clarity blurPx must strictly increase: ${prev.stop}(${prev.blurPx}px) < ${curr.stop}(${curr.blurPx}px)`
-        ).toBeGreaterThan(prev.blurPx);
-      }
-
-      // 2. /zh/components/glass — unified ToneGlass floating over Kyoto photography
+      // 2. /zh/components/glass — pure golden ToneGlass floating over Kyoto photography, zero clarity controls
       await page.goto("/zh/components/glass", { waitUntil: "networkidle" });
       await applyThemeMode(page, mode);
       await page.waitForTimeout(80);
+      await assertZeroClarityUi("/zh/components/glass", mode);
 
       const glassSample = await inspectGlassElement("#preview .tone-glass-floating");
       expect(glassSample, `[${mode}] /zh/components/glass missing floating glass`).not.toBeNull();
       expect(glassSample!.backdrop).toContain("blur(");
-      expect(glassSample!.blurPx).toBeGreaterThan(0);
-      expect(glassSample!.alpha).toBeLessThan(1);
+      expect(glassSample!.blurPx).toBeCloseTo(16, 1);
+      expect(glassSample!.alpha).toBeGreaterThanOrEqual(0.45);
+      expect(glassSample!.alpha).toBeLessThanOrEqual(0.65);
       expect(glassSample!.beforeContent).not.toBe("none");
       expect(glassSample!.beforeBgImage).toContain("linear-gradient");
 
-      // 3. /zh/guidelines/materials — all 3 primitives (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) + solid fallback
+      // 3. /zh/guidelines/materials — all 3 pure Liquid Glass roles + solid fallback, zero clarity controls
       await page.goto("/zh/guidelines/materials", { waitUntil: "networkidle" });
       await applyThemeMode(page, mode);
       await page.waitForTimeout(80);
+      await assertZeroClarityUi("/zh/guidelines/materials", mode);
 
       const barGlass = await inspectGlassElement("#glass-tiers .tone-glass-bar");
       const floatingGlass = await inspectGlassElement("#glass-tiers .tone-glass-floating");
       const pillActiveGlass = await inspectGlassElement("#glass-tiers .tone-glass-pill-active");
 
-      for (const [name, sample] of [
-        [".tone-glass-bar", barGlass],
-        [".tone-glass-floating", floatingGlass],
-        [".tone-glass-pill-active", pillActiveGlass],
-      ] as const) {
-        expect(sample, `[${mode}] /zh/guidelines/materials missing ${name}`).not.toBeNull();
-        expect(sample!.backdrop, `[${mode}] ${name} must have backdrop-filter blur()`).toContain(
-          "blur("
-        );
-        expect(sample!.blurPx, `[${mode}] ${name} blurPx must be > 0`).toBeGreaterThan(0);
-        expect(sample!.alpha, `[${mode}] ${name} must be translucent (< 1)`).toBeLessThan(1);
-      }
+      expect(barGlass, `[${mode}] /zh/guidelines/materials missing .tone-glass-bar`).not.toBeNull();
+      expect(barGlass!.backdrop).toContain("blur(");
+      expect(barGlass!.blurPx).toBeCloseTo(18, 1);
+      expect(barGlass!.alpha).toBeLessThan(1);
 
+      expect(
+        floatingGlass,
+        `[${mode}] /zh/guidelines/materials missing .tone-glass-floating`
+      ).not.toBeNull();
+      expect(floatingGlass!.backdrop).toContain("blur(");
+      expect(floatingGlass!.blurPx).toBeCloseTo(16, 1);
+      expect(floatingGlass!.alpha).toBeGreaterThanOrEqual(0.45);
+      expect(floatingGlass!.alpha).toBeLessThanOrEqual(0.65);
       expect(floatingGlass!.beforeContent).not.toBe("none");
       expect(floatingGlass!.beforeBgImage).toContain("linear-gradient");
+
+      expect(
+        pillActiveGlass,
+        `[${mode}] /zh/guidelines/materials missing .tone-glass-pill-active`
+      ).not.toBeNull();
+      expect(pillActiveGlass!.backdrop).toContain("blur(");
+      expect(pillActiveGlass!.blurPx).toBeCloseTo(10, 1);
+      expect(pillActiveGlass!.alpha).toBeLessThan(1);
       expect(pillActiveGlass!.beforeContent).not.toBe("none");
       expect(pillActiveGlass!.beforeBgImage).toContain("linear-gradient");
 
-      // Toggle solid fallback (data-tone-surface="solid") and verify crisp opaque degradation
+      // Toggle solid fallback (data-tone-surface="solid") and verify instant opaque degradation
       const solidToggle = page.getByRole("switch", { name: "不使用玻璃效果" }).first();
       await expect(solidToggle).toBeVisible();
       await solidToggle.click();

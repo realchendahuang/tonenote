@@ -84,7 +84,7 @@ export const TONE_STYLE_SLICE_SPECS: readonly ToneStyleSliceSpec[] = [
     sourceFile: "01-tokens.generated.css",
     url: "/packs/tone/styles/01-tokens.css",
     purpose:
-      "Complete Light + Dark :root/.dark CSS custom properties (all 6 semantic token slices, shadcn aliases & glass clarity presets).",
+      "Complete Light + Dark :root/.dark CSS custom properties (all 6 semantic token slices, shadcn aliases & unified Liquid Glass tokens).",
     whenToLoad:
       "Only when bundling the full token sheet; prefer 1-8 KB /packs/tone/tokens/<slice>.css for targeted AI tasks.",
   },
@@ -124,7 +124,7 @@ export const TONE_STYLE_SLICE_SPECS: readonly ToneStyleSliceSpec[] = [
     sourceFile: "03-surfaces-glass.css",
     url: "/packs/tone/styles/03-surfaces-glass.css",
     purpose:
-      "3-primitive overlay-only CSS frosted glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) & solid fallbacks.",
+      "3-primitive overlay-only Pure-CSS Liquid Glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) & solid fallbacks.",
     whenToLoad:
       "Styling floating overlays, sticky chrome bars, popovers, dialogs, or active liquid-droplet pills.",
   },

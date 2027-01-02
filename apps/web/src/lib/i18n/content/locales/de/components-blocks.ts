@@ -381,11 +381,7 @@ const dict: ContentDictionary = {
   "Optional wrapper class name.": "Optionaler Klassenname des äußeren Containers.",
   "Quiet stone lane in Higashiyama, Kyoto": "Ruhige Steingasse in Higashiyama, Kyoto",
   "Solid Overlay": "Opakes Overlay",
-  "Media Glass": "Medien-Glas",
-  "Media glass stop": "Medien-Glas-Stufe",
-  "Clear\u0000清透": "Klar",
   Regular: "Standard",
-  Frosted: "Mattiert",
   Solid: "Opak",
   "Drag the pill over the photo": "Ziehe die Kapsel über das Foto",
   "Optics Layer": "Optik-Ebene",
@@ -537,7 +533,6 @@ const dict: ContentDictionary = {
   "Added to bag ({next})": "Zum Warenkorb hinzugefügt ({next})",
   "Buy Now": "Jetzt kaufen",
   "Checkout started ({cartCount} items)": "Bezahlvorgang gestartet ({cartCount} Artikel)",
-  Media: "Medien",
   New: "Neu",
   Active: "Aktiv",
   "Glass Pill": "Glaskapsel",
@@ -591,8 +586,6 @@ const dict: ContentDictionary = {
   "Overlay Glass": "Overlay-Glas",
   "Solid-first overlay tier: sticky chrome bar or floating overlay.":
     "Standardmäßig opake Overlay-Stufe: Sticky-Leiste oder schwebendes Overlay.",
-  "Opt in to translucent frost strictly over photography, maps, or video.":
-    "Optionales Frostglas strikt über Fotos, Karten oder Video aktivieren.",
   "Continuous Apple G² corner radius preset.": "Vorlage für kontinuierliche Apple-G²-Eckenradien.",
   "Enable pointer highlight and press feedback.":
     "Aktiviert Zeiger-Hervorhebung und taktiles Druckfeedback.",
@@ -997,14 +990,8 @@ const dict: ContentDictionary = {
   "When false the shimmer settles into static muted ink.":
     "Bei false kommt der Shimmer zur Ruhe und zeigt statische, gedämpfte Tinte.",
   "Liquid Glass": "Liquid Glass",
-  "Glass clarity": "Glasklarheit",
-  Tinted: "Getönt",
   "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
     "Einheitliche Liquid-Glass-Ebene: Sticky-Leiste oder schwebendes Overlay.",
-  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
-    "Vier monotone Klarheitsstufen (clear 10 px, regular 20 px, frosted 26 px, tinted 32 px).",
-  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
-    "Klarheitsstufe der Pill; erbt data-tone-glass-clarity vom Vorfahren, falls weggelassen.",
 };
 
 export default dict;

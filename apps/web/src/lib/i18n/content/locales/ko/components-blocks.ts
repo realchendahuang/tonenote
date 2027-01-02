@@ -376,11 +376,7 @@ const dict: ContentDictionary = {
   "Optional wrapper class name.": "외부 래퍼의 선택적 스타일 클래스명입니다.",
   "Quiet stone lane in Higashiyama, Kyoto": "오후의 교토 히가시야마 돌담길",
   "Solid Overlay": "솔리드 오버레이",
-  "Media Glass": "미디어 글래스",
-  "Media glass stop": "미디어 글래스 단계",
-  "Clear\u0000清透": "투명",
   Regular: "표준",
-  Frosted: "프로스트",
   Solid: "솔리드",
   "Drag the pill over the photo": "캡슐을 드래그해 사진 위 투과 효과를 확인하세요",
   "Optics Layer": "광학 레이어",
@@ -532,7 +528,6 @@ const dict: ContentDictionary = {
   "Added to bag ({next})": "장바구니에 추가됨 ({next}개)",
   "Buy Now": "바로 구매",
   "Checkout started ({cartCount} items)": "결제 시작 ({cartCount}개)",
-  Media: "미디어 글래스",
   New: "신규",
   Active: "활성화됨",
   "Glass Pill": "글래스 캡슐",
@@ -586,8 +581,6 @@ const dict: ContentDictionary = {
   "Overlay Glass": "오버레이 글래스",
   "Solid-first overlay tier: sticky chrome bar or floating overlay.":
     "기본 솔리드 오버레이 단계: 고정 내비게이션 바(bar) 또는 플로팅 오버레이(floating).",
-  "Opt in to translucent frost strictly over photography, maps, or video.":
-    "사진·지도·비디오 위에 놓이는 경우에만 반투명 프로스트 글래스(.tone-glass-media)를 켭니다.",
   "Continuous Apple G² corner radius preset.": "Tone UI Apple G² 연속 곡률 반경 프리셋입니다.",
   "Enable pointer highlight and press feedback.":
     "포인터 하이라이트와 촉각 프레스 피드백을 활성화합니다.",
@@ -978,14 +971,8 @@ const dict: ContentDictionary = {
   "When false the shimmer settles into static muted ink.":
     "false이면 시머가 멈추고 정적인 뮤트 잉크로 표시됩니다.",
   "Liquid Glass": "리퀴드 글래스",
-  "Glass clarity": "글래스 선명도",
-  Tinted: "틴트",
   "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
     "통합 리퀴드 글래스 계층: 스티키 크롬 바 또는 플로팅 오버레이.",
-  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
-    "4단계 단조 선명도 프리셋(clear 10px, regular 20px, frosted 26px, tinted 32px).",
-  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
-    "필 선명도 단계이며 생략 시 상위 data-tone-glass-clarity를 자동 상속합니다.",
 };
 
 export default dict;

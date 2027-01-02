@@ -380,11 +380,7 @@ const dict: ContentDictionary = {
   "Optional wrapper class name.": "外側ラッパーに付与する任意のクラス名。",
   "Quiet stone lane in Higashiyama, Kyoto": "京都・東山の静かな石畳の小径",
   "Solid Overlay": "実底オーバーレイ",
-  "Media Glass": "メディアグラス",
-  "Media glass stop": "メディアグラス強度",
-  "Clear\u0000清透": "クリア",
   Regular: "標準",
-  Frosted: "フロスト",
   Solid: "実底",
   "Drag the pill over the photo": "カプセルを写真上でドラッグして透過を確認",
   "Optics Layer": "光学レイヤー",
@@ -536,7 +532,6 @@ const dict: ContentDictionary = {
   "Added to bag ({next})": "バッグに追加しました（{next} 点）",
   "Buy Now": "今すぐ購入",
   "Checkout started ({cartCount} items)": "購入手続きを開始しました（{cartCount} 点）",
-  Media: "メディア",
   New: "新着",
   Active: "有効",
   "Glass Pill": "グラスピル",
@@ -590,8 +585,6 @@ const dict: ContentDictionary = {
   "Overlay Glass": "オーバーレイグラス",
   "Solid-first overlay tier: sticky chrome bar or floating overlay.":
     "既定の実底オーバーレイ層：追従バー（bar）またはフローティング層（floating）。",
-  "Opt in to translucent frost strictly over photography, maps, or video.":
-    "写真・地図・動画の上に重ねる場合のみ、半透明の磨りガラス（.tone-glass-media）を有効化します。",
   "Continuous Apple G² corner radius preset.": "Tone UI の Apple G² 連続角丸プリセット。",
   "Enable pointer highlight and press feedback.":
     "ポインター追従ハイライトと押下フィードバックを有効にします。",
@@ -986,14 +979,8 @@ const dict: ContentDictionary = {
   "When false the shimmer settles into static muted ink.":
     "リセット後、シマーが静的なミュートインクに落ち着きます。",
   "Liquid Glass": "リキッドグラス",
-  "Glass clarity": "ガラス透明度",
-  Tinted: "ティント",
   "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
     "統一リキッドグラス層：スティッキークロームバーまたはフローティングオーバーレイ。",
-  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
-    "単調な 4 段階クラリティ（clear 10px・regular 20px・frosted 26px・tinted 32px）。",
-  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
-    "ピルのクラリティ段階。省略時は祖先の data-tone-glass-clarity を自動継承します。",
 };
 
 export default dict;

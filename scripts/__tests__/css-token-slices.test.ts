@@ -261,7 +261,7 @@ describe("Tone UI Modular CSS & Semantic Token Slices (Zero-Drift SSOT)", () => 
     }
   });
 
-  it("includes required domain contracts, Light+Dark polarity, clarity fallbacks & linear() springs", () => {
+  it("includes required domain contracts, Light+Dark polarity, solid fallbacks & linear() springs", () => {
     const slices = renderToneTokenSlices();
 
     // 1. colors: neutral ladder, 6 semantic status/accent groups, Light + Dark polarity
@@ -299,13 +299,12 @@ describe("Tone UI Modular CSS & Semantic Token Slices (Zero-Drift SSOT)", () => 
     );
     expect(slices.elevation.css).toContain("--tone-z-tooltip: 80;");
 
-    // 5. glass: 3 primitives + clarity presets + solid fallback
+    // 5. glass: single unified 3-primitive Liquid Glass + solid fallback (zero clarity presets)
     expect(slices.glass.css).toContain("--tone-glass-bar-bg:");
     expect(slices.glass.css).toContain("--tone-glass-floating-bg:");
     expect(slices.glass.css).toContain("--tone-glass-pill-active-bg:");
-    expect(slices.glass.css).toContain('[data-tone-glass-clarity="clear"]');
-    expect(slices.glass.css).toContain('[data-tone-glass-clarity="frosted"]');
-    expect(slices.glass.css).toContain('[data-tone-glass-clarity="tinted"]');
+    expect(slices.glass.css).not.toContain("data-tone-glass-clarity");
+    expect(slices.glass.jsonData.extras).not.toHaveProperty("clarity");
     expect(slices.glass.css).toContain("@supports not ((backdrop-filter: blur(1px))");
 
     // 6. motion: <=250ms control/surface durations, 14px page-travel & linear() springs

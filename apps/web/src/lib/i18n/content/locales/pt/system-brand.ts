@@ -68,7 +68,6 @@ const dict: ContentDictionary = {
   "Single focal accent": "Ponto focal único",
   "Concentric corner math": "Matemática de raios concêntricos",
   "Outer 16px · Inner 10px": "Externo 16px · Interno 10px",
-  "Solid UI & media glass": "Interface sólida e vidro sobre mídia",
   "Crisp solid paper": "Papel sólido nítido",
   "Solid overlay": "Sobreposição sólida",
   "Three-tier weight hierarchy": "Hierarquia em três pesos",
@@ -158,10 +157,6 @@ const dict: ContentDictionary = {
     "Mantenha o uso diário à mão, recolha o raro e aplique padrões em silêncio.",
   "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
     "Um aviso de fuso horário de Tóquio seguido de apólices e cache atrapalha uma preferência simples. Deixe o frequente na frente e o raro guardado.",
-  "Group with space and alignment; keep UI solid and save frost for badges over photos.":
-    "Agrupe com respiro e alinhamento; mantenha a interface em fundo sólido e reserve o vidro fosco para selos sobre fotos.",
-  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.":
-    "Caixas aninhadas com borda retalham a tela em quadros ruidosos. Remova o excesso de molduras, mantenha barras, popovers e painéis em fundo sólido e reserve o vidro fosco sutil apenas para pequenos controles sobre fotos ou vídeos.",
   "Spotlight one primary button per section and save color for what truly matters.":
     "Destaque um único botão principal por seção e guarde cor para o que importa.",
   "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":

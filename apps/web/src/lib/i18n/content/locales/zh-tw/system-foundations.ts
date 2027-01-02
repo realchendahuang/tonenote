@@ -231,13 +231,8 @@ const dict: ContentDictionary = {
     "預設彈出視窗、選單、氣泡提示、指令面板與輕提示（俐落實底）",
   "Solid paper active capsule in horizontal switchers":
     "水平切換器與分頁器的實底啟用膠囊（零模糊、零掃光）",
-  "Opt-in translucent frost strictly over photos, maps & video":
-    "僅限壓在照片、地圖或影片上的小浮層（真正透景毛玻璃）",
   "Layout cards, tables & AI canvases stay opaque (zero blur)":
     "版面卡片、側欄、表格與 AI 畫布永久維持實底零模糊",
-  "Solid-First, Media Glass": "實底優先，媒體按需毛玻璃",
-  "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media":
-    "一般 UI 全維持實底（bar / floating / pill-active）；僅照片、影片與地圖浮層使用 .tone-glass-media",
   "Buttons (6-Variant Ceiling)": "按鈕族（6 語意上限）",
   "primary / secondary / ghost / destructive / link / accent only":
     "僅 primary / secondary / ghost / destructive / link / accent，不設 outline 與 glass",
@@ -261,7 +256,6 @@ const dict: ContentDictionary = {
   "Docs, showcases & products enforce identical TONE-001..023 with zero overrides":
     "官網、文件與產品程式碼共用 TONE-001..023 零違例門禁，禁止深層表皮覆寫",
   "Turn off glass": "關閉玻璃效果",
-  "Solid-first surfaces & media glass": "實底優先，媒體按需毛玻璃",
   "Quiet stone lane in Higashiyama, Kyoto": "午後的京都東山石坂小徑",
   "Sticky Bar (solid)": "吸頂導覽列（實底）",
   "Layout card": "一般業務卡片",
@@ -386,16 +380,9 @@ const dict: ContentDictionary = {
     "彈出視窗、選單、氣泡、命令面板、玻璃膠囊與媒體浮層（135° G² 菲涅耳折光）",
   "Liquid droplet active capsule in horizontal switchers & pagination":
     "水平切換器與分頁器的液態水滴啟用膠囊（滑行微放大）",
-  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
-    "四檔單調通透度階梯（10px / 20px / 26px / 32px），可設於容器或浮層",
   "Opaque Paper, Unified Overlay Glass": "實底紙面，統一浮層液態玻璃",
   "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
     "版面卡片與表單維持實底零模糊；bar / floating / pill-active 共用一套純 CSS 液態玻璃引擎",
-  "Glass clarity": "玻璃通透度",
-  Clear: "清透",
-  Regular: "標準",
-  Frosted: "磨砂",
-  Tinted: "柔霧",
   "Opaque paper × unified Liquid Glass": "實底紙面 × 統一液態玻璃",
   "Sticky Bar": "吸頂導覽列",
   "Liquid droplet pill switcher demo": "液態水滴膠囊切換示範",

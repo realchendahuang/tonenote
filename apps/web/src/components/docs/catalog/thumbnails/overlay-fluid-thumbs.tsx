@@ -673,17 +673,11 @@ export function GlassThumb(): React.ReactElement {
 
       {/* Overlapping translucent glass cards */}
       <div className="relative z-10 h-[76px] w-[176px]">
-        <div
-          data-tone-glass-clarity="clear"
-          className="tone-glass-floating absolute start-0 top-0 h-[56px] w-[124px] space-y-2 rounded-[var(--tone-radius-lg)] p-2.5"
-        >
+        <div className="tone-glass-floating absolute start-0 top-0 h-[56px] w-[124px] space-y-2 rounded-[var(--tone-radius-lg)] p-2.5">
           <SpecimenBar tone="ink" width="w-14" height="h-1.5" />
           <SpecimenBar tone="muted" width="w-20" height="h-1" />
         </div>
-        <div
-          data-tone-glass-clarity="clear"
-          className="tone-glass-floating absolute end-0 bottom-0 flex h-[50px] w-[116px] items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] px-2.5"
-        >
+        <div className="tone-glass-floating absolute end-0 bottom-0 flex h-[50px] w-[116px] items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] px-2.5">
           <SpecimenDot tone="info" size="sm" />
           <SpecimenBar tone="ink" width="w-16" height="h-1.5" />
         </div>
@@ -709,7 +703,6 @@ export function GlassPillThumb(): React.ReactElement {
 
       {/* Centered unified Liquid Glass capsule */}
       <div
-        data-tone-glass-clarity="clear"
         data-tone-glass-radius="pill"
         className="tone-glass-floating tone-corner-capsule relative z-10 flex h-11 items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-2.5"
       >

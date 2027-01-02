@@ -235,13 +235,8 @@ const dict: ContentDictionary = {
     "Modais, popovers, menus, ⌘K e toasts padrão (papel sólido)",
   "Solid paper active capsule in horizontal switchers":
     "Cápsula ativa em papel sólido para seletores horizontais",
-  "Opt-in translucent frost strictly over photos, maps & video":
-    "Vidro fosco translúcido opcional, apenas sobre fotos, mapas e vídeo",
   "Layout cards, tables & AI canvases stay opaque (zero blur)":
     "Cartões de layout, tabelas e telas de IA permanecem opacos (zero desfoque)",
-  "Solid-First, Media Glass": "Sólido primeiro, vidro sobre mídia",
-  "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media":
-    "A interface regular permanece sólida (bar / floating / pill-active); apenas sobreposições de mídia usam .tone-glass-media",
   "Buttons (6-Variant Ceiling)": "Botões (teto de 6 variantes)",
   "primary / secondary / ghost / destructive / link / accent only":
     "Apenas primary / secondary / ghost / destructive / link / accent",
@@ -265,7 +260,6 @@ const dict: ContentDictionary = {
   "Docs, showcases & products enforce identical TONE-001..023 with zero overrides":
     "Documentação, vitrines e produtos seguem as mesmas TONE-001..023 sem exceções",
   "Turn off glass": "Desativar vidro",
-  "Solid-first surfaces & media glass": "Superfícies sólidas primeiro e vidro sobre mídia",
   "Quiet stone lane in Higashiyama, Kyoto": "Viela de pedra tranquila em Higashiyama, Kyoto",
   "Sticky Bar (solid)": "Barra fixa (sólida)",
   "Layout card": "Cartão comum",
@@ -395,16 +389,9 @@ const dict: ContentDictionary = {
     "Diálogos, popovers, menus, ⌘K, pílulas e overlays de mídia (borda Fresnel G² a 135°)",
   "Liquid droplet active capsule in horizontal switchers & pagination":
     "Cápsula ativa de gota líquida em seletores horizontais e paginação",
-  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
-    "4 níveis monotônicos de clareza (10 / 20 / 26 / 32 px) em contêiner ou overlay",
   "Opaque Paper, Unified Overlay Glass": "Papel opaco, vidro unificado em overlays",
   "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
     "Cartões e formulários permanecem opacos; bar / floating / pill-active compartilham um único motor Liquid Glass CSS puro",
-  "Glass clarity": "Clareza do vidro",
-  Clear: "Cristalino",
-  Regular: "Padrão",
-  Frosted: "Fosco",
-  Tinted: "Matizado",
   "Opaque paper × unified Liquid Glass": "Papel opaco × Liquid Glass unificado",
   "Sticky Bar": "Barra fixa",
   "Liquid droplet pill switcher demo": "Demo do seletor de pílula líquida",

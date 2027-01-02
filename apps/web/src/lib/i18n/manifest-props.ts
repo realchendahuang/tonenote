@@ -1847,8 +1847,8 @@ const MANIFEST_PROP_DESCRIPTIONS: Readonly<Record<string, ManifestPropLocalizedD
     },
   "Opt in to translucent frosted glass strictly when placed directly over photography, maps, or video.":
     {
-      zh: "仅当直接置于照片、地图或视频之上时，才启用半透明磨砂玻璃。",
-      "zh-tw": "僅當直接置於照片、地圖或影片之上時，才啟用半透明磨砂玻璃。",
+      zh: "已弃用兼容属性：ToneGlass 现默认统一呈现纯 CSS 液态玻璃，保留此属性仅为向后兼容。",
+      "zh-tw": "已棄用相容屬性：ToneGlass 現預設統一呈現純 CSS 液態玻璃，保留此屬性僅為向後相容。",
     },
   "Alias for `scrollTarget`.": {
     zh: "`scrollTarget` 的别名。",

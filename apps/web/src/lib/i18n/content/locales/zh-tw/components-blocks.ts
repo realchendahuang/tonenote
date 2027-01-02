@@ -365,11 +365,7 @@ const dict: ContentDictionary = {
   "Optional wrapper class name.": "外容器自訂樣式類別。",
   "Quiet stone lane in Higashiyama, Kyoto": "午後的京都東山石坂小徑",
   "Solid Overlay": "實底浮層",
-  "Media Glass": "媒體毛玻璃",
-  "Media glass stop": "媒體毛玻璃檔位",
-  "Clear\u0000清透": "清透",
   Regular: "標準",
-  Frosted: "磨砂",
   Solid: "實底",
   "Drag the pill over the photo": "可拖曳膠囊觀察照片透景",
   "Optics Layer": "光學圖層",
@@ -521,7 +517,6 @@ const dict: ContentDictionary = {
   "Added to bag ({next})": "已加入購物袋（共 {next} 件）",
   "Buy Now": "立即購買",
   "Checkout started ({cartCount} items)": "已進入結帳（{cartCount} 件）",
-  Media: "媒體毛玻璃",
   New: "新",
   Active: "已啟用",
   "Glass Pill": "玻璃膠囊",
@@ -575,8 +570,6 @@ const dict: ContentDictionary = {
   "Overlay Glass": "浮層玻璃",
   "Solid-first overlay tier: sticky chrome bar or floating overlay.":
     "預設實底浮層語意：吸頂導覽列（bar）或懸浮浮層（floating）。",
-  "Opt in to translucent frost strictly over photography, maps, or video.":
-    "僅在壓於照片、地圖或影片之上時開啟低透明毛玻璃（.tone-glass-media）。",
   "Continuous Apple G² corner radius preset.": "對應 Tone UI Apple G² 連續曲率圓角階梯。",
   "Enable pointer highlight and press feedback.": "啟用指標停駐高光與觸覺按壓回饋。",
   "Semantic host HTML element.": "自訂宿主語意 HTML 元素。",
@@ -940,14 +933,8 @@ const dict: ContentDictionary = {
   "When false the shimmer settles into static muted ink.":
     "為 false 時，微光會停止並回到靜態的柔和墨色。",
   "Liquid Glass": "液態玻璃",
-  "Glass clarity": "玻璃通透度",
-  Tinted: "柔霧",
   "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
     "統一液態玻璃層級：吸頂導覽列（bar）或懸浮浮層（floating）。",
-  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
-    "四檔單調通透度預設（清透 10px／標準 20px／磨砂 26px／柔霧 32px）。",
-  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
-    "膠囊通透度檔位，省略時自動繼承外層 data-tone-glass-clarity。",
 };
 
 export default dict;

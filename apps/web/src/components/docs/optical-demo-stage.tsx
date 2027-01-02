@@ -1,25 +1,12 @@
-import {
-  TONE_GLASS_CLARITY_STOPS,
-  resolveToneGlassOptics,
-  type ToneGlassClarity,
-} from "@registry/systems/brands/tone/modules/glass";
 import { useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
-import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n";
 
 export type OpticalPlaneMode = "architectural" | "obsidian";
-
-export const GLASS_CLARITY_LABELS: Record<ToneGlassClarity, { zh: string; en: string }> = {
-  clear: { zh: "清透", en: "Clear" },
-  regular: { zh: "标准", en: "Regular" },
-  frosted: { zh: "磨砂", en: "Frosted" },
-  tinted: { zh: "柔雾", en: "Tinted" },
-};
 
 /**
  * Watches the nearest theme polarity ancestor (including local CodePreviewCard dark override)
@@ -58,35 +45,6 @@ export function useHostDarkMode(ref: React.RefObject<HTMLElement | null>): boole
   }, [ref]);
 
   return isDark;
-}
-
-function GlassClarityIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect
-        x="3.5"
-        y="4.5"
-        width="12.5"
-        height="11"
-        rx="3"
-        fill={filled ? "currentColor" : "none"}
-        fillOpacity={filled ? 0.35 : 0}
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="8"
-        y="8.5"
-        width="12.5"
-        height="11"
-        rx="3"
-        fill={filled ? "currentColor" : "var(--tone-bg-surface)"}
-        fillOpacity={filled ? 0.9 : 0.72}
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-    </svg>
-  );
 }
 
 /**
@@ -139,90 +97,7 @@ export function ArchitecturalOpticalBackdrop({
   );
 }
 
-/**
- * Restrained stepped clarity slider using semantic tokens and Apple G² continuous radii.
- */
-export function AppleGlassSlider({
-  value,
-  onChange,
-  disabled = false,
-  locale,
-}: {
-  value: number;
-  onChange: (next: number) => void;
-  disabled?: boolean;
-  locale: Locale;
-}) {
-  const t = useLocaleCopy("components-meta", locale);
-  const marks = React.useMemo(
-    () =>
-      TONE_GLASS_CLARITY_STOPS.map((stop) => ({
-        value: stop.frost,
-        label: t(GLASS_CLARITY_LABELS[stop.id].zh, GLASS_CLARITY_LABELS[stop.id].en),
-      })),
-    [t]
-  );
-
-  return (
-    <div
-      className={[
-        "flex items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2",
-        disabled ? "opacity-45" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      <ToneButton
-        variant="ghost"
-        size="icon-sm"
-        disabled={disabled}
-        onClick={() => onChange(0)}
-        aria-label={t("设为清透 (Clear)", "Set Clear (0%)")}
-        title={t("清透 Clear", "Clear")}
-        className="shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-      >
-        <GlassClarityIcon filled={false} />
-      </ToneButton>
-
-      <div className="min-w-0 flex-1 px-1">
-        <ToneSlider
-          value={value}
-          onValueChange={onChange}
-          min={0}
-          max={100}
-          step={1}
-          tone="accent"
-          showValue={false}
-          disabled={disabled}
-          locale={locale}
-          marks={marks}
-          aria-label={t("通透度调节", "Surface clarity")}
-          formatValue={(v) => {
-            const c = resolveToneGlassOptics(v).clarity;
-            const lbl = t(GLASS_CLARITY_LABELS[c].zh, GLASS_CLARITY_LABELS[c].en);
-            return `${lbl} · ${v}%`;
-          }}
-        />
-      </div>
-
-      <ToneButton
-        variant="ghost"
-        size="icon-sm"
-        disabled={disabled}
-        onClick={() => onChange(100)}
-        aria-label={t("设为柔雾 (Tinted)", "Set Tinted (100%)")}
-        title={t("柔雾 Tinted", "Tinted")}
-        className="shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-      >
-        <GlassClarityIcon filled />
-      </ToneButton>
-    </div>
-  );
-}
-
 export interface OpticalDemoStageRenderState {
-  frost: number;
-  clarity: ToneGlassClarity;
   planeMode: OpticalPlaneMode;
   tone: "auto" | "dark" | "light";
   scrollTop: number;
@@ -275,7 +150,6 @@ const LIGHT_STAGE_OVERRIDE_STYLE = {
  */
 export function OpticalDemoStage({
   locale,
-  defaultFrost = 16,
   defaultMode = "architectural",
   heightClass = "h-[320px]",
   showControls = true,
@@ -286,7 +160,6 @@ export function OpticalDemoStage({
   className = "",
 }: {
   locale: Locale;
-  defaultFrost?: number;
   defaultMode?: OpticalPlaneMode;
   heightClass?: string;
   showControls?: boolean;
@@ -297,7 +170,6 @@ export function OpticalDemoStage({
   className?: string;
 }) {
   const t = useLocaleCopy("components-meta", locale);
-  const [frost, setFrost] = React.useState(defaultFrost);
   const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(
     defaultMode === "obsidian" ? "obsidian" : null
   );
@@ -307,7 +179,6 @@ export function OpticalDemoStage({
   const isHostDark = useHostDarkMode(stageRef);
   const motionMode = useToneMotionMode();
 
-  const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
   const effectivePlaneMode: OpticalPlaneMode =
     planeModeOverride ?? (isHostDark ? "obsidian" : defaultMode);
   const isObsidian = effectivePlaneMode === "obsidian";
@@ -322,8 +193,6 @@ export function OpticalDemoStage({
   }, [motionMode]);
 
   const renderState: OpticalDemoStageRenderState = {
-    frost,
-    clarity: optics.clarity,
     planeMode: effectivePlaneMode,
     tone,
     scrollTop,
@@ -331,9 +200,11 @@ export function OpticalDemoStage({
     triggerScrollDemo,
   };
 
+  const hasHeaderControls = showControls && (showPolarityToggle || scrollable);
+
   return (
     <div ref={stageRef} className={["w-full max-w-xl min-w-0 space-y-3", className].join(" ")}>
-      {showControls ? (
+      {hasHeaderControls ? (
         <div
           className={[
             "flex flex-wrap items-center gap-2",
@@ -354,34 +225,17 @@ export function OpticalDemoStage({
             />
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <ToneSegmentedControl<ToneGlassClarity>
-              size="sm"
-              locale={locale}
-              ariaLabel={t("玻璃通透度", "Glass clarity")}
-              value={optics.clarity}
-              onChange={(nextClarity) => {
-                const match = TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === nextClarity);
-                if (match) setFrost(match.frost);
-              }}
-              options={TONE_GLASS_CLARITY_STOPS.map((stop) => ({
-                value: stop.id,
-                label: t(GLASS_CLARITY_LABELS[stop.id].zh, GLASS_CLARITY_LABELS[stop.id].en),
-              }))}
-            />
-            {scrollable ? (
-              <ToneButton variant="secondary" size="sm" onClick={triggerScrollDemo}>
-                <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                <span>{t("滚动预览", "Scroll")}</span>
-              </ToneButton>
-            ) : null}
-          </div>
+          {scrollable ? (
+            <ToneButton variant="secondary" size="sm" onClick={triggerScrollDemo}>
+              <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              <span>{t("滚动预览", "Scroll")}</span>
+            </ToneButton>
+          ) : null}
         </div>
       ) : null}
 
       <div
         data-tone-mode={isObsidian ? "dark" : "light"}
-        data-tone-glass-clarity={optics.clarity === "regular" ? undefined : optics.clarity}
         style={forceLightInsideDarkHost ? LIGHT_STAGE_OVERRIDE_STYLE : undefined}
         className={[
           isObsidian ? "dark" : "",
