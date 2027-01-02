@@ -1,5 +1,9 @@
 import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
-import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import {
+  TONE_GLASS_CLARITY_STOPS,
+  ToneGlass,
+  type ToneGlassClarity,
+} from "@registry/systems/brands/tone/modules/glass";
 import {
   TONE_ICON_SIZES,
   TONE_ICON_STROKE,
@@ -721,6 +725,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
 
 function MaterialsTopic({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("system-foundations", locale);
+  const [clarity, setClarity] = React.useState<ToneGlassClarity>("regular");
   const [solidFallback, setSolidFallback] = React.useState(false);
   const [pillTab, setPillTab] = React.useState<"design" | "tokens" | "code">("design");
   const [selectedMenu, setSelectedMenu] = React.useState<"export" | "duplicate" | "share">(
@@ -728,37 +733,41 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
   );
   const [troughValue, setTroughValue] = React.useState("tonenote-workspace");
 
+  const activeStop =
+    TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === clarity) ?? TONE_GLASS_CLARITY_STOPS[1]!;
+  const activeBlurPx = solidFallback ? 0 : activeStop.blurPx;
+
   const tokens: SystemTokenItem[] = [
     {
       token: ".tone-glass-bar",
-      value: "solid · --tone-bg",
+      value: "blur 18px · 74% / 76%",
       note: t(
-        "默认吸顶栏与滚动导航栏（实底 + 1px 底线）",
-        "Default sticky bars & headers (solid + hairline)"
+        "吸顶栏与滚动导航栏（统一液态玻璃，零顶边白雾）",
+        "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)"
       ),
     },
     {
       token: ".tone-glass-floating",
-      value: "solid · --tone-bg-popover",
+      value: "blur 20px · 68% / 72%",
       note: t(
-        "默认弹窗、菜单、气泡、命令面板与轻提示（实底锐利）",
-        "Default dialogs, popovers, menus, ⌘K & toasts (solid paper)"
+        "弹窗、菜单、气泡、命令面板、玻璃胶囊与媒体浮层（135° G² 菲涅耳折光）",
+        "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)"
       ),
     },
     {
       token: ".tone-glass-pill-active",
-      value: "solid · --tone-bg-surface",
+      value: "blur 10px · 195% sat",
       note: t(
-        "水平切换器与分页器的实底激活胶囊（零模糊零扫光）",
-        "Solid paper active capsule in horizontal switchers"
+        "水平切换器与分页器的液态水滴激活胶囊（滑行微放大）",
+        "Liquid droplet active capsule in horizontal switchers & pagination"
       ),
     },
     {
-      token: ".tone-glass-media",
-      value: "blur 16px · 58% / 52% tint",
+      token: "data-tone-glass-clarity",
+      value: "clear · regular · frosted · tinted",
       note: t(
-        "仅限压在照片、地图或视频上的小浮层（真正透景磨砂）",
-        "Opt-in translucent frost strictly over photos, maps & video"
+        "四档单调通透度阶梯（10px / 20px / 26px / 32px），可设于容器或浮层",
+        "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay"
       ),
     },
     {
@@ -778,10 +787,10 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
 
   const familyLocks = [
     {
-      name: t("实底优先，媒体按需磨砂", "Solid-First, Media Glass"),
+      name: t("实底纸面，统一浮层液态玻璃", "Opaque Paper, Unified Overlay Glass"),
       rule: t(
-        "常规 UI 全实底（bar / floating / pill-active）；仅照片/视频/地图浮层用 .tone-glass-media",
-        "Regular UI stays solid (bar / floating / pill-active); only media overlays use .tone-glass-media"
+        "布局卡与表单保持实底零模糊；bar / floating / pill-active 共享一套纯 CSS 液态玻璃引擎",
+        "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine"
       ),
     },
     {
@@ -845,6 +854,19 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
+        <ToneSegmentedControl<ToneGlassClarity>
+          size="sm"
+          locale={locale}
+          ariaLabel={t("玻璃通透度", "Glass clarity")}
+          value={clarity}
+          onChange={setClarity}
+          options={[
+            { value: "clear", label: t("清透", "Clear") },
+            { value: "regular", label: t("标准", "Regular") },
+            { value: "frosted", label: t("磨砂", "Frosted") },
+            { value: "tinted", label: t("柔雾", "Tinted") },
+          ]}
+        />
         <ToneSwitch
           checked={solidFallback}
           onCheckedChange={setSolidFallback}
@@ -852,16 +874,17 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
         />
       </SystemControlBar>
 
-      {/* Main Comparison Stage: Solid Default Surfaces vs Optional Media-Only Frosted Glass */}
+      {/* Main Comparison Stage: Opaque Paper vs Unified Overlay Liquid Glass */}
       <SystemStageFrame
         id="glass-tiers"
-        label={t("实底优先，媒体按需磨砂", "Solid-first surfaces & media glass")}
+        label={t("实底纸面 × 统一液态玻璃", "Opaque paper × unified Liquid Glass")}
       >
         <div
           data-tone-surface={solidFallback ? "solid" : undefined}
+          data-tone-glass-clarity={clarity === "regular" ? undefined : clarity}
           className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12"
         >
-          {/* Left: Real photography showing when translucent frost actually makes sense */}
+          {/* Left: Unified Liquid Glass pill floating over real photography */}
           <div className="relative min-h-[210px] min-w-0 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] lg:col-span-5">
             <img
               src="/images/principles/kyoto-lane.webp"
@@ -874,31 +897,41 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
             />
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2">
               <ToneGlass
-                media
+                tier="floating"
+                clarity={clarity}
                 rounded="pill"
-                className="inline-flex items-center gap-1.5 border-[var(--tone-glass-media-border)] px-3 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
               >
-                <span className="font-mono">.tone-glass-media</span>
+                <span className="font-mono">.tone-glass-floating</span>
               </ToneGlass>
               <span className="rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg)] px-2.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                blur 16px
+                blur {activeBlurPx}px
               </span>
             </div>
           </div>
 
-          {/* Right: Default solid UI chrome (zero fake blur on neutral grounds) */}
+          {/* Right: Unified Liquid Glass bar, floating menu & droplet pill beside opaque .tone-card */}
           <div className="relative min-w-0 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] p-4 lg:col-span-7">
             <div aria-hidden="true" className="tone-optical-grid absolute inset-0" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -end-8 -top-8 size-36 rounded-full bg-[var(--tone-accent)]/18"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute start-1/3 -bottom-10 size-32 rounded-full bg-[var(--tone-primary)]/12"
+            />
 
             <div className="relative z-10 space-y-3.5">
-              {/* Solid sticky bar (.tone-glass-bar) */}
+              {/* Unified Liquid Glass sticky bar (.tone-glass-bar) */}
               <ToneGlass
                 tier="bar"
+                clarity={clarity}
                 rounded="md"
-                className="flex flex-wrap items-center justify-between gap-2 border-[var(--tone-rail)] px-3.5 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2"
               >
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {t("吸顶导航栏（实底）", "Sticky Bar (solid)")}
+                  {t("吸顶导航栏", "Sticky Bar")}
                 </span>
                 <div className="flex items-center gap-2">
                   <ToneKbd>⌘K</ToneKbd>
@@ -909,7 +942,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
               </ToneGlass>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {/* Left column: Opaque .tone-card beside solid active capsule (.tone-glass-pill-active) */}
+                {/* Left column: Opaque .tone-card beside Liquid Droplet active capsule (.tone-glass-pill-active) */}
                 <div className="flex flex-col justify-between gap-3">
                   <ToneCard className="flex items-center gap-2.5 p-3.5">
                     <ToneAvatar name="Tone UI" size="sm" status="online" />
@@ -928,7 +961,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                       .tone-glass-pill-active
                     </span>
                     <ToneSegmentedControl<"design" | "tokens" | "code">
-                      ariaLabel={t("实底胶囊切换演示", "Solid pill switcher demo")}
+                      ariaLabel={t("液态水滴胶囊切换演示", "Liquid droplet pill switcher demo")}
                       size="sm"
                       value={pillTab}
                       onChange={setPillTab}
@@ -941,14 +974,14 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                   </div>
                 </div>
 
-                {/* Right column: Solid floating menu (.tone-glass-floating) */}
-                <ToneGlass tier="floating" rounded="lg" className="border-[var(--tone-border)] p-2">
+                {/* Right column: Unified Liquid Glass floating menu (.tone-glass-floating) */}
+                <ToneGlass tier="floating" clarity={clarity} rounded="lg" className="p-2">
                   <div className="flex items-center justify-between px-2 py-1">
                     <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                      {t("浮层菜单（实底）", "Menu (solid)")}
+                      {t("浮层菜单", "Floating Menu")}
                     </span>
-                    <span className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      0px
+                    <span className="tone-tabular font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {activeBlurPx}px
                     </span>
                   </div>
                   <div className="mt-1 space-y-0.5">

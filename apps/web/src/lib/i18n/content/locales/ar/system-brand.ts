@@ -418,6 +418,11 @@ const dict: ContentDictionary = {
   "Reference Endpoints": "نقاط النهاية المرجعية",
   Guidelines: "الإرشادات",
   "Switch recommended and avoid": "التبديل بين الموصى به والمرفوض",
+  "Opaque paper & overlay glass": "سطح ورقي مصمت وزجاج الطبقات العائمة",
+  "Group with space and alignment; keep paper surfaces opaque and reserve Liquid Glass for floating chrome and overlays.":
+    "اجمع العناصر بالفراغ والمحاذاة؛ أبقِ الأسطح الورقية مصمتة واحصر الزجاج السائل بالأشرطة والطبقات العائمة.",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep cards, tables, and fields cleanly opaque paper, and reserve unified Liquid Glass strictly for floating bars, overlays, and glass pills.":
+    "الصناديق ذات الحدود المتداخلة تقطّع الشاشة إلى إطارات صاخبة. أزل الزخارف الزائدة، وأبقِ البطاقات والجداول والحقول على ورق مصمت نقي، واحصر الزجاج السائل الموحّد بالأشرطة العائمة والطبقات والكبسولات الزجاجية.",
 };
 
 export default dict;

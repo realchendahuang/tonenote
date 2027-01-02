@@ -36,13 +36,13 @@ export const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> =
     deepDiveSlug: "settings",
   },
   "space-and-material": {
-    zhThesis: "靠留白和对齐就能分出层次，界面老老实实铺实底，磨砂只留给压在照片上的小标签。",
+    zhThesis: "靠留白和对齐分清层次，纸面保持实底，液态玻璃只留给真正浮起的导航与浮层。",
     enThesis:
-      "Group with space and alignment; keep UI solid and save frost for badges over photos.",
+      "Group with space and alignment; keep paper surfaces opaque and reserve Liquid Glass for floating chrome and overlays.",
     zhBody:
-      "外框套灰框再套描边小卡，页面一下就被线条切碎了。去掉多余套框，靠留白和细线分开就行；导航、弹窗和卡片老老实实用实心底，只有直接盖在照片或视频上的小浮层才用轻磨砂。",
+      "外框套灰框再套描边小卡，页面一下就被线条切碎了。去掉多余套框，靠留白和细线分开就行；卡片、表格和输入框保持实心纸底，只有真正浮在内容之上的导航栏、弹窗、气泡与胶囊才使用统一液态玻璃。",
     enBody:
-      "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep bars, popovers, and panels cleanly solid, and save subtle frosted glass strictly for small controls over photos or video.",
+      "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep cards, tables, and fields cleanly opaque paper, and reserve unified Liquid Glass strictly for floating bars, overlays, and glass pills.",
     deepDiveSlug: "materials",
   },
   "single-focus-restraint": {

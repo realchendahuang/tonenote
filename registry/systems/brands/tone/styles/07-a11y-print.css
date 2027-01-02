@@ -466,6 +466,61 @@
   backdrop-filter: none;
 }
 
+:is(
+    [data-tone-glass-surface="true"],
+    .tone-glass-floating,
+    .tone-glass-media,
+    .tone-glass-bar,
+    :where(.tone-scroll-header[data-scrolled="true"]),
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-tooltip-content,
+    .tone-toast-item,
+    .tone-sheet-content,
+    .tone-drawer-content,
+    .tone-menu-content,
+    .tone-select-content
+  )
+  :is(
+    .tone-glass-floating,
+    .tone-glass-media,
+    .tone-glass-bar,
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-tooltip-content,
+    .tone-toast-item,
+    .tone-sheet-content,
+    .tone-drawer-content,
+    .tone-menu-content,
+    .tone-select-content
+  ):where(:not([data-tone-glass-overlay="true"])) {
+  background-color: var(--tone-glass-nested-bg);
+  background-image: var(--tone-glass-nested-fill);
+  border-color: var(--tone-glass-nested-border);
+  box-shadow: var(--tone-glass-nested-shadow);
+}
+
+:is(
+    [data-tone-glass-surface="true"],
+    .tone-glass-floating,
+    .tone-glass-media,
+    .tone-glass-bar,
+    :where(.tone-scroll-header[data-scrolled="true"]),
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-tooltip-content,
+    .tone-toast-item,
+    .tone-sheet-content,
+    .tone-drawer-content,
+    .tone-menu-content,
+    .tone-select-content
+  )
+  :is(.tone-glass-floating, .tone-glass-media):where(
+    :not([data-tone-glass-overlay="true"])
+  )::before {
+  opacity: 0.72;
+}
+
 /* Explicit Opaque Opt-Out ([data-tone-surface="solid"]) — Strictly Overlay Glass Only.
  * Lives in @layer tone.utilities without !important so it beats tone.base & tone.components
  * while yielding cleanly to forced-colors and @media print accessibility rules below. */
@@ -581,8 +636,13 @@
   backdrop-filter: none;
 }
 
-[data-tone-surface="solid"]:is(.tone-glass-floating, .tone-glass-pill-active)::before,
-[data-tone-surface="solid"] :is(.tone-glass-floating, .tone-glass-pill-active)::before,
+[data-tone-surface="solid"]:is(
+    .tone-glass-floating,
+    .tone-glass-media,
+    .tone-glass-pill-active
+  )::before,
+[data-tone-surface="solid"]
+  :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
 [data-tone-surface="solid"].tone-glass-pill-active::after,
 [data-tone-surface="solid"] .tone-glass-pill-active::after,
 [data-tone-surface="solid"].tone-glass-interactive:not(.tone-touch-target)::after,
@@ -672,7 +732,7 @@
     backdrop-filter: none !important;
   }
 
-  :is(.tone-glass-floating, .tone-glass-pill-active)::before,
+  :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
   .tone-glass-pill-active::after,
   .tone-glass-interactive:not(.tone-touch-target)::after,
   .tone-edge-blur-slice,
@@ -896,6 +956,7 @@
   }
 
   .tone-glass-floating::before,
+  .tone-glass-media::before,
   .tone-glass-pill-active::before,
   .tone-glass-pill-active::after,
   .tone-glass-interactive:not(.tone-touch-target)::after,
@@ -1060,7 +1121,7 @@
     break-inside: avoid;
   }
 
-  :is(.tone-glass-floating, .tone-glass-pill-active)::before,
+  :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before,
   .tone-glass-pill-active::after {
     display: none !important;
   }

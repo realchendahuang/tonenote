@@ -268,5 +268,28 @@ describe("@tonenote/core design principles SSOT", () => {
       code: `<input onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) handleSend(); }} />`,
     });
     expect(imeSafeHit.violations.some((v) => v.ruleId === "TONE-019")).toBe(false);
+
+    // P0-04: Unified Pure-CSS Liquid Glass principle (opaque layout paper + unified overlay glass, zero .tone-glass-media split)
+    const p04 = TONE_PRINCIPLES.find((p) => p.code === "P0-04");
+    expect(p04?.zhRule).toContain(".tone-glass-floating");
+    expect(p04?.enRule).toContain(".tone-glass-floating");
+    expect(p04?.zhRule).not.toContain(".tone-glass-media");
+    expect(p04?.enRule).not.toContain(".tone-glass-media");
+
+    // TONE-007 still bans layout-card glass; TONE-008 bans WebGL2 APIs while permitting data-tone-glass-clarity
+    const cardGlassHit = auditBrandComplianceRules({
+      slug: "tone",
+      filePath: "src/Card.tsx",
+      code: `<div className="tone-glass-vessel">Card</div>`,
+    });
+    expect(cardGlassHit.violations.some((v) => v.ruleId === "TONE-007")).toBe(true);
+
+    const claritySafe = auditBrandComplianceRules({
+      slug: "tone",
+      filePath: "src/Pill.tsx",
+      code: `<div className="tone-glass-floating" data-tone-glass-clarity="clear">Overlay</div>`,
+    });
+    expect(claritySafe.violations.some((v) => v.ruleId === "TONE-007")).toBe(false);
+    expect(claritySafe.violations.some((v) => v.ruleId === "TONE-008")).toBe(false);
   });
 });

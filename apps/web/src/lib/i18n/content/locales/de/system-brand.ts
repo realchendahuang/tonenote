@@ -421,6 +421,11 @@ const dict: ContentDictionary = {
   "Reference Endpoints": "Referenz-Endpunkte",
   Guidelines: "Richtlinien",
   "Switch recommended and avoid": "Zwischen Empfohlen und Vermeiden wechseln",
+  "Opaque paper & overlay glass": "Opakes Papier & Overlay-Glas",
+  "Group with space and alignment; keep paper surfaces opaque and reserve Liquid Glass for floating chrome and overlays.":
+    "Mit Weißraum und Ausrichtung gruppieren; Papierflächen opak halten und Liquid Glass für schwebende Leisten und Overlays reservieren.",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep cards, tables, and fields cleanly opaque paper, and reserve unified Liquid Glass strictly for floating bars, overlays, and glass pills.":
+    "Verschachtelte Rahmen zerstückeln die Ansicht in visuelle Unruhe. Streiche überflüssigen Chrom, halte Karten, Tabellen und Felder sauber opak und nutze einheitliches Liquid Glass nur für schwebende Leisten, Overlays und Glas-Pills.",
 };
 
 export default dict;

@@ -382,6 +382,7 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
       ([name, preset]): Array<[string, string]> => [
         [`clarity.${name}`, preset.saturate],
         [`clarity.${name}.media`, preset.mediaSaturate],
+        [`clarity.${name}.pill`, preset.pillSaturate],
       ]
     ),
   ];
@@ -406,45 +407,78 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 5b. Media-only glass translucency, blur >= 10px & monotonic clarity ladder across ALL presets
-  for (const [polarity, minAlpha, maxAlpha] of [
-    ["light", 0.35, 0.72],
-    ["dark", 0.35, 0.68],
-  ] as const) {
+  // 5b. Unified 4-stop Liquid Glass translucency ([0.30, 0.94]), blur >= 10px, 1:1 media alias & monotonic clarity ladder
+  for (const polarity of ["light", "dark"] as const) {
     const gl = TONE_GLASS_SCHEMA[polarity];
-    const mediaAlpha = parseColorRgba(gl.media.bg).a;
-    if (mediaAlpha < minAlpha || mediaAlpha > maxAlpha) {
-      errors.push(
-        `Media glass (${polarity}) alpha (${mediaAlpha}) must stay in [${minAlpha}, ${maxAlpha}] so underlying media remains visibly frosted`
-      );
-    }
-    const mediaBlurPx = Number.parseFloat(gl.media.blur);
-    if (Number.isNaN(mediaBlurPx) || mediaBlurPx < 10) {
-      errors.push(
-        `Media glass (${polarity}) blur (${gl.media.blur}) must be >= 10px for genuine frost diffusion`
-      );
-    }
-    for (const [presetName, preset] of Object.entries(gl.clarity)) {
-      const presetAlpha = parseColorRgba(preset.mediaBg).a;
-      if (presetAlpha < minAlpha || presetAlpha > maxAlpha) {
+    const minAlpha = 0.3;
+    const maxAlpha = 0.94;
+
+    const floatingStops = [
+      ["clear", gl.clarity.clear.floatingBg, gl.clarity.clear.floatingBlur],
+      ["regular", gl.floating.bg, gl.floating.blur],
+      ["frosted", gl.clarity.frosted.floatingBg, gl.clarity.frosted.floatingBlur],
+      ["tinted", gl.clarity.tinted.floatingBg, gl.clarity.tinted.floatingBlur],
+    ] as const;
+
+    const barStops = [
+      ["clear", gl.clarity.clear.barBg, gl.clarity.clear.barBlur],
+      ["regular", gl.barBg, gl.barBlur],
+      ["frosted", gl.clarity.frosted.barBg, gl.clarity.frosted.barBlur],
+      ["tinted", gl.clarity.tinted.barBg, gl.clarity.tinted.barBlur],
+    ] as const;
+
+    for (const [role, stops] of [
+      ["floating", floatingStops],
+      ["bar", barStops],
+    ] as const) {
+      const alphas: number[] = [];
+      const blurs: number[] = [];
+      for (const [stopName, rawBg, rawBlur] of stops) {
+        const a = parseColorRgba(rawBg).a;
+        const b = Number.parseFloat(rawBlur);
+        alphas.push(a);
+        blurs.push(b);
+        if (a < minAlpha || a > maxAlpha) {
+          errors.push(
+            `Unified Liquid Glass ${role}.${stopName} (${polarity}) alpha (${a}) outside [${minAlpha}, ${maxAlpha}]`
+          );
+        }
+        if (Number.isNaN(b) || b < 10) {
+          errors.push(
+            `Unified Liquid Glass ${role}.${stopName} (${polarity}) blur (${rawBlur}) must be >= 10px`
+          );
+        }
+      }
+      if (!(alphas[0]! < alphas[1]! && alphas[1]! < alphas[2]! && alphas[2]! < alphas[3]!)) {
         errors.push(
-          `Media glass clarity.${presetName} (${polarity}) alpha (${presetAlpha}) outside [${minAlpha}, ${maxAlpha}]`
+          `Unified Liquid Glass ${role} alpha ladder (${polarity}) must stay strictly monotonic: clear=${alphas[0]} < regular=${alphas[1]} < frosted=${alphas[2]} < tinted=${alphas[3]}`
         );
       }
-      const presetBlurPx = Number.parseFloat(preset.mediaBlur);
-      if (Number.isNaN(presetBlurPx) || presetBlurPx < 10) {
+      if (!(blurs[0]! < blurs[1]! && blurs[1]! < blurs[2]! && blurs[2]! < blurs[3]!)) {
         errors.push(
-          `Media glass clarity.${presetName} (${polarity}) mediaBlur (${preset.mediaBlur}) must be >= 10px`
+          `Unified Liquid Glass ${role} blur ladder (${polarity}) must stay strictly monotonic: clear=${blurs[0]} < regular=${blurs[1]} < frosted=${blurs[2]} < tinted=${blurs[3]}`
         );
       }
     }
-    const clearAlpha = parseColorRgba(gl.clarity.clear.mediaBg).a;
-    const frostedAlpha = parseColorRgba(gl.clarity.frosted.mediaBg).a;
-    const tintedAlpha = parseColorRgba(gl.clarity.tinted.mediaBg).a;
-    if (!(clearAlpha < mediaAlpha && mediaAlpha < frostedAlpha && frostedAlpha < tintedAlpha)) {
-      errors.push(
-        `Media glass clarity ladder (${polarity}) must stay strictly monotonic: clear=${clearAlpha} < regular=${mediaAlpha} < frosted=${frostedAlpha} < tinted=${tintedAlpha}`
-      );
+
+    if (
+      gl.media.bg !== gl.floating.bg ||
+      gl.media.blur !== gl.floating.blur ||
+      gl.media.saturate !== gl.floating.saturate
+    ) {
+      errors.push(`Unified Liquid Glass (${polarity}) media alias must match floating 1:1`);
+    }
+    for (const stopName of ["clear", "frosted", "tinted"] as const) {
+      const preset = gl.clarity[stopName];
+      if (
+        preset.mediaBg !== preset.floatingBg ||
+        preset.mediaBlur !== preset.floatingBlur ||
+        preset.mediaSaturate !== preset.saturate
+      ) {
+        errors.push(
+          `Unified Liquid Glass clarity.${stopName} (${polarity}) media alias must match floating 1:1`
+        );
+      }
     }
   }
 

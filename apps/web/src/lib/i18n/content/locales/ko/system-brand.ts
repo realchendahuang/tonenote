@@ -416,6 +416,11 @@ const dict: ContentDictionary = {
   "Reference Endpoints": "참조 엔드포인트",
   Guidelines: "가이드라인",
   "Switch recommended and avoid": "권장과 지양 사례 전환",
+  "Opaque paper & overlay glass": "불투명 페이퍼와 오버레이 리퀴드 글래스",
+  "Group with space and alignment; keep paper surfaces opaque and reserve Liquid Glass for floating chrome and overlays.":
+    "여백과 정렬로 계층을 구분하고 페이퍼 표면은 불투명하게 유지하며, 리퀴드 글래스는 떠 있는 크롬과 오버레이에만 사용합니다.",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep cards, tables, and fields cleanly opaque paper, and reserve unified Liquid Glass strictly for floating bars, overlays, and glass pills.":
+    "중첩된 테두리 박스는 화면을 산만한 프레임으로 쪼갭니다. 불필요한 장식을 걷어내고 카드·테이블·입력 필드는 깔끔한 불투명 페이퍼로 유지하며, 통합 리퀴드 글래스는 플로팅 바·오버레이·글래스 필에만 제한합니다.",
 };
 
 export default dict;

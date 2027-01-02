@@ -964,6 +964,15 @@ const dict: ContentDictionary = {
   "Plain text copied by the inline copy button.": "النص العادي الذي ينسخه زر النسخ المضمن.",
   "When false the shimmer settles into static muted ink.":
     "عند القيمة false يتوقف التلألؤ ويستقر على حبر خافت ثابت.",
+  "Liquid Glass": "الزجاج السائل",
+  "Glass clarity": "وضوح الزجاج",
+  Tinted: "ملوّن",
+  "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
+    "مستوى الزجاج السائل الموحّد: شريط علوي مثبّت أو طبقة عائمة.",
+  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
+    "أربع درجات وضوح رتيبة (clear 10px، regular 20px، frosted 26px، tinted 32px).",
+  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
+    "درجة وضوح الكبسولة؛ ترث data-tone-glass-clarity من العنصر الأب عند حذفها.",
 };
 
 export default dict;

@@ -385,7 +385,7 @@ const dict: ContentDictionary = {
   "Media glass stop": "Medien-Glas-Stufe",
   "Clear\u0000清透": "Klar",
   Regular: "Standard",
-  Frosted: "Satiniert",
+  Frosted: "Mattiert",
   Solid: "Opak",
   "Drag the pill over the photo": "Ziehe die Kapsel über das Foto",
   "Optics Layer": "Optik-Ebene",
@@ -996,6 +996,15 @@ const dict: ContentDictionary = {
     "Klartext, der über die Inline-Kopierschaltfläche kopiert wird.",
   "When false the shimmer settles into static muted ink.":
     "Bei false kommt der Shimmer zur Ruhe und zeigt statische, gedämpfte Tinte.",
+  "Liquid Glass": "Liquid Glass",
+  "Glass clarity": "Glasklarheit",
+  Tinted: "Getönt",
+  "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
+    "Einheitliche Liquid-Glass-Ebene: Sticky-Leiste oder schwebendes Overlay.",
+  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
+    "Vier monotone Klarheitsstufen (clear 10 px, regular 20 px, frosted 26 px, tinted 32 px).",
+  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
+    "Klarheitsstufe der Pill; erbt data-tone-glass-clarity vom Vorfahren, falls weggelassen.",
 };
 
 export default dict;

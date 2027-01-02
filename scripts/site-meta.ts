@@ -69,9 +69,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "设计原则与品质基准",
     enTitle: "Principles & Craft",
     zhDescription:
-      "Tone UI 十一条核心设计原则（7 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、实底优先与媒体磨砂边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
+      "Tone UI 十一条核心设计原则（7 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、实底布局与统一浮层液态玻璃、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
     enDescription:
-      "11 Tone UI principles (7 P0 axioms, 4 P1 rules) and 10 craft benchmarks: 90/9/1 color, concentric radii, solid-first media glass, tabular figures, focus rings, and <=250ms motion.",
+      "11 Tone UI principles (7 P0 axioms, 4 P1 rules) and 10 craft benchmarks: 90/9/1 color, concentric radii, unified overlay Liquid Glass, tabular figures, focus rings, and <=250ms motion.",
   },
   {
     slug: "identity",
@@ -124,9 +124,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "材质与玻璃",
     enTitle: "Materials",
     zhDescription:
-      "默认 UI（顶栏、弹窗、菜单、切换胶囊与卡片）全部保持干净实底纸面，仅在压于照片、地图或视频之上的小浮层按需使用 .tone-glass-media 低透明磨砂，并在低透明或高对比环境下自动退回实色。",
+      "静态布局卡片保持 0px 实底纸面，顶栏（.tone-glass-bar）、浮层弹窗与玻璃胶囊（.tone-glass-floating / .tone-glass-pill-active）统一采用纯 CSS 液态玻璃引擎，提供清透/标准/磨砂/柔雾 4 档清晰度并在低透明或高对比环境下自动退回实色。",
     enDescription:
-      "Solid-first neutral surfaces on bars, popovers, and cards; opt-in .tone-glass-media applies only to small controls over photos, maps, or video.",
+      "Opaque paper on static layout cards (0px blur) paired with ONE unified Pure-CSS Liquid Glass engine on bars (.tone-glass-bar), overlays (.tone-glass-floating), and active pills (.tone-glass-pill-active) with 4-stop clarity and automatic solid fallback.",
   },
   {
     slug: "icons",
@@ -1065,7 +1065,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         ar: "حول — Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: "Tone UI design system with OKLCH theming, solid-first surfaces, @tone-ui/sdk, @tone-ui/json-render, and iOS/Android/MiniProgram token bridges.",
+        en: "Tone UI design system with OKLCH theming, unified Pure-CSS overlay Liquid Glass, @tone-ui/sdk, @tone-ui/json-render, and iOS/Android/MiniProgram token bridges.",
         zh: "Tone UI 开源设计系统：OKLCH 自定义主题色、纯 CSS 浮层玻璃、@tone-ui/sdk、@tone-ui/json-render 与多端原生变量导出。",
         ja: "OKLCH テーマ生成、純 CSS オーバーレイガラス、@tone-ui/sdk、@tone-ui/json-render、iOS/Android ネイティブトークン連携を備えた Tone UI デザインシステム。",
         "zh-tw":
@@ -1355,7 +1355,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
   const lastMotionRuleNum = String(motionRuleCount).padStart(3, "0");
   return `# Tone UI
 
-> ${TONE_UI_ENTITY_DEFINITION_EN} Brand House identifier: \`TN-BRAND-111\` (${TONE_UI_DISPLAY_VERSION}). Governed by **11 Design Principles** (7 P0 Supreme Axioms with Veto Power + 4 P1 Interaction & Inclusion Rules), canonical Apple G² continuous corners (\`superellipse(1.75)\` rects, \`--tone-radius-pill\` \`superellipse(1.06)\` capsules, \`round\` strictly for 1:1 circles), solid-first surfaces with opt-in \`.tone-glass-media\` over photos/maps/video, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography. Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (38 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint.
+> ${TONE_UI_ENTITY_DEFINITION_EN} Brand House identifier: \`TN-BRAND-111\` (${TONE_UI_DISPLAY_VERSION}). Governed by **11 Design Principles** (7 P0 Supreme Axioms with Veto Power + 4 P1 Interaction & Inclusion Rules), canonical Apple G² continuous corners (\`superellipse(1.75)\` rects, \`--tone-radius-pill\` \`superellipse(1.06)\` capsules, \`round\` strictly for 1:1 circles), opaque layout paper paired with ONE unified Pure-CSS Liquid Glass engine (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`), tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography. Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (38 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint.
 
 ## 4-Layer Progressive Disclosure (L0 → L3 · Start Here to Minimize Context Cost)
 - **L0 Agent Entrypoint (<= 2 KB — Mandatory First Read)**: ${origin}/r/tone/start.md
@@ -1459,7 +1459,7 @@ ${examples}`;
 
   return `# Tone UI (Full Static Index)
 
-> ${TONE_UI_ENTITY_DEFINITION_EN} Brand House identifier: \`TN-BRAND-111\` (${TONE_UI_DISPLAY_VERSION}). Governed by **11 Design Principles** (7 P0 Supreme Axioms + 4 P1 Interaction & Inclusion Rules), Pure Architectural Neutral 90/9/1 surfaces, canonical Apple G² continuous corners (\`superellipse(1.75)\` / \`superellipse(1.06)\` / \`round\`), solid-first surfaces with opt-in \`.tone-glass-media\`, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
+> ${TONE_UI_ENTITY_DEFINITION_EN} Brand House identifier: \`TN-BRAND-111\` (${TONE_UI_DISPLAY_VERSION}). Governed by **11 Design Principles** (7 P0 Supreme Axioms + 4 P1 Interaction & Inclusion Rules), Pure Architectural Neutral 90/9/1 surfaces, canonical Apple G² continuous corners (\`superellipse(1.75)\` / \`superellipse(1.06)\` / \`round\`), opaque layout paper with unified Pure-CSS overlay Liquid Glass (\`.tone-glass-bar\` / \`.tone-glass-floating\` / \`.tone-glass-pill-active\`), tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 > Start Here (L0 <= 2 KB): ${origin}/r/tone/start.md · Routing Map: ${origin}/r/tone/retrieval-map.json · Sharded Sitemap: ${origin}/sitemap.xml · Atom Feed: ${origin}/feed.xml
 > Compact Index: ${origin}/llms.txt · Tone Component Directory: ${origin}/r/tone/llms.txt
 > Offline Skill CLI (\`tone.mjs plan\`, \`tone.mjs scaffold\`, \`tone.mjs tokens --slice\`, \`tone.mjs css --slice\`, \`tone.mjs audit --fix\`, \`tone.mjs handoff\`, Three-Layer Audit: Static \`TONE-001\`–\`${lastRuleId}\` + Visual + Motion + Align + Theme + Verify + Offline L0/L1 Fallback): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
@@ -1469,7 +1469,7 @@ ${examples}`;
 - **P1 Interaction & Inclusion Rules (4 Rules)**: \`P1-08\` Keyboard & Mental Models (\`⌘K\`/\`Esc\`/\`Delete\`≠\`Remove\`) · \`P1-09\` Honest Motion & Tabular Rhythm (\`<=250ms\`, \`tabular-nums\`) · \`P1-10\` Reversible Recovery (no native \`alert\`/\`confirm\`, Undo) · \`P1-11\` Accessible & Global by Default (WCAG AA, \`.tone-focus\`, \`>=44px\` touch targets, CJK IME \`isComposing\` guards, RTL logical properties). Full machine-readable catalog: ${origin}/r/tone/principles.json.
 1. **90/9/1 Architectural Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#ffffff\` (subtle \`#fafafa\`), dark obsidian \`#0a0a0b\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly <= 1% of viewport.
 2. **Polarity Discipline**: Pair inverting \`--tone-primary\` with \`--tone-ink-on-primary\` / \`--tone-bevel-primary\`; pair non-inverting colored surfaces (\`--tone-accent*\`, \`--tone-danger*\`, \`--tone-success*\`, \`--tone-warning*\`, \`--tone-info*\`, \`--tone-ai*\`) exclusively with \`--tone-ink-on-accent\` / \`--tone-bevel-solid\`.
-3. **Canonical Apple G² Continuous Corners & Solid-First Surfaces with Media-Only Glass**: Apply \`superellipse(1.75)\` (\`--tone-radius-sm|md|lg|xl|concentric\`) on rects/cards/buttons/inputs, \`superellipse(1.06)\` (\`--tone-radius-pill\`) on horizontal capsules/pills/badges/tabs (never \`rounded-full\` on non-circles), and \`round\` (\`rounded-full\`) strictly on 1:1 circles. Keep bars, popovers, dialogs, menus, switchers, cards, sidebars, forms, and tables crisp opaque neutral; reserve translucent \`.tone-glass-media\` strictly for small controls over photography, maps, or video with automatic solid fallback.
+3. **Canonical Apple G² Continuous Corners & Unified Overlay Liquid Glass**: Apply \`superellipse(1.75)\` (\`--tone-radius-sm|md|lg|xl|concentric\`) on rects/cards/buttons/inputs, \`superellipse(1.06)\` (\`--tone-radius-pill\`) on horizontal capsules/pills/badges/tabs (never \`rounded-full\` on non-circles), and \`round\` (\`rounded-full\`) strictly on 1:1 circles. Keep static layout cards, sidebars, forms, and tables crisp opaque paper (\`0px\` blur); apply ONE unified Pure-CSS Liquid Glass engine (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`, 4-stop \`clarity\`, 135° G² Fresnel rim) strictly to chrome bars, overlays, and glass pills with automatic solid fallback.
 4. **Zero Radix UI, Zero \`transition-all\`, Zero Hand-Coded Micro-Controls**: React primitives build exclusively on \`@base-ui/react\` + \`motion/react\` + \`lucide-react\` (1.5px stroke). Animate transform/opacity/color explicitly within <= 250ms and honor \`prefers-reduced-motion: reduce\`.
 5. **No Font Hotlinking & Calm Visual Rhythm**: Install self-hosted fonts via \`/r/tone/fonts*.json\` (never hotlink \`${origin}/fonts/*\`). Enforce \`font-variant-numeric: tabular-nums\`, avoid stacked eyebrow/badge/subcopy clutter, and never place decorative status dots next to text.
 

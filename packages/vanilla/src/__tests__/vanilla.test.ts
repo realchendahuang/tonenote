@@ -485,4 +485,22 @@ describe("@tone-ui/vanilla progressive enhancement runtime", () => {
     handle.destroy();
     host.remove();
   });
+
+  it("wires unified Liquid Glass surface & clarity attributes on toneToast and ToneTheme.setGlassClarity", () => {
+    const dismiss = toneToast("Glass notice", { duration: 0, clarity: "clear" });
+    const toastEl = document.querySelector<HTMLElement>(".tone-toast-item");
+    expect(toastEl?.getAttribute("data-tone-glass")).toBe("floating");
+    expect(toastEl?.getAttribute("data-tone-glass-surface")).toBe("true");
+    expect(toastEl?.getAttribute("data-tone-glass-clarity")).toBe("clear");
+    dismiss();
+
+    const root = document.createElement("div");
+    expect(ToneTheme.getGlassClarity(root)).toBe("regular");
+    ToneTheme.setGlassClarity("frosted", root);
+    expect(root.getAttribute("data-tone-glass-clarity")).toBe("frosted");
+    expect(ToneTheme.getGlassClarity(root)).toBe("frosted");
+    ToneTheme.setGlassClarity("regular", root);
+    expect(root.hasAttribute("data-tone-glass-clarity")).toBe(false);
+    expect(ToneTheme.getGlassClarity(root)).toBe("regular");
+  });
 });

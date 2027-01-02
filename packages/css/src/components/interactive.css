@@ -164,6 +164,45 @@
   box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
 }
 
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-tabs-list[data-tone-indicator="ready"]::before,
+  .tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ) {
+    background-color: var(--tone-glass-pill-bg);
+    background-image: var(--tone-glass-pill-fill);
+    border-color: var(--tone-glass-pill-border);
+    box-shadow: var(--tone-glass-pill-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-pill-blur, 10px))
+      saturate(var(--tone-glass-pill-saturate, 195%)) brightness(var(--tone-glass-brightness, 1));
+    backdrop-filter: blur(var(--tone-glass-pill-blur, 10px))
+      saturate(var(--tone-glass-pill-saturate, 195%)) brightness(var(--tone-glass-brightness, 1));
+  }
+
+  /* Keep the active trigger transparent when the sliding droplet ::before owns the glass pill */
+  .tone-tabs-list[data-tone-indicator="ready"]
+    .tone-tabs-trigger:is(
+      [data-state="active"],
+      [aria-selected="true"],
+      [data-selected=""],
+      [data-selected="true"],
+      [data-active=""],
+      [data-active="true"]
+    ) {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 [data-tone-surface="solid"].tone-tabs-trigger:is(
     [data-state="active"],
     [aria-selected="true"],
@@ -462,6 +501,26 @@
   .tone-select-content {
   border-color: var(--tone-border-strong);
   box-shadow: var(--tone-specular-top), var(--tone-shadow-popover);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-select-content {
+    background-color: var(--tone-glass-floating-bg);
+    background-image: var(--tone-glass-floating-fill);
+    border-color: var(--tone-glass-floating-border);
+    box-shadow: var(--tone-glass-floating-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 20px))
+      saturate(var(--tone-glass-floating-saturate, 175%))
+      brightness(var(--tone-glass-brightness, 1)) contrast(var(--tone-glass-contrast, 1));
+    backdrop-filter: blur(var(--tone-glass-floating-blur, 20px))
+      saturate(var(--tone-glass-floating-saturate, 175%))
+      brightness(var(--tone-glass-brightness, 1)) contrast(var(--tone-glass-contrast, 1));
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-select-content {
+    border-color: var(--tone-glass-edge-outer, var(--tone-border-strong));
+  }
 }
 
 [data-tone-surface="solid"].tone-select-content,

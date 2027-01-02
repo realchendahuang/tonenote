@@ -502,7 +502,7 @@ function buildViolationFixHint(ruleId: string, matches?: readonly string[]): str
     case "TONE-007":
       return 'Remove `variant="glass"` / `surface="glass"` / `backdrop-blur-*` / `.tone-glass-vessel` from layout cards & controls; use opaque `bg-[var(--tone-bg-surface)]` (reserve `.tone-glass-bar` / `.tone-glass-floating` for overlays only).';
     case "TONE-008":
-      return 'Remove removed WebGL2 liquid-glass APIs (`ToneLiquid*`, `data-tone-glass-*`) and use standard opaque Tone primitives or overlay-only `<ToneGlass tier="floating">`.';
+      return 'Remove deprecated WebGL2 liquid-glass APIs (`ToneLiquid*`, `data-tone-glass-skip/pick/item/preset/shadow`) and use standard opaque Tone primitives or overlay-only `<ToneGlass tier="floating">`.';
     case "TONE-009":
       return "Raise sub-12px font sizes to `text-[12px]` (badges/kbd) or `text-[14px]` / `text-[15px]` (copy), and delete `uppercase tracking-*` micro eyebrows.";
     case "TONE-010":

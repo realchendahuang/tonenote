@@ -1732,41 +1732,33 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             }
           }
 
-          // Verify solid-first overlays stay crisp (zero fake blur) and opt-in media glass keeps readable frost
-          const glassTargets = root.matches(".tone-glass-floating")
+          // Verify unified Liquid Glass overlays keep AA-safe translucency + active backdrop-filter blur (with solid/nested opt-outs respected)
+          const glassTargets = root.matches(".tone-glass-floating, .tone-glass-media")
             ? [root]
-            : Array.from(root.querySelectorAll<HTMLElement>(".tone-glass-floating"));
+            : Array.from(
+                root.querySelectorAll<HTMLElement>(".tone-glass-floating, .tone-glass-media")
+              );
           for (const g of glassTargets) {
+            if (g.closest('[data-tone-surface="solid"]')) continue;
+            if (
+              g.parentElement?.closest(".tone-glass-floating, .tone-glass-bar, .tone-glass-media")
+            )
+              continue;
             const gcs = getComputedStyle(g);
             const gBg = parseColor(gcs.backgroundColor);
-            if (gBg && gBg.a < 0.99) {
+            const isClear = g.closest('[data-tone-glass-clarity="clear"]') !== null;
+            const minAlpha = isClear ? 0.3 : 0.6;
+            if (gBg && (gBg.a < minAlpha || gBg.a > 0.95)) {
               issues.push(
-                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} < 0.99 (regular overlays must stay solid paper)`
+                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} outside unified Liquid Glass range [${minAlpha.toFixed(2)}, 0.95]`
               );
             }
             const gBf =
               gcs.backdropFilter || gcs.getPropertyValue("-webkit-backdrop-filter") || "none";
-            if (gBf !== "none") {
-              issues.push(
-                `${tag} [${currentMode}]: .tone-glass-floating must not apply backdrop-filter ("${gBf}"); reserve frost for .tone-glass-media`
-              );
-            }
-          }
-          const mediaTargets = root.matches(".tone-glass-media")
-            ? [root]
-            : Array.from(root.querySelectorAll<HTMLElement>(".tone-glass-media"));
-          for (const g of mediaTargets) {
-            const gcs = getComputedStyle(g);
-            const gBf = gcs.backdropFilter || gcs.getPropertyValue("-webkit-backdrop-filter") || "";
             const blurMatch = gBf.match(/blur\(([\d.]+)px\)/);
-            if (!blurMatch || Number(blurMatch[1]) < 8) {
+            if (!blurMatch || Number(blurMatch[1]) < 10) {
               issues.push(
-                `${tag} [${currentMode}]: .tone-glass-media backdrop-filter blur too weak or missing ("${gBf}")`
-              );
-            }
-            if (gcs.overflowY === "auto" || gcs.overflowY === "scroll") {
-              issues.push(
-                `${tag} [${currentMode}]: .tone-glass-media must not combine overflow-y: ${gcs.overflowY} directly with backdrop-filter`
+                `${tag} [${currentMode}]: .tone-glass-floating missing active unified Liquid Glass backdrop-filter blur >= 10px ("${gBf}")`
               );
             }
           }
@@ -3202,5 +3194,194 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     expect(lightAgain.bg).toBe(before.bg);
     expect(lightAgain.g2Scale).toBeGreaterThanOrEqual(1.5);
     expect(runtimeErrors, "Zero runtime/console errors during theme toggle").toEqual([]);
+  });
+
+  test("TONE-VIS-LIQUID-GLASS: Unified Liquid Glass renders real blur, Fresnel rims, monotonic 4-stop clarity, and solid fallback in Light & Dark", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    const inspectGlassElement = async (selector: string) =>
+      page.evaluate((sel) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return null;
+        const parseAlpha = (colorStr: string): number => {
+          const s = colorStr.trim().toLowerCase();
+          if (s === "transparent") return 0;
+          const rgba = s.match(/^rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)\s*\)$/);
+          if (rgba) return Number.parseFloat(rgba[1]!);
+          if (s.startsWith("rgb(")) return 1;
+          const slash = s.match(/\/\s*([\d.]+)(%?)\s*\)$/);
+          if (slash) {
+            const v = Number.parseFloat(slash[1]!);
+            return slash[2] === "%" ? v / 100 : v;
+          }
+          return 1;
+        };
+        const parseBlurPx = (filterStr: string): number => {
+          if (!filterStr || filterStr === "none") return 0;
+          const m = filterStr.match(/blur\(([0-9.]+)px\)/);
+          return m ? Number.parseFloat(m[1]!) : 0;
+        };
+        const cs = getComputedStyle(el);
+        const before = getComputedStyle(el, "::before");
+        const backdrop =
+          cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter").trim() || "none";
+        const cornerShape =
+          (cs as unknown as Record<string, string>).cornerShape ??
+          cs.getPropertyValue("corner-shape").trim();
+        const beforeCornerShape =
+          (before as unknown as Record<string, string>).cornerShape ??
+          before.getPropertyValue("corner-shape").trim();
+        const supportsCornerShape =
+          typeof CSS !== "undefined" &&
+          typeof CSS.supports === "function" &&
+          CSS.supports("corner-shape", "superellipse(1.5)");
+
+        return {
+          backdrop,
+          blurPx: parseBlurPx(backdrop),
+          bg: cs.backgroundColor,
+          alpha: parseAlpha(cs.backgroundColor),
+          beforeContent: before.content,
+          beforeBgImage: before.backgroundImage,
+          cornerShape,
+          beforeCornerShape,
+          supportsCornerShape,
+        };
+      }, selector);
+
+    for (const mode of ["light", "dark"] as const) {
+      // 1. /zh/components/glass-pill — live ToneGlassPill optics, Fresnel rim, and monotonic 4-stop clarity ladder
+      await page.goto("/zh/components/glass-pill", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.waitForTimeout(80);
+
+      const pillSel = "#preview .tone-glass-floating";
+      await expect(page.locator(pillSel).first()).toBeVisible();
+
+      const clarityGroup = page
+        .locator('#preview [role="radiogroup"][aria-label="玻璃通透度"]')
+        .first();
+      await expect(clarityGroup).toBeVisible();
+
+      const stopLabels = ["清透", "标准", "磨砂", "柔雾"] as const;
+      const measuredStops: Array<{ stop: string; alpha: number; blurPx: number }> = [];
+
+      for (const label of stopLabels) {
+        await clarityGroup.getByRole("radio", { name: label, exact: true }).click();
+        await page.waitForTimeout(60);
+        const sample = await inspectGlassElement(pillSel);
+        expect(sample, `[${mode}] /zh/components/glass-pill missing ${pillSel}`).not.toBeNull();
+        expect(
+          sample!.backdrop,
+          `[${mode}] ToneGlassPill (${label}) must have active backdrop-filter blur()`
+        ).toContain("blur(");
+        expect(
+          sample!.blurPx,
+          `[${mode}] ToneGlassPill (${label}) blurPx must be > 0`
+        ).toBeGreaterThan(0);
+        expect(
+          sample!.alpha,
+          `[${mode}] ToneGlassPill (${label}) background must stay translucent (< 1)`
+        ).toBeGreaterThan(0);
+        expect(
+          sample!.alpha,
+          `[${mode}] ToneGlassPill (${label}) background must stay translucent (< 1)`
+        ).toBeLessThan(1);
+        expect(
+          sample!.beforeContent,
+          `[${mode}] ToneGlassPill (${label}) ::before Fresnel rim must render`
+        ).not.toBe("none");
+        expect(
+          sample!.beforeBgImage,
+          `[${mode}] ToneGlassPill (${label}) ::before must use 135° linear-gradient Fresnel rim`
+        ).toContain("linear-gradient");
+        if (sample!.supportsCornerShape) {
+          expect(
+            sample!.beforeCornerShape,
+            `[${mode}] ToneGlassPill (${label}) ::before rim must inherit G² corner-shape`
+          ).toContain("superellipse(");
+        }
+        measuredStops.push({ stop: label, alpha: sample!.alpha, blurPx: sample!.blurPx });
+      }
+
+      for (let i = 1; i < measuredStops.length; i += 1) {
+        const prev = measuredStops[i - 1]!;
+        const curr = measuredStops[i]!;
+        expect(
+          curr.alpha,
+          `[${mode}] clarity alpha must strictly increase: ${prev.stop}(${prev.alpha}) < ${curr.stop}(${curr.alpha})`
+        ).toBeGreaterThan(prev.alpha);
+        expect(
+          curr.blurPx,
+          `[${mode}] clarity blurPx must strictly increase: ${prev.stop}(${prev.blurPx}px) < ${curr.stop}(${curr.blurPx}px)`
+        ).toBeGreaterThan(prev.blurPx);
+      }
+
+      // 2. /zh/components/glass — unified ToneGlass floating over Kyoto photography
+      await page.goto("/zh/components/glass", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.waitForTimeout(80);
+
+      const glassSample = await inspectGlassElement("#preview .tone-glass-floating");
+      expect(glassSample, `[${mode}] /zh/components/glass missing floating glass`).not.toBeNull();
+      expect(glassSample!.backdrop).toContain("blur(");
+      expect(glassSample!.blurPx).toBeGreaterThan(0);
+      expect(glassSample!.alpha).toBeLessThan(1);
+      expect(glassSample!.beforeContent).not.toBe("none");
+      expect(glassSample!.beforeBgImage).toContain("linear-gradient");
+
+      // 3. /zh/guidelines/materials — all 3 primitives (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) + solid fallback
+      await page.goto("/zh/guidelines/materials", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.waitForTimeout(80);
+
+      const barGlass = await inspectGlassElement("#glass-tiers .tone-glass-bar");
+      const floatingGlass = await inspectGlassElement("#glass-tiers .tone-glass-floating");
+      const pillActiveGlass = await inspectGlassElement("#glass-tiers .tone-glass-pill-active");
+
+      for (const [name, sample] of [
+        [".tone-glass-bar", barGlass],
+        [".tone-glass-floating", floatingGlass],
+        [".tone-glass-pill-active", pillActiveGlass],
+      ] as const) {
+        expect(sample, `[${mode}] /zh/guidelines/materials missing ${name}`).not.toBeNull();
+        expect(sample!.backdrop, `[${mode}] ${name} must have backdrop-filter blur()`).toContain(
+          "blur("
+        );
+        expect(sample!.blurPx, `[${mode}] ${name} blurPx must be > 0`).toBeGreaterThan(0);
+        expect(sample!.alpha, `[${mode}] ${name} must be translucent (< 1)`).toBeLessThan(1);
+      }
+
+      expect(floatingGlass!.beforeContent).not.toBe("none");
+      expect(floatingGlass!.beforeBgImage).toContain("linear-gradient");
+      expect(pillActiveGlass!.beforeContent).not.toBe("none");
+      expect(pillActiveGlass!.beforeBgImage).toContain("linear-gradient");
+
+      // Toggle solid fallback (data-tone-surface="solid") and verify crisp opaque degradation
+      const solidToggle = page.getByRole("switch", { name: "不使用玻璃效果" }).first();
+      await expect(solidToggle).toBeVisible();
+      await solidToggle.click();
+      await expect(page.locator('#glass-tiers [data-tone-surface="solid"]')).toBeVisible();
+      await page.waitForTimeout(60);
+
+      for (const sel of [
+        "#glass-tiers .tone-glass-bar",
+        "#glass-tiers .tone-glass-floating",
+        "#glass-tiers .tone-glass-pill-active",
+      ] as const) {
+        const solidSample = await inspectGlassElement(sel);
+        expect(solidSample, `[${mode}] solid fallback missing ${sel}`).not.toBeNull();
+        expect(
+          solidSample!.backdrop,
+          `[${mode}] ${sel} under data-tone-surface="solid" must disable backdrop-filter`
+        ).toBe("none");
+        expect(
+          solidSample!.alpha,
+          `[${mode}] ${sel} under data-tone-surface="solid" must degrade to opaque (alpha === 1)`
+        ).toBeCloseTo(1, 2);
+      }
+    }
   });
 });

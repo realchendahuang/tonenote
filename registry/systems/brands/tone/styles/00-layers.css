@@ -1,8 +1,9 @@
 /* ==========================================================================
  * Tone UI — Pure Architectural Neutral 14-Step Ladder · Modern Bilingual Sans · 90/9/1 Restraint
  * - Crisp zero-mud pure architectural neutral ground (#ffffff Light, #0a0a0b Dark; optional sand/slate/paper presets)
- * - Solid-first UI (cards, bars, dialogs, popovers & active pills stay crisp opaque paper);
- *   subtle frosted glass (`.tone-glass-media`) is strictly reserved for small controls/badges over media
+ * - Opaque architectural layout paper (cards, inputs, tables stay 0px blur);
+ *   unified Pure-CSS Overlay-Only Liquid Glass (`.tone-glass-bar`, `.tone-glass-floating`, `.tone-glass-pill-active`)
+ *   with 4-stop clarity, 135° G² Fresnel specular rims & automatic solid accessibility fallback
  * - Modern Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
  *   + Curated CJK Variable Presets (MiSans VF default · HarmonyOS Sans · OPPO Sans 4.0 · System Native)
  *   + IBM Plex Mono (Code), 400/500/600 weights

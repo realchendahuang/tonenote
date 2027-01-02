@@ -71,6 +71,117 @@ describe("@tone-ui/tokens single-source schema", () => {
     expect(sw.width - 2 * sw.pad - sw.thumb).toBe(sw.travel);
   });
 
+  it("enforces unified 4-stop Liquid Glass monotonic ladder, 1:1 media alias parity, and dark polarity invariants", () => {
+    const parseAlpha = (rgba: string): number => {
+      const m = rgba.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)/);
+      expect(m, `Expected rgba() string, got ${rgba}`).toBeTruthy();
+      return Number(m![1]);
+    };
+    const parsePx = (v: string): number => Number.parseFloat(v);
+
+    for (const polarity of ["light", "dark"] as const) {
+      const gl = TONE_GLASS_SCHEMA[polarity];
+
+      // 1:1 media alias alignment with floating across regular + all 3 clarity overrides
+      expect(gl.media.bg).toBe(gl.floating.bg);
+      expect(gl.media.border).toBe(gl.floating.border);
+      expect(gl.media.blur).toBe(gl.floating.blur);
+      expect(gl.media.saturate).toBe(gl.floating.saturate);
+      expect(gl.media.shadow).toBe(gl.floating.shadow);
+      for (const stop of ["clear", "frosted", "tinted"] as const) {
+        expect(gl.clarity[stop].mediaBg).toBe(gl.clarity[stop].floatingBg);
+        expect(gl.clarity[stop].mediaBlur).toBe(gl.clarity[stop].floatingBlur);
+        expect(gl.clarity[stop].mediaSaturate).toBe(gl.clarity[stop].saturate);
+      }
+
+      // Strictly monotonic 4-stop alpha & blur ladder: clear < regular < frosted < tinted
+      const floatingAlphas = [
+        parseAlpha(gl.clarity.clear.floatingBg),
+        parseAlpha(gl.floating.bg),
+        parseAlpha(gl.clarity.frosted.floatingBg),
+        parseAlpha(gl.clarity.tinted.floatingBg),
+      ];
+      const floatingBlurs = [
+        parsePx(gl.clarity.clear.floatingBlur),
+        parsePx(gl.floating.blur),
+        parsePx(gl.clarity.frosted.floatingBlur),
+        parsePx(gl.clarity.tinted.floatingBlur),
+      ];
+      const barAlphas = [
+        parseAlpha(gl.clarity.clear.barBg),
+        parseAlpha(gl.barBg),
+        parseAlpha(gl.clarity.frosted.barBg),
+        parseAlpha(gl.clarity.tinted.barBg),
+      ];
+      const barBlurs = [
+        parsePx(gl.clarity.clear.barBlur),
+        parsePx(gl.barBlur),
+        parsePx(gl.clarity.frosted.barBlur),
+        parsePx(gl.clarity.tinted.barBlur),
+      ];
+      const pillBlurs = [
+        parsePx(gl.clarity.clear.pillBlur),
+        parsePx(gl.pillBlur),
+        parsePx(gl.clarity.frosted.pillBlur),
+        parsePx(gl.clarity.tinted.pillBlur),
+      ];
+
+      for (const ladder of [floatingAlphas, floatingBlurs, barAlphas, barBlurs, pillBlurs]) {
+        expect(ladder[0]).toBeLessThan(ladder[1]!);
+        expect(ladder[1]).toBeLessThan(ladder[2]!);
+        expect(ladder[2]).toBeLessThan(ladder[3]!);
+      }
+
+      // All stops stay genuinely translucent (< 1) with >= 10px floating/bar frost
+      for (const a of [...floatingAlphas, ...barAlphas]) {
+        expect(a).toBeGreaterThanOrEqual(0.3);
+        expect(a).toBeLessThanOrEqual(0.95);
+      }
+      expect(floatingBlurs[0]).toBeGreaterThanOrEqual(10);
+      expect(barBlurs[0]).toBeGreaterThanOrEqual(10);
+    }
+
+    // Light/Dark blur parity across all 4 clarity stops
+    expect(TONE_GLASS_SCHEMA.light.floating.blur).toBe(TONE_GLASS_SCHEMA.dark.floating.blur);
+    expect(TONE_GLASS_SCHEMA.light.barBlur).toBe(TONE_GLASS_SCHEMA.dark.barBlur);
+    expect(TONE_GLASS_SCHEMA.light.pillBlur).toBe(TONE_GLASS_SCHEMA.dark.pillBlur);
+    for (const stop of ["clear", "frosted", "tinted"] as const) {
+      expect(TONE_GLASS_SCHEMA.light.clarity[stop].floatingBlur).toBe(
+        TONE_GLASS_SCHEMA.dark.clarity[stop].floatingBlur
+      );
+      expect(TONE_GLASS_SCHEMA.light.clarity[stop].barBlur).toBe(
+        TONE_GLASS_SCHEMA.dark.clarity[stop].barBlur
+      );
+      expect(TONE_GLASS_SCHEMA.light.clarity[stop].pillBlur).toBe(
+        TONE_GLASS_SCHEMA.dark.clarity[stop].pillBlur
+      );
+    }
+
+    // Strict dark polarity invariants across all saturates & gradient fills
+    const d = TONE_GLASS_SCHEMA.dark;
+    expect(d.brightness).toBe("1");
+    for (const sat of [
+      d.saturate,
+      d.barSaturate,
+      d.pillSaturate,
+      d.floating.saturate,
+      d.media.saturate,
+      d.clarity.clear.saturate,
+      d.clarity.clear.pillSaturate,
+      d.clarity.frosted.saturate,
+      d.clarity.frosted.pillSaturate,
+      d.clarity.tinted.saturate,
+      d.clarity.tinted.pillSaturate,
+    ]) {
+      expect(Number.parseFloat(sat)).toBeLessThanOrEqual(150);
+    }
+    for (const fill of [d.fill, d.fillClear, d.fillElevated, d.pillFill]) {
+      for (const m of fill.matchAll(/rgba\(255,\s*255,\s*255,\s*(0?\.\d+|1(?:\.0+)?)\)/g)) {
+        expect(Number(m[1])).toBeLessThanOrEqual(0.06);
+      }
+    }
+  });
+
   it("enforces WCAG AA >= 4.5:1 solid/solidHover/ink & 1.4.11 >= 3.0:1 non-text icon contrast across all 4 canvases × 5 surfaces", () => {
     for (const polarity of ["light", "dark"] as const) {
       for (const group of Object.values(TONE_STATUS_SCHEMA[polarity])) {

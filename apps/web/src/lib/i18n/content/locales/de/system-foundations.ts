@@ -388,6 +388,26 @@ const dict: ContentDictionary = {
     "Vertiefte opake Mulde für alle 16 Eingabe- und Auswahlfelder",
   "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius":
     "Alle 16 Eingaben & Picker teilen opakes .tone-field-surface + 10px Radius",
+  "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)":
+    "Sticky-Leisten & Scroll-Header (einheitliches Liquid Glass, kein Oberkanten-Glanz)",
+  "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)":
+    "Dialoge, Popover, Menüs, ⌘K, Pills & Medien-Overlays (135°-G²-Fresnel-Kante)",
+  "Liquid droplet active capsule in horizontal switchers & pagination":
+    "Flüssige Tropfen-Aktivkapsel in horizontalen Umschaltern & Paginierung",
+  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
+    "4 monotone Klarheitsstufen (10 / 20 / 26 / 32 px) auf Container oder Overlay",
+  "Opaque Paper, Unified Overlay Glass": "Opakes Papier, einheitliches Overlay-Glas",
+  "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
+    "Layout-Karten und Formulare bleiben opak; bar / floating / pill-active teilen sich eine reine CSS-Liquid-Glass-Engine",
+  "Glass clarity": "Glasklarheit",
+  Clear: "Klar",
+  Regular: "Standard",
+  Frosted: "Mattiert",
+  Tinted: "Getönt",
+  "Opaque paper × unified Liquid Glass": "Opakes Papier × einheitliches Liquid Glass",
+  "Sticky Bar": "Sticky-Leiste",
+  "Liquid droplet pill switcher demo": "Demo für flüssigen Pill-Umschalter",
+  "Floating Menu": "Schwebendes Menü",
 };
 
 export default dict;

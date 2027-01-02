@@ -567,4 +567,42 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
     handle.destroy();
     container.remove();
   });
+
+  it("mounts unified Liquid Glass surface & clarity attributes on GenUI Glass and Dialog", () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+
+    const handle = mountToneSpec(container, {
+      spec: {
+        root: "stack",
+        elements: {
+          stack: { type: "Stack", props: {}, children: ["glass", "dlg"] },
+          glass: {
+            type: "Glass",
+            props: { tier: "floating", clarity: "clear", rounded: "pill", interactive: true },
+          },
+          dlg: {
+            type: "Dialog",
+            props: { open: true, title: "Confirm", clarity: "frosted" },
+          },
+        },
+      },
+    });
+
+    const glassEl = container.querySelector<HTMLElement>('[data-spec-key="glass"]');
+    expect(glassEl?.className).toContain("tone-glass-floating");
+    expect(glassEl?.className).toContain("tone-glass-interactive");
+    expect(glassEl?.getAttribute("data-tone-glass")).toBe("floating");
+    expect(glassEl?.getAttribute("data-tone-glass-surface")).toBe("true");
+    expect(glassEl?.getAttribute("data-tone-glass-clarity")).toBe("clear");
+    expect(glassEl?.getAttribute("data-tone-glass-radius")).toBe("pill");
+
+    const dialogSurface = container.querySelector<HTMLElement>(".tone-dialog-content");
+    expect(dialogSurface?.getAttribute("data-tone-glass")).toBe("floating");
+    expect(dialogSurface?.getAttribute("data-tone-glass-surface")).toBe("true");
+    expect(dialogSurface?.getAttribute("data-tone-glass-clarity")).toBe("frosted");
+
+    handle.destroy();
+    container.remove();
+  });
 });

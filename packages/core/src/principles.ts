@@ -127,17 +127,17 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhName: "层次分明",
     enName: "Space Over Chrome & Honest Surfaces",
     zhRule:
-      "靠留白与对齐分层，不堆框线；界面以不透明实底为主，轻磨砂只留给压在照片上的小控件与标签。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏、表单、表格、导航栏、弹窗与激活切换胶囊均保持实心不透明纸面，轻磨砂（.tone-glass-media）仅用于直接盖在照片、地图或视频上的小控件与标签，深色模式遵循单调递升、零泛灰眩光。",
+      '靠留白与对齐分层，不堆框线；静态布局坚持不透明纸面，浮层与导航 chrome 统一采用纯 CSS 液态玻璃引擎。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏、表单与表格保持 0px 模糊实心纸面，顶栏、浮层弹窗、菜单、抽屉与激活胶囊统一通过 .tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active 呈现 4 档通透度液态玻璃与 135° G² 菲涅尔高光边，深色模式遵循单调递升与 brightness: 1 零泛灰眩光，并自动支持 data-tone-surface="solid" 与减弱透明降级。',
     enRule:
-      "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep cards, sidebars, forms, tables, bars, dialogs, popovers, and active switch pills crisp opaque paper; reserve subtle frosted glass (.tone-glass-media) strictly for small controls or badges directly over photography, maps, or video, with monotonic dark elevation.",
+      "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep static layout surfaces (cards, sidebars, forms, tables) crisp opaque paper with 0px blur; unify sticky chrome bars, floating overlays, and active glass pills onto ONE Pure-CSS Liquid Glass engine (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) with 4-stop clarity, 135° G² Fresnel rims, monotonic dark elevation (brightness: 1), and automatic solid degradation.",
     zhBad:
-      "在描边大卡里再套描边子卡，给普通卡片、导航栏或弹窗套 backdrop-blur 导致底层透花或深色发灰，圆角内外挤兑。",
+      "在描边大卡里再套描边子卡，给普通布局卡片或输入框滥用 backdrop-blur 造成背景透花，或在深色模式下叠加高亮泛灰眩光、圆角内外挤兑。",
     enBad:
-      "Nesting bordered sub-cards inside outer cards, applying backdrop-blur to routine layout panels, bars, or dialogs, or pairing mismatched corner radii.",
+      "Nesting bordered sub-cards inside outer cards, applying backdrop-blur to routine layout cards or inputs, stacking bright dark-mode glare, or pairing mismatched corner radii.",
     zhGood:
-      "界面与浮层老老实实铺单层实心纸面，用留白、发丝线与同心曲率托出层次，轻磨砂只用在直接压在照片/视频上的小标签上。",
+      "常规布局与表单用单层不透明纸面配留白、发丝线与同心曲率托出秩序；导航栏、弹窗浮层与玻璃胶囊统一使用克制的浮层液态玻璃并随时可一键退回实底。",
     enGood:
-      "Keep UI and overlays on crisp opaque paper structured by spacing, hairlines, and concentric radii, restricting .tone-glass-media strictly to small badges over media.",
+      "Keep static layout surfaces on crisp opaque paper structured by spacing, hairlines, and concentric radii, and reserve the unified Pure-CSS Liquid Glass engine strictly for floating overlays, chrome bars, and glass pills with instant solid fallback.",
     zhCheck:
       "杜绝多层套娃边框与布局层毛玻璃，核验深色明度递升、行内 blur、同心几何与 Apple G² 曲率；通过 TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION / TONE-VIS-G2 校验。",
     enCheck:

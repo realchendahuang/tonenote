@@ -5,6 +5,7 @@ import {
   type ToneDynamicPillStatus,
 } from "@registry/systems/brands/tone/modules/fluid";
 import {
+  TONE_GLASS_CLARITY_STOPS,
   ToneGlass,
   ToneGlassPill,
   ToneProgressiveBlur,
@@ -12,6 +13,7 @@ import {
   ToneSlideToConfirm,
   ToneSpatialPin,
   ToneSpatialStage,
+  type ToneGlassClarity,
 } from "@registry/systems/brands/tone/modules/glass";
 import {
   ToneActionSheet,
@@ -113,29 +115,22 @@ import {
 } from "./thumbnails/overlay-fluid-thumbs";
 import type { ComponentDocEntry } from "./types";
 
-type GlassMediaStop = "clear" | "regular" | "frosted" | "solid";
-
-const GLASS_MEDIA_STOP_BLUR: Record<GlassMediaStop, number> = {
-  clear: 8,
-  regular: 16,
-  frosted: 22,
-  solid: 0,
-};
-
 function GlassShowcaseDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
-  const [stop, setStop] = React.useState<GlassMediaStop>("regular");
+  const [clarity, setClarity] = React.useState<ToneGlassClarity>("clear");
+  const [solidFallback, setSolidFallback] = React.useState(false);
   const dragBoxRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(dragBoxRef);
-  const actualBlurPx = GLASS_MEDIA_STOP_BLUR[stop];
+  const activeStop =
+    TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === clarity) ?? TONE_GLASS_CLARITY_STOPS[1]!;
+  const actualBlurPx = solidFallback ? 0 : activeStop.blurPx;
 
   return (
     <div className="w-full max-w-xl min-w-0 space-y-3">
       <div
         ref={dragBoxRef}
         data-tone-mode={isHostDark ? "dark" : "light"}
-        data-tone-surface={stop === "solid" ? "solid" : undefined}
-        data-tone-glass-clarity={stop === "clear" || stop === "frosted" ? stop : undefined}
+        data-tone-surface={solidFallback ? "solid" : undefined}
         className={[
           isHostDark ? "dark" : "",
           "relative h-[280px] w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] text-[var(--tone-ink)]",
@@ -153,7 +148,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_58%]"
         />
 
-        {/* Media-only frosted pill directly over photography */}
+        {/* Unified Liquid Glass floating pill directly over photography */}
         <div className="pointer-events-none absolute inset-x-0 top-[118px] z-[var(--tone-z-sticky)] flex justify-center">
           <motion.div
             drag
@@ -165,19 +160,14 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
           >
             <ToneGlass
               tier="floating"
-              media={stop !== "solid"}
+              clarity={clarity}
               rounded="pill"
               interactive
-              className={[
-                "flex items-center gap-2.5 px-5 py-2.5 select-none",
-                stop !== "solid" ? "border-[var(--tone-glass-media-border)]" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className="flex items-center gap-2.5 px-5 py-2.5 select-none"
             >
               <Layers className="h-3.5 w-3.5 text-[var(--tone-ink)]" strokeWidth={1.5} />
               <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-                {stop === "solid" ? t("实底浮层", "Solid Overlay") : t("媒体磨砂", "Media Glass")}
+                {solidFallback ? t("实底浮层", "Solid Overlay") : t("液态玻璃", "Liquid Glass")}
               </span>
               <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 {actualBlurPx}px
@@ -187,19 +177,27 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="flex justify-center">
-        <ToneSegmentedControl<GlassMediaStop>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ToneSegmentedControl<ToneGlassClarity>
           size="sm"
           locale={locale}
-          ariaLabel={t("媒体磨砂档位", "Media glass stop")}
-          value={stop}
-          onChange={setStop}
+          ariaLabel={t("玻璃通透度", "Glass clarity")}
+          value={clarity}
+          onChange={(next) => {
+            setSolidFallback(false);
+            setClarity(next);
+          }}
           options={[
             { value: "clear", label: t("清透", "Clear") },
             { value: "regular", label: t("标准", "Regular") },
-            { value: "frosted", label: t("柔雾", "Frosted") },
-            { value: "solid", label: t("实底", "Solid") },
+            { value: "frosted", label: t("磨砂", "Frosted") },
+            { value: "tinted", label: t("柔雾", "Tinted") },
           ]}
+        />
+        <ToneSwitch
+          checked={solidFallback}
+          onCheckedChange={setSolidFallback}
+          label={t("实底降级", "Solid")}
         />
       </div>
     </div>
@@ -212,10 +210,10 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
   return (
     <OpticalDemoStage
       locale={locale}
-      defaultFrost={35}
+      defaultFrost={10}
       defaultMode="architectural"
       heightClass="h-[260px]"
-      renderOverlay={({ tone }) => {
+      renderOverlay={({ tone, clarity }) => {
         const isDarkGlass = tone === "dark";
         return (
           <div
@@ -224,6 +222,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
           >
             <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5">
               <ToneGlassPill
+                clarity={clarity}
                 interactive
                 onClick={() => setSelected("optics")}
                 icon={<Layers className="h-3.5 w-3.5" />}
@@ -232,15 +231,17 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
                 {t("光学图层", "Optics Layer")}
               </ToneGlassPill>
               <ToneGlassPill
+                clarity={clarity}
                 interactive
                 onClick={() => setSelected("search")}
                 icon={<Search className="h-3.5 w-3.5" />}
-                badge={<ToneKbd variant="plain">⌘K</ToneKbd>}
+                badge={<ToneKbd>⌘K</ToneKbd>}
                 className={selected === "search" ? "ring-1 ring-[var(--tone-accent)]" : ""}
               >
                 {t("快捷搜索", "Quick Search")}
               </ToneGlassPill>
               <ToneGlassPill
+                clarity={clarity}
                 interactive
                 onClick={() => setSelected("live")}
                 icon={
@@ -1880,8 +1881,8 @@ export function Example() {
   return (
     <div className="relative overflow-hidden rounded-[var(--tone-radius-lg)]">
       <img src="/cover.webp" alt="" className="h-48 w-full object-cover" />
-      <ToneGlass media rounded="pill" className="absolute bottom-3 start-3 px-3.5 py-1.5">
-        Media Overlay
+      <ToneGlass clarity="clear" rounded="pill" interactive className="absolute bottom-3 start-3 px-3.5 py-1.5">
+        Liquid Glass
       </ToneGlass>
     </div>
   );
@@ -1891,15 +1892,16 @@ export function Example() {
         name: "tier",
         type: '"floating" | "bar"',
         defaultValue: '"floating"',
-        descriptionZh: "默认实底浮层语义：吸顶导航栏（bar）或悬浮浮层（floating）。",
-        descriptionEn: "Solid-first overlay tier: sticky chrome bar or floating overlay.",
+        descriptionZh: "统一液态玻璃层级：吸顶导航栏（bar）或悬浮浮层（floating）。",
+        descriptionEn: "Unified Liquid Glass tier: sticky chrome bar or floating overlay.",
       },
       {
-        name: "media",
-        type: "boolean",
-        defaultValue: "false",
-        descriptionZh: "仅在压于照片、地图或视频之上时开启低透明磨砂（.tone-glass-media）。",
-        descriptionEn: "Opt in to translucent frost strictly over photography, maps, or video.",
+        name: "clarity",
+        type: '"clear" | "regular" | "frosted" | "tinted"',
+        defaultValue: '"regular"',
+        descriptionZh: "四档单调通透度预设（清透 10px / 标准 20px / 磨砂 26px / 柔雾 32px）。",
+        descriptionEn:
+          "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).",
       },
       {
         name: "rounded",
@@ -1940,12 +1942,19 @@ import { Layers } from "lucide-react";
 
 export function Example() {
   return (
-    <ToneGlassPill interactive icon={<Layers className="h-3.5 w-3.5" />} badge="New">
+    <ToneGlassPill clarity="clear" interactive icon={<Layers className="h-3.5 w-3.5" />} badge="New">
       Floating Pill
     </ToneGlassPill>
   );
 }`,
     props: [
+      {
+        name: "clarity",
+        type: '"clear" | "regular" | "frosted" | "tinted"',
+        defaultValue: '"regular"',
+        descriptionZh: "胶囊通透度档位，省略时自动继承外层 data-tone-glass-clarity。",
+        descriptionEn: "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.",
+      },
       {
         name: "interactive",
         type: "boolean",

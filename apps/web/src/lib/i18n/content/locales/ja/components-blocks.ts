@@ -985,6 +985,15 @@ const dict: ContentDictionary = {
     "インラインコピーボタンでコピーされるプレーンテキスト。",
   "When false the shimmer settles into static muted ink.":
     "リセット後、シマーが静的なミュートインクに落ち着きます。",
+  "Liquid Glass": "リキッドグラス",
+  "Glass clarity": "ガラス透明度",
+  Tinted: "ティント",
+  "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
+    "統一リキッドグラス層：スティッキークロームバーまたはフローティングオーバーレイ。",
+  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
+    "単調な 4 段階クラリティ（clear 10px・regular 20px・frosted 26px・tinted 32px）。",
+  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
+    "ピルのクラリティ段階。省略時は祖先の data-tone-glass-clarity を自動継承します。",
 };
 
 export default dict;

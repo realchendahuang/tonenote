@@ -357,6 +357,7 @@ const dict: ContentDictionary = {
   "AI-Native Offline Delivery": "KI-native Offline-Auslieferung",
   "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
     "Stufenweise Dokumentation, abhängigkeitsfreie CLI und statische Prüfungen, damit Agenten direkt richtig liefern.",
+  Tinted: "Getönt",
 };
 
 export default dict;

@@ -257,11 +257,179 @@ dialog.tone-dialog-content::backdrop {
   border-color: var(--tone-danger-border);
 }
 
-/* Unified Crisp Solid Overlay Surface Across All Overlay Chrome */
+/* Standalone Unified Pure-CSS Liquid Glass Primitives (.tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active) */
+:where(.tone-glass-bar, .tone-glass-floating, .tone-glass-media, .tone-glass-interactive) {
+  position: relative;
+  isolation: isolate;
+}
+
+.tone-glass-bar {
+  background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+  background-image: none;
+  color: var(--tone-ink);
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-glass-bar-shadow, var(--tone-shadow-xs));
+}
+
+.tone-glass-floating,
+.tone-glass-media {
+  background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+  background-image: none;
+  color: var(--tone-ink);
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-popover);
+}
+
+.tone-glass-pill-active {
+  position: relative;
+  border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
+  background-color: var(--tone-bg-surface);
+  background-image: none;
+  border: 1px solid var(--tone-border-strong);
+  color: var(--tone-ink);
+  box-shadow: var(--tone-shadow-xs);
+}
+
+.tone-scroll-header {
+  background-color: transparent;
+  background-image: none;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  transition:
+    background-color 220ms var(--tone-ease-out),
+    border-color 220ms var(--tone-ease-out),
+    box-shadow 240ms var(--tone-ease-out);
+}
+
+.tone-scroll-header[data-scrolled="true"] {
+  background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+  background-image: none;
+  border-bottom-color: var(--tone-border);
+  box-shadow: var(--tone-shadow-xs);
+}
+
+/* Base Dark Specular Fallback when backdrop-filter is unsupported */
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   :is(.tone-dialog-content, .tone-popover-content, .tone-tooltip-content, .tone-toast-item) {
   border-color: var(--tone-border-strong);
   box-shadow: var(--tone-specular-top), var(--tone-shadow-popover);
+}
+
+/* Progressive Unified Pure-CSS Liquid Glass Optical Layer */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-glass-bar,
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-glass-bar-bg);
+    background-image: none;
+    border-color: var(--tone-glass-bar-border);
+    box-shadow: var(--tone-glass-bar-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
+      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 155%)));
+    backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
+      saturate(var(--tone-glass-bar-saturate, var(--tone-glass-saturate, 155%)));
+  }
+
+  .tone-dialog-content,
+  .tone-popover-content,
+  .tone-tooltip-content,
+  .tone-toast-item,
+  .tone-glass-floating,
+  .tone-glass-media {
+    background-color: var(--tone-glass-floating-bg);
+    background-image: var(--tone-glass-floating-fill);
+    border-color: var(--tone-glass-floating-border);
+    box-shadow: var(--tone-glass-floating-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 20px))
+      saturate(var(--tone-glass-floating-saturate, 175%))
+      brightness(var(--tone-glass-brightness, 1)) contrast(var(--tone-glass-contrast, 1));
+    backdrop-filter: blur(var(--tone-glass-floating-blur, 20px))
+      saturate(var(--tone-glass-floating-saturate, 175%))
+      brightness(var(--tone-glass-brightness, 1)) contrast(var(--tone-glass-contrast, 1));
+  }
+
+  /* Pure Achromatic 135° G² Fresnel Hairline Rim on Floating Glass & Active Droplet Pills */
+  .tone-glass-floating::before,
+  .tone-glass-media::before,
+  .tone-glass-pill-active::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+      135deg,
+      var(--tone-glass-specular) 0%,
+      var(--tone-glass-specular-mid) 34%,
+      transparent 54%,
+      var(--tone-glass-specular-bottom) 100%
+    );
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    mask-composite: exclude;
+  }
+
+  [data-tone-glass-edge="bar"]::before {
+    display: none;
+  }
+
+  .tone-glass-pill-active {
+    background-color: var(--tone-glass-pill-bg);
+    background-image: var(--tone-glass-pill-fill);
+    border-color: var(--tone-glass-pill-border);
+    box-shadow: var(--tone-glass-pill-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-pill-blur, 10px))
+      saturate(var(--tone-glass-pill-saturate, 195%)) brightness(var(--tone-glass-brightness, 1));
+    backdrop-filter: blur(var(--tone-glass-pill-blur, 10px))
+      saturate(var(--tone-glass-pill-saturate, 195%)) brightness(var(--tone-glass-brightness, 1));
+  }
+
+  [data-tone-glass-gliding="true"] .tone-glass-pill-active,
+  .tone-glass-pill-active[data-gliding="true"] {
+    background-color: var(--tone-glass-pill-active-bg);
+    box-shadow: var(--tone-glass-pill-active-shadow);
+    -webkit-backdrop-filter: blur(2.2px) saturate(var(--tone-glass-pill-saturate, 195%))
+      brightness(var(--tone-glass-brightness, 1));
+    backdrop-filter: blur(2.2px) saturate(var(--tone-glass-pill-saturate, 195%))
+      brightness(var(--tone-glass-brightness, 1));
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    :is(
+      .tone-dialog-content,
+      .tone-popover-content,
+      .tone-tooltip-content,
+      .tone-toast-item,
+      .tone-glass-floating,
+      .tone-glass-media
+    ) {
+    border-color: var(--tone-glass-edge-outer, var(--tone-border-strong));
+  }
+
+  /* Nested Glass Deduplication — Prevent Double Backdrop-Filter Stacking */
+  :is(
+      .tone-glass-bar,
+      .tone-glass-floating,
+      .tone-glass-media,
+      .tone-dialog-content,
+      .tone-popover-content,
+      .tone-sheet-content,
+      .tone-drawer-content,
+      .tone-menu-content,
+      .tone-select-content
+    )
+    :is(.tone-glass-bar, .tone-glass-floating, .tone-glass-media) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Sole Opaque Overlay Degradation Path ([data-tone-surface="solid"], Self & Descendant)
@@ -274,7 +442,11 @@ dialog.tone-dialog-content::backdrop {
   .tone-sheet-content,
   .tone-drawer-content,
   .tone-menu-content,
-  .tone-select-content
+  .tone-select-content,
+  .tone-glass-bar,
+  .tone-glass-floating,
+  .tone-glass-media,
+  .tone-scroll-header[data-scrolled="true"]
 ),
 [data-tone-surface="solid"]
   :is(
@@ -285,7 +457,11 @@ dialog.tone-dialog-content::backdrop {
     .tone-sheet-content,
     .tone-drawer-content,
     .tone-menu-content,
-    .tone-select-content
+    .tone-select-content,
+    .tone-glass-bar,
+    .tone-glass-floating,
+    .tone-glass-media,
+    .tone-scroll-header[data-scrolled="true"]
   ) {
   background-color: var(--tone-bg-popover, var(--tone-bg-surface));
   background-image: none;
@@ -293,6 +469,26 @@ dialog.tone-dialog-content::backdrop {
   box-shadow: var(--tone-shadow-popover);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+[data-tone-surface="solid"].tone-glass-pill-active,
+[data-tone-surface="solid"] .tone-glass-pill-active {
+  background-color: var(--tone-bg-surface);
+  background-image: none;
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-xs);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-tone-surface="solid"]:is(
+    .tone-glass-floating,
+    .tone-glass-media,
+    .tone-glass-pill-active
+  )::before,
+[data-tone-surface="solid"]
+  :is(.tone-glass-floating, .tone-glass-media, .tone-glass-pill-active)::before {
+  display: none;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -303,13 +499,32 @@ dialog.tone-dialog-content::backdrop {
   .tone-sheet-content,
   .tone-drawer-content,
   .tone-menu-content,
-  .tone-select-content {
+  .tone-select-content,
+  .tone-glass-bar,
+  .tone-glass-floating,
+  .tone-glass-media,
+  .tone-scroll-header[data-scrolled="true"] {
     background-color: var(--tone-bg-popover, var(--tone-bg-surface));
     background-image: none;
     border-color: var(--tone-border-strong);
     box-shadow: var(--tone-shadow-popover);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .tone-glass-pill-active {
+    background-color: var(--tone-bg-surface);
+    background-image: none;
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-xs);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tone-glass-floating::before,
+  .tone-glass-media::before,
+  .tone-glass-pill-active::before {
+    display: none;
   }
 }
 
@@ -321,7 +536,11 @@ dialog.tone-dialog-content::backdrop {
   .tone-sheet-content,
   .tone-drawer-content,
   .tone-menu-content,
-  .tone-select-content {
+  .tone-select-content,
+  .tone-glass-bar,
+  .tone-glass-floating,
+  .tone-glass-media,
+  .tone-glass-pill-active {
     background-color: Canvas !important;
     background-image: none !important;
     color: CanvasText !important;
@@ -329,6 +548,12 @@ dialog.tone-dialog-content::backdrop {
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+
+  .tone-glass-floating::before,
+  .tone-glass-media::before,
+  .tone-glass-pill-active::before {
+    display: none !important;
   }
 }
 
@@ -344,7 +569,11 @@ dialog.tone-dialog-content::backdrop {
   .tone-sheet-content,
   .tone-drawer-content,
   .tone-menu-content,
-  .tone-select-content {
+  .tone-select-content,
+  .tone-glass-bar,
+  .tone-glass-floating,
+  .tone-glass-media,
+  .tone-glass-pill-active {
     background-color: var(--tone-bg) !important;
     background-image: none !important;
     color: var(--tone-ink) !important;
@@ -352,5 +581,11 @@ dialog.tone-dialog-content::backdrop {
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+
+  .tone-glass-floating::before,
+  .tone-glass-media::before,
+  .tone-glass-pill-active::before {
+    display: none !important;
   }
 }

@@ -836,7 +836,7 @@ function renderAtomFeedXml(manifestIndex: ToneNoteManifestIndex, origin: string)
       id: `${cleanOrigin}/en/guidelines#${versionTag}`,
       title: `Tone UI ${versionTag} — Design Guidelines, Tokens, Motion & Accessibility`,
       link: `${cleanOrigin}/en/guidelines`,
-      summary: `Interactive Pure Architectural Neutral (#ffffff / #0a0a0b, sand optional preset), Pure Ink, OKLCH accents, Apple G2 continuous corners, solid-first surfaces, spatial navigation, and bilingual CJK typography specs.`,
+      summary: `Interactive Pure Architectural Neutral (#ffffff / #0a0a0b, sand optional preset), Pure Ink, OKLCH accents, Apple G2 continuous corners, unified overlay Liquid Glass, spatial navigation, and bilingual CJK typography specs.`,
     },
   ];
 

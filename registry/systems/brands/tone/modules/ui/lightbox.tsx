@@ -445,6 +445,7 @@ export function ToneLightbox({
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
                   <span
+                    data-tone-glass-surface="true"
                     data-tone-glass-radius="pill"
                     className="tone-glass-floating tone-tabular inline-flex items-center rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                   >
@@ -474,7 +475,7 @@ export function ToneLightbox({
                 aria-label={isZh ? "关闭预览" : "Close lightbox"}
                 data-tone-glass-host=""
                 data-tone-glass-surface="true"
-                className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
               >
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -500,7 +501,7 @@ export function ToneLightbox({
                     aria-label={isZh ? "上一张" : "Previous image"}
                     data-tone-glass-host=""
                     data-tone-glass-surface="true"
-                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
                   >
                     <ChevronLeft
                       size={18}
@@ -621,7 +622,7 @@ export function ToneLightbox({
                     aria-label={isZh ? "下一张" : "Next image"}
                     data-tone-glass-host=""
                     data-tone-glass-surface="true"
-                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
                   >
                     <ChevronRight
                       size={18}

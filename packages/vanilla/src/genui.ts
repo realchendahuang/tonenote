@@ -97,11 +97,12 @@ export const TONE_VANILLA_STANDARD_COMPONENTS: readonly string[] = [
   "MatrixHeatmap",
   "FunnelChart",
   "RadialGauge",
-  // overlay (4)
+  // overlay (5)
   "Dialog",
   "Sheet",
   "Drawer",
   "ConfirmDialog",
+  "Glass",
   // ai (9)
   "ReasoningPanel",
   "SourcesBar",
@@ -2095,6 +2096,7 @@ function createMountedRecord(
     surface.setAttribute("role", "dialog");
     surface.setAttribute("aria-modal", "true");
     surface.setAttribute("data-tone-glass", "floating");
+    surface.setAttribute("data-tone-glass-surface", "true");
 
     const titleEl = doc.createElement("h3");
     titleEl.className = "tone-dialog-title";
@@ -2123,6 +2125,12 @@ function createMountedRecord(
         backdrop.hidden = !open;
         backdrop.setAttribute("data-state", state);
         surface.setAttribute("data-state", state);
+        const clarity = asString(p.clarity);
+        if (clarity === "clear" || clarity === "frosted" || clarity === "tinted") {
+          surface.setAttribute("data-tone-glass-clarity", clarity);
+        } else {
+          surface.removeAttribute("data-tone-glass-clarity");
+        }
         titleEl.textContent = asString(p.title);
         titleEl.hidden = !p.title;
         descEl.textContent = asString(p.description ?? p.message);
@@ -2166,6 +2174,41 @@ function createMountedRecord(
       cleanups,
     };
     return rec;
+  }
+
+  // ── 21b. Unified Pure-CSS Liquid Glass Container ────────────────────────
+  if (type === "Glass") {
+    const el = doc.createElement("div");
+    el.setAttribute("data-slot", "glass");
+    el.setAttribute("data-spec-key", initialNode.elementKey);
+    el.setAttribute("data-tone-glass-surface", "true");
+    return {
+      type,
+      el,
+      nodeRef: initialNode,
+      patch: (nextNode, renderChild) => {
+        const p = nextNode.props;
+        const tier = p.tier === "bar" ? "bar" : "floating";
+        const interactive = asBoolean(p.interactive, false);
+        const clarity = asString(p.clarity);
+        const rounded = asString(p.rounded, "lg");
+        el.className = interactive
+          ? `tone-glass-${tier} tone-glass-interactive`
+          : `tone-glass-${tier}`;
+        el.setAttribute("data-tone-glass", tier);
+        el.setAttribute("data-tone-glass-radius", rounded);
+        if (clarity === "clear" || clarity === "frosted" || clarity === "tinted") {
+          el.setAttribute("data-tone-glass-clarity", clarity);
+        } else {
+          el.removeAttribute("data-tone-glass-clarity");
+        }
+        reconcileChildren(
+          el,
+          nextNode.children.map((c) => renderChild(c))
+        );
+      },
+      cleanups,
+    };
   }
 
   // ── 22. Data, Charts, AI & Semantic Extended Views (Zero Hardcoded Hex) ─

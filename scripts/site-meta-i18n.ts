@@ -630,42 +630,42 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     ja: {
       title: "マテリアルとグラス",
       description:
-        "ヘッダー・ポップオーバー・カードを含む既定 UI はすべて清潔な実底ニュートラル面を維持。写真・地図・動画上の小浮層のみ .tone-glass-media を任意適用し、低透過環境では自動で実色へ退避。",
+        "静的レイアウトカードは不透明な紙面（0px ブラー）を保ちつつ、バー（.tone-glass-bar）・浮層オーバーレイ（.tone-glass-floating）・ピル（.tone-glass-pill-active）を単一の純 CSS リキッドグラスで統一。4 段階クラリティと自動ソリッド退避を内蔵。",
     },
     "zh-tw": {
       title: "材質與玻璃",
       description:
-        "預設 UI（頂欄、彈窗、選單、切換膠囊與卡片）維持乾淨實底紙面，僅於壓在照片、地圖或影片上的小浮層按需套用 .tone-glass-media，並於低透明或高對比環境自動退回實色。",
+        "靜態版面卡片維持 0px 實底紙面，頂欄（.tone-glass-bar）、浮層彈窗與玻璃膠囊（.tone-glass-floating / .tone-glass-pill-active）統一採用純 CSS 液態玻璃引擎，提供 4 檔清晰度並於低透明或高對比環境自動退回實色。",
     },
     ko: {
       title: "머티리얼 및 글래스",
       description:
-        "상단바·팝오버·메뉴·카드 등 기본 UI는 모두 불투명 뉴트럴 서페이스를 유지하고, 사진·지도·영상 위 작은 오버레이에만 .tone-glass-media를 선택 적용하며 저투명 환경에서는 자동으로 실색 폴백됩니다.",
+        "정적 레이아웃 카드는 불투명 종이 표면(0px 블러)을 유지하고, 바(.tone-glass-bar)·오버레이(.tone-glass-floating)·캡슐(.tone-glass-pill-active)은 단일 순수 CSS 리퀴드 글래스 엔진으로 통합하며 4단계 선명도와 자동 솔리드 폴백을 제공합니다.",
     },
     fr: {
       title: "Matériaux et verre",
       description:
-        "Surfaces neutres pleines par défaut sur barres, menus et cartes. Le verre .tone-glass-media est réservé aux petits contrôles sur photo, carte ou vidéo.",
+        "Cartes statiques en papier opaque (0 px) et moteur unique Liquid Glass pur CSS pour barres (.tone-glass-bar), calques (.tone-glass-floating) et pilules (.tone-glass-pill-active), avec 4 niveaux de clarté et repli opaque automatique.",
     },
     de: {
       title: "Materialien & Glas",
       description:
-        "Solide neutrale Flächen für Leisten, Menüs und Karten. Optionales .tone-glass-media gilt nur für kleine Overlays über Fotos, Karten oder Video.",
+        "Statische Layout-Karten bleiben opakes Papier (0 px), während Leisten (.tone-glass-bar), Overlays (.tone-glass-floating) und Pills (.tone-glass-pill-active) eine einheitliche reine CSS-Liquid-Glass-Engine mit 4 Klarheitsstufen und automatischem Solid-Fallback nutzen.",
     },
     es: {
       title: "Materiales y vidrio",
       description:
-        "Superficies neutras sólidas en barras, menús y tarjetas; .tone-glass-media se reserva solo a controles sobre fotos, mapas o vídeo con respaldo sólido.",
+        "Tarjetas estáticas opacas (0 px) junto a un motor unificado Liquid Glass CSS puro en barras (.tone-glass-bar), capas (.tone-glass-floating) y cápsulas (.tone-glass-pill-active), con 4 niveles de claridad y respaldo sólido automático.",
     },
     pt: {
       title: "Materiais e vidro",
       description:
-        "Superfícies neutras sólidas em barras, menus e cartões; .tone-glass-media fica restrito a controles sobre fotos, mapas ou vídeo com fallback sólido.",
+        "Cartões estáticos em papel opaco (0 px) e um motor unificado Liquid Glass CSS puro em barras (.tone-glass-bar), overlays (.tone-glass-floating) e pílulas (.tone-glass-pill-active), com 4 níveis de clareza e fallback sólido automático.",
     },
     ar: {
       title: "الخامات والزجاج",
       description:
-        "أسطح محايدة مصمتة افتراضياً للأشرطة والقوائم والبطاقات، مع قصر .tone-glass-media على عناصر صغيرة فوق الصور أو الخرائط أو الفيديو بتراجع تلقائي.",
+        "بطاقات تخطيط مصمتة (0px تمويه) مع محرّك زجاج سائل CSS خالص موحّد للأشرطة (.tone-glass-bar) والطبقات (.tone-glass-floating) والكبسولات (.tone-glass-pill-active)، بـ 4 درجات وضوح وتراجع مصمت تلقائي.",
     },
   },
   icons: {
@@ -1621,7 +1621,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "What is Tone UI and how does it differ from shadcn/ui and Radix UI?",
         answer:
-          "Tone UI is an MIT-licensed React 19 design system built on @base-ui/react (zero Radix UI) and Tailwind CSS v4. Distributed via the shadcn v3 CLI, it adds 90/9/1 pure architectural neutral tokens (#ffffff / #0a0a0b; sand, slate, and paper optional), Apple G² squircles, solid-first surfaces with opt-in .tone-glass-media, tactile springs, and an automated compliance audit.",
+          "Tone UI is an MIT-licensed React 19 design system built on @base-ui/react (zero Radix UI) and Tailwind CSS v4. Distributed via the shadcn v3 CLI, it adds 90/9/1 pure architectural neutral tokens (#ffffff / #0a0a0b; sand, slate, and paper optional), Apple G² squircles, unified Pure-CSS overlay Liquid Glass, tactile springs, and an automated compliance audit.",
       },
       {
         question: "How do I install Tone UI in React, Vue 3, or Vanilla HTML projects?",
@@ -1643,7 +1643,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "Tone UI 是什么？它和 shadcn/ui、Base UI、Radix UI 有什么区别？",
         answer:
-          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供 90/9/1 纯净中性 Token（#ffffff / #0a0a0b，可选 sand/slate/paper）、Apple G² 圆角、实底优先与按需 .tone-glass-media 磨砂、弹簧动效与自动合规门禁。",
+          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供 90/9/1 纯净中性 Token（#ffffff / #0a0a0b，可选 sand/slate/paper）、Apple G² 圆角、统一纯 CSS 浮层液态玻璃引擎、弹簧动效与自动合规门禁。",
       },
       {
         question: "如何在现有 React 19、Vue 3 或纯 HTML 项目中接入 Tone UI？",
@@ -1665,7 +1665,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "Tone UI 是什麼？與 shadcn/ui、Base UI、Radix UI 有何不同？",
         answer:
-          "Tone UI 是基於 React 19、@base-ui/react（零 Radix UI）與 Tailwind CSS v4 打造的 MIT 開源設計系統，在 shadcn v3 CLI 分發模型之上提供 90/9/1 純淨中性 Token（#ffffff / #0a0a0b，可選 sand/slate/paper）、Apple G² 圓角、實底優先與按需 .tone-glass-media 磨砂、彈簧動效與自動合規門禁。",
+          "Tone UI 是基於 React 19、@base-ui/react（零 Radix UI）與 Tailwind CSS v4 打造的 MIT 開源設計系統，在 shadcn v3 CLI 分發模型之上提供 90/9/1 純淨中性 Token（#ffffff / #0a0a0b，可選 sand/slate/paper）、Apple G² 圓角、統一純 CSS 浮層液態玻璃引擎、彈簧動效與自動合規門禁。",
       },
       {
         question: "如何在 React 19、Vue 3 或純 HTML 專案中導入 Tone UI？",
@@ -1687,7 +1687,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "Tone UI とは何ですか？shadcn/ui や Radix UI との違いは？",
         answer:
-          "Tone UI は React 19・@base-ui/react（Radix UI ゼロ）・Tailwind CSS v4 で構築された MIT 公開デザインシステムです。shadcn v3 CLI 配布に加え、90/9/1 ピュアニュートラルトークン（#ffffff / #0a0a0b、sand/slate/paper 任意）、Apple G² 角丸、実底優先の面設計と任意 .tone-glass-media、スプリング物理、自動監査を備えます。",
+          "Tone UI は React 19・@base-ui/react（Radix UI ゼロ）・Tailwind CSS v4 で構築された MIT 公開デザインシステムです。shadcn v3 CLI 配布に加え、90/9/1 ピュアニュートラルトークン（#ffffff / #0a0a0b、sand/slate/paper 任意）、Apple G² 角丸、統一された純 CSS オーバーレイリキッドグラス、スプリング物理、自動監査を備えます。",
       },
       {
         question: "React 19・Vue 3・素の HTML プロジェクトへの導入方法は？",
@@ -1709,7 +1709,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "Tone UI는 무엇이며 shadcn/ui, Radix UI와 무엇이 다른가요?",
         answer:
-          "Tone UI는 React 19, @base-ui/react(Radix UI 미사용), Tailwind CSS v4 기반 MIT 오픈소스 디자인 시스템입니다. shadcn v3 CLI 배포 위에 90/9/1 순수 뉴트럴 토큰(#ffffff / #0a0a0b, sand/slate/paper 선택), Apple G² 곡률, 불투명 기본 표면과 선택형 .tone-glass-media, 스프링 물리, 자동 준수 감사를 더합니다.",
+          "Tone UI는 React 19, @base-ui/react(Radix UI 미사용), Tailwind CSS v4 기반 MIT 오픈소스 디자인 시스템입니다. shadcn v3 CLI 배포 위에 90/9/1 순수 뉴트럴 토큰(#ffffff / #0a0a0b, sand/slate/paper 선택), Apple G² 곡률, 통합 순수 CSS 오버레이 리퀴드 글래스, 스프링 물리, 자동 준수 감사를 더합니다.",
       },
       {
         question: "React, Vue 3, Vanilla HTML 프로젝트에 어떻게 설치하나요?",
@@ -1731,7 +1731,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "Qu'est-ce que Tone UI et qu'apporte-t-il face à shadcn/ui et Radix UI ?",
         answer:
-          "Tone UI est un design system MIT pour React 19, @base-ui/react (zéro Radix UI) et Tailwind CSS v4. Distribué via la CLI shadcn v3, il ajoute des tokens neutres 90/9/1 (#ffffff / #0a0a0b ; sand, slate et paper en option), des courbes Apple G², des surfaces pleines avec .tone-glass-media optionnel, des ressorts tactiles et un audit automatisé.",
+          "Tone UI est un design system MIT pour React 19, @base-ui/react (zéro Radix UI) et Tailwind CSS v4. Distribué via la CLI shadcn v3, il ajoute des tokens neutres 90/9/1 (#ffffff / #0a0a0b ; sand, slate et paper en option), des courbes Apple G², un verre liquide pur CSS unifié pour les calques, des ressorts tactiles et un audit automatisé.",
       },
       {
         question: "Comment installer Tone UI dans un projet React, Vue 3 ou HTML pur ?",
@@ -1753,7 +1753,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "Was ist Tone UI und wie unterscheidet es sich von shadcn/ui und Radix UI?",
         answer:
-          "Tone UI ist ein MIT-lizenziertes React-19-Designsystem auf Basis von @base-ui/react (ohne Radix UI) und Tailwind CSS v4. Über die shadcn-v3-CLI liefert es 90/9/1-Neutral-Tokens (#ffffff / #0a0a0b; sand, slate und paper optional), Apple-G²-Kurven, solide Flächen mit optionalem .tone-glass-media, Federphysik und ein automatisches Compliance-Audit.",
+          "Tone UI ist ein MIT-lizenziertes React-19-Designsystem auf Basis von @base-ui/react (ohne Radix UI) und Tailwind CSS v4. Über die shadcn-v3-CLI liefert es 90/9/1-Neutral-Tokens (#ffffff / #0a0a0b; sand, slate und paper optional), Apple-G²-Kurven, einheitliches reines CSS-Overlay-Liquid-Glass, Federphysik und ein automatisches Compliance-Audit.",
       },
       {
         question: "Wie installiere ich Tone UI in React-, Vue-3- oder reinen HTML-Projekten?",
@@ -1775,7 +1775,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "¿Qué es Tone UI y en qué se diferencia de shadcn/ui y Radix UI?",
         answer:
-          "Tone UI es un sistema de diseño MIT para React 19 basado en @base-ui/react (cero Radix UI) y Tailwind CSS v4. Distribuido mediante la CLI shadcn v3, añade tokens neutros puros 90/9/1 (#ffffff / #0a0a0b; sand, slate y paper opcionales), curvas Apple G², superficies sólidas con .tone-glass-media opcional, resortes táctiles y auditoría automática.",
+          "Tone UI es un sistema de diseño MIT para React 19 basado en @base-ui/react (cero Radix UI) y Tailwind CSS v4. Distribuido mediante la CLI shadcn v3, añade tokens neutros puros 90/9/1 (#ffffff / #0a0a0b; sand, slate y paper opcionales), curvas Apple G², Liquid Glass CSS puro unificado para capas, resortes táctiles y auditoría automática.",
       },
       {
         question: "¿Cómo instalo Tone UI en proyectos React, Vue 3 o HTML puro?",
@@ -1797,7 +1797,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "O que é o Tone UI e qual a diferença para shadcn/ui e Radix UI?",
         answer:
-          "O Tone UI é um design system MIT para React 19 baseado em @base-ui/react (zero Radix UI) e Tailwind CSS v4. Distribuído pela CLI shadcn v3, acrescenta tokens neutros puros 90/9/1 (#ffffff / #0a0a0b; sand, slate e paper opcionais), curvas Apple G², superfícies sólidas com .tone-glass-media opcional, molas táteis e auditoria automática.",
+          "O Tone UI é um design system MIT para React 19 baseado em @base-ui/react (zero Radix UI) e Tailwind CSS v4. Distribuído pela CLI shadcn v3, acrescenta tokens neutros puros 90/9/1 (#ffffff / #0a0a0b; sand, slate e paper opcionais), curvas Apple G², Liquid Glass CSS puro unificado para overlays, molas táteis e auditoria automática.",
       },
       {
         question: "Como instalar o Tone UI em projetos React, Vue 3 ou HTML puro?",
@@ -1819,7 +1819,7 @@ export function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): read
       {
         question: "ما هو Tone UI وكيف يختلف عن shadcn/ui وRadix UI؟",
         answer:
-          "Tone UI نظام تصميم مفتوح المصدر بترخيص MIT لـ React 19 ومبني على @base-ui/react (دون Radix UI) وTailwind CSS v4. يُوزَّع عبر shadcn v3 CLI ويضيف رموزاً محايدة صافية 90/9/1 (#ffffff / #0a0a0b مع خيارات sand وslate وpaper) وزوايا Apple G² وأسطحاً مصمتة مع .tone-glass-media الاختياري وحركة نابضية وتدقيقاً آلياً.",
+          "Tone UI نظام تصميم مفتوح المصدر بترخيص MIT لـ React 19 ومبني على @base-ui/react (دون Radix UI) وTailwind CSS v4. يُوزَّع عبر shadcn v3 CLI ويضيف رموزاً محايدة صافية 90/9/1 (#ffffff / #0a0a0b مع خيارات sand وslate وpaper) وزوايا Apple G² وزجاجاً سائلاً CSS خالصاً موحّداً للطبقات وحركة نابضية وتدقيقاً آلياً.",
       },
       {
         question: "كيف أثبّت Tone UI في مشاريع React أو Vue 3 أو HTML النقي؟",

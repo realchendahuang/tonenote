@@ -170,9 +170,9 @@ const dict: ContentDictionary = {
   "Variable weight": "可變字重",
   "Glass position": "浮層位置",
   "Glass clarity": "玻璃通透度",
-  Clear: "澄透",
+  Clear: "清透",
   Regular: "標準",
-  Frosted: "霧面",
+  Frosted: "磨砂",
   Light: "淺色",
   Dark: "深色",
   Snappy: "俐落",
@@ -348,6 +348,7 @@ const dict: ContentDictionary = {
   "AI-Native Offline Delivery": "AI 原生離線交付",
   "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
     "漸進揭露文件、單檔零相依 CLI 與靜態門禁，讓 Agent 一次寫對。",
+  Tinted: "柔霧",
 };
 
 export default dict;

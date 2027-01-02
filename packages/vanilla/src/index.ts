@@ -36,10 +36,13 @@ import {
 } from "@tonenote/core/web";
 import { mountToneSpec } from "./genui.ts";
 
+export type ToneGlassClarity = "clear" | "regular" | "frosted" | "tinted";
+
 export interface ToneToastOptions {
   variant?: "default" | "info" | "success" | "warning" | "destructive" | "ai";
   duration?: number;
   dismissLabel?: string;
+  clarity?: ToneGlassClarity;
 }
 
 export interface ToneDomHandle {
@@ -75,6 +78,10 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   item.setAttribute("data-variant", variant);
   item.setAttribute("data-state", "open");
   item.setAttribute("data-tone-glass", "floating");
+  item.setAttribute("data-tone-glass-surface", "true");
+  if (options?.clarity && options.clarity !== "regular") {
+    item.setAttribute("data-tone-glass-clarity", options.clarity);
+  }
 
   const textSpan = document.createElement("span");
   textSpan.textContent = message;
@@ -897,6 +904,21 @@ export const ToneTheme = {
     setToneMotionMode(mode, root),
   setSurfaceMode: (surface: ToneSurfaceMode, root?: HTMLElement | null) =>
     setToneSurfaceMode(surface, root),
+  getGlassClarity: (root?: HTMLElement | null): ToneGlassClarity => {
+    const el = root ?? (typeof document !== "undefined" ? document.documentElement : null);
+    const raw = el?.getAttribute("data-tone-glass-clarity");
+    if (raw === "clear" || raw === "frosted" || raw === "tinted") return raw;
+    return "regular";
+  },
+  setGlassClarity: (clarity: ToneGlassClarity, root?: HTMLElement | null) => {
+    const el = root ?? (typeof document !== "undefined" ? document.documentElement : null);
+    if (!el) return;
+    if (clarity === "regular") {
+      el.removeAttribute("data-tone-glass-clarity");
+    } else {
+      el.setAttribute("data-tone-glass-clarity", clarity);
+    }
+  },
   setFontSize: (size: ToneFontSize, root?: HTMLElement | null) => setToneFontSize(size, root),
 };
 

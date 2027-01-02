@@ -243,4 +243,40 @@ describe("@tone-ui/css pure CSS recipes", () => {
       /\.tone-breadcrumb a:focus-visible\s*\{[^}]*corner-shape:\s*var\(--tone-corner-shape/s
     );
   });
+
+  it("enforces unified Pure-CSS Liquid Glass parity across overlays, active droplet pills, Fresnel G² rims & solid fallbacks", () => {
+    const overlaysCss = readFileSync(resolve(COMPONENTS_DIR, "overlays.css"), "utf-8");
+    const interactiveCss = readFileSync(resolve(COMPONENTS_DIR, "interactive.css"), "utf-8");
+    const typographyCss = readFileSync(resolve(COMPONENTS_DIR, "typography.css"), "utf-8");
+    const colorPickerCss = readFileSync(resolve(COMPONENTS_DIR, "color-picker.css"), "utf-8");
+
+    // 1. Standalone 3-primitive unified Liquid Glass (.tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active)
+    expect(overlaysCss).toContain(
+      "@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))"
+    );
+    expect(overlaysCss).toContain("background-color: var(--tone-glass-bar-bg);");
+    expect(overlaysCss).toContain("background-color: var(--tone-glass-floating-bg);");
+    expect(overlaysCss).toContain("background-color: var(--tone-glass-pill-bg);");
+    expect(overlaysCss).toContain("blur(var(--tone-glass-floating-blur");
+    expect(overlaysCss).toContain("blur(var(--tone-glass-bar-blur");
+    expect(overlaysCss).toContain("blur(var(--tone-glass-pill-blur");
+    expect(overlaysCss).toMatch(/\.tone-glass-floating::before[\s\S]*?corner-shape:\s*inherit;/s);
+    expect(overlaysCss).toMatch(
+      /\[data-tone-surface="solid"\][\s\S]*?\.tone-glass-floating[\s\S]*?backdrop-filter:\s*none;/s
+    );
+
+    // 2. Overlay & active droplet pill recipes consume unified glass tokens inside @supports
+    for (const [label, css, token] of [
+      ["interactive.css (tabs/select)", interactiveCss, "--tone-glass-pill-bg"],
+      ["interactive.css (select)", interactiveCss, "--tone-glass-floating-bg"],
+      ["typography.css (pagination/segmented)", typographyCss, "--tone-glass-pill-bg"],
+      ["typography.css (sheet/drawer/menu)", typographyCss, "--tone-glass-floating-bg"],
+      ["color-picker.css (format pill)", colorPickerCss, "--tone-glass-pill-bg"],
+    ] as const) {
+      expect(css, `${label} missing @supports backdrop-filter`).toContain(
+        "@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))"
+      );
+      expect(css, `${label} missing ${token}`).toContain(token);
+    }
+  });
 });

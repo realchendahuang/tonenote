@@ -676,35 +676,60 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     );
   });
 
-  it("keeps sticky glass bars free of top-edge white glare gradients and brightness lift in dark mode", () => {
+  it("enforces unified 3-primitive Liquid Glass engine, zero bar top-edge glare, G² Fresnel rims, and solid fallback", () => {
     // Retired aliases and Tier 2 layout glass must stay purged from tokens.css
     expect(tokensCss).not.toContain(".tone-chrome-glass-bar");
     expect(tokensCss).not.toContain(".tone-glass-vessel");
 
+    // 1. Sticky bar & scroll header: base opaque fallback + @supports Liquid Glass upgrade, always zero top-edge white glare
     const glassBarBlocks = [
       ...tokensCss.matchAll(/(?:^|\n)\s*\.tone-glass-bar\s*\{([\s\S]*?)\}/g),
     ].map((m) => m[1]!);
-    expect(glassBarBlocks.length).toBe(1);
+    expect(glassBarBlocks.length).toBe(2);
     for (const block of glassBarBlocks) {
       expect(block).toContain("background-image: none;");
       expect(block).not.toContain("var(--tone-glass-fill)");
-      expect(block).not.toContain("backdrop-filter:");
       expect(block).not.toContain("brightness(");
     }
+    expect(
+      glassBarBlocks.some((b) => /backdrop-filter:\s*blur\(var\(--tone-glass-bar-blur/.test(b))
+    ).toBe(true);
 
     const scrollHeaderBlocks = [
       ...tokensCss.matchAll(
         /(?:^|\n)\s*\.tone-scroll-header\[data-scrolled="true"\]\s*\{([\s\S]*?)\}/g
       ),
     ].map((m) => m[1]!);
-    expect(scrollHeaderBlocks.length).toBe(1);
+    expect(scrollHeaderBlocks.length).toBe(2);
     for (const block of scrollHeaderBlocks) {
       expect(block).toContain("background-image: none;");
       expect(block).not.toContain("var(--tone-glass-fill)");
-      expect(block).not.toContain("backdrop-filter:");
       expect(block).not.toContain("brightness(");
     }
+    expect(
+      scrollHeaderBlocks.some((b) => /backdrop-filter:\s*blur\(var\(--tone-glass-bar-blur/.test(b))
+    ).toBe(true);
 
+    // 2. Unified .tone-glass-floating (and .tone-glass-media alias) + .tone-glass-pill-active use real backdrop-filter inside @supports
+    expect(tokensCss).toMatch(
+      /\.tone-glass-floating,\s*\n\s*\.tone-glass-media\s*\{[\s\S]*?backdrop-filter:\s*blur\(var\(--tone-glass-floating-blur\)\)/
+    );
+    expect(tokensCss).toMatch(
+      /\.tone-glass-pill-active\s*\{[\s\S]*?backdrop-filter:\s*blur\(var\(--tone-glass-pill-blur\)\)/
+    );
+
+    // 3. 135° Fresnel hairline rims inherit G² corner-shape cleanly
+    const floatingRimMatch = tokensCss.match(
+      /\.tone-glass-floating::before,\s*\n\s*\.tone-glass-media::before\s*\{([\s\S]*?)\}/
+    );
+    expect(floatingRimMatch?.[1]).toContain("corner-shape: inherit;");
+    expect(floatingRimMatch?.[1]).toContain("mask-composite: exclude;");
+
+    const pillRimMatch = tokensCss.match(/\.tone-glass-pill-active::before\s*\{([\s\S]*?)\}/);
+    expect(pillRimMatch?.[1]).toContain("corner-shape: inherit;");
+    expect(pillRimMatch?.[1]).toContain("mask-composite: exclude;");
+
+    // 4. Dark mode polarity discipline: brightness === 1, restrained top white alpha <= 0.06, saturate <= 150%
     const darkGlassStart = tokensCss.indexOf(
       "/* Dark Warm-Neutral 3-Primitive Overlay Glass Tokens"
     );
@@ -715,8 +740,13 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const darkGlassFill = darkGlassSection.match(/--tone-glass-fill:\s*([\s\S]*?);/)?.[1];
     expect(darkGlassFill).toBeTruthy();
     expect(darkGlassSection).toContain("--tone-glass-brightness: 1;");
-    expect(darkGlassFill).toContain("rgba(255, 255, 255, 0.035)");
     expect(darkGlassFill).not.toContain("rgba(255, 255, 255, 0.1)");
+    for (const satMatch of darkGlassSection.matchAll(/--tone-glass-[a-z-]*saturate:\s*(\d+)%/g)) {
+      expect(Number(satMatch[1])).toBeLessThanOrEqual(150);
+    }
+
+    // 5. Explicit solid opt-out ([data-tone-surface="solid"]) cleanly disables backdrop-filter
+    expect(tokensCss).toMatch(/\[data-tone-surface="solid"\][\s\S]*?backdrop-filter:\s*none;/);
   });
 
   it("enforces monotonic dark elevation, bevel restraint, control contrast, and pure-CSS parity invariants", () => {

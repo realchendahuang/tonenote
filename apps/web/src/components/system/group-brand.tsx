@@ -802,12 +802,12 @@ export function RedlinesSection({
       ),
     },
 
-    // 03. Solid UI & Media-Only Glass Boundary
+    // 03. Opaque Paper & Unified Overlay Liquid Glass Boundary
     {
       index: 3,
       category: "visual",
-      titleZh: "实底界面与媒体磨砂",
-      titleEn: "Solid UI & media glass",
+      titleZh: "实底纸面与浮层液态玻璃",
+      titleEn: "Opaque paper & overlay glass",
       locale,
       specimen: (
         <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
@@ -816,8 +816,9 @@ export function RedlinesSection({
           </span>
           <ToneGlass
             tier="floating"
+            clarity="clear"
             rounded="md"
-            className="shrink-0 border-[var(--tone-border)] px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+            className="shrink-0 px-2.5 py-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
           >
             .tone-glass-floating
           </ToneGlass>

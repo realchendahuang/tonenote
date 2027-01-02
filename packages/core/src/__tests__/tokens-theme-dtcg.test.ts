@@ -58,7 +58,7 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     const res = validateToneTokenSchema();
     expect(res.checkedCanvases).toBeGreaterThanOrEqual(4);
     expect(TONE_STATUS_SCHEMA.light.warning.base).toBe("#b87700");
-    expect(TONE_GLASS_SCHEMA.light.barSaturate).toBe("140%");
+    expect(TONE_GLASS_SCHEMA.light.barSaturate).toBe("155%");
     expect(TONE_GLASS_SCHEMA.dark.barSaturate).toBe("140%");
     expect(TONE_GLASS_SCHEMA.dark.pillFill).toContain("0.055");
   });
@@ -67,15 +67,15 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     const { light, dark } = extractCssVariablesByMode(freshTokensCss);
 
     // Must preserve default dark glass values rather than being polluted by [data-tone-glass-clarity="tinted"]
-    expect(dark.get("--tone-glass-bg")).toBe("rgba(20, 20, 22, 0.74)");
-    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(24, 24, 27, 0.9)");
-    expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(10, 10, 11, 0.82)");
-    expect(dark.get("--tone-glass-saturate")).toBe("140%");
+    expect(dark.get("--tone-glass-bg")).toBe("rgba(22, 22, 26, 0.72)");
+    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(22, 22, 26, 0.72)");
+    expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(14, 14, 16, 0.76)");
+    expect(dark.get("--tone-glass-saturate")).toBe("145%");
 
     // Light defaults stay intact as well
-    expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.76)");
-    expect(light.get("--tone-glass-floating-bg")).toBe("rgba(255, 255, 255, 0.88)");
-    expect(light.get("--tone-glass-bar-saturate")).toBe("140%");
+    expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.68)");
+    expect(light.get("--tone-glass-floating-bg")).toBe("rgba(255, 255, 255, 0.68)");
+    expect(light.get("--tone-glass-bar-saturate")).toBe("155%");
     expect(light.get("--tone-warning")).toBe("#b87700");
     expect(dark.get("--tone-primary-hover")).toBe("#e4e4e7");
     expect(light.get("--tone-page-max-w")).toBe("var(--tone-container-lg)");
@@ -107,20 +107,20 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     expect(dtcg.shadow["tone-shadow-danger-focus"]).toBeDefined();
     expect(dtcg.shadow["tone-shadow-focus"]).toBeDefined();
 
-    // Ensure dark mode glass tokens in DTCG are NOT polluted by tinted clarity (0.75 / 0.96)
+    // Ensure dark mode glass tokens in DTCG are NOT polluted by tinted clarity (0.92)
     const glassBgModes = dtcg.color["tone-glass-bg"]?.$extensions?.["com.tonenote.modes"] as
       | { dark?: { alpha?: number } }
       | undefined;
     const glassFloatingModes = dtcg.color["tone-glass-floating-bg"]?.$extensions?.[
       "com.tonenote.modes"
     ] as { dark?: { alpha?: number } } | undefined;
-    expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.74, 2);
-    expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.9, 2);
+    expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.72, 2);
+    expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.72, 2);
 
     const figma = buildFigmaVariables(pack);
     expect(figma.color["tone-border-control-soft"]).toBeDefined();
     expect(figma.modes.dark?.color["tone-border-control-soft"]).toBeDefined();
-    expect(figma.modes.dark?.color["tone-glass-bg"]?.$value).toBe("#141416bd");
+    expect(figma.modes.dark?.color["tone-glass-bg"]?.$value).toBe("#16161ab8");
   });
 
   it("calibrates all 6 core accent presets and all 6 palette families × 5 semantic statuses to WCAG AA", () => {

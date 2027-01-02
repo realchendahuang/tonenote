@@ -389,6 +389,26 @@ const dict: ContentDictionary = {
     "Cavidad opaca compartida por los 16 campos y selectores",
   "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius":
     "Los 16 campos comparten .tone-field-surface opaco y radio de 10 px",
+  "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)":
+    "Barras fijas y encabezados al desplazar (Liquid Glass unificado, cero reflejo superior)",
+  "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)":
+    "Diálogos, popovers, menús, ⌘K, cápsulas y capas sobre medios (borde Fresnel G² a 135°)",
+  "Liquid droplet active capsule in horizontal switchers & pagination":
+    "Cápsula activa de gota líquida en selectores horizontales y paginación",
+  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
+    "4 niveles monotónicos de claridad (10 / 20 / 26 / 32 px) en contenedor o capa",
+  "Opaque Paper, Unified Overlay Glass": "Papel opaco, vidrio unificado en capas",
+  "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
+    "Tarjetas y formularios permanecen opacos; bar / floating / pill-active comparten un único motor Liquid Glass CSS puro",
+  "Glass clarity": "Claridad del vidrio",
+  Clear: "Cristalino",
+  Regular: "Estándar",
+  Frosted: "Esmerilado",
+  Tinted: "Tintado",
+  "Opaque paper × unified Liquid Glass": "Papel opaco × Liquid Glass unificado",
+  "Sticky Bar": "Barra fija",
+  "Liquid droplet pill switcher demo": "Demo de selector de cápsula líquida",
+  "Floating Menu": "Menú flotante",
 };
 
 export default dict;

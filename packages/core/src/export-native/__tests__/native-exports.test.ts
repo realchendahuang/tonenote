@@ -114,7 +114,7 @@ describe("native token exporters & tailwind v4 theme parity", () => {
     const customCss = `${TOKENS_CSS}\n:root { --tone-ease-out: cubic-bezier(0.2, 0.9, 0.3, 1); }`;
     const model = extractNativeTokenModel(customCss, { name: "Tone UI" });
     expect(model.motion.easings.out).toEqual([0.2, 0.9, 0.3, 1]);
-    expect(model.glassTiers.floating.saturate).toBe(1.65);
+    expect(model.glassTiers.floating.saturate).toBe(1.75);
     expect(model.glassTiers.floating.darkSaturate).toBe(1.45);
     expect(model.colors.scrim).toBeDefined();
     expect(model.colors.successBorder).toBeDefined();

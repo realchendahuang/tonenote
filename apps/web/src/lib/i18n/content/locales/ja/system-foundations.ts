@@ -384,6 +384,26 @@ const dict: ContentDictionary = {
   "Recessed opaque trough for all 16 fields": "16 種の入力・選択トリガーに共通の内凹実底スロット",
   "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius":
     "16 種の入力・選択部品は不透明な .tone-field-surface と 10px 角丸で統一",
+  "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)":
+    "スティッキーバーとスクロールヘッダー（統一リキッドグラス・上端グレアゼロ）",
+  "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)":
+    "ダイアログ・ポップオーバー・メニュー・⌘K・ピル・メディア浮層（135° G² フレネルリム）",
+  "Liquid droplet active capsule in horizontal switchers & pagination":
+    "水平スイッチャーとページネーションの液滴アクティブカプセル（滑走時微拡大）",
+  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
+    "単調な 4 段階クラリティ（10 / 20 / 26 / 32px）、コンテナまたは浮層に指定可能",
+  "Opaque Paper, Unified Overlay Glass": "不透明ペーパーと統一オーバーレイグラス",
+  "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
+    "レイアウトカードとフォームは不透明を保ち、bar / floating / pill-active は単一の純 CSS リキッドグラスを共有します",
+  "Glass clarity": "ガラス透明度",
+  Clear: "クリア",
+  Regular: "標準",
+  Frosted: "フロスト",
+  Tinted: "ティント",
+  "Opaque paper × unified Liquid Glass": "不透明ペーパー × 統一リキッドグラス",
+  "Sticky Bar": "スティッキーバー",
+  "Liquid droplet pill switcher demo": "液滴ピルスイッチャーデモ",
+  "Floating Menu": "フローティングメニュー",
 };
 
 export default dict;

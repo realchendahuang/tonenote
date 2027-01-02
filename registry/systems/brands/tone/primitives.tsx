@@ -2920,12 +2920,14 @@ export function ToneGlassSwap({ children, swapKey, className = "" }: ToneGlassSw
 }
 
 /* ==========================================================================
- * Tone UI · Pure CSS Refined Glass & Tactile Surface Primitives
+ * Tone UI · Unified Pure-CSS Overlay-Only Liquid Glass & Tactile Primitives
  *
- * - Pure CSS compositor architecture: zero DOM snapshots, zero canvas overhead, zero SVG filter quirks.
- * - Uses native browser compositor `backdrop-filter` + calibrated dual-layer 1px
- *   specular inner highlights + light/dark adaptive tinting + solid fallback on
- *   `[data-tone-surface="solid"]`, `prefers-reduced-transparency`, and `forced-colors`.
+ * - Single Pure-CSS compositor engine across `.tone-glass-bar`, `.tone-glass-floating`,
+ *   and `.tone-glass-pill-active` (zero DOM snapshots, zero canvas/WebGL overhead, zero SVG filter quirks).
+ * - Native browser compositor `backdrop-filter` + 135° G² Fresnel hairline specular rim +
+ *   4-stop calibrated clarity ladder (`clear` / `regular` / `frosted` / `tinted`) +
+ *   automatic solid fallback on `[data-tone-surface="solid"]`, `prefers-reduced-transparency`,
+ *   `prefers-contrast: more`, `forced-colors`, and nested glass deduplication.
  * ========================================================================== */
 
 export type ToneGlassGlintMode = "press" | "hover" | "both";
@@ -3111,23 +3113,100 @@ export interface ToneGlassOptics {
   dispersionPx: number;
 }
 
+const GLASS_OPTICS_ANCHORS = [
+  {
+    frost: 0,
+    blurPx: 6,
+    tintPercent: 24,
+    darkTintPercent: 26,
+    saturate: 1.85,
+    barBlurPx: 6,
+    barTintPercent: 32,
+  },
+  {
+    frost: 10,
+    blurPx: 10,
+    tintPercent: 34,
+    darkTintPercent: 36,
+    saturate: 1.85,
+    barBlurPx: 10,
+    barTintPercent: 42,
+  },
+  {
+    frost: 35,
+    blurPx: 20,
+    tintPercent: 68,
+    darkTintPercent: 72,
+    saturate: 1.75,
+    barBlurPx: 18,
+    barTintPercent: 74,
+  },
+  {
+    frost: 68,
+    blurPx: 26,
+    tintPercent: 82,
+    darkTintPercent: 84,
+    saturate: 1.95,
+    barBlurPx: 24,
+    barTintPercent: 84,
+  },
+  {
+    frost: 92,
+    blurPx: 32,
+    tintPercent: 90,
+    darkTintPercent: 92,
+    saturate: 1.75,
+    barBlurPx: 30,
+    barTintPercent: 92,
+  },
+  {
+    frost: 100,
+    blurPx: 34,
+    tintPercent: 94,
+    darkTintPercent: 96,
+    saturate: 1.7,
+    barBlurPx: 32,
+    barTintPercent: 95,
+  },
+] as const;
+
+function lerpGlassAnchor(a: number, b: number, ratio: number): number {
+  return a + (b - a) * ratio;
+}
+
 export function resolveToneGlassOptics(frostInput: number): ToneGlassOptics {
   const frost = Math.max(0, Math.min(100, Math.round(frostInput)));
   const t = frost / 100;
   const clarity: ToneGlassClarity =
     frost < 22 ? "clear" : frost < 52 ? "regular" : frost < 80 ? "frosted" : "tinted";
-  const blurPx = Math.round(4 + t * 24);
-  const tintPercent = Math.round(14 + t * 72);
+
+  let lower: (typeof GLASS_OPTICS_ANCHORS)[number] = GLASS_OPTICS_ANCHORS[0];
+  let upper: (typeof GLASS_OPTICS_ANCHORS)[number] =
+    GLASS_OPTICS_ANCHORS[GLASS_OPTICS_ANCHORS.length - 1]!;
+  for (let i = 0; i < GLASS_OPTICS_ANCHORS.length - 1; i++) {
+    const start = GLASS_OPTICS_ANCHORS[i]!;
+    const end = GLASS_OPTICS_ANCHORS[i + 1]!;
+    if (frost >= start.frost && frost <= end.frost) {
+      lower = start;
+      upper = end;
+      break;
+    }
+  }
+  const span = Math.max(1, upper.frost - lower.frost);
+  const ratio = (frost - lower.frost) / span;
+
   return {
     frost,
     clarity,
-    blurPx,
-    saturate: Number((1.65 + Math.sin(t * Math.PI) * 0.45).toFixed(2)),
-    tintPercent,
-    darkTintPercent: Math.round(12 + t * 68),
+    blurPx: Math.round(lerpGlassAnchor(lower.blurPx, upper.blurPx, ratio)),
+    saturate: Number(lerpGlassAnchor(lower.saturate, upper.saturate, ratio).toFixed(2)),
+    tintPercent: Math.round(lerpGlassAnchor(lower.tintPercent, upper.tintPercent, ratio)),
+    darkTintPercent: Math.round(
+      lerpGlassAnchor(lower.darkTintPercent, upper.darkTintPercent, ratio)
+    ),
     rimOpacity: Number((0.92 - t * 0.36).toFixed(2)),
-    barBlurPx: blurPx + 4,
-    barTintPercent: Math.min(94, tintPercent + 12),
+    barBlurPx: Math.round(lerpGlassAnchor(lower.barBlurPx, upper.barBlurPx, ratio)),
+    barTintPercent: Math.round(lerpGlassAnchor(lower.barTintPercent, upper.barTintPercent, ratio)),
     sheenPercent: Math.round(36 - t * 22),
     refractionScale: 0,
     dispersionPx: 0,
@@ -3151,7 +3230,9 @@ export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
   type?: "button" | "submit" | "reset";
   /** Strict overlay-only tier: sticky chrome bar (`"bar"`) or floating overlay (`"floating"`, default). */
   tier?: ToneGlassTier;
-  /** Opt in to translucent frosted glass strictly when placed directly over photography, maps, or video. */
+  /** Calibrated Liquid Glass clarity stop (`"clear"` | `"regular"` | `"frosted"` | `"tinted"`). */
+  clarity?: ToneGlassClarity;
+  /** @deprecated Unified Liquid Glass now applies to `.tone-glass-floating` everywhere; retained only for backward compatibility. */
   media?: boolean;
   rounded?: ToneGlassRadius;
   interactive?: boolean;
@@ -3164,7 +3245,7 @@ const RADIUS_CLASS: Record<ToneGlassRadius, string> = {
   md: "rounded-[var(--tone-radius-md)]",
   lg: "rounded-[var(--tone-radius-lg)]",
   xl: "rounded-[var(--tone-radius-xl)]",
-  pill: "rounded-[var(--tone-radius-pill)]",
+  pill: "rounded-[var(--tone-radius-pill)] tone-corner-capsule",
 };
 
 const GLASS_PARENT_RADIUS: Partial<Record<ToneGlassRadius, string>> = {
@@ -3177,6 +3258,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
   {
     as = "div",
     tier = "floating",
+    clarity,
     media = false,
     rounded = "xl",
     interactive = false,
@@ -3199,11 +3281,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
 ) {
   const resolvedTier: ToneGlassTier = tier === "bar" ? "bar" : "floating";
   const glint = useToneGlassGlint(interactive, { mode: glintMode });
-  const tierClass = media
-    ? "tone-glass-media"
-    : resolvedTier === "bar"
-      ? "tone-glass-bar"
-      : "tone-glass-floating";
+  const tierClass = resolvedTier === "bar" ? "tone-glass-bar" : "tone-glass-floating";
 
   const interactiveHandlers = interactive
     ? {
@@ -3271,6 +3349,7 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
       <Component
         ref={forwardedRef}
         data-tone-glass-surface="true"
+        data-tone-glass-clarity={clarity && clarity !== "regular" ? clarity : undefined}
         data-tone-glass-mode={media ? "media" : undefined}
         data-tone-glass-edge={resolvedTier === "bar" ? "bar" : undefined}
         data-tone-glass-radius={rounded}
@@ -3293,6 +3372,10 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
 
 export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement> {
   ref?: React.Ref<HTMLDivElement>;
+  /** Calibrated Liquid Glass clarity stop (`"clear"` | `"regular"` | `"frosted"` | `"tinted"`). */
+  clarity?: ToneGlassClarity;
+  /** Pointer glint behavior when `interactive` is enabled (defaults to `"both"` when interactive, `"press"` otherwise). */
+  glintMode?: ToneGlassGlintMode;
   interactive?: boolean;
   icon?: React.ReactNode;
   badge?: React.ReactNode;
@@ -3301,6 +3384,8 @@ export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement>
 
 export function ToneGlassPill({
   ref,
+  clarity,
+  glintMode,
   interactive = false,
   icon,
   badge,
@@ -3313,7 +3398,9 @@ export function ToneGlassPill({
       ref={ref}
       tier="floating"
       rounded="pill"
+      clarity={clarity}
       interactive={interactive}
+      glintMode={glintMode ?? (interactive ? "both" : "press")}
       className={toneCn("inline-flex items-center gap-2 px-3.5 py-1.5", className)}
       {...rest}
     >
@@ -37774,6 +37861,7 @@ export function ToneLightbox({
               <div className="flex min-w-0 items-center gap-2.5">
                 {hasMultiple && (
                   <span
+                    data-tone-glass-surface="true"
                     data-tone-glass-radius="pill"
                     className="tone-glass-floating tone-tabular inline-flex items-center rounded-[var(--tone-radius-pill)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
                   >
@@ -37803,7 +37891,7 @@ export function ToneLightbox({
                 aria-label={isZh ? "关闭预览" : "Close lightbox"}
                 data-tone-glass-host=""
                 data-tone-glass-surface="true"
-                className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
               >
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -37829,7 +37917,7 @@ export function ToneLightbox({
                     aria-label={isZh ? "上一张" : "Previous image"}
                     data-tone-glass-host=""
                     data-tone-glass-surface="true"
-                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
                   >
                     <ChevronLeft
                       size={18}
@@ -37950,7 +38038,7 @@ export function ToneLightbox({
                     aria-label={isZh ? "下一张" : "Next image"}
                     data-tone-glass-host=""
                     data-tone-glass-surface="true"
-                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
+                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)]"
                   >
                     <ChevronRight
                       size={18}
@@ -44193,6 +44281,8 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
           role="group"
           aria-label={isZh ? "轮播分页" : "Carousel slides"}
           data-tone-glass-host={indicatorsPlacement === "overlay" ? "" : undefined}
+          data-tone-glass-surface={indicatorsPlacement === "overlay" ? "true" : undefined}
+          data-tone-glass-radius={indicatorsPlacement === "overlay" ? "pill" : undefined}
           className={toneCn(
             "inline-flex items-center gap-0.5",
             indicatorsPlacement === "overlay" &&
@@ -44330,7 +44420,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="group/prev tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)] hover:border-[var(--tone-border-hover)]"
+                  className="group/prev tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
                 >
                   <ChevronLeft
                     size={15}
@@ -44356,7 +44446,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-nudge-host tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)] hover:border-[var(--tone-border-hover)]"
+                  className="tone-nudge-host tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
                 >
                   <ChevronRight
                     size={15}
@@ -44383,7 +44473,9 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                     ? "暂停自动轮播"
                     : "Pause autoplay"
               }
-              className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target absolute end-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
+              data-tone-glass-host=""
+              data-tone-glass-surface="true"
+              className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target absolute end-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
             >
               <span
                 key={userPaused ? "play" : "pause"}

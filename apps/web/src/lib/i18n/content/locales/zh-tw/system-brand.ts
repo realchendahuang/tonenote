@@ -414,6 +414,11 @@ const dict: ContentDictionary = {
   "Reference Endpoints": "參考端點",
   Guidelines: "規範",
   "Switch recommended and avoid": "切換推薦與反例",
+  "Opaque paper & overlay glass": "實底紙面與浮層液態玻璃",
+  "Group with space and alignment; keep paper surfaces opaque and reserve Liquid Glass for floating chrome and overlays.":
+    "靠留白與對齊分清層次，紙面維持實底，液態玻璃只留給真正浮起的導覽與浮層。",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep cards, tables, and fields cleanly opaque paper, and reserve unified Liquid Glass strictly for floating bars, overlays, and glass pills.":
+    "外框套灰框再套描邊小卡，畫面一下就被線條切碎了。去掉多餘套框，靠留白和細線分開即可；卡片、表格與輸入欄位維持實底紙面，只有真正浮在內容之上的導覽列、彈出視窗、氣泡與膠囊才使用統一液態玻璃。",
 };
 
 export default dict;

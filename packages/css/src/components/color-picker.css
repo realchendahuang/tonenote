@@ -308,6 +308,19 @@
   box-shadow: var(--tone-specular-top), var(--tone-shadow-xs);
 }
 
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-color-picker-format-btn[aria-checked="true"] {
+    background-color: var(--tone-glass-pill-bg);
+    background-image: var(--tone-glass-pill-fill);
+    border-color: var(--tone-glass-pill-border);
+    box-shadow: var(--tone-glass-pill-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-pill-blur, 10px))
+      saturate(var(--tone-glass-pill-saturate, 195%)) brightness(var(--tone-glass-brightness, 1));
+    backdrop-filter: blur(var(--tone-glass-pill-blur, 10px))
+      saturate(var(--tone-glass-pill-saturate, 195%)) brightness(var(--tone-glass-brightness, 1));
+  }
+}
+
 [data-tone-surface="solid"].tone-color-picker-format-btn[aria-checked="true"],
 [data-tone-surface="solid"] .tone-color-picker-format-btn[aria-checked="true"] {
   background-color: var(--tone-bg-surface);

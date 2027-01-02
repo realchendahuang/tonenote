@@ -262,7 +262,11 @@ export function MaterialsThumb(): React.ReactElement {
           aria-hidden="true"
           className="absolute -start-3 -top-5 size-20 rounded-full bg-[var(--tone-info-solid)]/20"
         />
-        <div className="tone-glass-media relative z-10 flex h-11 w-16 items-center justify-center rounded-[var(--tone-radius-pill)] border border-[var(--tone-glass-media-border)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-sm)]">
+        <div
+          data-tone-glass-clarity="clear"
+          data-tone-glass-radius="pill"
+          className="tone-glass-floating tone-corner-capsule relative z-10 flex h-11 w-16 items-center justify-center rounded-[var(--tone-radius-pill)] text-[var(--tone-ink)]"
+        >
           <Play
             className="size-4 shrink-0 translate-x-[1px]"
             strokeWidth={1.5}

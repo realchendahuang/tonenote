@@ -102,8 +102,8 @@ function AuthGlassThumb(): React.ReactElement {
         />
       </svg>
 
-      {/* Centered translucent glass auth card */}
-      <div className="tone-glass-media relative flex w-full max-w-[216px] flex-col items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-4 shadow-[var(--tone-shadow-md)]">
+      {/* Centered unified Liquid Glass auth card */}
+      <div className="tone-glass-floating relative flex w-full max-w-[216px] flex-col items-center gap-2.5 rounded-[var(--tone-radius-lg)] p-4">
         <span
           aria-hidden="true"
           className="flex size-8 items-center justify-center rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"

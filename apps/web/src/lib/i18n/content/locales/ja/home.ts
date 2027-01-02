@@ -352,6 +352,7 @@ const dict: ContentDictionary = {
   "AI-Native Offline Delivery": "AI ネイティブのオフライン納品",
   "Progressive-disclosure docs, a zero-dependency CLI, and static audits so agents ship right the first time.":
     "段階的開示ドキュメント、依存ゼロの単一 CLI、静的ゲートによりエージェントが最初から正しく実装。",
+  Tinted: "ティント",
 };
 
 export default dict;

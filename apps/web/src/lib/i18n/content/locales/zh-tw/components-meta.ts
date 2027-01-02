@@ -611,7 +611,7 @@ const dict: ContentDictionary = {
   Split: "分割",
   "Clear\u0000清透": "清透",
   Regular: "標準",
-  Frosted: "霧面",
+  Frosted: "磨砂",
   "Tinted\u0000柔雾": "柔霧",
   "Set Clear (0%)": "設為清透 (Clear)",
   "Clear\u0000清透 Clear": "清透 Clear",

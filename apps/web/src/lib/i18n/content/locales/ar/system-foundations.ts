@@ -385,6 +385,26 @@ const dict: ContentDictionary = {
   "Recessed opaque trough for all 16 fields": "تجويف معتم موحّد لـ 16 حقل إدخال واختيار",
   "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius":
     "تتشارك جميع الحقول الـ16 سطح .tone-field-surface المعتم وزاوية 10px",
+  "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)":
+    "الأشرطة المثبّتة وترويسات التمرير (زجاج سائل موحّد دون وهج علوي)",
+  "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)":
+    "الحوارات والنوافذ المنبثقة والقوائم و⌘K والكبسولات وطبقات الوسائط (حافة Fresnel G² بزاوية 135°)",
+  "Liquid droplet active capsule in horizontal switchers & pagination":
+    "كبسولة القطرة السائلة النشطة في المبدّلات الأفقية والترقيم",
+  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
+    "4 درجات وضوح رتيبة (10 / 20 / 26 / 32px) على الحاوية أو الطبقة",
+  "Opaque Paper, Unified Overlay Glass": "ورق مصمت وزجاج طبقات موحّد",
+  "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
+    "تبقى بطاقات التخطيط والنماذج مصمتة؛ بينما تتشارك bar / floating / pill-active محرّك زجاج سائل CSS خالصاً واحداً",
+  "Glass clarity": "وضوح الزجاج",
+  Clear: "شفاف",
+  Regular: "قياسي",
+  Frosted: "مصنفر",
+  Tinted: "ملوّن",
+  "Opaque paper × unified Liquid Glass": "ورق مصمت × زجاج سائل موحّد",
+  "Sticky Bar": "شريط مثبّت",
+  "Liquid droplet pill switcher demo": "عرض مبدّل كبسولة القطرة السائلة",
+  "Floating Menu": "قائمة عائمة",
 };
 
 export default dict;

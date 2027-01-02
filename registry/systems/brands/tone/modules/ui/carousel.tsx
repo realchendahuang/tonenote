@@ -259,6 +259,8 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
           role="group"
           aria-label={isZh ? "轮播分页" : "Carousel slides"}
           data-tone-glass-host={indicatorsPlacement === "overlay" ? "" : undefined}
+          data-tone-glass-surface={indicatorsPlacement === "overlay" ? "true" : undefined}
+          data-tone-glass-radius={indicatorsPlacement === "overlay" ? "pill" : undefined}
           className={toneCn(
             "inline-flex items-center gap-0.5",
             indicatorsPlacement === "overlay" &&
@@ -396,7 +398,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="group/prev tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)] hover:border-[var(--tone-border-hover)]"
+                  className="group/prev tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
                 >
                   <ChevronLeft
                     size={15}
@@ -422,7 +424,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-nudge-host tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)] hover:border-[var(--tone-border-hover)]"
+                  className="tone-nudge-host tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
                 >
                   <ChevronRight
                     size={15}
@@ -449,7 +451,9 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                     ? "暂停自动轮播"
                     : "Pause autoplay"
               }
-              className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target absolute end-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-popover)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-popover)]"
+              data-tone-glass-host=""
+              data-tone-glass-surface="true"
+              className="tone-glass-floating tone-pressable tone-press-icon tone-focus-inset tone-touch-target absolute end-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center overflow-visible rounded-full border text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]"
             >
               <span
                 key={userPaused ? "play" : "pause"}

@@ -1162,15 +1162,35 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
         () => renderChildren()
       ),
 
-    Glass: ({ node, renderChildren }) =>
-      h(
+    Glass: ({ node, renderChildren }) => {
+      const p = node.props;
+      const clarity =
+        p.clarity === "clear" ||
+        p.clarity === "regular" ||
+        p.clarity === "frosted" ||
+        p.clarity === "tinted"
+          ? p.clarity
+          : undefined;
+      const rounded =
+        p.rounded === "none" ||
+        p.rounded === "md" ||
+        p.rounded === "lg" ||
+        p.rounded === "xl" ||
+        p.rounded === "pill"
+          ? p.rounded
+          : undefined;
+      return h(
         ToneGlass,
         {
-          tier: node.props.tier === "bar" ? "bar" : "floating",
+          tier: p.tier === "bar" ? "bar" : "floating",
+          ...(clarity ? { clarity } : {}),
+          ...(rounded ? { rounded } : {}),
+          ...(p.interactive === true ? { interactive: true } : {}),
           "data-spec-key": node.elementKey,
         },
         () => renderChildren()
-      ),
+      );
+    },
 
     Pagination: ({ node }) => {
       const p = node.props;

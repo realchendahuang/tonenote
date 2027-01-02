@@ -384,6 +384,26 @@ const dict: ContentDictionary = {
     "16개 입력 및 선택기 트리거가 공유하는 오목 실색 슬롯",
   "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius":
     "16개 입력 및 선택기는 불투명 .tone-field-surface와 10px 반경을 공유",
+  "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)":
+    "스티키 바 및 스크롤 헤더(통합 리퀴드 글래스, 상단 눈부심 제로)",
+  "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)":
+    "다이얼로그·팝오버·메뉴·⌘K·필·미디어 오버레이(135° G² 프레넬 림)",
+  "Liquid droplet active capsule in horizontal switchers & pagination":
+    "수평 스위처 및 페이지네이션의 리퀴드 드롭릿 활성 캡슐(이동 시 미세 확대)",
+  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
+    "4단계 단조 선명도(10 / 20 / 26 / 32px), 컨테이너 또는 오버레이에 적용",
+  "Opaque Paper, Unified Overlay Glass": "불투명 페이퍼, 통합 오버레이 글래스",
+  "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
+    "레이아웃 카드와 폼은 불투명하게 유지하고 bar / floating / pill-active는 단일 순수 CSS 리퀴드 글래스 엔진을 공유합니다",
+  "Glass clarity": "글래스 선명도",
+  Clear: "투명",
+  Regular: "표준",
+  Frosted: "프로스트",
+  Tinted: "틴트",
+  "Opaque paper × unified Liquid Glass": "불투명 페이퍼 × 통합 리퀴드 글래스",
+  "Sticky Bar": "스티키 바",
+  "Liquid droplet pill switcher demo": "리퀴드 드롭릿 필 스위처 데모",
+  "Floating Menu": "플로팅 메뉴",
 };
 
 export default dict;

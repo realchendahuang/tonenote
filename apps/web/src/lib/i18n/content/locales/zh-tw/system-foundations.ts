@@ -380,6 +380,26 @@ const dict: ContentDictionary = {
   "Recessed opaque trough for all 16 fields": "16 個輸入與選擇器觸發器共用內凹實底槽",
   "All 16 inputs & pickers share opaque .tone-field-surface + 10px radius":
     "16 個輸入與選擇器統一 .tone-field-surface 實底內凹槽與 10px 圓角",
+  "Sticky bars & scroll headers (unified Liquid Glass, zero top glare)":
+    "吸頂列與捲動導覽列（統一液態玻璃，零頂邊白霧）",
+  "Dialogs, popovers, menus, ⌘K, pills & media overlays (135° G² Fresnel rim)":
+    "彈出視窗、選單、氣泡、命令面板、玻璃膠囊與媒體浮層（135° G² 菲涅耳折光）",
+  "Liquid droplet active capsule in horizontal switchers & pagination":
+    "水平切換器與分頁器的液態水滴啟用膠囊（滑行微放大）",
+  "4 monotonic clarity stops (10 / 20 / 26 / 32px) on container or overlay":
+    "四檔單調通透度階梯（10px / 20px / 26px / 32px），可設於容器或浮層",
+  "Opaque Paper, Unified Overlay Glass": "實底紙面，統一浮層液態玻璃",
+  "Layout cards & forms stay opaque; bar / floating / pill-active share one pure-CSS Liquid Glass engine":
+    "版面卡片與表單維持實底零模糊；bar / floating / pill-active 共用一套純 CSS 液態玻璃引擎",
+  "Glass clarity": "玻璃通透度",
+  Clear: "清透",
+  Regular: "標準",
+  Frosted: "磨砂",
+  Tinted: "柔霧",
+  "Opaque paper × unified Liquid Glass": "實底紙面 × 統一液態玻璃",
+  "Sticky Bar": "吸頂導覽列",
+  "Liquid droplet pill switcher demo": "液態水滴膠囊切換示範",
+  "Floating Menu": "浮層選單",
 };
 
 export default dict;

@@ -149,6 +149,7 @@ import {
   ToneFileDropzone,
   ToneForm,
   ToneGlass,
+  ToneGlassPill,
   ToneHoverCard,
   ToneImageCompare,
   ToneIndexBar,
@@ -697,21 +698,28 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
   });
 
   it("interpolates continuous CSS glass frost optics across Clear, Regular, Frosted, and Tinted stops", () => {
-    const clear = resolveToneGlassOptics(0);
-    const regular = resolveToneGlassOptics(33);
-    const frosted = resolveToneGlassOptics(67);
-    const tinted = resolveToneGlassOptics(100);
+    const clear = resolveToneGlassOptics(10);
+    const regular = resolveToneGlassOptics(35);
+    const frosted = resolveToneGlassOptics(68);
+    const tinted = resolveToneGlassOptics(92);
 
     expect(clear.clarity).toBe("clear");
     expect(regular.clarity).toBe("regular");
     expect(frosted.clarity).toBe("frosted");
     expect(tinted.clarity).toBe("tinted");
+    expect(clear.blurPx).toBe(10);
+    expect(regular.blurPx).toBe(20);
+    expect(frosted.blurPx).toBe(26);
+    expect(tinted.blurPx).toBe(32);
     expect(clear.blurPx).toBeLessThan(regular.blurPx);
     expect(regular.blurPx).toBeLessThan(frosted.blurPx);
     expect(frosted.blurPx).toBeLessThan(tinted.blurPx);
     expect(clear.tintPercent).toBeLessThan(regular.tintPercent);
-    expect(regular.tintPercent).toBeLessThan(tinted.tintPercent);
-    expect(regular.darkTintPercent).toBeLessThan(regular.tintPercent);
+    expect(regular.tintPercent).toBeLessThan(frosted.tintPercent);
+    expect(frosted.tintPercent).toBeLessThan(tinted.tintPercent);
+    expect(clear.darkTintPercent).toBeLessThan(regular.darkTintPercent);
+    expect(regular.darkTintPercent).toBeLessThan(frosted.darkTintPercent);
+    expect(frosted.darkTintPercent).toBeLessThan(tinted.darkTintPercent);
     expect(clear.rimOpacity).toBeGreaterThan(tinted.rimOpacity);
     expect(regular.saturate).toBeGreaterThan(1);
     expect(resolveToneGlassOptics(-20).frost).toBe(0);
@@ -723,10 +731,38 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </ToneGlass>
     );
     expect(glassHtml).toContain('data-tone-glass-surface="true"');
+    expect(glassHtml).toContain('data-tone-glass-radius="pill"');
     expect(glassHtml).toContain("tone-glass-floating");
+    expect(glassHtml).toContain("tone-corner-capsule");
     expect(glassHtml).toContain("rounded-[var(--tone-radius-pill)]");
+    expect(glassHtml).not.toContain("data-tone-glass-clarity");
     expect(glassHtml).not.toContain("tone-glass-vessel");
     expect(glassHtml).not.toContain("--tone-glass-blur-local");
+
+    const clearGlassHtml = renderToStaticMarkup(
+      <ToneGlass clarity="clear" rounded="pill">
+        <span>Clear Pill</span>
+      </ToneGlass>
+    );
+    expect(clearGlassHtml).toContain('data-tone-glass-clarity="clear"');
+    expect(clearGlassHtml).toContain("tone-glass-floating");
+
+    const regularGlassHtml = renderToStaticMarkup(
+      <ToneGlass clarity="regular">
+        <span>Regular Glass</span>
+      </ToneGlass>
+    );
+    expect(regularGlassHtml).not.toContain("data-tone-glass-clarity");
+
+    const pillHtml = renderToStaticMarkup(
+      <ToneGlassPill clarity="frosted" interactive>
+        <span>Optics Pill</span>
+      </ToneGlassPill>
+    );
+    expect(pillHtml).toContain("tone-glass-floating");
+    expect(pillHtml).toContain('data-tone-glass-clarity="frosted"');
+    expect(pillHtml).toContain('data-tone-glass-radius="pill"');
+    expect(pillHtml).toContain("tone-corner-capsule");
 
     const barHtml = renderToStaticMarkup(
       <ToneGlass tier="bar" rounded="none">
@@ -752,8 +788,9 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </ToneGlass>
     );
     expect(mediaHtml).toContain('data-tone-glass-mode="media"');
-    expect(mediaHtml).toContain("tone-glass-media");
-    expect(mediaHtml).not.toContain("tone-glass-floating");
+    expect(mediaHtml).toContain("tone-glass-floating");
+    expect(mediaHtml).toContain("tone-corner-capsule");
+    expect(mediaHtml).not.toContain("tone-glass-media");
 
     const sliderHtml = renderToStaticMarkup(
       <ToneSlider value={40} onValueChange={() => {}} label="Clarity" />

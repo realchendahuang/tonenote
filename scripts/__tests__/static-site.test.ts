@@ -1320,8 +1320,8 @@ export function BadPanel() {
       const matMeta = resolvePageMeta(
         new URL(`https://tonenote.chendahuang.com/${loc}/guidelines/materials`)
       );
-      expect(matMeta.description).toContain(".tone-glass-media");
-      expect(matMeta.description).not.toContain(".tone-glass-bar");
+      expect(matMeta.description).toContain(".tone-glass-floating");
+      expect(matMeta.description).not.toContain(".tone-glass-media");
     }
 
     const templateHtml = readFileSync(join(ROOT, "apps/web/index.html"), "utf-8");

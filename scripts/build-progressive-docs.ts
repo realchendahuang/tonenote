@@ -1137,7 +1137,7 @@ const dialog = useTonePrimitive(ToneDialogPrimitive, { options: { defaultOpen: f
 ## 3. Chrome MV3 Extensions (Popup · Side Panel · Content Script)
 - **Popup / Side Panel**: Load local \`tone.css\` and add \`class="tone-app"\` on \`<body>\`; keep density compact (\`data-tone-density="compact"\`) for 360–420px panels.
 - **Content Scripts (Shadow DOM isolation)**: Mount your overlay inside \`attachShadow({ mode: "open" })\`, adopt \`tone.css\` via \`shadowRoot.adoptedStyleSheets\`, and wrap the shadow root container in \`<div class="tone-app" data-theme="light|dark">\` (note: copy \`:root\` token rules to \`:host\` or set \`class="dark"\` on the inner root wrapper so host page styles never bleed in or out).
-- **Solid-First UI, Media-Only Frost**: Keep layout cards, sidebars, sticky headers (\`.tone-glass-bar\`), popovers/dialogs (\`.tone-glass-floating\`), and switcher pills (\`.tone-glass-pill-active\`) cleanly opaque neutral; opt in to translucent \`.tone-glass-media\` frost strictly over photography, maps, or video.
+- **Opaque Layout Paper & Unified Overlay Liquid Glass**: Keep layout cards, sidebars, tables, and forms opaque neutral (\`0px\` blur); apply unified Pure-CSS Liquid Glass (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\` with 4-stop \`clarity\` and automatic solid fallback) strictly to chrome bars, overlays, and glass pills.
 `,
 
     native: `# Tone UI — Native Bridges (SwiftUI · Compose · Flutter · React Native · ArkUI · Mini Program)
@@ -1442,8 +1442,8 @@ ${shadowTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` | \`${tokenVal
 ## Z-Index Ladder (Never \`z-[999]\` / \`z-[9999]\`)
 ${zTokens.map((t) => `\`${t}: ${tokenVal(light, t)}\``).join(" · ")}
 
-## Overlay-Only Glass Tiers
-Keep \`.tone-glass-bar\`, \`.tone-glass-floating\`, and \`.tone-glass-pill-active\` crisp opaque paper by default. Opt in to translucent \`.tone-glass-media\` (\`<ToneGlass media />\`) strictly over photography, maps, or video; auto-degrades to solid under \`data-tone-surface="solid"\` and \`prefers-reduced-transparency\`.
+## Unified Pure-CSS Overlay Liquid Glass
+Keep layout cards/forms/tables opaque paper (\`0px\` blur). Apply ONE unified Liquid Glass engine strictly to overlays and chrome: \`.tone-glass-bar\`, \`.tone-glass-floating\` (\`<ToneGlass>\`, \`<ToneGlassPill>\`, 135° G² Fresnel rim), and \`.tone-glass-pill-active\` across 4 monotonic \`clarity\` stops (\`clear|regular|frosted|tinted\`, dark \`brightness: 1\`); auto-degrades to solid under \`data-tone-surface="solid"\`, \`prefers-reduced-transparency\`, and nested-glass dedup.
 `;
 
   const durTokens = [
@@ -1562,7 +1562,7 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 - **G² Is Default \`MUST\`**: Zero raw Tailwind radii (\`rounded-xs..3xl\`, \`rounded-[Npx]\`), zero inline \`borderRadius: Npx\`, zero stale \`superellipse(1.35)\`, and zero non-1:1 \`rounded-full\` pills.
 - **Optical Compensation**: Under \`@supports (corner-shape: squircle)\`, \`--tone-g2-scale\` (\`1.55\` default; \`1.35/1.65/1.75\` presets) scales \`--tone-radius-{sm,md,lg,xl}\` (\`6/10/16/22px\` -> \`9.3/15.5/24.8/34.1px\`) so \`superellipse(1.75)\` matches Apple 45° softness. Nested radii obey \`R_inner = max(2px, R_outer - pad * var(--tone-g2-scale, 1))\`; flush inner clips use \`rounded-[inherit]\` (\`corner-shape: inherit\`).
 - **Capsules, Circles & Zero Clamping**: Horizontal pills/badges/tracks use \`rounded-[var(--tone-radius-pill)]\` (\`superellipse(1.06)\`); \`rounded-full\` (\`round\`) is strictly for 1:1 circles. Non-pill rects keep \`r <= min(w,h) * 0.42\` (never clamp short bars into pseudo-capsules).
-- **Overlay-Only Glass**: Keep cards, sidebars, tables, forms, \`.tone-glass-bar\`, \`.tone-glass-floating\`, and \`.tone-glass-pill-active\` opaque neutral; reserve \`.tone-glass-media\` strictly over photos/maps/video.
+- **Overlay-Only Liquid Glass**: Keep cards/forms/tables opaque (\`0px\`); apply unified Liquid Glass (\`.tone-glass-bar\`/\`floating\`/\`pill-active\`, 4-stop \`clarity\`) strictly to overlays/bars/pills with solid fallback.
 
 ## Density, Z-Index, Scrollbars & CSS Floor
 - At most one \`[data-tone-density="compact"|"default"|"spacious"]\` per view; use \`--tone-z-base..tooltip\` (\`0..80\`, never \`z-[9999]\`).

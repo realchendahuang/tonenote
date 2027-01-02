@@ -5,6 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneFluidTray } from "../fluid";
 import { triggerToneSound, type ToneLocale } from "../format";
+import { ToneGlass } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
 import { ToneField } from "../patterns";
 import { isImeComposing, triggerToneHaptic, useToneLocale } from "../runtime";
@@ -40,6 +41,7 @@ export function ToneAuthGlassBlock({
   contained = true,
   brand,
   defaultEmail = "lin@tonenote.io",
+  surface = "solid",
   allowPasskey = true,
   onSendCode,
   onComplete,
@@ -137,6 +139,218 @@ export function ToneAuthGlassBlock({
   const RootTag = contained ? "div" : "main";
   const HeadingTag = contained ? "h2" : "h1";
 
+  const isGlassSurface = surface === "glass";
+
+  const trayNode = (
+    <ToneFluidTray
+      open
+      placement="inline"
+      surface={surface}
+      viewKey={step}
+      locale={activeLocale}
+      className={
+        isGlassSurface
+          ? "rounded-none border-0 bg-transparent shadow-none"
+          : "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)]"
+      }
+      contentClassName="p-6 sm:p-7"
+    >
+      <div className="mb-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {customBrandNode ?? <ToneMark className="h-6 w-6 shrink-0" />}
+          </div>
+          {step === "otp" && (
+            <button
+              type="button"
+              onClick={() => {
+                clearVerifyTimer();
+                setVerifying(false);
+                setStep("email");
+              }}
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
+            >
+              <ChevronLeft
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="tone-rtl-flip"
+              />
+              <span>{isZh ? "更换邮箱" : "Change email"}</span>
+            </button>
+          )}
+          {step === "email" && ssoMode && (
+            <button
+              type="button"
+              onClick={() => {
+                setSsoMode(false);
+              }}
+              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
+            >
+              <ChevronLeft
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="tone-rtl-flip"
+              />
+              <span>{isZh ? "标准登录" : "Standard sign-in"}</span>
+            </button>
+          )}
+        </div>
+
+        <HeadingTag
+          style={{
+            fontSize: "var(--tone-text-2xl)",
+            lineHeight: "var(--tone-leading-tight)",
+          }}
+          className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+        >
+          {headingText}
+        </HeadingTag>
+        {otpRecipient && (
+          <p className="mt-1.5 text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-snug)] text-[var(--tone-ink-muted)]">
+            {otpRecipient}
+          </p>
+        )}
+      </div>
+
+      {step === "email" && (
+        <form onSubmit={submitEmail} className="space-y-4">
+          <ToneField label={isZh ? "工作邮箱" : "Work email"}>
+            <ToneInput
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onKeyDown={(e) => {
+                if (isImeComposing(e) && e.key === "Enter") {
+                  e.preventDefault();
+                }
+              }}
+              placeholder="zhiyao@tonenote.app"
+              autoComplete="email"
+            />
+          </ToneField>
+
+          <ToneButton type="submit" variant="primary" className="w-full" disabled={!email.trim()}>
+            {ssoMode
+              ? isZh
+                ? "继续单点登录"
+                : "Continue with SSO"
+              : isZh
+                ? "发送验证码"
+                : "Continue with email"}
+          </ToneButton>
+
+          {allowPasskey && !ssoMode && (
+            <>
+              <div className="flex items-center gap-3 py-0.5">
+                <span className="h-px flex-1 bg-[var(--tone-border)]" />
+                <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                  {isZh ? "或" : "or"}
+                </span>
+                <span className="h-px flex-1 bg-[var(--tone-border)]" />
+              </div>
+
+              <ToneButton
+                type="button"
+                variant="secondary"
+                className="w-full"
+                onClick={triggerPasskey}
+              >
+                <KeyRound size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "使用通行密钥登录" : "Sign in with passkey"}</span>
+              </ToneButton>
+            </>
+          )}
+        </form>
+      )}
+
+      {step === "otp" && (
+        <div className="space-y-5">
+          <div className="flex justify-center py-1">
+            <ToneOtpInput
+              length={6}
+              value={otp}
+              onChange={setOtp}
+              onComplete={verifyCode}
+              disabled={verifying}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOtp("842916");
+                verifyCode("842916");
+              }}
+              className="tone-focus tone-touch-target tone-tabular cursor-pointer text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:underline motion-reduce:transition-none"
+            >
+              {isZh ? "填入验证码 842916" : "Fill code 842916"}
+            </button>
+            <span
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
+            >
+              {otp.length}/6
+            </span>
+          </div>
+
+          <ToneButton
+            type="button"
+            variant="primary"
+            className="w-full"
+            loading={verifying}
+            disabled={otp.length < 6}
+            onClick={() => verifyCode(otp)}
+          >
+            {isZh ? "验证并登录" : "Verify and continue"}
+          </ToneButton>
+        </div>
+      )}
+
+      {step === "success" && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[var(--tone-success-ink)]">
+              <CheckCircle2 size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
+                {email.trim() || defaultEmail}
+              </div>
+              <div className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                {method === "passkey"
+                  ? isZh
+                    ? "通行密钥 · 本机"
+                    : "Passkey · This device"
+                  : isZh
+                    ? "14 天 · HKG"
+                    : "14d · HKG"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <ToneButton type="button" variant="secondary" size="sm" onClick={resetFlow}>
+              <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{isZh ? "切换账号" : "Switch account"}</span>
+            </ToneButton>
+            <ToneButton
+              type="button"
+              variant="primary"
+              size="sm"
+              className="flex-1"
+              onClick={() => onComplete?.({ email: email.trim() || defaultEmail, method })}
+            >
+              {isZh ? "进入工作区" : "Open workspace"}
+            </ToneButton>
+          </div>
+        </div>
+      )}
+    </ToneFluidTray>
+  );
+
   return (
     <RootTag
       className={toneCn(
@@ -150,214 +364,13 @@ export function ToneAuthGlassBlock({
       <div
         className={toneCn("relative z-10 w-full", contained ? "max-w-[404px]" : "max-w-[420px]")}
       >
-        <ToneFluidTray
-          open
-          placement="inline"
-          surface="solid"
-          viewKey={step}
-          locale={activeLocale}
-          className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)]"
-          contentClassName="p-6 sm:p-7"
-        >
-          <div className="mb-6">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {customBrandNode ?? <ToneMark className="h-6 w-6 shrink-0" />}
-              </div>
-              {step === "otp" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearVerifyTimer();
-                    setVerifying(false);
-                    setStep("email");
-                  }}
-                  className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
-                >
-                  <ChevronLeft
-                    size={14}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="tone-rtl-flip"
-                  />
-                  <span>{isZh ? "更换邮箱" : "Change email"}</span>
-                </button>
-              )}
-              {step === "email" && ssoMode && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSsoMode(false);
-                  }}
-                  className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] motion-reduce:transition-none"
-                >
-                  <ChevronLeft
-                    size={14}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="tone-rtl-flip"
-                  />
-                  <span>{isZh ? "标准登录" : "Standard sign-in"}</span>
-                </button>
-              )}
-            </div>
-
-            <HeadingTag
-              style={{
-                fontSize: "var(--tone-text-2xl)",
-                lineHeight: "var(--tone-leading-tight)",
-              }}
-              className="font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-            >
-              {headingText}
-            </HeadingTag>
-            {otpRecipient && (
-              <p className="mt-1.5 text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-snug)] text-[var(--tone-ink-muted)]">
-                {otpRecipient}
-              </p>
-            )}
-          </div>
-
-          {step === "email" && (
-            <form onSubmit={submitEmail} className="space-y-4">
-              <ToneField label={isZh ? "工作邮箱" : "Work email"}>
-                <ToneInput
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (isImeComposing(e) && e.key === "Enter") {
-                      e.preventDefault();
-                    }
-                  }}
-                  placeholder="zhiyao@tonenote.app"
-                  autoComplete="email"
-                />
-              </ToneField>
-
-              <ToneButton
-                type="submit"
-                variant="primary"
-                className="w-full"
-                disabled={!email.trim()}
-              >
-                {ssoMode
-                  ? isZh
-                    ? "继续单点登录"
-                    : "Continue with SSO"
-                  : isZh
-                    ? "发送验证码"
-                    : "Continue with email"}
-              </ToneButton>
-
-              {allowPasskey && !ssoMode && (
-                <>
-                  <div className="flex items-center gap-3 py-0.5">
-                    <span className="h-px flex-1 bg-[var(--tone-border)]" />
-                    <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-                      {isZh ? "或" : "or"}
-                    </span>
-                    <span className="h-px flex-1 bg-[var(--tone-border)]" />
-                  </div>
-
-                  <ToneButton
-                    type="button"
-                    variant="secondary"
-                    className="w-full"
-                    onClick={triggerPasskey}
-                  >
-                    <KeyRound size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    <span>{isZh ? "使用通行密钥登录" : "Sign in with passkey"}</span>
-                  </ToneButton>
-                </>
-              )}
-            </form>
-          )}
-
-          {step === "otp" && (
-            <div className="space-y-5">
-              <div className="flex justify-center py-1">
-                <ToneOtpInput
-                  length={6}
-                  value={otp}
-                  onChange={setOtp}
-                  onComplete={verifyCode}
-                  disabled={verifying}
-                />
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOtp("842916");
-                    verifyCode("842916");
-                  }}
-                  className="tone-focus tone-touch-target tone-tabular cursor-pointer text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:underline motion-reduce:transition-none"
-                >
-                  {isZh ? "填入验证码 842916" : "Fill code 842916"}
-                </button>
-                <span
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
-                >
-                  {otp.length}/6
-                </span>
-              </div>
-
-              <ToneButton
-                type="button"
-                variant="primary"
-                className="w-full"
-                loading={verifying}
-                disabled={otp.length < 6}
-                onClick={() => verifyCode(otp)}
-              >
-                {isZh ? "验证并登录" : "Verify and continue"}
-              </ToneButton>
-            </div>
-          )}
-
-          {step === "success" && (
-            <div className="space-y-5">
-              <div className="flex items-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[var(--tone-success-ink)]">
-                  <CheckCircle2 size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[length:var(--tone-text-caption)] font-semibold text-[var(--tone-ink)]">
-                    {email.trim() || defaultEmail}
-                  </div>
-                  <div className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-                    {method === "passkey"
-                      ? isZh
-                        ? "通行密钥 · 本机"
-                        : "Passkey · This device"
-                      : isZh
-                        ? "14 天 · HKG"
-                        : "14d · HKG"}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <ToneButton type="button" variant="secondary" size="sm" onClick={resetFlow}>
-                  <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{isZh ? "切换账号" : "Switch account"}</span>
-                </ToneButton>
-                <ToneButton
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => onComplete?.({ email: email.trim() || defaultEmail, method })}
-                >
-                  {isZh ? "进入工作区" : "Open workspace"}
-                </ToneButton>
-              </div>
-            </div>
-          )}
-        </ToneFluidTray>
+        {isGlassSurface ? (
+          <ToneGlass tier="floating" rounded="xl" className="w-full">
+            {trayNode}
+          </ToneGlass>
+        ) : (
+          trayNode
+        )}
       </div>
 
       {!contained && (

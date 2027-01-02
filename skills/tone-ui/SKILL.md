@@ -9,7 +9,7 @@ metadata:
   version: "1.3.0"
   systemId: TN-BRAND-111
   ssot: https://tonenote.chendahuang.com
-  contentHash: "51220c9984126048"
+  contentHash: "dffb68a5e040ea14"
   syncScript: scripts/tone.mjs
   compatibility: Node 18+ CLI; CDP Node 22+ & Chrome
 ---
@@ -20,7 +20,7 @@ metadata:
 ## 0. Supreme Design Principles (P0 — Always Obey)
 > Simple, not simplistic; restrained, not loud (简约不简单，克制不放肆).
 - **P0-01** Cut extras. **P0-02** 1 concern. **P0-03** Essential first; silent defaults.
-- **P0-04** Space>cards; solid-first UI, `.tone-glass-media` only over media; G² `superellipse(1.75)`/`--tone-radius-pill` `superellipse(1.06)`/`round`.
+- **P0-04** Space>cards; opaque paper + overlay Liquid Glass (`.tone-glass-bar`/`floating`/`pill-active`); G² `superellipse(1.75)`/`--tone-radius-pill` `superellipse(1.06)`/`round`.
 - **P0-05** 1 CTA; 90/9/1; no glow. **P0-06** Icon first (`aria-label`). **P0-07** No filler/`Acme`; `<Verb> <Obj>`.
 - *P1: **P1-08** `⌘K`/`Esc`/`Delete`≠`Remove`; **P1-09** `<=250ms`/top-align/`tabular-nums`; **P1-10** Undo; **P1-11** AA/`>=12px`/400-600/`.tone-focus`/`44px`/`16px`/IME* (`TONE-001`–`TONE-024`,`VIS`/`MOT`).
 

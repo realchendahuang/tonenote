@@ -120,9 +120,9 @@ export const TONE_STYLE_SLICE_SPECS: readonly ToneStyleSliceSpec[] = [
     sourceFile: "03-surfaces-glass.css",
     url: "/packs/tone/styles/03-surfaces-glass.css",
     purpose:
-      "Solid-first overlay surfaces (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) & media-only frosted glass (.tone-glass-media).",
+      "Pure-CSS Overlay-Only Liquid Glass (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) with G² Fresnel rims & 4-stop clarity.",
     whenToLoad:
-      "Styling opaque sticky bars, overlays, active switcher capsules, or small frosted controls directly over photos/video.",
+      "Styling translucent sticky bars, floating overlays, active liquid droplet capsules, or edge-feathered chrome.",
   },
   {
     id: "04-controls-tactile",
@@ -285,6 +285,16 @@ export function renderGeneratedTokensCss(): string {
     .map((key) => {
       const lc = glL.clarity[key];
       const dc = glD.clarity[key];
+      const darkBlurLines = [
+        dc.barBlur !== lc.barBlur ? `  --tone-glass-bar-blur: ${dc.barBlur};` : null,
+        dc.blur !== lc.blur ? `  --tone-glass-blur: ${dc.blur};` : null,
+        dc.blurClear !== lc.blurClear ? `  --tone-glass-blur-clear: ${dc.blurClear};` : null,
+        dc.floatingBlur !== lc.floatingBlur
+          ? `  --tone-glass-floating-blur: ${dc.floatingBlur};`
+          : null,
+        dc.mediaBlur !== lc.mediaBlur ? `  --tone-glass-media-blur: ${dc.mediaBlur};` : null,
+        dc.pillBlur !== lc.pillBlur ? `  --tone-glass-pill-blur: ${dc.pillBlur};` : null,
+      ].filter((line): line is string => line !== null);
       return `[data-tone-glass-clarity="${key}"] {
   --tone-glass-bg: ${lc.bg};
   --tone-glass-bg-clear: ${lc.bgClear};
@@ -292,15 +302,18 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-floating-bg: ${lc.floatingBg};
   --tone-glass-bar-bg: ${lc.barBg};
   --tone-glass-media-bg: ${lc.mediaBg};
+  --tone-glass-pill-bg: ${lc.pillBg};
   --tone-glass-bar-blur: ${lc.barBlur};
   --tone-glass-bar-saturate: ${lc.saturate};
   --tone-glass-blur: ${lc.blur};
   --tone-glass-blur-clear: ${lc.blurClear};
   --tone-glass-floating-blur: ${lc.floatingBlur};
   --tone-glass-media-blur: ${lc.mediaBlur};
+  --tone-glass-pill-blur: ${lc.pillBlur};
   --tone-glass-saturate: ${lc.saturate};
   --tone-glass-floating-saturate: ${lc.saturate};
   --tone-glass-media-saturate: ${lc.mediaSaturate};
+  --tone-glass-pill-saturate: ${lc.pillSaturate};
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -317,10 +330,12 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-floating-bg: ${dc.floatingBg};
   --tone-glass-bar-bg: ${dc.barBg};
   --tone-glass-media-bg: ${dc.mediaBg};
+  --tone-glass-pill-bg: ${dc.pillBg};${darkBlurLines.length > 0 ? `\n${darkBlurLines.join("\n")}` : ""}
   --tone-glass-bar-saturate: ${dc.saturate};
   --tone-glass-saturate: ${dc.saturate};
   --tone-glass-floating-saturate: ${dc.saturate};
   --tone-glass-media-saturate: ${dc.mediaSaturate};
+  --tone-glass-pill-saturate: ${dc.pillSaturate};
 }`;
     })
     .join("\n\n");
@@ -728,7 +743,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-sheet-handle-h: 4px;
   --tone-keyboard-inset: 0px;
 
-  /* 15. Achromatic 3-Primitive Overlay Glass Tokens (Single-Source from glass.ts) */
+  /* 15. Pure-CSS Overlay-Only Liquid Glass Tokens (Single-Source from glass.ts) */
   --tone-blur-edge-sm: 8px;
   --tone-blur-edge-md: 16px;
   --tone-blur-edge-lg: 28px;
@@ -749,6 +764,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-brightness: ${glL.brightness};
   --tone-glass-contrast: ${glL.contrast};
   --tone-glass-border: ${glL.border};
+  --tone-glass-edge-outer: ${glL.edgeOuter};
   --tone-glass-specular: ${glL.specular};
   --tone-glass-specular-mid: ${glL.specularMid};
   --tone-glass-specular-bottom: ${glL.specularBottom};
@@ -764,7 +780,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-pill-saturate: ${glL.pillSaturate};
   --tone-glass-dialog-shadow: ${glL.dialogShadow};
 
-  /* Floating Overlay Chrome Primitive (.tone-glass-floating) */
+  /* Floating Overlay Liquid Glass Primitive (.tone-glass-floating) */
   --tone-glass-floating-bg: ${glL.floating.bg};
   --tone-glass-floating-fill: ${glL.floating.fill};
   --tone-glass-floating-blur: ${glL.floating.blur};
@@ -772,7 +788,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-floating-border: ${glL.floating.border};
   --tone-glass-floating-shadow: ${glL.floating.shadow};
 
-  /* Optional Media-Only Frosted Glass Primitive (.tone-glass-media) */
+  /* Unified Media Alias Tokens (.tone-glass-media mirrors .tone-glass-floating 1:1) */
   --tone-glass-media-bg: ${glL.media.bg};
   --tone-glass-media-border: ${glL.media.border};
   --tone-glass-media-blur: ${glL.media.blur};
@@ -997,6 +1013,7 @@ ${DARK_SELECTORS} {
   --tone-glass-brightness: ${glD.brightness};
   --tone-glass-contrast: ${glD.contrast};
   --tone-glass-border: ${glD.border};
+  --tone-glass-edge-outer: ${glD.edgeOuter};
   --tone-glass-specular: ${glD.specular};
   --tone-glass-specular-mid: ${glD.specularMid};
   --tone-glass-specular-bottom: ${glD.specularBottom};
@@ -1020,7 +1037,7 @@ ${DARK_SELECTORS} {
   --tone-glass-floating-border: ${glD.floating.border};
   --tone-glass-floating-shadow: ${glD.floating.shadow};
 
-  /* Dark Optional Media-Only Frosted Glass Primitive (.tone-glass-media) */
+  /* Dark Unified Media Alias Tokens (.tone-glass-media mirrors .tone-glass-floating 1:1) */
   --tone-glass-media-bg: ${glD.media.bg};
   --tone-glass-media-border: ${glD.media.border};
   --tone-glass-media-blur: ${glD.media.blur};
@@ -1291,15 +1308,17 @@ const TOKEN_SLICE_META: Readonly<
     },
   },
   glass: {
-    title: "Solid-First Surfaces & Media Glass",
+    title: "Pure-CSS Overlay-Only Liquid Glass",
     headerNote:
-      "Solid-first UI: .tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active stay opaque paper; frosted .tone-glass-media is strictly for small controls/badges over photos/video.",
+      "Pure-CSS Overlay-Only Liquid Glass (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) with 4-stop clarity, G² Fresnel rims & automatic solid fallback; layout cards stay opaque paper.",
     prefixes: ["--tone-glass-", "--tone-blur-edge-"],
-    whenToLoad: "Opaque overlays/bars/pills or media-only frosted badges over photos/video.",
+    whenToLoad:
+      "Translucent sticky bars, floating overlays, active droplet pills & 4-stop clarity.",
     contract: {
-      solidPrimitives: ".tone-glass-bar | .tone-glass-floating | .tone-glass-pill-active",
-      mediaFrost: ".tone-glass-media (photos/maps/video only)",
-      solidFallback: "var(--tone-bg-popover) / var(--tone-bg-surface)",
+      primitives: ".tone-glass-bar | .tone-glass-floating | .tone-glass-pill-active",
+      clarityStops: "clear | regular | frosted | tinted (via data-tone-glass-clarity)",
+      solidFallback:
+        'data-tone-surface="solid" / prefers-reduced-transparency -> var(--tone-bg-popover)',
     },
   },
   motion: {
@@ -1449,6 +1468,16 @@ function renderCompactGlassClarityCss(): string {
     .map((key) => {
       const lc = glL.clarity[key];
       const dc = glD.clarity[key];
+      const darkBlurLines = [
+        dc.barBlur !== lc.barBlur ? `  --tone-glass-bar-blur: ${dc.barBlur};` : null,
+        dc.blur !== lc.blur ? `  --tone-glass-blur: ${dc.blur};` : null,
+        dc.blurClear !== lc.blurClear ? `  --tone-glass-blur-clear: ${dc.blurClear};` : null,
+        dc.floatingBlur !== lc.floatingBlur
+          ? `  --tone-glass-floating-blur: ${dc.floatingBlur};`
+          : null,
+        dc.mediaBlur !== lc.mediaBlur ? `  --tone-glass-media-blur: ${dc.mediaBlur};` : null,
+        dc.pillBlur !== lc.pillBlur ? `  --tone-glass-pill-blur: ${dc.pillBlur};` : null,
+      ].filter((line): line is string => line !== null);
       return `[data-tone-glass-clarity="${key}"] {
   --tone-glass-bg: ${lc.bg};
   --tone-glass-bg-clear: ${lc.bgClear};
@@ -1456,15 +1485,18 @@ function renderCompactGlassClarityCss(): string {
   --tone-glass-floating-bg: ${lc.floatingBg};
   --tone-glass-bar-bg: ${lc.barBg};
   --tone-glass-media-bg: ${lc.mediaBg};
+  --tone-glass-pill-bg: ${lc.pillBg};
   --tone-glass-bar-blur: ${lc.barBlur};
   --tone-glass-bar-saturate: ${lc.saturate};
   --tone-glass-blur: ${lc.blur};
   --tone-glass-blur-clear: ${lc.blurClear};
   --tone-glass-floating-blur: ${lc.floatingBlur};
   --tone-glass-media-blur: ${lc.mediaBlur};
+  --tone-glass-pill-blur: ${lc.pillBlur};
   --tone-glass-saturate: ${lc.saturate};
   --tone-glass-floating-saturate: ${lc.saturate};
   --tone-glass-media-saturate: ${lc.mediaSaturate};
+  --tone-glass-pill-saturate: ${lc.pillSaturate};
 }
 ${darkWhere} [data-tone-glass-clarity="${key}"],
 ${darkWhere}[data-tone-glass-clarity="${key}"] {
@@ -1474,10 +1506,12 @@ ${darkWhere}[data-tone-glass-clarity="${key}"] {
   --tone-glass-floating-bg: ${dc.floatingBg};
   --tone-glass-bar-bg: ${dc.barBg};
   --tone-glass-media-bg: ${dc.mediaBg};
+  --tone-glass-pill-bg: ${dc.pillBg};${darkBlurLines.length > 0 ? `\n${darkBlurLines.join("\n")}` : ""}
   --tone-glass-bar-saturate: ${dc.saturate};
   --tone-glass-saturate: ${dc.saturate};
   --tone-glass-floating-saturate: ${dc.saturate};
   --tone-glass-media-saturate: ${dc.mediaSaturate};
+  --tone-glass-pill-saturate: ${dc.pillSaturate};
 }`;
     })
     .join("\n\n");
@@ -1610,6 +1644,7 @@ export function renderToneTokenSlices(): Record<ToneTokenSliceId, ToneTokenSlice
               blurClear: TONE_GLASS_SCHEMA.light.clarity.clear.blurClear,
               floatingBlur: TONE_GLASS_SCHEMA.light.clarity.clear.floatingBlur,
               mediaBlur: TONE_GLASS_SCHEMA.light.clarity.clear.mediaBlur,
+              pillBlur: TONE_GLASS_SCHEMA.light.clarity.clear.pillBlur,
             },
             frosted: {
               barBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.barBlur,
@@ -1617,6 +1652,7 @@ export function renderToneTokenSlices(): Record<ToneTokenSliceId, ToneTokenSlice
               blurClear: TONE_GLASS_SCHEMA.light.clarity.frosted.blurClear,
               floatingBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.floatingBlur,
               mediaBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.mediaBlur,
+              pillBlur: TONE_GLASS_SCHEMA.light.clarity.frosted.pillBlur,
             },
             tinted: {
               barBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.barBlur,
@@ -1624,6 +1660,7 @@ export function renderToneTokenSlices(): Record<ToneTokenSliceId, ToneTokenSlice
               blurClear: TONE_GLASS_SCHEMA.light.clarity.tinted.blurClear,
               floatingBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.floatingBlur,
               mediaBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.mediaBlur,
+              pillBlur: TONE_GLASS_SCHEMA.light.clarity.tinted.pillBlur,
             },
           },
         },

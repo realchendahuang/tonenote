@@ -369,7 +369,7 @@ const dict: ContentDictionary = {
   "Media glass stop": "媒體毛玻璃檔位",
   "Clear\u0000清透": "清透",
   Regular: "標準",
-  Frosted: "霧面",
+  Frosted: "磨砂",
   Solid: "實底",
   "Drag the pill over the photo": "可拖曳膠囊觀察照片透景",
   "Optics Layer": "光學圖層",
@@ -939,6 +939,15 @@ const dict: ContentDictionary = {
   "Plain text copied by the inline copy button.": "啟用一鍵複製按鈕並指定要複製的純文字。",
   "When false the shimmer settles into static muted ink.":
     "為 false 時，微光會停止並回到靜態的柔和墨色。",
+  "Liquid Glass": "液態玻璃",
+  "Glass clarity": "玻璃通透度",
+  Tinted: "柔霧",
+  "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
+    "統一液態玻璃層級：吸頂導覽列（bar）或懸浮浮層（floating）。",
+  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
+    "四檔單調通透度預設（清透 10px／標準 20px／磨砂 26px／柔霧 32px）。",
+  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
+    "膠囊通透度檔位，省略時自動繼承外層 data-tone-glass-clarity。",
 };
 
 export default dict;

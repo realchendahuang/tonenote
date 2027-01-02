@@ -1,20 +1,24 @@
 /**
- * Tone UI — Solid-First Surfaces & Media-Only Frosted Glass Schema
+ * Tone UI — Single-Source Unified Pure-CSS Liquid Glass & Clarity Preset Schema
  *
- * Unified P0-04 Contract:
- *   - Default UI stays strictly opaque solid paper:
- *     1. `.tone-glass-bar`         — Sticky headers & structural chrome bars (solid --tone-bg)
- *     2. `.tone-glass-floating`    — Dialogs, popovers, menus, docks & toasts (solid --tone-bg-popover)
- *     3. `.tone-glass-pill-active` — Horizontal switcher active capsule (solid paper chip)
- *   - Frosted Glass (`.tone-glass-media`) is strictly reserved for small controls/badges
- *     floating directly over photography, maps, video, or rich imagery.
+ * Unified Overlay-Only Liquid Glass Contract:
+ *   - Static layout surfaces (`.tone-card`, inputs, tables, canvases) stay strictly opaque paper (`0px` blur).
+ *   - All overlays, sticky chrome bars & active droplet pills share ONE unified Pure-CSS Liquid Glass engine:
+ *     1. `.tone-glass-bar`         — Translucent sticky headers & structural chrome bars (zero top glare)
+ *     2. `.tone-glass-floating`    — Dialogs, popovers, menus, docks, pills & toasts (`.tone-glass-media` alias)
+ *     3. `.tone-glass-pill-active` — Airy liquid droplet active capsule inside tabs/segmented controls
  *
- * Dark polarity & media invariants (compile-time enforced by validate.ts):
+ * 4-Stop Optical Clarity Ladder (monotonic alpha & blur across `clear < regular < frosted < tinted`):
+ *   - `clear`:   Light 0.34 / 10px (bar 0.42 / 10px) · Dark 0.36 / 10px (bar 0.42 / 10px)
+ *   - `regular`: Light 0.68 / 20px (bar 0.74 / 18px) · Dark 0.72 / 20px (bar 0.76 / 18px)
+ *   - `frosted`: Light 0.82 / 26px (bar 0.84 / 24px) · Dark 0.84 / 26px (bar 0.84 / 24px)
+ *   - `tinted`:  Light 0.90 / 32px (bar 0.92 / 30px) · Dark 0.92 / 32px (bar 0.92 / 30px)
+ *
+ * Dark polarity & clarity invariants (compile-time enforced by validate.ts):
  * - brightness MUST equal "1" (zero dark lift)
  * - every dark fill gradient top white alpha MUST be <= 0.06 (zero glare band)
  * - every dark saturate (base, bar, pill, floating, media, clarity) MUST be <= 150%
- * - ALL media glass states (regular + clear/frosted/tinted) stay genuinely translucent & readable
- *   (light alpha 0.35–0.72, dark alpha 0.35–0.68, mediaBlur >= 10px, strictly monotonic ladder)
+ * - `media` fields mirror `floating` 1:1 so `.tone-glass-media` stays a seamless alias
  */
 
 export interface ToneGlassClarityPreset {
@@ -24,23 +28,26 @@ export interface ToneGlassClarityPreset {
   floatingBg: string;
   barBg: string;
   mediaBg: string;
+  pillBg: string;
   barBlur: string;
   blur: string;
   blurClear: string;
   floatingBlur: string;
   mediaBlur: string;
+  pillBlur: string;
   saturate: string;
   mediaSaturate: string;
+  pillSaturate: string;
 }
 
 export const TONE_GLASS_SCHEMA = {
   light: {
-    bg: "rgba(255, 255, 255, 0.76)",
+    bg: "rgba(255, 255, 255, 0.68)",
     bgClear: "rgba(255, 255, 255, 0.34)",
-    bgElevated: "rgba(255, 255, 255, 0.88)",
-    barBg: "rgba(255, 255, 255, 0.84)",
+    bgElevated: "rgba(255, 255, 255, 0.82)",
+    barBg: "rgba(255, 255, 255, 0.74)",
     barBlur: "18px",
-    barSaturate: "140%",
+    barSaturate: "155%",
     barBorder: "var(--tone-rail)",
     barShadow: "0 1px 0 rgba(9, 9, 11, 0.04)",
     fill: "linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 76%, rgba(255, 255, 255, 0.18) 100%)",
@@ -48,12 +55,13 @@ export const TONE_GLASS_SCHEMA = {
       "linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 76%, rgba(255, 255, 255, 0.14) 100%)",
     fillElevated:
       "linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.12) 44%, rgba(255, 255, 255, 0.02) 76%, rgba(255, 255, 255, 0.22) 100%)",
-    blur: "14px",
-    blurClear: "4px",
-    saturate: "150%",
+    blur: "20px",
+    blurClear: "10px",
+    saturate: "175%",
     brightness: "1.02",
     contrast: "1.01",
     border: "rgba(9, 9, 11, 0.08)",
+    edgeOuter: "rgba(9, 9, 11, 0.08)",
     specular: "rgba(255, 255, 255, 0.92)",
     specularMid: "rgba(255, 255, 255, 0.22)",
     specularBottom: "rgba(255, 255, 255, 0.62)",
@@ -72,10 +80,10 @@ export const TONE_GLASS_SCHEMA = {
     pillSaturate: "195%",
     dialogShadow: "0 18px 42px -10px rgba(9, 9, 11, 0.12), 0 3px 8px -2px rgba(9, 9, 11, 0.05)",
     floating: {
-      bg: "rgba(255, 255, 255, 0.88)",
+      bg: "rgba(255, 255, 255, 0.68)",
       fill: "var(--tone-glass-fill)",
-      blur: "24px",
-      saturate: "165%",
+      blur: "20px",
+      saturate: "175%",
       border: "rgba(9, 9, 11, 0.08)",
       shadow:
         "inset 0 1px 0 0 rgba(255, 255, 255, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.28), var(--tone-glass-dialog-shadow)",
@@ -87,65 +95,75 @@ export const TONE_GLASS_SCHEMA = {
       shadow: "0 1px 4px -1px rgba(9, 9, 11, 0.05)",
     },
     media: {
-      bg: "rgba(255, 255, 255, 0.66)",
-      border: "rgba(9, 9, 11, 0.14)",
-      blur: "16px",
-      saturate: "145%",
-      shadow: "0 4px 16px -4px rgba(9, 9, 11, 0.14), 0 1px 3px rgba(9, 9, 11, 0.08)",
+      bg: "rgba(255, 255, 255, 0.68)",
+      border: "rgba(9, 9, 11, 0.08)",
+      blur: "20px",
+      saturate: "175%",
+      shadow:
+        "inset 0 1px 0 0 rgba(255, 255, 255, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.28), var(--tone-glass-dialog-shadow)",
     },
     clarity: {
       clear: {
-        bg: "rgba(255, 255, 255, 0.21)",
-        bgClear: "rgba(255, 255, 255, 0.16)",
-        bgElevated: "rgba(255, 255, 255, 0.33)",
+        bg: "rgba(255, 255, 255, 0.34)",
+        bgClear: "rgba(255, 255, 255, 0.22)",
+        bgElevated: "rgba(255, 255, 255, 0.44)",
         floatingBg: "rgba(255, 255, 255, 0.34)",
-        barBg: "rgba(255, 255, 255, 0.34)",
-        mediaBg: "rgba(255, 255, 255, 0.42)",
+        barBg: "rgba(255, 255, 255, 0.42)",
+        mediaBg: "rgba(255, 255, 255, 0.34)",
+        pillBg: "rgba(255, 255, 255, 0.34)",
         barBlur: "10px",
-        blur: "8px",
-        blurClear: "4px",
+        blur: "10px",
+        blurClear: "6px",
         floatingBlur: "10px",
-        mediaBlur: "12px",
-        saturate: "179%",
-        mediaSaturate: "135%",
+        mediaBlur: "10px",
+        pillBlur: "6px",
+        saturate: "185%",
+        mediaSaturate: "185%",
+        pillSaturate: "185%",
       },
       frosted: {
-        bg: "rgba(255, 255, 255, 0.63)",
-        bgClear: "rgba(255, 255, 255, 0.48)",
-        bgElevated: "rgba(255, 255, 255, 0.75)",
-        floatingBg: "rgba(255, 255, 255, 0.91)",
-        barBg: "rgba(255, 255, 255, 0.76)",
-        mediaBg: "rgba(255, 255, 255, 0.7)",
+        bg: "rgba(255, 255, 255, 0.82)",
+        bgClear: "rgba(255, 255, 255, 0.64)",
+        bgElevated: "rgba(255, 255, 255, 0.88)",
+        floatingBg: "rgba(255, 255, 255, 0.82)",
+        barBg: "rgba(255, 255, 255, 0.84)",
+        mediaBg: "rgba(255, 255, 255, 0.82)",
+        pillBg: "rgba(255, 255, 255, 0.74)",
         barBlur: "24px",
-        blur: "20px",
-        blurClear: "12px",
+        blur: "26px",
+        blurClear: "16px",
         floatingBlur: "26px",
-        mediaBlur: "22px",
-        saturate: "203%",
-        mediaSaturate: "155%",
+        mediaBlur: "26px",
+        pillBlur: "14px",
+        saturate: "195%",
+        mediaSaturate: "195%",
+        pillSaturate: "195%",
       },
       tinted: {
-        bg: "rgba(255, 255, 255, 0.8)",
-        bgClear: "rgba(255, 255, 255, 0.7)",
-        bgElevated: "rgba(255, 255, 255, 0.9)",
-        floatingBg: "rgba(255, 255, 255, 0.95)",
+        bg: "rgba(255, 255, 255, 0.90)",
+        bgClear: "rgba(255, 255, 255, 0.78)",
+        bgElevated: "rgba(255, 255, 255, 0.94)",
+        floatingBg: "rgba(255, 255, 255, 0.90)",
         barBg: "rgba(255, 255, 255, 0.92)",
-        mediaBg: "rgba(255, 255, 255, 0.72)",
+        mediaBg: "rgba(255, 255, 255, 0.90)",
+        pillBg: "rgba(255, 255, 255, 0.86)",
         barBlur: "30px",
-        blur: "26px",
-        blurClear: "18px",
-        floatingBlur: "30px",
-        mediaBlur: "26px",
-        saturate: "176%",
-        mediaSaturate: "140%",
+        blur: "32px",
+        blurClear: "22px",
+        floatingBlur: "32px",
+        mediaBlur: "32px",
+        pillBlur: "18px",
+        saturate: "175%",
+        mediaSaturate: "175%",
+        pillSaturate: "175%",
       },
     } satisfies Record<"clear" | "frosted" | "tinted", ToneGlassClarityPreset>,
   },
   dark: {
-    bg: "rgba(20, 20, 22, 0.74)",
-    bgClear: "rgba(20, 20, 22, 0.4)",
-    bgElevated: "rgba(30, 30, 34, 0.84)",
-    barBg: "rgba(10, 10, 11, 0.82)",
+    bg: "rgba(22, 22, 26, 0.72)",
+    bgClear: "rgba(20, 20, 24, 0.36)",
+    bgElevated: "rgba(28, 28, 32, 0.84)",
+    barBg: "rgba(14, 14, 16, 0.76)",
     barBlur: "18px",
     barSaturate: "140%",
     barBorder: "var(--tone-rail)",
@@ -155,12 +173,13 @@ export const TONE_GLASS_SCHEMA = {
       "linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 38%, rgba(255, 255, 255, 0) 100%)",
     fillElevated:
       "linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 38%, rgba(255, 255, 255, 0) 100%)",
-    blur: "14px",
-    blurClear: "4px",
-    saturate: "140%",
+    blur: "20px",
+    blurClear: "10px",
+    saturate: "145%",
     brightness: "1",
     contrast: "1.01",
-    border: "rgba(255, 255, 255, 0.13)",
+    border: "rgba(255, 255, 255, 0.14)",
+    edgeOuter: "rgba(255, 255, 255, 0.14)",
     specular: "rgba(255, 255, 255, 0.24)",
     specularMid: "rgba(255, 255, 255, 0.06)",
     specularBottom: "rgba(255, 255, 255, 0.1)",
@@ -179,9 +198,9 @@ export const TONE_GLASS_SCHEMA = {
     pillSaturate: "148%",
     dialogShadow: "0 18px 44px -10px rgba(0, 0, 0, 0.48), 0 4px 12px -2px rgba(0, 0, 0, 0.28)",
     floating: {
-      bg: "rgba(24, 24, 27, 0.9)",
+      bg: "rgba(22, 22, 26, 0.72)",
       fill: "var(--tone-glass-fill)",
-      blur: "24px",
+      blur: "20px",
       saturate: "145%",
       border: "rgba(255, 255, 255, 0.14)",
       shadow:
@@ -194,57 +213,67 @@ export const TONE_GLASS_SCHEMA = {
       shadow: "0 4px 12px -4px rgba(0, 0, 0, 0.42)",
     },
     media: {
-      bg: "rgba(18, 18, 20, 0.64)",
-      border: "rgba(255, 255, 255, 0.22)",
-      blur: "16px",
-      saturate: "140%",
-      shadow: "0 6px 20px -4px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.24)",
+      bg: "rgba(22, 22, 26, 0.72)",
+      border: "rgba(255, 255, 255, 0.14)",
+      blur: "20px",
+      saturate: "145%",
+      shadow:
+        "inset 0 1px 0 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.05), var(--tone-glass-dialog-shadow)",
     },
     clarity: {
       clear: {
-        bg: "rgba(18, 18, 20, 0.19)",
-        bgClear: "rgba(18, 18, 20, 0.15)",
-        bgElevated: "rgba(30, 30, 34, 0.34)",
-        floatingBg: "rgba(22, 22, 25, 0.36)",
-        barBg: "rgba(10, 10, 11, 0.38)",
-        mediaBg: "rgba(18, 18, 20, 0.42)",
+        bg: "rgba(20, 20, 24, 0.36)",
+        bgClear: "rgba(20, 20, 24, 0.24)",
+        bgElevated: "rgba(28, 28, 32, 0.46)",
+        floatingBg: "rgba(20, 20, 24, 0.36)",
+        barBg: "rgba(12, 12, 14, 0.42)",
+        mediaBg: "rgba(20, 20, 24, 0.36)",
+        pillBg: "rgba(255, 255, 255, 0.06)",
         barBlur: "10px",
-        blur: "8px",
-        blurClear: "4px",
+        blur: "10px",
+        blurClear: "6px",
         floatingBlur: "10px",
-        mediaBlur: "12px",
-        saturate: "130%",
-        mediaSaturate: "130%",
+        mediaBlur: "10px",
+        pillBlur: "6px",
+        saturate: "138%",
+        mediaSaturate: "138%",
+        pillSaturate: "138%",
       },
       frosted: {
-        bg: "rgba(18, 18, 20, 0.58)",
-        bgClear: "rgba(18, 18, 20, 0.46)",
-        bgElevated: "rgba(30, 30, 34, 0.76)",
-        floatingBg: "rgba(24, 24, 27, 0.93)",
-        barBg: "rgba(10, 10, 11, 0.76)",
-        mediaBg: "rgba(18, 18, 20, 0.66)",
+        bg: "rgba(22, 22, 26, 0.84)",
+        bgClear: "rgba(22, 22, 26, 0.66)",
+        bgElevated: "rgba(30, 30, 34, 0.90)",
+        floatingBg: "rgba(22, 22, 26, 0.84)",
+        barBg: "rgba(14, 14, 16, 0.84)",
+        mediaBg: "rgba(22, 22, 26, 0.84)",
+        pillBg: "rgba(36, 36, 40, 0.68)",
         barBlur: "24px",
-        blur: "20px",
-        blurClear: "12px",
+        blur: "26px",
+        blurClear: "16px",
         floatingBlur: "26px",
-        mediaBlur: "22px",
-        saturate: "145%",
-        mediaSaturate: "145%",
+        mediaBlur: "26px",
+        pillBlur: "14px",
+        saturate: "148%",
+        mediaSaturate: "148%",
+        pillSaturate: "148%",
       },
       tinted: {
-        bg: "rgba(18, 18, 20, 0.75)",
-        bgClear: "rgba(18, 18, 20, 0.68)",
-        bgElevated: "rgba(30, 30, 34, 0.88)",
-        floatingBg: "rgba(24, 24, 27, 0.96)",
-        barBg: "rgba(10, 10, 11, 0.9)",
-        mediaBg: "rgba(18, 18, 20, 0.68)",
+        bg: "rgba(22, 22, 26, 0.92)",
+        bgClear: "rgba(22, 22, 26, 0.78)",
+        bgElevated: "rgba(30, 30, 34, 0.95)",
+        floatingBg: "rgba(22, 22, 26, 0.92)",
+        barBg: "rgba(14, 14, 16, 0.92)",
+        mediaBg: "rgba(22, 22, 26, 0.92)",
+        pillBg: "rgba(36, 36, 40, 0.82)",
         barBlur: "30px",
-        blur: "26px",
-        blurClear: "18px",
-        floatingBlur: "30px",
-        mediaBlur: "26px",
-        saturate: "135%",
-        mediaSaturate: "135%",
+        blur: "32px",
+        blurClear: "22px",
+        floatingBlur: "32px",
+        mediaBlur: "32px",
+        pillBlur: "18px",
+        saturate: "140%",
+        mediaSaturate: "140%",
+        pillSaturate: "140%",
       },
     } satisfies Record<"clear" | "frosted" | "tinted", ToneGlassClarityPreset>,
   },

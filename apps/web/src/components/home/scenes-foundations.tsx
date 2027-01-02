@@ -571,7 +571,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
  * ========================================================================== */
 
 type LensAnchor = "01" | "02" | "03";
-type GlassStageClarity = Extract<ToneGlassClarity, "clear" | "regular" | "frosted">;
+type GlassStageClarity = ToneGlassClarity;
 
 const REFRACTION_STRIPS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -858,12 +858,11 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
           >
             <ToneGlass
               tier="floating"
-              media
+              clarity={clarity}
               interactive
               glintMode="both"
-              data-tone-glass-clarity={clarity}
               data-tone-glass-radius={lensExpanded ? undefined : "pill"}
-              className="overflow-hidden rounded-[inherit] border-[var(--tone-glass-media-border)]"
+              className="overflow-hidden rounded-[inherit]"
             >
               <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <GripVertical
@@ -954,9 +953,10 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               setClarity(next);
             }}
             options={[
-              { value: "clear", label: t("澄透", "Clear") },
+              { value: "clear", label: t("清透", "Clear") },
               { value: "regular", label: t("标准", "Regular") },
-              { value: "frosted", label: t("雾面", "Frosted") },
+              { value: "frosted", label: t("磨砂", "Frosted") },
+              { value: "tinted", label: t("柔雾", "Tinted") },
             ]}
           />
 

@@ -418,6 +418,11 @@ const dict: ContentDictionary = {
   "Reference Endpoints": "参照エンドポイント",
   Guidelines: "ガイドライン",
   "Switch recommended and avoid": "推奨と非推奨を切り替え",
+  "Opaque paper & overlay glass": "不透明ペーパーとオーバーレイ液状ガラス",
+  "Group with space and alignment; keep paper surfaces opaque and reserve Liquid Glass for floating chrome and overlays.":
+    "余白と整列で階層を示し、ペーパー面は不透明を保ちつつ、リキッドグラスは浮かぶクロームとオーバーレイのみに留めます。",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, keep cards, tables, and fields cleanly opaque paper, and reserve unified Liquid Glass strictly for floating bars, overlays, and glass pills.":
+    "枠線ボックスの入れ子は画面を細切れのノイズにします。余計な装飾を削り、カード・テーブル・入力欄は清潔な不透明ペーパーに保ち、統一されたリキッドグラスは浮遊バー・オーバーレイ・ガラスピルのみに限定します。",
 };
 
 export default dict;

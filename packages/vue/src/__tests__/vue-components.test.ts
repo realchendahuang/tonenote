@@ -124,10 +124,33 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     expect(glass.classes()).toContain("tone-glass-floating");
     expect(glass.classes()).not.toContain("tone-glass");
     expect(glass.attributes("data-tone-glass")).toBe("floating");
+    expect(glass.attributes("data-tone-glass-surface")).toBe("true");
+    expect(glass.attributes("data-tone-glass-radius")).toBe("lg");
+    expect(glass.attributes("data-tone-glass-clarity")).toBeUndefined();
+
+    const glassClearPill = mount(ToneGlass, {
+      props: { tier: "floating", clarity: "clear", rounded: "pill", interactive: true },
+      slots: { default: "Glass Pill" },
+    });
+    expect(glassClearPill.classes()).toContain("tone-glass-floating");
+    expect(glassClearPill.classes()).toContain("tone-glass-interactive");
+    expect(glassClearPill.attributes("data-tone-glass-clarity")).toBe("clear");
+    expect(glassClearPill.attributes("data-tone-glass-radius")).toBe("pill");
+
+    const glassCompatMedia = mount(ToneGlass, {
+      props: { media: true, clarity: "frosted" },
+      slots: { default: "Compat Media" },
+    });
+    expect(glassCompatMedia.classes()).toContain("tone-glass-floating");
+    expect(glassCompatMedia.classes()).not.toContain("tone-glass-media");
+    expect(glassCompatMedia.attributes("data-tone-glass-surface")).toBe("true");
+    expect(glassCompatMedia.attributes("data-tone-glass-clarity")).toBe("frosted");
+    expect(glassCompatMedia.attributes("data-tone-glass-mode")).toBe("media");
 
     const glassBar = mount(ToneGlass, { props: { tier: "bar" }, slots: { default: "Top Bar" } });
     expect(glassBar.classes()).toContain("tone-glass-bar");
     expect(glassBar.classes()).not.toContain("tone-glass");
+    expect(glassBar.attributes("data-tone-glass-surface")).toBe("true");
 
     const collapse = mount(ToneCollapse, { props: { open: true }, slots: { default: "Expanded" } });
     expect(collapse.attributes("data-state")).toBe("open");

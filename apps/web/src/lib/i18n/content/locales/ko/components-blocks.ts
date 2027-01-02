@@ -977,6 +977,15 @@ const dict: ContentDictionary = {
   "Plain text copied by the inline copy button.": "인라인 복사 버튼으로 복사되는 일반 텍스트.",
   "When false the shimmer settles into static muted ink.":
     "false이면 시머가 멈추고 정적인 뮤트 잉크로 표시됩니다.",
+  "Liquid Glass": "리퀴드 글래스",
+  "Glass clarity": "글래스 선명도",
+  Tinted: "틴트",
+  "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
+    "통합 리퀴드 글래스 계층: 스티키 크롬 바 또는 플로팅 오버레이.",
+  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
+    "4단계 단조 선명도 프리셋(clear 10px, regular 20px, frosted 26px, tinted 32px).",
+  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
+    "필 선명도 단계이며 생략 시 상위 data-tone-glass-clarity를 자동 상속합니다.",
 };
 
 export default dict;

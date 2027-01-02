@@ -57,9 +57,9 @@ export function SpaceAndMaterialDemo({ locale }: { locale: Locale }) {
             />
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-start">
               <ToneGlass
-                media
+                clarity="clear"
                 rounded="pill"
-                className="inline-flex items-center gap-1.5 border-[var(--tone-glass-media-border)] px-3 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
               >
                 <MapPin
                   size={12}

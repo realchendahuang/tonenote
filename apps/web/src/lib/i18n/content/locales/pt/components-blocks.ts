@@ -990,6 +990,15 @@ const dict: ContentDictionary = {
     "Texto simples copiado pelo botão de cópia em linha.",
   "When false the shimmer settles into static muted ink.":
     "Quando false, o shimmer se acalma em tinta atenuada estática.",
+  "Liquid Glass": "Liquid Glass",
+  "Glass clarity": "Clareza do vidro",
+  Tinted: "Matizado",
+  "Unified Liquid Glass tier: sticky chrome bar or floating overlay.":
+    "Camada Liquid Glass unificada: barra fixa ou overlay flutuante.",
+  "Four monotonic clarity stops (clear 10px, regular 20px, frosted 26px, tinted 32px).":
+    "Quatro níveis monotônicos de clareza (clear 10 px, regular 20 px, frosted 26 px, tinted 32 px).",
+  "Pill clarity stop; inherits ancestor data-tone-glass-clarity when omitted.":
+    "Nível de clareza da pílula; herda data-tone-glass-clarity do ancestral quando omitido.",
 };
 
 export default dict;
