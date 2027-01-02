@@ -205,7 +205,7 @@ const POPUP_STAGE_SLUGS = new Set([
 
 /**
  * Shared AI-Native detail view for `/components/$name` and `/patterns/$name`:
- * Title -> Pure Interactive Preview Stage -> One-Line AI Prompt Card -> Prev/Next Navigation.
+ * Title (+ Copy for AI action) -> Pure Interactive Preview Stage -> Prev/Next Navigation.
  */
 function toRouteTitleKey(raw: string): string {
   const url = new URL(raw, window.location.origin);
@@ -322,17 +322,17 @@ export function CatalogDetailView({
     ar: `استخدم ${displayName} (${indexEntry.exportName}) من Tone UI في هذا المشروع — راجع ${apiUrl} و${TONE_SKILL_URL} عند الحاجة للتثبيت والتنفيذ.`,
   });
 
-  const copyPromptLabel = pickLocalized(locale, {
-    zh: "复制 Prompt",
-    "zh-tw": "複製 Prompt",
-    en: "Copy Prompt",
-    ja: "プロンプトをコピー",
-    ko: "프롬프트 복사",
-    fr: "Copier le prompt",
-    de: "Prompt kopieren",
-    es: "Copiar prompt",
-    pt: "Copiar prompt",
-    ar: "نسخ الأمر",
+  const copyForAiLabel = pickLocalized(locale, {
+    zh: "复制给 AI",
+    "zh-tw": "複製給 AI",
+    en: "Copy for AI",
+    ja: "AI 向けにコピー",
+    ko: "AI용 복사",
+    fr: "Copier pour l'IA",
+    de: "Für KI kopieren",
+    es: "Copiar para IA",
+    pt: "Copiar para IA",
+    ar: "نسخ للذكاء الاصطناعي",
   });
 
   const copiedLabel = pickLocalized(locale, {
@@ -381,7 +381,20 @@ export function CatalogDetailView({
       mobileTitle={displayName}
     >
       <article className={CONTENT_DETAIL_COL(isWideStage)}>
-        <ContentDetailHeader title={displayName} />
+        <ContentDetailHeader
+          title={displayName}
+          actions={
+            <ToneCopyButton
+              value={aiPrompt}
+              variant="secondary"
+              size="sm"
+              label={copyForAiLabel}
+              copiedLabel={copiedLabel}
+              locale={toneCopyLocale}
+              className="tone-touch-target shrink-0"
+            />
+          }
+        />
 
         {/* Pure Interactive Preview Stage */}
         <section id="preview" className="scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]">
@@ -430,27 +443,6 @@ export function CatalogDetailView({
               />
             )}
           </DocPreviewFrame>
-        </section>
-
-        {/* One-Line AI Prompt Card */}
-        <section
-          id="ai-prompt"
-          className="scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:p-5"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <p className="min-w-0 flex-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.6] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)] [unicode-bidi:isolate]">
-              {aiPrompt}
-            </p>
-            <ToneCopyButton
-              value={aiPrompt}
-              variant="primary"
-              size="sm"
-              label={copyPromptLabel}
-              copiedLabel={copiedLabel}
-              locale={toneCopyLocale}
-              className="tone-touch-target w-full shrink-0 sm:w-auto"
-            />
-          </div>
         </section>
 
         <ContentPrevNextNav
