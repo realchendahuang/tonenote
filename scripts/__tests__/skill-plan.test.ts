@@ -128,7 +128,7 @@ describe("Dumb-AI-Proof Ergonomics CLI (`plan`, `tokens --slice`, `css --slice`,
   });
 
   it("compiles all 8 archetypes x 3 stacks strictly <= 6 KB in <10ms with 100% 52-rule compliant skeletons", () => {
-    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(52);
+    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(53);
     expect(PLAN_ARCHETYPE_IDS).toHaveLength(8);
 
     // Warm slice cache once, then assert <10ms per blueprint compilation

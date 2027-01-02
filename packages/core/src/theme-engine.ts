@@ -1633,6 +1633,7 @@ export interface ToneRadiusPreset {
   lg: string;
   xl: string;
   cornerShape: string;
+  g2Scale: string;
 }
 
 export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
@@ -1645,6 +1646,7 @@ export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
     lg: "0px",
     xl: "0px",
     cornerShape: "round",
+    g2Scale: "1",
   },
   {
     id: "sm",
@@ -1655,6 +1657,7 @@ export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
     lg: "8px",
     xl: "12px",
     cornerShape: "superellipse(1.5)",
+    g2Scale: "1.35",
   },
   {
     id: "md",
@@ -1665,6 +1668,7 @@ export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
     lg: "16px",
     xl: "22px",
     cornerShape: "superellipse(1.75)",
+    g2Scale: "1.55",
   },
   {
     id: "lg",
@@ -1675,6 +1679,7 @@ export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
     lg: "20px",
     xl: "28px",
     cornerShape: "superellipse(1.9)",
+    g2Scale: "1.65",
   },
   {
     id: "full",
@@ -1685,6 +1690,7 @@ export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
     lg: "26px",
     xl: "34px",
     cornerShape: "superellipse(2)",
+    g2Scale: "1.75",
   },
 ] as const;
 
@@ -2381,7 +2387,8 @@ function formatScopedThemeCss(
   headerComment: string,
   lightVars: Record<string, string>,
   darkVars: Record<string, string>,
-  fontPreset: ToneFontPreset
+  fontPreset: ToneFontPreset,
+  radiusPreset: ToneRadiusPreset
 ): string {
   const lightEntries = Object.entries(lightVars);
   const darkEntries = Object.entries(darkVars);
@@ -2436,6 +2443,22 @@ ${formatCssVarEntries(darkClarity)}
 }`
       : "";
 
+  const g2CompensationLayer = `
+
+@layer tone.base {
+@media screen {
+  @supports (corner-shape: squircle) {
+    :root {
+      --tone-g2-scale: ${radiusPreset.g2Scale};
+      --tone-radius-sm: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.sm} * var(--tone-g2-scale))`};
+      --tone-radius-md: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.md} * var(--tone-g2-scale))`};
+      --tone-radius-lg: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.lg} * var(--tone-g2-scale))`};
+      --tone-radius-xl: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.xl} * var(--tone-g2-scale))`};
+    }
+  }
+}
+}`;
+
   return `${headerComment}
 @layer tone.tokens {
 @media screen {
@@ -2457,7 +2480,7 @@ ${formatCssVarEntries(lightContrast)}
 ${formatCssVarEntries(darkContrast)}
   }
 }
-}${fontOverrideLayer}`;
+}${g2CompensationLayer}${fontOverrideLayer}`;
 }
 
 export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneTheme {
@@ -2840,11 +2863,13 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   ]
     .filter(Boolean)
     .join(", ");
+  const radiusPreset = TONE_RADIUS_PRESETS.find((r) => r.id === radius) ?? TONE_RADIUS_PRESETS[2]!;
   const css = formatScopedThemeCss(
     `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, font=${fontPreset.id}, family=${familyId}${scaleMeta ? `, ${scaleMeta}` : ""}) */`,
     lightVars,
     darkVars,
-    fontPreset
+    fontPreset,
+    radiusPreset
   );
 
   return {

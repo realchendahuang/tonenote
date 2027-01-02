@@ -139,9 +139,9 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Keep UI and overlays on crisp opaque paper structured by spacing, hairlines, and concentric radii, restricting .tone-glass-media strictly to small badges over media.",
     zhCheck:
-      "杜绝多层套娃边框与布局层毛玻璃，核验深色明度递升、行内 blur 与同心几何；通过 TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION 校验。",
+      "杜绝多层套娃边框与布局层毛玻璃，核验深色明度递升、行内 blur、同心几何与 Apple G² 曲率；通过 TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION / TONE-VIS-G2 校验。",
     enCheck:
-      "Ban nested card chrome and layout blur; verify monotonic dark elevation, hairline track proportions, and concentric geometry. Enforced by TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION.",
+      "Ban nested card chrome and layout blur; verify monotonic dark elevation, hairline track proportions, concentric geometry, and Apple G² curvature. Enforced by TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION / TONE-VIS-G2.",
     rules: [
       "TONE-007",
       "TONE-008",
@@ -151,6 +151,7 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
       "TONE-VIS-NESTED-CARD",
       "TONE-VIS-DARK-ELEVATION",
       "TONE-VIS-TRACK-PROPORTION",
+      "TONE-VIS-G2",
     ],
   },
   {

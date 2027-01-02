@@ -936,4 +936,13 @@ input[type="search"]::-webkit-search-results-decoration {
   :where(*)::after {
     corner-shape: inherit;
   }
+
+  /* Inner clip/surface wrappers using rounded-[inherit] must inherit parent corner-shape (pill / round / squircle) */
+  :where(
+    [class*="rounded-[inherit]"],
+    [class*="rounded-s-[inherit]"],
+    [class*="rounded-e-[inherit]"]
+  ) {
+    corner-shape: inherit;
+  }
 }

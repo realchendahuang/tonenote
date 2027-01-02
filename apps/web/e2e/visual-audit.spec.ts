@@ -2368,13 +2368,23 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       failures.push(...btnReport);
     }
 
-    // 2. Card, Tabs, SegmentedControl (capsules), and Avatar (1:1 true circles) + live rounded element scan
+    // 2. Full-site G² audit across core routes + flagship components + dynamic Theme Studio switching
     const G2_ROUTES = [
+      "/zh",
+      "/zh/guidelines",
+      "/zh/guidelines/materials",
+      "/zh/components",
+      "/zh/patterns",
+      "/zh/showcase",
+      "/zh/ai",
+      "/zh/comparisons",
       "/zh/components/button",
       "/zh/components/card",
       "/zh/components/tabs",
       "/zh/components/segmented-control",
       "/zh/components/avatar",
+      "/zh/components/toggle-group",
+      "/zh/components/dialog",
     ] as const;
 
     for (const route of G2_ROUTES) {
@@ -2385,7 +2395,11 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       const routeIssues = await page.evaluate((currentRoute) => {
         const out: string[] = [];
         const scope =
-          document.querySelector("#preview") ?? document.querySelector("main") ?? document.body;
+          currentRoute.startsWith("/zh/components/") && currentRoute !== "/zh/components"
+            ? (document.querySelector("#preview") ??
+              document.querySelector("main") ??
+              document.body)
+            : (document.querySelector("main") ?? document.body);
         // Chromium 139..159 serializes `round` as "round"; Chrome 160+ serializes it as "superellipse(1)"
         const isRoundShape = (cs: string) => cs === "round" || cs === "superellipse(1)";
 
@@ -2473,19 +2487,33 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
           }
         }
 
-        // Generic live scan across #preview for broken capsules or uncompensated squircle leaks
+        // Generic live scan across visible rounded DOM nodes for broken capsules, corrupted circles, or G¹ round leaks
         for (const el of Array.from(scope.querySelectorAll<HTMLElement>("*"))) {
+          if (el.closest('[data-tone-corner-mode="round"], [data-tone-radius="none"]')) continue;
           const r = el.getBoundingClientRect();
-          if (r.width < 16 || r.height < 16) continue;
+          if (r.width < 12 || r.height < 12) continue;
           const st = getComputedStyle(el);
           if (st.display === "none" || st.visibility === "hidden" || st.opacity === "0") continue;
           const rad = Number.parseFloat(st.borderTopLeftRadius || "0");
           if (!Number.isFinite(rad) || rad <= 2) continue;
           const cs = st.getPropertyValue("corner-shape").trim();
           const aspect = Math.max(r.width / r.height, r.height / r.width);
+          const is1to1Circle = Math.abs(r.width - r.height) <= 2 && rad >= 999;
 
-          // Rectangular pill (border-radius >= 999px) must NEVER degrade to corner-shape: round
-          if (rad >= 999 && aspect > 1.35 && isRoundShape(cs)) {
+          // 1:1 circle must NEVER degrade to boxy superellipse(1.75)
+          if (is1to1Circle && cs === "superellipse(1.75)") {
+            out.push(
+              `${currentRoute}: 1:1 circle <${el.tagName.toLowerCase()}> (${Math.round(r.width)}x${Math.round(r.height)}) corrupted to superellipse(1.75)`
+            );
+          }
+
+          // Rectangular pill (border-radius >= 999px) must NEVER degrade to round OR boxy superellipse(1.75)
+          if (
+            !is1to1Circle &&
+            rad >= 999 &&
+            aspect > 1.25 &&
+            (isRoundShape(cs) || cs === "superellipse(1.75)")
+          ) {
             out.push(
               `${currentRoute}: rectangular pill <${el.tagName.toLowerCase()}> (${Math.round(r.width)}x${Math.round(r.height)}) has corner-shape: ${cs} instead of superellipse(1.06)`
             );
@@ -2507,6 +2535,39 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         return out;
       }, route);
       failures.push(...routeIssues);
+    }
+
+    // 3. Dynamic Theme Studio override survival check (custom accent + radius presets must preserve G² compensation)
+    await page.goto("/zh/components/button?accent=cobalt&radius=md", { waitUntil: "networkidle" });
+    await page.waitForTimeout(150);
+    const dynamicMd = await page.evaluate(() => {
+      const btn = document.querySelector<HTMLElement>('#preview button[data-size="md"]');
+      const g2Scale = Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--tone-g2-scale").trim()
+      );
+      const r = btn ? Number.parseFloat(getComputedStyle(btn).borderTopLeftRadius || "0") : 0;
+      return { g2Scale, r };
+    });
+    if (!(dynamicMd.g2Scale >= 1.5 && dynamicMd.r >= 13)) {
+      failures.push(
+        `dynamic Theme Studio (?accent=cobalt&radius=md) broke G² compensation: --tone-g2-scale=${dynamicMd.g2Scale}, md button r=${dynamicMd.r}px`
+      );
+    }
+
+    await page.goto("/zh/components/button?accent=cobalt&radius=lg", { waitUntil: "networkidle" });
+    await page.waitForTimeout(150);
+    const dynamicLg = await page.evaluate(() => {
+      const btn = document.querySelector<HTMLElement>('#preview button[data-size="md"]');
+      const g2Scale = Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--tone-g2-scale").trim()
+      );
+      const r = btn ? Number.parseFloat(getComputedStyle(btn).borderTopLeftRadius || "0") : 0;
+      return { g2Scale, r };
+    });
+    if (!(dynamicLg.g2Scale >= 1.6 && dynamicLg.r >= 20)) {
+      failures.push(
+        `dynamic Theme Studio (?accent=cobalt&radius=lg) broke G² compensation: --tone-g2-scale=${dynamicLg.g2Scale}, md button r=${dynamicLg.r}px`
+      );
     }
 
     expect(failures, "TONE-VIS-G2 Apple G² geometry invariants").toEqual([]);

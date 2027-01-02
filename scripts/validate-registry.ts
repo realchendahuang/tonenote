@@ -1017,15 +1017,21 @@ function validateG2GeometryGate(): void {
         '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": missing [class*="tone-radius-pill"] { corner-shape: superellipse(1.06); }'
       );
     }
+    if (!/\[class\*="rounded-\[inherit\]"\][\s\S]*?corner-shape:\s*inherit/.test(tokensCss)) {
+      fail(
+        '[Lock G² · Geometry] "registry/systems/brands/tone/tokens.css": missing corner-shape: inherit for rounded-[inherit] inner wrappers'
+      );
+    }
   }
 
   const toneRegDir = join(ROOT, "apps/web/public/r/tone");
   if (!existsSync(toneRegDir)) return;
 
   const rawTwRadiusRe =
-    /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\]))(?=$|[\s"'`,;)])/g;
+    /(?:^|[\s"'`:!(])((?:(?:[A-Za-z0-9_[\]=/.>-]+):)*rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|4xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem|%)\]))(?=$|[\s"'`,;})])/g;
   const inlineRawRadiusRe =
-    /(?<![A-Za-z0-9_-])borderRadius\s*:\s*(?:["']((?!0(?:px|rem)?["']|1px["']|9999px["'])\d+(?:\.\d+)?(?:px|rem))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
+    /(?<![A-Za-z0-9_-])border(?:Top|Bottom|Start|End)?(?:Left|Right|Start|End)?Radius\s*:\s*(?:["']((?!0(?:px|rem)?["']|1px["']|9999px["'])\d+(?:\.\d+)?(?:px|rem))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
+  const concentricRe = /["']?--tone-radius-concentric["']?\s*:\s*([\s\S]{1,220}?)(?:[,;}])/g;
 
   for (const entry of readdirSync(toneRegDir)) {
     if (!entry.endsWith(".json")) continue;
@@ -1055,8 +1061,19 @@ function validateG2GeometryGate(): void {
       const inlineMatch = inlineRawRadiusRe.exec(clean);
       if (inlineMatch) {
         fail(
-          `[Lock G² · Geometry] "r/tone/${entry}" (${fpath}): raw inline borderRadius "${inlineMatch[1] ?? inlineMatch[2]}" must use var(--tone-radius-*)`
+          `[Lock G² · Geometry] "r/tone/${entry}" (${fpath}): raw inline border*Radius "${inlineMatch[1] ?? inlineMatch[2]}" must use var(--tone-radius-*)`
         );
+      }
+      concentricRe.lastIndex = 0;
+      let cm: RegExpExecArray | null;
+      while ((cm = concentricRe.exec(clean)) !== null) {
+        const expr = cm[1]!;
+        if (expr.includes("calc(") && expr.includes("-") && !expr.includes("--tone-g2-scale")) {
+          fail(
+            `[Lock G² · Geometry] "r/tone/${entry}" (${fpath}): --tone-radius-concentric subtraction must scale padding by var(--tone-g2-scale, 1)`
+          );
+          break;
+        }
       }
     }
   }

@@ -161,7 +161,7 @@ export function AiProgressiveStage({
             <span className="flex min-w-0 items-center gap-2 font-medium text-[var(--tone-ink)]">
               <span
                 aria-hidden="true"
-                className="size-2 shrink-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
+                className="size-2 shrink-0 rounded-full bg-[var(--tone-primary)]"
               />
               <span className="truncate">{t("按需读取", "On-demand")}</span>
             </span>
@@ -174,7 +174,7 @@ export function AiProgressiveStage({
             <span className="flex min-w-0 items-center gap-2 text-[var(--tone-ink-secondary)]">
               <span
                 aria-hidden="true"
-                className="size-2 shrink-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-control)]"
+                className="size-2 shrink-0 rounded-full bg-[var(--tone-border-control)]"
               />
               <span className="truncate">{t("全量灌入", "Full dump")}</span>
             </span>

@@ -253,6 +253,7 @@
 [data-tone-stream-markdown="true"] [data-streamdown="code-block-body"]::-webkit-scrollbar-thumb {
   background-color: var(--tone-border-strong);
   border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
 }
 
 [data-tone-stream-markdown="true"] > * > *:first-child {

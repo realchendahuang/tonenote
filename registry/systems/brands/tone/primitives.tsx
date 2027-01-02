@@ -10224,7 +10224,7 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
           "--tone-card-radius": radiusVar,
           "--tone-parent-radius": radiusVar,
           "--tone-parent-pad": "4px",
-          "--tone-radius-concentric": `max(calc(${radiusVar} - 4px), 2px)`,
+          "--tone-radius-concentric": `max(calc(${radiusVar} - 4px * var(--tone-g2-scale, 1)), 2px)`,
           ...(density ? { "--tone-card-p": CARD_DENSITY_PAD[density] } : {}),
           ...style,
         } as React.CSSProperties
@@ -17763,7 +17763,7 @@ const SHEET_CONCENTRIC_STYLE = {
   "--tone-parent-radius": "var(--tone-radius-xl)",
   "--tone-parent-pad": "12px",
   "--tone-radius-concentric":
-    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 export function ToneSheet({
@@ -18548,7 +18548,7 @@ const DIALOG_CONCENTRIC_STYLE = {
   "--tone-parent-radius": "var(--tone-radius-xl)",
   "--tone-parent-pad": "12px",
   "--tone-radius-concentric":
-    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 export function ToneDialog({
@@ -21080,7 +21080,7 @@ export function TonePopover({
                     "--tone-parent-radius": "var(--tone-radius-lg)",
                     "--tone-parent-pad": "6px",
                     "--tone-radius-concentric":
-                      "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px), var(--tone-radius-sm)))",
+                      "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
                   } as React.CSSProperties
                 }
                 className={toneCn(
@@ -21394,7 +21394,7 @@ export function ToneHoverCard({
                     "--tone-parent-radius": "var(--tone-radius-lg)",
                     "--tone-parent-pad": "6px",
                     "--tone-radius-concentric":
-                      "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px), var(--tone-radius-sm)))",
+                      "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 6px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
                   } as React.CSSProperties
                 }
                 className={toneCn(
@@ -22786,7 +22786,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                             "--tone-parent-radius": "var(--tone-radius-xl)",
                             "--tone-parent-pad": "8px",
                             "--tone-radius-concentric":
-                              "max(calc(var(--tone-radius-xl) - 8px), 2px)",
+                              "max(calc(var(--tone-radius-xl) - 8px * var(--tone-g2-scale, 1)), 2px)",
                           } as React.CSSProperties
                         }
                         className={toneCn(
@@ -22873,7 +22873,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                         fontFamily: "var(--tone-font-sans)",
                         "--tone-parent-radius": "var(--tone-radius-xl)",
                         "--tone-parent-pad": "8px",
-                        "--tone-radius-concentric": "max(calc(var(--tone-radius-xl) - 8px), 2px)",
+                        "--tone-radius-concentric":
+                          "max(calc(var(--tone-radius-xl) - 8px * var(--tone-g2-scale, 1)), 2px)",
                       } as React.CSSProperties
                     }
                     className={toneCn(
@@ -22946,7 +22947,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                         fontFamily: "var(--tone-font-sans)",
                         "--tone-parent-radius": "var(--tone-radius-lg)",
                         "--tone-parent-pad": "6px",
-                        "--tone-radius-concentric": "max(calc(var(--tone-radius-lg) - 6px), 2px)",
+                        "--tone-radius-concentric":
+                          "max(calc(var(--tone-radius-lg) - 6px * var(--tone-g2-scale, 1)), 2px)",
                       } as React.CSSProperties
                     }
                     className={toneCn(
@@ -23599,7 +23601,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                         "--tone-parent-radius": "var(--tone-radius-lg)",
                         "--tone-parent-pad": "8px",
                         "--tone-radius-concentric":
-                          "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 8px), var(--tone-radius-sm)))",
+                          "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 8px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
                       } as React.CSSProperties
                     }
                     className="tone-glass-floating tone-popup-motion tone-nav-popup relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
@@ -23690,7 +23692,7 @@ const COMMAND_CONCENTRIC_STYLE = {
   "--tone-parent-radius": "var(--tone-radius-xl)",
   "--tone-parent-pad": "6px",
   "--tone-radius-concentric":
-    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 6px), var(--tone-radius-sm)))",
+    "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 6px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
 } as React.CSSProperties;
 
 export function ToneCommandDialog({
@@ -43723,7 +43725,7 @@ export function ToneTour({
                 "--tone-parent-radius": "var(--tone-radius-xl)",
                 "--tone-parent-pad": "12px",
                 "--tone-radius-concentric":
-                  "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+                  "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
               } as React.CSSProperties
             }
             className="tone-glass-floating fixed flex flex-col gap-3 rounded-[var(--tone-radius-xl)] border p-4 pb-[max(1rem,var(--tone-safe-bottom))] text-[var(--tone-ink)]"
@@ -50378,7 +50380,7 @@ export function ToneMorphCard({
                       "--tone-parent-radius": "var(--tone-radius-xl)",
                       "--tone-parent-pad": "var(--tone-space-3)",
                       "--tone-radius-concentric":
-                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - var(--tone-space-3)), var(--tone-radius-sm)))",
+                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - var(--tone-space-3) * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
                     } as React.CSSProperties
                   }
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]`}

@@ -107,8 +107,8 @@ describe("@tone-ui/vanilla runtime visual guards & anti-false-positive suite", (
     resetDom();
   });
 
-  it("1. exports all 16 TONE-VIS-* rule IDs and pure HUD-free JSON serialization", () => {
-    expect(TONE_INSPECTOR_RULE_IDS).toHaveLength(16);
+  it("1. exports all 17 TONE-VIS-* rule IDs and pure HUD-free JSON serialization", () => {
+    expect(TONE_INSPECTOR_RULE_IDS).toHaveLength(17);
     expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-STATUS-SLOP");
     expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-WEIGHT-BALANCE");
     expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-STUCK");
@@ -117,6 +117,7 @@ describe("@tone-ui/vanilla runtime visual guards & anti-false-positive suite", (
     expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-TRACK-PROPORTION");
     expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-TIGHT-LEADING");
     expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-BILINGUAL-LEAK");
+    expect(TONE_INSPECTOR_RULE_IDS).toContain("TONE-VIS-G2");
 
     applyCleanLightTheme();
     document.body.innerHTML = `<p id="tiny" style="font-size: 10px; color: #1a1a17;">Micro text</p>`;
@@ -887,6 +888,7 @@ globalThis.__toneInspectorCore = { inspectToneDocument, serializeInspectorReport
     expect(code).toContain("TONE-VIS-STATUS-SLOP");
     expect(code).toContain("TONE-VIS-DIALOG-ACTIONS");
     expect(code).toContain("TONE-VIS-BILINGUAL-LEAK");
+    expect(code).toContain("TONE-VIS-G2");
   });
 
   it("25. TONE-VIS-DARK-ELEVATION exempts dark-mode control parts & properly inked --tone-primary blocks while catching unmigrated white cards", () => {
@@ -924,5 +926,67 @@ globalThis.__toneInspectorCore = { inspectToneDocument, serializeInspectorReport
     expect(selectors).not.toContain("div#progress-fill");
     expect(selectors).not.toContain("div#swatch");
     expect(selectors).not.toContain("div#primary-card");
+  });
+
+  it("26. flags TONE-VIS-G2 when root loses --tone-g2-scale compensation or pills/rects break Apple G² corner-shape", () => {
+    applyCleanLightTheme();
+    document.documentElement.style.setProperty("--tone-g2-scale", "1");
+
+    const origCss = window.CSS;
+    Object.defineProperty(window, "CSS", {
+      configurable: true,
+      value: {
+        supports: (prop: string, val?: string) => prop === "corner-shape" && val === "squircle",
+      },
+    });
+
+    const origGcs = window.getComputedStyle.bind(window);
+    const gcsSpy = vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => {
+      const base = origGcs(el);
+      const id = (el as HTMLElement).id;
+      return new Proxy(base, {
+        get(target, prop, receiver) {
+          if (prop === "getPropertyValue") {
+            return (name: string) => {
+              if (name === "corner-shape") {
+                if (id === "bad-pill") return "superellipse(1.75)";
+                if (id === "bad-rect") return "round";
+                if (id === "good-pill") return "superellipse(1.06)";
+                if (id === "good-rect") return "superellipse(1.75)";
+              }
+              return target.getPropertyValue(name);
+            };
+          }
+          const val = Reflect.get(target, prop, receiver);
+          return typeof val === "function" ? val.bind(target) : val;
+        },
+      }) as CSSStyleDeclaration;
+    });
+
+    try {
+      document.body.innerHTML = `
+        <div id="bad-pill" style="border-radius: 9999px; width: 120px; height: 32px;">Pill</div>
+        <div id="bad-rect" style="border-radius: 15.5px; width: 140px; height: 40px;">Rect</div>
+        <div id="good-pill" style="border-radius: 9999px; width: 120px; height: 32px;">Good Pill</div>
+        <div id="good-rect" style="border-radius: 15.5px; width: 140px; height: 40px;">Good Rect</div>
+      `;
+      mockElementRect(document.getElementById("bad-pill")!, 0, 0, 120, 32);
+      mockElementRect(document.getElementById("bad-rect")!, 0, 40, 140, 40);
+      mockElementRect(document.getElementById("good-pill")!, 0, 90, 120, 32);
+      mockElementRect(document.getElementById("good-rect")!, 0, 130, 140, 40);
+
+      const report = inspectToneDocument({ includeElementRefs: false });
+      const g2Issues = report.issues.filter((i) => i.ruleId === "TONE-VIS-G2");
+      const selectors = g2Issues.map((i) => i.selector);
+
+      expect(selectors).toContain(":root");
+      expect(selectors).toContain("div#bad-pill");
+      expect(selectors).toContain("div#bad-rect");
+      expect(selectors).not.toContain("div#good-pill");
+      expect(selectors).not.toContain("div#good-rect");
+    } finally {
+      gcsSpy.mockRestore();
+      Object.defineProperty(window, "CSS", { configurable: true, value: origCss });
+    }
   });
 });

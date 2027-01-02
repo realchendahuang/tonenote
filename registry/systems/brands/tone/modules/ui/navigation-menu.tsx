@@ -247,7 +247,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                         "--tone-parent-radius": "var(--tone-radius-lg)",
                         "--tone-parent-pad": "8px",
                         "--tone-radius-concentric":
-                          "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 8px), var(--tone-radius-sm)))",
+                          "min(var(--tone-radius-lg), max(calc(var(--tone-radius-lg) - 8px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
                       } as React.CSSProperties
                     }
                     className="tone-glass-floating tone-popup-motion tone-nav-popup relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"

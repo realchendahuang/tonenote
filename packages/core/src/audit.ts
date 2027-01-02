@@ -325,6 +325,14 @@ export const TONE_VISUAL_AUDIT_RULES_CATALOG: readonly RuntimeAuditRuleCatalogEn
     summary:
       "Detect untranslated English sentences leaked inside zh-CN prose outside code blocks and explicit [lang] subtrees",
   },
+  {
+    id: "TONE-VIS-G2",
+    layer: "visual",
+    severity: "error",
+    pattern: "apple-g2-continuous-curvature",
+    summary:
+      "Enforce Apple G² --tone-g2-scale optical compensation, superellipse(1.75) rectangular corners, superellipse(1.06) capsules, and round 1:1 circles in live Chromium DOM",
+  },
 ] as const;
 
 /**

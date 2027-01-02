@@ -256,7 +256,7 @@
 .tone-prose mark {
   background-color: var(--tone-warning-soft);
   color: var(--tone-ink);
-  border-radius: min(var(--tone-radius-sm), 3px);
+  border-radius: calc(var(--tone-radius-sm) * 0.5);
   padding: 0.05em 0.25em;
 }
 

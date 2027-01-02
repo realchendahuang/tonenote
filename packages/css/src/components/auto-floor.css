@@ -149,6 +149,7 @@
   :where(.tone-app a:focus-visible) {
     outline: none;
     border-radius: var(--tone-radius-sm, 6px);
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
     box-shadow: var(--tone-shadow-focus);
   }
 
@@ -484,6 +485,7 @@
   :where(.tone-app summary:focus-visible) {
     outline: none;
     border-radius: var(--tone-radius-sm, 6px);
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
     box-shadow: var(--tone-shadow-focus);
   }
 

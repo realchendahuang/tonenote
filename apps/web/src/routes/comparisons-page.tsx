@@ -35,7 +35,7 @@ function InlineText({ text }: { text: string }) {
           <code
             key={idx}
             dir="ltr"
-            className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[length:max(12px,0.9em)] whitespace-nowrap text-[var(--tone-ink)]"
+            className="tone-tabular rounded-[calc(var(--tone-radius-sm)*0.6)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[length:max(12px,0.9em)] whitespace-nowrap text-[var(--tone-ink)]"
           >
             {part.slice(1, -1)}
           </code>

@@ -567,7 +567,7 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
   });
 
   it("raises sub-12px typography utilities to text-[12px] and caps font-extrabold/font-black/font-[700..900] to font-semibold while preserving comments and ignores", () => {
-    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(52);
+    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(53);
 
     const source = [
       `// Keep comments intact: className="text-[9px] text-[10px] font-extrabold font-black"`,

@@ -301,7 +301,7 @@ export function ToneMorphCard({
                       "--tone-parent-radius": "var(--tone-radius-xl)",
                       "--tone-parent-pad": "var(--tone-space-3)",
                       "--tone-radius-concentric":
-                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - var(--tone-space-3)), var(--tone-radius-sm)))",
+                        "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - var(--tone-space-3) * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
                     } as React.CSSProperties
                   }
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]`}

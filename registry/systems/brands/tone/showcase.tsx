@@ -1168,7 +1168,7 @@ function OverlayGlassClarityStudio({
       <div className="space-y-3 lg:col-span-7">
         <div
           data-tone-surface={reduceTransparency ? "solid" : undefined}
-          className="relative h-[252px] overflow-hidden rounded-[22px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-xs)]"
+          className="relative h-[252px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-xs)]"
         >
           {/* Floating Overlay Glass Toolbar Cluster — Symmetrically Inset */}
           <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center gap-2">
@@ -1323,10 +1323,10 @@ function OverlayGlassClarityStudio({
 
           <div className="relative flex-1 pt-2.5 pb-5">
             {/* Track + Apple-blue fill */}
-            <div className="relative h-[6px] w-full rounded-full bg-[var(--tone-bg-muted)]">
+            <div className="relative h-[6px] w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
               <div
                 style={{ width: `${frost}%` }}
-                className="h-full rounded-full bg-[var(--tone-accent)]"
+                className="h-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-accent)]"
               />
               {/* Apple elongated capsule thumb — morphs into clear magnifying droplet lens on drag */}
               <div
@@ -1348,7 +1348,7 @@ function OverlayGlassClarityStudio({
                 data-dragging={sliderDragging && !reduceTransparency ? "true" : undefined}
                 aria-hidden="true"
                 className={[
-                  "tone-slider-thumb pointer-events-none absolute top-1/2 h-[20px] w-[30px] -translate-y-1/2 rounded-full border",
+                  "tone-slider-thumb pointer-events-none absolute top-1/2 h-[20px] w-[30px] -translate-y-1/2 rounded-[var(--tone-radius-pill)] border",
                   sliderDragging && !reduceTransparency && "scale-[1.16]",
                 ]
                   .filter(Boolean)
@@ -6994,7 +6994,7 @@ function ToneShowcaseInner({
                                 ? "var(--tone-primary)"
                                 : "var(--tone-border-strong)",
                         }}
-                        className="w-3 rounded-t-[4px]"
+                        className="w-3 rounded-t-[calc(var(--tone-radius-sm)*0.5)]"
                       />
                     ))}
                   </div>
@@ -7048,14 +7048,14 @@ function ToneShowcaseInner({
                         <span className="font-medium text-[var(--tone-ink)]">{r.service}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-[var(--tone-bg-muted)] sm:block">
+                        <div className="hidden h-1.5 w-24 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] sm:block">
                           <div
                             style={{
                               width: `${Math.min(96, 48 + idx * 12)}%`,
                               backgroundColor:
                                 idx === 1 ? "var(--tone-accent)" : "var(--tone-primary)",
                             }}
-                            className="h-full rounded-full"
+                            className="h-full rounded-[var(--tone-radius-pill)]"
                           />
                         </div>
                         <span className="tone-tabular font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
@@ -7142,7 +7142,7 @@ function ToneShowcaseInner({
         <Exhibit title={isZh ? "移动端" : "Mobile"}>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="mx-auto flex h-[410px] w-full max-w-[356px] flex-col overflow-hidden rounded-[26px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-md)]">
+              <div className="mx-auto flex h-[410px] w-full max-w-[356px] flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-md)]">
                 <ToneMobileHeader
                   locale={locale}
                   title={
@@ -7191,14 +7191,14 @@ function ToneShowcaseInner({
                             {item.p95Ms} ms
                           </span>
                         </div>
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--tone-bg-muted)]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]">
                           <div
                             style={{
                               width: `${Math.min(96, 52 + idx * 10)}%`,
                               backgroundColor:
                                 idx === 1 ? "var(--tone-accent)" : "var(--tone-primary)",
                             }}
-                            className="h-full rounded-full"
+                            className="h-full rounded-[var(--tone-radius-pill)]"
                           />
                         </div>
                       </div>
@@ -7681,7 +7681,7 @@ function ToneShowcaseInner({
                     aria-selected={active}
                     onClick={() => setSection(s.id)}
                     style={{ fontSize: "var(--tone-text-sm)" }}
-                    className={`tone-focus tone-tap-highlight-none shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 font-medium transition-colors ${
+                    className={`tone-focus tone-tap-highlight-none shrink-0 cursor-pointer rounded-[var(--tone-radius-pill)] px-3.5 py-1.5 font-medium transition-colors ${
                       active
                         ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                         : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -7707,7 +7707,7 @@ function ToneShowcaseInner({
                   aria-selected={active}
                   onClick={() => setSection(s.id)}
                   style={{ fontSize: "var(--tone-text-sm)" }}
-                  className={`tone-focus tone-tap-highlight-none shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 font-medium transition-colors ${
+                  className={`tone-focus tone-tap-highlight-none shrink-0 cursor-pointer rounded-[var(--tone-radius-pill)] px-3.5 py-1.5 font-medium transition-colors ${
                     active
                       ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -7749,8 +7749,7 @@ function ToneShowcaseInner({
                       <motion.span
                         layoutId={`${navId}-active`}
                         transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                        style={{ borderRadius: 8 }}
-                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-selected)]"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
                       />
                     )}
                     <span className="relative z-10">{isZh ? s.labelZh : s.labelEn}</span>

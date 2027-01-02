@@ -155,7 +155,7 @@ describe("100% Offline-Capable tone.mjs (embedded SSOT L0/L1 snapshot + auto-fal
     // (includes embedded L0/L1 docs, 8 golden recipes, 6 token slices, and `plan` compiler)
     expect(compiledBundleBytes).toBeGreaterThan(50_000);
     expect(compiledBundleBytes).toBeLessThan(850_000);
-    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(52);
+    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(53);
   });
 
   it("serves start, lite, principles, and all 7 guides with --offline making 0 network calls", async () => {
@@ -430,7 +430,7 @@ describe("100% Offline-Capable tone.mjs (embedded SSOT L0/L1 snapshot + auto-fal
       embeddedTokenSlices: number;
       planArchetypes: number;
     };
-    expect(statusJson.totalRules).toBe(52);
+    expect(statusJson.totalRules).toBe(53);
     expect(statusJson.embeddedOfflineDocs).toBe(
       3 + PROGRESSIVE_GUIDE_SLUGS.length + PROGRESSIVE_RECIPE_SLUGS.length
     );

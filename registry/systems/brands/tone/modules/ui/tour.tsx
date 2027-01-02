@@ -318,7 +318,7 @@ export function ToneTour({
                 "--tone-parent-radius": "var(--tone-radius-xl)",
                 "--tone-parent-pad": "12px",
                 "--tone-radius-concentric":
-                  "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px), var(--tone-radius-sm)))",
+                  "min(var(--tone-radius-xl), max(calc(var(--tone-radius-xl) - 12px * var(--tone-g2-scale, 1)), var(--tone-radius-sm)))",
               } as React.CSSProperties
             }
             className="tone-glass-floating fixed flex flex-col gap-3 rounded-[var(--tone-radius-xl)] border p-4 pb-[max(1rem,var(--tone-safe-bottom))] text-[var(--tone-ink)]"

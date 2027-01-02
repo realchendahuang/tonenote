@@ -807,7 +807,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                             "--tone-parent-radius": "var(--tone-radius-xl)",
                             "--tone-parent-pad": "8px",
                             "--tone-radius-concentric":
-                              "max(calc(var(--tone-radius-xl) - 8px), 2px)",
+                              "max(calc(var(--tone-radius-xl) - 8px * var(--tone-g2-scale, 1)), 2px)",
                           } as React.CSSProperties
                         }
                         className={toneCn(
@@ -894,7 +894,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                         fontFamily: "var(--tone-font-sans)",
                         "--tone-parent-radius": "var(--tone-radius-xl)",
                         "--tone-parent-pad": "8px",
-                        "--tone-radius-concentric": "max(calc(var(--tone-radius-xl) - 8px), 2px)",
+                        "--tone-radius-concentric":
+                          "max(calc(var(--tone-radius-xl) - 8px * var(--tone-g2-scale, 1)), 2px)",
                       } as React.CSSProperties
                     }
                     className={toneCn(
@@ -967,7 +968,8 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                         fontFamily: "var(--tone-font-sans)",
                         "--tone-parent-radius": "var(--tone-radius-lg)",
                         "--tone-parent-pad": "6px",
-                        "--tone-radius-concentric": "max(calc(var(--tone-radius-lg) - 6px), 2px)",
+                        "--tone-radius-concentric":
+                          "max(calc(var(--tone-radius-lg) - 6px * var(--tone-g2-scale, 1)), 2px)",
                       } as React.CSSProperties
                     }
                     className={toneCn(

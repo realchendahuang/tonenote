@@ -99,25 +99,73 @@ export default function Cover({
 
         {/* Quiet Neutral Architectural Stage with Crisp Hairline Grid */}
         <div
-          style={opticalGridStyle}
-          className="relative space-y-2 overflow-hidden rounded-[14px] border p-2.5"
+          style={
+            {
+              ...opticalGridStyle,
+              borderRadius: "22px",
+              cornerShape: "superellipse(1.75)",
+            } as React.CSSProperties
+          }
+          className="relative space-y-2 overflow-hidden border p-2.5"
         >
           {/* Crisp Solid Color Subject Pills Behind Frosted Cards */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-2.5 top-3.5 flex items-center justify-between gap-1.5 opacity-95"
           >
-            <span style={{ backgroundColor: "#0090ff" }} className="h-3.5 w-11 rounded-full" />
-            <span style={{ backgroundColor: "#e54d2e" }} className="h-3.5 w-9 rounded-full" />
-            <span style={{ backgroundColor: "#29a383" }} className="h-3.5 w-10 rounded-full" />
-            <span style={{ backgroundColor: "#5b5bd6" }} className="h-3.5 w-8 rounded-full" />
+            <span
+              style={
+                {
+                  backgroundColor: "#0090ff",
+                  borderRadius: "9999px",
+                  cornerShape: "superellipse(1.06)",
+                } as React.CSSProperties
+              }
+              className="h-3.5 w-11"
+            />
+            <span
+              style={
+                {
+                  backgroundColor: "#e54d2e",
+                  borderRadius: "9999px",
+                  cornerShape: "superellipse(1.06)",
+                } as React.CSSProperties
+              }
+              className="h-3.5 w-9"
+            />
+            <span
+              style={
+                {
+                  backgroundColor: "#29a383",
+                  borderRadius: "9999px",
+                  cornerShape: "superellipse(1.06)",
+                } as React.CSSProperties
+              }
+              className="h-3.5 w-10"
+            />
+            <span
+              style={
+                {
+                  backgroundColor: "#5b5bd6",
+                  borderRadius: "9999px",
+                  cornerShape: "superellipse(1.06)",
+                } as React.CSSProperties
+              }
+              className="h-3.5 w-8"
+            />
           </div>
 
           {/* Two Sculptural Mini Frosted Glass Cards */}
           <div className="relative z-10 grid grid-cols-12 gap-2 pt-1">
             <div
-              style={frostedCardStyle}
-              className="col-span-6 flex flex-col justify-between rounded-[12px] border p-2.5"
+              style={
+                {
+                  ...frostedCardStyle,
+                  borderRadius: "15.5px",
+                  cornerShape: "superellipse(1.75)",
+                } as React.CSSProperties
+              }
+              className="col-span-6 flex flex-col justify-between border p-2.5"
             >
               <span style={{ color: muted }} className="text-[13px] leading-none font-medium">
                 Istanbul
@@ -131,16 +179,28 @@ export default function Cover({
             </div>
 
             <div
-              style={frostedCardStyle}
-              className="col-span-6 flex flex-col justify-between rounded-[12px] border p-2.5"
+              style={
+                {
+                  ...frostedCardStyle,
+                  borderRadius: "15.5px",
+                  cornerShape: "superellipse(1.75)",
+                } as React.CSSProperties
+              }
+              className="col-span-6 flex flex-col justify-between border p-2.5"
             >
               <div className="flex items-center justify-between">
                 <span style={{ color: muted }} className="text-[13px] leading-none font-medium">
                   Glass
                 </span>
                 <span
-                  style={{ backgroundColor: accent }}
-                  className="inline-flex h-3.5 w-6 items-center justify-end rounded-full p-0.5"
+                  style={
+                    {
+                      backgroundColor: accent,
+                      borderRadius: "9999px",
+                      cornerShape: "superellipse(1.06)",
+                    } as React.CSSProperties
+                  }
+                  className="inline-flex h-3.5 w-6 items-center justify-end p-0.5"
                 >
                   <span
                     style={{
@@ -153,12 +213,24 @@ export default function Cover({
               </div>
               <div className="mt-3">
                 <div
-                  style={{ backgroundColor: trackBg }}
-                  className="relative h-1.5 w-full overflow-hidden rounded-full"
+                  style={
+                    {
+                      backgroundColor: trackBg,
+                      borderRadius: "9999px",
+                      cornerShape: "superellipse(1.06)",
+                    } as React.CSSProperties
+                  }
+                  className="relative h-1.5 w-full overflow-hidden"
                 >
                   <span
-                    style={{ backgroundColor: accent }}
-                    className="block h-full w-[66%] rounded-full"
+                    style={
+                      {
+                        backgroundColor: accent,
+                        borderRadius: "9999px",
+                        cornerShape: "superellipse(1.06)",
+                      } as React.CSSProperties
+                    }
+                    className="block h-full w-[66%]"
                   />
                 </div>
               </div>
@@ -168,8 +240,14 @@ export default function Cover({
           {/* Pure CSS Clear Glass Pill Over Hairline Grid */}
           <div className="relative z-10 flex items-center justify-center pt-0.5">
             <div
-              style={clearCrystalPillStyle}
-              className="inline-flex items-center gap-2 rounded-full border px-3 py-1"
+              style={
+                {
+                  ...clearCrystalPillStyle,
+                  borderRadius: "9999px",
+                  cornerShape: "superellipse(1.06)",
+                } as React.CSSProperties
+              }
+              className="inline-flex items-center gap-2 border px-3 py-1"
             >
               <span
                 style={{

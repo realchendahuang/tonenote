@@ -27,7 +27,8 @@ export type ToneInspectorRuleId =
   | "TONE-VIS-DIALOG-ACTIONS"
   | "TONE-VIS-TRACK-PROPORTION"
   | "TONE-VIS-TIGHT-LEADING"
-  | "TONE-VIS-BILINGUAL-LEAK";
+  | "TONE-VIS-BILINGUAL-LEAK"
+  | "TONE-VIS-G2";
 
 export const TONE_INSPECTOR_RULE_IDS: readonly ToneInspectorRuleId[] = [
   "TONE-VIS-TOKENS",
@@ -46,6 +47,7 @@ export const TONE_INSPECTOR_RULE_IDS: readonly ToneInspectorRuleId[] = [
   "TONE-VIS-TRACK-PROPORTION",
   "TONE-VIS-TIGHT-LEADING",
   "TONE-VIS-BILINGUAL-LEAK",
+  "TONE-VIS-G2",
 ];
 
 export interface RgbaColor {
@@ -886,6 +888,10 @@ export function checkDarkElevationLadder(tokens: {
   };
 }
 
+function isRoundCornerShape(cs: string): boolean {
+  return cs === "round" || cs === "superellipse(1)";
+}
+
 const RULE_SCORING_BUDGET: Record<
   ToneInspectorRuleId,
   { errorPenalty: number; warningPenalty: number; cap: number }
@@ -906,6 +912,7 @@ const RULE_SCORING_BUDGET: Record<
   "TONE-VIS-TRACK-PROPORTION": { errorPenalty: 4, warningPenalty: 3, cap: 6 },
   "TONE-VIS-TIGHT-LEADING": { errorPenalty: 4, warningPenalty: 3, cap: 8 },
   "TONE-VIS-BILINGUAL-LEAK": { errorPenalty: 4, warningPenalty: 3, cap: 6 },
+  "TONE-VIS-G2": { errorPenalty: 10, warningPenalty: 4, cap: 16 },
 };
 
 export function computeAlignmentScore(issues: readonly ToneInspectorIssue[]): number {
@@ -3256,6 +3263,112 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
             break;
           }
         }
+      }
+    }
+  }
+
+  // 7) TONE-VIS-G2 — Apple G² continuous curvature, optical --tone-g2-scale compensation & capsule/circle purity
+  const winCss = (win as unknown as { CSS?: { supports?: (p: string, v?: string) => boolean } })
+    .CSS;
+  const supportsCornerShape =
+    typeof winCss?.supports === "function" &&
+    winCss.supports("corner-shape", "squircle") &&
+    !winCss.supports("corner-shape", "__tone_invalid__");
+  if (supportsCornerShape && tokensResolved) {
+    const rootRadiusAttr = doc.documentElement?.getAttribute("data-tone-radius") ?? "";
+    const rootCornerMode = doc.documentElement?.getAttribute("data-tone-corner-mode") ?? "";
+    if (rootRadiusAttr !== "none" && rootCornerMode !== "round") {
+      const rawG2Scale = rootStyle.getPropertyValue("--tone-g2-scale").trim();
+      const parsedG2Scale = Number.parseFloat(rawG2Scale);
+      if (!Number.isFinite(parsedG2Scale) || parsedG2Scale <= 1.05) {
+        pushIssue({
+          ruleId: "TONE-VIS-G2",
+          severity: "error",
+          message:
+            "Root :root lost Apple G² optical compensation (--tone-g2-scale must exceed 1.05 under @supports (corner-shape: squircle))",
+          measured: `--tone-g2-scale=${rawG2Scale || "(unset)"}`,
+          expected: "--tone-g2-scale >= 1.35 (default 1.55)",
+          suggestion:
+            "Preserve @supports (corner-shape: squircle) --tone-g2-scale compensation in tokens.css and theme overrides.",
+          selector: ":root",
+          element: doc.documentElement,
+        });
+      }
+    }
+
+    let g2Violations = 0;
+    for (let i = 0; i < limit && g2Violations < 8; i++) {
+      const el = allElements[i]!;
+      if (isInspectorOwnedNode(el)) continue;
+      const ns = (el as Element & { namespaceURI?: string | null }).namespaceURI;
+      if (ns === "http://www.w3.org/2000/svg") continue;
+      if (closestSafe(el, '[data-tone-corner-mode="round"], [data-tone-radius="none"]')) continue;
+      const rect = el.getBoundingClientRect();
+      if (!includeZeroSize && (rect.width < 10 || rect.height < 10)) continue;
+      const st = win.getComputedStyle(el);
+      if (
+        st.display === "none" ||
+        st.visibility === "hidden" ||
+        Number.parseFloat(st.opacity) < 0.05
+      ) {
+        continue;
+      }
+      const maxR = Math.max(
+        parsePx(st.borderTopLeftRadius),
+        parsePx(st.borderTopRightRadius),
+        parsePx(st.borderBottomRightRadius),
+        parsePx(st.borderBottomLeftRadius)
+      );
+      if (maxR <= 2) continue;
+      const cs = st.getPropertyValue("corner-shape").trim();
+      if (!cs) continue;
+
+      const w = rect.width || 1;
+      const h = rect.height || 1;
+      const aspect = Math.max(w / h, h / w);
+      const isSquareCircle = Math.abs(w - h) <= 2 && maxR >= 999;
+
+      if (isSquareCircle && cs === "superellipse(1.75)") {
+        g2Violations++;
+        pushIssue({
+          ruleId: "TONE-VIS-G2",
+          severity: "error",
+          message: `1:1 circular element degraded to boxy superellipse(1.75) instead of round`,
+          measured: `${Math.round(w)}x${Math.round(h)} r=${maxR.toFixed(0)}px corner-shape=${cs}`,
+          expected: "corner-shape: round / superellipse(1)",
+          suggestion:
+            "Use rounded-full (without .tone-corner-apple) for 1:1 circles so corner-shape resolves to round.",
+          selector: describeElementSelector(el),
+          element: el,
+        });
+      } else if (!isSquareCircle && maxR >= 999 && aspect > 1.25) {
+        if (isRoundCornerShape(cs) || cs === "superellipse(1.75)") {
+          g2Violations++;
+          pushIssue({
+            ruleId: "TONE-VIS-G2",
+            severity: "error",
+            message: `Rectangular capsule has corner-shape: ${cs} instead of Apple G² superellipse(1.06)`,
+            measured: `${Math.round(w)}x${Math.round(h)} r=${maxR.toFixed(0)}px corner-shape=${cs}`,
+            expected: "corner-shape: superellipse(1.06)",
+            suggestion:
+              "Use rounded-[var(--tone-radius-pill)] (never rounded-full or .tone-corner-apple) on rectangular capsules, and inherit corner-shape on rounded-[inherit] wrappers.",
+            selector: describeElementSelector(el),
+            element: el,
+          });
+        }
+      } else if (maxR > 2 && maxR < 100 && aspect > 1.2 && isRoundCornerShape(cs)) {
+        g2Violations++;
+        pushIssue({
+          ruleId: "TONE-VIS-G2",
+          severity: "error",
+          message: `Rectangular surface/control fell back to plain circular ${cs} instead of Apple G² superellipse`,
+          measured: `${Math.round(w)}x${Math.round(h)} r=${maxR.toFixed(1)}px corner-shape=${cs}`,
+          expected: "corner-shape: superellipse(1.75)",
+          suggestion:
+            "Remove conflicting corner-shape: round / .rounded-full overrides so Apple G² continuous curvature applies.",
+          selector: describeElementSelector(el),
+          element: el,
+        });
       }
     }
   }

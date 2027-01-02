@@ -70,7 +70,7 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
           "--tone-card-radius": radiusVar,
           "--tone-parent-radius": radiusVar,
           "--tone-parent-pad": "4px",
-          "--tone-radius-concentric": `max(calc(${radiusVar} - 4px), 2px)`,
+          "--tone-radius-concentric": `max(calc(${radiusVar} - 4px * var(--tone-g2-scale, 1)), 2px)`,
           ...(density ? { "--tone-card-p": CARD_DENSITY_PAD[density] } : {}),
           ...style,
         } as React.CSSProperties

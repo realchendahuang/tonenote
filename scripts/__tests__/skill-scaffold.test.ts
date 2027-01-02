@@ -146,7 +146,7 @@ describe("Zero-Hallucination `tone.mjs scaffold`, Unified `audit --fix --write`,
   });
 
   it("drops dead build-tokens, build-progressive-docs, and schema validator imports from compiled tone.mjs", () => {
-    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(52);
+    expect(TONE_TOTAL_AUDIT_RULE_COUNT).toBe(53);
     expect(bundledInputFiles.some((f) => f.includes("build-tokens.ts"))).toBe(false);
     expect(bundledInputFiles.some((f) => f.includes("build-progressive-docs.ts"))).toBe(false);
     expect(bundledInputFiles.some((f) => f.includes("schema/validate.ts"))).toBe(false);

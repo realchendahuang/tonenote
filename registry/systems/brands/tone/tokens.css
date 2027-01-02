@@ -2065,6 +2065,15 @@ input[type="search"]::-webkit-search-results-decoration {
   :where(*)::after {
     corner-shape: inherit;
   }
+
+  /* Inner clip/surface wrappers using rounded-[inherit] must inherit parent corner-shape (pill / round / squircle) */
+  :where(
+    [class*="rounded-[inherit]"],
+    [class*="rounded-s-[inherit]"],
+    [class*="rounded-e-[inherit]"]
+  ) {
+    corner-shape: inherit;
+  }
 }
 
 /* ==========================================================================
@@ -2325,7 +2334,7 @@ input[type="search"]::-webkit-search-results-decoration {
 .tone-prose mark {
   background-color: var(--tone-warning-soft);
   color: var(--tone-ink);
-  border-radius: min(var(--tone-radius-sm), 3px);
+  border-radius: calc(var(--tone-radius-sm) * 0.5);
   padding: 0.05em 0.25em;
 }
 
@@ -4969,6 +4978,7 @@ html::-webkit-scrollbar-thumb:hover {
 [data-tone-stream-markdown="true"] [data-streamdown="code-block-body"]::-webkit-scrollbar-thumb {
   background-color: var(--tone-border-strong);
   border-radius: var(--tone-radius-pill);
+  corner-shape: superellipse(1.06);
 }
 
 [data-tone-stream-markdown="true"] > * > *:first-child {
