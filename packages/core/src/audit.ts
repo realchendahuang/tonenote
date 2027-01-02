@@ -1567,21 +1567,21 @@ const VOID_HTML_TAGS = new Set([
 ]);
 
 const TW_RAW_RADIUS_RE =
-  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|4xl|\[(?!0(?:px|rem)?\])\d+(?:\.\d+)?(?:px|rem)\])))(?=$|[\s"'`,;)])/g;
+  /(?:^|[\s"'`:!(])((?:(?:[a-z0-9_-]+(?:\[[^\]]+\])?|\[[^\]]+\]):)*rounded-(?:(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-)?(?:xs|sm|md|lg|xl|2xl|3xl|4xl|\[(?!0(?:px|rem|em)?\]|var\()(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)(?:_(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)?)*\]))(?=$|[\s"'`,;)])/g;
 
 const TW_DEFAULT_SHADOW_RE =
   /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
 
 const INLINE_RAW_BORDER_RADIUS_RE =
-  /(?<![A-Za-z0-9_-])borderRadius\s*:\s*(?:["']((?!0(?:px|rem)?["']|1px["']|9999px["'])\d+(?:\.\d+)?(?:px|rem))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
+  /(?<![A-Za-z0-9_-])border(?:(?:Top|Bottom)(?:Left|Right)|(?:Start|End)(?:Start|End))?Radius\s*:\s*(?:["']((?!0(?:px|rem|em)?["']|1px["']|9999px["'])(?:(?:0(?:px|rem|em)?\s+){0,3}(?!0(?:px|rem|em)?(?=\s|["']))(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)(?:\s+(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)?){0,3}))["']|((?!0\b|1\b|9999\b)\d+(?:\.\d+)?)(?=\s*[,}\n]))/g;
 const CSS_RAW_BORDER_RADIUS_RE =
-  /(?<![A-Za-z0-9_-])border-radius\s*:\s*((?!0(?:px|rem)?(?=\s*[;!}])|1px(?=\s*[;!}])|9999px(?=\s*[;!}]))\d+(?:\.\d+)?(?:px|rem))(?=\s*[;!}])/gi;
+  /(?<![A-Za-z0-9_-])border(?:-(?:(?:top|bottom)-(?:left|right)|(?:start|end)-(?:start|end)))?-radius\s*:\s*((?!0(?:px|rem|em)?(?=\s*[;!}])|1px(?=\s*[;!}])|9999px(?=\s*[;!}]))(?:(?:0(?:px|rem|em)?\s+){0,3}(?!0(?:px|rem|em)?(?=\s|[;!}]))(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)(?:\s+(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)?){0,3}))(?=\s*[;!}])/gi;
 
 const STALE_SUPERELLIPSE_135_RE = /\bsuperellipse\(\s*1\.35\s*\)/gi;
 const CODE_STALE_SUPERELLIPSE_135_RE =
   /(?<![A-Za-z0-9_-])(?:corner-shape|cornerShape|--tone-corner-shape(?:-[a-z0-9-]+)?)["']?\s*[:=]\s*["'`]?[^"'`;}\n]*?(\bsuperellipse\(\s*1\.35\s*\))/gi;
 const ROUNDED_FULL_TOKEN_RE =
-  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*rounded-full)(?=$|[\s"'`,;)])/;
+  /(?:^|[\s"'`:!(])((?:(?:[a-z0-9_-]+(?:\[[^\]]+\])?|\[[^\]]+\]):)*rounded-full)(?=$|[\s"'`,;)])/;
 const HORIZONTAL_CAPSULE_SIGNAL_RE =
   /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])|gap-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])|min-w-(?!0(?=$|[\s"'`,;)]))(?:[0-9.]+|\[[^\]]+\]))(?=$|[\s"'`,;)])/;
 const SQUARE_CIRCLE_SIZE_RE =

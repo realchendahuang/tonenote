@@ -1348,7 +1348,7 @@ export async function runHandoff(
       cornersRule:
         "Canonical G² Continuous Corners (MUST): superellipse(1.75) rects (--tone-g2-scale optical compensation, r <= min(w,h)*0.42 zero-clamping), rounded-[inherit] for flush inner clips, rounded-[var(--tone-radius-pill)] -> superellipse(1.06) capsules, rounded-full strictly for 1:1 circles only.",
       tokensRule:
-        "--tone-* semantic tokens only (zero #hex/rgb()/raw Tailwind scales/transition-all/@radix-ui/*; overlay-only glass).",
+        "--tone-* semantic tokens only (zero #hex/rgb()/raw Tailwind scales/transition-all/@radix-ui/*; overlay-only glass); guard IME (isComposing || keyCode === 229), isolate nested overlay Esc, use logical RTL classes, .tone-focus-inset, and @media (hover: hover).",
       contextBudget:
         "Use tone.mjs progressive caps (<=2 L1/8KB, <=4 API/10KB, 1 recipe). Never dump tokens.css or L3 docs/*.",
     },

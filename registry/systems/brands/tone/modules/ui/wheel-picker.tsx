@@ -4,7 +4,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import type { ToneMotionMode } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneSheet } from "./sheet";
 
 export interface ToneWheelPickerOption {
@@ -618,7 +618,7 @@ function WheelColumn({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled || column.options.length === 0) return;
+    if (isImeComposing(e) || disabled || column.options.length === 0) return;
     let nextIdx: number | null = null;
     if (e.key === "ArrowDown") nextIdx = findNextEnabledIndex(column.options, activeIndex, 1);
     else if (e.key === "ArrowUp") nextIdx = findNextEnabledIndex(column.options, activeIndex, -1);
@@ -666,7 +666,7 @@ function WheelColumn({
       onKeyDown={handleKeyDown}
       style={{ height: containerHeight }}
       className={toneCn(
-        "tone-no-scrollbar tone-focus relative min-w-0 flex-1 touch-pan-y snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-[var(--tone-radius-md)] select-none",
+        "tone-no-scrollbar tone-focus-inset relative min-w-0 flex-1 touch-pan-y snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-[var(--tone-radius-md)] select-none",
         isDragging ? "cursor-grabbing" : "cursor-grab",
         column.widthClassName
       )}

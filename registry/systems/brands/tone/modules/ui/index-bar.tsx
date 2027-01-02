@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneIndexItem {
   id: string;
@@ -213,7 +213,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                       type="button"
                       onClick={() => onItemClick?.(item, sec.index)}
                       className={toneCn(
-                        "tone-focus tone-tap-highlight-none flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
+                        "tone-focus-inset tone-tap-highlight-none flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
                         onItemClick
                           ? "cursor-pointer active:bg-[var(--tone-bg-active)]"
                           : "cursor-default"
@@ -258,7 +258,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => jumpToIndex(sec.index, true)}
               onKeyDown={(e) => {
-                if (sections.length === 0) return;
+                if (isImeComposing(e) || sections.length === 0) return;
                 let nextIdx: number | null = null;
                 if (e.key === "ArrowDown") nextIdx = Math.min(sections.length - 1, idx + 1);
                 else if (e.key === "ArrowUp") nextIdx = Math.max(0, idx - 1);

@@ -107,6 +107,7 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   };
 
   const onEscape = (e: KeyboardEvent) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Escape") close();
   };
 
@@ -378,6 +379,7 @@ function bindTabs(root: ParentNode, cleanups: Array<() => void>): void {
         triggerToneSound("tick");
       };
       const onKeyDown = (e: KeyboardEvent) => {
+        if (e.isComposing || e.keyCode === 229) return;
         const enabled = triggers
           .map((t, i) =>
             t.hasAttribute("disabled") || t.getAttribute("aria-disabled") === "true" ? -1 : i
@@ -491,7 +493,7 @@ function bindSwitchesAndCheckboxes(root: ParentNode, cleanups: Array<() => void>
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === " " || (isSwitch && e.key === "Enter")) {
         e.preventDefault();
         toggle();

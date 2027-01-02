@@ -13,7 +13,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 const TonePresetTileGroupContext = React.createContext<string | null>(null);
 
@@ -223,7 +223,7 @@ export function TonePresetTileGroup<T extends string>({
   const firstEnabledIdx = enabledIndices[0] ?? 0;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    if (enabledIndices.length === 0) return;
+    if (isImeComposing(e) || enabledIndices.length === 0) return;
     const isRtl = resolveToneLocaleDirection(locale) === "rtl";
     const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
     const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";

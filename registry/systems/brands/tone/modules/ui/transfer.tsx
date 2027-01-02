@@ -237,7 +237,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
             aria-label={opts.title}
             style={{ height: listHeight }}
             onKeyDown={(e) => {
-              if (disabled) return;
+              if (isImeComposing(e) || disabled) return;
               const options = Array.from(
                 e.currentTarget.querySelectorAll<HTMLButtonElement>(
                   'button[role="option"]:not(:disabled)'
@@ -278,7 +278,7 @@ export const ToneTransfer = React.forwardRef<HTMLDivElement, ToneTransferProps>(
                     disabled={itemDisabled}
                     onClick={() => toggleTransferItem(item.id, opts.setChecked)}
                     className={toneCn(
-                      "tone-focus flex w-full items-center gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                      "tone-focus-inset flex w-full items-center gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
                       itemDisabled
                         ? disabled
                           ? "cursor-not-allowed"

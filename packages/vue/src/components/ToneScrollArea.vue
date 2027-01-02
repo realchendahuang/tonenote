@@ -10,7 +10,15 @@ withDefaults(
 </script>
 
 <template>
-  <div :class="['tone-scroll-area', hideScrollbar ? 'tone-no-scrollbar' : 'tone-scrollbar']">
+  <div
+    tabindex="0"
+    :class="[
+      'tone-scroll-area',
+      'tone-focus',
+      'tone-focus-inset',
+      hideScrollbar ? 'tone-no-scrollbar' : 'tone-scrollbar',
+    ]"
+  >
     <slot />
   </div>
 </template>

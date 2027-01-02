@@ -14,7 +14,7 @@ import {
   TONE_SPRING_TACTILE,
   type ToneMotionMode,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
@@ -407,7 +407,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (!interactive) return;
+    if (isImeComposing(e) || !interactive) return;
     const rtl =
       typeof window !== "undefined" &&
       rootRef.current !== null &&

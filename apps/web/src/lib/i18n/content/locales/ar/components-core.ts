@@ -301,6 +301,10 @@ const dict: ContentDictionary = {
   "Enable sound": "تفعيل الصوت",
   "Play tick": "تشغيل النقرة",
   "Typography scale preview": "معاينة مقياس الخطوط",
+  "Seven canonical semantic button variants.": "أنماط الأزرار الدلالية القياسية.",
+  "Deprecated compatibility prop kept as a no-op.": "خاصية توافق قديمة محفوظة دون تأثير فعلي.",
+  "Visual variant; prefer plain (borderless muted hint) inside bordered inputs or buttons.":
+    "نمط بصري؛ يُفضّل استخدام plain (تلميح هادئ بلا حدود) داخل حقول الإدخال أو الأزرار ذات الحدود.",
 };
 
 export default dict;

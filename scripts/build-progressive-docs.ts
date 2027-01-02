@@ -1007,6 +1007,7 @@ Render in pages via \`defineOgImageComponent("ToneOgCard", { title, description,
 ## 4. Vue Stack Redlines
 - **NEVER** copy \`@base-ui/react\` or JSX into \`.vue\` files.
 - Use official \`Tone*\` Vue SFCs + \`@tone-ui/sdk\` Vue adapter (\`/r/tone-vue/sdk.json\`) + \`lucide-vue-next\` (\`stroke-width="1.5"\`).
+- Enforce G² default-\`MUST\` (\`TONE-018\`: zero raw \`rounded-*\`), CJK IME \`e.isComposing || e.keyCode === 229\`, RTL logical classes, \`.tone-focus-inset\`, and \`@media (hover: hover)\` guards.
 - Follow \`Tone DOM Contract v1\` (\`${origin}/r/tone/contracts.json\`) for \`.tone-*\` classes, \`data-slot\`, and \`data-state\`.
 - **Verify**: \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit src/ --align\`.
 `,
@@ -1069,8 +1070,9 @@ Because \`tone.css\` wraps rules in \`@layer tone.tokens, tone.base, tone.compon
 - **Vanilla DOM GenUI**: \`mountToneSpec\` renders validated Tone GenUI specs in plain DOM with zero framework runtime (guide: \`${origin}/r/tone/guides/genui.md\`).
 - **Offline Fonts**: Download \`fonts-v1\` tarballs from GitHub Releases into \`public/fonts/\` (never hotlink \`tonenote.chendahuang.com/fonts/*\`).
 
-## 3. Live Visual Audit
-Paste or load \`${origin}/packs/tone/tone-inspector.js\` to inspect contrast, typography, borders, and Light/Dark parity live in DevTools.
+## 3. Live Visual Audit & Craft Floor
+- Enforce G² default-\`MUST\` (\`TONE-018\`: zero raw \`border-radius: Npx\`), logical RTL CSS (\`margin-inline\`/\`padding-inline\`/\`inset-inline\`), \`.tone-focus-inset\` inside scroll wells, and \`@media (hover: hover)\` for hover lifts.
+- Paste or load \`${origin}/packs/tone/tone-inspector.js\` to inspect contrast, typography, G² geometry, and Light/Dark parity live in DevTools.
 `,
 
     docs: `# Tone UI — Docs Sites (VitePress · Starlight · Fumadocs) & SolidJS
@@ -1565,6 +1567,7 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 ## Density, Z-Index, Scrollbars & CSS Floor
 - At most one \`[data-tone-density="compact"|"default"|"spacious"]\` per view; use \`--tone-z-base..tooltip\` (\`0..80\`, never \`z-[9999]\`).
 - Hide navigation rail scrollbars with \`.tone-no-scrollbar\`; style content scroll wells with \`.tone-scrollbar\` or \`<ToneScrollArea>\`.
+- Use CSS logical classes (\`ms-\`/\`me-\`/\`ps-\`/\`pe-\`/\`border-s\`/\`rounded-s\`/\`text-start\`) for RTL, \`.tone-focus-inset\`/\`z-10\` inside \`overflow-hidden\`, and \`@media (hover: hover)\` for hover lifts.
 - For rapid floor alignment, wrap root in \`.tone-app\` with \`.tone-page\`, \`.tone-stack\`, \`.tone-settings-group\`, \`.tone-metric-grid\`.
 `,
 
@@ -1625,22 +1628,23 @@ Compiled from \`packages/tokens/src/schema/motion.ts\`. **Never** use Motion \`v
 
     a11y: `# Tone UI Rules — Accessibility, Keyboard, IME & Resilience
 
-> Full WAI-ARIA parity, CJK IME safety, touch ergonomics, and 5-layer media query resilience.
+> Full WAI-ARIA parity, CJK IME safety, nested-overlay isolation, touch ergonomics, and 5-layer media/RTL resilience.
 
-## Focus & Keyboard (\`MUST\`)
-- Keep double-ring \`:focus-visible\` (\`.tone-focus\` / \`--tone-shadow-focus\`) — **NEVER** strip \`outline-none\` without visible focus recovery.
+## Focus, Keyboard & Nested Overlays (\`MUST\`)
+- Keep double-ring \`:focus-visible\` (\`.tone-focus\` / \`--tone-shadow-focus\`) — **NEVER** strip \`outline-none\` without visible focus recovery. Inside \`overflow-hidden\` or scroll containers, use \`.tone-focus-inset\` or \`focus-visible:z-10\` so focus halos never clip.
 - Support predictable keyboard maps: \`Enter\`/\`Space\`, layered \`Esc\`, \`Arrow\` roving focus, \`Home\`/\`End\`, \`⌘K\`.
-- **CJK IME Safety**: Guard \`e.nativeEvent.isComposing\` on every Enter-to-submit input or prompt composer so composing Chinese/Japanese never fires prematurely.
+- **Nested Overlay \`Esc\` Isolation**: When a \`ToneDialog\`/\`ToneSheet\`/\`ToneDrawer\` contains a \`ToneSelect\`, \`ToneCombobox\`, \`TonePopover\`, or \`ToneDropdownMenu\`, pressing \`Esc\` **MUST** close only the innermost open overlay and never dismiss the outer modal.
+- **CJK IME Safety**: Guard \`e.nativeEvent.isComposing || e.keyCode === 229\` (Vue: \`e.isComposing || e.keyCode === 229\`) on every \`Enter\`, \`Backspace\`, \`Escape\`, or \`Arrow*\` handler so composing Chinese/Japanese/Korean never submits or deletes prematurely.
 
-## Touch, Mobile & Contrast
+## Touch, Sticky Hover, Mobile & Contrast
 - Coarse pointer touch targets \`>= 44×44px\` via \`.tone-touch-target\`.
-- Secondary hover-only actions **MUST** use \`.tone-hover-reveal\` so touch devices can reach them.
+- **Touch Sticky \`:hover\` Guard**: Wrap tactile hover lifts (\`translateY\`), hover fills, and hover borders in \`@media (hover: hover)\` so touch taps never stick visually on iOS/Android. Secondary hover-only actions **MUST** use \`.tone-hover-reveal\`.
 - Keep \`16px\` mobile input font floor (\`text-[16px] sm:text-[14px]\`) to prevent iOS Safari auto-zoom.
 - Meet WCAG AA text contrast (\`>= 4.5:1\`) and WCAG 1.4.11 non-text control borders (\`>= 3.0:1\` via \`--tone-border-control\`).
 
 ## 5-Layer Media & RTL Resilience
 - Honor \`prefers-reduced-motion\`, \`prefers-reduced-transparency\`, \`prefers-contrast: more\`, \`forced-colors: active\`, and \`@media print\`.
-- Prefer CSS logical properties (\`ps-\`/\`pe-\`/\`ms-\`/\`me-\`) and \`.tone-rtl-flip\` for directional icons under \`dir="rtl"\`.
+- Use CSS logical properties (\`ps-\`/\`pe-\`/\`ms-\`/\`me-\`/\`border-s\`/\`border-e\`/\`rounded-s\`/\`rounded-e\`/\`text-start\`/\`text-end\`/\`inset-inline-*\`) and \`.tone-rtl-flip\` for directional icons under \`dir="rtl"\`.
 `,
   };
 }
@@ -1924,7 +1928,7 @@ export function SupportTicketsPage() {
                   type="button"
                   onClick={() => setSel(item.id)}
                   data-selected={active?.id === item.id}
-                  className="tone-focus flex w-full items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[14px] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] data-[selected=true]:bg-[var(--tone-bg-surface)]"
+                  className="tone-focus flex w-full items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[14px] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] data-[selected=true]:bg-[var(--tone-bg-surface)]"
                 >
                   <span className="truncate">{item.title}</span>
                   <ToneBadge tone={item.state === "Done" ? "success" : "neutral"}>{item.state}</ToneBadge>
@@ -2428,7 +2432,7 @@ function buildComponentGuardrails(
   }
   if (category === "forms") {
     return [
-      "Guard CJK IME `isComposing` on Enter-to-submit handlers and keep `16px` mobile font floor to prevent iOS zoom.",
+      "Guard CJK IME (`isComposing || keyCode === 229`) on Enter/Backspace/Arrow handlers and keep `16px` mobile font floor to prevent iOS zoom.",
       "Pair form labels on `--tone-ink-secondary` (`font-medium` 500) and validate on blur/submit before live error clearing.",
     ];
   }
@@ -2439,7 +2443,7 @@ function buildComponentGuardrails(
       );
     if (isOverlaySlug) {
       return [
-        "Keep overlays on `--tone-z-modal`/`--tone-z-popover` (never `z-[9999]`) and honor `Esc` dismissal + focus return.",
+        "Keep overlays on `--tone-z-modal`/`--tone-z-popover` (never `z-[9999]`), isolate nested `Esc` (innermost closes first), and restore focus.",
         'Keep copy direct and factual without filler subtitles or `<p className="text-xs">` micro-captions.',
       ];
     }
@@ -2451,19 +2455,19 @@ function buildComponentGuardrails(
   if (category === "data") {
     return [
       "Format UI numbers with `font-sans tone-tabular` (`tabular-nums`) and `formatToneNumber` (`−` / `—`), never `font-mono`.",
-      "Dual-encode status/series (color + 1.5px icon/label/pattern, zero status dots) and keep gridlines faint (`--tone-border-subtle`).",
+      "Dual-encode status/series (color + 1.5px icon/label/pattern, zero status dots) and use `.tone-focus-inset` inside scroll/overflow containers.",
     ];
   }
   if (category === "ai") {
     return [
-      "Use `--tone-ai` sparingly (no neon gradients), pause auto-scroll on user scroll-up, and guard IME `isComposing`.",
+      "Use `--tone-ai` sparingly (no neon gradients), pause auto-scroll on user scroll-up, and guard IME (`isComposing || keyCode === 229`).",
       "Gate destructive or external tool executions behind structured diff/approval confirmation.",
     ];
   }
   if (category === "navigation") {
     return [
-      "Use `--tone-ink-secondary` for inactive navigation labels, `.tone-no-scrollbar` on tab/sidebar rails, and `.tone-focus` on triggers.",
-      "Keep route transitions spatial (`sibling` 0px, `forward`/`back` 14px, `none` 0ms) without fading persistent chrome.",
+      "Use `--tone-ink-secondary` for inactive navigation labels, `.tone-no-scrollbar` on tab/sidebar rails, and `.tone-focus-inset`/`focus-visible:z-10` on triggers.",
+      "Use logical RTL classes (`ms-`/`me-`/`ps-`/`pe-`/`border-s`) and spatial route transitions (`sibling` 0px, `forward`/`back` 14px, `none` 0ms).",
     ];
   }
   if (category === "blocks") {
@@ -2569,6 +2573,31 @@ function formatPropTypeForApi(rawType: string, maxNonUnionLen = 56): string {
   return escapeMdCell(clipped);
 }
 
+function toExpectedToneExportName(slug: string): string {
+  const pascal = slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+  return `Tone${pascal}`;
+}
+
+function sortCanonicalSpecsForItem(
+  item: ProgressiveDocItemSpec,
+  canonical: ReadonlyArray<ProgressiveDocComponentSpec>
+): ProgressiveDocComponentSpec[] {
+  const expectedName = toExpectedToneExportName(item.name).toLowerCase();
+  return [...canonical].sort((a, b) => {
+    const aExact = a.name.toLowerCase() === expectedName ? 0 : 1;
+    const bExact = b.name.toLowerCase() === expectedName ? 0 : 1;
+    if (aExact !== bExact) return aExact - bExact;
+    const aPrimary = a.kind === "component" || a.kind === "provider" ? 0 : 1;
+    const bPrimary = b.kind === "component" || b.kind === "provider" ? 0 : 1;
+    if (aPrimary !== bPrimary) return aPrimary - bPrimary;
+    return b.props.length - a.props.length;
+  });
+}
+
 export function buildSlimApiCardMd(
   item: ProgressiveDocItemSpec,
   matchedSpecs: ReadonlyArray<ProgressiveDocComponentSpec>,
@@ -2580,10 +2609,10 @@ export function buildSlimApiCardMd(
   const l3DocUrl = `${origin}/r/tone/docs/${item.name}.md`;
   const githubUrl = `${githubRepoBase}/${item.repoPath}`;
   const { canonical, aliasMap } = dedupeAliasSpecs(matchedSpecs);
+  const sortedCanonical = sortCanonicalSpecsForItem(item, canonical);
   const [guard1, guard2] = buildComponentGuardrails(item, category);
   const importPath = resolveItemImportPath(item);
-  const primaryExport =
-    canonical.find((s) => s.kind === "component" || s.kind === "provider") ?? canonical[0];
+  const primaryExport = sortedCanonical[0];
 
   const internalDeps = (item.registryDependencies ?? [])
     .map((dep) => dep.match(/\/r\/tone\/([a-z0-9_-]+)\.json$/i)?.[1] ?? null)
@@ -2613,16 +2642,11 @@ export function buildSlimApiCardMd(
   }
 
   // Exports & Props (strictly compact to stay well under PROGRESSIVE_DOC_BUDGETS.apiMaxBytes)
-  if (canonical.length > 0) {
+  if (sortedCanonical.length > 0) {
     lines.push("", "## Exports & Props", "");
 
-    // Sort primary component(s) first so the main API gets the full table
-    const sorted = [...canonical].sort((a, b) => {
-      const aPrimary = a.kind === "component" || a.kind === "provider" ? 0 : 1;
-      const bPrimary = b.kind === "component" || b.kind === "provider" ? 0 : 1;
-      if (aPrimary !== bPrimary) return aPrimary - bPrimary;
-      return b.props.length - a.props.length;
-    });
+    // Primary export matching item slug is already ranked first by sortCanonicalSpecsForItem
+    const sorted = sortedCanonical;
 
     const maxDetailedExports = sorted.length > 6 ? 2 : 3;
     const maxPropsPerTable = sorted.length > 4 ? 12 : 18;
@@ -2674,7 +2698,7 @@ export function buildSlimApiCardMd(
     "## Minimal Usage",
     "",
     `\`\`\`${snippetLang}`,
-    synthesizeUsageSnippet(item, canonical, importPath),
+    synthesizeUsageSnippet(item, sortedCanonical, importPath),
     "```",
     "",
     "## Guardrails",
@@ -2691,12 +2715,12 @@ export function buildSlimApiCardMd(
   // Defensive ceiling check: if a complex multi-export card ever exceeds budget, tighten deterministically
   // until strictly within `PROGRESSIVE_DOC_BUDGETS.apiMaxBytes` (preserving full string-literal union enums).
   if (byteSize(md) > PROGRESSIVE_DOC_BUDGETS.apiMaxBytes) {
-    const primary = primaryExport ?? canonical[0];
-    const snippet = synthesizeUsageSnippet(item, canonical, importPath);
+    const primary = primaryExport ?? sortedCanonical[0];
+    const snippet = synthesizeUsageSnippet(item, sortedCanonical, importPath);
     const buildTightCard = (maxExports: number, maxProps: number, includeSnippet: boolean) => {
       const exportNames =
         maxExports > 0
-          ? canonical
+          ? sortedCanonical
               .slice(0, maxExports)
               .map((s) => `\`${s.name}\``)
               .join(", ")

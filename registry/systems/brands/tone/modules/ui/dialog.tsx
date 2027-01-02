@@ -7,7 +7,12 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal, useModalStack, useToneBasePortal } from "../portal";
-import { ToneGlassSurfaceProvider, useToneIsMobile, useToneLocale } from "../runtime";
+import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
+  useToneIsMobile,
+  useToneLocale,
+} from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton, type ToneButtonProps } from "./button";
 import { ToneSheet } from "./sheet";
@@ -212,11 +217,12 @@ export function ToneDialog({
         details.cancel();
         return;
       }
-      if (!isTop && (details.reason === "escape-key" || details.reason === "outside-press")) {
+      // Escape is arbitrated deterministically via `useModalStack` so nested Popover/Select/Menu/Combobox closes top-only.
+      if (details.reason === "escape-key") {
         details.cancel();
         return;
       }
-      if (details.reason === "escape-key" && !closeOnEscape) {
+      if (!isTop && details.reason === "outside-press") {
         details.cancel();
         return;
       }
@@ -226,12 +232,13 @@ export function ToneDialog({
       }
       handleClose();
     },
-    [closeDisabled, isTop, closeOnEscape, closeOnBackdropClick, handleClose]
+    [closeDisabled, isTop, closeOnBackdropClick, handleClose]
   );
 
   React.useEffect(() => {
     if (!open || useSheet || !isTop || !closeOnEscape || closeDisabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (isImeComposing(e)) return;
       if (e.metaKey && e.key === ".") {
         e.preventDefault();
         handleClose();

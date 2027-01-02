@@ -97,7 +97,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                           href={safeItemHref}
                           onMouseEnter={() => setHoveredId(item.id)}
                           onClick={() => item.onSelect?.()}
-                          className="tone-pressable tone-focus tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                          className="tone-pressable tone-focus-inset tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                         >
                           {isHovered && (
                             <motion.span
@@ -115,7 +115,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                           type="button"
                           onMouseEnter={() => setHoveredId(item.id)}
                           onClick={() => item.onSelect?.()}
-                          className="tone-pressable tone-focus tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                          className="tone-pressable tone-focus-inset tone-touch-target relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                         >
                           {isHovered && (
                             <motion.span
@@ -137,7 +137,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                   <BaseNavigationMenu.Item key={item.id} value={item.id}>
                     <BaseNavigationMenu.Trigger
                       onMouseEnter={() => setHoveredId(item.id)}
-                      className="tone-pressable tone-chevron-host tone-focus tone-touch-target group relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)]"
+                      className="tone-pressable tone-chevron-host tone-focus-inset tone-touch-target group relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)]"
                     >
                       {isHovered && (
                         <motion.span
@@ -196,7 +196,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                                   <BaseNavigationMenu.Link
                                     href={safeLinkHref}
                                     onClick={() => link.onSelect?.()}
-                                    className="tone-focus flex w-full items-start gap-2.5 rounded-[var(--tone-radius-concentric)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                                    className="tone-focus-inset flex w-full items-start gap-2.5 rounded-[var(--tone-radius-concentric)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                                   >
                                     {innerLink}
                                   </BaseNavigationMenu.Link>
@@ -204,7 +204,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                                   <button
                                     type="button"
                                     onClick={() => link.onSelect?.()}
-                                    className="tone-focus flex w-full cursor-pointer items-start gap-2.5 rounded-[var(--tone-radius-concentric)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                                    className="tone-focus-inset flex w-full cursor-pointer items-start gap-2.5 rounded-[var(--tone-radius-concentric)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                                   >
                                     {innerLink}
                                   </button>

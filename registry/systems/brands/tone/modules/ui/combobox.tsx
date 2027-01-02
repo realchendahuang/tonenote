@@ -123,7 +123,7 @@ function VirtualizedComboboxItems({
                 value={opt.value}
                 disabled={opt.disabled}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  "tone-focus-inset flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   active && !multiple && "font-medium",
                   opt.disabled
                     ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
@@ -828,7 +828,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                               }}
                               onClick={() => toggleVal(opt.value)}
                               className={toneCn(
-                                "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                                "tone-focus-inset flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                 active
                                   ? "bg-[var(--tone-bg-selected)] font-semibold"
                                   : highlighted
@@ -965,6 +965,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       ? "max(var(--anchor-width, 228px), 228px)"
                       : "228px",
                   }}
+                  data-tone-floating-popup="true"
+                  data-open=""
                   className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
@@ -1061,7 +1063,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       value={opt.value}
                                       disabled={opt.disabled}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus-inset flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         active && !multiple && "font-medium",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
@@ -1109,7 +1111,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       value={opt.value}
                                       disabled={opt.disabled}
                                       className={toneCn(
-                                        "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        "tone-focus-inset flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
                                         active && !multiple && "font-medium",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
@@ -1156,7 +1158,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           <button
                             type="button"
                             onClick={handleCreate}
-                            className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
+                            className="tone-focus-inset flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
                           >
                             <span className="inline-flex min-w-0 items-center gap-1.5">
                               <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1173,7 +1175,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           <button
                             type="button"
                             onClick={() => commitValue([])}
-                            className="tone-focus w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-focus-inset w-full cursor-pointer rounded-[var(--tone-radius-sm)] py-1 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           >
                             {isZh ? "清除" : "Clear"}
                           </button>

@@ -272,7 +272,7 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
   ].slice(0, depth);
 
   return (
-    <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
+    <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
       <ToneBreadcrumb items={trail} />
       {depth < 3 ? (
         <ToneButton size="sm" variant="secondary" onClick={() => setDepth(3)}>

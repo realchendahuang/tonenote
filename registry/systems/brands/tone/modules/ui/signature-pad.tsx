@@ -351,7 +351,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
                 disabled={disabled || !signed}
                 onClick={handleUndo}
                 aria-label={isZh ? "撤销上一笔" : "Undo last stroke"}
-                className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
+                className="tone-focus-inset tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
               >
                 <Undo2
                   size={13}
@@ -366,7 +366,7 @@ export const ToneSignaturePad = React.forwardRef<HTMLDivElement, ToneSignaturePa
                 disabled={disabled || !signed}
                 onClick={handleClear}
                 aria-label={isZh ? "清空签名" : "Clear signature"}
-                className="tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
+                className="tone-focus-inset tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:h-10"
               >
                 <Eraser
                   size={13}

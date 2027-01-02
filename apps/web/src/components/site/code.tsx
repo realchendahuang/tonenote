@@ -180,7 +180,7 @@ export function SiteCopyButton({
         onClick={handleCopy}
         aria-label={label}
         title={status === "error" ? label : ariaLabel}
-        className={`tone-touch-target tone-focus tone-pressable inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] ${className}`}
+        className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] [@media(hover:hover)]:hover:bg-[var(--tone-bg-hover)] [@media(hover:hover)]:hover:text-[var(--tone-ink)] ${className}`}
       >
         <span aria-hidden="true" className="icon-swap">
           <Copy
@@ -251,7 +251,8 @@ export function SiteCodeBlock({
           />
         )}
         <pre
-          className={`tone-scrollbar max-h-[520px] overflow-auto py-3.5 font-mono text-[length:var(--tone-text-caption)] leading-[1.7] text-[var(--tone-ink)] ${
+          dir="ltr"
+          className={`tone-scrollbar max-h-[520px] overflow-auto py-3.5 text-left font-mono text-[length:var(--tone-text-caption)] leading-[1.7] text-[var(--tone-ink)] ${
             title ? "px-4" : "ps-4 pe-12"
           }`}
         >

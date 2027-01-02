@@ -6,9 +6,14 @@ import { ToneAvatarGroup } from "../avatar";
 import { ToneBreakdownBar } from "../charts";
 import { toneCn } from "../cn";
 import { ToneDirectoryBar, ToneEditorialHero, ToneEditorialSection } from "../editorial";
-import { formatToneNumber, triggerToneSound, type ToneLocale } from "../format";
+import {
+  formatToneNumber,
+  resolveToneLocaleDirection,
+  triggerToneSound,
+  type ToneLocale,
+} from "../format";
 import { ToneIcon } from "../icons";
-import { triggerToneHaptic, useToneLocale } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneBadge } from "../ui/badge";
 import { ToneButton } from "../ui/button";
 import { ToneMark } from "../ui/mark";
@@ -225,12 +230,16 @@ export function ToneEditorialPortalBlock({
   };
 
   const handleStageKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    if (isImeComposing(e)) return;
     const len = stageTabs.length;
-    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (e.key === "ArrowDown" || e.key === nextKey) {
       e.preventDefault();
       const next = stageTabs[(idx + 1) % len];
       if (next) selectStage(next.id, true);
-    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+    } else if (e.key === "ArrowUp" || e.key === prevKey) {
       e.preventDefault();
       const next = stageTabs[(idx - 1 + len) % len];
       if (next) selectStage(next.id, true);

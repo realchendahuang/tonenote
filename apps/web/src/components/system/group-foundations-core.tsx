@@ -551,7 +551,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         key={st.id}
                         type="button"
                         onClick={() => copy(`strip-${st.id}`, hex || `var(${st.solid})`)}
-                        className="tone-focus flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-2 text-start transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <ToneBadge tone={isDestructive ? "destructive" : st.id}>
@@ -660,7 +660,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                           key={row.token}
                           type="button"
                           onClick={() => copy(`exp-${row.token}`, `${row.token}: ${row.val};`)}
-                          className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                          className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-2 text-start transition-colors hover:bg-[var(--tone-bg-hover)]"
                         >
                           <code className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                             {row.token}
@@ -691,7 +691,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                     color: s.fg,
                     boxShadow: `inset 0 0 0 1px ${s.ring}`,
                   }}
-                  className="tone-focus tone-pressable tone-press-card group flex h-[86px] w-full cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] p-3 text-left hover:-translate-y-0.5"
+                  className="tone-focus tone-pressable tone-press-card group flex h-[86px] w-full cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] p-3 text-start hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
@@ -826,7 +826,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                       onFocus={() => setActiveSurfaceLayer(layer.token)}
                       onClick={() => copy(layer.token, resolvedColors[layer.token] || layer.token)}
                       className={[
-                        "tone-focus min-h-[44px] cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left ring-1 transition-colors",
+                        "tone-focus min-h-[44px] cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start ring-1 transition-colors",
                         active
                           ? "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] ring-[var(--tone-accent)]"
                           : "bg-[var(--tone-bg)] ring-transparent hover:bg-[var(--tone-bg-surface)]",
@@ -859,7 +859,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         key={sw.token}
                         type="button"
                         onClick={() => copy(sw.token, val)}
-                        className="tone-focus -mx-1.5 flex min-h-[44px] w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus -mx-1.5 flex min-h-[44px] w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-start transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
@@ -892,7 +892,7 @@ function ColorTopic({ locale, children }: { locale: Locale; children?: React.Rea
                         key={sw.token}
                         type="button"
                         onClick={() => copy(sw.token, val)}
-                        className="tone-focus -mx-1.5 flex min-h-[44px] w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                        className="tone-focus -mx-1.5 flex min-h-[44px] w-[calc(100%+12px)] cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-start transition-colors hover:bg-[var(--tone-bg-hover)]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
@@ -1054,7 +1054,7 @@ function DualPolarityPane({
           <div className="grid grid-cols-12 border-b border-[var(--tone-border-subtle)] py-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
             <span className="col-span-5">{t("面板层级", "Surface")}</span>
             <span className="col-span-4">{t("色值", "HEX")}</span>
-            <span className="col-span-3 text-right">{t("层级", "Level")}</span>
+            <span className="col-span-3 text-end">{t("层级", "Level")}</span>
           </div>
           {[
             {
@@ -1092,7 +1092,7 @@ function DualPolarityPane({
               <span className="tone-tabular col-span-4 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 {row.hex}
               </span>
-              <span className="col-span-3 text-right">
+              <span className="col-span-3 text-end">
                 <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {row.tag}
                 </span>
@@ -1687,7 +1687,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                           {t(row.metricZh, row.metricEn)}
                         </span>
                         <div className="flex shrink-0 items-center gap-3">
-                          <span className="tone-tabular border-r border-dashed border-[var(--tone-border-strong)] pr-2.5 text-right font-medium text-[var(--tone-ink)]">
+                          <span className="tone-tabular border-e border-dashed border-[var(--tone-border-strong)] pe-2.5 text-end font-medium text-[var(--tone-ink)]">
                             {formatToneNumber(row.val, {
                               locale,
                               currency,
@@ -1695,7 +1695,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                           </span>
                           <span
                             className={[
-                              "tone-tabular min-w-[4.25rem] text-right text-[length:var(--tone-text-sm)] font-medium",
+                              "tone-tabular min-w-[4.25rem] text-end text-[length:var(--tone-text-sm)] font-medium",
                               row.val < 0
                                 ? "text-[var(--tone-danger-ink)]"
                                 : "text-[var(--tone-success-ink)]",
@@ -2098,7 +2098,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                   <p
                     className={[
                       "max-w-[65ch] text-[length:calc(14.5px*var(--tone-font-scale,1))] leading-[1.7] text-[var(--tone-ink-secondary)]",
-                      showGuides ? "border-r-2 border-dashed border-[var(--tone-accent)] pr-3" : "",
+                      showGuides ? "border-e-2 border-dashed border-[var(--tone-accent)] pe-3" : "",
                     ].join(" ")}
                   >
                     {t(
@@ -2129,7 +2129,7 @@ function LayoutTopic({ locale, children }: { locale: Locale; children?: React.Re
                     key={sp.token}
                     type="button"
                     onClick={() => copy(sp.token, `var(${sp.token})`)}
-                    className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-sm)] px-1.5 py-1.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)] sm:min-h-[36px]"
+                    className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-sm)] px-1.5 py-1.5 text-start transition-colors hover:bg-[var(--tone-bg-hover)] sm:min-h-[36px]"
                   >
                     <span className="tone-tabular w-12 shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {copied ? "✓" : `${sp.px}px`}
@@ -2338,7 +2338,7 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
             key={item.k}
             type="button"
             onClick={() => copy(item.k, `var(${item.k})`)}
-            className="tone-focus min-h-[44px] cursor-pointer rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus min-h-[44px] cursor-pointer rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-start shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
           >
             <div className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               {copiedKey === item.k ? t("已复制", "Copied") : item.k}
@@ -2407,7 +2407,7 @@ function DensityTopic({ locale, embedded = false }: { locale: Locale; embedded?:
                         paddingBottom: "var(--tone-row-py)",
                       }}
                       className={[
-                        "tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 px-3.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))] transition-[padding,background-color] duration-[var(--tone-dur-control)]",
+                        "tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 px-3.5 text-start text-[length:calc(14px*var(--tone-font-scale,1))] transition-[padding,background-color] duration-[var(--tone-dur-control)]",
                         active ? "bg-[var(--tone-bg-selected)]" : "hover:bg-[var(--tone-bg-hover)]",
                       ].join(" ")}
                     >

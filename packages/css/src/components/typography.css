@@ -211,6 +211,7 @@
 .tone-breadcrumb a:focus-visible {
   outline: none;
   border-radius: var(--tone-radius-sm);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   box-shadow: var(--tone-shadow-focus);
 }
 
@@ -821,11 +822,26 @@
   border-width: 0 1px 0 0;
 }
 
+.tone-sheet-content[data-side="end"] {
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(26rem, 92vw);
+  border-width: 0;
+  border-inline-start: 1px solid var(--tone-border-strong);
+}
+
+.tone-sheet-content[data-side="start"] {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(26rem, 92vw);
+  border-width: 0;
+  border-inline-end: 1px solid var(--tone-border-strong);
+}
+
 .tone-drawer-content {
   position: fixed;
-  right: 0;
+  inset-inline: 0;
   bottom: 0;
-  left: 0;
   z-index: var(--tone-z-modal, 50);
   display: flex;
   flex-direction: column;

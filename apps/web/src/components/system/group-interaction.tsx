@@ -512,7 +512,7 @@ function StatesTopic({ locale, children }: { locale: Locale; children?: React.Re
         }
       >
         <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          <table className="w-full min-w-[600px] border-collapse text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]">
+          <table className="w-full min-w-[600px] border-collapse text-start text-[length:calc(13.5px*var(--tone-font-scale,1))]">
             <thead>
               <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
                 <th className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2.5 font-medium whitespace-nowrap">
@@ -834,7 +834,7 @@ function StatesTopic({ locale, children }: { locale: Locale; children?: React.Re
                   aria-pressed={on}
                   onClick={() => toggleFlag(key)}
                   className={[
-                    "tone-focus flex min-h-[44px] cursor-pointer flex-col justify-between gap-1 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors",
+                    "tone-focus flex min-h-[44px] cursor-pointer flex-col justify-between gap-1 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-start transition-colors",
                     isWinner
                       ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-accent)]/40"
                       : on
@@ -1576,7 +1576,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                       }
                     }}
                     className={[
-                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors select-none sm:min-h-[38px]",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2 text-start text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors select-none sm:min-h-[38px]",
                       selected
                         ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)] ring-1 ring-[var(--tone-accent)]/25"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -1586,7 +1586,7 @@ function FocusPointerTopic({ locale, embedded = false }: { locale: Locale; embed
                       <span
                         aria-hidden="true"
                         className={[
-                          "inline-flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors",
+                          "inline-flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] border transition-colors",
                           selected
                             ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                             : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]",
@@ -1991,7 +1991,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                   type="button"
                   onClick={() => triggerShortcutAction(sc.id)}
                   className={[
-                    "tone-focus flex min-h-[44px] cursor-pointer flex-col justify-between gap-2 rounded-[var(--tone-radius-md)] p-2.5 text-left transition-colors",
+                    "tone-focus flex min-h-[44px] cursor-pointer flex-col justify-between gap-2 rounded-[var(--tone-radius-md)] p-2.5 text-start transition-colors",
                     lit
                       ? "bg-[var(--tone-bg-selected)] ring-1 ring-[var(--tone-accent)]/40"
                       : "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)]",
@@ -2042,7 +2042,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                       flashKey("enter");
                     }}
                     className={[
-                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] sm:min-h-[36px]",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] sm:min-h-[36px]",
                       active
                         ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -2721,7 +2721,7 @@ function MotionTopic({
                   onMouseEnter={() => setCursorIdx(idx)}
                   onClick={() => setCursorIdx(idx)}
                   className={[
-                    "tone-focus flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] sm:min-h-[34px]",
+                    "tone-focus flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] sm:min-h-[34px]",
                     idx === cursorIdx
                       ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -2781,7 +2781,7 @@ function MotionTopic({
                   <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))]">
                     <span className="min-w-0 truncate text-[var(--tone-ink-secondary)]">
                       {t(tier.zh, tier.en)}
-                      <code className="ml-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      <code className="ms-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {tier.token}
                       </code>
                     </span>
@@ -3205,7 +3205,7 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
                   type="button"
                   onClick={() => auditionPad(pad.kind)}
                   className={[
-                    "tone-focus flex cursor-pointer flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] p-3 text-left transition-colors",
+                    "tone-focus flex cursor-pointer flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] p-3 text-start transition-colors",
                     firing
                       ? "bg-[var(--tone-bg-selected)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-accent)]/30"
                       : "bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)]",
@@ -3233,7 +3233,7 @@ function SoundHapticsTopic({ locale, embedded = false }: { locale: Locale; embed
           </div>
 
           <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-            <table className="w-full min-w-[520px] border-collapse text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]">
+            <table className="w-full min-w-[520px] border-collapse text-start text-[length:calc(13.5px*var(--tone-font-scale,1))]">
               <thead className="bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
                 <tr className="border-b border-[var(--tone-border-subtle)]">
                   <th className="px-3 py-2.5 font-medium">Tone Cue</th>
@@ -3633,7 +3633,7 @@ function TransitionsTopic({
                             key={item.id}
                             type="button"
                             onClick={() => openDetail(item.id)}
-                            className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                            className="tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                           >
                             <div className="min-w-0">
                               <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -3750,7 +3750,7 @@ function TransitionsTopic({
         tocLabel={embedded ? "" : undefined}
       >
         <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          <table className="w-full min-w-[680px] border-collapse text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]">
+          <table className="w-full min-w-[680px] border-collapse text-start text-[length:calc(13.5px*var(--tone-font-scale,1))]">
             <thead>
               <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 <th className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2.5 font-medium whitespace-nowrap">

@@ -1475,11 +1475,24 @@ function createMountedRecord(
               if (!btn!.disabled) selectTab(tabValue);
             });
             btn.addEventListener("keydown", (e: KeyboardEvent) => {
+              if (e.isComposing || e.keyCode === 229) return;
               const idx = currentEnabledValues.indexOf(tabValue);
               if (idx < 0 || currentEnabledValues.length === 0) return;
+              const rtl =
+                Boolean(list.closest('[dir="rtl"]') ?? btn?.closest('[dir="rtl"]')) ||
+                (typeof window !== "undefined" &&
+                  window.getComputedStyle(list).direction === "rtl");
               let nextIdx = -1;
-              if (e.key === "ArrowRight") nextIdx = (idx + 1) % currentEnabledValues.length;
+              if (e.key === "ArrowRight")
+                nextIdx =
+                  (idx + (rtl ? -1 : 1) + currentEnabledValues.length) %
+                  currentEnabledValues.length;
               else if (e.key === "ArrowLeft")
+                nextIdx =
+                  (idx + (rtl ? 1 : -1) + currentEnabledValues.length) %
+                  currentEnabledValues.length;
+              else if (e.key === "ArrowDown") nextIdx = (idx + 1) % currentEnabledValues.length;
+              else if (e.key === "ArrowUp")
                 nextIdx = (idx - 1 + currentEnabledValues.length) % currentEnabledValues.length;
               else if (e.key === "Home") nextIdx = 0;
               else if (e.key === "End") nextIdx = currentEnabledValues.length - 1;
@@ -1979,6 +1992,11 @@ function createMountedRecord(
             if (lineRadius) {
               bar.style.borderRadius = lineRadius;
             }
+            if (rounded === "full") {
+              bar.style.setProperty("corner-shape", "superellipse(1.06)");
+            } else {
+              bar.style.removeProperty("corner-shape");
+            }
             el.appendChild(bar);
           }
           return;
@@ -1991,12 +2009,16 @@ function createMountedRecord(
         el.style.gap = "";
         if (resolvedVariant === "pill") {
           el.style.borderRadius = radiusMap.full!;
+          el.style.setProperty("corner-shape", "superellipse(1.06)");
         } else if (resolvedVariant === "circle") {
           el.style.borderRadius = "";
+          el.style.setProperty("corner-shape", "round");
         } else if (rounded && radiusMap[rounded]) {
           el.style.borderRadius = radiusMap[rounded];
+          el.style.removeProperty("corner-shape");
         } else {
           el.style.borderRadius = "";
+          el.style.removeProperty("corner-shape");
         }
       },
       cleanups,

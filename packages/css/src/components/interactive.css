@@ -233,6 +233,7 @@
   outline: none;
   box-shadow: var(--tone-shadow-focus);
   border-radius: var(--tone-radius-sm);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
 }
 
 .tone-accordion-chevron {
@@ -597,10 +598,27 @@
   }
 }
 
-/* ScrollArea */
+/* ScrollArea & Unclippable Inset Focus Ring Parity (.tone-focus-inset / clickable table rows) */
 .tone-scroll-area {
   position: relative;
   overflow: auto;
+}
+
+.tone-focus-inset:focus-visible,
+tr.tone-focus:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--tone-accent),
+    inset 0 0 0 4px var(--tone-bg);
+}
+
+@media (forced-colors: active) {
+  .tone-focus-inset:focus-visible,
+  tr.tone-focus:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

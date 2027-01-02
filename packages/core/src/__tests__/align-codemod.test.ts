@@ -1035,4 +1035,79 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("closes Round 6 TONE-018 blind spots (variant chains, leading-dot/em/multi-value radii, directional inline/CSS radii, gap/min-w capsules) and aligns codemod", () => {
+    const cases: Array<{ label: string; code?: string; css?: string }> = [
+      {
+        label: "first: variant chain",
+        code: `<div className="first:rounded-lg last:rounded-b-xl" />`,
+      },
+      {
+        label: "data-state variant chain",
+        code: `<div className="data-[state=open]:rounded-md" />`,
+      },
+      { label: "leading-dot rem arbitrary", code: `<div className="rounded-[.5rem]" />` },
+      { label: "em arbitrary", code: `<div className="rounded-[0.75em]" />` },
+      { label: "multi-value arbitrary", code: `<div className="rounded-[8px_8px_0_0]" />` },
+      {
+        label: "directional inline borderTopLeftRadius",
+        code: `<div style={{ borderTopLeftRadius: 10 }} />`,
+      },
+      {
+        label: "directional inline borderStartStartRadius",
+        code: `<div style={{ borderStartStartRadius: "8px" }} />`,
+      },
+      {
+        label: "shorthand inline multi-value",
+        code: `<div style={{ borderRadius: "0 0 12px 12px" }} />`,
+      },
+      {
+        label: "directional CSS border-top-left-radius",
+        css: `.box { border-top-left-radius: 8px; }`,
+      },
+      { label: "shorthand CSS multi-value", css: `.box { border-radius: 0 0 12px 12px; }` },
+      {
+        label: "gap-only non-circular capsule",
+        code: `<span className="inline-flex gap-1.5 rounded-full">Live</span>`,
+      },
+      {
+        label: "min-w non-circular capsule",
+        code: `<span className="inline-flex min-w-[64px] rounded-full">Live</span>`,
+      },
+    ];
+
+    for (const c of cases) {
+      const report = auditBrandComplianceRules({ slug: "tone", code: c.code, css: c.css });
+      expect(
+        report.violations.some((v) => v.ruleId === "TONE-018"),
+        `Expected TONE-018 violation for: ${c.label}`
+      ).toBe(true);
+    }
+
+    // Valid token/zero/circle cases remain clean
+    const clean = auditBrandComplianceRules({
+      slug: "tone",
+      code: `<div className="rounded-[var(--tone-radius-md)] rounded-[0px]" style={{ borderRadius: "var(--tone-radius-lg)", borderTopLeftRadius: 0 }}><span className="size-8 rounded-full" /></div>`,
+      css: `.ok { border-radius: var(--tone-radius-md); border-top-left-radius: 0; border-start-start-radius: var(--tone-radius-sm); }`,
+    });
+    expect(clean.violations.some((v) => v.ruleId === "TONE-018")).toBe(false);
+
+    // Codemod fixes leading-dot/em arbitrary radii and gap/min-w non-circular capsules cleanly
+    const fixed = applyToneCodemod(
+      `<div className="first:rounded-lg rounded-[.5rem] rounded-[0.75em]"><span className="inline-flex gap-1.5 rounded-full" /><span className="inline-flex min-w-[64px] rounded-full" /></div>`,
+      "tsx"
+    );
+    expect(fixed.changed).toBe(true);
+    expect(fixed.code).toContain("first:rounded-[var(--tone-radius-md)]");
+    expect(fixed.code).toContain("rounded-[var(--tone-radius-md)]");
+    expect(fixed.code).not.toContain("rounded-[.5rem]");
+    expect(fixed.code).not.toContain("rounded-[0.75em]");
+    expect(fixed.code).not.toContain("rounded-full");
+    expect(fixed.code).toContain("gap-1.5 rounded-[var(--tone-radius-pill)]");
+    expect(fixed.code).toContain("min-w-[64px] rounded-[var(--tone-radius-pill)]");
+
+    // Re-auditing the codemod output produces zero TONE-018 violations
+    const postFixAudit = auditBrandComplianceRules({ slug: "tone", code: fixed.code });
+    expect(postFixAudit.violations.some((v) => v.ruleId === "TONE-018")).toBe(false);
+  });
 });

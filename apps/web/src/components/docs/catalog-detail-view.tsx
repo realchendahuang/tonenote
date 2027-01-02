@@ -19,7 +19,12 @@ import {
 import { DocPreviewFrame, DocsShell } from "@/components/site/docs-shell";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { PlainLink } from "@/components/site/plain-link";
-import { pickLocalized, useLocaleCopy } from "@/lib/i18n";
+import {
+  buildCatalogCopyForAiPrompt,
+  getCopiedLabel,
+  getCopyForAiLabel,
+} from "@/lib/ai-copy-prompts";
+import { useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
@@ -153,8 +158,6 @@ export interface ToneManifestPayload {
 }
 
 export function seedToneManifestForPrerender(_manifest: ToneManifestPayload | null): void {}
-
-const TONE_SKILL_URL = "https://tonenote.chendahuang.com/packs/tone/SKILL.md";
 
 const GRID_BACKDROP_SLUGS = new Set([
   "button",
@@ -308,45 +311,14 @@ export function CatalogDetailView({
     : undefined;
   const CenteredHairlineGrid = flagshipModule?.CenteredHairlineGrid;
 
-  const apiUrl = `https://tonenote.chendahuang.com/r/tone/api/${indexEntry.slug}.md`;
-  const aiPrompt = pickLocalized(locale, {
-    zh: `请在当前项目中使用 Tone UI 的「${displayName}」（${indexEntry.exportName}），按需读取 ${apiUrl} 与 ${TONE_SKILL_URL} 完成接入与实现。`,
-    "zh-tw": `請在目前專案中使用 Tone UI 的「${displayName}」（${indexEntry.exportName}），按需讀取 ${apiUrl} 與 ${TONE_SKILL_URL} 完成接入與實作。`,
-    en: `Use Tone UI's ${displayName} (${indexEntry.exportName}) in this project — read ${apiUrl} and ${TONE_SKILL_URL} on demand to install and implement it.`,
-    ja: `このプロジェクトで Tone UI の「${displayName}」（${indexEntry.exportName}）を使用してください。必要に応じて ${apiUrl} と ${TONE_SKILL_URL} を参照し、導入と実装を行ってください。`,
-    ko: `이 프로젝트에서 Tone UI의 ${displayName}(${indexEntry.exportName})을(를) 사용하세요. 필요 시 ${apiUrl} 및 ${TONE_SKILL_URL}을(를) 참고해 설치와 구현을 진행하세요.`,
-    fr: `Utilisez ${displayName} (${indexEntry.exportName}) de Tone UI dans ce projet — consultez ${apiUrl} et ${TONE_SKILL_URL} à la demande pour l'installer et l'implémenter.`,
-    de: `Verwende ${displayName} (${indexEntry.exportName}) aus Tone UI in diesem Projekt — lies bei Bedarf ${apiUrl} und ${TONE_SKILL_URL} zur Installation und Umsetzung.`,
-    es: `Usa ${displayName} (${indexEntry.exportName}) de Tone UI en este proyecto — consulta ${apiUrl} y ${TONE_SKILL_URL} bajo demanda para instalarlo e implementarlo.`,
-    pt: `Use ${displayName} (${indexEntry.exportName}) do Tone UI neste projeto — consulte ${apiUrl} e ${TONE_SKILL_URL} sob demanda para instalar e implementar.`,
-    ar: `استخدم ${displayName} (${indexEntry.exportName}) من Tone UI في هذا المشروع — راجع ${apiUrl} و${TONE_SKILL_URL} عند الحاجة للتثبيت والتنفيذ.`,
+  const aiPrompt = buildCatalogCopyForAiPrompt({
+    locale,
+    displayName,
+    exportName: indexEntry.exportName,
+    slug: indexEntry.slug,
   });
-
-  const copyForAiLabel = pickLocalized(locale, {
-    zh: "复制给 AI",
-    "zh-tw": "複製給 AI",
-    en: "Copy for AI",
-    ja: "AI 向けにコピー",
-    ko: "AI용 복사",
-    fr: "Copier pour l'IA",
-    de: "Für KI kopieren",
-    es: "Copiar para IA",
-    pt: "Copiar para IA",
-    ar: "نسخ للذكاء الاصطناعي",
-  });
-
-  const copiedLabel = pickLocalized(locale, {
-    zh: "已复制",
-    "zh-tw": "已複製",
-    en: "Copied",
-    ja: "コピー済み",
-    ko: "복사됨",
-    fr: "Copié",
-    de: "Kopiert",
-    es: "Copiado",
-    pt: "Copiado",
-    ar: "تم النسخ",
-  });
+  const copyForAiLabel = getCopyForAiLabel(locale);
+  const copiedLabel = getCopiedLabel(locale);
 
   const toneCopyLocale = locale === "zh" || locale === "zh-tw" ? "zh" : "en";
 
@@ -368,7 +340,7 @@ export function CatalogDetailView({
 
   const allLabel = isPattern ? t("全部场景", "All Patterns") : t("全部组件", "All Components");
   const pagerFallbackCardCls =
-    "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer select-none flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+    "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer select-none flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:active:scale-100 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[var(--tone-border-hover)] [@media(hover:hover)]:hover:shadow-[var(--tone-shadow-md)] [@media(hover:hover)]:motion-reduce:hover:translate-y-0";
 
   const FlagshipComponent = flagshipDemo?.Component;
   const isWaitingForFlagship = needsFlagship && !FlagshipComponent;

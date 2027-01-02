@@ -64,7 +64,7 @@ export function CatalogPreviewCard({
   return (
     <article
       onPointerEnter={onPreload}
-      className={`tone-card group relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-2 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] ${eager ? "" : "[content-visibility:auto] "}hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[var(--tone-press-scale-card)] has-[>a:active]:shadow-[var(--tone-shadow-xs)] has-[>a:active]:duration-[var(--tone-dur-press-in)] has-[>a:focus-visible]:border-[var(--tone-border-hover)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:has-[>a:active]:scale-100 ${className}`}
+      className={`tone-card group relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 pb-2 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] ${eager ? "" : "[content-visibility:auto] "}has-[>a:active]:translate-y-0 has-[>a:active]:scale-[var(--tone-press-scale-card)] has-[>a:active]:shadow-[var(--tone-shadow-xs)] has-[>a:active]:duration-[var(--tone-dur-press-in)] has-[>a:focus-visible]:border-[var(--tone-border-hover)] motion-reduce:transition-none motion-reduce:has-[>a:active]:scale-100 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[var(--tone-border-hover)] [@media(hover:hover)]:hover:shadow-[var(--tone-shadow-md)] [@media(hover:hover)]:motion-reduce:hover:translate-y-0 ${className}`}
     >
       <LiveTileStage
         role="group"
@@ -73,7 +73,7 @@ export function CatalogPreviewCard({
         ready={ready}
         eager={eager}
         onReveal={onReveal}
-        className={`pointer-events-none relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none group-hover:bg-[var(--tone-bg-hover)] motion-reduce:transition-none ${stageClassName}`}
+        className={`pointer-events-none relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] select-none motion-reduce:transition-none [@media(hover:hover)]:group-hover:bg-[var(--tone-bg-hover)] ${stageClassName}`}
       >
         {children}
       </LiveTileStage>

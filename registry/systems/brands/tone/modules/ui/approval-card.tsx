@@ -7,6 +7,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_OUT } from "../motion-tokens";
+import { useModalStack } from "../portal";
 import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneBadge } from "./badge";
 import { ToneButton } from "./button";
@@ -89,6 +90,13 @@ export function ToneApprovalCard({
       return () => window.cancelAnimationFrame(id);
     }
   }, [status, rejecting, requireRejectReason]);
+
+  const cancelRejecting = React.useCallback(() => {
+    setRejecting(false);
+    setRejectValidationError(false);
+  }, []);
+
+  useModalStack(status === "pending" && rejecting, cancelRejecting, "floating");
 
   const submitRejectReason = () => {
     const trimmed = rejectReason.trim();
@@ -327,8 +335,9 @@ export function ToneApprovalCard({
                   e.preventDefault();
                   submitRejectReason();
                 } else if (e.key === "Escape") {
-                  setRejecting(false);
-                  setRejectValidationError(false);
+                  e.preventDefault();
+                  e.stopPropagation();
+                  cancelRejecting();
                 }
               }}
               placeholder={

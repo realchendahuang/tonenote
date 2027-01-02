@@ -13,7 +13,7 @@ import {
 const props = withDefaults(
   defineProps<{
     open?: boolean;
-    side?: "right" | "left";
+    side?: "right" | "left" | "start" | "end";
     title?: string;
     ariaLabel?: string;
     showClose?: boolean;

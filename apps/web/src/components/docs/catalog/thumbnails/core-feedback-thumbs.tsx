@@ -796,8 +796,8 @@ export function MorphCardThumb(): React.ReactElement {
           <SpecimenBar tone="faint" height="h-1.5" width="w-3/4" />
         </div>
         <div className="flex items-center justify-end gap-1.5">
-          <div className="h-4 w-8 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)]" />
-          <div className="h-4 w-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]" />
+          <div className="h-4 w-8 rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-bg-subtle)]" />
+          <div className="h-4 w-10 rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)]" />
         </div>
       </CatalogFrame>
     </div>

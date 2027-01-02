@@ -296,7 +296,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
             type="button"
             onClick={onSort}
             className={toneCn(
-              "tone-focus tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
+              "tone-focus-inset tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
               density !== "compact" && "tone-touch-target",
               inferredEnd && "flex-row-reverse"
             )}

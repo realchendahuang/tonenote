@@ -2890,4 +2890,317 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
     expect(failures, "TONE-VIS-FOCUS-RING unclipped focus halo invariants").toEqual([]);
   });
+
+  test("TONE-VIS-IME-GUARD: CJK IME composition blocks premature Enter submit and Escape clear", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // 1. Live DocsShell sidebar search input on /zh/components/button: Escape during IME composition must NOT clear query
+    await page.goto("/zh/components/button", { waitUntil: "networkidle" });
+    await applyThemeMode(page, "light");
+    const searchInput = page.locator('aside input[type="search"]').first();
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill("按钮");
+    const searchPreserved = await searchInput.evaluate((el) => {
+      const input = el as HTMLInputElement;
+      input.focus();
+      input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "an" }));
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+          isComposing: true,
+        })
+      );
+      const duringComp = input.value;
+      input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "按" }));
+      return duringComp;
+    });
+    expect(searchPreserved, "Escape during IME composition must not clear search input").toBe(
+      "按钮"
+    );
+
+    // Non-composing Escape must clear the sidebar search query cleanly
+    await searchInput.press("Escape");
+    await expect(searchInput).toHaveValue("");
+
+    // 2. Live Dialog input on /zh/components/dialog: Enter during IME composition must NOT save/close dialog
+    await page.goto("/zh/components/dialog", { waitUntil: "networkidle" });
+    await applyThemeMode(page, "light");
+    await page.locator("#preview button", { hasText: "打开模态框" }).click();
+    const dialog = page.locator('[role="dialog"]').first();
+    await expect(dialog).toBeVisible();
+
+    const dialogInput = dialog.locator("input").first();
+    await dialogInput.fill("测试工作区");
+    await dialogInput.evaluate((el) => {
+      const input = el as HTMLInputElement;
+      input.focus();
+      input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "ce" }));
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+          isComposing: true,
+        })
+      );
+    });
+    await page.waitForTimeout(80);
+    await expect(
+      dialog,
+      "Enter during IME composition must NOT prematurely close ToneDialog"
+    ).toBeVisible();
+
+    await dialogInput.evaluate((el) => {
+      el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "测" }));
+    });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
+  test("TONE-VIS-NESTED-ESC: Escape closes only the innermost overlay in stacked dialogs", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/zh/components/button", { waitUntil: "networkidle" });
+    await applyThemeMode(page, "light");
+
+    // Open outer GlobalThemeStudio modal dialog via header trigger
+    const studioTrigger = page.locator("button[data-theme-studio-trigger]").first();
+    await expect(studioTrigger).toBeVisible();
+    await studioTrigger.click();
+    const studioDialog = page.locator('[role="dialog"]').first();
+    await expect(studioDialog).toBeVisible();
+
+    // Open nested ToneDropdownMenu (presets menu) inside the open modal dialog
+    const presetsTrigger = studioDialog.locator("button[data-theme-presets-trigger]").first();
+    await expect(presetsTrigger).toBeVisible();
+    await presetsTrigger.click();
+    const innerPopup = page.locator('[data-tone-floating-popup="true"]').first();
+    await expect(
+      innerPopup,
+      "Nested floating menu must open above the Theme Studio modal dialog"
+    ).toBeVisible();
+
+    // First Escape must close ONLY the innermost floating menu; outer modal dialog stays open
+    await page.keyboard.press("Escape");
+    await expect(innerPopup, "First Escape must dismiss the nested floating menu").toBeHidden();
+    await expect(studioDialog, "First Escape must preserve the outer modal dialog").toBeVisible();
+
+    // Second Escape closes the outer modal dialog cleanly
+    await page.keyboard.press("Escape");
+    await expect(studioDialog, "Second Escape must dismiss the outer modal dialog").toBeHidden();
+  });
+
+  test("TONE-VIS-RTL: Arabic RTL routes enforce dir=rtl, zero overflow, and G² curvature", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const failures: string[] = [];
+    const rtlRoutes = ["/ar", "/ar/components", "/ar/components/button", "/ar/guidelines"] as const;
+
+    for (const route of rtlRoutes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.waitForTimeout(100);
+
+      const issues = await page.evaluate((currentRoute) => {
+        const out: string[] = [];
+        const html = document.documentElement;
+        if (html.dir !== "rtl") {
+          out.push(`${currentRoute}: expected documentElement.dir="rtl", got "${html.dir}"`);
+        }
+        const overflow = html.scrollWidth - window.innerWidth;
+        if (overflow > 2) {
+          out.push(`${currentRoute}: horizontal overflow +${overflow}px in RTL`);
+        }
+        const g2Scale = Number.parseFloat(
+          getComputedStyle(html).getPropertyValue("--tone-g2-scale").trim()
+        );
+        if (!Number.isFinite(g2Scale) || g2Scale < 1.35) {
+          out.push(`${currentRoute}: lost --tone-g2-scale (${g2Scale}) in RTL`);
+        }
+        if (currentRoute === "/ar/components/button") {
+          const btn = document.querySelector<HTMLElement>('#preview button[data-size="md"]');
+          if (!btn) {
+            out.push(`${currentRoute}: missing md ToneButton`);
+          } else {
+            const st = getComputedStyle(btn);
+            const cs = st.getPropertyValue("corner-shape").trim();
+            const rad = Number.parseFloat(st.borderTopLeftRadius || "0");
+            if (cs !== "superellipse(1.75)" || rad < 13) {
+              out.push(`${currentRoute}: md button G² drift in RTL (cs="${cs}", r=${rad}px)`);
+            }
+          }
+        }
+        return out;
+      }, route);
+
+      failures.push(...issues);
+    }
+
+    expect(failures, "TONE-VIS-RTL Arabic layout & G² invariants").toEqual([]);
+  });
+
+  test("TONE-VIS-EXTREME-AXIS-MOBILE: compact + 20px font-size + Dark & Mobile 390x844 detail ergonomics", async ({
+    page,
+  }) => {
+    const failures: string[] = [];
+
+    // 1. Extreme Multi-Axis stress (compact + font-size="20" + Dark) on Desktop
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ["/zh/components/button", "/zh/components/card"] as const) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "dark");
+      await page.evaluate(() => {
+        const html = document.documentElement;
+        html.setAttribute("data-tone-density", "compact");
+        html.setAttribute("data-tone-font-size", "20");
+        void html.offsetHeight;
+      });
+      await page.waitForTimeout(100);
+
+      const issues = await page.evaluate((currentRoute) => {
+        const out: string[] = [];
+        const html = document.documentElement;
+        const overflow = html.scrollWidth - window.innerWidth;
+        if (overflow > 2) {
+          out.push(`${currentRoute} [compact+20px+dark]: overflow +${overflow}px`);
+        }
+        const g2Scale = Number.parseFloat(
+          getComputedStyle(html).getPropertyValue("--tone-g2-scale").trim()
+        );
+        if (!Number.isFinite(g2Scale) || g2Scale < 1.35) {
+          out.push(`${currentRoute} [compact+20px+dark]: lost --tone-g2-scale (${g2Scale})`);
+        }
+        if (currentRoute === "/zh/components/button") {
+          const btn = document.querySelector<HTMLElement>('#preview button[data-size="md"]');
+          if (btn) {
+            const h = btn.getBoundingClientRect().height;
+            if (h < 34) {
+              out.push(
+                `${currentRoute} [compact+20px+dark]: md button height ${h.toFixed(1)}px too short for 20px font-size safety floor`
+              );
+            }
+          }
+        }
+        return out;
+      }, route);
+      failures.push(...issues);
+
+      await page.evaluate(() => {
+        document.documentElement.removeAttribute("data-tone-density");
+        document.documentElement.removeAttribute("data-tone-font-size");
+      });
+    }
+
+    // 2. Mobile 390x844 detail-page ergonomics across Component, Pattern, Guideline, and Arabic RTL
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileDetailRoutes = [
+      "/zh/components/button",
+      "/zh/patterns/metric-strip",
+      "/zh/guidelines/shape",
+      "/ar/components/button",
+    ] as const;
+
+    for (const route of mobileDetailRoutes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await applyThemeMode(page, "light");
+      await page.waitForTimeout(100);
+
+      const issues = await page.evaluate((currentRoute) => {
+        const out: string[] = [];
+        const overflow = document.documentElement.scrollWidth - window.innerWidth;
+        if (overflow > 2) {
+          out.push(`${currentRoute} [mobile-390]: horizontal overflow +${overflow}px`);
+        }
+        const h1 = document.querySelector<HTMLElement>("main h1");
+        if (!h1) {
+          out.push(`${currentRoute} [mobile-390]: missing main h1`);
+        } else {
+          const hr = h1.getBoundingClientRect();
+          if (hr.left < -1 || hr.right > window.innerWidth + 1) {
+            out.push(
+              `${currentRoute} [mobile-390]: h1 overflows viewport (${Math.round(hr.left)}..${Math.round(hr.right)} vs 0..${window.innerWidth})`
+            );
+          }
+          const header = h1.closest("header");
+          const actionBtn = header?.querySelector<HTMLElement>("button");
+          if (actionBtn) {
+            const br = actionBtn.getBoundingClientRect();
+            if (br.left < -1 || br.right > window.innerWidth + 1) {
+              out.push(
+                `${currentRoute} [mobile-390]: header action button overflows viewport (${Math.round(br.left)}..${Math.round(br.right)})`
+              );
+            }
+            const overlapX = Math.min(hr.right, br.right) - Math.max(hr.left, br.left);
+            const overlapY = Math.min(hr.bottom, br.bottom) - Math.max(hr.top, br.top);
+            if (overlapX > 1 && overlapY > 1) {
+              out.push(`${currentRoute} [mobile-390]: h1 overlaps header Copy-for-AI button`);
+            }
+          }
+        }
+        return out;
+      }, route);
+
+      failures.push(...issues);
+    }
+
+    expect(failures, "TONE-VIS-EXTREME-AXIS-MOBILE ergonomics invariants").toEqual([]);
+  });
+
+  test("TONE-VIS-THEME-TOGGLE: Light <-> Dark toggle flips polarity cleanly with zero errors and intact G²", async ({
+    page,
+  }) => {
+    const runtimeErrors: string[] = [];
+    page.on("pageerror", (err) => runtimeErrors.push(`pageerror: ${err.message}`));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") runtimeErrors.push(`console.error: ${msg.text()}`);
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/zh/components/button", { waitUntil: "networkidle" });
+    await applyThemeMode(page, "light");
+    await page.waitForTimeout(80);
+
+    const readPolarity = () =>
+      page.evaluate(() => {
+        const html = document.documentElement;
+        const cs = getComputedStyle(html);
+        const bg = cs.getPropertyValue("--tone-bg").trim();
+        const g2Scale = Number.parseFloat(cs.getPropertyValue("--tone-g2-scale").trim());
+        const isDark = html.classList.contains("dark");
+        return { isDark, bg, g2Scale };
+      });
+
+    const before = await readPolarity();
+    expect(before.isDark).toBe(false);
+    expect(before.g2Scale).toBeGreaterThanOrEqual(1.5);
+
+    const toggleBtn = page
+      .locator(
+        'header button[aria-label*="深色"], header button[aria-label*="浅色"], header button[aria-label*="dark" i], header button[aria-label*="light" i]'
+      )
+      .first();
+    await expect(toggleBtn).toBeVisible();
+    await toggleBtn.click();
+    await page.waitForTimeout(80);
+
+    const darkState = await readPolarity();
+    expect(darkState.isDark, "Clicking header toggle must activate dark mode").toBe(true);
+    expect(darkState.bg).not.toBe(before.bg);
+    expect(darkState.g2Scale).toBeGreaterThanOrEqual(1.5);
+
+    await toggleBtn.click();
+    await page.waitForTimeout(80);
+
+    const lightAgain = await readPolarity();
+    expect(lightAgain.isDark, "Second toggle click must restore light mode").toBe(false);
+    expect(lightAgain.bg).toBe(before.bg);
+    expect(lightAgain.g2Scale).toBeGreaterThanOrEqual(1.5);
+    expect(runtimeErrors, "Zero runtime/console errors during theme toggle").toEqual([]);
+  });
 });

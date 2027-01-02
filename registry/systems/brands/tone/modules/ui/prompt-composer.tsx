@@ -557,12 +557,14 @@ export function TonePromptComposer({
             }
             if (e.key === "Escape") {
               e.preventDefault();
+              e.stopPropagation();
               setMenuDismissedAt(activeTrigger.key);
               return;
             }
           }
           if (e.key === "Escape" && streaming && onStop) {
             e.preventDefault();
+            e.stopPropagation();
             onStop();
             return;
           }

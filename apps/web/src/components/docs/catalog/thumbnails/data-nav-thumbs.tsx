@@ -1573,7 +1573,7 @@ export function AppShellThumb(): React.ReactElement {
   return (
     <CatalogFrame className="flex h-[104px] max-w-[252px]">
       <div className="flex w-14 shrink-0 flex-col gap-2 border-e border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-2">
-        <span className="size-4 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)]" />
+        <span className="size-4 rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)]" />
         <div className="space-y-1.5">
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-1">
             <SpecimenBar tone="ink" height="h-1.5" width="w-full" />

@@ -278,13 +278,13 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
               >
                 <BaseNumberField.Increment
                   aria-label={isZh ? "增加数值" : "Increase value"}
-                  className="tone-pressable tone-press-icon tone-focus relative flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:min-h-[24px]"
+                  className="tone-pressable tone-press-icon tone-focus-inset relative flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:min-h-[24px]"
                 >
                   <ChevronUp size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </BaseNumberField.Increment>
                 <BaseNumberField.Decrement
                   aria-label={isZh ? "减少数值" : "Decrease value"}
-                  className="tone-pressable tone-press-icon tone-focus relative flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:min-h-[24px]"
+                  className="tone-pressable tone-press-icon tone-focus-inset relative flex flex-1 cursor-pointer items-center justify-center text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] focus-visible:z-10 active:bg-[var(--tone-bg-active)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)] [@media(hover:none),(pointer:coarse)]:min-h-[24px]"
                 >
                   <ChevronDown size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </BaseNumberField.Decrement>

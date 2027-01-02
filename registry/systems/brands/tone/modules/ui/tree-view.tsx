@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { isToneZhLocale, type ToneLocale } from "../format";
+import { isToneZhLocale, resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneFileIcon, ToneIconFolder } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
@@ -157,7 +157,8 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
     },
     ref
   ) {
-    const isZh = isToneZhLocale(useToneLocale(localeProp));
+    const locale = useToneLocale(localeProp);
+    const isZh = isToneZhLocale(locale);
     const motionMode = useToneMotionMode();
     const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
 
@@ -355,24 +356,28 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
             break;
           }
         }
-      } else if (e.key === "ArrowRight") {
-        if (isToneTreeBranchNode(node)) {
-          e.preventDefault();
-          if (!expandedSet.has(node.id)) {
-            setExpandedFor(node.id, true);
-          } else if (node.children && node.children.length > 0) {
-            const firstChild = node.children.find((child) => !child.disabled);
-            if (firstChild) focusNode(firstChild.id);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+        const isExpandKey = isRtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+        if (isExpandKey) {
+          if (isToneTreeBranchNode(node)) {
+            e.preventDefault();
+            if (!expandedSet.has(node.id)) {
+              setExpandedFor(node.id, true);
+            } else if (node.children && node.children.length > 0) {
+              const firstChild = node.children.find((child) => !child.disabled);
+              if (firstChild) focusNode(firstChild.id);
+            }
           }
-        }
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        if (isToneTreeBranchNode(node) && expandedSet.has(node.id)) {
-          setExpandedFor(node.id, false);
-        } else if (parentId) {
-          const parentEntry = visibleEntries.find((entry) => entry.node.id === parentId);
-          if (parentEntry && !parentEntry.node.disabled) {
-            focusNode(parentId);
+        } else {
+          e.preventDefault();
+          if (isToneTreeBranchNode(node) && expandedSet.has(node.id)) {
+            setExpandedFor(node.id, false);
+          } else if (parentId) {
+            const parentEntry = visibleEntries.find((entry) => entry.node.id === parentId);
+            if (parentEntry && !parentEntry.node.disabled) {
+              focusNode(parentId);
+            }
           }
         }
       } else if (e.key === " " && checkable) {
@@ -537,7 +542,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
               if (e.target === e.currentTarget) setFocusedId(node.id);
             }}
             onKeyDown={(e) => handleTreeKeyDown(e, node, parentId)}
-            className="tone-focus rounded-[var(--tone-radius-md)] outline-none"
+            className="tone-focus-inset rounded-[var(--tone-radius-md)] outline-none"
           >
             <div
               onMouseEnter={() => {
@@ -554,7 +559,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
               }}
               style={{ paddingInlineStart: `${depth * 14 + 8}px` }}
               className={toneCn(
-                "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pe-2.5 text-start text-[length:var(--tone-text-caption)]",
+                "tone-pressable tone-focus-inset relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pe-2.5 text-start text-[length:var(--tone-text-caption)]",
                 isSelected
                   ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
@@ -652,7 +657,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   width: "100%",
                   transform: `translateY(${vRow.start}px)`,
                 }}
-                className="tone-focus relative rounded-[var(--tone-radius-md)] outline-none"
+                className="tone-focus-inset relative rounded-[var(--tone-radius-md)] outline-none"
               >
                 {depth > 0 &&
                   Array.from({ length: depth }, (_, gIdx) => (
@@ -673,7 +678,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   }}
                   style={{ paddingInlineStart: `${depth * 14 + 8}px` }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pe-2.5 text-start text-[length:var(--tone-text-caption)]",
+                    "tone-pressable tone-focus-inset relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pe-2.5 text-start text-[length:var(--tone-text-caption)]",
                     isSelected
                       ? "tone-nav-item-active"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

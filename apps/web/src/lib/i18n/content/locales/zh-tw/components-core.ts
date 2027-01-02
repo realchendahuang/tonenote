@@ -297,6 +297,10 @@ const dict: ContentDictionary = {
   "Enable sound": "啟用音效",
   "Play tick": "播放滴答聲",
   "Typography scale preview": "字體階層預覽",
+  "Seven canonical semantic button variants.": "6 種核心語意按鈕樣式。",
+  "Deprecated compatibility prop kept as a no-op.": "已棄用，僅為相容保留的空操作屬性。",
+  "Visual variant; prefer plain (borderless muted hint) inside bordered inputs or buttons.":
+    "視覺樣式變體；置於有框線的輸入欄位或按鈕內時，優先使用 plain（無框淡灰提示）。",
 };
 
 export default dict;

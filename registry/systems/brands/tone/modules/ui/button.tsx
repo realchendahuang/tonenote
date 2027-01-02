@@ -181,26 +181,26 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
 
   const sizeClass: Record<ToneButtonSize, string> = inAttachedGroup
     ? {
-        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
-        sm: "h-[calc(var(--tone-control-h-sm)-4px)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
-        md: "h-[calc(var(--tone-control-h-md)-4px)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-[15px]",
-        lg: "h-[calc(var(--tone-control-h-lg)-4px)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] [&_svg]:size-[18px]",
+        xs: "h-[max(24px,calc(var(--tone-control-h-sm)-4px))] px-[var(--tone-btn-px-xs,10px)] text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+        sm: "h-[max(24px,calc(var(--tone-control-h-sm)-4px))] px-[var(--tone-btn-px-sm,12px)] text-[length:var(--tone-text-sm)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
+        md: "h-[calc(var(--tone-control-h-md)-4px)] px-[var(--tone-btn-px-md,16px)] text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-sm)] [&_svg]:size-[15px]",
+        lg: "h-[calc(var(--tone-control-h-lg)-4px)] px-[var(--tone-btn-px-lg,20px)] text-[length:var(--tone-text-base)] gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] [&_svg]:size-[18px]",
         icon: "h-[calc(var(--tone-control-h-md)-4px)] w-[calc(var(--tone-control-h-md)-4px)] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-4",
         "icon-xs":
-          "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+          "h-[max(24px,calc(var(--tone-control-h-sm)-4px))] w-[max(24px,calc(var(--tone-control-h-sm)-4px))] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
         "icon-sm":
-          "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
+          "h-[max(24px,calc(var(--tone-control-h-sm)-4px))] w-[max(24px,calc(var(--tone-control-h-sm)-4px))] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3.5",
         "icon-lg":
           "h-[calc(var(--tone-control-h-lg)-4px)] w-[calc(var(--tone-control-h-lg)-4px)] p-0 rounded-[calc(var(--tone-radius-md)*0.8)] [&_svg]:size-[18px]",
       }
     : {
-        xs: "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
-        sm: "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)] gap-1.5 rounded-[calc(var(--tone-radius-md)*0.8)] [&_svg]:size-3.5",
-        md: "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)] [&_svg]:size-[15px]",
-        lg: "h-[var(--tone-control-h-lg)] px-5 text-[length:var(--tone-text-base)] gap-2 rounded-[calc(var(--tone-radius-md)*1.2)] [&_svg]:size-[18px]",
+        xs: "h-[max(24px,calc(var(--tone-control-h-sm)-4px))] px-[var(--tone-btn-px-xs,10px)] text-[length:var(--tone-text-sm)] gap-1 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+        sm: "h-[var(--tone-control-h-sm)] px-[var(--tone-btn-px-sm,12px)] text-[length:var(--tone-text-sm)] gap-1.5 rounded-[calc(var(--tone-radius-md)*0.8)] [&_svg]:size-3.5",
+        md: "h-[var(--tone-control-h-md)] px-[var(--tone-btn-px-md,16px)] text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)] [&_svg]:size-[15px]",
+        lg: "h-[var(--tone-control-h-lg)] px-[var(--tone-btn-px-lg,20px)] text-[length:var(--tone-text-base)] gap-2 rounded-[calc(var(--tone-radius-md)*1.2)] [&_svg]:size-[18px]",
         icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)] [&_svg]:size-4",
         "icon-xs":
-          "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
+          "h-[max(24px,calc(var(--tone-control-h-sm)-4px))] w-[max(24px,calc(var(--tone-control-h-sm)-4px))] p-0 rounded-[var(--tone-radius-sm)] [&_svg]:size-3",
         "icon-sm":
           "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[calc(var(--tone-radius-md)*0.8)] [&_svg]:size-3.5",
         "icon-lg":
@@ -249,7 +249,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       : "rounded-[var(--tone-radius-sm)]";
 
   const mergedClassName = toneCn(
-    "tone-focus relative inline-flex items-center justify-center border font-medium whitespace-nowrap select-none [&_svg]:shrink-0",
+    "tone-focus relative inline-flex items-center justify-center border leading-none font-medium whitespace-nowrap select-none [&_svg]:shrink-0",
     fullWidth && "w-full",
     variant !== "link" && "tone-touch-target",
     isIconSize && variant !== "link" && "tone-press-icon",
@@ -330,7 +330,13 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
   );
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (inAttachedGroup && !isDisabled) {
+    if (
+      inAttachedGroup &&
+      !isDisabled &&
+      (typeof window === "undefined" ||
+        typeof window.matchMedia !== "function" ||
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+    ) {
       groupCtx?.setHoveredId?.(btnId);
     }
     rest.onMouseEnter?.(e);

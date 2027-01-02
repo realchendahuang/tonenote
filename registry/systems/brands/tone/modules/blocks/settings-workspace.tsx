@@ -14,9 +14,9 @@ import {
 import * as React from "react";
 import { ToneAvatar } from "../avatar";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIcon } from "../icons";
-import { triggerToneHaptic, useToneLocale } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale } from "../runtime";
 import { ToneAppShell, TonePageHeader, ToneSettingsSection } from "../shells";
 import { ToneBadge } from "../ui/badge";
 import { ToneBreadcrumb } from "../ui/breadcrumb";
@@ -232,10 +232,14 @@ function ToneSettingsWorkspaceInner({
 
   const densityButtonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const handleDensityKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    if (isImeComposing(e)) return;
+    const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
     let nextIdx: number | null = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    if (e.key === nextKey || e.key === "ArrowDown") {
       nextIdx = (idx + 1) % densityOptions.length;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    } else if (e.key === prevKey || e.key === "ArrowUp") {
       nextIdx = (idx - 1 + densityOptions.length) % densityOptions.length;
     } else if (e.key === "Home") {
       nextIdx = 0;

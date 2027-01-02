@@ -412,7 +412,7 @@ export function renderToneBaseMenuItems(
           item.onSelect?.();
         }}
         className={toneCn(
-          "tone-focus tone-pressable tone-press-card flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] outline-none [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+          "tone-focus-inset tone-pressable tone-press-card flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-concentric)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] outline-none [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
           item.destructive
             ? "text-[var(--tone-danger-ink)] data-[highlighted]:bg-[var(--tone-danger-soft)]"
             : "text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-bg-hover)]",

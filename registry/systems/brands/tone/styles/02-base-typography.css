@@ -905,9 +905,12 @@ input[type="search"]::-webkit-search-results-decoration {
   animation-play-state: paused;
 }
 
+.tone-marquee[data-pause-on-hover="true"]:has(:focus-visible) .tone-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .tone-marquee[data-pause-on-hover="true"]:hover .tone-marquee-track,
-  .tone-marquee[data-pause-on-hover="true"]:has(:focus-visible) .tone-marquee-track {
+  .tone-marquee[data-pause-on-hover="true"]:hover .tone-marquee-track {
     animation-play-state: paused;
   }
 }

@@ -209,4 +209,38 @@ describe("@tone-ui/css pure CSS recipes", () => {
       /\[data-tone-motion="instant"\]\s*\.tone-skeleton::after\s*\{[^}]*display:\s*none\s*!important[^}]*opacity:\s*0\s*!important/s
     );
   });
+
+  it("enforces Round 6 standalone parity: inset focus rings, hover guards, RTL logical properties & G² focus corner-shape", () => {
+    const buttonCss = readFileSync(resolve(COMPONENTS_DIR, "button.css"), "utf-8");
+    const autoFloorCss = readFileSync(resolve(COMPONENTS_DIR, "auto-floor.css"), "utf-8");
+    const interactiveCss = readFileSync(resolve(COMPONENTS_DIR, "interactive.css"), "utf-8");
+    const typographyCss = readFileSync(resolve(COMPONENTS_DIR, "typography.css"), "utf-8");
+
+    // 1. Sticky-hover guards on attached button groups & custom scrollbar thumbs
+    expect(buttonCss).toMatch(
+      /@media\s*\(hover:\s*hover\)\s*\{\s*\.tone-btn-group\[data-attached="true"\]\s*>\s*\.tone-btn:hover\s*\{/s
+    );
+    expect(autoFloorCss).toMatch(
+      /@media\s*\(hover:\s*hover\)\s*\{\s*\.tone-app::-webkit-scrollbar-thumb:hover\s*\{/s
+    );
+
+    // 2. Unclippable inset focus ring parity (.tone-focus-inset / clickable table rows + forced-colors)
+    expect(interactiveCss).toContain(".tone-focus-inset:focus-visible,");
+    expect(interactiveCss).toContain("tr.tone-focus:focus-visible {");
+    expect(interactiveCss).toContain("inset 0 0 0 2px var(--tone-accent)");
+    expect(interactiveCss).toMatch(
+      /@media\s*\(forced-colors:\s*active\)[\s\S]*?\.tone-focus-inset:focus-visible/
+    );
+
+    // 3. RTL logical properties for Drawer & logical Sheet sides (start/end) + focus corner-shape
+    expect(typographyCss).toMatch(/\.tone-drawer-content\s*\{[^}]*inset-inline:\s*0;/s);
+    expect(typographyCss).toContain('.tone-sheet-content[data-side="start"]');
+    expect(typographyCss).toContain('.tone-sheet-content[data-side="end"]');
+    expect(interactiveCss).toMatch(
+      /\.tone-accordion-trigger:focus-visible\s*\{[^}]*corner-shape:\s*var\(--tone-corner-shape/s
+    );
+    expect(typographyCss).toMatch(
+      /\.tone-breadcrumb a:focus-visible\s*\{[^}]*corner-shape:\s*var\(--tone-corner-shape/s
+    );
+  });
 });

@@ -495,4 +495,76 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
     handle.destroy();
     container.remove();
   });
+
+  it("enforces CJK IME guards and RTL ArrowLeft/ArrowRight mirroring on GenUI Tabs and G² corner-shape on Skeleton", () => {
+    const container = document.createElement("div");
+    container.setAttribute("dir", "rtl");
+    document.body.appendChild(container);
+
+    const handle = mountToneSpec(container, {
+      spec: {
+        root: "stack",
+        elements: {
+          stack: { type: "Stack", props: {}, children: ["tabs", "skelPill", "skelCircle"] },
+          tabs: {
+            type: "Tabs",
+            props: {
+              defaultValue: "t1",
+              items: [
+                { value: "t1", label: "First", content: "One" },
+                { value: "t2", label: "Second", content: "Two" },
+                { value: "t3", label: "Third", content: "Three" },
+              ],
+            },
+          },
+          skelPill: { type: "Skeleton", props: { variant: "pill" } },
+          skelCircle: { type: "Skeleton", props: { variant: "circle" } },
+        },
+      },
+    });
+
+    const tabButtons = container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabButtons[0]!.focus();
+
+    // Active IME composition must NOT switch tabs
+    const composingKey = new KeyboardEvent("keydown", {
+      key: "ArrowLeft",
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    tabButtons[0]!.dispatchEvent(composingKey);
+    expect(tabButtons[0]!.getAttribute("aria-selected")).toBe("true");
+
+    const key229 = new KeyboardEvent("keydown", {
+      key: "ArrowLeft",
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(key229, "keyCode", { value: 229 });
+    tabButtons[0]!.dispatchEvent(key229);
+    expect(tabButtons[0]!.getAttribute("aria-selected")).toBe("true");
+
+    // In dir="rtl", ArrowLeft advances forward (t1 -> t2) and ArrowRight moves backward (t2 -> t1)
+    tabButtons[0]!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true })
+    );
+    expect(tabButtons[1]!.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tabButtons[1]);
+
+    tabButtons[1]!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })
+    );
+    expect(tabButtons[0]!.getAttribute("aria-selected")).toBe("true");
+
+    const pillSkel = container.querySelector<HTMLElement>('[data-spec-key="skelPill"]');
+    const circleSkel = container.querySelector<HTMLElement>('[data-spec-key="skelCircle"]');
+    expect(pillSkel?.getAttribute("data-variant")).toBe("pill");
+    expect(pillSkel?.style.getPropertyValue("corner-shape")).toBe("superellipse(1.06)");
+    expect(circleSkel?.getAttribute("data-variant")).toBe("circle");
+    expect(circleSkel?.style.getPropertyValue("corner-shape")).toBe("round");
+
+    handle.destroy();
+    container.remove();
+  });
 });

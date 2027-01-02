@@ -50,8 +50,10 @@
     background-clip: content-box;
   }
 
-  .tone-app::-webkit-scrollbar-thumb:hover {
-    background-color: var(--tone-border-hover);
+  @media (hover: hover) {
+    .tone-app::-webkit-scrollbar-thumb:hover {
+      background-color: var(--tone-border-hover);
+    }
   }
 
   :where(.tone-app *, .tone-app *::before, .tone-app *::after) {

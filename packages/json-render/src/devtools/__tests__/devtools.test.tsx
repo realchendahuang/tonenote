@@ -690,6 +690,12 @@ describe("@tone-ui/json-render/devtools: chunker, Proxy mock-actions & offline 5
       const devtoolsSrc = readFileSync(resolve(devtoolsDir, "ToneGenUIDevtools.tsx"), "utf8");
       expect(devtoolsSrc).toContain('cornerShape: "superellipse(1.06)"');
       expect(devtoolsSrc).toContain('cornerShape: "inherit"');
+      // Round 6 RTL logical alignment & indentation parity
+      expect(devtoolsSrc).not.toMatch(/textAlign\s*:\s*["'](?:left|right)["']/);
+      expect(devtoolsSrc).not.toMatch(/\bpaddingLeft\s*:/);
+      expect(devtoolsSrc).toContain('textAlign: "start"');
+      expect(devtoolsSrc).toContain('textAlign: "end"');
+      expect(devtoolsSrc).toContain("paddingInlineStart:");
     });
   });
 });

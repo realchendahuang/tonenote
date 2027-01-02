@@ -174,7 +174,7 @@ export const ToneListCell = React.forwardRef<HTMLDivElement, ToneListCellProps>(
             aria-labelledby={ariaLabelProp ? undefined : titleId}
             aria-describedby={description ? descId : undefined}
             onClick={handleActivate}
-            className="tone-focus absolute inset-0 z-0 cursor-pointer outline-none"
+            className="tone-focus-inset absolute inset-0 z-0 cursor-pointer outline-none"
           />
         ) : onClick ? (
           <button
@@ -186,7 +186,7 @@ export const ToneListCell = React.forwardRef<HTMLDivElement, ToneListCellProps>(
             aria-describedby={description ? descId : undefined}
             onClick={handleActivate}
             className={toneCn(
-              "tone-focus absolute inset-0 z-0 outline-none",
+              "tone-focus-inset absolute inset-0 z-0 outline-none",
               disabled ? "cursor-not-allowed" : "cursor-pointer"
             )}
           />

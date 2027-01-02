@@ -433,4 +433,56 @@ describe("@tone-ui/vanilla progressive enhancement runtime", () => {
       vi.useRealTimers();
     }
   });
+
+  it("guards CJK IME composition (isComposing and keyCode 229) across toast Escape, tabs arrows, and switch/checkbox keys", () => {
+    const dismiss = toneToast("IME safe toast", { duration: 0 });
+    const toastEl = document.querySelector<HTMLElement>(".tone-toast-item");
+    expect(toastEl?.getAttribute("data-state")).toBe("open");
+
+    // Composing Escape must NOT dismiss the toast
+    const composingEsc = new KeyboardEvent("keydown", {
+      key: "Escape",
+      isComposing: true,
+      bubbles: true,
+    });
+    document.dispatchEvent(composingEsc);
+    expect(toastEl?.getAttribute("data-state")).toBe("open");
+
+    const keyCode229Esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
+    Object.defineProperty(keyCode229Esc, "keyCode", { value: 229 });
+    document.dispatchEvent(keyCode229Esc);
+    expect(toastEl?.getAttribute("data-state")).toBe("open");
+    dismiss();
+
+    const host = document.createElement("div");
+    host.innerHTML = `
+      <div data-tone-tabs>
+        <div role="tablist">
+          <button type="button" role="tab" data-value="a" data-state="active">A</button>
+          <button type="button" role="tab" data-value="b">B</button>
+        </div>
+      </div>
+      <div data-tone-switch id="ime-switch" data-state="unchecked"></div>
+    `;
+    document.body.appendChild(host);
+    const handle = initToneDom(host);
+    const tabs = host.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const sw = host.querySelector<HTMLElement>("#ime-switch")!;
+
+    const imeArrow = new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      isComposing: true,
+      bubbles: true,
+    });
+    tabs[0]!.dispatchEvent(imeArrow);
+    expect(tabs[0]!.getAttribute("aria-selected")).toBe("true");
+
+    const ime229Enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true });
+    Object.defineProperty(ime229Enter, "keyCode", { value: 229 });
+    sw.dispatchEvent(ime229Enter);
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+
+    handle.destroy();
+    host.remove();
+  });
 });

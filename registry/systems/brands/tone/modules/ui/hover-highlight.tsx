@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { resolveToneLocaleDirection } from "../format";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 
 export type ToneHoverHighlightVariant = "soft" | "pill";
 export type ToneHoverHighlightSize = "sm" | "md";
@@ -57,12 +57,23 @@ export function ToneHoverHighlight({
 
   const glideTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
   const fadeExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
-  const highlightId = hoveredId ?? activeId ?? null;
+  const validHoveredId =
+    hoveredId !== null && items.some((it) => it.id === hoveredId && !it.disabled)
+      ? hoveredId
+      : null;
+  const highlightId = validHoveredId ?? activeId ?? null;
   const isListbox = role === "listbox";
   const isPill = variant === "pill";
 
+  React.useEffect(() => {
+    if (hoveredId === null || typeof window === "undefined") return;
+    const clearHover = () => setHoveredId(null);
+    window.addEventListener("blur", clearHover);
+    return () => window.removeEventListener("blur", clearHover);
+  }, [hoveredId]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    if (items.length === 0) return;
+    if (isImeComposing(e) || items.length === 0) return;
     const nextKey =
       orientation === "horizontal" ? (isRtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown";
     const prevKey = orientation === "horizontal" ? (isRtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp";
@@ -93,7 +104,8 @@ export function ToneHoverHighlight({
         role={role}
         aria-label={ariaLabel}
         aria-orientation={orientation}
-        onMouseLeave={() => setHoveredId(null)}
+        onPointerLeave={() => setHoveredId(null)}
+        onPointerCancel={() => setHoveredId(null)}
         className={toneCn(
           orientation === "horizontal"
             ? "inline-flex items-center gap-0.5"
@@ -116,8 +128,8 @@ export function ToneHoverHighlight({
               role={isListbox ? "option" : undefined}
               aria-selected={isListbox ? isActive : undefined}
               aria-current={!isListbox && isActive ? "true" : undefined}
-              onMouseEnter={() => {
-                if (!isDisabled) setHoveredId(item.id);
+              onPointerEnter={(e) => {
+                if (!isDisabled && e.pointerType !== "touch") setHoveredId(item.id);
               }}
               onFocus={() => {
                 if (!isDisabled) setHoveredId(item.id);

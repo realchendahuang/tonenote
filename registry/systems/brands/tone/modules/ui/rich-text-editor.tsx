@@ -26,8 +26,14 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { isToneZhLocale, sanitizeToneSafeHref, type ToneLocale } from "../format";
+import {
+  isToneZhLocale,
+  resolveToneLocaleDirection,
+  sanitizeToneSafeHref,
+  type ToneLocale,
+} from "../format";
 import { TONE_ICON_STROKE } from "../icons";
+import { useModalStack } from "../portal";
 import { isImeComposing, useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -124,7 +130,8 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
     },
     ref
   ) {
-    const isZh = isToneZhLocale(useToneLocale(localeProp));
+    const locale = useToneLocale(localeProp);
+    const isZh = isToneZhLocale(locale);
     const fieldCtx = useToneFieldContext();
     const resolvedName = name ?? fieldCtx?.name;
     const formError = useToneFormError(resolvedName);
@@ -500,13 +507,23 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
       ? toolbarFocusIdx
       : (enabledToolbarIndices[0] ?? 0);
 
+    const closeLinkBar = React.useCallback(() => {
+      setLinkOpen(false);
+      editor?.commands.focus();
+    }, [editor]);
+
+    useModalStack(linkOpen && editable, closeLinkBar, "floating");
+
     const handleToolbarKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isImeComposing(e) || enabledToolbarIndices.length === 0) return;
+      const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+      const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+      const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
       const pos = enabledToolbarIndices.indexOf(activeToolbarTabIdx);
       let nextIdx: number | null = null;
-      if (e.key === "ArrowRight") {
+      if (e.key === nextKey) {
         nextIdx = enabledToolbarIndices[(pos + 1) % enabledToolbarIndices.length]!;
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === prevKey) {
         nextIdx =
           enabledToolbarIndices[
             (pos - 1 + enabledToolbarIndices.length) % enabledToolbarIndices.length
@@ -610,8 +627,8 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
                       applyLink();
                     } else if (e.key === "Escape") {
                       e.preventDefault();
-                      setLinkOpen(false);
-                      editor?.commands.focus();
+                      e.stopPropagation();
+                      closeLinkBar();
                     }
                   }}
                   placeholder={isZh ? "https://example.com" : "https://example.com"}

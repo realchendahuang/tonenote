@@ -938,7 +938,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                           className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-[var(--tone-border-strong)]"
                         />
                         {/* Negative left half */}
-                        <div className="flex justify-end pr-0.5">
+                        <div className="flex justify-end pe-0.5">
                           {!isPos && (
                             <div
                               style={{
@@ -947,19 +947,19 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                                 backgroundImage:
                                   "repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--tone-bg-surface) 28%, transparent) 4px 6px)",
                               }}
-                              className="h-3 rounded-l-[calc(var(--tone-radius-sm)*0.4)] transition-[width] duration-[var(--tone-dur-control)]"
+                              className="h-3 rounded-s-[calc(var(--tone-radius-sm)*0.4)] transition-[width] duration-[var(--tone-dur-control)]"
                             />
                           )}
                         </div>
                         {/* Positive right half */}
-                        <div className="flex justify-start pl-0.5">
+                        <div className="flex justify-start ps-0.5">
                           {isPos && (
                             <div
                               style={{
                                 width: `${widthPct}%`,
                                 backgroundColor: "var(--tone-chart-div-pos)",
                               }}
-                              className="h-3 rounded-r-[calc(var(--tone-radius-sm)*0.4)] transition-[width] duration-[var(--tone-dur-control)]"
+                              className="h-3 rounded-e-[calc(var(--tone-radius-sm)*0.4)] transition-[width] duration-[var(--tone-dur-control)]"
                             />
                           )}
                         </div>
@@ -1601,7 +1601,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
 
           {/* Scope & Urgency Matrix */}
           <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-            <table className="w-full min-w-[520px] border-collapse text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
+            <table className="w-full min-w-[520px] border-collapse text-start text-[length:calc(14px*var(--tone-font-scale,1))]">
               <thead>
                 <tr className="border-b border-[var(--tone-border-subtle)] text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <th className="px-3.5 py-2.5 font-medium">{t("方式", "Type")}</th>
@@ -1853,7 +1853,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                           setPopoverOpen(false);
                         }}
                         className={[
-                          "tone-focus tone-touch-target flex min-h-[38px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                          "tone-focus tone-touch-target flex min-h-[38px] w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                           status === opt
                             ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -1872,7 +1872,7 @@ function ModalityTopic({ locale, children }: { locale: Locale; children?: React.
                     ))}
                   </TonePopoverBody>
                   <TonePopoverFooter>
-                    <span className="mr-auto">
+                    <span className="me-auto">
                       <ToneKbd>Esc</ToneKbd>
                     </span>
                     <ToneButton size="xs" variant="ghost" onClick={() => setPopoverOpen(false)}>

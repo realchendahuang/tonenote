@@ -8,7 +8,13 @@ import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  isImeComposing,
+  triggerToneHaptic,
+  useToneIsMobile,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCalendar } from "./calendar";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -244,7 +250,7 @@ function TimePickerWheelColumn({
   }, [selectedValue, motionMode]);
 
   const handleOptionKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentValue: number) => {
-    if (enabledOptions.length === 0) return;
+    if (isImeComposing(e) || enabledOptions.length === 0) return;
     const pos = enabledOptions.findIndex((opt) => opt.value === currentValue);
     let nextIdx: number | null = null;
 
@@ -314,7 +320,7 @@ function TimePickerWheelColumn({
                   onSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] border font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                  "tone-tabular tone-focus-inset flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] border font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                   touch
                     ? "h-11 text-[length:var(--tone-text-base)]"
                     : "h-7 text-[length:var(--tone-text-sm)]",
@@ -1125,6 +1131,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
     );
 
     const handleMobileTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (isImeComposing(e)) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") {
         e.preventDefault();
         const next: "date" | "time" =

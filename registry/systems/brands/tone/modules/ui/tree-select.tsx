@@ -4,7 +4,12 @@ import { AlertCircle, ArrowLeft, Check, ChevronDown, ChevronRight, Search, X } f
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
+import {
+  isToneZhLocale,
+  resolveToneLocaleDirection,
+  type ToneLocale,
+  triggerToneSound,
+} from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -419,21 +424,27 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
             break;
           }
         }
-      } else if (e.key === "ArrowRight" && hasKids) {
-        e.preventDefault();
-        if (!isOpen) {
-          setExpanded((prev) => ({ ...prev, [node.value]: true }));
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+        const isExpandKey = isRtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+        if (isExpandKey) {
+          if (hasKids) {
+            e.preventDefault();
+            if (!isOpen) {
+              setExpanded((prev) => ({ ...prev, [node.value]: true }));
+            } else {
+              const firstEnabledChild = node.children?.find((child) => !child.disabled);
+              if (firstEnabledChild) focusRow(firstEnabledChild.value);
+            }
+          }
         } else {
-          const firstEnabledChild = node.children?.find((child) => !child.disabled);
-          if (firstEnabledChild) focusRow(firstEnabledChild.value);
-        }
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        if (hasKids && isOpen && trimmedQuery.length === 0) {
-          setExpanded((prev) => ({ ...prev, [node.value]: false }));
-        } else if (parentValue) {
-          const parentEntry = visibleEntries.find((entry) => entry.node.value === parentValue);
-          if (parentEntry && !parentEntry.node.disabled) focusRow(parentValue);
+          e.preventDefault();
+          if (hasKids && isOpen && trimmedQuery.length === 0) {
+            setExpanded((prev) => ({ ...prev, [node.value]: false }));
+          } else if (parentValue) {
+            const parentEntry = visibleEntries.find((entry) => entry.node.value === parentValue);
+            if (parentEntry && !parentEntry.node.disabled) focusRow(parentValue);
+          }
         }
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -483,7 +494,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               if (e.target === e.currentTarget) setFocusedVal(node.value);
             }}
             onKeyDown={(e) => handleTreeKeyDown(e, node, parentValue)}
-            className="tone-focus rounded-[var(--tone-radius-md)] outline-none"
+            className="tone-focus-inset rounded-[var(--tone-radius-md)] outline-none"
           >
             <div
               style={{ paddingInlineStart: `${depth * (touch ? 18 : 14) + 6}px` }}
@@ -494,7 +505,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 selectNode(node);
               }}
               className={toneCn(
-                "tone-focus flex items-center gap-1 rounded-[var(--tone-radius-md)] pe-2 transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                "tone-focus-inset flex items-center gap-1 rounded-[var(--tone-radius-md)] pe-2 transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                 isSelected
                   ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -522,7 +533,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     absoluteStrokeWidth
                     data-state={isOpen ? "open" : "closed"}
                     data-tone-chevron="quarter"
-                    className="tone-chevron"
+                    className="tone-chevron tone-rtl-flip"
                   />
                 </span>
               ) : (
@@ -770,6 +781,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               aria-labelledby={resolvedLabelledBy}
               aria-required={required || ariaRequiredProp || undefined}
               onKeyDown={(e) => {
+                if (isImeComposing(e)) return;
                 if (!disabled && !open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
                   e.preventDefault();
                   setOpen(true);
@@ -894,6 +906,8 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom center" : "top center",
                     }}
+                    data-tone-floating-popup="true"
+                    data-open=""
                     className="tone-glass-floating relative max-w-[calc(100vw-16px)] min-w-[248px] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
                     <div className="relative z-10 overflow-hidden rounded-[inherit]">
@@ -1405,6 +1419,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
             aria-labelledby={resolvedLabelledBy}
             aria-required={required || ariaRequiredProp || undefined}
             onKeyDown={(e) => {
+              if (isImeComposing(e)) return;
               if (!disabled && !open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
                 e.preventDefault();
                 setOpen(true);
@@ -1656,6 +1671,8 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                       fontFamily: "var(--tone-font-sans)",
                       transformOrigin: actualPlacement === "top" ? "bottom center" : "top center",
                     }}
+                    data-tone-floating-popup="true"
+                    data-open=""
                     className="tone-glass-floating relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border"
                   >
                     <div className="relative z-10 overflow-x-auto rounded-[inherit]">
@@ -1737,7 +1754,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                                         }}
                                         onClick={() => handleOptionSelect(colIdx, opt, false)}
                                         className={toneCn(
-                                          "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                                          "tone-focus-inset flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                                           isActive
                                             ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                                             : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",

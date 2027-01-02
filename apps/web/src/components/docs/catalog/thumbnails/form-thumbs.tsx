@@ -123,14 +123,14 @@ export function InputGroupThumb(): React.ReactElement {
   return (
     <div className="w-full max-w-[236px] space-y-2">
       <div className="flex h-8 w-full items-stretch overflow-hidden rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]">
-        <div className="flex shrink-0 items-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-[var(--tone-ink-muted)]">
+        <div className="flex shrink-0 items-center border-e border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-[var(--tone-ink-muted)]">
           <Link2 className="size-3.5" {...ICON_PROPS} />
         </div>
         <div className="flex min-w-0 flex-1 items-center px-2.5">
           <SpecimenBar tone="ink" width="w-20" />
         </div>
         <div
-          className={`flex shrink-0 items-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 font-mono ${T12} text-[var(--tone-ink-muted)]`}
+          className={`flex shrink-0 items-center border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 font-mono ${T12} text-[var(--tone-ink-muted)]`}
         >
           /
         </div>
@@ -138,7 +138,7 @@ export function InputGroupThumb(): React.ReactElement {
 
       <div className="flex h-8 w-full items-stretch overflow-hidden rounded-[calc(var(--tone-radius-md)*0.8)] border border-[var(--tone-border)] bg-[var(--tone-bg-input)]">
         <div
-          className={`flex shrink-0 items-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 ${T12} font-medium text-[var(--tone-ink-muted)]`}
+          className={`flex shrink-0 items-center border-e border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 ${T12} font-medium text-[var(--tone-ink-muted)]`}
         >
           $
         </div>
@@ -148,7 +148,7 @@ export function InputGroupThumb(): React.ReactElement {
           1,240
         </div>
         <div
-          className={`tone-tabular flex shrink-0 items-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 ${T12} text-[var(--tone-ink-muted)]`}
+          className={`tone-tabular flex shrink-0 items-center border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 ${T12} text-[var(--tone-ink-muted)]`}
         >
           .00
         </div>
@@ -203,7 +203,7 @@ export function NumberFieldThumb(): React.ReactElement {
   return (
     <div className="flex w-full max-w-[196px] flex-col items-center gap-2">
       <div className="flex h-10 w-full items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-shadow-xs)]">
-        <div className="flex w-10 shrink-0 items-center justify-center border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+        <div className="flex w-10 shrink-0 items-center justify-center border-e border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
           <Minus className="size-3.5" {...ICON_PROPS} />
         </div>
         <div
@@ -211,7 +211,7 @@ export function NumberFieldThumb(): React.ReactElement {
         >
           42
         </div>
-        <div className="flex w-10 shrink-0 items-center justify-center border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+        <div className="flex w-10 shrink-0 items-center justify-center border-s border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
           <Plus className="size-3.5" {...ICON_PROPS} />
         </div>
       </div>
@@ -234,7 +234,7 @@ export function CheckboxThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Check className="size-3" {...ICON_PROPS} />
         </span>
@@ -244,7 +244,7 @@ export function CheckboxThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Minus className="size-3" {...ICON_PROPS} />
         </span>
@@ -254,7 +254,7 @@ export function CheckboxThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="size-4 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
+          className="size-4 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
         />
         <SpecimenBar tone="muted" width="w-20" />
       </div>
@@ -272,7 +272,7 @@ export function CheckboxGroupThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] px-2.5 py-2">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Check className="size-3" {...ICON_PROPS} />
         </span>
@@ -282,7 +282,7 @@ export function CheckboxGroupThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] px-2.5 py-2">
         <span
           aria-hidden="true"
-          className="flex size-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+          className="flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
         >
           <Check className="size-3" {...ICON_PROPS} />
         </span>
@@ -292,7 +292,7 @@ export function CheckboxGroupThumb(): React.ReactElement {
       <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2">
         <span
           aria-hidden="true"
-          className="size-4 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
+          className="size-4 shrink-0 rounded-[calc(var(--tone-radius-sm)*0.65)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)]"
         />
         <SpecimenBar tone="muted" width="w-16" />
       </div>
@@ -482,7 +482,7 @@ export function PresetTileThumb(): React.ReactElement {
           }
         >
           {active ? (
-            <SpecimenDot tone="primary" size="xs" className="absolute top-1.5 right-1.5" />
+            <SpecimenDot tone="primary" size="xs" className="absolute end-1.5 top-1.5" />
           ) : null}
           <Icon
             className={`size-4 ${active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"}`}
@@ -1250,7 +1250,7 @@ export function SignaturePadThumb(): React.ReactElement {
     <CatalogFrame className="relative max-w-[232px] p-2.5" style={HAIRLINE_GRID_STYLE}>
       <span
         aria-hidden="true"
-        className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
+        className="absolute end-2 top-2 flex size-5 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.75)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
       >
         <RotateCcw className="size-3" {...ICON_PROPS} />
       </span>

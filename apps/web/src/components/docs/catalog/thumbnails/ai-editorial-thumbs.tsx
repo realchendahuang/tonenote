@@ -546,8 +546,8 @@ export function ArtifactCanvasThumb(): React.ReactElement {
           <SpecimenBar tone="ink" width="w-14" height="h-1.5" />
         </div>
         <div className="flex items-center gap-1">
-          <span className="block h-3.5 w-6 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]" />
-          <span className="block h-3.5 w-6 rounded-[var(--tone-radius-sm)] bg-[var(--tone-border)]" />
+          <span className="block h-3.5 w-6 rounded-[calc(var(--tone-radius-sm)*0.65)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]" />
+          <span className="block h-3.5 w-6 rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-border)]" />
         </div>
       </div>
 
@@ -1430,15 +1430,15 @@ export function PermissionMatrixThumb(): React.ReactElement {
           {row.cells.map((cell, idx) => (
             <span key={idx} className="flex justify-center">
               {cell === "lock" ? (
-                <span className="flex size-4 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+                <span className="flex size-4 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
                   <Lock className="size-2.5 shrink-0" strokeWidth={1.75} absoluteStrokeWidth />
                 </span>
               ) : cell === "on" ? (
-                <span className="flex size-4 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]">
+                <span className="flex size-4 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]">
                   <Check className="size-2.5 shrink-0" strokeWidth={2} absoluteStrokeWidth />
                 </span>
               ) : (
-                <span className="size-4 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
+                <span className="size-4 rounded-[calc(var(--tone-radius-sm)*0.65)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]" />
               )}
             </span>
           ))}
@@ -1533,7 +1533,7 @@ export function PricingTableThumb(): React.ReactElement {
 
           <span
             aria-hidden="true"
-            className={`block h-4 w-full rounded-[var(--tone-radius-sm)] ${
+            className={`block h-4 w-full rounded-[calc(var(--tone-radius-sm)*0.65)] ${
               tier.featured
                 ? "bg-[var(--tone-primary)]"
                 : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"

@@ -155,7 +155,7 @@ export function ContentResetButton({ locale, onClick }: { locale: Locale; onClic
     <button
       type="button"
       onClick={onClick}
-      className="tone-touch-target tone-focus tone-pressable ms-auto inline-flex h-8 min-h-[44px] shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:min-h-0"
+      className="tone-touch-target tone-focus tone-pressable ms-auto inline-flex h-8 min-h-[44px] shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] sm:min-h-0 [@media(hover:hover)]:hover:bg-[var(--tone-bg-hover)] [@media(hover:hover)]:hover:text-[var(--tone-ink)]"
     >
       <X aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
       <span>{resetLabel}</span>
@@ -294,7 +294,12 @@ export function ContentIndexHeader<T extends string = string>({
                 value={query}
                 onChange={(e) => onQueryChange(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape" && !e.nativeEvent.isComposing && query.length > 0) {
+                  if (
+                    e.key === "Escape" &&
+                    !e.nativeEvent.isComposing &&
+                    e.keyCode !== 229 &&
+                    query.length > 0
+                  ) {
                     e.preventDefault();
                     onQueryChange("");
                   }
@@ -386,7 +391,7 @@ export function ContentIndexRow({
       params={params as never}
       onPointerEnter={onPointerEnter}
       onFocus={onFocus}
-      className={`tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 ${className}`}
+      className={`tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:active:scale-100 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[var(--tone-border-hover)] [@media(hover:hover)]:hover:shadow-[var(--tone-shadow-md)] [@media(hover:hover)]:motion-reduce:hover:translate-y-0 ${className}`}
     >
       {leading ? <span className="shrink-0">{leading}</span> : null}
       <span className="min-w-0 flex-1 truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -554,7 +559,11 @@ export function ContentMobileDrawer({
                       motionMode === "instant" ? TONE_INSTANT_TRANSITION : TONE_REDUCED_TRANSITION,
                   }
             }
-            className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-e border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 ps-[max(1rem,var(--tone-safe-left))] pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] shadow-[var(--tone-shadow-popover)]"
+            className={`relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-e border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] shadow-[var(--tone-shadow-popover)] ${
+              isRtl
+                ? "ps-[max(1rem,var(--tone-safe-right))]"
+                : "ps-[max(1rem,var(--tone-safe-left))]"
+            }`}
           >
             <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--tone-border)] pb-3">
               <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -565,7 +574,7 @@ export function ContentMobileDrawer({
                 size="icon-sm"
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="tone-overlay-close tone-touch-target shrink-0"
+                className="tone-overlay-close tone-press-icon tone-touch-target shrink-0"
               >
                 <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               </ToneButton>
@@ -605,7 +614,7 @@ export function ContentDetailHeader({
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
         <h1 className="tone-display-heading min-w-0 text-[length:calc(32px*var(--tone-font-scale,1))] leading-[1.12] text-[var(--tone-ink)] sm:text-[length:calc(38px*var(--tone-font-scale,1))]">
           {title}
         </h1>
@@ -642,7 +651,7 @@ export interface ContentPrevNextNavProps {
 }
 
 const PAGER_CARD_CLS =
-  "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+  "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:active:scale-100 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[var(--tone-border-hover)] [@media(hover:hover)]:hover:shadow-[var(--tone-shadow-md)] [@media(hover:hover)]:motion-reduce:hover:translate-y-0";
 
 export function ContentPrevNextNav({
   ariaLabel,

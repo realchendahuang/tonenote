@@ -423,7 +423,10 @@ export function ToneSheet({
             onPointerDown={
               !forBaseDrawer
                 ? (e) => {
-                    if (!reduced && (closeOnBackdropClick || sortedSnaps.length > 1)) {
+                    if (
+                      !reduced &&
+                      ((closeOnBackdropClick && !closeDisabled) || sortedSnaps.length > 1)
+                    ) {
                       dragControls.start(e);
                     }
                   }
@@ -481,7 +484,7 @@ export function ToneSheet({
                 ? (e) => {
                     if (
                       !reduced &&
-                      (closeOnBackdropClick || sortedSnaps.length > 1) &&
+                      ((closeOnBackdropClick && !closeDisabled) || sortedSnaps.length > 1) &&
                       !(e.target as HTMLElement).closest("button")
                     ) {
                       dragControls.start(e);
@@ -753,13 +756,18 @@ export function ToneSheet({
             exit={exitMotion}
             transition={panelEnterTx}
             drag={
-              isBottom && !reduced && (closeOnBackdropClick || sortedSnaps.length > 1) ? "y" : false
+              isBottom &&
+              !reduced &&
+              ((closeOnBackdropClick && !closeDisabled) || sortedSnaps.length > 1)
+                ? "y"
+                : false
             }
             dragListener={false}
             dragControls={dragControls}
             dragConstraints={sortedSnaps.length > 1 ? { top: -240, bottom: 0 } : { top: 0 }}
             dragElastic={{ top: sortedSnaps.length > 1 ? 0.2 : 0.05, bottom: 0.45 }}
             dragSnapToOrigin
+            dragTransition={{ bounceStiffness: 420, bounceDamping: 32 }}
             onDragEnd={(_, info) => {
               if (!isBottom) return;
               const projected = info.offset.y + info.velocity.y * 0.12;

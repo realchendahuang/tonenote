@@ -85,7 +85,14 @@ function computePlacement() {
     }
   }
   if (effectiveSide.value === "top" || effectiveSide.value === "bottom") {
-    if (window.innerWidth - rect.left < minWidth && rect.right >= minWidth) {
+    const rtl =
+      Boolean(rootRef.value.closest('[dir="rtl"]')) ||
+      window.getComputedStyle(rootRef.value).direction === "rtl";
+    if (
+      rtl
+        ? rect.right < minWidth && window.innerWidth - rect.left >= minWidth
+        : window.innerWidth - rect.left < minWidth && rect.right >= minWidth
+    ) {
       alignEnd.value = true;
     }
   }
@@ -100,7 +107,9 @@ watch(
 );
 
 const positionStyle = computed<CSSProperties>(() => {
-  const horizAnchor: CSSProperties = alignEnd.value ? { right: "0" } : { left: "0" };
+  const horizAnchor: CSSProperties = alignEnd.value
+    ? { insetInlineEnd: "0" }
+    : { insetInlineStart: "0" };
   switch (effectiveSide.value) {
     case "top":
       return {

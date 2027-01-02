@@ -43,7 +43,7 @@ function renderToneBreadcrumbItem(
   const content = (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       {item.icon && (
-        <span className="inline-flex shrink-0 opacity-75 transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:opacity-100">
+        <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:text-[var(--tone-ink)]">
           {item.icon}
         </span>
       )}
@@ -60,7 +60,7 @@ function renderToneBreadcrumbItem(
   }
   const safeHref = sanitizeToneSafeHref(item.href);
   const linkClass =
-    "group tone-pressable tone-focus tone-touch-target inline-flex cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
+    "group tone-pressable tone-focus tone-touch-target inline-flex cursor-pointer items-center rounded-[calc(var(--tone-radius-sm)*0.75)] px-1.5 py-1 leading-none text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
   if (safeHref) {
     if (renderLink) {
       return renderLink(item, content, linkClass);

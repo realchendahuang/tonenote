@@ -2388,7 +2388,8 @@ function formatScopedThemeCss(
   lightVars: Record<string, string>,
   darkVars: Record<string, string>,
   fontPreset: ToneFontPreset,
-  radiusPreset: ToneRadiusPreset
+  radiusPreset: ToneRadiusPreset,
+  density: ToneDensityId
 ): string {
   const lightEntries = Object.entries(lightVars);
   const darkEntries = Object.entries(darkVars);
@@ -2443,17 +2444,29 @@ ${formatCssVarEntries(darkClarity)}
 }`
       : "";
 
+  const effectiveMdBase =
+    density === "compact" && radiusPreset.id === "md" ? "8.75px" : radiusPreset.md;
   const g2CompensationLayer = `
 
 @layer tone.base {
 @media screen {
   @supports (corner-shape: squircle) {
-    :root {
+    :root:not([data-tone-corner-mode="round"]) {
       --tone-g2-scale: ${radiusPreset.g2Scale};
       --tone-radius-sm: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.sm} * var(--tone-g2-scale))`};
-      --tone-radius-md: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.md} * var(--tone-g2-scale))`};
+      --tone-radius-md: ${radiusPreset.id === "none" ? "0px" : `calc(${effectiveMdBase} * var(--tone-g2-scale))`};
       --tone-radius-lg: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.lg} * var(--tone-g2-scale))`};
       --tone-radius-xl: ${radiusPreset.id === "none" ? "0px" : `calc(${radiusPreset.xl} * var(--tone-g2-scale))`};
+    }
+
+    [data-tone-corner-mode="round"] {
+      --tone-corner-shape: round;
+      --tone-g2-scale: 1;
+      --tone-radius-sm: ${radiusPreset.sm};
+      --tone-radius-md: ${radiusPreset.md};
+      --tone-radius-lg: ${radiusPreset.lg};
+      --tone-radius-xl: ${radiusPreset.xl};
+      --tone-radius-concentric: ${radiusPreset.id === "none" ? "0px" : "max(calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)), 2px)"};
     }
   }
 }
@@ -2869,7 +2882,8 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     lightVars,
     darkVars,
     fontPreset,
-    radiusPreset
+    radiusPreset,
+    density
   );
 
   return {

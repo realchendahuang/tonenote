@@ -24,7 +24,7 @@ import {
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
 } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneTransitionPanel } from "./transition-panel";
 
 export interface ToneCalendarRange {
@@ -345,6 +345,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
     );
 
     const handleCellKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, iso: string) => {
+      if (isImeComposing(e)) return;
       const p = parseIsoDate(iso);
       if (!p) return;
       const isRtl =

@@ -964,7 +964,7 @@ const STYLES = {
     fontSize: "var(--tone-text-xs)",
   },
   th: {
-    textAlign: "left" as const,
+    textAlign: "start" as const,
     padding: "6px 8px",
     borderBottom: "1px solid var(--tone-border)",
     color: "var(--tone-ink-muted)",
@@ -1774,7 +1774,7 @@ function ElementTreeRow({
           flexWrap: "wrap",
           gap: "6px",
           padding: "5px 8px",
-          paddingLeft: `${8 + depth * 16}px`,
+          paddingInlineStart: `${8 + depth * 16}px`,
           borderRadius: "var(--tone-radius-sm)",
           backgroundColor: isSelected ? "var(--tone-bg-selected)" : "transparent",
           cursor: "pointer",
@@ -3368,7 +3368,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                           <span
                             style={{
                               fontFamily: "var(--tone-font-mono)",
-                              textAlign: "right",
+                              textAlign: "end",
                               color: "var(--tone-ink-secondary)",
                               fontVariantNumeric: "tabular-nums",
                             }}

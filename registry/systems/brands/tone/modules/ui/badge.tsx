@@ -121,12 +121,16 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
   const isIconic = !isCountMode && (tone !== "neutral" || hasExplicitIcon);
 
   const radiusClass =
-    shape === "pill" ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-sm)]";
+    shape === "pill"
+      ? "rounded-[var(--tone-radius-pill)]"
+      : size === "sm"
+        ? "rounded-[calc(var(--tone-radius-sm)*0.75)]"
+        : "rounded-[var(--tone-radius-sm)]";
 
   const sizeClass =
     size === "md"
-      ? "text-[length:var(--tone-text-sm)] leading-5"
-      : "text-[length:var(--tone-text-xs)] leading-4";
+      ? "text-[length:var(--tone-text-sm)] leading-[1.35]"
+      : "text-[length:var(--tone-text-xs)] leading-[1.35]";
 
   const padClass = isCountMode ? "min-w-[20px] justify-center px-1.5 py-0.5" : "px-2 py-0.5";
 
@@ -188,7 +192,7 @@ export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(funct
             onRemove?.();
           }}
           aria-label={removeLabel ?? (isZh ? "移除标签" : "Remove badge")}
-          className="tone-pressable tone-press-icon tone-focus ms-0.5 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70 hover:bg-[var(--tone-bg-hover)] hover:opacity-100"
+          className="tone-pressable tone-press-icon tone-focus ms-0.5 inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
         >
           <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth aria-hidden="true" />
         </button>

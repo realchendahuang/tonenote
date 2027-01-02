@@ -559,6 +559,7 @@ function ToneDataTableInner<T extends RowData>(
                 if (isImeComposing(e) || searchComposingRef.current) return;
                 if (e.key === "Escape" && displayedQuery) {
                   e.preventDefault();
+                  e.stopPropagation();
                   setSearchDraft(null);
                   handleQueryChange("");
                 }
@@ -905,7 +906,7 @@ function ToneDataTableInner<T extends RowData>(
                             type="button"
                             onClick={() => toggleSort(col.id)}
                             className={toneCn(
-                              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
+                              "tone-focus-inset inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:text-[var(--tone-ink)] focus-visible:relative focus-visible:z-10",
                               density !== "compact" && "tone-touch-target",
                               col.align === "right" && "flex-row-reverse"
                             )}

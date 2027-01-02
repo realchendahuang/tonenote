@@ -20,9 +20,9 @@ export interface ToneKbdProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const KBD_SIZE_CLASS: Record<ToneKbdSize, string> = {
-  xs: "h-[18px] min-w-[18px] px-1 text-[length:var(--tone-text-xs)]",
-  sm: "h-[22px] min-w-[22px] px-1.5 text-[length:var(--tone-text-xs)]",
-  md: "h-[26px] min-w-[26px] px-2 text-[length:var(--tone-text-sm)]",
+  xs: "min-h-[max(18px,calc(var(--tone-text-xs)+6px))] min-w-[max(18px,calc(var(--tone-text-xs)+6px))] px-1 text-[length:var(--tone-text-xs)]",
+  sm: "min-h-[max(22px,calc(var(--tone-text-xs)+10px))] min-w-[max(22px,calc(var(--tone-text-xs)+10px))] px-1.5 text-[length:var(--tone-text-xs)]",
+  md: "min-h-[max(26px,calc(var(--tone-text-sm)+12px))] min-w-[max(26px,calc(var(--tone-text-sm)+12px))] px-2 text-[length:var(--tone-text-sm)]",
 };
 
 const KBD_PLAIN_SIZE_CLASS: Record<ToneKbdSize, string> = {
@@ -63,7 +63,10 @@ export const ToneKbd = React.forwardRef<HTMLElement, ToneKbdProps>(function Tone
         "tone-tabular inline-flex items-center justify-center align-middle font-medium whitespace-nowrap select-none",
         resolvedVariant === "plain" ? KBD_PLAIN_SIZE_CLASS[size] : KBD_SIZE_CLASS[size],
         "leading-none",
-        resolvedVariant !== "plain" && "rounded-[var(--tone-radius-sm)]",
+        resolvedVariant !== "plain" &&
+          (size === "xs"
+            ? "rounded-[calc(var(--tone-radius-sm)*0.65)]"
+            : "rounded-[var(--tone-radius-sm)]"),
         variantClass,
         className
       )}

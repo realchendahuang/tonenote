@@ -15,7 +15,13 @@ import {
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { isToneZhLocale, sanitizeToneSafeHref, type ToneLocale, triggerToneSound } from "../format";
+import {
+  isToneZhLocale,
+  resolveToneLocaleDirection,
+  sanitizeToneSafeHref,
+  type ToneLocale,
+  triggerToneSound,
+} from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -107,7 +113,8 @@ export function ToneLightbox({
   locale: localeProp,
   className = "",
 }: ToneLightboxProps) {
-  const isZh = isToneZhLocale(useToneLocale(localeProp));
+  const locale = useToneLocale(localeProp);
+  const isZh = isToneZhLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -345,10 +352,13 @@ export function ToneLightbox({
       if (e.defaultPrevented || isImeComposing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isToneEditableTarget(e.target)) return;
       const inThumbRail = Boolean((e.target as HTMLElement | null)?.closest?.('[role="tablist"]'));
-      if (e.key === "ArrowLeft") {
+      const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+      const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+      const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+      if (e.key === prevKey) {
         e.preventDefault();
         goTo(safeIdx - 1, -1, inThumbRail);
-      } else if (e.key === "ArrowRight") {
+      } else if (e.key === nextKey) {
         e.preventDefault();
         goTo(safeIdx + 1, 1, inThumbRail);
       } else if (e.key === "Home" && hasMultiple) {
@@ -376,6 +386,7 @@ export function ToneLightbox({
   }, [
     open,
     isTop,
+    locale,
     hasMultiple,
     items.length,
     goTo,
@@ -645,7 +656,7 @@ export function ToneLightbox({
                         disabled={!canPrev}
                         onClick={() => goTo(safeIdx - 1, -1)}
                         aria-label={isZh ? "上一张" : "Previous"}
-                        className="tone-focus tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ChevronLeft
                           size={15}
@@ -660,7 +671,7 @@ export function ToneLightbox({
                         disabled={!canNext}
                         onClick={() => goTo(safeIdx + 1, 1)}
                         aria-label={isZh ? "下一张" : "Next"}
-                        className="tone-focus tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ChevronRight
                           size={15}
@@ -682,7 +693,7 @@ export function ToneLightbox({
                     disabled={zoom <= LIGHTBOX_MIN_ZOOM}
                     onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "缩小" : "Zoom out"}
-                    className="tone-focus tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ZoomOut size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -692,7 +703,7 @@ export function ToneLightbox({
                     data-slot="lightbox-action"
                     onClick={resetTransform}
                     aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
-                    className="tone-focus tone-pressable tone-press-icon tone-tabular inline-flex h-9 min-w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:var(--tone-text-sm)] font-medium hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus-inset tone-pressable tone-press-icon tone-tabular inline-flex h-9 min-w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:var(--tone-text-sm)] font-medium hover:bg-[var(--tone-bg-hover)]"
                   >
                     {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
                   </button>
@@ -703,7 +714,7 @@ export function ToneLightbox({
                     disabled={zoom >= LIGHTBOX_MAX_ZOOM}
                     onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "放大" : "Zoom in"}
-                    className="tone-focus tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ZoomIn size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -718,7 +729,7 @@ export function ToneLightbox({
                     data-slot="lightbox-action"
                     onClick={rotateRight}
                     aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
-                    className="tone-focus tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
                   >
                     <RotateCw size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -729,7 +740,7 @@ export function ToneLightbox({
                       data-slot="lightbox-action"
                       onClick={handleDownload}
                       aria-label={isZh ? "下载原图" : "Download image"}
-                      className="tone-focus tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
+                      className="tone-focus-inset tone-pressable tone-press-icon inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--tone-bg-hover)]"
                     >
                       <Download size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -761,7 +772,7 @@ export function ToneLightbox({
                         }
                         onClick={() => goTo(idx, idx > safeIdx ? 1 : -1)}
                         className={toneCn(
-                          "tone-focus h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-[opacity,border-color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
+                          "tone-focus-inset h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-[opacity,border-color,transform] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none",
                           active
                             ? "scale-105 border-[var(--tone-ink)] opacity-100"
                             : "border-[var(--tone-border)] opacity-55 hover:border-[var(--tone-border-strong)] hover:opacity-90"
@@ -890,6 +901,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
     );
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (isImeComposing(e)) return;
       const delta = e.shiftKey ? 1 : step;
       if ((!isVertical && e.key === "ArrowLeft") || (isVertical && e.key === "ArrowUp")) {
         e.preventDefault();
@@ -1059,7 +1071,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
               : { left: `${position}%`, top: 0, bottom: 0 }
           }
           className={toneCn(
-            "tone-focus tone-touch-target group absolute z-10 flex items-center justify-center outline-none",
+            "tone-focus-inset tone-touch-target group absolute z-10 flex items-center justify-center outline-none",
             isVertical ? "h-0 -translate-y-1/2" : "w-0 -translate-x-1/2"
           )}
         >

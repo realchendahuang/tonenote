@@ -30,6 +30,7 @@ import {
   TonePagination,
   TonePopover,
   ToneProgress,
+  ToneScrollArea,
   ToneSegmentedControl,
   ToneSelect,
   ToneSeparator,
@@ -876,5 +877,97 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     expect(solidKbd.attributes("data-variant")).toBe("solid");
     expect(solidKbd.attributes("data-size")).toBe("md");
     solidKbd.unmount();
+  });
+
+  it("enforces Round 6 Vue parity: interactive Card IME/keyboard activation, ScrollArea inset focus, RTL logical overlay anchors & Sheet logical sides", async () => {
+    // 1. ToneCard interactive focus + Enter/Space click activation + CJK IME suppression
+    let cardClicks = 0;
+    const card = mount(ToneCard, {
+      props: { interactive: true },
+      attrs: {
+        onClick: () => {
+          cardClicks += 1;
+        },
+      },
+      slots: { default: "Interactive card" },
+    });
+    expect(card.classes()).toContain("tone-focus");
+    expect(card.attributes("tabindex")).toBe("0");
+
+    // Composing Enter must NOT trigger click
+    const composingEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    card.element.dispatchEvent(composingEnter);
+    expect(cardClicks).toBe(0);
+
+    const key229Space = new KeyboardEvent("keydown", {
+      key: " ",
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(key229Space, "keyCode", { value: 229 });
+    card.element.dispatchEvent(key229Space);
+    expect(cardClicks).toBe(0);
+
+    // Real Enter triggers click
+    card.element.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+    );
+    expect(cardClicks).toBe(1);
+    card.unmount();
+
+    // 2. ToneScrollArea carries tabindex="0" + tone-focus + tone-focus-inset
+    const scrollArea = mount(ToneScrollArea, { slots: { default: "Scrollable body" } });
+    expect(scrollArea.attributes("tabindex")).toBe("0");
+    expect(scrollArea.classes()).toContain("tone-focus");
+    expect(scrollArea.classes()).toContain("tone-focus-inset");
+    scrollArea.unmount();
+
+    // 3. ToneDropdownMenu & TonePopover use logical insetInlineStart/insetInlineEnd
+    const menu = mount(ToneDropdownMenu, {
+      props: { items: [{ id: "a", label: "Alpha" }] },
+    });
+    await menu.find("button").trigger("click");
+    await nextTick();
+    const menuStyle = menu.find('[role="menu"]').attributes("style") ?? "";
+    expect(menuStyle).toMatch(/inset-inline-(?:start|end):\s*0/);
+    expect(menuStyle).not.toMatch(/(?:^|;\s*)(?:left|right):\s*0/);
+    menu.unmount();
+
+    const pop = mount(TonePopover, {
+      props: { side: "bottom", triggerLabel: "Open popover" },
+      slots: { default: "Body" },
+    });
+    await pop.find("button").trigger("click");
+    await nextTick();
+    const popStyle =
+      pop.find(".tone-popover-content").element.parentElement?.getAttribute("style") ?? "";
+    expect(popStyle).toMatch(/inset-inline-(?:start|end):\s*0/);
+    pop.unmount();
+
+    const picker = mount(ToneColorPicker, {
+      props: { modelValue: "#006fca", side: "bottom" },
+    });
+    await picker.find(".tone-color-picker-trigger").trigger("click");
+    await nextTick();
+    const pickerStyle = picker.find(".tone-color-picker-popover").attributes("style") ?? "";
+    expect(pickerStyle).toMatch(/inset-inline-(?:start|end):\s*0/);
+    picker.unmount();
+
+    // 4. ToneSheet supports logical side="start" / side="end"
+    const sheet = mount(ToneSheet, {
+      props: { open: true, side: "end", title: "RTL Sheet" },
+      slots: { default: "Sheet body" },
+    });
+    await nextTick();
+    const sheetEl = document.body.querySelector<HTMLElement>(
+      '.tone-sheet-content[data-side="end"]'
+    );
+    expect(sheetEl).not.toBeNull();
+    sheet.unmount();
   });
 });

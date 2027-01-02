@@ -8,6 +8,7 @@ import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useModalStack, useToneBasePortal } from "../portal";
 import {
+  isImeComposing,
   ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneGlassContext,
@@ -738,6 +739,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
                 role="menu"
                 aria-label={resolvedSheetTitle}
                 onKeyDown={(e) => {
+                  if (isImeComposing(e)) return;
                   const targets = Array.from(
                     e.currentTarget.querySelectorAll<HTMLButtonElement>(
                       'button[role^="menuitem"]:not(:disabled)'

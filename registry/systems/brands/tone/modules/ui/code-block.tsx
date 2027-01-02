@@ -14,7 +14,7 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { toneCn } from "../cn";
-import { isToneZhLocale, type ToneLocale } from "../format";
+import { isToneZhLocale, resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
@@ -532,9 +532,12 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                       onKeyDown={(e) => {
                         if (isImeComposing(e)) return;
                         const total = resolvedTabs.length;
+                        const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+                        const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+                        const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
                         let nextIdx: number | null = null;
-                        if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
-                        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
+                        if (e.key === nextKey) nextIdx = (idx + 1) % total;
+                        else if (e.key === prevKey) nextIdx = (idx - 1 + total) % total;
                         else if (e.key === "Home") nextIdx = 0;
                         else if (e.key === "End") nextIdx = total - 1;
                         if (nextIdx !== null) {
@@ -545,7 +548,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                       }}
                       onClick={() => selectTabByIndex(idx)}
                       className={toneCn(
-                        "tone-pressable tone-focus tone-touch-target relative cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:var(--tone-text-sm)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-pressable tone-focus-inset tone-touch-target relative cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:var(--tone-text-sm)] whitespace-nowrap",
                         active
                           ? "font-semibold text-[var(--tone-ink)]"
                           : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -660,7 +663,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               data-slot="code-collapse-trigger"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="tone-focus flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] max-md:min-h-[44px]"
+              className="tone-focus-inset flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] max-md:min-h-[44px]"
             >
               <ChevronDown
                 size={13}

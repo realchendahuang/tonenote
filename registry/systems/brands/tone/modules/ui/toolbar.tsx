@@ -127,7 +127,7 @@ export const ToneToolbarButton = React.forwardRef<HTMLButtonElement, ToneToolbar
         aria-pressed={resolvedAriaPressed}
         data-active={active ? "true" : undefined}
         className={toneCn(
-          "tone-pressable tone-focus tone-touch-target relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap select-none",
+          "tone-pressable tone-focus-inset tone-touch-target relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-transparent font-medium whitespace-nowrap select-none",
           size === "icon" && "tone-press-icon",
           active
             ? "text-[var(--tone-ink)]"
@@ -241,7 +241,7 @@ export const ToneToolbarLink = React.forwardRef<
     <BaseToolbar.Link
       ref={ref}
       className={toneCn(
-        "tone-pressable tone-focus tone-touch-target inline-flex h-[calc(var(--tone-control-h-sm)-8px)] shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+        "tone-pressable tone-focus-inset tone-touch-target inline-flex h-[calc(var(--tone-control-h-sm)-8px)] shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
         className
       )}
       {...rest}

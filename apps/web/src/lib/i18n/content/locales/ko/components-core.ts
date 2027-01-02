@@ -307,6 +307,11 @@ const dict: ContentDictionary = {
   "Enable sound": "사운드 활성화",
   "Play tick": "틱 재생",
   "Typography scale preview": "타이포그래피 스케일 미리보기",
+  "Seven canonical semantic button variants.": "표준 시맨틱 버튼 변형 6종.",
+  "Deprecated compatibility prop kept as a no-op.":
+    "호환성을 위해 no-op으로 유지되는 더 이상 사용되지 않는 속성입니다.",
+  "Visual variant; prefer plain (borderless muted hint) inside bordered inputs or buttons.":
+    "시각적 변형. 테두리가 있는 입력 필드나 버튼 내부에서는 plain(테두리 없는 은은한 힌트)을 우선 사용하세요.",
 };
 
 export default dict;

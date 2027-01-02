@@ -11,7 +11,7 @@ import {
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
 } from "../motion-tokens";
-import { TonePortal, useFloatingPosition } from "../portal";
+import { TonePortal, useFloatingPosition, useModalStack } from "../portal";
 import {
   isImeComposing,
   ToneGlassSurfaceProvider,
@@ -232,6 +232,8 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       }
     }, [saving, committedValue, setEditingState, onCancel]);
 
+    useModalStack(editing, cancelEditing, "floating");
+
     const commitEditing = React.useCallback(
       async (restoreFocus = true) => {
         if (saving) return;
@@ -312,6 +314,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
       }
       if (e.key === "Escape") {
         e.preventDefault();
+        e.stopPropagation();
         cancelEditing();
         return;
       }

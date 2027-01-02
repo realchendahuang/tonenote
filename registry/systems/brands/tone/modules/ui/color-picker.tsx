@@ -11,7 +11,12 @@ import { AlertCircle, ChevronDown, Pipette } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
+import {
+  isToneZhLocale,
+  resolveToneLocaleDirection,
+  type ToneLocale,
+  triggerToneSound,
+} from "../format";
 import { TONE_ICON_STROKE, ToneIconCopy } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import {
@@ -681,6 +686,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
           onLostPointerCapture={handleLostPointerCapture}
           onDragStart={(e) => e.preventDefault()}
           onKeyDown={(e) => {
+            if (isImeComposing(e)) return;
             const delta = e.shiftKey ? 1 : 5;
             if (e.key === "ArrowLeft") {
               e.preventDefault();
@@ -709,7 +715,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             }
           }}
           style={{ backgroundColor: `hsl(${hsva.h} 100% 50%)` }}
-          className="tone-focus relative h-36 w-full cursor-crosshair touch-none overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)]"
+          className="tone-focus-inset relative h-36 w-full cursor-crosshair touch-none overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)]"
         >
           <div
             aria-hidden="true"
@@ -775,6 +781,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               onLostPointerCapture={handleLostPointerCapture}
               onDragStart={(e) => e.preventDefault()}
               onKeyDown={(e) => {
+                if (isImeComposing(e)) return;
                 const delta = e.shiftKey ? 1 : 10;
                 if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
                   e.preventDefault();
@@ -850,6 +857,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 onLostPointerCapture={handleLostPointerCapture}
                 onDragStart={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
+                  if (isImeComposing(e)) return;
                   const delta = e.shiftKey ? 0.01 : 0.05;
                   if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
                     e.preventDefault();
@@ -933,10 +941,14 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                       aria-checked={active}
                       onClick={() => switchFormat(fmt)}
                       onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
+                        const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+                        const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+                        const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
                         let nextIdx: number | null = null;
-                        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        if (e.key === nextKey || e.key === "ArrowDown") {
                           nextIdx = (fmtIdx + 1) % fmtList.length;
-                        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        } else if (e.key === prevKey || e.key === "ArrowUp") {
                           nextIdx = (fmtIdx - 1 + fmtList.length) % fmtList.length;
                         } else if (e.key === "Home") {
                           nextIdx = 0;

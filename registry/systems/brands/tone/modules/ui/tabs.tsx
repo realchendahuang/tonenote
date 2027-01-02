@@ -230,7 +230,7 @@ export function ToneTabs<T extends string>({
                   liquidPill.onPointerDownItem(e, item.value);
                 }}
                 className={toneCn(
-                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-visible:z-10",
+                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 leading-none whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-visible:z-10",
                   capsuleRadiusClass,
                   isVertical
                     ? "justify-between text-start"

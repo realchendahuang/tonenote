@@ -5,7 +5,7 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_TACTILE } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneArcSliderProps {
@@ -259,7 +259,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (effectiveDisabled || readOnly) return;
+      if (isImeComposing(e) || effectiveDisabled || readOnly) return;
       const largeStep = Math.max(step, span / 10);
       let next: number | null = null;
       if (e.key === "ArrowRight" || e.key === "ArrowUp") {

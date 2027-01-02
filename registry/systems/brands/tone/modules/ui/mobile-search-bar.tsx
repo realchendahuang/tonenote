@@ -12,6 +12,7 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
+import { useModalStack } from "../portal";
 import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 
 export interface ToneMobileSearchBarProps {
@@ -111,14 +112,14 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
       onFocusChange?.(true);
     };
 
-    const handleCancel = () => {
+    const handleCancel = React.useCallback(() => {
       triggerToneHaptic("selection");
       updateValue("");
       setFocused(false);
       onFocusChange?.(false);
       inputRef.current?.blur();
       onCancel?.();
-    };
+    }, [updateValue, onFocusChange, onCancel]);
 
     const handlePickTerm = (term: string) => {
       triggerToneHaptic("selection");
@@ -140,6 +141,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
     const hasSuggestionPanel =
       query.trim().length > 0 && Boolean(suggestions && suggestions.length > 0);
     const showPanel = focused && (hasEmptyPanel || hasSuggestionPanel);
+    useModalStack(showPanel, handleCancel, "floating");
 
     const resolvedPlaceholder = placeholder ?? (isZh ? "搜索…" : "Search…");
     const resolvedCancel = cancelLabel ?? (isZh ? "取消" : "Cancel");
@@ -228,6 +230,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                 }
                 if (e.key === "Escape") {
                   e.preventDefault();
+                  e.stopPropagation();
                   handleCancel();
                 }
               }}
@@ -322,7 +325,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                           onMouseEnter={() => setActiveSugIdx(idx)}
                           onClick={() => handlePickTerm(item)}
                           className={toneCn(
-                            "tone-focus tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                            "tone-focus-inset tone-tap-highlight-none flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                             isActive
                               ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                               : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { resolveToneLocaleDirection, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -191,17 +191,20 @@ export function ToneTour({
     if (!open || !stack.isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || isImeComposing(e) || isToneEditableTarget(e.target)) return;
-      if (e.key === "ArrowRight") {
+      const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+      const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+      const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+      if (e.key === nextKey) {
         e.preventDefault();
         if (activeIdx < steps.length - 1) setStep(activeIdx + 1);
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === prevKey) {
         e.preventDefault();
         if (activeIdx > 0) setStep(activeIdx - 1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, stack.isTop, activeIdx, steps.length, setStep]);
+  }, [open, stack.isTop, locale, activeIdx, steps.length, setStep]);
 
   if (typeof document === "undefined" || !activeStep) return null;
 

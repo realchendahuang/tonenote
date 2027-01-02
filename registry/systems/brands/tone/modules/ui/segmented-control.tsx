@@ -2,7 +2,12 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
+import {
+  isToneZhLocale,
+  resolveToneLocaleDirection,
+  type ToneLocale,
+  triggerToneSound,
+} from "../format";
 import {
   mergeRefs,
   triggerToneHaptic,
@@ -60,6 +65,7 @@ export function ToneSegmentedControl<T extends string>({
 }: ToneSegmentedControlProps<T>) {
   const locale = useToneLocale(localeProp);
   const isZh = isToneZhLocale(locale);
+  const isRtl = resolveToneLocaleDirection(locale) === "rtl";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "分段控制" : "Segmented control");
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -83,8 +89,9 @@ export function ToneSegmentedControl<T extends string>({
     const el = hostRef.current;
     if (!el) return;
     const overflowing = el.scrollWidth > el.clientWidth + 1;
-    const canScrollStart = overflowing && el.scrollLeft > 1;
-    const canScrollEnd = overflowing && el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    const absLeft = Math.abs(el.scrollLeft);
+    const canScrollStart = overflowing && absLeft > 1;
+    const canScrollEnd = overflowing && absLeft + el.clientWidth < el.scrollWidth - 1;
     setScrollState((prev) =>
       prev.overflowing === overflowing &&
       prev.canScrollStart === canScrollStart &&
@@ -137,12 +144,12 @@ export function ToneSegmentedControl<T extends string>({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (disabled || enabledIndices.length === 0) return;
-    const isRtl =
-      typeof window !== "undefined" &&
-      hostRef.current !== null &&
-      window.getComputedStyle(hostRef.current).direction === "rtl";
-    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
-    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    const effectiveRtl =
+      typeof window !== "undefined" && hostRef.current !== null
+        ? window.getComputedStyle(hostRef.current).direction === "rtl"
+        : isRtl;
+    const forwardKey = effectiveRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = effectiveRtl ? "ArrowRight" : "ArrowLeft";
     let nextIdx: number | null = null;
     if (e.key === forwardKey || e.key === "ArrowDown") {
       const pos = enabledIndices.indexOf(idx);
@@ -199,7 +206,7 @@ export function ToneSegmentedControl<T extends string>({
           if (!itemDisabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "group/seg tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+          "group/seg tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 leading-none whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-visible:z-10",
           pillRadiusClass,
           fullWidth ? "min-w-0 flex-1" : "shrink-0",
           active
@@ -254,13 +261,14 @@ export function ToneSegmentedControl<T extends string>({
     );
   });
 
+  const gradDir = isRtl ? "to left" : "to right";
   const edgeFadeMask = scrollState.overflowing
     ? scrollState.canScrollStart && scrollState.canScrollEnd
-      ? "linear-gradient(to right, transparent 0, var(--tone-ink) 12px, var(--tone-ink) calc(100% - 12px), transparent 100%)"
+      ? `linear-gradient(${gradDir}, transparent 0, var(--tone-ink) 12px, var(--tone-ink) calc(100% - 12px), transparent 100%)`
       : scrollState.canScrollStart
-        ? "linear-gradient(to right, transparent 0, var(--tone-ink) 12px, var(--tone-ink) 100%)"
+        ? `linear-gradient(${gradDir}, transparent 0, var(--tone-ink) 12px, var(--tone-ink) 100%)`
         : scrollState.canScrollEnd
-          ? "linear-gradient(to right, var(--tone-ink) 0, var(--tone-ink) calc(100% - 12px), transparent 100%)"
+          ? `linear-gradient(${gradDir}, var(--tone-ink) 0, var(--tone-ink) calc(100% - 12px), transparent 100%)`
           : undefined
     : undefined;
 
@@ -292,7 +300,7 @@ export function ToneSegmentedControl<T extends string>({
         disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
         size === "sm" ? "gap-0.5" : "gap-1",
         scrollState.overflowing
-          ? "tone-no-scrollbar overflow-x-auto overflow-y-hidden"
+          ? "tone-no-scrollbar overflow-x-auto scroll-px-2 px-1 py-1.5"
           : "overflow-visible",
         pillRadiusClass,
         fullWidth ? "flex w-full" : "inline-flex",

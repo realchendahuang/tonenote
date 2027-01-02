@@ -309,6 +309,11 @@ const dict: ContentDictionary = {
   "Enable sound": "Ativar som",
   "Play tick": "Tocar som de clique",
   "Typography scale preview": "Prévia da escala tipográfica",
+  "Seven canonical semantic button variants.": "Variantes semânticas canônicas de botão.",
+  "Deprecated compatibility prop kept as a no-op.":
+    "Propriedade de compatibilidade obsoleta mantida sem efeito.",
+  "Visual variant; prefer plain (borderless muted hint) inside bordered inputs or buttons.":
+    "Variante visual; prefira plain (dica discreta sem borda) dentro de campos ou botões com borda.",
 };
 
 export default dict;

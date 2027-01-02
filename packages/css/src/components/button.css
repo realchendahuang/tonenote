@@ -334,8 +334,14 @@
   z-index: 10;
 }
 
-.tone-btn-group[data-attached="true"] > .tone-btn:is(:hover, :active) {
+.tone-btn-group[data-attached="true"] > .tone-btn:active {
   z-index: 1;
+}
+
+@media (hover: hover) {
+  .tone-btn-group[data-attached="true"] > .tone-btn:hover {
+    z-index: 1;
+  }
 }
 
 @media (hover: none), (pointer: coarse) {

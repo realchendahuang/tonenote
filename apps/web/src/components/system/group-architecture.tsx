@@ -436,7 +436,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActiveTier(tier.id)}
-                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-left"
+                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-start"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -464,7 +464,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                             setActiveTier(tier.id);
                             copy(key, row.k.startsWith("--") ? `var(${row.k})` : row.v);
                           }}
-                          className="tone-focus flex min-h-[44px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                          className="tone-focus flex min-h-[44px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1.5 py-2 text-start transition-colors hover:bg-[var(--tone-bg-hover)]"
                         >
                           <span
                             style={{ backgroundColor: row.sw }}
@@ -1169,7 +1169,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                 data-slot="panel-trigger"
                 data-state={panelOpen ? "open" : "closed"}
                 onClick={() => setPanelOpen((v) => !v)}
-                className="tone-touch-target tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] text-left disabled:cursor-not-allowed"
+                className="tone-touch-target tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] text-start disabled:cursor-not-allowed"
               >
                 <span className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -2565,7 +2565,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
               {phase === "streaming" && (
                 <span
                   aria-hidden="true"
-                  className="ml-0.5 inline-block h-3.5 w-1.5 bg-[var(--tone-ai)] align-middle"
+                  className="ms-0.5 inline-block h-3.5 w-1.5 bg-[var(--tone-ai)] align-middle"
                 />
               )}
             </div>

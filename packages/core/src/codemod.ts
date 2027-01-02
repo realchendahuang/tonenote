@@ -215,7 +215,7 @@ const CODEMOD_SUB12_TEXT_RE = /^text-\[(?:length:)?(\d+(?:\.\d+)?|\.\d+)(px|rem)
 const CODEMOD_DIR_RADIUS_RE =
   /^rounded-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)-(xs|sm|md|lg|xl|2xl|3xl|4xl)$/;
 const CODEMOD_PX_RADIUS_RE =
-  /^rounded(?:-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?-\[(\d+(?:\.\d+)?)(px|rem)\]$/i;
+  /^rounded(?:-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?-\[(\d+(?:\.\d+)?|\.\d+)(px|rem|em)\]$/i;
 
 function mapRadiusScaleToToneVar(scale: string): string {
   switch (scale) {
@@ -233,7 +233,8 @@ function mapRadiusScaleToToneVar(scale: string): string {
 }
 
 function mapRawLengthToToneRadiusVar(value: number, unit: string): string | null {
-  const px = unit.toLowerCase() === "rem" ? value * 16 : value;
+  const normalizedUnit = unit.toLowerCase();
+  const px = normalizedUnit === "rem" || normalizedUnit === "em" ? value * 16 : value;
   if (!Number.isFinite(px) || px <= 0) return null;
   if (px >= 999) return "var(--tone-radius-pill)";
   if (px <= 7) return "var(--tone-radius-sm)";
@@ -734,8 +735,8 @@ function splitVariantPrefix(token: string): { prefix: string; base: string; hasD
   };
 }
 
-const CODEMOD_PX_PADDING_RE =
-  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])(?=$|[\s"'`,;)])/;
+const CODEMOD_CAPSULE_SIGNAL_RE =
+  /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:px-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])|gap-(?!0(?=$|[\s"'`,;)])|\[0(?:px|rem|em)?\])(?:[0-9.]+|\[[^\]]+\])|min-w-(?!0(?=$|[\s"'`,;)]))(?:[0-9.]+|\[[^\]]+\]))(?=$|[\s"'`,;)])/;
 const CODEMOD_SQUARE_SIZE_RE =
   /(?:^|[\s"'`:!(])(?:(?:sm|md|lg|xl|2xl):)*(?:size-(?:[0-9.]+|\[[^\]]+\])|aspect-square|tone-corner-round)(?=$|[\s"'`,;)])/;
 const CODEMOD_WIDTH_DIM_RE =
@@ -747,7 +748,7 @@ const CODEMOD_CODE_STALE_SUPERELLIPSE_135_RE =
   /((?<![A-Za-z0-9_-])(?:corner-shape|cornerShape|--tone-corner-shape(?:-[a-z0-9-]+)?)["']?\s*[:=]\s*["'`]?[^"'`;}\n]*?)(\bsuperellipse\(\s*1\.35\s*\))/gi;
 
 function isNonCircularPillClassSpan(text: string): boolean {
-  if (!CODEMOD_PX_PADDING_RE.test(text)) return false;
+  if (!CODEMOD_CAPSULE_SIGNAL_RE.test(text)) return false;
   if (CODEMOD_SQUARE_SIZE_RE.test(text)) return false;
   const widths = new Set<string>();
   CODEMOD_WIDTH_DIM_RE.lastIndex = 0;

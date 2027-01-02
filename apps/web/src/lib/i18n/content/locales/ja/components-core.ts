@@ -306,6 +306,11 @@ const dict: ContentDictionary = {
   "Enable sound": "サウンドを有効化",
   "Play tick": "ティック音を再生",
   "Typography scale preview": "タイポグラフィスケールのプレビュー",
+  "Seven canonical semantic button variants.": "6 種類の標準セマンティックボタンバリアント。",
+  "Deprecated compatibility prop kept as a no-op.":
+    "互換性のためノーオペレーションとして残されている非推奨プロパティ。",
+  "Visual variant; prefer plain (borderless muted hint) inside bordered inputs or buttons.":
+    "外観バリアント。枠線付きの入力欄やボタン内では plain（枠なし控えめ表示）を優先してください。",
 };
 
 export default dict;

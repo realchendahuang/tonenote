@@ -523,11 +523,13 @@ export const ToneMentionInput = React.forwardRef<
       }
       if (e.key === "Escape") {
         e.preventDefault();
+        e.stopPropagation();
         setMatch(null);
         return;
       }
     } else if (popupOpen && e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       setMatch(null);
       return;
     }

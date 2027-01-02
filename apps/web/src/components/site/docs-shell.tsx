@@ -246,7 +246,12 @@ function DocsSidebarTree({
           value={filterQuery}
           onChange={(e) => onFilterChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Escape" && !e.nativeEvent.isComposing && filterQuery.length > 0) {
+            if (
+              e.key === "Escape" &&
+              !e.nativeEvent.isComposing &&
+              e.keyCode !== 229 &&
+              filterQuery.length > 0
+            ) {
               e.preventDefault();
               onFilterChange("");
             }
@@ -324,17 +329,16 @@ function DocsSidebarTree({
                       aria-controls={panelId}
                       onClick={() => onToggleCategory(group.id)}
                       className={[
-                        "tone-focus flex min-h-[44px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
+                        "tone-focus tone-chevron-host flex min-h-[44px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
                         hasActive
                           ? "text-[var(--tone-ink)]"
-                          : `${SIDEBAR_INACTIVE_COLOR} hover:bg-[var(--tone-bg-hover)]`,
+                          : `${SIDEBAR_INACTIVE_COLOR} [@media(hover:hover)]:hover:bg-[var(--tone-bg-hover)]`,
                       ].join(" ")}
                     >
                       <ChevronRight
                         aria-hidden="true"
-                        className={`tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] motion-reduce:transition-none ${
-                          expanded ? "rotate-90" : ""
-                        }`}
+                        data-tone-chevron="quarter"
+                        className="tone-chevron tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)]"
                         strokeWidth={1.5}
                         absoluteStrokeWidth
                       />

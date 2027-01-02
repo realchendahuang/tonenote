@@ -289,4 +289,31 @@ describe("Tone UI OKLCH Theme Engine", () => {
       expect(derived.wcag.darkInk.passesAA).toBe(true);
     }
   });
+
+  it("maintains Apple G² optical scaling across all 5 radius presets × 3 densities and protects [data-tone-corner-mode='round']", () => {
+    for (const preset of TONE_RADIUS_PRESETS) {
+      for (const density of ["compact", "default", "spacious"] as const) {
+        const derived = deriveToneOklchTheme({ accent: "obsidian", radius: preset.id, density });
+        expect(derived.css).toContain(':root:not([data-tone-corner-mode="round"]) {');
+        expect(derived.css).toContain(`--tone-g2-scale: ${preset.g2Scale};`);
+        expect(derived.css).toContain('[data-tone-corner-mode="round"] {');
+        expect(derived.css).toContain("--tone-corner-shape: round;");
+        expect(derived.css).toContain("--tone-g2-scale: 1;");
+        expect(derived.css).toContain(`--tone-radius-sm: ${preset.sm};`);
+        expect(derived.css).toContain(`--tone-radius-xl: ${preset.xl};`);
+
+        if (preset.id === "none") {
+          expect(derived.css).toContain("--tone-radius-md: 0px;");
+          expect(derived.css).toContain("--tone-radius-concentric: 0px;");
+        } else if (preset.id === "md" && density === "compact") {
+          // Compact density optical clamp: prevents 15.5px superellipse on 30px controls from turning into pseudo-capsules
+          expect(derived.css).toContain("--tone-radius-md: calc(8.75px * var(--tone-g2-scale));");
+        } else {
+          expect(derived.css).toContain(
+            `--tone-radius-md: calc(${preset.md} * var(--tone-g2-scale));`
+          );
+        }
+      }
+    }
+  });
 });

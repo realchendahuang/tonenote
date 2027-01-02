@@ -639,7 +639,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
                       copy(layer.token, `var(${layer.token})`);
                     }}
                     className={[
-                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border px-2.5 py-1.5 text-left transition-colors sm:min-h-[36px]",
+                      "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] border px-2.5 py-1.5 text-start transition-colors sm:min-h-[36px]",
                       selected
                         ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                         : "border-transparent bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
@@ -688,7 +688,7 @@ function ShapeTopic({ locale, children }: { locale: Locale; children?: React.Rea
                 key={b.token}
                 type="button"
                 onClick={() => copy(b.token, `var(${b.token})`)}
-                className="tone-focus group flex min-w-0 cursor-pointer flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 text-left shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                className="tone-focus group flex min-w-0 cursor-pointer flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-3.5 text-start shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)]"
                 style={{ border: `1px solid var(${b.token})` }}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -981,7 +981,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                           type="button"
                           onClick={() => setSelectedMenu(item.id)}
                           className={[
-                            "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                            "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-2 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                             active
                               ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1235,7 +1235,7 @@ function ElevationTopic({
                 boxShadow: `var(${step.token})`,
                 backgroundColor: idx >= 3 ? "var(--tone-bg-elevated)" : "var(--tone-bg-surface)",
               }}
-              className="tone-focus group flex min-h-[152px] min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3.5 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
+              className="tone-focus group flex min-h-[152px] min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3.5 text-start transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -1557,7 +1557,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
                 copy(layer.token, `var(${layer.token})`);
               }}
               className={[
-                "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3 py-2 text-left transition-colors",
+                "tone-focus flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3 py-2 text-start transition-colors",
                 selected
                   ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)]"
                   : "border-transparent bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
@@ -1596,7 +1596,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("header")}
             style={{ zIndex: 30 }}
             className={[
-              "tone-focus tone-glass-bar absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-left transition-[opacity,box-shadow,border-color]",
+              "tone-focus tone-glass-bar absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-start transition-[opacity,box-shadow,border-color]",
               layerHighlight("header"),
             ].join(" ")}
           >
@@ -1615,7 +1615,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("sticky")}
             style={{ zIndex: 20 }}
             className={[
-              "tone-focus absolute inset-x-3 top-12 flex h-8 cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-left transition-[opacity,box-shadow,border-color]",
+              "tone-focus absolute inset-x-3 top-12 flex h-8 cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-start transition-[opacity,box-shadow,border-color]",
               layerHighlight("sticky"),
             ].join(" ")}
           >
@@ -1634,7 +1634,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("base")}
             style={{ zIndex: 0 }}
             className={[
-              "tone-focus absolute inset-x-3 top-[92px] bottom-16 block cursor-pointer space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-3 text-left align-top shadow-[var(--tone-shadow-xs)] transition-[opacity,box-shadow,border-color]",
+              "tone-focus absolute inset-x-3 top-[92px] bottom-16 block cursor-pointer space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-3 text-start align-top shadow-[var(--tone-shadow-xs)] transition-[opacity,box-shadow,border-color]",
               layerHighlight("base"),
             ].join(" ")}
           >
@@ -1658,7 +1658,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("dock")}
             style={{ zIndex: 40 }}
             className={[
-              "tone-focus absolute bottom-3 left-3 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3 py-1.5 text-left shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
+              "tone-focus absolute bottom-3 start-3 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3 py-1.5 text-start shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
               layerHighlight("dock"),
             ].join(" ")}
           >
@@ -1686,7 +1686,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
                 type="button"
                 aria-pressed={activeLayer === "modal"}
                 onClick={() => setActiveLayer("modal")}
-                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-left"
+                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-start"
               >
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("成员权限弹窗", "Role Settings Modal")}
@@ -1750,7 +1750,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
               onClick={() => setActiveLayer("popover")}
               style={{ zIndex: 60 }}
               className={[
-                "tone-glass-floating absolute top-[168px] right-3 w-[min(184px,calc(100%-1.5rem))] rounded-[var(--tone-radius-lg)] p-1.5 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
+                "tone-glass-floating absolute top-[168px] end-3 w-[min(184px,calc(100%-1.5rem))] rounded-[var(--tone-radius-lg)] p-1.5 text-start shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
                 layerHighlight("popover"),
               ].join(" ")}
             >
@@ -1777,7 +1777,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
                       setActiveLayer("popover");
                     }}
                     className={[
-                      "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                      "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                       selected
                         ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -1798,7 +1798,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("toast")}
             style={{ zIndex: 70 }}
             className={[
-              "tone-focus absolute right-3 bottom-14 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color] sm:bottom-3",
+              "tone-focus absolute end-3 bottom-14 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-start shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color] sm:bottom-3",
               layerHighlight("toast"),
             ].join(" ")}
           >
@@ -1824,7 +1824,7 @@ function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?
             onClick={() => setActiveLayer("tooltip")}
             style={{ zIndex: 80 }}
             className={[
-              "tone-focus absolute top-[52px] right-4 flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
+              "tone-focus absolute top-[52px] end-4 flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
               layerHighlight("tooltip"),
             ].join(" ")}
           >
@@ -1990,7 +1990,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                     type="button"
                     onClick={() => setActiveNav(item.id)}
                     className={[
-                      "tone-focus flex w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                      "tone-focus flex w-full cursor-pointer items-center gap-2.5 rounded-[calc(var(--tone-radius-md)*0.8)] px-2.5 py-2 text-start text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                       active
                         ? "tone-nav-item-active"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -2143,7 +2143,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
         }
       >
         <div className="tone-scrollbar max-h-[300px] overflow-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          <table className="w-full min-w-[460px] border-collapse text-left text-[length:calc(13.5px*var(--tone-font-scale,1))]">
+          <table className="w-full min-w-[460px] border-collapse text-start text-[length:calc(13.5px*var(--tone-font-scale,1))]">
             <thead className="sticky top-0 bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
               <tr className="border-b border-[var(--tone-border-subtle)]">
                 <th className="px-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium">
@@ -2155,7 +2155,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                 <th className="px-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium">
                   Android (Material)
                 </th>
-                <th className="w-10 px-2 py-2.5 text-right font-medium">
+                <th className="w-10 px-2 py-2.5 text-end font-medium">
                   <span className="sr-only">{t("复制", "Copy")}</span>
                 </th>
               </tr>
@@ -2188,7 +2188,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                       <td className="px-3 py-2.5 text-[var(--tone-ink-muted)]">
                         {map.materialSymbol}
                       </td>
-                      <td className="px-2 py-2.5 text-right text-[var(--tone-ink-faint)]">
+                      <td className="px-2 py-2.5 text-end">
                         {copied ? (
                           <Check
                             size={13}
@@ -2201,7 +2201,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                             size={12}
                             strokeWidth={TONE_ICON_STROKE}
                             absoluteStrokeWidth
-                            className="inline"
+                            className="inline text-[var(--tone-ink-faint)]"
                           />
                         )}
                       </td>

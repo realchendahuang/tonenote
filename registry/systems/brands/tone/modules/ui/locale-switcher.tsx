@@ -10,6 +10,7 @@ import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useModalStack, useToneBasePortal } from "../portal";
 import {
+  isImeComposing,
   mergeRefs,
   ToneGlassSurfaceProvider,
   triggerToneHaptic,
@@ -428,6 +429,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
       idx: number,
       list: readonly ToneLocaleOption[]
     ) => {
+      if (isImeComposing(e)) return;
       const total = list.length;
       if (total <= 1) return;
       const stepCols = resolvedColumnCount;
@@ -702,6 +704,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                 data-slot="locale-option"
                 data-lang-option={opt.value}
                 onKeyDown={(e) => {
+                  if (isImeComposing(e)) return;
                   const total = visibleList.length;
                   if (total <= 1) return;
                   const isRtl = resolveToneLocaleDirection(uiLocale) === "rtl";
@@ -1003,7 +1006,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                                   data-lang-option={opt.value}
                                   data-selected={selected ? "true" : undefined}
                                   className={toneCn(
-                                    "group tone-focus flex h-9 w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:var(--tone-text-sm)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[highlighted]:text-[var(--tone-ink)]",
+                                    "group tone-focus-inset flex h-9 w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:var(--tone-text-sm)] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[highlighted]:text-[var(--tone-ink)]",
                                     selected
                                       ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                                       : "font-medium text-[var(--tone-ink-secondary)]",

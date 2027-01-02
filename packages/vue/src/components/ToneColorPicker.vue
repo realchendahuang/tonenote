@@ -417,14 +417,21 @@ function computePlacement() {
     effectiveSide.value = window.innerWidth - rect.right > popWidth ? "right" : "bottom";
   }
   if (effectiveSide.value === "top" || effectiveSide.value === "bottom") {
-    if (window.innerWidth - rect.left < popWidth && rect.right >= popWidth) {
+    const rtl = isRtlContext(rootRef.value);
+    if (
+      rtl
+        ? rect.right < popWidth && window.innerWidth - rect.left >= popWidth
+        : window.innerWidth - rect.left < popWidth && rect.right >= popWidth
+    ) {
       alignEnd.value = true;
     }
   }
 }
 
 const positionStyle = computed<CSSProperties>(() => {
-  const horizAnchor: CSSProperties = alignEnd.value ? { right: "0" } : { left: "0" };
+  const horizAnchor: CSSProperties = alignEnd.value
+    ? { insetInlineEnd: "0" }
+    : { insetInlineStart: "0" };
   switch (effectiveSide.value) {
     case "top":
       return { bottom: "calc(100% + 6px)", ...horizAnchor };

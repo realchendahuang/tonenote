@@ -202,6 +202,11 @@
   font-variant-numeric: slashed-zero;
 }
 
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-code-surface {
+  box-shadow: var(--tone-specular-top);
+}
+
 .tone-code-literal {
   font-family: var(--tone-font-mono);
   letter-spacing: 0;

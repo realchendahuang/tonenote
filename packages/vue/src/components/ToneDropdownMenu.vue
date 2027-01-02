@@ -66,11 +66,23 @@ function focusItem(idx: number) {
   itemRefs.value[idx]?.focus();
 }
 
+function isRtlContext(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  if (el.closest('[dir="rtl"]')) return true;
+  if (typeof window !== "undefined") {
+    return window.getComputedStyle(el).direction === "rtl";
+  }
+  return false;
+}
+
 function openMenu(initialIdx?: number) {
   if (typeof window !== "undefined" && rootRef.value) {
     const rect = rootRef.value.getBoundingClientRect();
     const minMenuWidth = 192;
-    alignEnd.value = window.innerWidth - rect.left < minMenuWidth && rect.right >= minMenuWidth;
+    const rtl = isRtlContext(rootRef.value);
+    alignEnd.value = rtl
+      ? rect.right < minMenuWidth && window.innerWidth - rect.left >= minMenuWidth
+      : window.innerWidth - rect.left < minMenuWidth && rect.right >= minMenuWidth;
   } else {
     alignEnd.value = false;
   }
@@ -205,7 +217,7 @@ onUnmounted(() => {
       :style="{
         position: 'absolute',
         top: 'calc(100% + 6px)',
-        ...(alignEnd ? { right: '0' } : { left: '0' }),
+        ...(alignEnd ? { insetInlineEnd: '0' } : { insetInlineStart: '0' }),
         maxWidth: 'calc(100vw - 1.5rem)',
         zIndex: 'var(--tone-z-popover, 60)',
       }"

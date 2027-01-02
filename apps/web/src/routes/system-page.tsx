@@ -1,4 +1,5 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import {
@@ -19,6 +20,11 @@ import {
   resolveSystemTopicSlug,
   type SystemTopic,
 } from "@/components/system/system-topics";
+import {
+  buildSystemTopicCopyForAiPrompt,
+  getCopiedLabel,
+  getCopyForAiLabel,
+} from "@/lib/ai-copy-prompts";
 import { useHashScrollSync } from "@/lib/deep-link";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import {
@@ -313,13 +319,34 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   const prevTopic = adjacent.prev;
   const nextTopic = adjacent.next;
   const fallbackCardCls =
-    "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:shadow-[var(--tone-shadow-md)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+    "tone-card tone-focus group flex min-h-[44px] min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-card)] transition-[transform,translate,scale,border-color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:shadow-[var(--tone-shadow-xs)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:active:scale-100 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[var(--tone-border-hover)] [@media(hover:hover)]:hover:shadow-[var(--tone-shadow-md)] [@media(hover:hover)]:motion-reduce:hover:translate-y-0";
+
+  const topicTitle = t(topic.titleZh, topic.titleEn);
+  const topicAiPrompt = buildSystemTopicCopyForAiPrompt({
+    locale,
+    slug: topic.slug,
+    title: topicTitle,
+  });
+  const toneCopyLocale = locale === "zh" || locale === "zh-tw" ? "zh" : "en";
 
   return (
     <SystemShell activeTopic={topic} onPreloadTopic={preloadSystemTopic}>
       <div className={CONTENT_DETAIL_COL(true)}>
         <article className="min-w-0 space-y-10">
-          <ContentDetailHeader title={t(topic.titleZh, topic.titleEn)} />
+          <ContentDetailHeader
+            title={topicTitle}
+            actions={
+              <ToneCopyButton
+                value={topicAiPrompt}
+                variant="secondary"
+                size="sm"
+                label={getCopyForAiLabel(locale)}
+                copiedLabel={getCopiedLabel(locale)}
+                locale={toneCopyLocale}
+                className="tone-touch-target shrink-0"
+              />
+            }
+          />
 
           {SHOWCASE_AFTER_BODY.has(topic.slug) ? (
             <>

@@ -897,7 +897,7 @@ export function SelectionToolbarThumb(): React.ReactElement {
         <SpecimenBar tone="muted" width="w-[88%]" height="h-1.5" />
         <div className="flex items-center gap-1">
           <SpecimenBar tone="faint" width="w-6" height="h-1.5" />
-          <div className="relative flex h-4 flex-1 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-selection-bg)] px-1.5">
+          <div className="relative flex h-4 flex-1 items-center rounded-[calc(var(--tone-radius-sm)*0.65)] bg-[var(--tone-selection-bg)] px-1.5">
             <span
               aria-hidden="true"
               className="absolute inset-y-0 start-0 w-[2px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-info-solid)]"

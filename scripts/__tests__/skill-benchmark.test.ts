@@ -1,18 +1,37 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import * as esbuild from "esbuild";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
+  ORDERED_COMPONENT_INDEX,
+  ORDERED_PATTERN_INDEX,
+} from "../../apps/web/src/components/docs/catalog-index.ts";
+import { SYSTEM_TOPICS } from "../../apps/web/src/components/system/system-topics.ts";
+import {
+  AI_FLAGSHIP_PROMPT,
+  AI_MACHINE_LINKS,
+  AI_PROMPT_ITEMS,
+} from "../../apps/web/src/data/ai-prompts.ts";
+import {
+  buildCatalogCopyForAiPrompt,
+  buildSystemTopicCopyForAiPrompt,
+  getCopiedLabel,
+  getCopyForAiLabel,
+  SYSTEM_TOPIC_DOC_PATHS,
+} from "../../apps/web/src/lib/ai-copy-prompts.ts";
+import {
   auditBrandComplianceRules,
+  type Locale,
   TONE_TOTAL_AUDIT_RULE_COUNT,
   TONE_UI_VERSION,
 } from "../../packages/core/src/index.ts";
 import {
   buildEmbeddedOfflineDocsSnapshot,
   buildProgressiveDocs,
+  buildSlimApiCardMd,
   PROGRESSIVE_DOC_BUDGETS,
 } from "../build-progressive-docs.ts";
 import { minifyEmbeddedBrowserProbesInBundle } from "../build-static-site-assets.ts";
@@ -821,5 +840,487 @@ describe("Real-World 5-Screen AI-Native Benchmark (G² MUST + Docs/CLI Budgets)"
       expect(auditRes.mustCount).toBe(0);
       expect(auditRes.shouldCount).toBe(0);
     }
+
+    // R6 progressive doc guardrails: a11y.md, layout.md, vue.md, html.md stay within budget
+    const a11yRuleMd = readFileSync(path.join(docsDir, "rules/a11y.md"), "utf8");
+    const vueStackMd = readFileSync(path.join(docsDir, "stacks/vue.md"), "utf8");
+    const htmlStackMd = readFileSync(path.join(docsDir, "stacks/html.md"), "utf8");
+    expect(Buffer.byteLength(a11yRuleMd, "utf8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes
+    );
+    expect(Buffer.byteLength(vueStackMd, "utf8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes
+    );
+    expect(Buffer.byteLength(htmlStackMd, "utf8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes
+    );
+    expect(a11yRuleMd).toContain("e.keyCode === 229");
+    expect(a11yRuleMd).toContain(".tone-focus-inset");
+    expect(a11yRuleMd).toContain("Nested Overlay `Esc` Isolation");
+    expect(a11yRuleMd).toContain("@media (hover: hover)");
+    expect(a11yRuleMd).toContain("border-s");
+    expect(layoutRuleMd).toContain("Above-the-Fold Task Discipline");
+    expect(layoutRuleMd).toContain("@media (hover: hover)");
+    expect(vueStackMd).toContain("e.isComposing || e.keyCode === 229");
+    expect(htmlStackMd).toContain("@media (hover: hover)");
+
+    // API card primary-import regression: slug-matched primary export must rank first in Import & Exports
+    const dialogCard = buildSlimApiCardMd(
+      {
+        name: "dialog",
+        title: "Tone UI Dialog",
+        description: "Modal dialog",
+        layer: "L1",
+        repoPath: "registry/systems/brands/tone/modules/ui/dialog.tsx",
+        dependencies: [],
+        registryDependencies: [],
+      },
+      [
+        {
+          name: "ToneDialogAction",
+          source: "registry/systems/brands/tone/modules/ui/dialog.tsx",
+          kind: "component",
+          category: "feedback",
+          layer: "L1",
+          registryItem: "dialog",
+          description: "Dialog action button",
+          installCommand: "npx shadcn@latest add @tone/dialog",
+          props: [{ name: "variant", type: "string", required: false }],
+        },
+        {
+          name: "ToneDialog",
+          source: "registry/systems/brands/tone/modules/ui/dialog.tsx",
+          kind: "component",
+          category: "feedback",
+          layer: "L1",
+          registryItem: "dialog",
+          description: "Modal dialog",
+          installCommand: "npx shadcn@latest add @tone/dialog",
+          props: [{ name: "open", type: "boolean", required: true }],
+        },
+      ],
+      "feedback",
+      {
+        origin: CANONICAL_ORIGIN,
+        githubRepoBase: "https://github.com/realchendahuang/tonenote/blob/main",
+        contentHash: "r6-test",
+      }
+    );
+    expect(dialogCard).toContain('import { ToneDialog } from "@/components/ui/dialog"');
+    expect(dialogCard.indexOf("### `ToneDialog`")).toBeLessThan(
+      dialogCard.indexOf("### `ToneDialogAction`")
+    );
+    expect(dialogCard).toContain("isolate nested `Esc`");
+  });
+
+  it("validates R6 stress scenarios (RTL Arabic, Nested Dialog+Select+IME, Compact+20px, Vue SFC & Vanilla HTML) with 0 MUST/SHOULD golden and deterministic tone.mjs fix healing", async () => {
+    interface StressFixture {
+      readonly id: string;
+      readonly fileName: string;
+      readonly goldenCode: string;
+      readonly dirtyCode: string;
+      readonly expectedFixSnippets: readonly string[];
+    }
+
+    const STRESS_FIXTURES: readonly StressFixture[] = [
+      {
+        id: "rtl-arabic",
+        fileName: "RtlArabicWorkspaceScreen.tsx",
+        goldenCode: `"use client";
+import * as React from "react";
+import { ToneBadge } from "@/components/ui/badge";
+import { ToneButton } from "@/components/ui/button";
+import { ToneCard, ToneCardContent, ToneCardHeader, ToneCardTitle } from "@/components/ui/card";
+
+export function RtlArabicWorkspaceScreen() {
+  return (
+    <main dir="rtl" lang="ar" className="mx-auto max-w-[840px] space-y-6 bg-[var(--tone-bg)] px-4 py-8 text-start">
+      <header className="flex items-center justify-between gap-4 border-b border-[var(--tone-border)] pb-4">
+        <h1 className="text-[length:calc(22px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          إعدادات مساحة العمل
+        </h1>
+        <ToneButton variant="primary">حفظ التغييرات</ToneButton>
+      </header>
+      <ToneCard>
+        <ToneCardHeader>
+          <ToneCardTitle>المزامنة الطرفية</ToneCardTitle>
+        </ToneCardHeader>
+        <ToneCardContent className="flex items-center justify-between gap-3 border-s border-[var(--tone-border-subtle)] ps-4">
+          <span className="text-[14px] text-[var(--tone-ink-secondary)]">زمن الاستجابة</span>
+          <div className="flex items-center gap-2">
+            <span className="font-sans tone-tabular text-[14px] text-[var(--tone-ink)]">37 ms</span>
+            <ToneBadge tone="success">متصل</ToneBadge>
+          </div>
+        </ToneCardContent>
+      </ToneCard>
+    </main>
+  );
+}
+`,
+        dirtyCode: `export function DirtyRtlArabic() {
+  return (
+    <div dir="rtl" className="bg-white rounded-lg p-4 shadow-md">
+      <span className="inline-flex rounded-full px-3 py-1 bg-emerald-100 text-emerald-700">متصل</span>
+    </div>
+  );
+}
+`,
+        expectedFixSnippets: [
+          "bg-[var(--tone-bg-surface)]",
+          "rounded-[var(--tone-radius-md)]",
+          "rounded-[var(--tone-radius-pill)]",
+          "shadow-[var(--tone-shadow-card)]",
+        ],
+      },
+      {
+        id: "nested-dialog-ime",
+        fileName: "NestedModalImeScreen.tsx",
+        goldenCode: `"use client";
+import * as React from "react";
+import { ToneButton } from "@/components/ui/button";
+import { ToneDialog } from "@/components/ui/dialog";
+import { ToneField } from "@/components/ui/field";
+import { ToneInput } from "@/components/ui/input";
+import { ToneSelect } from "@/components/ui/select";
+
+export function NestedModalImeScreen() {
+  const [open, setOpen] = React.useState(false);
+  const [region, setRegion] = React.useState("ap-east");
+  const [tag, setTag] = React.useState("");
+
+  return (
+    <div className="bg-[var(--tone-bg)] p-6">
+      <ToneButton variant="primary" onClick={() => setOpen(true)}>
+        Configure cluster
+      </ToneButton>
+      <ToneDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Deploy cluster"
+        footer={
+          <ToneButton variant="primary" onClick={() => setOpen(false)}>
+            Save cluster
+          </ToneButton>
+        }
+      >
+        <div className="space-y-4">
+          <ToneField label="Region">
+            <ToneSelect
+              value={region}
+              onValueChange={setRegion}
+              options={[
+                { value: "ap-east", label: "Tokyo · ap-east" },
+                { value: "eu-central", label: "Frankfurt · eu-central" },
+              ]}
+            />
+          </ToneField>
+          <ToneField label="Release label">
+            <ToneInput
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                if (e.key === "Enter") setOpen(false);
+              }}
+              placeholder="输入中文发布标签"
+            />
+          </ToneField>
+        </div>
+      </ToneDialog>
+    </div>
+  );
+}
+`,
+        dirtyCode: `export function DirtyNestedModalIme({ onSave }: { onSave: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[9999] rounded-xl bg-white p-6 shadow-md">
+      <input
+        className="rounded-md border border-gray-300 px-3 py-2"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") onSave();
+        }}
+      />
+    </div>
+  );
+}
+`,
+        expectedFixSnippets: [
+          "rounded-[var(--tone-radius-lg)]",
+          "rounded-[var(--tone-radius-sm)]",
+          "bg-[var(--tone-bg-surface)]",
+        ],
+      },
+      {
+        id: "compact-20px",
+        fileName: "CompactLargeFontScreen.tsx",
+        goldenCode: `"use client";
+import * as React from "react";
+import { ToneButton } from "@/components/ui/button";
+import { ToneKpiCard } from "@/components/ui/kpi-card";
+
+export function CompactLargeFontScreen() {
+  return (
+    <section
+      data-tone-density="compact"
+      data-tone-font-size="20"
+      className="mx-auto max-w-[960px] space-y-4 bg-[var(--tone-bg)] p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          Edge quotas
+        </h1>
+        <ToneButton size="sm" variant="primary">
+          Raise limit
+        </ToneButton>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ToneKpiCard label="Active tokens" value={1482} delta="+1.83%" deltaTone="success" />
+        <ToneKpiCard label="Burst latency" value="37 ms" delta="−4.12%" deltaTone="neutral" />
+      </div>
+    </section>
+  );
+}
+`,
+        dirtyCode: `export function DirtyCompactLargeFont() {
+  return (
+    <div data-tone-density="compact" className="rounded-[12px] bg-white p-3">
+      <span className="rounded-sm bg-gray-100 px-2 py-1 text-[10px]">Quota</span>
+    </div>
+  );
+}
+`,
+        expectedFixSnippets: [
+          "rounded-[var(--tone-radius-md)]",
+          "rounded-[var(--tone-radius-sm)]",
+          "bg-[var(--tone-bg-surface)]",
+        ],
+      },
+      {
+        id: "vue-sfc",
+        fileName: "SettingsPanel.vue",
+        goldenCode: `<script setup lang="ts">
+import { ref } from "vue";
+const title = ref("ToneNote · Handbook");
+function onKeydown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
+}
+</script>
+
+<template>
+  <section class="tone-app rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+    <h2 class="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+      Workspace settings
+    </h2>
+    <input
+      v-model="title"
+      class="tone-input tone-focus mt-3 w-full"
+      @keydown="onKeydown"
+    />
+  </section>
+</template>
+`,
+        dirtyCode: `<template>
+  <div class="rounded-xl bg-white p-4 shadow-md">
+    <span class="inline-flex rounded-full px-3 py-1 text-[13px]">Draft</span>
+  </div>
+</template>
+`,
+        expectedFixSnippets: [
+          "rounded-[var(--tone-radius-lg)]",
+          "bg-[var(--tone-bg-surface)]",
+          "rounded-[var(--tone-radius-pill)]",
+          "shadow-[var(--tone-shadow-card)]",
+        ],
+      },
+      {
+        id: "vanilla-html",
+        fileName: "billing-card.html",
+        goldenCode: `<!doctype html>
+<html lang="en">
+  <body class="tone-app bg-[var(--tone-bg)] text-[var(--tone-ink)]">
+    <main class="tone-page tone-stack">
+      <section class="tone-card rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+        <header class="flex items-center justify-between gap-3">
+          <h1>Usage summary</h1>
+          <span class="font-sans tone-tabular">1,482 seats</span>
+        </header>
+        <button type="button" class="tone-btn tone-focus mt-4" data-variant="primary">
+          Download invoice
+        </button>
+      </section>
+    </main>
+  </body>
+</html>
+`,
+        dirtyCode: `<div class="rounded-lg bg-white p-4 shadow-md" style="corner-shape: superellipse(1.35)">
+  <span class="inline-flex rounded-full px-2.5 py-0.5">Active</span>
+</div>
+`,
+        expectedFixSnippets: [
+          "rounded-[var(--tone-radius-md)]",
+          "bg-[var(--tone-bg-surface)]",
+          "superellipse(1.06)",
+          "rounded-[var(--tone-radius-pill)]",
+        ],
+      },
+    ];
+
+    const goldenDir = makeTempDir("tone-r6-stress-golden-");
+    const dirtyDir = makeTempDir("tone-r6-stress-dirty-");
+    const env = { HOME: goldenDir, TONE_UI_CACHE_DIR: path.join(goldenDir, "cache") };
+
+    for (const fx of STRESS_FIXTURES) {
+      const goldenRes = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: fx.fileName,
+        code: fx.goldenCode,
+        mode: "align",
+        declaredVars: DECLARED_VARS_SET,
+      });
+      expect(goldenRes.violations).toEqual([]);
+      expect(goldenRes.mustCount).toBe(0);
+      expect(goldenRes.shouldCount).toBe(0);
+      writeFileSync(path.join(goldenDir, fx.fileName), fx.goldenCode, "utf8");
+
+      const dirtyPath = path.join(dirtyDir, fx.fileName);
+      writeFileSync(dirtyPath, fx.dirtyCode, "utf8");
+
+      const stdAudit = await runCli(compiledCliPath, ["audit", dirtyPath, "--json"], {
+        env,
+        cwd: dirtyDir,
+      });
+      expect(stdAudit.status).toBe(1);
+      const stdJson = JSON.parse(stdAudit.stdout) as {
+        findings: Array<{ violations: Array<{ ruleId: string; level: string }> }>;
+      };
+      expect(
+        (stdJson.findings[0]?.violations ?? []).some(
+          (v) => v.ruleId === "TONE-018" && v.level === "MUST"
+        )
+      ).toBe(true);
+
+      const fixRun = await runCli(compiledCliPath, ["fix", dirtyPath, "--write", "--json"], {
+        env,
+        cwd: dirtyDir,
+      });
+      expect(fixRun.status).toBe(0);
+      const fixedCode = readFileSync(dirtyPath, "utf8");
+      for (const snippet of fx.expectedFixSnippets) {
+        expect(fixedCode).toContain(snippet);
+      }
+      const afterFix = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: fx.fileName,
+        code: fixedCode,
+        mode: "align",
+        declaredVars: DECLARED_VARS_SET,
+      });
+      expect(afterFix.violations.some((v) => v.ruleId === "TONE-018")).toBe(false);
+    }
+
+    const goldenCli = await runCli(compiledCliPath, ["audit", goldenDir, "--json"], {
+      env,
+      cwd: goldenDir,
+    });
+    expect(goldenCli.status).toBe(0);
+    const goldenJson = JSON.parse(goldenCli.stdout) as {
+      passed: boolean;
+      mustCount: number;
+      shouldCount: number;
+      filesChecked: number;
+    };
+    expect(goldenJson.passed).toBe(true);
+    expect(goldenJson.filesChecked).toBe(STRESS_FIXTURES.length);
+    expect(goldenJson.mustCount).toBe(0);
+    expect(goldenJson.shouldCount).toBe(0);
+  });
+
+  it("verifies Copy-for-AI prompts across every Component, Pattern, System Topic, and /ai prompt have zero 404 URLs and full 10-locale guardrail coverage", () => {
+    const publicDir = path.join(ROOT, "apps/web/public");
+    const originRe = /https:\/\/tonenote\.chendahuang\.com(\/[a-zA-Z0-9._~:/?#[\]@!$&'*+,;=%-]+)/g;
+    const allUrls = new Set<string>();
+    const collectUrls = (text: string) => {
+      for (const m of text.matchAll(originRe)) {
+        const clean = m[1]!.replace(/[.,;:）)。，、]+$/, "");
+        if (!clean.endsWith("/")) allUrls.add(clean);
+      }
+    };
+
+    // 1. Every Component & Pattern detail page prompt resolves cleanly
+    const allCatalogEntries = [...ORDERED_COMPONENT_INDEX, ...ORDERED_PATTERN_INDEX];
+    expect(allCatalogEntries.length).toBeGreaterThanOrEqual(200);
+    for (const entry of allCatalogEntries) {
+      const prompt = buildCatalogCopyForAiPrompt({
+        locale: "en",
+        displayName: entry.name,
+        exportName: entry.exportName,
+        slug: entry.slug,
+      });
+      collectUrls(prompt);
+    }
+
+    // 2. Every System / Guideline topic maps explicitly in SYSTEM_TOPIC_DOC_PATHS and resolves cleanly
+    for (const topic of SYSTEM_TOPICS) {
+      expect(SYSTEM_TOPIC_DOC_PATHS[topic.slug]).toBeTruthy();
+      const prompt = buildSystemTopicCopyForAiPrompt({
+        locale: "en",
+        slug: topic.slug,
+        title: topic.titleEn,
+      });
+      collectUrls(prompt);
+    }
+
+    // 3. All 10 locales produce non-empty, pitfall-hardened prompts & UI labels
+    const allTenLocales: readonly Locale[] = [
+      "zh",
+      "zh-tw",
+      "en",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt",
+      "ar",
+    ];
+    for (const locale of allTenLocales) {
+      expect(getCopyForAiLabel(locale).length).toBeGreaterThan(0);
+      expect(getCopiedLabel(locale).length).toBeGreaterThan(0);
+      const compPrompt = buildCatalogCopyForAiPrompt({
+        locale,
+        displayName: "Dialog",
+        exportName: "ToneDialog",
+        slug: "dialog",
+      });
+      expect(compPrompt).toContain("--tone-*");
+      expect(compPrompt).toContain("G²");
+      expect(compPrompt).toContain("isComposing");
+      expect(compPrompt).toContain("tone.mjs audit --fix");
+      collectUrls(compPrompt);
+
+      const topicPrompt = buildSystemTopicCopyForAiPrompt({
+        locale,
+        slug: "shape",
+        title: "Shape",
+      });
+      expect(topicPrompt).toContain("TONE-018");
+      expect(topicPrompt).toContain("tone.mjs audit --fix --align");
+      collectUrls(topicPrompt);
+    }
+
+    // 4. Every /ai page prompt URL resolves cleanly on disk
+    for (const loc of ["zh", "zh-tw", "en"] as const) {
+      collectUrls(AI_FLAGSHIP_PROMPT.buildPrompt(loc, ""));
+      for (const item of AI_PROMPT_ITEMS) {
+        const opts = item.options?.length ? item.options.map((o) => o.id) : [""];
+        for (const opt of opts) collectUrls(item.buildPrompt(loc, opt));
+      }
+    }
+    for (const link of AI_MACHINE_LINKS) {
+      if (link.href.startsWith("/")) allUrls.add(link.href);
+    }
+
+    const brokenUrls = [...allUrls].filter((urlPath) => !existsSync(path.join(publicDir, urlPath)));
+    expect(brokenUrls).toEqual([]);
   });
 });

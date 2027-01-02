@@ -267,7 +267,7 @@ export function MotionFirstFrameLab({
                         {t(track.verdictZh, track.verdictEn)}
                       </ToneBadge>
                     )}
-                    <span className="tone-tabular min-w-[48px] text-right text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    <span className="tone-tabular min-w-[48px] text-end text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                       {racePhase === "playing" ? "…" : `${pct.toFixed(1)}%`}
                     </span>
                   </div>
@@ -809,7 +809,7 @@ export function MotionGuardrailsLab({
                           marqueePaused || disableTransform ? "paused" : "running",
                       }}
                     >
-                      <div className="flex shrink-0 items-center gap-2.5 pr-2.5">
+                      <div className="flex shrink-0 items-center gap-2.5 pe-2.5">
                         {MARQUEE_DEMO_TOKENS.map((token) => (
                           <code
                             key={`a-${token}`}
@@ -822,7 +822,7 @@ export function MotionGuardrailsLab({
                       <div
                         data-tone-marquee-clone="true"
                         aria-hidden="true"
-                        className="flex shrink-0 items-center gap-2.5 pr-2.5"
+                        className="flex shrink-0 items-center gap-2.5 pe-2.5"
                       >
                         {MARQUEE_DEMO_TOKENS.map((token) => (
                           <code
