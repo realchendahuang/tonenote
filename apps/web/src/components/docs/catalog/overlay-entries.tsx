@@ -6,10 +6,16 @@ import { isImeComposing } from "@registry/systems/brands/tone/modules/runtime";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCommandDialog } from "@registry/systems/brands/tone/modules/ui/command-dialog";
-import { ToneConfirmDialog } from "@registry/systems/brands/tone/modules/ui/confirm-dialog";
+import {
+  ToneConfirmDialog,
+  type ToneConfirmDialogTone,
+} from "@registry/systems/brands/tone/modules/ui/confirm-dialog";
 import { ToneContextMenu } from "@registry/systems/brands/tone/modules/ui/context-menu";
 import { ToneDialog, ToneDialogAction } from "@registry/systems/brands/tone/modules/ui/dialog";
-import { ToneDrawer } from "@registry/systems/brands/tone/modules/ui/drawer";
+import {
+  ToneDrawer,
+  type ToneDrawerVariant,
+} from "@registry/systems/brands/tone/modules/ui/drawer";
 import { ToneDropdownMenu } from "@registry/systems/brands/tone/modules/ui/dropdown-menu";
 import { ToneHoverCard } from "@registry/systems/brands/tone/modules/ui/hover-card";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
@@ -127,25 +133,41 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-overlay", locale);
   const [open, setOpen] = React.useState(false);
   const [revoked, setRevoked] = React.useState(false);
+  const [tone, setTone] = React.useState<ToneConfirmDialogTone>("destructive");
 
   return (
-    <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <div className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            sk_live_•••8a2f
-          </div>
-          <div className="mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {revoked ? t("已吊销", "Revoked") : t("有效", "Active")}
-          </div>
-        </div>
-        <ToneButton
-          variant={revoked ? "secondary" : "destructive"}
+    <div className="w-full max-w-sm space-y-3">
+      <div className="flex justify-center">
+        <ToneSegmentedControl<ToneConfirmDialogTone>
           size="sm"
-          onClick={() => (revoked ? setRevoked(false) : setOpen(true))}
-        >
-          {revoked ? t("恢复", "Restore") : t("吊销", "Revoke")}
-        </ToneButton>
+          value={tone}
+          onChange={setTone}
+          ariaLabel="ConfirmDialog tone"
+          options={[
+            { value: "default", label: "default" },
+            { value: "warning", label: "warning" },
+            { value: "destructive", label: "destructive" },
+          ]}
+        />
+      </div>
+      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              sk_live_•••8a2f
+            </div>
+            <div className="mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {revoked ? t("已吊销", "Revoked") : t("有效", "Active")}
+            </div>
+          </div>
+          <ToneButton
+            variant={revoked ? "secondary" : tone === "destructive" ? "destructive" : "primary"}
+            size="sm"
+            onClick={() => (revoked ? setRevoked(false) : setOpen(true))}
+          >
+            {revoked ? t("恢复", "Restore") : t("吊销", "Revoke")}
+          </ToneButton>
+        </div>
       </div>
       <ToneConfirmDialog
         open={open}
@@ -154,7 +176,7 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
           setRevoked(true);
           setOpen(false);
         }}
-        destructive
+        tone={tone}
         title={t("确认吊销访问令牌？", "Revoke access token?")}
         locale={locale}
       />
@@ -224,14 +246,26 @@ function SheetDemo({ locale }: { locale: Locale }) {
 function DrawerDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-overlay", locale);
   const [open, setOpen] = React.useState(false);
+  const [variant, setVariant] = React.useState<ToneDrawerVariant>("default");
   return (
-    <div className="flex items-center justify-center py-4">
+    <div className="flex flex-wrap items-center justify-center gap-2.5 py-4">
+      <ToneSegmentedControl<ToneDrawerVariant>
+        size="sm"
+        value={variant}
+        onChange={setVariant}
+        ariaLabel="Drawer variant"
+        options={[
+          { value: "default", label: "default" },
+          { value: "inset", label: "inset" },
+        ]}
+      />
       <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
         {t("环境变量", "Environment variables")}
       </ToneButton>
       <ToneDrawer
         open={open}
         onClose={() => setOpen(false)}
+        variant={variant}
         title={t("环境变量", "Environment variables")}
         locale={locale}
         footer={
@@ -327,7 +361,7 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
           },
         ]}
       >
-        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] select-none">
+        <div className="flex h-28 w-72 flex-col items-center justify-center gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] transition-[border-color,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] select-none hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)]">
           {last || "src/styles/tone-tokens.css"}
         </div>
       </ToneContextMenu>
@@ -1148,6 +1182,8 @@ export function Example() {
           <ToneTooltip
             content={resolveLocaleCopy(locale, "components-overlay", "偏好设置", "Preferences")}
             shortcut="⌘,"
+            variant="inverted"
+            arrow
           >
             <ToneButton variant="ghost" size="icon" aria-label="Settings">
               <Settings className="h-4 w-4" />
@@ -1193,10 +1229,11 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="flex items-center justify-center py-4">
         <ToneHoverCard
+          arrow
           trigger={
             <button
               type="button"
-              className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
+              className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
             >
               {ALDER_BRAND.handle}
             </button>

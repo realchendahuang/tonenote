@@ -9,7 +9,9 @@ import {
   TONE_EASE_OUT,
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
+  TONE_OVERLAY_SCALE,
   TONE_SPRING_GENTLE,
+  TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "../motion-tokens";
 import { useIsomorphicLayoutEffect, useToneMotionMode } from "../runtime";
@@ -125,46 +127,63 @@ export function usePresence(
 }
 
 /**
- * Measures active tab/segment geometry via offsetLeft/offsetWidth + ResizeObserver.
+ * Measures active tab/segment geometry via offsetLeft/offsetTop/offsetWidth/offsetHeight + ResizeObserver
+ * (observing both container and active item so dynamic badge/label resizes never lag).
  * Suppresses first-frame transition via `ready` flag to avoid mount slide flash.
  */
 export function useSlidingIndicator(
   containerRef: React.RefObject<HTMLElement | null>,
   activeKey: string
-): { left: number; width: number; right: number; ready: boolean } {
-  const [metrics, setMetrics] = React.useState({ left: 0, width: 0, right: 0 });
+): { left: number; top: number; width: number; height: number; right: number; ready: boolean } {
+  const [metrics, setMetrics] = React.useState({
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    right: 0,
+  });
   const [ready, setReady] = React.useState(false);
   const hasMeasuredRef = React.useRef(false);
 
   const measure = React.useCallback(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) return null;
     const escaped =
       typeof CSS !== "undefined" && typeof CSS.escape === "function"
         ? CSS.escape(activeKey)
         : activeKey.replace(/["\\]/g, "\\$&");
     const activeEl = container.querySelector<HTMLElement>(`[data-tone-indicator-key="${escaped}"]`);
-    if (!activeEl) return;
+    if (!activeEl) return null;
     const left = activeEl.offsetLeft;
+    const top = activeEl.offsetTop;
     const width = activeEl.offsetWidth;
+    const height = activeEl.offsetHeight;
     const right = Math.max(0, container.clientWidth - left - width);
     setMetrics((prev) =>
-      prev.left === left && prev.width === width && prev.right === right
+      prev.left === left &&
+      prev.top === top &&
+      prev.width === width &&
+      prev.height === height &&
+      prev.right === right
         ? prev
-        : { left, width, right }
+        : { left, top, width, height, right }
     );
     if (!hasMeasuredRef.current) {
       hasMeasuredRef.current = true;
       window.requestAnimationFrame(() => setReady(true));
     }
+    return activeEl;
   }, [containerRef, activeKey]);
 
   useIsomorphicLayoutEffect(() => {
-    measure();
+    const activeEl = measure();
     const container = containerRef.current;
     if (!container) return;
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure()) : null;
     ro?.observe(container);
+    if (activeEl && activeEl !== container) {
+      ro?.observe(activeEl);
+    }
     window.addEventListener("resize", measure);
     let active = true;
     if (typeof document !== "undefined" && document.fonts?.ready) {
@@ -381,7 +400,7 @@ export function TonePresence({
   }
 
   const exitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
-  const gentleTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
+  const snappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
   const tactileTransition = resolveToneTransition(TONE_SPRING_TACTILE, mode);
 
   const states = reduced
@@ -389,19 +408,19 @@ export function TonePresence({
         initial: { opacity: 0 },
         animate: { opacity: 1 },
         exit: { opacity: 0, transition: exitTransition },
-        transition: gentleTransition,
+        transition: snappyTransition,
       }
     : {
         "fade-scale": {
-          initial: { opacity: 0, scale: 0.96, y: 10 },
+          initial: { opacity: 0, scale: TONE_OVERLAY_SCALE, y: 6 },
           animate: { opacity: 1, scale: 1, y: 0 },
           exit: {
             opacity: 0,
-            scale: 0.97,
-            y: -6,
+            scale: TONE_OVERLAY_SCALE,
+            y: -4,
             transition: exitTransition,
           },
-          transition: gentleTransition,
+          transition: snappyTransition,
         },
         "slide-up": {
           initial: { opacity: 0, y: 14 },
@@ -411,7 +430,7 @@ export function TonePresence({
             y: -10,
             transition: exitTransition,
           },
-          transition: gentleTransition,
+          transition: snappyTransition,
         },
         "slide-down": {
           initial: { opacity: 0, y: -14 },
@@ -421,7 +440,7 @@ export function TonePresence({
             y: 10,
             transition: exitTransition,
           },
-          transition: gentleTransition,
+          transition: snappyTransition,
         },
         pop: {
           initial: { opacity: 0, scale: 0.9 },
@@ -576,7 +595,7 @@ export function ToneAnimatedBar({
       }
       animate={{ scaleY: 1, opacity: 0.88 }}
       whileHover={reduced ? { opacity: 1 } : { opacity: 1, scaleY: 1.03 }}
-      transition={resolveToneTransition({ ...TONE_SPRING_GENTLE, delay }, mode)}
+      transition={resolveToneTransition({ ...TONE_SPRING_SNAPPY, delay }, mode)}
       style={{ height: heightPx, originY: 1 }}
       className={toneCn(
         "w-full rounded-t-[var(--tone-radius-sm)] bg-[var(--tone-primary)]",

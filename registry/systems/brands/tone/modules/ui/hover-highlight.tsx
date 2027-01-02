@@ -7,6 +7,32 @@ import { resolveToneLocaleDirection } from "../format";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
 
+export type ToneHoverHighlightVariant = "soft" | "pill";
+export type ToneHoverHighlightSize = "sm" | "md";
+
+export interface ToneHoverHighlightItem {
+  id: string;
+  label: React.ReactNode;
+  meta?: React.ReactNode;
+  icon?: React.ReactNode;
+  disabled?: boolean;
+}
+
+export interface ToneHoverHighlightProps {
+  items: ReadonlyArray<ToneHoverHighlightItem>;
+  activeId?: string;
+  onSelect?: (id: string) => void;
+  orientation?: "vertical" | "horizontal";
+  /** Highlight surface geometry: `"soft"` (rounded-md list/nav highlight, default) or `"pill"` (capsule active pill with hairline border). */
+  variant?: ToneHoverHighlightVariant;
+  /** Compact (`"sm"`) or standard (`"md"`, default) padding density. */
+  size?: ToneHoverHighlightSize;
+  /** Optional ARIA role (`"listbox"` switches items to `role="option"` with `aria-selected`). */
+  role?: "listbox" | "menu" | "group";
+  ariaLabel?: string;
+  className?: string;
+}
+
 /**
  * Linear / Vercel style shared layoutId gliding hover background across lists, menus & navs.
  */
@@ -15,24 +41,12 @@ export function ToneHoverHighlight({
   activeId,
   onSelect,
   orientation = "vertical",
+  variant = "soft",
+  size = "md",
   role,
   ariaLabel,
   className = "",
-}: {
-  items: ReadonlyArray<{
-    id: string;
-    label: React.ReactNode;
-    meta?: React.ReactNode;
-    icon?: React.ReactNode;
-  }>;
-  activeId?: string;
-  onSelect?: (id: string) => void;
-  orientation?: "vertical" | "horizontal";
-  /** Optional ARIA role (`"listbox"` switches items to `role="option"` with `aria-selected`). */
-  role?: "listbox" | "menu" | "group";
-  ariaLabel?: string;
-  className?: string;
-}) {
+}: ToneHoverHighlightProps) {
   const groupId = React.useId();
   const locale = useToneLocale();
   const isRtl = resolveToneLocaleDirection(locale) === "rtl";
@@ -45,17 +59,25 @@ export function ToneHoverHighlight({
   const fadeExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
   const highlightId = hoveredId ?? activeId ?? null;
   const isListbox = role === "listbox";
+  const isPill = variant === "pill";
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (items.length === 0) return;
     const nextKey =
       orientation === "horizontal" ? (isRtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown";
     const prevKey = orientation === "horizontal" ? (isRtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp";
+    const findEnabled = (start: number, step: 1 | -1): number | null => {
+      for (let offset = 0; offset < items.length; offset++) {
+        const candidate = (start + offset * step + items.length) % items.length;
+        if (!items[candidate]?.disabled) return candidate;
+      }
+      return null;
+    };
     let nextIdx: number | null = null;
-    if (e.key === nextKey) nextIdx = (idx + 1) % items.length;
-    else if (e.key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;
-    else if (e.key === "Home") nextIdx = 0;
-    else if (e.key === "End") nextIdx = items.length - 1;
+    if (e.key === nextKey) nextIdx = findEnabled((idx + 1) % items.length, 1);
+    else if (e.key === prevKey) nextIdx = findEnabled((idx - 1 + items.length) % items.length, -1);
+    else if (e.key === "Home") nextIdx = findEnabled(0, 1);
+    else if (e.key === "End") nextIdx = findEnabled(items.length - 1, -1);
     if (nextIdx !== null) {
       e.preventDefault();
       itemRefs.current[nextIdx]?.focus();
@@ -65,6 +87,9 @@ export function ToneHoverHighlight({
   return (
     <LayoutGroup id={groupId}>
       <div
+        data-slot="hover-highlight"
+        data-variant={variant}
+        data-size={size}
         role={role}
         aria-label={ariaLabel}
         aria-orientation={orientation}
@@ -78,7 +103,8 @@ export function ToneHoverHighlight({
       >
         {items.map((item, idx) => {
           const isActive = activeId === item.id;
-          const showHighlight = highlightId === item.id;
+          const isDisabled = Boolean(item.disabled);
+          const showHighlight = !isDisabled && highlightId === item.id;
           return (
             <button
               key={item.id}
@@ -86,19 +112,30 @@ export function ToneHoverHighlight({
                 itemRefs.current[idx] = el;
               }}
               type="button"
+              disabled={isDisabled}
               role={isListbox ? "option" : undefined}
               aria-selected={isListbox ? isActive : undefined}
               aria-current={!isListbox && isActive ? "true" : undefined}
-              onMouseEnter={() => setHoveredId(item.id)}
-              onFocus={() => setHoveredId(item.id)}
+              onMouseEnter={() => {
+                if (!isDisabled) setHoveredId(item.id);
+              }}
+              onFocus={() => {
+                if (!isDisabled) setHoveredId(item.id);
+              }}
               onBlur={() => setHoveredId((curr) => (curr === item.id ? null : curr))}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              onClick={() => onSelect?.(item.id)}
+              onClick={() => {
+                if (!isDisabled) onSelect?.(item.id);
+              }}
               className={toneCn(
-                "tone-focus tone-touch-target relative flex cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)]",
-                isActive
-                  ? "font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                "tone-focus tone-touch-target tone-pressable tone-press-card relative flex items-center justify-between gap-2.5 text-start text-[length:var(--tone-text-caption)]",
+                isPill ? "rounded-[var(--tone-radius-pill)]" : "rounded-[var(--tone-radius-md)]",
+                size === "sm" ? "px-2 py-1" : "px-2.5 py-1.5",
+                isDisabled
+                  ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"
+                  : isActive
+                    ? "cursor-pointer font-medium text-[var(--tone-ink)]"
+                    : "cursor-pointer text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               )}
             >
               <AnimatePresence initial={false}>
@@ -111,16 +148,33 @@ export function ToneHoverHighlight({
                     exit={{ opacity: 0, transition: fadeExitTransition }}
                     transition={glideTransition}
                     className={toneCn(
-                      "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]",
-                      isActive
-                        ? "bg-[var(--tone-bg-selected,var(--tone-bg-hover))]"
-                        : "bg-[var(--tone-bg-hover)]"
+                      "pointer-events-none absolute inset-0",
+                      isPill
+                        ? isActive
+                          ? "tone-glass-pill-active"
+                          : "rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-hover)]"
+                        : isActive
+                          ? "rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected,var(--tone-bg-hover))]"
+                          : "rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
                     )}
                   />
                 )}
               </AnimatePresence>
               <span className="relative z-10 flex min-w-0 items-center gap-2">
-                {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
+                {item.icon && (
+                  <span
+                    className={toneCn(
+                      "shrink-0",
+                      isDisabled
+                        ? "text-[var(--tone-ink-disabled)]"
+                        : isActive || showHighlight
+                          ? "text-[var(--tone-ink)]"
+                          : "text-[var(--tone-ink-muted)]"
+                    )}
+                  >
+                    {item.icon}
+                  </span>
+                )}
                 <span className="truncate">{item.label}</span>
               </span>
               {item.meta && (

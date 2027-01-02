@@ -16,7 +16,7 @@ import {
 import { triggerToneHaptic, useToneMotionMode } from "../runtime";
 
 export type ToneToggleVariant = "default" | "outline" | "soft";
-export type ToneToggleSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
+export type ToneToggleSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
 
 export interface ToneToggleProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -74,7 +74,9 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
 ) {
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
-  const isIconSize = size === "icon" || size === "icon-sm" || size === "icon-lg";
+  const isIconSize =
+    size === "icon" || size === "icon-xs" || size === "icon-sm" || size === "icon-lg";
+  const isCompactRadius = size === "xs" || size === "icon-xs";
   const pressScale = isIconSize ? TONE_PRESS.icon : TONE_PRESS.control;
   const fillTx = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
   const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
@@ -114,6 +116,8 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
     md: "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)] gap-1.5 rounded-[var(--tone-radius-md)]",
     lg: "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)] gap-2 rounded-[var(--tone-radius-md)]",
     icon: "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)] p-0 rounded-[var(--tone-radius-md)]",
+    "icon-xs":
+      "h-[calc(var(--tone-control-h-sm)-4px)] w-[calc(var(--tone-control-h-sm)-4px)] p-0 rounded-[var(--tone-radius-sm)]",
     "icon-sm":
       "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)] p-0 rounded-[var(--tone-radius-md)]",
     "icon-lg":
@@ -137,6 +141,8 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
       defaultPressed={defaultPressed}
       disabled={disabled}
       title={title}
+      data-variant={variant}
+      data-size={size}
       aria-label={ariaLabelProp ?? ariaLabel}
       onPointerDown={(e) => {
         if (!disabled && e.button === 0) setIsPointerDown(true);
@@ -187,7 +193,12 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
                   : { opacity: 0, scale: 0.9, transition: exitTx }
             }
             transition={fillTx}
-            className="tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
+            className={toneCn(
+              "tone-glass-pill-active tone-corner-apple pointer-events-none absolute inset-0",
+              isCompactRadius
+                ? "rounded-[var(--tone-radius-sm)]"
+                : "rounded-[var(--tone-radius-md)]"
+            )}
           />
         )}
       </AnimatePresence>

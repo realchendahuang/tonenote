@@ -22,6 +22,7 @@ import {
   TONE_INSTANT_TRANSITION,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_GENTLE,
+  TONE_SPRING_SNAPPY,
   TONE_STAGGER,
   toneStaggerDelay,
 } from "./motion-tokens";
@@ -641,7 +642,7 @@ function ChartFrame({
               type="button"
               aria-pressed={!c.hiddenIds.has(s.id)}
               onClick={() => c.toggle(s.id)}
-              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-pressable tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: c.hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className={`h-2 w-2 ${dot}`} style={{ backgroundColor: s.color }} />
@@ -1869,7 +1870,7 @@ export function ToneDonutChart({
                   strokeDasharray: `${a.drawLen} ${circ}`,
                   strokeDashoffset: a.offset,
                   opacity: hoveredId && !on ? 0.35 : 1,
-                  scale: !reduced && on ? 1.02 : 1,
+                  scale: !reduced && on ? 1.03 : 1,
                 }}
                 style={{ transformOrigin: `${c}px ${c}px` }}
                 transition={
@@ -1885,7 +1886,7 @@ export function ToneDonutChart({
                       : {
                           strokeDasharray: { duration: TONE_DURATIONS.spring, ease: TONE_EASE_OUT },
                           strokeDashoffset: TONE_SPRING_GENTLE,
-                          scale: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+                          scale: TONE_SPRING_SNAPPY,
                           opacity: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
                         }
                 }
@@ -1901,7 +1902,10 @@ export function ToneDonutChart({
             );
           })}
         </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
+        <div
+          key={active ? active.id : "total"}
+          className="tone-swap-in pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-3 text-center"
+        >
           <span className="tone-tabular text-[length:var(--tone-text-xl)] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
             {active ? valueFormatter(active.value) : (centerValue ?? valueFormatter(total))}
           </span>
@@ -1923,7 +1927,7 @@ export function ToneDonutChart({
               style={{
                 backgroundColor: hoveredId === a.id ? "var(--tone-bg-hover)" : "transparent",
               }}
-              className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)]"
+              className="tone-focus tone-pressable tone-press-card flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-start text-[length:var(--tone-text-sm)]"
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <span
@@ -2138,11 +2142,13 @@ export function ToneHeatmapGrid({
                       }
                     }}
                     className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[calc(var(--tone-radius-sm)*0.5)] border bg-[var(--tone-bg-muted)] ${
-                      reduced ? "" : "transition-transform duration-[var(--tone-dur-micro)]"
+                      reduced
+                        ? ""
+                        : "transition-[scale,border-color] duration-[var(--tone-dur-spring-snappy)] ease-[var(--tone-ease-spring-snappy)]"
                     } ${active ? "z-10" : ""}`}
                     style={{
                       borderColor: active ? "var(--tone-ink)" : "var(--tone-border-subtle)",
-                      transform: !reduced && active ? "scale(1.18)" : "scale(1)",
+                      scale: !reduced && active ? "1.18" : "1",
                     }}
                   >
                     {lvl > 0 && (
@@ -3230,7 +3236,7 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-pressable tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span
@@ -3246,7 +3252,7 @@ export function ToneComboChart({
               type="button"
               aria-pressed={!hiddenIds.has(s.id)}
               onClick={() => toggleSeries(s.id)}
-              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] transition-opacity duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+              className="tone-focus tone-pressable tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[length:var(--tone-text-sm)] hover:bg-[var(--tone-bg-hover)]"
               style={{ opacity: hiddenIds.has(s.id) ? 0.42 : 1 }}
             >
               <span className="inline-flex items-center">
@@ -4288,7 +4294,7 @@ export function ToneFunnelChart({
                   onBlur={() => setHoveredId((c) => (c === stage.id ? null : c))}
                   onClick={() => onStageClick(stage, idx)}
                   style={{ opacity: isDimmed ? 0.52 : 1 }}
-                  className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-lg)] p-2 transition-opacity hover:bg-[var(--tone-bg-hover)]"
+                  className="tone-focus tone-pressable tone-press-card block w-full cursor-pointer rounded-[var(--tone-radius-lg)] p-2 hover:bg-[var(--tone-bg-hover)]"
                 >
                   {inner}
                 </button>
@@ -4296,7 +4302,7 @@ export function ToneFunnelChart({
                 <div
                   onMouseEnter={() => setHoveredId(stage.id)}
                   style={{ opacity: isDimmed ? 0.52 : 1 }}
-                  className="rounded-[var(--tone-radius-lg)] p-2 transition-opacity hover:bg-[var(--tone-bg-hover)]"
+                  className="rounded-[var(--tone-radius-lg)] p-2 transition-[opacity,background-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                 >
                   {inner}
                 </div>
@@ -4551,6 +4557,8 @@ export interface ToneChartCardProps {
   /** Optional CSV export handler (renders a precision export icon button in the header). */
   onExportCsv?: () => void;
   footer?: React.ReactNode;
+  /** Card padding rhythm: `"default"` standard card or `"compact"` dense telemetry card. */
+  variant?: "default" | "compact";
   locale?: ToneLocale;
   className?: string;
   children?: React.ReactNode;
@@ -4571,6 +4579,7 @@ export function ToneChartCard({
   defaultView = "chart",
   onExportCsv,
   footer,
+  variant = "default",
   locale: localeProp,
   className = "",
   children,
@@ -4591,9 +4600,11 @@ export function ToneChartCard({
   return (
     <section
       data-slot="card"
+      data-variant={variant === "default" ? undefined : variant}
       style={{ fontFamily: "var(--tone-font-sans)" }}
       className={toneCn(
-        "tone-card min-w-0 p-[var(--tone-card-p)] text-[var(--tone-ink)]",
+        "tone-card min-w-0 text-[var(--tone-ink)]",
+        variant === "compact" ? "p-3.5" : "p-[var(--tone-card-p)]",
         className
       )}
     >
@@ -4717,7 +4728,7 @@ export function ToneChartCard({
       </div>
 
       {/* Card Body */}
-      <div className="mt-4" aria-busy={loading || undefined}>
+      <div className={variant === "compact" ? "mt-3" : "mt-4"} aria-busy={loading || undefined}>
         {loading ? (
           <div
             data-tone-loading="true"

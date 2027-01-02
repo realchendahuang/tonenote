@@ -3,6 +3,7 @@ import {
   ToneAgentTree,
   ToneArtifactCanvas,
   ToneChatThread,
+  ToneCitationChip,
   ToneContextTray,
   ToneDiffViewer,
   ToneReasoningPanel,
@@ -1651,52 +1652,51 @@ export function Example() {
         descriptionEn: "Expand source excerpts by default.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-lg">
-        <ToneSourcesBar
-          defaultExpanded
-          locale={locale}
-          sources={[
-            {
-              id: "1",
-              index: 1,
-              title: resolveLocaleCopy(
-                locale,
-                "components-blocks",
-                "文档同步协议 v3.4",
-                "Doc Sync Spec v3.4"
-              ),
-              domain: "tonenote.app",
-              excerpt: resolveLocaleCopy(
-                locale,
-                "components-blocks",
-                "游标上限 100",
-                "100-row cap"
-              ),
-              confidence: 0.95,
-            },
-            {
-              id: "2",
-              index: 2,
-              title: resolveLocaleCopy(
-                locale,
-                "components-blocks",
-                "弱网离线编辑指南",
-                "Offline Editing Guide"
-              ),
-              domain: "handbook.tonenote.app",
-              excerpt: resolveLocaleCopy(
-                locale,
-                "components-blocks",
-                "弱网静默重连",
-                "Silent reconnect"
-              ),
-              confidence: 0.92,
-            },
-          ]}
-        />
-      </div>
-    ),
+    renderDemo: (locale) => {
+      const sources = [
+        {
+          id: "1",
+          index: 1,
+          title: resolveLocaleCopy(
+            locale,
+            "components-blocks",
+            "文档同步协议 v3.4",
+            "Doc Sync Spec v3.4"
+          ),
+          domain: "tonenote.app",
+          excerpt: resolveLocaleCopy(locale, "components-blocks", "游标上限 100", "100-row cap"),
+          confidence: 0.95,
+        },
+        {
+          id: "2",
+          index: 2,
+          title: resolveLocaleCopy(
+            locale,
+            "components-blocks",
+            "弱网离线编辑指南",
+            "Offline Editing Guide"
+          ),
+          domain: "handbook.tonenote.app",
+          excerpt: resolveLocaleCopy(
+            locale,
+            "components-blocks",
+            "弱网静默重连",
+            "Silent reconnect"
+          ),
+          confidence: 0.92,
+        },
+      ];
+      return (
+        <div className="w-full max-w-lg space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <ToneCitationChip source={sources[0]!} variant="default" showDomain locale={locale} />
+            <ToneCitationChip source={sources[1]!} variant="pill" showDomain locale={locale} />
+            <ToneCitationChip source={sources[0]!} variant="inline" locale={locale} />
+          </div>
+          <ToneSourcesBar defaultExpanded locale={locale} sources={sources} />
+        </div>
+      );
+    },
     renderThumbnail: () => <SourcesBarThumb />,
   },
   {

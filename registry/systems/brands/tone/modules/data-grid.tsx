@@ -142,6 +142,14 @@ export interface ToneVirtualGridColumn<TData extends Record<string, unknown>> {
   hideOnMobile?: boolean;
 }
 
+export type ToneVirtualGridDensity = "compact" | "comfortable" | "spacious";
+
+const GRID_DENSITY_ROW_HEIGHT: Record<ToneVirtualGridDensity, number> = {
+  compact: 34,
+  comfortable: 40,
+  spacious: 48,
+};
+
 export interface ToneVirtualDataGridProps<TData extends Record<string, unknown>> {
   /** Dataset rows (tested with 2,000+ rows at 60fps) */
   data: ReadonlyArray<TData>;
@@ -151,7 +159,9 @@ export interface ToneVirtualDataGridProps<TData extends Record<string, unknown>>
   getRowId?: (row: TData, index: number) => string;
   /** Viewport height of the virtualized scroll container in px (default 440) */
   height?: number;
-  /** Estimated row height in px on desktop (default 40) */
+  /** Row & header rhythm preset (`compact` = 34px, `comfortable` = 40px, `spacious` = 48px). Explicit `rowHeight` overrides this. */
+  density?: ToneVirtualGridDensity;
+  /** Estimated row height in px on desktop (defaults to density preset) */
   rowHeight?: number;
   /** Estimated expanded sub-row height in px for virtualizer estimation (default 120) */
   subRowHeight?: number;
@@ -239,7 +249,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   columns,
   getRowId,
   height = 440,
-  rowHeight = 40,
+  density = "comfortable",
+  rowHeight: rowHeightProp,
   subRowHeight = 120,
   mobileCardHeight = 118,
   overscan = 10,
@@ -273,6 +284,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
   className = "",
 }: ToneVirtualDataGridProps<TData>) {
   const activeLocale = useToneLocale(locale);
+  const rowHeight = rowHeightProp ?? GRID_DENSITY_ROW_HEIGHT[density];
+  const headerHeightClass = density === "compact" ? "h-8" : density === "spacious" ? "h-11" : "h-9";
   const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -752,6 +765,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     <div
       ref={containerRef}
       data-tone-virtual-grid="true"
+      data-density={density}
       className={toneCn(
         "tone-container @container relative flex w-full min-w-0 flex-col gap-3",
         className
@@ -1018,7 +1032,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       data-slot="grid-filter-remove"
                       onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
                       aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
-                      className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -1073,7 +1087,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
             className="tone-card tone-scrollbar relative w-full overflow-auto"
           >
             <div style={{ width: Math.max(totalTableWidth, 100), minWidth: "100%" }}>
-              <div className="sticky top-0 z-[var(--tone-z-sticky)] flex border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+              <div className="sticky top-0 z-[var(--tone-z-sticky)] flex border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[inset_0_-1px_0_var(--tone-border)]">
                 {visibleLeafColumns.map((col) => {
                   const meta = columnMetaMap.get(col.id);
                   const pinned = col.getIsPinned();
@@ -1096,7 +1110,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         fontSize: "var(--tone-text-sm)",
                       }}
                       className={toneCn(
-                        "flex h-9 items-center bg-[var(--tone-bg-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)]",
+                        "flex items-center bg-[var(--tone-bg-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)]",
+                        headerHeightClass,
                         isUtilityColId(col.id) && "justify-center px-0",
                         meta?.align === "right" && "justify-end",
                         meta?.align === "center" && "justify-center",
@@ -1271,7 +1286,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           : undefined
                       }
                       className={toneCn(
-                        "tone-card tone-focus p-3.5 transition-colors duration-[var(--tone-dur-micro)]",
+                        "tone-card tone-focus p-3.5 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                         isSelected && "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]",
                         onRowClick &&
                           "tone-hover-card cursor-pointer active:bg-[var(--tone-bg-hover)]"
@@ -1325,17 +1340,15 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   e.stopPropagation();
                                   toggleRowExpanded(row.id);
                                 }}
-                                className="tone-focus tone-tap-highlight-none -my-2 -me-1.5 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                className="tone-focus tone-pressable tone-press-icon tone-tap-highlight-none -my-2 -me-1.5 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                               >
                                 <ChevronRight
                                   size={14}
                                   strokeWidth={TONE_ICON_STROKE}
                                   absoluteStrokeWidth
-                                  className={toneCn(
-                                    !reduced &&
-                                      "transition-transform duration-[var(--tone-dur-micro)]",
-                                    isExpanded ? "rotate-90" : "tone-rtl-flip"
-                                  )}
+                                  data-state={isExpanded ? "open" : "closed"}
+                                  data-tone-chevron="quarter"
+                                  className="tone-chevron tone-rtl-flip"
                                 />
                               </button>
                             )}
@@ -1408,7 +1421,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
             {/* Sticky Header Row */}
             <div
               role="rowgroup"
-              className="sticky top-0 z-[var(--tone-z-sticky)] border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
+              className="sticky top-0 z-[var(--tone-z-sticky)] border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[inset_0_-1px_0_var(--tone-border)]"
             >
               {table.getHeaderGroups().map((headerGroup) => (
                 <div key={headerGroup.id} role="row" aria-rowindex={1} className="flex w-full">
@@ -1437,7 +1450,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             zIndex: pinned ? 3 : 1,
                           }}
                           className={toneCn(
-                            "flex h-9 items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
+                            "flex items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
+                            headerHeightClass,
                             isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]"
                           )}
                         >
@@ -1471,7 +1485,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             zIndex: pinned ? 3 : 1,
                           }}
                           className={toneCn(
-                            "flex h-9 items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
+                            "flex items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
+                            headerHeightClass,
                             isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]"
                           )}
                         />
@@ -1509,7 +1524,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           zIndex: pinned ? 3 : 1,
                         }}
                         className={toneCn(
-                          "group/hdr flex h-9 items-center gap-1 bg-[var(--tone-bg-subtle)] px-3 select-none",
+                          "group/hdr flex items-center gap-1 bg-[var(--tone-bg-subtle)] px-3 select-none",
+                          headerHeightClass,
                           isLastLeftPin && "border-e border-e-[var(--tone-border-strong)]",
                           isFirstRightPin && "border-s border-s-[var(--tone-border-strong)]"
                         )}
@@ -1520,7 +1536,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           onClick={canSort ? col.getToggleSortingHandler() : undefined}
                           style={{ fontSize: "var(--tone-text-sm)" }}
                           className={toneCn(
-                            "tone-focus flex min-w-0 flex-1 items-center gap-1 rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-ink-secondary)]",
+                            "tone-focus flex min-w-0 flex-1 items-center gap-1 rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                             canSort
                               ? "cursor-pointer hover:text-[var(--tone-ink)]"
                               : "cursor-default",
@@ -1540,10 +1556,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   size={12}
                                   strokeWidth={TONE_ICON_STROKE}
                                   absoluteStrokeWidth
-                                  className={toneCn(
-                                    "text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                                    sorted === "desc" && "rotate-180"
-                                  )}
+                                  data-state={sorted === "desc" ? "open" : "closed"}
+                                  className="tone-chevron text-[var(--tone-ink)]"
                                 />
                               ) : (
                                 <ArrowUpDown
@@ -1821,15 +1835,17 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           aria-expanded={isExpanded}
                           aria-label={isZh ? "展开或收起子行" : "Toggle sub-row"}
                           onClick={() => toggleRowExpanded(row.id)}
-                          className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           <ChevronRight
                             size={13}
                             strokeWidth={TONE_ICON_STROKE}
                             absoluteStrokeWidth
+                            data-state={isExpanded ? "open" : "closed"}
+                            data-tone-chevron="quarter"
                             className={toneCn(
-                              !reduced && "transition-transform duration-[var(--tone-dur-micro)]",
-                              isExpanded ? "rotate-90 text-[var(--tone-ink)]" : "tone-rtl-flip"
+                              "tone-chevron tone-rtl-flip",
+                              isExpanded && "text-[var(--tone-ink)]"
                             )}
                           />
                         </button>
@@ -1897,7 +1913,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         }}
                         style={{ height: rowHeight }}
                         className={toneCn(
-                          "tone-focus group/row flex transition-colors duration-[var(--tone-dur-micro)]",
+                          "tone-focus group/row flex transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                           isSelected
                             ? "bg-[var(--tone-bg-selected)]"
                             : "bg-[var(--tone-bg-card)] hover:bg-[var(--tone-bg-hover)]",
@@ -1953,7 +1969,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       transform: `translate3d(0, ${vRow.start}px, 0)`,
                     }}
                     className={toneCn(
-                      "tone-focus group/row flex border-b border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus group/row flex border-b border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                       isSelected
                         ? "bg-[var(--tone-bg-selected)]"
                         : "bg-[var(--tone-bg-card)] hover:bg-[var(--tone-bg-hover)]",

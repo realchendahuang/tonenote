@@ -2920,7 +2920,7 @@ export function TonePropertyInspector({
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => toggleSection(section.id)}
-                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-start transition-colors hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
               >
                 <span
                   style={{ fontSize: "var(--tone-text-sm)" }}
@@ -2928,14 +2928,13 @@ export function TonePropertyInspector({
                 >
                   {section.title}
                 </span>
-                <ChevronDown
+                <ChevronRight
                   size={13}
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
-                  className={toneCn(
-                    "text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
-                    !isOpen && "-rotate-90"
-                  )}
+                  data-state={isOpen ? "open" : "closed"}
+                  data-tone-chevron="quarter"
+                  className="tone-chevron tone-rtl-flip text-[var(--tone-ink-faint)]"
                 />
               </button>
 
@@ -2956,7 +2955,7 @@ export function TonePropertyInspector({
                     return (
                       <div
                         key={field.id}
-                        className="group grid grid-cols-[minmax(88px,36%)_minmax(0,1fr)] items-center gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1.5 transition-colors hover:bg-[var(--tone-bg-subtle)]"
+                        className="group grid grid-cols-[minmax(88px,36%)_minmax(0,1fr)] items-center gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1.5 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]"
                       >
                         <dt
                           style={{ fontSize: "var(--tone-text-sm)" }}
@@ -3527,7 +3526,7 @@ export function ToneNotificationCenter({
               <div
                 key={item.id}
                 className={toneCn(
-                  "flex items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-[var(--tone-bg-hover)]",
+                  "flex items-start gap-2.5 px-3.5 py-3 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
                   !item.read && "bg-[var(--tone-bg-subtle)]"
                 )}
               >
@@ -3542,7 +3541,7 @@ export function ToneNotificationCenter({
                   {!item.read && (
                     <span
                       aria-hidden="true"
-                      className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--tone-accent)] ring-2 ring-[var(--tone-bg-surface)]"
+                      className="tone-pop-in absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-[var(--tone-accent)] ring-2 ring-[var(--tone-bg-surface)]"
                     />
                   )}
                 </div>
@@ -3790,7 +3789,7 @@ export function ToneActivityFeed({
                               aria-expanded={isOpen}
                               onClick={() => toggleExpand(item.id)}
                               style={{ fontSize: "var(--tone-text-sm)" }}
-                              className="tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                              className="tone-focus tone-pressable tone-touch-target inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
                             >
                               <span>
                                 {isZh ? (isOpen ? "收起" : "详情") : isOpen ? "Hide" : "Diff"}
@@ -3799,10 +3798,8 @@ export function ToneActivityFeed({
                                 size={11}
                                 strokeWidth={TONE_ICON_STROKE}
                                 absoluteStrokeWidth
-                                className={toneCn(
-                                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                                  isOpen && "rotate-180"
-                                )}
+                                data-state={isOpen ? "open" : "closed"}
+                                className="tone-chevron"
                               />
                             </button>
                           )}
@@ -4039,7 +4036,7 @@ function KanbanDraggableCard({
                   type="button"
                   aria-label={isZh ? "移至上一列" : "Move to previous column"}
                   onClick={() => onMoveByDelta(card, -1)}
-                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+                  className="tone-focus tone-pressable tone-press-icon inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                 >
                   <ChevronLeft size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -4049,7 +4046,7 @@ function KanbanDraggableCard({
                   type="button"
                   aria-label={isZh ? "移至下一列" : "Move to next column"}
                   onClick={() => onMoveByDelta(card, 1)}
-                  className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+                  className="tone-focus tone-pressable tone-press-icon inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                 >
                   <ChevronRight size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -4266,7 +4263,7 @@ export function ToneKanbanBoard({
                             setAddingColId(addingColId === col.id ? null : col.id);
                             setNewCardTitle("");
                           }}
-                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+                          className="tone-focus tone-pressable tone-press-icon inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                         >
                           <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                         </button>
@@ -4275,7 +4272,7 @@ export function ToneKanbanBoard({
                         type="button"
                         aria-label={isZh ? "折叠列" : "Collapse column"}
                         onClick={() => toggleCol(col.id)}
-                        className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
+                        className="tone-focus tone-pressable tone-press-icon inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-11 [@media(hover:none),(pointer:coarse)]:w-11"
                       >
                         <PanelLeftClose
                           size={12}
@@ -5090,7 +5087,10 @@ export function TonePricingTable({
             </thead>
             <tbody className="divide-y divide-[var(--tone-border-subtle)]">
               {comparisonRows.map((row) => (
-                <tr key={row.id} className="hover:bg-[var(--tone-bg-hover)]">
+                <tr
+                  key={row.id}
+                  className="transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                >
                   <td
                     style={{ fontSize: "var(--tone-text-caption)" }}
                     className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5 font-medium text-[var(--tone-ink)]"

@@ -4,9 +4,11 @@ import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import * as React from "react";
 import { toneCn } from "../cn";
 
+export type ToneSeparatorVariant = "solid" | "dashed" | "fade";
+
 export interface ToneSeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: "horizontal" | "vertical";
-  variant?: "solid" | "dashed";
+  variant?: ToneSeparatorVariant;
   label?: React.ReactNode;
   decorative?: boolean;
 }
@@ -24,6 +26,7 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
     ref
   ) {
     const isDashed = variant === "dashed";
+    const isFade = variant === "fade";
 
     if (orientation === "horizontal" && label !== undefined) {
       // ARIA 1.2 marks `role="separator"` as `childrenPresentational: true`,
@@ -46,7 +49,9 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
               "flex-1",
               isDashed
                 ? "h-0 border-t border-dashed border-[var(--tone-border)]"
-                : "h-px bg-[var(--tone-border)]"
+                : isFade
+                  ? "h-px bg-[linear-gradient(to_right,transparent,var(--tone-border-strong))]"
+                  : "h-px bg-[var(--tone-border)]"
             )}
           />
           <span className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
@@ -58,7 +63,9 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
               "flex-1",
               isDashed
                 ? "h-0 border-t border-dashed border-[var(--tone-border)]"
-                : "h-px bg-[var(--tone-border)]"
+                : isFade
+                  ? "h-px bg-[linear-gradient(to_right,var(--tone-border-strong),transparent)]"
+                  : "h-px bg-[var(--tone-border)]"
             )}
           />
         </div>
@@ -77,10 +84,14 @@ export const ToneSeparator = React.forwardRef<HTMLDivElement, ToneSeparatorProps
           orientation === "vertical"
             ? isDashed
               ? "min-h-[16px] w-0 shrink-0 self-stretch border-s border-dashed border-[var(--tone-border)]"
-              : "min-h-[16px] w-px shrink-0 self-stretch bg-[var(--tone-border)]"
+              : isFade
+                ? "min-h-[16px] w-px shrink-0 self-stretch bg-[linear-gradient(to_bottom,transparent,var(--tone-border-strong)_18%,var(--tone-border-strong)_82%,transparent)]"
+                : "min-h-[16px] w-px shrink-0 self-stretch bg-[var(--tone-border)]"
             : isDashed
               ? "h-0 w-full shrink-0 border-t border-dashed border-[var(--tone-border)]"
-              : "h-px w-full shrink-0 bg-[var(--tone-border)]",
+              : isFade
+                ? "h-px w-full shrink-0 bg-[linear-gradient(to_right,transparent,var(--tone-border-strong)_18%,var(--tone-border-strong)_82%,transparent)]"
+                : "h-px w-full shrink-0 bg-[var(--tone-border)]",
           className
         )}
         {...rest}
@@ -93,3 +104,4 @@ ToneSeparator.displayName = "ToneSeparator";
 
 export const Separator = ToneSeparator;
 export type SeparatorProps = ToneSeparatorProps;
+export type SeparatorVariant = ToneSeparatorVariant;

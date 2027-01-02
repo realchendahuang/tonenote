@@ -3,8 +3,10 @@
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
 import { useField, useForm, useStore } from "@tanstack/react-form";
+import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { TONE_ICON_STROKE } from "../icons";
 import { isImeComposing } from "../runtime";
 import {
   ToneField,
@@ -12,13 +14,26 @@ import {
   type ToneFieldProps,
   type ToneFormErrorsMap,
 } from "./field";
+import { ToneCollapse } from "./presence";
+
+export type ToneFormDensity = "compact" | "default" | "spacious";
 
 export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
   errors?: ToneFormErrorsMap;
+  /** Optional top-level form submission error rendered with smooth `.tone-rise-in` + `ToneCollapse` reveal. */
+  formError?: string | null;
+  /** Vertical rhythm density across form rows (`"compact"` | `"default"` | `"spacious"`). */
+  density?: ToneFormDensity;
   validationMode?: "onSubmit" | "onBlur" | "onChange";
   onFormSubmit?: (formValues: Record<string, unknown>) => void;
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
 }
+
+const FORM_GAP_CLASS: Record<ToneFormDensity, string> = {
+  compact: "gap-3",
+  default: "gap-4",
+  spacious: "gap-6",
+};
 
 /**
  * Accessible form container powered by `@base-ui/react/form` with consolidated server/client validation errors.
@@ -27,6 +42,8 @@ export interface ToneFormProps extends Omit<React.FormHTMLAttributes<HTMLFormEle
 export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(function ToneForm(
   {
     errors,
+    formError,
+    density = "default",
     validationMode = "onSubmit",
     onFormSubmit,
     onSubmit,
@@ -46,6 +63,9 @@ export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(functio
     }
     return out;
   }, [errors]);
+  const lastFormErrorRef = React.useRef<string | null>(formError ?? null);
+  if (formError) lastFormErrorRef.current = formError;
+
   return (
     <ToneFormErrorsContext.Provider value={errors}>
       <BaseForm
@@ -62,9 +82,26 @@ export const ToneForm = React.forwardRef<HTMLFormElement, ToneFormProps>(functio
           onKeyDown?.(e);
         }}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn("flex w-full min-w-0 flex-col gap-4", className)}
+        className={toneCn("flex w-full min-w-0 flex-col", FORM_GAP_CLASS[density], className)}
         {...rest}
       >
+        <ToneCollapse open={Boolean(formError)} unmountOnExit>
+          <div
+            role="alert"
+            className="tone-rise-in flex items-start gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-danger-ink)]"
+          >
+            <AlertCircle
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+              className="mt-0.5 shrink-0"
+            />
+            <span className="min-w-0 flex-1 leading-snug">
+              {formError ?? lastFormErrorRef.current}
+            </span>
+          </div>
+        </ToneCollapse>
         {children}
       </BaseForm>
     </ToneFormErrorsContext.Provider>
@@ -76,11 +113,24 @@ ToneForm.displayName = "ToneForm";
 export interface ToneFieldsetProps extends React.FieldsetHTMLAttributes<HTMLFieldSetElement> {
   legend?: React.ReactNode;
   description?: React.ReactNode;
-  variant?: "plain" | "card";
+  variant?: "plain" | "card" | "subtle";
+  density?: ToneFormDensity;
 }
 
+const FIELDSET_GAP_CLASS: Record<ToneFormDensity, string> = {
+  compact: "gap-2",
+  default: "gap-3",
+  spacious: "gap-4",
+};
+
+const FIELDSET_PAD_CLASS: Record<ToneFormDensity, string> = {
+  compact: "p-3",
+  default: "p-4",
+  spacious: "p-5",
+};
+
 /**
- * Accessible grouped fieldset backed by `@base-ui/react/fieldset` with crisp legend and optional card surface.
+ * Accessible grouped fieldset backed by `@base-ui/react/fieldset` with crisp legend and optional card/subtle surface.
  */
 export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetProps>(
   function ToneFieldset(
@@ -88,6 +138,7 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
       legend,
       description,
       variant = "plain",
+      density = "default",
       disabled = false,
       className = "",
       style,
@@ -102,9 +153,18 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
         disabled={disabled}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "m-0 flex min-w-0 flex-col gap-3 border-0 p-0",
+          "m-0 flex min-w-0 flex-col border-0 p-0",
+          FIELDSET_GAP_CLASS[density],
           variant === "card" &&
-            "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4",
+            toneCn(
+              "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
+              FIELDSET_PAD_CLASS[density]
+            ),
+          variant === "subtle" &&
+            toneCn(
+              "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]",
+              FIELDSET_PAD_CLASS[density]
+            ),
           disabled && "opacity-[var(--tone-opacity-disabled,0.45)]",
           className
         )}
@@ -116,11 +176,13 @@ export const ToneFieldset = React.forwardRef<HTMLFieldSetElement, ToneFieldsetPr
           </BaseFieldset.Legend>
         )}
         {description && (
-          <p className="-mt-2 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
+          <p className="-mt-1.5 text-[length:var(--tone-text-sm)] leading-relaxed text-[var(--tone-ink-muted)]">
             {description}
           </p>
         )}
-        <div className="flex min-w-0 flex-col gap-3">{children}</div>
+        <div className={toneCn("flex min-w-0 flex-col", FIELDSET_GAP_CLASS[density])}>
+          {children}
+        </div>
       </BaseFieldset.Root>
     );
   }

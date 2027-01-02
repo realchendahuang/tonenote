@@ -3679,6 +3679,7 @@ html::-webkit-scrollbar-thumb:hover {
   left: 0;
   z-index: 0;
   pointer-events: none;
+  will-change: transform;
   width: var(--tone-indicator-w, 0px);
   height: var(--tone-indicator-h, 0px);
   opacity: var(--tone-indicator-opacity, 0);
@@ -3915,6 +3916,28 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
+@keyframes tone-slide-in-end {
+  from {
+    opacity: 0;
+    translate: 6px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tone-slide-in-start {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 @keyframes tone-swap-pop {
   from {
     opacity: 0;
@@ -3953,6 +3976,21 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-rise-in {
   animation: tone-rise-in var(--tone-dur-control) var(--tone-ease-out) backwards;
   animation-delay: min(calc(var(--tone-i, 0) * var(--tone-stagger-step, 30ms)), 160ms);
+}
+
+/* .tone-slide-in — directional 6px horizontal reveal (default enters from inline-end; data-tone-dir="start" enters from inline-start; RTL-mirrored) */
+.tone-slide-in {
+  animation: tone-slide-in-end var(--tone-dur-control) var(--tone-ease-out) backwards;
+  animation-delay: min(calc(var(--tone-i, 0) * var(--tone-stagger-step, 30ms)), 160ms);
+}
+
+.tone-slide-in[data-tone-dir="start"],
+[dir="rtl"] .tone-slide-in:not([data-tone-dir="start"]) {
+  animation-name: tone-slide-in-start;
+}
+
+[dir="rtl"] .tone-slide-in[data-tone-dir="start"] {
+  animation-name: tone-slide-in-end;
 }
 
 /* .tone-swap-in — icon / label morph on loading|copied|state change; remount with a changing React `key` */
@@ -3994,7 +4032,7 @@ html::-webkit-scrollbar-thumb:hover {
   rotate: var(--tone-chevron-open);
 }
 
-/* .tone-nudge-host > .tone-nudge — hover icon nudge (2px inline-end; data-tone-nudge="up|down" for vertical) */
+/* .tone-nudge-host > .tone-nudge — hover icon nudge (2px inline-end; data-tone-nudge="start|up|down" for back/vertical) */
 .tone-nudge {
   transition: translate var(--tone-dur-control) var(--tone-ease-spring-snappy);
 }
@@ -4006,6 +4044,17 @@ html::-webkit-scrollbar-thumb:hover {
 
   [dir="rtl"] .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"]) .tone-nudge {
     translate: -2px 0;
+  }
+
+  .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"])
+    .tone-nudge[data-tone-nudge="start"] {
+    translate: -2px 0;
+  }
+
+  [dir="rtl"]
+    .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"])
+    .tone-nudge[data-tone-nudge="start"] {
+    translate: 2px 0;
   }
 
   .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"])
@@ -4023,8 +4072,13 @@ html::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: reduce) {
   .tone-pop-in,
   .tone-rise-in,
+  .tone-slide-in,
   .tone-swap-in {
-    animation: tone-soft-fade 120ms ease-out backwards;
+    animation: tone-soft-fade 120ms ease-out backwards !important;
+  }
+
+  .tone-indicator {
+    will-change: auto;
   }
 
   .tone-chevron,
@@ -4049,8 +4103,13 @@ html::-webkit-scrollbar-thumb:hover {
 
 [data-tone-motion="instant"] .tone-pop-in,
 [data-tone-motion="instant"] .tone-rise-in,
+[data-tone-motion="instant"] .tone-slide-in,
 [data-tone-motion="instant"] .tone-swap-in {
   animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-indicator {
+  will-change: auto;
 }
 
 [data-tone-motion="instant"] .tone-skeleton::after {

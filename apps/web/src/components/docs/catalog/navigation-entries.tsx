@@ -474,41 +474,45 @@ function TreeViewDemo({ locale }: { locale: Locale }) {
 
 function SidebarNavDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-nav", locale);
-  const [active, setActive] = React.useState("inbox");
+  const [active, setActive] = React.useState("overview");
+  const groups = [
+    {
+      label: t("工作区", "Workspace"),
+      items: [
+        {
+          id: "inbox",
+          label: t("收件箱", "Inbox"),
+          icon: <Inbox className="h-3.5 w-3.5" />,
+          badge: 4,
+        },
+        {
+          id: "projects",
+          label: t("项目", "Projects"),
+          icon: <LayoutGrid className="h-3.5 w-3.5" />,
+          children: [
+            { id: "overview", label: t("概览", "Overview") },
+            { id: "audit", label: t("审计", "Audit") },
+          ],
+        },
+        {
+          id: "team",
+          label: t("成员", "Members"),
+          icon: <Users className="h-3.5 w-3.5" />,
+        },
+        {
+          id: "settings",
+          label: t("设置", "Settings"),
+          icon: <Settings className="h-3.5 w-3.5" />,
+        },
+      ],
+    },
+  ];
   return (
-    <div className="w-full max-w-[230px] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-      <ToneSidebarNav
-        activeId={active}
-        onSelect={setActive}
-        groups={[
-          {
-            label: t("工作区", "Workspace"),
-            items: [
-              {
-                id: "inbox",
-                label: t("收件箱", "Inbox"),
-                icon: <Inbox className="h-3.5 w-3.5" />,
-                badge: 4,
-              },
-              {
-                id: "projects",
-                label: t("项目", "Projects"),
-                icon: <LayoutGrid className="h-3.5 w-3.5" />,
-              },
-              {
-                id: "team",
-                label: t("成员", "Members"),
-                icon: <Users className="h-3.5 w-3.5" />,
-              },
-              {
-                id: "settings",
-                label: t("设置", "Settings"),
-                icon: <Settings className="h-3.5 w-3.5" />,
-              },
-            ],
-          },
-        ]}
-      />
+    <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
+        <ToneSidebarNav activeId={active} onSelect={setActive} groups={groups} />
+      </div>
+      <ToneSidebarNav variant="inset" activeId={active} onSelect={setActive} groups={groups} />
     </div>
   );
 }

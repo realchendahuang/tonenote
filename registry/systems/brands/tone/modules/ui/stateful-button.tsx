@@ -24,7 +24,7 @@ import { ToneSpinner } from "./spinner";
 export type ToneStatefulButtonStatus = "idle" | "loading" | "success" | "error";
 export type ToneStatefulButtonVariant = Extract<
   ToneButtonVariant,
-  "primary" | "secondary" | "accent" | "destructive"
+  "primary" | "secondary" | "ghost" | "accent" | "destructive"
 >;
 
 /**
@@ -112,10 +112,10 @@ export function ToneStatefulButton({
             transition: enterTx,
           }
         : {
-            initial: { opacity: 0, scale: 0.65 },
+            initial: { opacity: 0, scale: 0.7 },
             animate: { opacity: 1, scale: 1 },
-            exit: { opacity: 0, scale: 0.65, transition: exitTx },
-            transition: enterTx,
+            exit: { opacity: 0, scale: 0.7, transition: exitTx },
+            transition: springTx,
           };
 
   const isLoading = status === "loading";

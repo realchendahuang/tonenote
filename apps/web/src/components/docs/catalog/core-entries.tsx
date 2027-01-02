@@ -1308,11 +1308,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => (
-      <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+      <div className="w-full max-w-sm space-y-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
           {resolveLocaleCopy(locale, "components-meta", ALDER_BRAND.zh, ALDER_BRAND.en)}
         </div>
-        <ToneSeparator className="my-3.5" />
+        <ToneSeparator />
         <div className="flex h-5 items-center gap-3 text-sm font-medium text-[var(--tone-ink-secondary)]">
           <span>{resolveLocaleCopy(locale, "components-core", "文档", "Docs")}</span>
           <ToneSeparator orientation="vertical" />
@@ -1320,6 +1320,8 @@ export function Example() {
           <ToneSeparator orientation="vertical" />
           <span>{resolveLocaleCopy(locale, "components-core", "归档", "Archive")}</span>
         </div>
+        <ToneSeparator variant="dashed" />
+        <ToneSeparator variant="fade" label="Tone UI" />
       </div>
     ),
     renderThumbnail: () => <SeparatorThumb />,
@@ -1372,24 +1374,24 @@ export function Example() {
           {
             label: resolveLocaleCopy(locale, "components-core", "全局指令面板", "Command palette"),
             keys: ["⌘", "K"],
-            inverted: false,
+            variant: "default" as const,
           },
           {
             label: resolveLocaleCopy(locale, "components-core", "快速切换文件", "Quick switch"),
             keys: ["⇧", "⌘", "P"],
-            inverted: false,
+            variant: "subtle" as const,
           },
           {
             label: resolveLocaleCopy(locale, "components-core", "执行选中命令", "Run command"),
             keys: ["Enter"],
-            inverted: true,
+            variant: "solid" as const,
           },
         ].map((row) => (
           <div key={row.label} className="flex items-center justify-between py-3 text-sm">
             <span className="text-[var(--tone-ink-secondary)]">{row.label}</span>
             <span className="inline-flex items-center gap-1">
               {row.keys.map((k) => (
-                <ToneKbd key={k} inverted={row.inverted}>
+                <ToneKbd key={k} variant={row.variant}>
                   {k}
                 </ToneKbd>
               ))}
@@ -2312,25 +2314,32 @@ export function Example() {
       },
     ],
     renderDemo: () => (
-      <div className="flex flex-wrap items-center justify-center gap-6">
-        <div className="flex flex-col items-center gap-2">
-          <ToneMark variant="surface" className="h-10 w-10" />
-          <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            surface
-          </span>
-        </div>
-        <div className="flex flex-col items-center gap-2">
-          <ToneMark variant="mono" className="h-10 w-10" />
-          <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            mono
-          </span>
-        </div>
-        <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5">
-          {(["neutral", "accent", "info", "success", "warning", "destructive", "ai"] as const).map(
-            (tone) => (
+      <div className="flex flex-col items-center gap-5">
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <div className="flex flex-col items-center gap-2">
+            <ToneMark variant="surface" className="h-10 w-10" />
+            <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              surface
+            </span>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <ToneMark variant="mono" className="h-10 w-10" />
+            <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              mono
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5">
+            {(
+              ["neutral", "accent", "info", "success", "warning", "destructive", "ai"] as const
+            ).map((tone) => (
               <ToneSealDot key={tone} tone={tone} />
-            )
-          )}
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3.5">
+          {(["accent", "info", "success", "warning", "destructive", "ai"] as const).map((tone) => (
+            <ToneMark key={tone} variant="mono" tone={tone} className="h-8 w-8" />
+          ))}
         </div>
       </div>
     ),

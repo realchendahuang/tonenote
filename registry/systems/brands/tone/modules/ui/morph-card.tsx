@@ -12,8 +12,9 @@ import {
   TONE_EASE_OUT,
   TONE_EXIT_TRANSITION,
   TONE_PAGE_ENTER_TRANSITION,
+  TONE_PAGE_EXIT_TRANSITION,
   TONE_PRESS,
-  TONE_SPRING_GENTLE,
+  TONE_SPRING_FLUID,
   TONE_STAGGER,
 } from "../motion-tokens";
 import { TonePortal, useDialogA11y } from "../portal";
@@ -53,6 +54,7 @@ export function ToneMorphCard({
   open: controlledOpen,
   onOpenChange,
   maxWidth = "md",
+  variant = "default",
   locale: localeProp,
   className = "",
 }: {
@@ -65,6 +67,8 @@ export function ToneMorphCard({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   maxWidth?: "sm" | "md" | "lg" | "xl";
+  /** Surface variant aligned with `ToneCard` (`"default"` or `"subtle"`). */
+  variant?: "default" | "subtle";
   locale?: ToneLocale;
   className?: string;
 }) {
@@ -121,13 +125,15 @@ export function ToneMorphCard({
     xl: "max-w-xl",
   }[maxWidth];
 
-  const cardTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
+  const cardTransition = resolveToneTransition(TONE_SPRING_FLUID, mode);
   const backdropTransition = resolveToneTransition(TONE_PAGE_ENTER_TRANSITION, mode);
+  const backdropExitTransition = resolveToneTransition(TONE_PAGE_EXIT_TRANSITION, mode);
   const detailTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT, delay: TONE_STAGGER.base },
     mode
   );
   const detailExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
+  const surfaceClass = variant === "subtle" ? "bg-[var(--tone-bg-subtle)]" : "";
 
   const cardInner = (withLayoutId: boolean) => (
     <>
@@ -180,6 +186,7 @@ export function ToneMorphCard({
             data-slot="card"
             className={toneCn(
               "tone-card pointer-events-none invisible rounded-[var(--tone-radius-lg)] p-[var(--tone-card-p)] text-start",
+              surfaceClass,
               className
             )}
           >
@@ -204,9 +211,11 @@ export function ToneMorphCard({
             }}
             whileTap={reduced ? undefined : { scale: TONE_PRESS.card }}
             transition={cardTransition}
+            data-variant={variant}
             style={{ borderRadius: "var(--tone-radius-lg)" }}
             className={toneCn(
               "tone-card tone-hover-card tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] p-[var(--tone-card-p)] text-start",
+              surfaceClass,
               className
             )}
           >
@@ -226,7 +235,7 @@ export function ToneMorphCard({
                 aria-label={title}
                 initial={mode === "instant" ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                exit={{ opacity: 0, transition: backdropExitTransition }}
                 transition={backdropTransition}
                 onClick={handleClose}
                 style={{
@@ -327,7 +336,7 @@ export function ToneMorphCard({
                             size="icon-sm"
                             aria-label={isZh ? "关闭" : "Close"}
                             onClick={handleClose}
-                            className="tone-overlay-close tone-touch-target"
+                            className="tone-overlay-close tone-touch-target tone-press-icon"
                           >
                             <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           </ToneButton>

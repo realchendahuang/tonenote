@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { resolveToneLocaleDirection, type ToneLocale } from "../format";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
@@ -25,11 +25,14 @@ export interface ToneSidebarNavGroup {
   items: ReadonlyArray<ToneSidebarNavItem>;
 }
 
+export type ToneSidebarNavVariant = "default" | "compact" | "inset";
+
 export function ToneSidebarNav({
   groups,
   activeId,
   onSelect,
   collapsed = false,
+  variant = "default",
   ariaLabel,
   locale: localeProp,
   className = "",
@@ -38,13 +41,16 @@ export function ToneSidebarNav({
   activeId: string;
   onSelect: (id: string) => void;
   collapsed?: boolean;
+  /** Visual density and surface framing: `default`, denser `compact`, or recessed `inset`. */
+  variant?: ToneSidebarNavVariant;
   ariaLabel?: string;
   locale?: ToneLocale;
   className?: string;
 }) {
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh" || locale === "zh-tw";
-  const isRtl = resolveToneLocaleDirection(locale) === "rtl";
+  const isCompact = variant === "compact";
+  const isInset = variant === "inset";
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const grp of groups) {
@@ -59,6 +65,7 @@ export function ToneSidebarNav({
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [flyoutId, setFlyoutId] = React.useState<string | null>(null);
   const motionMode = useToneMotionMode();
+  const isNormalMotion = motionMode === "normal";
   const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const navId = React.useId();
 
@@ -76,13 +83,23 @@ export function ToneSidebarNav({
     <LayoutGroup id={navId}>
       <nav
         aria-label={ariaLabel ?? (isZh ? "侧边栏导航" : "Sidebar navigation")}
+        data-variant={variant}
         onMouseLeave={() => setHoveredId(null)}
-        className={toneCn("space-y-4", className)}
+        className={toneCn(
+          isCompact ? "space-y-2.5" : "space-y-4",
+          isInset && "rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2",
+          className
+        )}
       >
         {groups.map((grp, gIdx) => (
-          <div key={grp.label ?? gIdx} className="space-y-1">
+          <div key={grp.label ?? gIdx} className={isCompact ? "space-y-0.5" : "space-y-1"}>
             {grp.label && !collapsed && (
-              <div className="px-2.5 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+              <div
+                className={toneCn(
+                  "pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]",
+                  isCompact ? "px-2" : "px-2.5"
+                )}
+              >
                 {grp.label}
               </div>
             )}
@@ -112,10 +129,15 @@ export function ToneSidebarNav({
                       }
                     }}
                     className={toneCn(
-                      "tone-focus relative flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-pressable tone-press-card tone-chevron-host tone-focus relative flex w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] font-medium",
+                      isCompact
+                        ? "text-[length:var(--tone-text-sm)]"
+                        : "text-[length:var(--tone-text-caption)]",
                       collapsed
                         ? "tone-touch-target h-[calc(var(--tone-control-h)-4px)] justify-center px-0"
-                        : "justify-between gap-2 px-2.5 py-[calc(var(--tone-row-py)*0.65)]",
+                        : isCompact
+                          ? "justify-between gap-2 px-2 py-[calc(var(--tone-row-py)*0.45)]"
+                          : "justify-between gap-2 px-2.5 py-[calc(var(--tone-row-py)*0.65)]",
                       isActive
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -123,14 +145,18 @@ export function ToneSidebarNav({
                   >
                     {isActive && (
                       <motion.span
-                        layoutId={`${navId}-active`}
+                        layoutId={isNormalMotion ? `${navId}-active` : undefined}
                         transition={springTx}
-                        className="tone-nav-item-active pointer-events-none absolute inset-0"
+                        className={toneCn(
+                          "tone-nav-item-active pointer-events-none absolute inset-0",
+                          isInset &&
+                            "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                        )}
                       />
                     )}
                     {isHovered && !isActive && (
                       <motion.span
-                        layoutId={`${navId}-hover`}
+                        layoutId={isNormalMotion ? `${navId}-hover` : undefined}
                         transition={springTx}
                         className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
                       />
@@ -153,10 +179,9 @@ export function ToneSidebarNav({
                           </span>
                         )}
                         {hasChildren && (
-                          <motion.span
-                            animate={{ rotate: isOpen ? (isRtl ? -90 : 90) : 0 }}
-                            transition={springTx}
-                            className="inline-flex text-[var(--tone-ink-faint)]"
+                          <span
+                            data-tone-chevron="quarter"
+                            className="tone-chevron inline-flex text-[var(--tone-ink-faint)]"
                           >
                             <ChevronRight
                               size={13}
@@ -164,7 +189,7 @@ export function ToneSidebarNav({
                               absoluteStrokeWidth
                               className="tone-rtl-flip"
                             />
-                          </motion.span>
+                          </span>
                         )}
                       </span>
                     )}
@@ -201,7 +226,7 @@ export function ToneSidebarNav({
                                     setFlyoutId(null);
                                   }}
                                   className={toneCn(
-                                    "tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                    "tone-pressable tone-press-card tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-start text-[length:var(--tone-text-sm)]",
                                     subActive
                                       ? "tone-nav-item-active"
                                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -240,9 +265,11 @@ export function ToneSidebarNav({
                                 aria-current={subActive ? "page" : undefined}
                                 onClick={() => onSelect(sub.id)}
                                 className={toneCn(
-                                  "tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-start text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                                  "tone-pressable tone-press-card tone-focus tone-touch-target flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-start text-[length:var(--tone-text-sm)]",
                                   subActive
-                                    ? "tone-nav-item-active"
+                                    ? isInset
+                                      ? "tone-nav-item-active border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                                      : "tone-nav-item-active"
                                     : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                                 )}
                               >
@@ -272,3 +299,4 @@ export function ToneSidebarNav({
 }
 
 export const SidebarNav = ToneSidebarNav;
+export type SidebarNavVariant = ToneSidebarNavVariant;

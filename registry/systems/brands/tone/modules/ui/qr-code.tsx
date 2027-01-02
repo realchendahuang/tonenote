@@ -9,6 +9,7 @@ import { useToneLocale } from "../runtime";
 
 export type ToneQrCodeStyle = "rounded" | "dots" | "square";
 export type ToneQrCodeEccLevel = "L" | "M" | "Q" | "H";
+export type ToneQrCodeVariant = "default" | "card" | "minimal";
 
 export interface ToneQrCodeProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onError"> {
   /** Text or URL encoded into the QR matrix. */
@@ -17,6 +18,8 @@ export interface ToneQrCodeProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   size?: number;
   /** Module geometry style. */
   moduleStyle?: ToneQrCodeStyle;
+  /** `default` framed paper QR · `card` unified card housing QR + footer · `minimal` borderless quiet-zone frame. */
+  variant?: ToneQrCodeVariant;
   /** ISO/IEC 18004 error correction level. Defaults to `"H"` when `logo` is set, else `"M"`. */
   errorCorrectionLevel?: ToneQrCodeEccLevel;
   /** Quiet-zone width in modules (ISO/IEC 18004 requires `4`). */
@@ -518,6 +521,7 @@ export const ToneQrCode = React.forwardRef<HTMLDivElement, ToneQrCodeProps>(func
     value,
     size = 168,
     moduleStyle = "rounded",
+    variant = "default",
     errorCorrectionLevel,
     quietZone = 4,
     invertOnDark = false,
@@ -689,18 +693,28 @@ export const ToneQrCode = React.forwardRef<HTMLDivElement, ToneQrCodeProps>(func
     <div
       ref={ref}
       data-slot="qr-code"
+      data-variant={variant}
       data-style={moduleStyle}
       data-ecc={encoded.ecc}
       data-version={version}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-      className={toneCn("inline-flex flex-col items-center gap-2.5", className)}
+      className={toneCn(
+        "inline-flex flex-col items-center gap-2.5",
+        variant === "card" && "tone-card p-4",
+        className
+      )}
       {...rest}
     >
       <div
         ref={frameRef}
         data-tone-mode={invertOnDark ? undefined : "light"}
         className={toneCn(
-          "relative inline-flex items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-xs)]",
+          "relative inline-flex items-center justify-center bg-[var(--tone-bg-surface)]",
+          variant === "minimal"
+            ? "rounded-[var(--tone-radius-md)] p-1.5"
+            : variant === "card"
+              ? "rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] p-2.5"
+              : "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3 shadow-[var(--tone-shadow-xs)]",
           !invertOnDark && "light"
         )}
       >
@@ -800,7 +814,7 @@ export const ToneQrCode = React.forwardRef<HTMLDivElement, ToneQrCodeProps>(func
             <button
               type="button"
               onClick={handleDownload}
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Download size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               <span>{isZh ? "导出 SVG" : "Export SVG"}</span>
@@ -817,3 +831,4 @@ ToneQrCode.displayName = "ToneQrCode";
 export const QrCode = ToneQrCode;
 export type QrCodeProps = ToneQrCodeProps;
 export type QrCodeStyle = ToneQrCodeStyle;
+export type QrCodeVariant = ToneQrCodeVariant;

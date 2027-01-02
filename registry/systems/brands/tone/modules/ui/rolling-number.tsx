@@ -22,6 +22,8 @@ export interface ToneRollingNumberProps extends React.HTMLAttributes<HTMLSpanEle
   signDisplay?: "auto" | "always" | "exceptZero" | "never";
   /** Direction of digit enter/exit motion: "auto" derives from value delta, or force 1 (up) / -1 (down) / 0 (neutral). */
   trend?: "auto" | 1 | -1 | 0;
+  /** Roll cadence: `"default"` (`440ms`, hero/KPI readouts) or `"snappy"` (`220ms`, tight inline live counters). */
+  speed?: "default" | "snappy";
   /** @deprecated Kept for backwards compatibility; per-digit timing is managed by NumberFlow. */
   stagger?: boolean;
   fallback?: string;
@@ -43,6 +45,21 @@ const ROLL_SPIN_TIMING = {
 
 const ROLL_OPACITY_TIMING = {
   duration: Math.round(TONE_DURATIONS.panel * 1000),
+  easing: "ease-out",
+} as const;
+
+const SNAPPY_TRANSFORM_TIMING = {
+  duration: Math.round(TONE_DURATIONS.surface * 1000),
+  easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+} as const;
+
+const SNAPPY_SPIN_TIMING = {
+  duration: Math.round(TONE_DURATIONS.surface * 1000),
+  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+} as const;
+
+const SNAPPY_OPACITY_TIMING = {
+  duration: Math.round(TONE_DURATIONS.micro * 1000),
   easing: "ease-out",
 } as const;
 
@@ -116,6 +133,7 @@ export const ToneRollingNumber = React.forwardRef<HTMLSpanElement, ToneRollingNu
       percent = false,
       signDisplay = "auto",
       trend = "auto",
+      speed = "default",
       stagger: _stagger,
       fallback = "—",
       className = "",
@@ -268,10 +286,27 @@ export const ToneRollingNumber = React.forwardRef<HTMLSpanElement, ToneRollingNu
       );
     }
 
+    const transformTiming = !isAnimated
+      ? INSTANT_FLOW_TIMING
+      : speed === "snappy"
+        ? SNAPPY_TRANSFORM_TIMING
+        : ROLL_TRANSFORM_TIMING;
+    const spinTiming = !isAnimated
+      ? INSTANT_FLOW_TIMING
+      : speed === "snappy"
+        ? SNAPPY_SPIN_TIMING
+        : ROLL_SPIN_TIMING;
+    const opacityTiming = !isAnimated
+      ? INSTANT_FLOW_TIMING
+      : speed === "snappy"
+        ? SNAPPY_OPACITY_TIMING
+        : ROLL_OPACITY_TIMING;
+
     return (
       <span
         ref={ref}
         data-slot="rolling-number"
+        data-speed={speed}
         style={style}
         className={toneCn("tone-tabular inline-flex items-baseline", className)}
         {...rest}
@@ -295,9 +330,9 @@ export const ToneRollingNumber = React.forwardRef<HTMLSpanElement, ToneRollingNu
           locales={flowConfig.locales}
           format={flowConfig.format}
           trend={trend === "auto" ? undefined : trend}
-          transformTiming={isAnimated ? ROLL_TRANSFORM_TIMING : INSTANT_FLOW_TIMING}
-          spinTiming={isAnimated ? ROLL_SPIN_TIMING : INSTANT_FLOW_TIMING}
-          opacityTiming={isAnimated ? ROLL_OPACITY_TIMING : INSTANT_FLOW_TIMING}
+          transformTiming={transformTiming}
+          spinTiming={spinTiming}
+          opacityTiming={opacityTiming}
           animated={isAnimated}
           respectMotionPreference
           aria-hidden="true"

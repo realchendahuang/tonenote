@@ -505,6 +505,7 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
         }
       />
       <ToneBookmarkCard
+        variant="minimal"
         compact
         title={tMeta(ALDER_DOCS.syncSpec.zh, ALDER_DOCS.syncSpec.en)}
         url={ALDER_DOCS.syncSpec.url}

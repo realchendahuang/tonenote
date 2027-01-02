@@ -182,7 +182,7 @@ export function ToneAppShell({
       aria-label={isZh ? "打开导航菜单" : "Open navigation menu"}
       aria-expanded={sidebarDrawerOpen}
       onClick={() => setSidebarDrawerOpen(true)}
-      className="tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+      className="tone-focus tone-tap-highlight-none tone-pressable tone-press-icon inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
     >
       <Menu size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
     </button>
@@ -202,7 +202,7 @@ export function ToneAppShell({
           }
         }}
         className={toneCn(
-          "tone-focus tone-tap-highlight-none tone-pressable inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+          "tone-focus tone-tap-highlight-none tone-pressable tone-press-icon inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
           controlledInspectorOpen !== undefined && !onInspectorClose && "hidden"
         )}
       >
@@ -312,7 +312,7 @@ export function ToneAppShell({
             forceMobile === false ? "flex" : "hidden md:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
             enableViewTransition ? "tone-vt-persist-sidebar" : "",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col border-e border-[var(--tone-rail)]"
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-x-clip border-e border-[var(--tone-rail)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-reduce:transition-none [[data-tone-motion=instant]_&]:transition-none"
           )}
         >
           {sidebarHeader && (
@@ -410,7 +410,7 @@ export function ToneAppShell({
           className={toneCn(
             forceMobile === false ? "flex" : "hidden lg:flex",
             contained ? "h-full" : "sticky top-0 h-dvh",
-            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-opacity duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+            "z-[var(--tone-z-sticky)] shrink-0 flex-col overflow-hidden transition-[width,opacity] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] motion-reduce:transition-none [[data-tone-motion=instant]_&]:transition-none",
             desktopInspectorExpanded
               ? "border-s border-[var(--tone-rail)] opacity-100"
               : "pointer-events-none border-s-0 opacity-0"

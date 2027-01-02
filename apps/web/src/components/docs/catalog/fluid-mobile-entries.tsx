@@ -978,9 +978,34 @@ function MobileHeaderDemo({ locale }: { locale: Locale }) {
 function BottomTabBarDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-blocks", locale);
   const [active, setActive] = React.useState("home");
+  const tabItems = React.useMemo(
+    () => [
+      {
+        id: "home",
+        label: t("首页", "Home"),
+        icon: <Home className="h-4 w-4" />,
+      },
+      {
+        id: "explore",
+        label: t("发现", "Explore"),
+        icon: <Compass className="h-4 w-4" />,
+      },
+      {
+        id: "inbox",
+        label: t("消息", "Inbox"),
+        icon: <MessageSquare className="h-4 w-4" />,
+      },
+      {
+        id: "me",
+        label: t("我的", "Me"),
+        icon: <User className="h-4 w-4" />,
+      },
+    ],
+    [t]
+  );
 
   return (
-    <div className="w-full max-w-[360px]">
+    <div className="w-full max-w-[360px] space-y-3">
       <div className="relative h-[260px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-sm)]">
         <div className="tone-no-scrollbar h-full overflow-y-auto pb-20">
           <div className="relative h-[108px] border-b border-[var(--tone-border)]">
@@ -1006,33 +1031,24 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
         <div className="absolute inset-x-0 bottom-0 z-[var(--tone-z-sticky)] p-2">
           <ToneBottomTabBar
             position="static"
+            variant="floating"
             activeId={active}
             onChange={setActive}
             locale={locale}
-            items={[
-              {
-                id: "home",
-                label: t("首页", "Home"),
-                icon: <Home className="h-4 w-4" />,
-              },
-              {
-                id: "explore",
-                label: t("发现", "Explore"),
-                icon: <Compass className="h-4 w-4" />,
-              },
-              {
-                id: "inbox",
-                label: t("消息", "Inbox"),
-                icon: <MessageSquare className="h-4 w-4" />,
-              },
-              {
-                id: "me",
-                label: t("我的", "Me"),
-                icon: <User className="h-4 w-4" />,
-              },
-            ]}
+            items={tabItems}
           />
         </div>
+      </div>
+
+      <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]">
+        <ToneBottomTabBar
+          position="static"
+          variant="docked"
+          activeId={active}
+          onChange={setActive}
+          locale={locale}
+          items={tabItems}
+        />
       </div>
     </div>
   );

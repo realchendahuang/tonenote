@@ -220,14 +220,14 @@ export function ToneFluidTray({
           {showDragHandle && (
             <div
               aria-hidden="true"
-              className="mb-3 flex touch-none justify-center py-1 select-none"
+              className="group mb-3 flex touch-none justify-center py-1 select-none"
             >
               <span
                 style={{
                   width: "var(--tone-sheet-handle-w, 36px)",
                   height: "var(--tone-sheet-handle-h, 4px)",
                 }}
-                className="tone-drawer-handle rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]"
+                className="tone-drawer-handle rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)] transition-[background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:bg-[var(--tone-ink-faint)] motion-reduce:transition-none"
               />
             </div>
           )}
@@ -239,13 +239,14 @@ export function ToneFluidTray({
                     type="button"
                     onClick={handleBack}
                     aria-label={backLabel ?? (isZh ? "返回" : "Back")}
-                    className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target tone-pressable tone-press-icon tone-nudge-host inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ChevronLeft
                       size={15}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
-                      className="tone-rtl-flip"
+                      data-tone-nudge="start"
+                      className="tone-nudge tone-rtl-flip"
                     />
                   </button>
                 )}
@@ -276,7 +277,7 @@ export function ToneFluidTray({
                   type="button"
                   onClick={handleClose}
                   aria-label={isZh ? "关闭" : "Close"}
-                  className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target tone-pressable tone-press-icon inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -384,7 +385,7 @@ export function ToneFluidTray({
               aria-hidden="true"
               initial={mode === "instant" ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, transition: viewExitTransition }}
               transition={backdropTransition}
               onClick={() => {
                 if (closeOnBackdrop && canDismiss) handleClose();
@@ -829,14 +830,12 @@ export function ToneDynamicPill({
                     )}
                   </AnimatePresence>
                   {canExpand && (
-                    <motion.span
-                      initial={false}
-                      animate={{ rotate: isExpanded ? 180 : 0 }}
-                      transition={pillSnappyTransition}
-                      className="ms-auto inline-flex shrink-0 text-[var(--tone-ink-faint)]"
+                    <span
+                      data-state={isExpanded ? "open" : "closed"}
+                      className="tone-chevron ms-auto inline-flex shrink-0 text-[var(--tone-ink-faint)]"
                     >
                       <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </motion.span>
+                    </span>
                   )}
                 </button>
 
@@ -858,7 +857,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex - 1)}
                       aria-label={isZh ? "上一个任务" : "Previous task"}
-                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target tone-pressable tone-press-icon inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -866,7 +865,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex + 1)}
                       aria-label={isZh ? "下一个任务" : "Next task"}
-                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target tone-pressable tone-press-icon inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -985,7 +984,7 @@ export function ToneDynamicPill({
                               type="button"
                               onClick={() => selectQueueIndex(idx)}
                               className={toneCn(
-                                "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)]",
+                                "tone-focus tone-pressable tone-press-card flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-start",
                                 isCurrent
                                   ? "border-[var(--tone-border)] bg-[var(--tone-bg-selected)]"
                                   : "border-transparent hover:bg-[var(--tone-bg-hover)]"
@@ -1383,13 +1382,14 @@ export function ToneSelectionToolbar({
                           setInputValue("");
                         }}
                         aria-label={isZh ? "返回操作条" : "Back to actions"}
-                        className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus tone-touch-target tone-pressable tone-press-icon tone-nudge-host inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
                         <ArrowLeft
                           size={13}
                           strokeWidth={TONE_ICON_STROKE}
                           absoluteStrokeWidth
-                          className="tone-rtl-flip"
+                          data-tone-nudge="start"
+                          className="tone-nudge tone-rtl-flip"
                         />
                       </button>
 
@@ -1495,7 +1495,7 @@ export function ToneSelectionToolbar({
                             }}
                             style={{ fontSize: "var(--tone-text-sm)" }}
                             className={toneCn(
-                              "tone-focus tone-touch-target inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                              "tone-focus tone-touch-target tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2.5 font-medium whitespace-nowrap",
                               action.destructive
                                 ? "text-[var(--tone-danger-ink)] hover:bg-[var(--tone-danger-soft)]"
                                 : "text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]",

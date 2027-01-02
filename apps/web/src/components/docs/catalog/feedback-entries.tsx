@@ -1,5 +1,9 @@
 import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
-import { ToneEmptyState } from "@registry/systems/brands/tone/modules/empty-state";
+import {
+  ToneEmptyState,
+  type ToneEmptyStateTone,
+  type ToneEmptyStateVariant,
+} from "@registry/systems/brands/tone/modules/empty-state";
 import { ToneAlert, type ToneAlertTone } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneBanner, type ToneBannerTone } from "@registry/systems/brands/tone/modules/ui/banner";
@@ -17,11 +21,14 @@ import {
   ToneSkeletonRegion,
 } from "@registry/systems/brands/tone/modules/ui/skeleton";
 import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
-import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-view";
+import {
+  ToneStatusView,
+  type ToneStatusViewVariant,
+} from "@registry/systems/brands/tone/modules/ui/status-view";
 import { toneToast, ToneToaster } from "@registry/systems/brands/tone/modules/ui/toaster";
 import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
-import { Check } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
@@ -457,25 +464,58 @@ function ToasterDemo({ locale }: { locale: Locale }) {
 
 function EmptyStateDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
+  const [variant, setVariant] = React.useState<ToneEmptyStateVariant>("default");
+  const [tone, setTone] = React.useState<ToneEmptyStateTone>("neutral");
+
   return (
-    <ToneEmptyState
-      illustration="search"
-      title={t("暂无匹配记录", "No matching records")}
-      action={
-        <ToneButton size="sm" variant="secondary">
-          {t("清空筛选", "Clear filters")}
-        </ToneButton>
-      }
-    />
+    <div className="w-full max-w-md space-y-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneSegmentedControl<ToneEmptyStateVariant>
+          size="sm"
+          value={variant}
+          onChange={setVariant}
+          ariaLabel="EmptyState variant"
+          options={[
+            { value: "default", label: "default" },
+            { value: "compact", label: "compact" },
+            { value: "card", label: "card" },
+          ]}
+        />
+        <ToneSegmentedControl<ToneEmptyStateTone>
+          size="sm"
+          value={tone}
+          onChange={setTone}
+          ariaLabel="EmptyState tone"
+          options={[
+            { value: "neutral", label: "neutral" },
+            { value: "accent", label: "accent" },
+            { value: "danger", label: "danger" },
+          ]}
+        />
+      </div>
+      <ToneEmptyState
+        variant={variant}
+        tone={tone}
+        illustration="search"
+        icon={tone !== "neutral" ? <Search className="h-4 w-4" strokeWidth={1.5} /> : undefined}
+        title={t("暂无匹配记录", "No matching records")}
+        action={
+          <ToneButton size="sm" variant="secondary">
+            {t("清空筛选", "Clear filters")}
+          </ToneButton>
+        }
+      />
+    </div>
   );
 }
 
 function StatusViewDemo({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("components-data", locale);
   const [status, setStatus] = React.useState<"404" | "500" | "offline" | "rate-limited">("404");
+  const [variant, setVariant] = React.useState<ToneStatusViewVariant>("default");
   return (
-    <div className="w-full max-w-md space-y-4">
-      <div className="flex justify-center">
+    <div className="w-full max-w-lg space-y-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <ToneSegmentedControl
           size="sm"
           value={status}
@@ -488,9 +528,21 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
             { value: "rate-limited", label: t("已限流", "Rate limited") },
           ]}
         />
+        <ToneSegmentedControl<ToneStatusViewVariant>
+          size="sm"
+          value={variant}
+          onChange={setVariant}
+          ariaLabel="StatusView variant"
+          options={[
+            { value: "default", label: "default" },
+            { value: "compact", label: "compact" },
+            { value: "inline", label: "inline" },
+          ]}
+        />
       </div>
       <ToneStatusView
         status={status}
+        variant={variant}
         traceId="req_94f2a8c"
         primaryAction={{
           label: t("重试请求", "Retry"),

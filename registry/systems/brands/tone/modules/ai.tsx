@@ -60,6 +60,7 @@ import * as React from "react";
 import {
   ToneCitationChip,
   type ToneCitationChipProps,
+  type ToneCitationChipVariant,
   type ToneCitationSource,
 } from "./citation-chip";
 import { toneCn } from "./cn";
@@ -99,7 +100,12 @@ import { ToneSelect } from "./ui/select";
 import { ToneSpinner } from "./ui/spinner";
 import { ToneTooltip } from "./ui/tooltip";
 
-export { ToneCitationChip, type ToneCitationChipProps, type ToneCitationSource };
+export {
+  ToneCitationChip,
+  type ToneCitationChipProps,
+  type ToneCitationChipVariant,
+  type ToneCitationSource,
+};
 
 function normalizePct(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -205,7 +211,6 @@ export function ToneReasoningPanel({
 }: ToneReasoningPanelProps) {
   const activeLocale = useToneLocale(localeProp);
   const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
-  const motionMode = useToneMotionMode();
   const [internalOpen, setInternalOpen] = React.useState<boolean>(
     defaultOpen ?? status === "thinking"
   );
@@ -247,19 +252,24 @@ export function ToneReasoningPanel({
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] px-3.5 py-2.5 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
       >
         <div className="flex min-w-0 items-center gap-2">
-          {status === "thinking" ? (
-            <ToneSpinner size="sm" role="presentation" aria-hidden="true" className="shrink-0" />
-          ) : (
-            <Check
-              size={14}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="shrink-0 text-[var(--tone-ink-muted)]"
-            />
-          )}
+          <span
+            key={status}
+            className="tone-swap-in inline-flex shrink-0 items-center justify-center"
+          >
+            {status === "thinking" ? (
+              <ToneSpinner size="sm" role="presentation" aria-hidden="true" className="shrink-0" />
+            ) : (
+              <Check
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="shrink-0 text-[var(--tone-ink-muted)]"
+              />
+            )}
+          </span>
           <span
             style={{ fontSize: "var(--tone-text-caption)" }}
             className={`tone-tabular truncate font-medium ${
@@ -269,13 +279,13 @@ export function ToneReasoningPanel({
             {headerLabel}
           </span>
         </div>
-        <motion.span
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-          className="shrink-0 text-[var(--tone-ink-faint)]"
-        >
-          <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-        </motion.span>
+        <ChevronDown
+          size={14}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          data-state={isOpen ? "open" : "closed"}
+          className="tone-chevron shrink-0 text-[var(--tone-ink-faint)]"
+        />
       </button>
 
       <ToneCollapse open={isOpen} unmountOnExit>
@@ -287,8 +297,13 @@ export function ToneReasoningPanel({
                   {steps.map((step, idx) => (
                     <li
                       key={idx}
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className="leading-relaxed text-[var(--tone-ink-muted)]"
+                      style={
+                        {
+                          fontSize: "var(--tone-text-caption)",
+                          "--tone-i": idx,
+                        } as React.CSSProperties
+                      }
+                      className="tone-rise-in leading-relaxed text-[var(--tone-ink-muted)]"
                     >
                       <span className="tone-tabular me-1.5 text-[var(--tone-ink-faint)]">
                         {String(idx + 1).padStart(2, "0")}.
@@ -333,7 +348,6 @@ export function ToneSourcesBar({
 }: ToneSourcesBarProps) {
   const activeLocale = useToneLocale(localeProp);
   const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
-  const motionMode = useToneMotionMode();
   const [expanded, setExpanded] = React.useState(defaultExpanded);
 
   if (sources.length === 0) return null;
@@ -349,7 +363,7 @@ export function ToneSourcesBar({
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2 text-start [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] px-3.5 py-2 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
       >
         <div className="flex min-w-0 items-center gap-2">
           <BookOpen
@@ -376,13 +390,13 @@ export function ToneSourcesBar({
             ))}
           </div>
         </div>
-        <motion.span
-          animate={{ rotate: expanded ? 180 : 0 }}
-          transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-          className="shrink-0 text-[var(--tone-ink-faint)]"
-        >
-          <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-        </motion.span>
+        <ChevronDown
+          size={13}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          data-state={expanded ? "open" : "closed"}
+          className="tone-chevron shrink-0 text-[var(--tone-ink-faint)]"
+        />
       </button>
 
       <ToneCollapse open={expanded} unmountOnExit>
@@ -393,7 +407,7 @@ export function ToneSourcesBar({
                 key={src.id}
                 type="button"
                 onClick={() => onSelectSource?.(src)}
-                className="group tone-focus flex cursor-pointer flex-col items-start gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                className="group tone-focus tone-pressable tone-press-card flex cursor-pointer flex-col items-start gap-1 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-2.5 text-start hover:bg-[var(--tone-bg-hover)]"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <span
@@ -406,7 +420,7 @@ export function ToneSourcesBar({
                     size={12}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className="shrink-0 text-[var(--tone-ink-faint)] transition-[color,transform] duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)]"
+                    className="shrink-0 text-[var(--tone-ink-faint)] transition-[color,translate] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] group-hover:text-[var(--tone-ink)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 rtl:motion-safe:group-hover:-translate-x-0.5"
                   />
                 </div>
                 <span
@@ -1361,16 +1375,19 @@ export function ToneAgentTree({
             {hasChildren ? (
               <button
                 type="button"
+                aria-expanded={isExpanded}
                 aria-label={isExpanded ? "Collapse branch" : "Expand branch"}
                 onClick={() => toggleExpand(node.id)}
-                className="tone-focus tone-touch-target flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-muted)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-pressable tone-press-icon tone-touch-target flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-muted)] hover:text-[var(--tone-ink)]"
               >
-                <motion.span
-                  animate={{ rotate: isExpanded ? 90 : 0 }}
-                  transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                >
-                  <ChevronRight size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                </motion.span>
+                <ChevronRight
+                  size={12}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  data-state={isExpanded ? "open" : "closed"}
+                  data-tone-chevron="quarter"
+                  className="tone-chevron tone-rtl-flip"
+                />
               </button>
             ) : (
               <span className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -1967,12 +1984,12 @@ export function ToneAgentPlanCard({
                   backgroundColor: isRunning ? "var(--tone-bg-subtle)" : "transparent",
                   borderColor: isRunning ? "var(--tone-border)" : "transparent",
                 }}
-                className="group flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-2.5 py-2 transition-colors hover:bg-[var(--tone-bg-hover)]"
+                className="group flex items-start justify-between gap-2.5 rounded-[var(--tone-radius-lg)] border px-2.5 py-2 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
               >
                 <button
                   type="button"
                   onClick={() => onToggleStep?.(step.id)}
-                  className="tone-focus flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-start"
+                  className="tone-focus tone-pressable tone-press-card flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 rounded-[var(--tone-radius-md)] text-start"
                 >
                   {/* Status Indicator */}
                   <span
@@ -3401,7 +3418,6 @@ export function ToneToolCallCard({
 }: ToneToolCallCardProps) {
   const activeLocale = useToneLocale(localeProp);
   const isZh = activeLocale === "zh" || activeLocale === "zh-tw";
-  const motionMode = useToneMotionMode();
 
   const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);
   const [ioOpen, setIoOpen] = React.useState(false);
@@ -3525,7 +3541,7 @@ export function ToneToolCallCard({
           triggerToneSound("tick");
           setExpanded(!isExpanded);
         }}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-start transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
+        className="tone-focus flex w-full cursor-pointer items-center justify-between gap-3 bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-start transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]"
       >
         <div className="flex min-w-0 items-center gap-2">
           {renderToolCallStatusIcon(status)}
@@ -3570,13 +3586,13 @@ export function ToneToolCallCard({
               {formattedDuration}
             </span>
           )}
-          <motion.span
-            animate={{ rotate: isExpanded ? 180 : 0 }}
-            transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-            className="text-[var(--tone-ink-faint)]"
-          >
-            <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          </motion.span>
+          <ChevronDown
+            size={13}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            data-state={isExpanded ? "open" : "closed"}
+            className="tone-chevron text-[var(--tone-ink-faint)]"
+          />
         </div>
       </button>
 
@@ -3688,7 +3704,10 @@ export function ToneToolCallCard({
                         </thead>
                         <tbody className="divide-y divide-[var(--tone-border-subtle)]">
                           {sqlResult.rows.map((row, rIdx) => (
-                            <tr key={rIdx} className="hover:bg-[var(--tone-bg-hover)]">
+                            <tr
+                              key={rIdx}
+                              className="transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
+                            >
                               {row.map((cell, cIdx) => (
                                 <td
                                   key={cIdx}
@@ -3757,7 +3776,7 @@ export function ToneToolCallCard({
                       return (
                         <div
                           key={idx}
-                          className="space-y-0.5 px-3 py-2 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+                          className="space-y-0.5 px-3 py-2 transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                         >
                           <div className="flex items-center justify-between gap-2">
                             {safeResUrl ? (
@@ -3934,10 +3953,9 @@ export function ToneToolCallCard({
                       size={12}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
-                      className={toneCn(
-                        "transition-transform duration-[var(--tone-dur-micro)]",
-                        ioOpen && "rotate-90"
-                      )}
+                      data-state={ioOpen ? "open" : "closed"}
+                      data-tone-chevron="quarter"
+                      className="tone-chevron tone-rtl-flip"
                     />
                     <span>{isZh ? "入参 / 出参 (JSON)" : "Parameters / Output (JSON)"}</span>
                   </button>

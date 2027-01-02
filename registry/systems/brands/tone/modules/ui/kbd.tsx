@@ -4,7 +4,14 @@ import * as React from "react";
 import { toneCn } from "../cn";
 
 export type ToneKbdSize = "xs" | "sm" | "md";
-export type ToneKbdVariant = "default" | "outline" | "ghost" | "plain" | "inverted";
+export type ToneKbdVariant =
+  | "default"
+  | "subtle"
+  | "solid"
+  | "outline"
+  | "ghost"
+  | "plain"
+  | "inverted";
 
 export interface ToneKbdProps extends React.HTMLAttributes<HTMLElement> {
   size?: ToneKbdSize;
@@ -33,13 +40,17 @@ export const ToneKbd = React.forwardRef<HTMLElement, ToneKbdProps>(function Tone
   const variantClass =
     resolvedVariant === "inverted"
       ? "border border-current/25 bg-current/12 text-current"
-      : resolvedVariant === "outline"
-        ? "border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]"
-        : resolvedVariant === "ghost"
-          ? "border-0 bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"
-          : resolvedVariant === "plain"
-            ? "border-0 bg-transparent shadow-none text-[var(--tone-ink-faint)]"
-            : "tone-kbd border border-[var(--tone-border-control)] text-[var(--tone-ink-secondary)]";
+      : resolvedVariant === "solid"
+        ? "border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]"
+        : resolvedVariant === "subtle"
+          ? "border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] shadow-none"
+          : resolvedVariant === "outline"
+            ? "border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink-secondary)]"
+            : resolvedVariant === "ghost"
+              ? "border-0 bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]"
+              : resolvedVariant === "plain"
+                ? "border-0 bg-transparent shadow-none text-[var(--tone-ink-faint)]"
+                : "tone-kbd border border-[var(--tone-border-control)] text-[var(--tone-ink-secondary)]";
 
   return (
     <kbd

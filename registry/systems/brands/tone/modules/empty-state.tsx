@@ -560,21 +560,10 @@ export function ToneEmptyIllustration({
   );
 }
 
-export function ToneEmptyState({
-  ref,
-  icon,
-  illustration = "empty",
-  title,
-  headingAs = "div",
-  description,
-  action,
-  secondaryAction,
-  compact = false,
-  role = "status",
-  className = "",
-  style,
-  ...rest
-}: Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
+export type ToneEmptyStateVariant = "default" | "compact" | "card";
+export type ToneEmptyStateTone = "neutral" | "accent" | "danger";
+
+export interface ToneEmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   ref?: React.Ref<HTMLDivElement>;
   icon?: React.ReactNode;
   illustration?: ToneEmptyIllustrationVariant;
@@ -584,25 +573,76 @@ export function ToneEmptyState({
   description?: React.ReactNode;
   action?: React.ReactNode;
   secondaryAction?: React.ReactNode;
+  /** `default` calm breathing well · `compact` tighter padding · `card` solid hairline card surface. */
+  variant?: ToneEmptyStateVariant;
+  /** Semantic accent for icon well & card emphasis (`"neutral"` | `"accent"` | `"danger"`). */
+  tone?: ToneEmptyStateTone;
   compact?: boolean;
   className?: string;
-}) {
+}
+
+const EMPTY_STATE_ICON_TONE: Record<ToneEmptyStateTone, string> = {
+  neutral:
+    "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]",
+  accent:
+    "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
+  danger:
+    "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger)]",
+};
+
+const EMPTY_STATE_CARD_TONE: Record<ToneEmptyStateTone, string> = {
+  neutral: "",
+  accent: "border-[var(--tone-accent-border)]",
+  danger: "border-[var(--tone-danger-border)]",
+};
+
+export function ToneEmptyState({
+  ref,
+  icon,
+  illustration = "empty",
+  title,
+  headingAs = "div",
+  description,
+  action,
+  secondaryAction,
+  variant,
+  tone = "neutral",
+  compact = false,
+  role = "status",
+  className = "",
+  style,
+  ...rest
+}: ToneEmptyStateProps) {
   const HeadingTag = headingAs;
+  const resolvedVariant: ToneEmptyStateVariant = variant ?? (compact ? "compact" : "default");
+  const isCompact = resolvedVariant === "compact";
+  const isCard = resolvedVariant === "card";
+
   return (
     <div
       ref={ref}
       role={role}
       data-slot="empty-state"
+      data-variant={resolvedVariant}
+      data-tone={tone}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "tone-empty-well flex flex-col items-center justify-center text-center",
-        compact ? "px-4 py-6" : "px-6 py-10",
+        "flex flex-col items-center justify-center text-center",
+        isCard
+          ? toneCn("tone-card px-6 py-8", EMPTY_STATE_CARD_TONE[tone])
+          : toneCn("tone-empty-well", isCompact ? "px-4 py-6" : "px-6 py-10"),
         className
       )}
       {...rest}
     >
       {icon ? (
-        <div className="mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+        <div
+          data-checked=""
+          className={toneCn(
+            "tone-mark-pop mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border shadow-[var(--tone-shadow-xs)]",
+            EMPTY_STATE_ICON_TONE[tone]
+          )}
+        >
           {icon}
         </div>
       ) : (
@@ -610,7 +650,12 @@ export function ToneEmptyState({
           <ToneEmptyIllustration variant={illustration} />
         </div>
       )}
-      <HeadingTag className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+      <HeadingTag
+        className={toneCn(
+          "text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)]",
+          tone === "danger" ? "text-[var(--tone-danger-ink)]" : "text-[var(--tone-ink)]"
+        )}
+      >
         {title}
       </HeadingTag>
       {description && (
@@ -627,3 +672,8 @@ export function ToneEmptyState({
     </div>
   );
 }
+
+export const EmptyState = ToneEmptyState;
+export type EmptyStateProps = ToneEmptyStateProps;
+export type EmptyStateVariant = ToneEmptyStateVariant;
+export type EmptyStateTone = ToneEmptyStateTone;

@@ -65,6 +65,7 @@ export function ToneTabs<T extends string>({
   orientation = "horizontal",
   size = "sm",
   fullWidth = false,
+  fitted = false,
   sound = true,
   ariaLabel,
   "aria-label": ariaLabelAttr,
@@ -81,6 +82,8 @@ export function ToneTabs<T extends string>({
   orientation?: "horizontal" | "vertical";
   size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
+  /** Stretch tabs equally across the full container width (ergonomic alias for `fullWidth`). */
+  fitted?: boolean;
   sound?: boolean;
   ariaLabel?: string;
   "aria-label"?: string;
@@ -151,6 +154,7 @@ export function ToneTabs<T extends string>({
   }, [isVertical, items.length]);
 
   const hasChildren = React.Children.count(children) > 0;
+  const isFullWidth = fullWidth || fitted;
   const rootLayoutClass = toneCn(
     hasChildren &&
       (isVertical ? "flex flex-col gap-4 sm:flex-row sm:items-start" : "flex flex-col gap-3"),
@@ -187,7 +191,7 @@ export function ToneTabs<T extends string>({
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
             "relative isolate max-w-full bg-transparent select-none",
-            fullWidth && !isVertical ? "flex w-full" : "inline-flex",
+            isFullWidth && !isVertical ? "flex w-full" : "inline-flex",
             isVertical
               ? "shrink-0 flex-col items-stretch gap-1 overflow-visible py-0.5"
               : "tone-no-scrollbar items-center gap-1 overflow-x-auto px-0.5 py-1.5",
@@ -223,11 +227,11 @@ export function ToneTabs<T extends string>({
                   liquidPill.onPointerDownItem(e, item.value);
                 }}
                 className={toneCn(
-                  "tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  "group/tab tone-focus tone-touch-target relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                   capsuleRadiusClass,
                   isVertical
                     ? "justify-between text-start"
-                    : fullWidth
+                    : isFullWidth
                       ? "flex-1 justify-center"
                       : "shrink-0 justify-center",
                   active
@@ -255,7 +259,11 @@ export function ToneTabs<T extends string>({
                 )}
                 <span
                   data-tone-pill-label=""
-                  className="relative z-10 inline-flex items-center gap-1.5"
+                  className={toneCn(
+                    "relative z-10 inline-flex items-center gap-1.5 transition-[scale] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] motion-reduce:transition-none [[data-tone-motion=instant]_&]:transition-none",
+                    !item.disabled &&
+                      "group-active/tab:scale-[0.97] group-active/tab:duration-[var(--tone-dur-press-in)] motion-reduce:group-active/tab:scale-100 [[data-tone-motion=instant]_&]:group-active/tab:scale-100"
+                  )}
                 >
                   {item.icon && <span className="inline-flex shrink-0">{item.icon}</span>}
                   <span className="inline-grid">
@@ -275,7 +283,14 @@ export function ToneTabs<T extends string>({
                     </span>
                   </span>
                   {item.badge !== undefined && (
-                    <span className="tone-tabular shrink-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
+                    <span
+                      className={toneCn(
+                        "tone-tabular shrink-0 rounded-[var(--tone-radius-pill)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                        active
+                          ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                          : "bg-[var(--tone-bg-muted)] text-[var(--tone-ink-secondary)]"
+                      )}
+                    >
                       {item.badge}
                     </span>
                   )}

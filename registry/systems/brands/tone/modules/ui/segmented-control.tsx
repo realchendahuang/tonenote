@@ -199,7 +199,7 @@ export function ToneSegmentedControl<T extends string>({
           if (!itemDisabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+          "group/seg tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
           pillRadiusClass,
           fullWidth ? "min-w-0 flex-1" : "shrink-0",
           active
@@ -224,7 +224,14 @@ export function ToneSegmentedControl<T extends string>({
             )}
           />
         )}
-        <span data-tone-pill-label="" className="relative z-10 inline-flex items-center gap-1.5">
+        <span
+          data-tone-pill-label=""
+          className={toneCn(
+            "relative z-10 inline-flex items-center gap-1.5 transition-[scale] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] motion-reduce:transition-none [[data-tone-motion=instant]_&]:transition-none",
+            !itemDisabled &&
+              "group-active/seg:scale-[0.97] group-active/seg:duration-[var(--tone-dur-press-in)] motion-reduce:group-active/seg:scale-100 [[data-tone-motion=instant]_&]:group-active/seg:scale-100"
+          )}
+        >
           {opt.icon}
           <span className="inline-grid">
             <span

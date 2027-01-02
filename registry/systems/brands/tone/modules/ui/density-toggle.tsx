@@ -14,6 +14,8 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
   onChange,
   showSpacious,
   size = "sm",
+  variant = "floating",
+  fullWidth = false,
   disabled = false,
   ariaLabel,
   locale: localeProp,
@@ -23,6 +25,8 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
   onChange: (d: T) => void;
   showSpacious?: boolean;
   size?: "sm" | "md";
+  variant?: "floating" | "track";
+  fullWidth?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
   locale?: ToneLocale;
@@ -51,6 +55,8 @@ export function ToneDensityToggle<T extends ToneDensityValue = ToneDensity>({
     <ToneSegmentedControl
       ariaLabel={ariaLabel ?? (isZh ? "界面密度" : "Interface density")}
       size={size}
+      variant={variant}
+      fullWidth={fullWidth}
       disabled={disabled}
       locale={locale}
       value={normalizedValue}

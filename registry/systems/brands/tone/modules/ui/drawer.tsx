@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { ToneSheet } from "./sheet";
+
+export type ToneDrawerVariant = "default" | "inset";
 
 export interface ToneDrawerProps {
   open: boolean;
@@ -13,6 +16,8 @@ export interface ToneDrawerProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   size?: "sm" | "md" | "lg" | "full";
+  /** `default` edge-docked bottom drawer · `inset` floating rounded drawer with margin from viewport edges. */
+  variant?: ToneDrawerVariant;
   showCloseButton?: boolean;
   snapPoints?: ReadonlyArray<number>;
   defaultSnapPoint?: number;
@@ -45,6 +50,7 @@ export function ToneDrawer({
   children,
   footer,
   size,
+  variant = "default",
   showCloseButton,
   snapPoints,
   defaultSnapPoint,
@@ -87,7 +93,11 @@ export function ToneDrawer({
       ariaLabel={ariaLabelKebab ?? ariaLabel}
       ariaDescribedby={ariaDescribedbyKebab ?? ariaDescribedby}
       locale={locale}
-      className={className}
+      className={toneCn(
+        variant === "inset" &&
+          "mx-3 mb-[max(0.75rem,var(--tone-safe-bottom))] w-[calc(100%-1.5rem)] rounded-[var(--tone-radius-xl)] border shadow-[var(--tone-shadow-popover)]",
+        className
+      )}
     >
       {children}
     </ToneSheet>
@@ -96,3 +106,4 @@ export function ToneDrawer({
 
 export const Drawer = ToneDrawer;
 export type DrawerProps = ToneDrawerProps;
+export type DrawerVariant = ToneDrawerVariant;

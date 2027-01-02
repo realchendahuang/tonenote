@@ -7,6 +7,8 @@ export interface ToneAspectRatioProps extends React.HTMLAttributes<HTMLDivElemen
   /** Width divided by height (e.g. `16 / 9`, `4 / 3`, `1`). */
   ratio?: number;
   rounded?: "none" | "sm" | "md" | "lg" | "xl";
+  /** Render a crisp hairline border and recessed media backdrop around the frame. */
+  bordered?: boolean;
   /** Optional helper applying `object-cover` or `object-contain` to direct `<img>`/`<video>` children. */
   fit?: "cover" | "contain";
 }
@@ -24,7 +26,16 @@ const ASPECT_ROUNDED_CLASS = {
  */
 export const ToneAspectRatio = React.forwardRef<HTMLDivElement, ToneAspectRatioProps>(
   function ToneAspectRatio(
-    { ratio = 16 / 9, rounded = "none", fit, className = "", style, children, ...rest },
+    {
+      ratio = 16 / 9,
+      rounded = "none",
+      bordered = false,
+      fit,
+      className = "",
+      style,
+      children,
+      ...rest
+    },
     ref
   ) {
     const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9;
@@ -40,6 +51,7 @@ export const ToneAspectRatio = React.forwardRef<HTMLDivElement, ToneAspectRatioP
         className={toneCn(
           "relative w-full min-w-0 overflow-hidden",
           ASPECT_ROUNDED_CLASS[rounded],
+          bordered && "border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)]",
           fit === "cover" &&
             "[&>img]:h-full [&>img]:w-full [&>img]:object-cover [&>video]:h-full [&>video]:w-full [&>video]:object-cover",
           fit === "contain" &&

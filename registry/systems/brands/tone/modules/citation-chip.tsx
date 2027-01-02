@@ -36,8 +36,12 @@ export interface ToneCitationSource {
   publishedAt?: string;
 }
 
+export type ToneCitationChipVariant = "default" | "pill" | "inline";
+
 export interface ToneCitationChipProps {
   source: ToneCitationSource;
+  /** Visual framing: `"default"` hairline chip, `"pill"` rounded capsule, or `"inline"` chromeless superscript-feel token. */
+  variant?: ToneCitationChipVariant;
   showDomain?: boolean;
   onSelect?: (source: ToneCitationSource) => void;
   locale?: ToneLocale;
@@ -50,6 +54,7 @@ export interface ToneCitationChipProps {
  */
 export function ToneCitationChip({
   source,
+  variant = "default",
   showDomain = false,
   onSelect,
   locale: localeProp,
@@ -65,10 +70,17 @@ export function ToneCitationChip({
       trigger={
         <button
           type="button"
+          data-slot="citation-chip"
+          data-variant={variant === "default" ? undefined : variant}
           onClick={() => onSelect?.(source)}
           style={{ fontSize: "var(--tone-text-sm)" }}
           className={toneCn(
-            "tone-focus tone-touch-target tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 align-baseline font-semibold text-[var(--tone-ink-secondary)] transition-colors hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+            "tone-focus tone-pressable tone-press-icon tone-touch-target tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center gap-1 align-baseline font-semibold",
+            variant === "inline"
+              ? "rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent px-1 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              : variant === "pill"
+                ? "rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                : "rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             className
           )}
         >
@@ -100,9 +112,14 @@ export function ToneCitationChip({
               target="_blank"
               rel="noreferrer noopener"
               aria-label={source.title}
-              className="tone-focus tone-touch-target shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="group/ext tone-focus tone-pressable tone-press-icon tone-touch-target shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              <ArrowUpRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <ArrowUpRight
+                size={13}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="transition-[translate] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-safe:group-hover/ext:translate-x-0.5 motion-safe:group-hover/ext:-translate-y-0.5 rtl:motion-safe:group-hover/ext:-translate-x-0.5"
+              />
             </a>
           )}
         </div>

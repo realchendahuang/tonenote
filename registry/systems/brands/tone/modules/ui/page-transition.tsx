@@ -10,7 +10,7 @@ import {
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
 } from "../motion-tokens";
-import { useReducedMotion, useToneInstantMotion, useToneLocale } from "../runtime";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 
 export type TonePageTransitionKind = "sibling" | "forward" | "back" | "fade" | "none";
 
@@ -117,7 +117,8 @@ export function startToneViewTransition(
  * Hook exposing Tone's View Transition helper with support & reduced-motion flags.
  */
 export function useToneViewTransition() {
-  const reduced = useReducedMotion();
+  const mode = useToneMotionMode();
+  const reduced = mode !== "normal";
   const [isSupported, setIsSupported] = React.useState(false);
 
   React.useEffect(() => {
@@ -172,8 +173,9 @@ export function TonePageTransition({
   className = "",
   children,
 }: TonePageTransitionProps) {
-  const reduced = useReducedMotion();
-  const instant = useToneInstantMotion();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode === "reduced";
+  const instant = motionMode === "instant";
   const isRtl = resolveToneLocaleDirection(useToneLocale()) === "rtl";
   const dirSign = isRtl ? -1 : 1;
   const [hasMounted, setHasMounted] = React.useState(false);
@@ -210,15 +212,24 @@ export function TonePageTransition({
   const enterTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_PAGE_ENTER_TRANSITION;
   const exitTransition = reduced ? TONE_REDUCED_TRANSITION : TONE_PAGE_EXIT_TRANSITION;
   const style = viewTransitionName ? { viewTransitionName } : undefined;
+  const hasTravel = travelX !== 0;
 
   if (mode === "presence") {
     return (
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={transitionKey}
-          initial={{ opacity: 0, x: travelX }}
-          animate={{ opacity: 1, x: 0, transition: enterTransition }}
-          exit={{ opacity: 0, x: exitX, transition: exitTransition }}
+          initial={hasTravel ? { opacity: 0, x: travelX } : { opacity: 0 }}
+          animate={
+            hasTravel
+              ? { opacity: 1, x: 0, transition: enterTransition }
+              : { opacity: 1, transition: enterTransition }
+          }
+          exit={
+            exitX !== 0
+              ? { opacity: 0, x: exitX, transition: exitTransition }
+              : { opacity: 0, transition: exitTransition }
+          }
           className={toneCn("min-w-0", className)}
           style={style}
         >
@@ -231,8 +242,8 @@ export function TonePageTransition({
   return (
     <motion.div
       key={transitionKey}
-      initial={hasMounted ? { opacity: 0, x: travelX } : false}
-      animate={{ opacity: 1, x: 0 }}
+      initial={hasMounted ? (hasTravel ? { opacity: 0, x: travelX } : { opacity: 0 }) : false}
+      animate={hasTravel ? { opacity: 1, x: 0 } : { opacity: 1 }}
       transition={enterTransition}
       className={toneCn("min-w-0", className)}
       style={style}

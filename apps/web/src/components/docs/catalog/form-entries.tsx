@@ -732,8 +732,8 @@ function FormDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <ToneForm errors={errors} onFormSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
-      <ToneFieldset legend={t("项目信息", "Project")}>
+    <ToneForm errors={errors} onFormSubmit={handleSubmit} className="w-full max-w-sm">
+      <ToneFieldset variant="subtle" legend={t("项目信息", "Project")}>
         <div className="space-y-3">
           <ToneField name="project" label={t("项目名称", "Project name")} required>
             <ToneInput

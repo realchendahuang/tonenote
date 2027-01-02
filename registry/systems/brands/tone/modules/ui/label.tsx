@@ -6,7 +6,7 @@ import { toneCn } from "../cn";
 export interface ToneLabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   required?: boolean;
   optionalLabel?: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   disabled?: boolean;
 }
 
@@ -34,14 +34,16 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
       data-disabled={disabled ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "inline-flex items-center gap-1 leading-snug font-medium text-[var(--tone-ink-secondary)] select-none",
+        "inline-flex items-baseline gap-1.5 leading-snug font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] select-none",
         size === "sm"
           ? "text-[length:var(--tone-text-sm)]"
-          : "text-[length:var(--tone-text-caption)]",
+          : size === "lg"
+            ? "text-[length:var(--tone-text-base)]"
+            : "text-[length:var(--tone-text-caption)]",
         disabled
           ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
           : isInteractive
-            ? "cursor-pointer"
+            ? "cursor-pointer hover:text-[var(--tone-ink)]"
             : "cursor-default",
         className
       )}
@@ -49,7 +51,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
     >
       <span>{children}</span>
       {required && (
-        <span aria-hidden="true" className="text-[var(--tone-danger-ink)]">
+        <span aria-hidden="true" className="-ms-0.5 leading-none text-[var(--tone-danger-ink)]">
           *
         </span>
       )}

@@ -135,6 +135,7 @@ export function ToneContextMenu({
         >
           <BaseContextMenu.Positioner collisionPadding={8} style={{ zIndex }}>
             <BaseContextMenu.Popup
+              data-slot="context-menu"
               data-tone-floating-popup="true"
               data-tone-glass-host=""
               data-tone-glass-surface="true"

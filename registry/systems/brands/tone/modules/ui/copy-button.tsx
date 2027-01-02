@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { toneCn } from "../cn";
 import { isToneZhLocale, type ToneLocale, triggerToneSound } from "../format";
 import { ToneIconCopy } from "../icons";
 import {
@@ -135,13 +136,23 @@ export function ToneCopyButton({
             ? resolvedCopiedLabel
             : (label ?? (isZh ? "复制" : "Copy"))
       }
-      className={failed ? `text-[var(--tone-danger-ink)] ${className}`.trim() : className}
+      className={toneCn(failed && "text-[var(--tone-danger-ink)]", className)}
       {...rest}
     >
       <span className="sr-only" aria-live="polite">
         {liveMessage}
       </span>
-      <ToneIconCopy size={iconSize} active={copied} hovered={hovered} />
+      <span
+        data-checked={copied ? "" : undefined}
+        className={toneCn(
+          "inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+          copied &&
+            (variant === "secondary" || variant === "ghost") &&
+            "text-[var(--tone-success-ink)]"
+        )}
+      >
+        <ToneIconCopy size={iconSize} active={copied} hovered={hovered} />
+      </span>
       {(label || copiedLabel || failedLabel) && (
         <span className="relative inline-grid items-center justify-items-center overflow-hidden">
           {label && (

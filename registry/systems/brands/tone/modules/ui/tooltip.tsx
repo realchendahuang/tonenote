@@ -120,6 +120,8 @@ export function ToneTooltip({
                 style={{ zIndex: tooltipZ }}
               >
                 <BaseTooltip.Popup
+                  data-slot="tooltip"
+                  data-variant={variant}
                   data-tone-floating-popup="true"
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
@@ -134,7 +136,17 @@ export function ToneTooltip({
                 >
                   <ToneGlassSurfaceProvider tier="floating">
                     <span className="min-w-0 break-words">{content}</span>
-                    {shortcut && <ToneKbd className="shrink-0">{shortcut}</ToneKbd>}
+                    {shortcut && (
+                      <ToneKbd
+                        className={toneCn(
+                          "shrink-0",
+                          variant === "inverted" &&
+                            "border-current/25 bg-current/15 text-current shadow-none"
+                        )}
+                      >
+                        {shortcut}
+                      </ToneKbd>
+                    )}
                     {arrow && (
                       <BaseTooltip.Arrow
                         aria-hidden="true"

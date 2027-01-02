@@ -338,7 +338,7 @@ export function ToneStreamMarkdown({
       }}
       className={toneCn(
         "tone-prose min-w-0 max-w-none text-[var(--tone-ink)]",
-        "[&_[data-streamdown=link]]:font-medium [&_[data-streamdown=link]]:text-[var(--tone-accent-ink)] [&_[data-streamdown=link]]:underline [&_[data-streamdown=link]]:decoration-[var(--tone-border-strong)] [&_[data-streamdown=link]]:underline-offset-[3px] [&_[data-streamdown=link]]:transition-colors [&_[data-streamdown=link]]:duration-[var(--tone-dur-micro)] [&_[data-streamdown=link]:hover]:decoration-[var(--tone-accent-ink)]",
+        "[&_[data-streamdown=link]]:font-medium [&_[data-streamdown=link]]:text-[var(--tone-accent-ink)] [&_[data-streamdown=link]]:underline [&_[data-streamdown=link]]:decoration-[var(--tone-border-strong)] [&_[data-streamdown=link]]:underline-offset-[3px] [&_[data-streamdown=link]]:transition-colors [&_[data-streamdown=link]]:duration-[var(--tone-dur-control)] [&_[data-streamdown=link]:hover]:decoration-[var(--tone-accent-ink)]",
         "[&_[data-streamdown=inline-code]]:rounded-[var(--tone-radius-sm)] [&_[data-streamdown=inline-code]]:border [&_[data-streamdown=inline-code]]:border-[var(--tone-border)] [&_[data-streamdown=inline-code]]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=inline-code]]:px-1.5 [&_[data-streamdown=inline-code]]:py-0.5 [&_[data-streamdown=inline-code]]:font-mono [&_[data-streamdown=inline-code]]:text-[0.86em] [&_[data-streamdown=inline-code]]:text-[var(--tone-ink)]",
         "[&_[data-streamdown=code-block]]:my-3 [&_[data-streamdown=code-block]]:gap-0 [&_[data-streamdown=code-block]]:overflow-hidden [&_[data-streamdown=code-block]]:rounded-[var(--tone-radius-xl)] [&_[data-streamdown=code-block]]:border [&_[data-streamdown=code-block]]:border-[var(--tone-border)] [&_[data-streamdown=code-block]]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=code-block]]:p-0",
         "[&_[data-streamdown=code-block-header]]:h-9 [&_[data-streamdown=code-block-header]]:border-b [&_[data-streamdown=code-block-header]]:border-[var(--tone-border-subtle)] [&_[data-streamdown=code-block-header]]:px-3.5 [&_[data-streamdown=code-block-header]]:text-[var(--tone-ink-muted)]",
@@ -346,7 +346,7 @@ export function ToneStreamMarkdown({
         "[&_[data-streamdown=code-block-body]]:rounded-none [&_[data-streamdown=code-block-body]]:border-0 [&_[data-streamdown=code-block-body]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=code-block-body]]:p-3.5 [&_[data-streamdown=code-block-body]]:text-[length:var(--tone-text-sm)]",
         "[&_[data-streamdown=table-wrapper]]:my-3 [&_[data-streamdown=table-wrapper]]:gap-0 [&_[data-streamdown=table-wrapper]]:overflow-hidden [&_[data-streamdown=table-wrapper]]:rounded-[var(--tone-radius-lg)] [&_[data-streamdown=table-wrapper]]:border [&_[data-streamdown=table-wrapper]]:border-[var(--tone-border)] [&_[data-streamdown=table-wrapper]]:bg-[var(--tone-bg-surface)] [&_[data-streamdown=table-wrapper]]:p-0 [&_[data-streamdown=table-wrapper]>div:first-child]:border-b [&_[data-streamdown=table-wrapper]>div:first-child]:border-[var(--tone-border-subtle)] [&_[data-streamdown=table-wrapper]>div:first-child]:bg-[var(--tone-bg-subtle)] [&_[data-streamdown=table-wrapper]>div:first-child]:px-2 [&_[data-streamdown=table-wrapper]>div:first-child]:py-1 [&_[data-streamdown=table-wrapper]>div:last-child]:rounded-none [&_[data-streamdown=table-wrapper]>div:last-child]:border-0 [&_[data-streamdown=table-wrapper]>div:last-child]:bg-transparent [&_[data-streamdown=table-wrapper]_button]:text-[var(--tone-ink-muted)] [&_[data-streamdown=table-wrapper]_button:hover]:text-[var(--tone-ink)] [&_[data-streamdown=table-wrapper]_button]:[@media(hover:none),(pointer:coarse)]:min-h-[44px] [&_[data-streamdown=table-wrapper]_button]:[@media(hover:none),(pointer:coarse)]:min-w-[44px]",
         "[&_pre]:m-0 [&_pre]:rounded-none [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre]:text-[length:var(--tone-text-sm)] [&_pre]:text-[var(--tone-ink)]",
-        "[&_table]:m-0 [&_table]:w-full [&_table]:border-collapse [&_table]:divide-[var(--tone-border)] [&_tbody]:divide-[var(--tone-border-subtle)] [&_tr]:border-[var(--tone-border-subtle)] [&_th]:border-b [&_th]:border-[var(--tone-border)] [&_th]:bg-[var(--tone-bg-subtle)] [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:text-[length:var(--tone-text-sm)] [&_th]:font-semibold [&_th]:text-[var(--tone-ink-secondary)] [&_td]:border-b [&_td]:border-[var(--tone-border-subtle)] [&_td]:px-3 [&_td]:py-2 [&_td]:text-[length:var(--tone-text-caption)]",
+        "[&_table]:m-0 [&_table]:w-full [&_table]:border-collapse [&_table]:divide-[var(--tone-border)] [&_tbody]:divide-[var(--tone-border-subtle)] [&_tbody_tr]:transition-colors [&_tbody_tr]:duration-[var(--tone-dur-control)] [&_tbody_tr:hover]:bg-[var(--tone-bg-hover)] [&_tr]:border-[var(--tone-border-subtle)] [&_th]:border-b [&_th]:border-[var(--tone-border)] [&_th]:bg-[var(--tone-bg-subtle)] [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:text-[length:var(--tone-text-sm)] [&_th]:font-semibold [&_th]:text-[var(--tone-ink-secondary)] [&_td]:border-b [&_td]:border-[var(--tone-border-subtle)] [&_td]:px-3 [&_td]:py-2 [&_td]:text-[length:var(--tone-text-caption)]",
         className
       )}
     >
@@ -503,7 +503,10 @@ export function ToneInlineReview({
         )}
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+          <span
+            key={currentStatus}
+            className="tone-swap-in inline-flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
+          >
             <Cpu
               size={13}
               strokeWidth={TONE_ICON_STROKE}
@@ -541,10 +544,15 @@ export function ToneInlineReview({
                 target="_blank"
                 rel="noreferrer noopener"
                 style={{ fontSize: "var(--tone-text-sm)" }}
-                className="tone-focus tone-touch-target inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                className="group/src tone-focus tone-pressable tone-touch-target inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
               >
                 <span className="max-w-[160px] truncate">{source.label}</span>
-                <ExternalLink size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <ExternalLink
+                  size={11}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="transition-[translate] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] motion-safe:group-hover/src:translate-x-0.5 motion-safe:group-hover/src:-translate-y-0.5 rtl:motion-safe:group-hover/src:-translate-x-0.5"
+                />
               </a>
             ) : (
               <span

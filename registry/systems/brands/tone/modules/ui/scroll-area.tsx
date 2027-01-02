@@ -78,13 +78,13 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
     const barVisibilityClass =
       scrollbarVisibility === "always"
         ? "opacity-100"
-        : "opacity-0 transition-opacity duration-[var(--tone-dur-control)] data-[hovering]:opacity-100 data-[scrolling]:opacity-100";
+        : "opacity-0 transition-opacity duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] data-[hovering]:opacity-100 data-[scrolling]:opacity-100";
 
     const horizontalMaskStyle: React.CSSProperties | undefined =
       fadeEdges && showHorizontal && (fadeX.start || fadeX.end)
         ? {
-            maskImage: `linear-gradient(to right, ${fadeX.start ? "transparent 0px, #000 18px" : "#000 0px"}, ${fadeX.end ? "#000 calc(100% - 18px), transparent 100%" : "#000 100%"})`,
-            WebkitMaskImage: `linear-gradient(to right, ${fadeX.start ? "transparent 0px, #000 18px" : "#000 0px"}, ${fadeX.end ? "#000 calc(100% - 18px), transparent 100%" : "#000 100%"})`,
+            maskImage: `linear-gradient(to right, ${fadeX.start ? "transparent 0px, var(--tone-ink) 18px" : "var(--tone-ink) 0px"}, ${fadeX.end ? "var(--tone-ink) calc(100% - 18px), transparent 100%" : "var(--tone-ink) 100%"})`,
+            WebkitMaskImage: `linear-gradient(to right, ${fadeX.start ? "transparent 0px, var(--tone-ink) 18px" : "var(--tone-ink) 0px"}, ${fadeX.end ? "var(--tone-ink) calc(100% - 18px), transparent 100%" : "var(--tone-ink) 100%"})`,
           }
         : undefined;
 
@@ -112,11 +112,11 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
           <BaseScrollArea.Scrollbar
             orientation="vertical"
             className={toneCn(
-              "pointer-events-none flex w-2.5 justify-center bg-transparent p-[2px] select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
+              "group/bar pointer-events-none flex w-2.5 justify-center bg-transparent p-[2px] select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
               barVisibilityClass
             )}
           >
-            <BaseScrollArea.Thumb className="w-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-ink-faint)] active:bg-[var(--tone-ink-muted)]" />
+            <BaseScrollArea.Thumb className="w-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)] transition-[background-color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/bar:scale-x-[1.2] hover:bg-[var(--tone-ink-faint)] active:bg-[var(--tone-ink-muted)] motion-reduce:transition-none motion-reduce:group-hover/bar:scale-x-100" />
           </BaseScrollArea.Scrollbar>
         )}
 
@@ -124,11 +124,11 @@ export const ToneScrollArea = React.forwardRef<HTMLDivElement, ToneScrollAreaPro
           <BaseScrollArea.Scrollbar
             orientation="horizontal"
             className={toneCn(
-              "pointer-events-none flex h-2.5 items-center bg-transparent p-[2px] select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
+              "group/bar pointer-events-none flex h-2.5 items-center bg-transparent p-[2px] select-none data-[hovering]:pointer-events-auto data-[scrolling]:pointer-events-auto",
               barVisibilityClass
             )}
           >
-            <BaseScrollArea.Thumb className="h-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-ink-faint)] active:bg-[var(--tone-ink-muted)]" />
+            <BaseScrollArea.Thumb className="h-1.5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)] transition-[background-color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/bar:scale-y-[1.2] hover:bg-[var(--tone-ink-faint)] active:bg-[var(--tone-ink-muted)] motion-reduce:transition-none motion-reduce:group-hover/bar:scale-y-100" />
           </BaseScrollArea.Scrollbar>
         )}
 

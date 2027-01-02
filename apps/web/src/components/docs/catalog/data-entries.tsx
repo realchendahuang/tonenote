@@ -809,13 +809,23 @@ function QrCodeDemo({ locale }: { locale: Locale }) {
           { value: "square", label: t("锐角", "Square") },
         ]}
       />
-      <ToneQrCode
-        value="https://tonenote.chendahuang.com"
-        size={168}
-        moduleStyle={moduleStyle}
-        downloadable
-        locale={locale}
-      />
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <ToneQrCode
+          value="https://tonenote.chendahuang.com"
+          size={168}
+          variant="card"
+          moduleStyle={moduleStyle}
+          downloadable
+          locale={locale}
+        />
+        <ToneQrCode
+          value="https://tonenote.chendahuang.com"
+          size={112}
+          variant="minimal"
+          moduleStyle={moduleStyle}
+          locale={locale}
+        />
+      </div>
     </div>
   );
 }

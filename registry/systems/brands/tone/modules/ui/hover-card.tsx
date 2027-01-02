@@ -16,6 +16,7 @@ export function ToneHoverCard({
   align = "start",
   sideOffset = 6,
   alignOffset = 0,
+  arrow = false,
   delay = 160,
   closeDelay = 140,
   open,
@@ -29,6 +30,7 @@ export function ToneHoverCard({
   align?: "start" | "center" | "end";
   sideOffset?: number;
   alignOffset?: number;
+  arrow?: boolean;
   delay?: number;
   closeDelay?: number;
   open?: boolean;
@@ -84,6 +86,7 @@ export function ToneHoverCard({
               style={{ zIndex }}
             >
               <BasePreviewCard.Popup
+                data-slot="hover-card"
                 data-tone-floating-popup="true"
                 data-tone-glass-host=""
                 data-tone-glass-surface="true"
@@ -104,6 +107,12 @@ export function ToneHoverCard({
                 <div className="tone-scrollbar relative z-10 max-h-[min(360px,calc(100dvh-96px))] overflow-y-auto overscroll-contain">
                   <ToneGlassSurfaceProvider tier="floating">{children}</ToneGlassSurfaceProvider>
                 </div>
+                {arrow && (
+                  <BasePreviewCard.Arrow
+                    aria-hidden="true"
+                    className="h-2 w-2 rotate-45 border-[var(--tone-border)] bg-[var(--tone-bg-popover)] data-[side=bottom]:top-[-5px] data-[side=bottom]:border-s data-[side=bottom]:border-t data-[side=left]:right-[-5px] data-[side=left]:border-e data-[side=left]:border-t data-[side=right]:left-[-5px] data-[side=right]:border-s data-[side=right]:border-b data-[side=top]:bottom-[-5px] data-[side=top]:border-e data-[side=top]:border-b"
+                  />
+                )}
               </BasePreviewCard.Popup>
             </BasePreviewCard.Positioner>
           </div>

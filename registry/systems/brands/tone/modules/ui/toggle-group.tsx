@@ -38,7 +38,7 @@ export interface ToneToggleGroupProps<T extends string = string> extends Omit<
   multiple?: boolean;
   orientation?: "horizontal" | "vertical";
   variant?: "default" | "outline";
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   sound?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
@@ -109,11 +109,13 @@ export function ToneToggleGroup<T extends string = string>({
   }, [disabled]);
 
   const itemSizeClass =
-    size === "sm"
-      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
-      : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)]"
-        : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]";
+    size === "xs"
+      ? "h-[calc(var(--tone-control-h-sm)-4px)] px-2.5 text-[length:var(--tone-text-sm)]"
+      : size === "sm"
+        ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
+        : size === "lg"
+          ? "h-[var(--tone-control-h-lg)] px-4.5 text-[length:var(--tone-text-base)]"
+          : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]";
 
   const hoverSpring = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const activeSpring = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
@@ -181,7 +183,7 @@ export function ToneToggleGroup<T extends string = string>({
                     transform: !reduced && isDown ? `scale(${TONE_PRESS.icon})` : undefined,
                   }}
                   className={toneCn(
-                    "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+                    "tone-focus tone-touch-target relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] focus-visible:z-10 data-[pressed]:text-[var(--tone-ink)]",
                     isDown
                       ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                       : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",

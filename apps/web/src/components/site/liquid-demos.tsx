@@ -344,10 +344,11 @@ function TabsDemo({ locale }: { locale: Locale }) {
         </ToneTabs>
       </div>
 
-      {/* Medium Size Liquid Glass Tabs */}
+      {/* Medium Size Fitted Liquid Glass Tabs */}
       <div className="w-full">
         <ToneTabs
           size="md"
+          fitted
           ariaLabel={t("设置分组", "Settings tabs")}
           value={settingsTab}
           onChange={setSettingsTab}

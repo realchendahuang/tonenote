@@ -10,6 +10,7 @@ import { useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 
 export type ToneStatusKind = "empty" | "404" | "403" | "500" | "offline" | "rate-limited";
+export type ToneStatusViewVariant = "default" | "compact" | "inline";
 
 export interface ToneStatusViewProps extends React.HTMLAttributes<HTMLDivElement> {
   status: ToneStatusKind;
@@ -21,10 +22,25 @@ export interface ToneStatusViewProps extends React.HTMLAttributes<HTMLDivElement
   illustration?: ToneEmptyIllustrationVariant | false;
   primaryAction?: { label: string; onClick: () => void; icon?: React.ReactNode };
   secondaryAction?: { label: string; onClick: () => void };
+  /** `default` centered full well · `compact` tighter vertical well · `inline` horizontal bar for embedded panels. */
+  variant?: ToneStatusViewVariant;
   compact?: boolean;
   locale?: ToneLocale;
   className?: string;
 }
+
+const STATUS_ICON_TONE: Record<ToneStatusKind, string> = {
+  empty: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]",
+  "404": "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]",
+  "403":
+    "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger)]",
+  "500":
+    "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger)]",
+  offline:
+    "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-warning)]",
+  "rate-limited":
+    "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-warning)]",
+};
 
 const STATUS_META: Record<
   ToneStatusKind,
@@ -97,6 +113,7 @@ export const ToneStatusView = React.forwardRef<HTMLDivElement, ToneStatusViewPro
       illustration,
       primaryAction,
       secondaryAction,
+      variant,
       compact = false,
       locale: localeProp,
       role: roleProp,
@@ -111,8 +128,13 @@ export const ToneStatusView = React.forwardRef<HTMLDivElement, ToneStatusViewPro
     const copyTimerRef = React.useRef<number | null>(null);
     const meta = STATUS_META[status];
     const IconComp = meta.icon;
+    const resolvedVariant: ToneStatusViewVariant = variant ?? (compact ? "compact" : "default");
+    const isCompact = resolvedVariant === "compact";
+    const isInline = resolvedVariant === "inline";
     const resolvedIllustration: ToneEmptyIllustrationVariant | null =
-      illustration === false ? null : (illustration ?? (compact ? null : meta.illustration));
+      isInline || illustration === false
+        ? null
+        : (illustration ?? (isCompact ? null : meta.illustration));
 
     React.useEffect(
       () => () => {
@@ -173,6 +195,93 @@ export const ToneStatusView = React.forwardRef<HTMLDivElement, ToneStatusViewPro
       }
     };
 
+    if (isInline) {
+      return (
+        <div
+          ref={ref}
+          role={resolvedRole}
+          aria-label={resolvedRole === "region" ? displayTitle : undefined}
+          data-slot="status-view"
+          data-status={status}
+          data-variant="inline"
+          style={{ fontFamily: "var(--tone-font-sans)", ...style }}
+          className={toneCn(
+            "tone-empty-well flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-start",
+            className
+          )}
+          {...rest}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div
+              key={status}
+              data-checked=""
+              className={toneCn(
+                "tone-mark-pop flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border shadow-[var(--tone-shadow-xs)]",
+                STATUS_ICON_TONE[status]
+              )}
+            >
+              <IconComp size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </div>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                {displayCode && (
+                  <span
+                    style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-xs)" }}
+                    className="tone-tabular shrink-0 font-medium text-[var(--tone-ink-muted)]"
+                  >
+                    {displayCode}
+                  </span>
+                )}
+                <h3 className="truncate text-[length:var(--tone-text-caption)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {displayTitle}
+                </h3>
+              </div>
+              {displayDesc && (
+                <p className="tone-wrap-phrase text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+                  {displayDesc}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {(traceId || primaryAction || secondaryAction) && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {traceId && (
+                <ToneButton
+                  variant="secondary"
+                  size="xs"
+                  onClick={copyTrace}
+                  className="tone-touch-target max-w-[200px]"
+                  style={{ fontFamily: "var(--tone-font-mono)" }}
+                  title={
+                    isZh ? `点击复制 Trace ID：${traceId}` : `Click to copy Trace ID: ${traceId}`
+                  }
+                >
+                  <span className="tone-tabular min-w-0 truncate">{traceId}</span>
+                  <ToneIconCopy
+                    size={12}
+                    active={copiedTrace}
+                    className={copiedTrace ? "shrink-0" : "shrink-0 text-[var(--tone-ink-muted)]"}
+                  />
+                </ToneButton>
+              )}
+              {secondaryAction && (
+                <ToneButton variant="secondary" size="sm" onClick={secondaryAction.onClick}>
+                  {secondaryAction.label}
+                </ToneButton>
+              )}
+              {primaryAction && (
+                <ToneButton variant="primary" size="sm" onClick={primaryAction.onClick}>
+                  {primaryAction.icon}
+                  <span>{primaryAction.label}</span>
+                </ToneButton>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div
         ref={ref}
@@ -180,21 +289,29 @@ export const ToneStatusView = React.forwardRef<HTMLDivElement, ToneStatusViewPro
         aria-label={resolvedRole === "region" ? displayTitle : undefined}
         data-slot="status-view"
         data-status={status}
+        data-variant={resolvedVariant}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
           "tone-empty-well flex flex-col items-center justify-center text-center",
-          compact ? "px-4 py-6" : "px-6 py-10",
+          isCompact ? "px-4 py-6" : "px-6 py-10",
           className
         )}
         {...rest}
       >
         {resolvedIllustration ? (
-          <div className="mb-3">
+          <div key={resolvedIllustration} className="tone-pop-in mb-3">
             <ToneEmptyIllustration variant={resolvedIllustration} />
           </div>
         ) : (
-          <div className="mb-2.5 flex h-9 w-9 shrink-0 items-center justify-center text-[var(--tone-ink-secondary)]">
-            <IconComp size={22} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <div
+            key={status}
+            data-checked=""
+            className={toneCn(
+              "tone-mark-pop mb-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border shadow-[var(--tone-shadow-xs)]",
+              STATUS_ICON_TONE[status]
+            )}
+          >
+            <IconComp size={20} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </div>
         )}
 
@@ -260,4 +377,5 @@ ToneStatusView.displayName = "ToneStatusView";
 
 export const StatusView = ToneStatusView;
 export type StatusKind = ToneStatusKind;
+export type StatusViewVariant = ToneStatusViewVariant;
 export type StatusViewProps = ToneStatusViewProps;
