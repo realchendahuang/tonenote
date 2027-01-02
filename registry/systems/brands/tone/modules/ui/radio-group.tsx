@@ -27,7 +27,8 @@ export interface ToneRadioGroupProps<T extends string = string> {
   onValueChange?: (val: T) => void;
   options: ReadonlyArray<ToneRadioOption<T>>;
   label?: string;
-  variant?: "list" | "cards";
+  /** `list` (alias `default`), bordered `cards` (alias `card`), or chip-like `pill`. */
+  variant?: "list" | "default" | "cards" | "card" | "pill";
   orientation?: "vertical" | "horizontal";
   ariaLabel?: string;
   "aria-label"?: string;
@@ -52,7 +53,7 @@ function ToneRadioGroupInner<T extends string = string>(
     onValueChange,
     options,
     label,
-    variant = "list",
+    variant: variantProp = "list",
     orientation = "vertical",
     ariaLabel,
     "aria-label": ariaLabelAttr,
@@ -71,6 +72,8 @@ function ToneRadioGroupInner<T extends string = string>(
   }: ToneRadioGroupProps<T>,
   forwardedRef: React.ForwardedRef<HTMLDivElement>
 ) {
+  const variant: "list" | "cards" | "pill" =
+    variantProp === "card" ? "cards" : variantProp === "default" ? "list" : variantProp;
   const locale = useToneLocale(localeProp);
   const isZh = isToneZhLocale(locale);
   const fieldCtx = useToneFieldContext();
@@ -149,9 +152,13 @@ function ToneRadioGroupInner<T extends string = string>(
             ? orientation === "horizontal"
               ? "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
               : "space-y-2"
-            : orientation === "horizontal"
-              ? "flex flex-wrap items-center gap-4"
-              : "space-y-2"
+            : variant === "pill"
+              ? orientation === "horizontal"
+                ? "flex flex-wrap items-center gap-2"
+                : "flex flex-col items-start gap-2"
+              : orientation === "horizontal"
+                ? "flex flex-wrap items-center gap-4"
+                : "space-y-2"
         )}
       >
         {options.map((opt) => {
@@ -234,6 +241,43 @@ function ToneRadioGroupInner<T extends string = string>(
             );
           }
 
+          if (variant === "pill") {
+            return (
+              <Radio.Root
+                key={opt.value}
+                value={opt.value}
+                disabled={itemDisabled}
+                render={<button type="button" />}
+                nativeButton={true}
+                className={toneCn(
+                  "tone-pressable tone-press-icon tone-focus inline-flex items-center gap-1.5 rounded-[var(--tone-radius-pill)] border px-3 py-1 text-start text-[length:var(--tone-text-caption)] font-medium transition-[background-color,border-color,color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                  hasError
+                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]"
+                    : checked
+                      ? "border-[var(--tone-accent-border)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+                  itemDisabled
+                    ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
+                    : "cursor-pointer"
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="tone-mark-pop h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent-solid)]"
+                />
+                {opt.icon && (
+                  <span className="inline-flex shrink-0 text-[var(--tone-ink-muted)]">
+                    {opt.icon}
+                  </span>
+                )}
+                <span>{opt.label}</span>
+                {opt.meta && (
+                  <span className="tone-tabular text-[var(--tone-ink-muted)]">{opt.meta}</span>
+                )}
+              </Radio.Root>
+            );
+          }
+
           return (
             <Radio.Root
               key={opt.value}
@@ -255,7 +299,7 @@ function ToneRadioGroupInner<T extends string = string>(
             >
               <span
                 className={toneCn(
-                  "tone-control-row-leading inline-flex h-[var(--tone-radio-size,16px)] w-[var(--tone-radio-size,16px)] shrink-0 items-center justify-center rounded-full border transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                  "tone-control-row-leading tone-check-box inline-flex h-[var(--tone-radio-size,16px)] w-[var(--tone-radio-size,16px)] shrink-0 items-center justify-center rounded-full border",
                   checked
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] shadow-[var(--tone-bevel-solid)]"
                     : hasError

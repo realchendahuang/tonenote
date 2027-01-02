@@ -149,7 +149,7 @@ function InputDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-md space-y-2.5 py-4">
+    <div className="w-full max-w-md space-y-3 py-4">
       <ToneLabel htmlFor={inputId}>{t("电子邮箱", "Email")}</ToneLabel>
       <div className="flex items-start gap-2.5">
         <div className="min-w-0 flex-1">
@@ -193,6 +193,19 @@ function InputDemo({ locale }: { locale: Locale }) {
         >
           {subscribed ? t("已订阅", "Subscribed") : t("订阅", "Subscribe")}
         </ToneButton>
+      </div>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        {(["soft", "ghost", "underline"] as const).map((surface) => (
+          <ToneInput
+            key={surface}
+            locale={locale}
+            surface={surface}
+            clearable
+            defaultValue={surface === "soft" ? ALDER_MEMBERS[1].email : undefined}
+            aria-label={t("电子邮箱", "Email")}
+            placeholder={t("电子邮箱", "Email")}
+          />
+        ))}
       </div>
     </div>
   );
@@ -302,16 +315,20 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
         label={t("记住此设备", "Remember this device")}
       />
       <ToneCheckbox
+        variant="card"
         checked={updates}
         onCheckedChange={setUpdates}
         label={t("自动同步", "Auto-sync")}
       />
-      <ToneCheckbox
-        checked={partial}
-        onCheckedChange={(next) => setPartial(next)}
-        label={t("文档同步", "Doc sync")}
-      />
-      <ToneCheckbox checked disabled label={t("已启用", "Enabled")} />
+      <div className="flex flex-wrap gap-2">
+        <ToneCheckbox
+          variant="pill"
+          checked={partial}
+          onCheckedChange={(next) => setPartial(next)}
+          label={t("文档同步", "Doc sync")}
+        />
+        <ToneCheckbox variant="pill" checked disabled label={t("已启用", "Enabled")} />
+      </div>
     </div>
   );
 }
@@ -353,6 +370,20 @@ function RadioGroupDemo({ locale }: { locale: Locale }) {
           { value: "system", label: t("跟随系统", "System") },
         ]}
       />
+      <ToneRadioGroup
+        className="mt-3"
+        value={val}
+        onValueChange={setVal}
+        variant="pill"
+        orientation="horizontal"
+        locale={locale}
+        ariaLabel={`${t("浅色", "Light")} / ${t("深色", "Dark")}`}
+        options={[
+          { value: "light", label: t("浅色", "Light") },
+          { value: "dark", label: t("深色", "Dark") },
+          { value: "system", label: t("跟随系统", "System") },
+        ]}
+      />
     </div>
   );
 }
@@ -377,6 +408,28 @@ function SwitchDemo({ locale }: { locale: Locale }) {
         label={t("自动同步", "Auto-sync")}
       />
       <ToneSwitch locale={locale} checked disabled label={t("静默模式", "Quiet")} />
+      <div className="flex items-center gap-4">
+        <ToneSwitch
+          locale={locale}
+          size="sm"
+          tone="success"
+          defaultChecked
+          aria-label={t("通知", "Notifications")}
+        />
+        <ToneSwitch
+          locale={locale}
+          tone="accent"
+          defaultChecked
+          aria-label={t("自动同步", "Auto-sync")}
+        />
+        <ToneSwitch
+          locale={locale}
+          size="lg"
+          tone="danger"
+          defaultChecked
+          aria-label={t("静默模式", "Quiet")}
+        />
+      </div>
     </div>
   );
 }
@@ -512,6 +565,18 @@ function SelectDemo({ locale }: { locale: Locale }) {
             label: t("禁用", "Disabled"),
             disabled: true,
           },
+        ]}
+      />
+      <ToneSelect
+        surface="soft"
+        locale={locale}
+        value={speed}
+        onValueChange={setSpeed}
+        ariaLabel={t("配送方式", "Delivery")}
+        options={[
+          { value: "standard", label: t("标准配送", "Standard") },
+          { value: "express", label: t("极速达", "Express") },
+          { value: "same-day", label: t("当日达", "Same day") },
         ]}
       />
     </div>
@@ -1113,10 +1178,11 @@ export function Example() {
       },
       {
         name: "surface",
-        type: '"default" | "ghost"',
+        type: '"default" | "ghost" | "soft" | "underline"',
         defaultValue: '"default"',
-        descriptionZh: "输入表面模式（默认微凹槽 .tone-field-surface 或无边框 ghost）。",
-        descriptionEn: "Field surface mode (default recessed surface or borderless ghost).",
+        descriptionZh: "输入表面：默认微凹槽、无边框 ghost、淡填充 soft 或底线 underline。",
+        descriptionEn:
+          "Field surface: recessed default, borderless ghost, tinted soft, or hairline underline.",
       },
       {
         name: "size",
@@ -1202,10 +1268,10 @@ export function Example() {
       },
       {
         name: "surface",
-        type: '"default" | "ghost"',
+        type: '"default" | "ghost" | "soft" | "underline"',
         defaultValue: '"default"',
-        descriptionZh: "文本域表面模式（默认微凹槽或无边框 ghost）。",
-        descriptionEn: "Textarea surface mode (default recessed surface or borderless ghost).",
+        descriptionZh: "文本域表面：默认微凹槽、ghost、soft 或 underline。",
+        descriptionEn: "Textarea surface: recessed default, ghost, soft, or underline.",
       },
       {
         name: "error",
@@ -1290,6 +1356,13 @@ export function Example() {
         descriptionZh: "选项文案。",
         descriptionEn: "Option label.",
       },
+      {
+        name: "variant",
+        type: '"default" | "soft" | "card" | "pill"',
+        defaultValue: '"default"',
+        descriptionZh: "带标签时的行表面：默认、淡填充、卡片或胶囊。",
+        descriptionEn: "Labeled row surface: default, soft, card, or pill.",
+      },
     ],
     renderDemo: (locale) => <CheckboxDemo locale={locale} />,
     renderThumbnail: () => <CheckboxThumb />,
@@ -1365,10 +1438,10 @@ export function Example() {
       },
       {
         name: "variant",
-        type: '"list" | "cards"',
+        type: '"list" | "cards" | "pill"',
         defaultValue: '"list"',
-        descriptionZh: "列表或卡片样式。",
-        descriptionEn: "List or cards layout.",
+        descriptionZh: "列表、卡片或胶囊样式。",
+        descriptionEn: "List, cards, or pill layout.",
       },
     ],
     renderDemo: (locale) => <RadioGroupDemo locale={locale} />,
@@ -1399,6 +1472,13 @@ export function Example() {
         type: "React.ReactNode",
         descriptionZh: "标签文案。",
         descriptionEn: "Label text.",
+      },
+      {
+        name: "tone",
+        type: '"accent" | "primary" | "success" | "danger"',
+        defaultValue: '"accent"',
+        descriptionZh: "开启态轨道色调。",
+        descriptionEn: "Checked track tone.",
       },
     ],
     renderDemo: (locale) => <SwitchDemo locale={locale} />,
@@ -1584,6 +1664,13 @@ export function Example() {
         defaultValue: '"md"',
         descriptionZh: "触发器尺寸阶梯（统一 .tone-field-surface）。",
         descriptionEn: "Trigger size scale on unified recessed field surface.",
+      },
+      {
+        name: "surface",
+        type: '"default" | "ghost" | "soft" | "underline"',
+        defaultValue: '"default"',
+        descriptionZh: "触发器表面：默认、ghost、soft 或 underline。",
+        descriptionEn: "Trigger surface: default, ghost, soft, or underline.",
       },
     ],
     renderDemo: (locale) => <SelectDemo locale={locale} />,

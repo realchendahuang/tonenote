@@ -61,6 +61,8 @@ export interface ToneKpiCardProps {
   appearance?: "default" | "hero";
   /** Optional card surface variant (`"default"` paper card or `"subtle"` nested fill). */
   variant?: ToneCardVariant;
+  /** Tighter padding + smaller figure for dense dashboard grids. */
+  compact?: boolean;
   animateNumber?: boolean;
   loading?: boolean;
   locale?: ToneLocale;
@@ -88,6 +90,7 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
     href,
     appearance = "default",
     variant = "default",
+    compact = false,
     animateNumber = true,
     loading = false,
     locale: localeProp,
@@ -96,6 +99,7 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
   ref
 ) {
   const locale = useToneLocale(localeProp);
+  const padClass = compact ? "p-3.5" : "p-[var(--tone-card-p)]";
   const isZh = isToneZhLocale(locale);
   const sparkId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const motionMode = useToneMotionMode();
@@ -180,7 +184,7 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
         role="status"
         aria-busy="true"
         aria-label={isZh ? `${label} 加载中` : `Loading ${label}`}
-        className={toneCn("space-y-3 p-[var(--tone-card-p)]", className)}
+        className={toneCn("space-y-3", padClass, className)}
       >
         <span className="sr-only">{isZh ? "加载中…" : "Loading…"}</span>
         <div className="flex items-center justify-between gap-2">
@@ -233,7 +237,7 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
                 className={toneCn(
                   "tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)] group-hover/kpi:text-[var(--tone-ink)] group-focus-visible/kpi:text-[var(--tone-ink)]",
                   !reduced &&
-                    "transition-transform duration-[var(--tone-dur-micro)] group-hover/kpi:translate-x-0.5 group-hover/kpi:-translate-y-0.5 rtl:group-hover/kpi:-translate-x-0.5"
+                    "transition-[translate,color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-spring-snappy)] group-hover/kpi:translate-x-0.5 group-hover/kpi:-translate-y-0.5 rtl:group-hover/kpi:-translate-x-0.5"
                 )}
               />
             )}
@@ -251,7 +255,9 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
               "block leading-none text-[var(--tone-ink)]",
               appearance === "hero"
                 ? "tone-telemetry-num text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)]"
-                : "text-[length:var(--tone-text-2xl)] font-semibold tracking-[var(--tone-tracking-display)]"
+                : compact
+                  ? "text-[length:var(--tone-text-xl)] font-semibold tracking-[var(--tone-tracking-display)]"
+                  : "text-[length:var(--tone-text-2xl)] font-semibold tracking-[var(--tone-tracking-display)]"
             )}
           >
             {animateNumber ? (
@@ -423,7 +429,8 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
         data-variant={variant}
         data-interactive="true"
         className={toneCn(
-          "tone-card group/kpi tone-focus tone-hover-card tone-pressable tone-press-card block min-w-0 cursor-pointer p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline",
+          "tone-card group/kpi tone-focus tone-hover-card tone-pressable tone-press-card block min-w-0 cursor-pointer text-[var(--tone-ink)] no-underline",
+          padClass,
           variant === "subtle" && "tone-card-subtle",
           className
         )}
@@ -444,7 +451,7 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
         tabIndex={0}
         onClick={onClick}
         onKeyDown={handleKeyDown}
-        className={toneCn("group/kpi tone-focus p-[var(--tone-card-p)]", className)}
+        className={toneCn("group/kpi tone-focus", padClass, className)}
       >
         {innerContent}
       </ToneCard>
@@ -456,7 +463,7 @@ export const ToneKpiCard = React.forwardRef<HTMLElement, ToneKpiCardProps>(funct
       ref={ref as React.Ref<HTMLDivElement>}
       variant={variant}
       data-slot="kpi-card"
-      className={toneCn("p-[var(--tone-card-p)]", className)}
+      className={toneCn(padClass, className)}
     >
       {innerContent}
     </ToneCard>

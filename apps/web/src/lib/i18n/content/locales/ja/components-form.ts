@@ -377,6 +377,16 @@ const dict: ContentDictionary = {
   Glass: "グラス",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>木曜日のリリース枠が確定しました。すべての<strong>エッジノード</strong>でリージョン順にロールアウトを実施します。</p>",
+  "Field surface: recessed default, borderless ghost, tinted soft, or hairline underline.":
+    "入力欄の表面：既定の凹み、枠なしの ghost、淡い塗りの soft、細い下線の underline。",
+  "Textarea surface: recessed default, ghost, soft, or underline.":
+    "テキストエリアの表面：既定の凹み、ghost、soft、underline。",
+  "Labeled row surface: default, soft, card, or pill.":
+    "ラベル付き行の表面：default、soft、card、pill。",
+  "List, cards, or pill layout.": "リスト、カード、またはピル形式のレイアウト。",
+  "Checked track tone.": "オン状態のトラックの色調。",
+  "Trigger surface: default, ghost, soft, or underline.":
+    "トリガーの表面：default、ghost、soft、underline。",
 };
 
 export default dict;

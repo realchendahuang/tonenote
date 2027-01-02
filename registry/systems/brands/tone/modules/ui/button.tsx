@@ -300,8 +300,8 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       )}
       <span
         className={toneCn(
-          "tone-btn-label relative z-10 inline-flex w-full min-w-0 items-center [justify-content:inherit] gap-[inherit]",
-          loading && "invisible"
+          "tone-btn-label relative z-10 inline-flex w-full min-w-0 items-center [justify-content:inherit] gap-[inherit] transition-opacity duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+          loading && "opacity-0"
         )}
       >
         {renderedChildren}
@@ -309,7 +309,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
       {loading && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          className="tone-pop-in pointer-events-none absolute inset-0 flex items-center justify-center"
         >
           <ToneSpinner
             size={

@@ -4,12 +4,17 @@ import { AlertCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { isImeComposing } from "../runtime";
-import { useToneFieldContext, useToneFormError } from "./field";
+import {
+  type ToneInputSurface,
+  toneFieldSurfaceClass,
+  useToneFieldContext,
+  useToneFormError,
+} from "./field";
 import { ToneCollapse } from "./presence";
 
 export interface ToneTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   size?: "sm" | "md" | "lg";
-  surface?: "default" | "ghost";
+  surface?: ToneInputSurface;
   showCount?: boolean;
   autoResize?: boolean;
   error?: string | boolean | null;
@@ -109,11 +114,8 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
               : size === "lg"
                 ? "min-h-[108px] px-3.5 py-2.5 sm:text-[length:var(--tone-text-base)]"
                 : "min-h-[84px] px-3 py-2 sm:text-[length:var(--tone-text-caption)]",
-            surface === "ghost"
-              ? hasError
-                ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
-                : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
-              : "tone-field-surface",
+            toneFieldSurfaceClass(surface, hasError),
+            surface === "underline" && "px-1",
             className
           )}
         />

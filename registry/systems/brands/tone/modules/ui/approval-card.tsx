@@ -150,7 +150,7 @@ export function ToneApprovalCard({
   return (
     <ToneCard
       className={toneCn(
-        "p-[var(--tone-card-p)] transition-colors duration-[var(--tone-dur-control)]",
+        "p-[var(--tone-card-p)] transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
         resolvedBorderClass,
         className
       )}
@@ -242,7 +242,11 @@ export function ToneApprovalCard({
           className="mt-3 space-y-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]"
         >
           {scope.map((line, i) => (
-            <li key={i} className="truncate">
+            <li
+              key={i}
+              style={{ "--tone-i": i } as React.CSSProperties}
+              className="tone-rise-in truncate"
+            >
               · {line}
             </li>
           ))}

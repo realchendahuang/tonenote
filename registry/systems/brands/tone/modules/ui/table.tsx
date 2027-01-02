@@ -219,7 +219,7 @@ export const ToneTableRow = React.forwardRef<
       ref={ref}
       data-slot="table-row"
       className={toneCn(
-        "transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] data-[state=selected]:bg-[var(--tone-bg-selected)]",
+        "transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] data-[state=selected]:bg-[var(--tone-bg-selected)]",
         className
       )}
       {...rest}
@@ -296,7 +296,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
             type="button"
             onClick={onSort}
             className={toneCn(
-              "tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]",
+              "tone-focus tone-press inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]",
               density !== "compact" && "tone-touch-target",
               inferredEnd && "flex-row-reverse"
             )}
@@ -308,8 +308,8 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
                 strokeWidth={TONE_ICON_STROKE}
                 absoluteStrokeWidth
                 className={toneCn(
-                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                  sortDirection === "desc" && "rotate-180"
+                  "transition-[rotate] duration-[var(--tone-dur-spring-snappy)] ease-[var(--tone-ease-spring-snappy)]",
+                  sortDirection === "desc" && "[rotate:180deg]"
                 )}
               />
             ) : (

@@ -501,9 +501,8 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             size={14}
             strokeWidth={TONE_ICON_STROKE}
             absoluteStrokeWidth
-            className={`ms-auto shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${
-              open ? "rotate-180" : ""
-            }`}
+            data-state={open ? "open" : "closed"}
+            className="tone-chevron ms-auto shrink-0 text-[var(--tone-ink-muted)]"
           />
         </>
       );

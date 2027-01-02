@@ -381,6 +381,16 @@ const dict: ContentDictionary = {
   Glass: "Verre",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>Fenêtre de déploiement verrouillée pour jeudi. Tous les <strong>nœuds Edge</strong> seront déployés par région.</p>",
+  "Field surface: recessed default, borderless ghost, tinted soft, or hairline underline.":
+    "Surface du champ : creux par défaut, ghost sans bordure, soft teinté ou underline en filet.",
+  "Textarea surface: recessed default, ghost, soft, or underline.":
+    "Surface du textarea : creux par défaut, ghost, soft ou underline.",
+  "Labeled row surface: default, soft, card, or pill.":
+    "Surface de la ligne avec libellé : default, soft, card ou pill.",
+  "List, cards, or pill layout.": "Disposition en liste, en cartes ou en pilules.",
+  "Checked track tone.": "Teinte du rail à l'état activé.",
+  "Trigger surface: default, ghost, soft, or underline.":
+    "Surface du déclencheur : default, ghost, soft ou underline.",
 };
 
 export default dict;

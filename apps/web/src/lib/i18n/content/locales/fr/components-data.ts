@@ -482,6 +482,9 @@ const dict: ContentDictionary = {
   "Checking sync...": "Vérification de la synchronisation...",
   "Service\u0000服务": "Service",
   "Healthy\u0000正常": "Normal",
+  "Frame: none, surface-gapped ring, or bordered.":
+    "Cadre : aucun, anneau espacé de la surface ou bordure.",
+  "Spinner style.": "Style du spinner.",
 };
 
 export default dict;

@@ -271,10 +271,8 @@ export function ToneToolTrace({
                       size={12}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
-                      className={toneCn(
-                        "text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)]",
-                        isStepExpanded && "rotate-180"
-                      )}
+                      data-state={isStepExpanded ? "open" : "closed"}
+                      className="tone-chevron text-[var(--tone-ink-faint)]"
                     />
                   )}
                 </span>

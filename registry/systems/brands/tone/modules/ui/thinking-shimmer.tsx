@@ -9,11 +9,14 @@ import { toneCn } from "../cn";
 export function ToneThinkingShimmer({
   text,
   elapsedSec,
+  active = true,
   className = "",
 }: {
   text: string;
   /** Optional elapsed reasoning duration in seconds rendered beside the status label. */
   elapsedSec?: number;
+  /** When `false` the label settles into static muted ink (reasoning finished). */
+  active?: boolean;
   className?: string;
 }) {
   const formattedElapsed =
@@ -26,9 +29,15 @@ export function ToneThinkingShimmer({
       role="status"
       aria-live="polite"
       data-slot="thinking-shimmer"
+      data-active={active}
       className={toneCn("inline-flex min-w-0 items-center gap-1.5", className)}
     >
-      <span className="tone-shimmer-text truncate text-[length:var(--tone-text-caption)] font-medium">
+      <span
+        className={toneCn(
+          "truncate text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)]",
+          active ? "tone-shimmer-text" : "text-[var(--tone-ink-muted)]"
+        )}
+      >
         {text}
       </span>
       {formattedElapsed && (

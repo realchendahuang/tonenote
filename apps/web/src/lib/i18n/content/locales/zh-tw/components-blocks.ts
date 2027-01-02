@@ -937,6 +937,8 @@ const dict: ContentDictionary = {
     "訊息正文（支援純文字或結構化 JSX 清單）。",
   "Optional timestamp string.": "選填時間戳記文字。",
   "Plain text copied by the inline copy button.": "啟用一鍵複製按鈕並指定要複製的純文字。",
+  "When false the shimmer settles into static muted ink.":
+    "為 false 時，微光會停止並回到靜態的柔和墨色。",
 };
 
 export default dict;

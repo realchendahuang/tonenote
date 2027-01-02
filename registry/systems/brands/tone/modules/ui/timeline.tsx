@@ -26,8 +26,14 @@ export interface ToneTimelineItem {
   tone?: "neutral" | "success" | "info" | "warning" | "destructive" | "danger" | "ai";
 }
 
+export type ToneTimelineVariant = "default" | "compact" | "card";
+
 export interface ToneTimelineProps extends React.HTMLAttributes<HTMLOListElement> {
   items: ReadonlyArray<ToneTimelineItem>;
+  /** `compact` tightens rhythm; `card` wraps each event in a hairline paper card. */
+  variant?: ToneTimelineVariant;
+  /** Marks the current event: connectors up to it fill with ink (spring-eased) and its node gains a calm halo. */
+  currentId?: string;
   /** Opt-in bounded stagger entrance on initial mount (<= 150ms cap; default `false` for calm first paint). */
   animateOnMount?: boolean;
   className?: string;
@@ -80,7 +86,13 @@ function resolveToneTimelineNode(tone: ToneTimelineItem["tone"]) {
   }
 }
 
-function renderTimelineItemContent(item: ToneTimelineItem, isLast: boolean) {
+function renderTimelineItemContent(
+  item: ToneTimelineItem,
+  isLast: boolean,
+  variant: ToneTimelineVariant,
+  filled: boolean,
+  isCurrent: boolean
+) {
   const node = resolveToneTimelineNode(item.tone);
   const DefaultIcon = node.Icon;
   const isDefaultNeutral = !item.tone || item.tone === "neutral";
@@ -89,8 +101,16 @@ function renderTimelineItemContent(item: ToneTimelineItem, isLast: boolean) {
       {!isLast && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute start-3 top-6 -bottom-3.5 w-px -translate-x-1/2 bg-[var(--tone-border)] rtl:translate-x-1/2"
-        />
+          className={toneCn(
+            "pointer-events-none absolute start-3 top-6 w-px -translate-x-1/2 overflow-hidden bg-[var(--tone-border)] rtl:translate-x-1/2",
+            variant === "compact" ? "-bottom-2" : "-bottom-3.5"
+          )}
+        >
+          <span
+            data-filled={filled || undefined}
+            className="block h-full w-full origin-top scale-y-0 bg-[var(--tone-ink-secondary)] transition-[scale] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] data-[filled=true]:scale-y-100"
+          />
+        </span>
       )}
       <span
         aria-hidden="true"
@@ -99,7 +119,10 @@ function renderTimelineItemContent(item: ToneTimelineItem, isLast: boolean) {
           borderColor: node.border,
           color: node.ink,
         }}
-        className="absolute start-0 top-0 z-10 flex h-6 w-6 items-center justify-center rounded-full border"
+        className={toneCn(
+          "absolute start-0 top-0 z-10 flex h-6 w-6 items-center justify-center rounded-full border transition-[box-shadow,border-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+          isCurrent && "shadow-[0_0_0_3px_var(--tone-bg-muted)]"
+        )}
       >
         {item.icon ? (
           item.icon
@@ -112,33 +135,44 @@ function renderTimelineItemContent(item: ToneTimelineItem, isLast: boolean) {
         )}
       </span>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-            {item.title}
+      <div
+        className={toneCn(
+          variant === "card" &&
+            "rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3 py-2.5 transition-[border-color] duration-[var(--tone-dur-control)] hover:border-[var(--tone-border)]"
+        )}
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+              {item.title}
+            </span>
+            {item.badge && <span className="inline-flex shrink-0">{item.badge}</span>}
           </span>
-          {item.badge && <span className="inline-flex shrink-0">{item.badge}</span>}
-        </span>
-        <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          {item.time}
-        </span>
-      </div>
-      {item.detail && (
-        <p className="mt-0.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
-          {item.detail}
-        </p>
-      )}
-      {item.meta && (
-        <div className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-          {item.meta}
+          <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+            {item.time}
+          </span>
         </div>
-      )}
+        {item.detail && (
+          <p className="mt-0.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
+            {item.detail}
+          </p>
+        )}
+        {item.meta && (
+          <div className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+            {item.meta}
+          </div>
+        )}
+      </div>
     </>
   );
 }
 
 export const ToneTimeline = React.forwardRef<HTMLOListElement, ToneTimelineProps>(
-  function ToneTimeline({ items, animateOnMount = false, className = "", ...rest }, ref) {
+  function ToneTimeline(
+    { items, variant = "default", currentId, animateOnMount = false, className = "", ...rest },
+    ref
+  ) {
+    const currentIdx = currentId ? items.findIndex((it) => it.id === currentId) : -1;
     const motionMode = useToneMotionMode();
     const reduced = motionMode !== "normal";
     const exitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
@@ -147,7 +181,12 @@ export const ToneTimeline = React.forwardRef<HTMLOListElement, ToneTimelineProps
       <ol
         ref={ref}
         data-slot="timeline"
-        className={toneCn("m-0 list-none space-y-3.5 p-0", className)}
+        data-variant={variant === "default" ? undefined : variant}
+        className={toneCn(
+          "m-0 list-none p-0",
+          variant === "compact" ? "space-y-2" : variant === "card" ? "space-y-3" : "space-y-3.5",
+          className
+        )}
         {...rest}
       >
         <AnimatePresence mode="popLayout" initial={animateOnMount}>
@@ -189,7 +228,13 @@ export const ToneTimeline = React.forwardRef<HTMLOListElement, ToneTimelineProps
               )}
               className="relative ps-8"
             >
-              {renderTimelineItemContent(item, idx === items.length - 1)}
+              {renderTimelineItemContent(
+                item,
+                idx === items.length - 1,
+                variant,
+                currentIdx >= 0 && idx < currentIdx,
+                idx === currentIdx
+              )}
             </motion.li>
           ))}
         </AnimatePresence>

@@ -476,6 +476,9 @@ const dict: ContentDictionary = {
   "Checking sync...": "同期状態を確認中...",
   "Service\u0000服务": "サービス",
   "Healthy\u0000正常": "正常",
+  "Frame: none, surface-gapped ring, or bordered.":
+    "フレーム：なし、サーフェス間隔のリング、または枠線付き。",
+  "Spinner style.": "スピナーのスタイル。",
 };
 
 export default dict;

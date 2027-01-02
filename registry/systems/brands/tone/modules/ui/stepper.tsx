@@ -26,10 +26,14 @@ export interface ToneStepperStep {
   disabled?: boolean;
 }
 
+export type ToneStepperVariant = "default" | "compact" | "card";
+
 export interface ToneStepperProps {
   steps: ReadonlyArray<ToneStepperStep>;
   currentIndex: number;
   orientation?: "horizontal" | "vertical";
+  /** `compact` shrinks badges and drops descriptions; `card` frames each step in a hairline paper chip. */
+  variant?: ToneStepperVariant;
   onStepClick?: (index: number) => void;
   ariaLabel?: string;
   locale?: ToneLocale;
@@ -44,6 +48,7 @@ export function ToneStepper({
   steps,
   currentIndex,
   orientation = "horizontal",
+  variant = "default",
   onStepClick,
   ariaLabel,
   locale: localeProp,
@@ -67,6 +72,9 @@ export function ToneStepper({
     return "pending";
   };
 
+  const compact = variant === "compact";
+  const cardVariant = variant === "card";
+
   const renderBadge = (status: ToneStepperStepStatus, idx: number) => (
     <motion.span
       layout={!reduced}
@@ -74,7 +82,8 @@ export function ToneStepper({
       transition={badgeSpringTx}
       aria-hidden={status === "done" || status === "error" ? undefined : true}
       className={toneCn(
-        "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[length:var(--tone-text-xs)] font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+        "tone-tabular flex shrink-0 items-center justify-center rounded-full border text-[length:var(--tone-text-xs)] font-semibold transition-[color,background-color,border-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+        compact ? "h-5 w-5" : "h-6 w-6",
         status === "done"
           ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
           : status === "active"
@@ -192,7 +201,7 @@ export function ToneStepper({
                       </span>
                     )}
                   </span>
-                  {step.description && (
+                  {step.description && !compact && (
                     <span className="mt-1 block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
                       {step.description}
                     </span>
@@ -226,10 +235,14 @@ export function ToneStepper({
               type="button"
               disabled={!clickable}
               aria-current={status === "active" ? "step" : undefined}
+              data-current={status === "active" ? "true" : undefined}
               onClick={() => clickable && onStepClick?.(idx)}
               className={toneCn(
-                "tone-focus group flex max-w-[200px] shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-start",
+                "tone-focus group flex max-w-[200px] shrink-0 items-start gap-2 rounded-[var(--tone-radius-md)] text-start transition-[background-color,border-color] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
+                cardVariant &&
+                  "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 data-[current=true]:border-[var(--tone-border-strong)] data-[current=true]:bg-[var(--tone-bg-subtle)]",
                 clickable ? "tone-touch-target cursor-pointer" : "cursor-default",
+                clickable && cardVariant && "hover:border-[var(--tone-border-hover)]",
                 step.disabled && "opacity-45"
               )}
             >
@@ -255,7 +268,7 @@ export function ToneStepper({
                     </span>
                   )}
                 </span>
-                {step.description && (
+                {step.description && !compact && (
                   <span className="mt-0.5 block text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
                     {step.description}
                   </span>
@@ -265,7 +278,11 @@ export function ToneStepper({
             {!isLast && (
               <div
                 aria-hidden="true"
-                className="mx-2.5 mt-3 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]"
+                data-slot="stepper-connector"
+                className={toneCn(
+                  "mx-2.5 h-[1.5px] min-w-[20px] flex-1 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-border)]",
+                  compact ? "mt-2.5" : cardVariant ? "mt-[18px]" : "mt-3"
+                )}
               >
                 <motion.div
                   initial={false}

@@ -362,6 +362,15 @@ const dict: ContentDictionary = {
   Glass: "玻璃",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>週四發布視窗已鎖定，所有<strong>邊緣節點</strong>將依區域分批完成灰度升級。</p>",
+  "Field surface: recessed default, borderless ghost, tinted soft, or hairline underline.":
+    "輸入框表面：預設凹槽、無邊框 ghost、淡填色 soft 或細底線 underline。",
+  "Textarea surface: recessed default, ghost, soft, or underline.":
+    "文字區域表面：預設凹槽、ghost、soft 或 underline。",
+  "Labeled row surface: default, soft, card, or pill.": "帶標籤列的表面：預設、soft、卡片或膠囊。",
+  "List, cards, or pill layout.": "清單、卡片或膠囊版面。",
+  "Checked track tone.": "開啟狀態的軌道色調。",
+  "Trigger surface: default, ghost, soft, or underline.":
+    "觸發器表面：預設、ghost、soft 或 underline。",
 };
 
 export default dict;

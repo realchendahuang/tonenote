@@ -2,12 +2,9 @@
 
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { ChevronDown, Minus, Plus } from "lucide-react";
-import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_INSTANT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { useToneMotionTransition } from "../runtime";
 
 export interface ToneAccordionItem {
   id: string;
@@ -46,7 +43,6 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
     },
     ref
   ) {
-    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY, TONE_INSTANT_TRANSITION);
     const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
     const isControlled = controlledValue !== undefined;
     const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
@@ -71,7 +67,8 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                 <BaseAccordion.Trigger
                   disabled={item.disabled}
                   className={toneCn(
-                    "tone-focus tone-pressable group flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2 py-[var(--tone-row-py)] text-start text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                    "tone-focus tone-pressable tone-chevron-host group flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-md)] py-[var(--tone-row-py)] text-start text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] [@media(hover:none),(pointer:coarse)]:min-h-[44px]",
+                    "px-2",
                     item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >
@@ -90,7 +87,10 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                       </span>
                     )}
                     {indicator === "plus" ? (
-                      <span className="inline-flex text-[var(--tone-ink-muted)]">
+                      <span
+                        key={isOpen ? "minus" : "plus"}
+                        className="tone-swap-in inline-flex text-[var(--tone-ink-muted)]"
+                      >
                         {isOpen ? (
                           <Minus size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                         ) : (
@@ -98,20 +98,20 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                         )}
                       </span>
                     ) : (
-                      <motion.span
-                        animate={{ rotate: isOpen ? 180 : 0 }}
-                        transition={chevronTx}
-                        className="inline-flex text-[var(--tone-ink-muted)]"
-                      >
+                      <span className="tone-chevron inline-flex text-[var(--tone-ink-muted)]">
                         <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      </motion.span>
+                      </span>
                     )}
                   </span>
                 </BaseAccordion.Trigger>
               </BaseAccordion.Header>
-              <BaseAccordion.Panel className="grid grid-rows-[1fr] overflow-hidden opacity-100 transition-[grid-template-rows,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)] data-[ending-style]:grid-rows-[0fr] data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--tone-dur-page-exit)] data-[ending-style]:ease-[var(--tone-ease-exit)] data-[starting-style]:grid-rows-[0fr] data-[starting-style]:opacity-0">
+              <BaseAccordion.Panel className="group/panel grid grid-rows-[1fr] overflow-hidden opacity-100 transition-[grid-template-rows,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)] data-[ending-style]:grid-rows-[0fr] data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--tone-dur-page-exit)] data-[ending-style]:ease-[var(--tone-ease-exit)] data-[starting-style]:grid-rows-[0fr] data-[starting-style]:opacity-0">
                 <div className="min-h-0 overflow-hidden">
-                  <div className="px-2 pb-3.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)]">
+                  <div
+                    className={toneCn(
+                      "px-2 pb-3.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-secondary)] transition-[translate] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)] group-data-[starting-style]/panel:translate-y-1 motion-reduce:transition-none motion-reduce:group-data-[starting-style]/panel:translate-y-0"
+                    )}
+                  >
                     {item.content}
                   </div>
                 </div>

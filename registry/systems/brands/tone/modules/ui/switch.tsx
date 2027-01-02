@@ -26,7 +26,7 @@ export interface ToneSwitchProps extends Omit<
   onCheckedChange?: (checked: boolean) => void;
   label?: React.ReactNode;
   description?: React.ReactNode;
-  tone?: "primary" | "accent";
+  tone?: "primary" | "accent" | "success" | "danger";
   size?: "sm" | "md" | "lg";
   labelPosition?: "end" | "start";
   disabled?: boolean;
@@ -242,7 +242,11 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           ? ({ "--tone-control-accent": "var(--tone-danger-solid)" } as React.CSSProperties)
           : tone === "primary"
             ? ({ "--tone-control-accent": "var(--tone-primary)" } as React.CSSProperties)
-            : undefined),
+            : tone === "success"
+              ? ({ "--tone-control-accent": "var(--tone-success-solid)" } as React.CSSProperties)
+              : tone === "danger"
+                ? ({ "--tone-control-accent": "var(--tone-danger-solid)" } as React.CSSProperties)
+                : undefined),
         ...style,
       }}
       className={toneCn(

@@ -553,7 +553,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                           setPanelView("days");
                         }}
                         className={toneCn(
-                          "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                          "tone-focus tone-pressable tone-press-icon tone-tabular cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium",
                           touch ? "h-11" : "h-9",
                           isCurrent
                             ? "bg-[var(--tone-accent-solid)] font-semibold text-[var(--tone-ink-on-accent)]"
@@ -583,7 +583,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                           setPanelView("months");
                         }}
                         className={toneCn(
-                          "tone-focus tone-tabular cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                          "tone-focus tone-pressable tone-press-icon tone-tabular cursor-pointer rounded-[var(--tone-radius-md)] text-[length:var(--tone-text-sm)] font-medium",
                           touch ? "h-11" : "h-9",
                           isCurrent
                             ? "bg-[var(--tone-accent-solid)] font-semibold text-[var(--tone-ink-on-accent)]"
@@ -696,7 +696,7 @@ export const ToneCalendar = React.forwardRef<HTMLDivElement, ToneCalendarProps>(
                                     onClick={() => selectIso(cell.iso)}
                                     onKeyDown={(e) => handleCellKeyDown(e, cell.iso)}
                                     className={toneCn(
-                                      "tone-tabular tone-focus relative flex w-full items-center justify-center font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                                      "tone-tabular tone-focus tone-pressable tone-press-icon relative flex w-full items-center justify-center font-medium",
                                       selected
                                         ? isRangeStart && hasRangeBand
                                           ? "rounded-s-[var(--tone-radius-sm)] rounded-e-none bg-[var(--tone-accent-solid)] font-semibold text-[var(--tone-ink-on-accent)]"

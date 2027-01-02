@@ -241,6 +241,19 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
           </div>
         ))}
       </div>
+      <div className="grid grid-cols-3 gap-2">
+        {(["ring", "dots", "bars"] as const).map((v) => (
+          <div
+            key={v}
+            className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] py-2.5"
+          >
+            <ToneSpinner size="md" variant={v} locale={locale} />
+            <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {v}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -811,6 +824,8 @@ export function Example() {
       <ToneSpinner size="sm" />
       <ToneSpinner size="md" />
       <ToneSpinner size="lg" />
+      <ToneSpinner variant="dots" />
+      <ToneSpinner variant="bars" />
     </div>
   );
 }`,
@@ -821,6 +836,13 @@ export function Example() {
         defaultValue: '"md"',
         descriptionZh: "指示器尺寸。",
         descriptionEn: "Spinner size.",
+      },
+      {
+        name: "variant",
+        type: '"ring" | "dots" | "bars"',
+        defaultValue: '"ring"',
+        descriptionZh: "指示器样式。",
+        descriptionEn: "Spinner style.",
       },
       {
         name: "label",

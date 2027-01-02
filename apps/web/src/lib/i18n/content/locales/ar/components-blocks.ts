@@ -962,6 +962,8 @@ const dict: ContentDictionary = {
   "Message body content (plain text or structured JSX).": "محتوى نص الرسالة (نص عادي أو JSX منظم).",
   "Optional timestamp string.": "سلسلة طابع زمني اختيارية.",
   "Plain text copied by the inline copy button.": "النص العادي الذي ينسخه زر النسخ المضمن.",
+  "When false the shimmer settles into static muted ink.":
+    "عند القيمة false يتوقف التلألؤ ويستقر على حبر خافت ثابت.",
 };
 
 export default dict;

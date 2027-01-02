@@ -63,6 +63,8 @@ export const ToneListGroup = React.forwardRef<HTMLDivElement, ToneListGroupProps
 ToneListGroup.displayName = "ToneListGroup";
 
 export type ToneListCellDensity = "compact" | "default" | "spacious";
+/** `default` edge-to-edge row; `inset` rounded hover pill inside a group; `card` standalone bordered card row. */
+export type ToneListCellVariant = "default" | "inset" | "card";
 
 export interface ToneListCellProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
@@ -79,6 +81,7 @@ export interface ToneListCellProps extends Omit<
   /** Allow multi-line wrapping for CJK/long titles & descriptions (default `false`). */
   wrap?: boolean;
   density?: ToneListCellDensity;
+  variant?: ToneListCellVariant;
   /** Render a trailing disclosure chevron (defaults to `true` when `onClick` or `href` is set). */
   showChevron?: boolean;
   /** Destructive red text styling (e.g. Sign out / Delete account). */
@@ -112,6 +115,7 @@ export const ToneListCell = React.forwardRef<HTMLDivElement, ToneListCellProps>(
       trailing,
       wrap = false,
       density = "default",
+      variant = "default",
       showChevron,
       destructive = false,
       disabled = false,
@@ -137,10 +141,16 @@ export const ToneListCell = React.forwardRef<HTMLDivElement, ToneListCellProps>(
     };
 
     const rowClass = toneCn(
-      "group/cell tone-tap-highlight-none relative flex w-full items-center gap-3 transition-colors duration-[var(--tone-dur-micro)]",
+      "group/cell tone-tap-highlight-none relative flex w-full items-center gap-3 transition-[background-color,border-color,box-shadow,translate] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
       CELL_DENSITY_CLASS[density],
+      variant === "inset" && "rounded-[var(--tone-radius-md)]",
+      variant === "card" &&
+        "tone-card rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
       interactive &&
-        "has-[>[data-slot=list-cell-action]:hover]:bg-[var(--tone-bg-hover)] has-[>[data-slot=list-cell-action]:active]:bg-[var(--tone-bg-active)]",
+        "tone-nudge-host has-[>[data-slot=list-cell-action]:hover]:bg-[var(--tone-bg-hover)] has-[>[data-slot=list-cell-action]:active]:bg-[var(--tone-bg-active)]",
+      interactive &&
+        variant === "card" &&
+        "tone-lift has-[>[data-slot=list-cell-action]:hover]:border-[var(--tone-border-hover)]",
       disabled && "cursor-not-allowed opacity-45",
       className
     );
@@ -150,6 +160,7 @@ export const ToneListCell = React.forwardRef<HTMLDivElement, ToneListCellProps>(
         ref={ref}
         data-slot="list-cell"
         data-density={density}
+        data-variant={variant === "default" ? undefined : variant}
         data-tone-list-cell="true"
         aria-disabled={disabled || undefined}
         className={rowClass}
@@ -245,7 +256,7 @@ export const ToneListCell = React.forwardRef<HTMLDivElement, ToneListCellProps>(
                   "tone-rtl-flip shrink-0 text-[var(--tone-ink-faint)]",
                   interactive &&
                     !disabled &&
-                    "transition-[color,transform] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-has-[>[data-slot=list-cell-action]:hover]/cell:translate-x-0.5 group-has-[>[data-slot=list-cell-action]:hover]/cell:text-[var(--tone-ink-secondary)] rtl:group-has-[>[data-slot=list-cell-action]:hover]/cell:-translate-x-0.5"
+                    "tone-nudge transition-colors group-has-[>[data-slot=list-cell-action]:hover]/cell:text-[var(--tone-ink-secondary)]"
                 )}
               />
             )}

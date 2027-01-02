@@ -129,7 +129,10 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
                       ? "flex items-baseline justify-between gap-4"
                       : "flex flex-col gap-1",
                     bordered &&
-                      toneCn("border-s border-t border-[var(--tone-border-subtle)]", cellPad)
+                      toneCn(
+                        "border-s border-t border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]",
+                        cellPad
+                      )
                   )}
                 >
                   <dt

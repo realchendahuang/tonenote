@@ -12,11 +12,15 @@ import {
   useToneLocale,
   useToneMotionMode,
 } from "../runtime";
-import { useToneFieldContext, useToneFormError } from "./field";
+import {
+  type ToneInputSurface,
+  toneFieldSurfaceClass,
+  useToneFieldContext,
+  useToneFormError,
+} from "./field";
 import { ToneCollapse } from "./presence";
 
 export type ToneInputSize = "sm" | "md" | "lg";
-export type ToneInputSurface = "default" | "ghost";
 
 export interface ToneInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   size?: ToneInputSize;
@@ -189,7 +193,10 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         {resolvedLeading && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute start-3.5 z-20 inline-flex items-center text-[var(--tone-ink-faint)]"
+            className={toneCn(
+              "pointer-events-none absolute z-20 inline-flex items-center text-[var(--tone-ink-faint)]",
+              surface === "underline" ? "start-1" : "start-3.5"
+            )}
           >
             {resolvedLeading}
           </span>
@@ -226,12 +233,16 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
               : size === "lg"
                 ? "h-[var(--tone-control-h-lg)] sm:text-[length:var(--tone-text-base)]"
                 : "h-[var(--tone-control-h-md)] sm:text-[length:var(--tone-text-caption)]",
-            surface === "ghost"
-              ? hasError
-                ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
-                : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
-              : "tone-field-surface",
-            resolvedLeading ? "ps-9" : size === "sm" ? "px-3" : "px-3.5",
+            toneFieldSurfaceClass(surface, hasError),
+            resolvedLeading
+              ? surface === "underline"
+                ? "ps-7"
+                : "ps-9"
+              : surface === "underline"
+                ? "px-1"
+                : size === "sm"
+                  ? "px-3"
+                  : "px-3.5",
             trailingSlotCount > 0 ? fallbackPaddingEndClass : "",
             className
           )}

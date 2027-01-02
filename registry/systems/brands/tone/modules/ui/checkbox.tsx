@@ -9,6 +9,8 @@ import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_OUT } from "../motion-
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 
+export type ToneCheckboxVariant = "default" | "soft" | "card" | "pill";
+
 export interface ToneCheckboxProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
   | "checked"
@@ -30,6 +32,8 @@ export interface ToneCheckboxProps extends Omit<
   description?: React.ReactNode;
   /** Physical checkbox size (`"sm"` 14px, `"md"` 16px default, `"lg"` 20px). */
   size?: "sm" | "md" | "lg";
+  /** Labeled row surface: bare `default`, tinted `soft`, bordered `card`, or chip-like `pill`. */
+  variant?: ToneCheckboxVariant;
   disabled?: boolean;
   haptic?: boolean;
   sound?: boolean;
@@ -130,6 +134,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       label,
       description,
       size = "md",
+      variant = "default",
       disabled: disabledProp,
       haptic = true,
       sound = true,
@@ -236,7 +241,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
           ...style,
         }}
         className={toneCn(
-          "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border",
+          "tone-focus tone-check-box tone-touch-target relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border",
           isActive
             ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
@@ -292,6 +297,31 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
         style={{ "--tone-control-size": boxSizeCss } as React.CSSProperties}
         className={toneCn(
           "tone-control-row select-none",
+          variant !== "default" &&
+            "transition-[background-color,border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+          variant === "soft" &&
+            toneCn(
+              "rounded-[var(--tone-radius-md)] px-2.5 py-1.5",
+              isActive ? "bg-[var(--tone-bg-selected)]" : "hover:bg-[var(--tone-bg-hover)]"
+            ),
+          variant === "card" &&
+            toneCn(
+              "w-full rounded-[var(--tone-radius-lg)] border px-3 py-2.5",
+              hasError
+                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
+                : isActive
+                  ? "border-[var(--tone-accent-border)] bg-[var(--tone-bg-selected)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]"
+            ),
+          variant === "pill" &&
+            toneCn(
+              "rounded-[var(--tone-radius-pill)] border px-3 py-1.5",
+              hasError
+                ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
+                : isActive
+                  ? "border-[var(--tone-accent-border)] bg-[var(--tone-bg-selected)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]"
+            ),
           effectiveDisabled
             ? "cursor-not-allowed opacity-[var(--tone-opacity-disabled,0.45)]"
             : "cursor-pointer",

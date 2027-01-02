@@ -983,6 +983,8 @@ const dict: ContentDictionary = {
   "Optional timestamp string.": "任意のタイムスタンプ文字列。",
   "Plain text copied by the inline copy button.":
     "インラインコピーボタンでコピーされるプレーンテキスト。",
+  "When false the shimmer settles into static muted ink.":
+    "リセット後、シマーが静的なミュートインクに落ち着きます。",
 };
 
 export default dict;

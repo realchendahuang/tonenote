@@ -855,6 +855,13 @@ export function Example() {
         descriptionZh: "在线状态角标。",
         descriptionEn: "Presence indicator.",
       },
+      {
+        name: "variant",
+        type: '"default" | "ring" | "bordered"',
+        defaultValue: '"default"',
+        descriptionZh: "头像外框：无 / 表面间隔光环 / 强调描边。",
+        descriptionEn: "Frame: none, surface-gapped ring, or bordered.",
+      },
     ],
     renderDemo: (locale) => {
       const tMeta = (zh: string, en: string) =>
@@ -862,7 +869,12 @@ export function Example() {
       const members = [ALDER_MEMBERS[0], ALDER_MEMBERS[1], ALDER_MEMBERS[3]];
       return (
         <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-          <div className="flex items-center justify-end pb-3">
+          <div className="flex items-center justify-between pb-3">
+            <div className="flex items-center gap-3">
+              <ToneAvatar name={tMeta(members[0].zh, members[0].en)} size="sm" variant="ring" />
+              <ToneAvatar name={tMeta(members[1].zh, members[1].en)} size="sm" variant="bordered" />
+              <ToneAvatar name={tMeta(members[2].zh, members[2].en)} size="sm" status="online" />
+            </div>
             <ToneAvatarGroup
               max={4}
               size="sm"

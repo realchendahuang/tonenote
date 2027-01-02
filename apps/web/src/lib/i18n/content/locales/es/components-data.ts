@@ -478,6 +478,9 @@ const dict: ContentDictionary = {
   "Checking sync...": "Comprobando sincronización...",
   "Service\u0000服务": "Servicio",
   "Healthy\u0000正常": "Operativo",
+  "Frame: none, surface-gapped ring, or bordered.":
+    "Marco: ninguno, anillo separado de la superficie o con borde.",
+  "Spinner style.": "Estilo del spinner.",
 };
 
 export default dict;

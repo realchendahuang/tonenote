@@ -25,6 +25,8 @@ export interface ToneChatMessageProps {
   /** Optional citations/sources slot rendered beneath assistant content. */
   citations?: React.ReactNode;
   timestamp?: string;
+  /** Assistant surface: `default` flows on the page; `bubble` frames the reply in a hairline paper card. */
+  variant?: "default" | "bubble";
   streaming?: boolean;
   /** Lifecycle status for aborted or failed generations. */
   status?: "normal" | "error" | "aborted";
@@ -46,6 +48,7 @@ export function ToneChatMessage({
   meta,
   citations,
   timestamp,
+  variant = "default",
   streaming = false,
   status = "normal",
   error,
@@ -124,7 +127,13 @@ export function ToneChatMessage({
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={enterTransition}
-      className={toneCn("space-y-2", className)}
+      data-variant={variant === "default" ? undefined : variant}
+      className={toneCn(
+        "space-y-2",
+        variant === "bubble" &&
+          "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-3",
+        className
+      )}
     >
       {(author || avatar) && (
         <div className="flex items-center gap-2 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">

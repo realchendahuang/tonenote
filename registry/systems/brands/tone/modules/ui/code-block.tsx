@@ -666,10 +666,8 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                 size={13}
                 strokeWidth={TONE_ICON_STROKE}
                 absoluteStrokeWidth
-                className={toneCn(
-                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                  expanded && "rotate-180"
-                )}
+                data-state={expanded ? "open" : "closed"}
+                className="tone-chevron"
               />
               <span>
                 {expanded

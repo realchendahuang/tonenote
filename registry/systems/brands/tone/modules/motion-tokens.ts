@@ -162,3 +162,88 @@ export function resolveToneTransition<T extends object = ToneTransition>(
   if (mode === "reduced") return (reducedOverride ?? TONE_REDUCED_TRANSITION) as unknown as T;
   return normal;
 }
+
+/* ==========================================================================
+ * Shared overlay / pop / stagger helpers (1:1 with CSS `.tone-popup-motion`, `.tone-dialog-motion`,
+ * `.tone-pop-in`, `.tone-rise-in`; all <= 250ms, compositor-only opacity + transform).
+ * ========================================================================== */
+
+/** Origin-aware overlay travel distance (px) — matches `.tone-popup-motion` 4px. */
+export const TONE_OVERLAY_TRAVEL = 4;
+/** Overlay enter/exit scale floor (>= 0.95 per TONE-MOT-001) — matches `.tone-popup-motion` 0.97 -> 1. */
+export const TONE_OVERLAY_SCALE = 0.97;
+/** Dialog rise distance (px) — matches `.tone-dialog-motion` 6px. */
+export const TONE_DIALOG_TRAVEL = 6;
+
+export type ToneOverlaySide = "top" | "bottom" | "left" | "right";
+
+export interface ToneOverlayMotionState {
+  opacity: number;
+  x?: number;
+  y?: number;
+  scale?: number;
+}
+
+/**
+ * Offset (px) an overlay starts from / exits toward: a popup placed on `side` of its anchor
+ * travels `travel` px toward the anchor (`bottom` popups rise from above, `top` popups sink from below).
+ */
+export function toneOverlayOffset(
+  side: ToneOverlaySide = "bottom",
+  travel: number = TONE_OVERLAY_TRAVEL
+): { x: number; y: number } {
+  switch (side) {
+    case "top":
+      return { x: 0, y: travel };
+    case "left":
+      return { x: travel, y: 0 };
+    case "right":
+      return { x: -travel, y: 0 };
+    default:
+      return { x: 0, y: -travel };
+  }
+}
+
+/**
+ * `initial` / `animate` / `exit` states for `motion/react` overlays, mode-aware:
+ * - `"normal"`  -> opacity + origin-aware 4px travel + 0.97 -> 1 (pair with `TONE_SPRING_SNAPPY` enter / `TONE_EXIT_TRANSITION` exit)
+ * - `"reduced"` -> opacity only (pair with `TONE_REDUCED_TRANSITION`)
+ * - `"instant"` -> opacity only (pair with `TONE_INSTANT_TRANSITION`)
+ */
+export function toneOverlayMotion(
+  side: ToneOverlaySide = "bottom",
+  mode: ToneMotionMode = "normal",
+  travel: number = TONE_OVERLAY_TRAVEL
+): {
+  initial: ToneOverlayMotionState;
+  animate: ToneOverlayMotionState;
+  exit: ToneOverlayMotionState;
+} {
+  if (mode !== "normal") {
+    return { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
+  }
+  const { x, y } = toneOverlayOffset(side, travel);
+  const hidden: ToneOverlayMotionState = { opacity: 0, x, y, scale: TONE_OVERLAY_SCALE };
+  return { initial: hidden, animate: { opacity: 1, x: 0, y: 0, scale: 1 }, exit: hidden };
+}
+
+/** Small-element pop (tags, clear buttons, digits, badges): opacity + 0.92 -> 1 (pair with `TONE_SPRING_SNAPPY`). */
+export function toneMarkMotion(mode: ToneMotionMode = "normal"): {
+  initial: ToneOverlayMotionState;
+  animate: ToneOverlayMotionState;
+  exit: ToneOverlayMotionState;
+} {
+  if (mode !== "normal") {
+    return { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
+  }
+  return {
+    initial: { opacity: 0, scale: 0.92 },
+    animate: { opacity: 1, scale: 1 },
+    exit: { opacity: 0, scale: 0.92 },
+  };
+}
+
+/** Inline style publishing the stagger index consumed by `.tone-rise-in` (step 30ms, total capped at 160ms in CSS). */
+export function toneStaggerStyle(index: number): Record<string, string | number> {
+  return { "--tone-i": Math.max(0, Math.floor(index)) };
+}

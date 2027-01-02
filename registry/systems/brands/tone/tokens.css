@@ -2532,15 +2532,58 @@ html::-webkit-scrollbar-thumb:hover {
 
 .tone-hover-card {
   transition:
+    translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
     border-color var(--tone-dur-control) var(--tone-ease-out),
     background-color var(--tone-dur-control) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
+/* Interactive cards compose hover + press: keep the spring press-release on transform (the bare
+ * .tone-hover-card rule above otherwise replaces .tone-pressable's transition list and snaps the release). */
+.tone-hover-card:is(.tone-press, .tone-pressable) {
+  transition:
+    transform var(--tone-dur-press-out) var(--tone-ease-press-release),
+    translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out),
+    opacity var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-hover-card:is(.tone-press, .tone-pressable):active:not(:disabled) {
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    translate var(--tone-dur-press-in) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out);
+}
+
+/* .tone-lift — generic 1px hover lift for any pressable surface (uses `translate`, composes with scale/transform press) */
+.tone-lift {
+  transition:
+    translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .tone-hover-card:hover {
+  .tone-lift:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]) {
+    translate: 0 -1px;
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
+  }
+
+  .tone-hover-card:hover {
+    translate: 0 -1px;
+    border-color: var(--tone-border-hover);
+    box-shadow: var(--tone-shadow-sm);
+  }
+
+  .tone-lift:active:not(:disabled),
+  .tone-hover-card:active:not(:disabled) {
+    translate: 0 0;
   }
 
   :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -2798,6 +2841,94 @@ html::-webkit-scrollbar-thumb:hover {
   transition:
     stroke-dashoffset var(--tone-dur-control) var(--tone-ease-out) 30ms,
     opacity var(--tone-dur-instant) ease;
+}
+
+/* .tone-check-box — press-detent for checkbox/radio/toggle boxes (scale 0.94 down, spring release) */
+.tone-check-box {
+  transition:
+    scale var(--tone-dur-press-out) var(--tone-ease-press-release),
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-check-box:active:not(:disabled):not([data-disabled="true"]):not([aria-disabled="true"]),
+:active:not(:disabled) > .tone-check-box:not([data-disabled="true"]) {
+  scale: 0.94;
+  transition-duration:
+    var(--tone-dur-press-in), var(--tone-dur-instant), var(--tone-dur-instant),
+    var(--tone-dur-instant);
+  transition-timing-function: var(--tone-ease-out);
+}
+
+/* .tone-mark-pop — checked mark (checkbox tick box, radio dot, indeterminate bar): spring 0.6 -> 1 + opacity.
+ * Works on the mark itself or any ancestor carrying the checked state; also pops when mounted already-checked. */
+.tone-mark-pop {
+  scale: 0.6;
+  opacity: 0;
+  transition:
+    scale var(--tone-dur-spring-snappy) var(--tone-ease-spring-tactile),
+    opacity var(--tone-dur-instant) var(--tone-ease-out);
+}
+
+.tone-mark-pop:is(
+  [data-checked],
+  [data-indeterminate],
+  [data-state="checked"],
+  [data-state="indeterminate"],
+  [aria-checked="true"],
+  [aria-checked="mixed"]
+),
+:is(
+    [data-checked],
+    [data-indeterminate],
+    [data-state="checked"],
+    [data-state="indeterminate"],
+    [aria-checked="true"],
+    [aria-checked="mixed"]
+  )
+  .tone-mark-pop {
+  scale: 1;
+  opacity: 1;
+
+  @starting-style {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-lift,
+  .tone-lift:hover,
+  .tone-hover-card:hover,
+  .tone-hover-card:active {
+    translate: none !important;
+  }
+
+  .tone-check-box,
+  .tone-check-box:active,
+  :active > .tone-check-box {
+    scale: none !important;
+  }
+
+  .tone-mark-pop {
+    scale: none !important;
+    transition: opacity 120ms ease !important;
+  }
+}
+
+[data-tone-motion="instant"] .tone-lift,
+[data-tone-motion="instant"] .tone-lift:hover,
+[data-tone-motion="instant"] .tone-hover-card:hover,
+[data-tone-motion="instant"] .tone-hover-card:active {
+  translate: none !important;
+}
+
+[data-tone-motion="instant"] .tone-check-box,
+[data-tone-motion="instant"] .tone-check-box:active,
+[data-tone-motion="instant"] :active > .tone-check-box,
+[data-tone-motion="instant"] .tone-mark-pop {
+  scale: none !important;
 }
 
 /* Shared Control-Row Alignment Primitive (Eliminates scattered items-start + mt-0.5 / pt-[3px] hacks) */
@@ -3323,11 +3454,11 @@ html::-webkit-scrollbar-thumb:hover {
   transform-origin: var(--transform-origin, var(--tone-popup-origin, center top));
   transition:
     opacity var(--tone-dur-control) var(--tone-ease-out),
-    transform var(--tone-dur-surface) var(--tone-ease-out);
+    transform var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy);
 
   @starting-style {
     opacity: 0;
-    transform: translate3d(0, -4px, 0) scale(0.95);
+    transform: translate3d(0, -4px, 0) scale(0.97);
   }
 }
 
@@ -3347,7 +3478,7 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-popup-motion[data-ending-style],
 .tone-popup-motion[data-state="closed"] {
   opacity: 0;
-  transform: translate3d(0, -4px, 0) scale(0.95);
+  transform: translate3d(0, -4px, 0) scale(0.97);
 }
 
 .tone-popup-motion[data-ending-style],
@@ -3360,19 +3491,19 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-popup-motion[data-side="top"][data-starting-style],
 .tone-popup-motion[data-side="top"][data-ending-style],
 .tone-popup-motion[data-side="top"][data-state="closed"] {
-  transform: translate3d(0, 4px, 0) scale(0.96);
+  transform: translate3d(0, 4px, 0) scale(0.97);
 }
 
 .tone-popup-motion[data-side="left"][data-starting-style],
 .tone-popup-motion[data-side="left"][data-ending-style],
 .tone-popup-motion[data-side="left"][data-state="closed"] {
-  transform: translate3d(4px, 0, 0) scale(0.96);
+  transform: translate3d(4px, 0, 0) scale(0.97);
 }
 
 .tone-popup-motion[data-side="right"][data-starting-style],
 .tone-popup-motion[data-side="right"][data-ending-style],
 .tone-popup-motion[data-side="right"][data-state="closed"] {
-  transform: translate3d(-4px, 0, 0) scale(0.96);
+  transform: translate3d(-4px, 0, 0) scale(0.97);
 }
 
 .tone-popup-motion[data-instant="delay"],
@@ -3420,23 +3551,23 @@ html::-webkit-scrollbar-thumb:hover {
   transform: translateX(-14px);
 }
 
-/* Critically-Damped Dialog Motion (200ms crisp architectural settle, zero toy bounce; fast 120ms exit) */
+/* Crisp Snappy-Spring Dialog Motion (240ms settle, 0.31% overshoot, 6px rise + 0.97 -> 1; fast 120ms exit) */
 .tone-dialog-motion {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    transform var(--tone-dur-press-out) var(--tone-ease-dialog-spring, var(--tone-ease-out)),
+    transform var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy),
     opacity var(--tone-dur-control) var(--tone-ease-out);
 
   @starting-style {
     opacity: 0;
-    transform: translate3d(0, 4px, 0) scale(0.97);
+    transform: translate3d(0, 6px, 0) scale(0.97);
   }
 }
 
 .tone-dialog-motion[data-starting-style] {
   opacity: 0;
-  transform: translate3d(0, 4px, 0) scale(0.97);
+  transform: translate3d(0, 6px, 0) scale(0.97);
 }
 
 .tone-dialog-motion[data-ending-style],
@@ -3474,6 +3605,14 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-collapse-inner {
   min-height: 0;
   overflow: hidden;
+  translate: 0 -4px;
+  transition: translate var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit);
+}
+
+.tone-collapse[data-open="true"] > .tone-collapse-inner,
+.tone-collapse[data-state="open"] > .tone-collapse-inner {
+  translate: 0 0;
+  transition: translate var(--tone-dur-page-enter, 180ms) var(--tone-ease-out);
 }
 
 /* Cohesive Tab Panel Optical Entrance (syncs smoothly with liquid glass pill handoff) */
@@ -3522,7 +3661,9 @@ html::-webkit-scrollbar-thumb:hover {
 [data-tone-indicator-animated="true"] > .tone-indicator,
 .tone-indicator[data-tone-indicator-animated="true"] {
   transition:
-    transform var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy),
+    width var(--tone-dur-control) var(--tone-ease-out),
+    height var(--tone-dur-control) var(--tone-ease-out),
     opacity var(--tone-dur-micro) var(--tone-ease-out);
 }
 
@@ -3706,6 +3847,177 @@ html::-webkit-scrollbar-thumb:hover {
 :root[data-tone-motion="instant"]::view-transition-old(tone-main),
 :root[data-tone-motion="instant"]::view-transition-new(tone-main) {
   animation: none !important;
+}
+
+/* ==========================================================================
+ * Shared Tactile & Motion Utility Contract v1 (opt-in, compositor-only, <= 250ms)
+ * Uses individual `translate` / `scale` / `rotate` properties so utilities never fight
+ * component `transform`, and `animation-fill-mode: backwards` so end states never stick.
+ * ========================================================================== */
+@keyframes tone-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes tone-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tone-swap-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+}
+
+@keyframes tone-soft-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+:root {
+  --tone-pop-origin: center;
+  --tone-i: 0;
+  --tone-stagger-step: 30ms;
+}
+
+/* .tone-pop-in — clear buttons, tags, chips, OTP digits, badges entering (spring 0.92 -> 1 + opacity) */
+.tone-pop-in {
+  animation: tone-pop-in var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy) backwards;
+  transform-origin: var(--tone-pop-origin, center);
+}
+
+/* .tone-rise-in — list rows, cards, menu items entering (4px rise + opacity); stagger via style={{"--tone-i": index}} (step 30ms, capped at 160ms) */
+.tone-rise-in {
+  animation: tone-rise-in var(--tone-dur-control) var(--tone-ease-out) backwards;
+  animation-delay: min(calc(var(--tone-i, 0) * var(--tone-stagger-step, 30ms)), 160ms);
+}
+
+/* .tone-swap-in — icon / label morph on loading|copied|state change; remount with a changing React `key` */
+.tone-swap-in {
+  animation: tone-swap-pop var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy) backwards;
+}
+
+/* .tone-chevron — spring rotation driven by open state on itself or on a `.tone-chevron-host` ancestor.
+ * Angle: --tone-chevron-open (default 180deg); data-tone-chevron="quarter" -> 90deg (mirrored in RTL). */
+.tone-chevron {
+  --tone-chevron-open: 180deg;
+  rotate: 0deg;
+  transition: rotate var(--tone-dur-spring-snappy) var(--tone-ease-spring-snappy);
+}
+
+.tone-chevron[data-tone-chevron="quarter"] {
+  --tone-chevron-open: 90deg;
+}
+
+[dir="rtl"] .tone-chevron[data-tone-chevron="quarter"] {
+  --tone-chevron-open: -90deg;
+}
+
+.tone-chevron:is(
+  [data-state="open"],
+  [data-open="true"],
+  [data-panel-open],
+  [data-popup-open],
+  [aria-expanded="true"]
+),
+.tone-chevron-host:is(
+    [data-state="open"],
+    [data-open="true"],
+    [data-panel-open],
+    [data-popup-open],
+    [aria-expanded="true"]
+  )
+  .tone-chevron {
+  rotate: var(--tone-chevron-open);
+}
+
+/* .tone-nudge-host > .tone-nudge — hover icon nudge (2px inline-end; data-tone-nudge="up|down" for vertical) */
+.tone-nudge {
+  transition: translate var(--tone-dur-control) var(--tone-ease-spring-snappy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"]) .tone-nudge {
+    translate: 2px 0;
+  }
+
+  [dir="rtl"] .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"]) .tone-nudge {
+    translate: -2px 0;
+  }
+
+  .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"])
+    .tone-nudge[data-tone-nudge="up"] {
+    translate: 0 -2px;
+  }
+
+  .tone-nudge-host:hover:not(:disabled):not([aria-disabled="true"])
+    .tone-nudge[data-tone-nudge="down"] {
+    translate: 0 2px;
+  }
+}
+
+/* Reduced motion (calm 120ms opacity only) & instant mode (true 0ms, no spatial travel) for every utility above */
+@media (prefers-reduced-motion: reduce) {
+  .tone-pop-in,
+  .tone-rise-in,
+  .tone-swap-in {
+    animation: tone-soft-fade 120ms ease-out backwards;
+  }
+
+  .tone-chevron,
+  .tone-nudge,
+  .tone-collapse-inner {
+    transition: none !important;
+  }
+
+  .tone-collapse-inner {
+    translate: none !important;
+  }
+
+  .tone-nudge-host:hover .tone-nudge {
+    translate: none !important;
+  }
+}
+
+[data-tone-motion="instant"] .tone-pop-in,
+[data-tone-motion="instant"] .tone-rise-in,
+[data-tone-motion="instant"] .tone-swap-in {
+  animation: none !important;
+}
+
+[data-tone-motion="instant"] .tone-chevron,
+[data-tone-motion="instant"] .tone-nudge,
+[data-tone-motion="instant"] .tone-collapse-inner {
+  transition: none !important;
+}
+
+[data-tone-motion="instant"] .tone-collapse-inner,
+[data-tone-motion="instant"] .tone-nudge-host:hover .tone-nudge {
+  translate: none !important;
 }
 
 /* ==========================================================================

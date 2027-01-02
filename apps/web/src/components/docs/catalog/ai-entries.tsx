@@ -2154,6 +2154,13 @@ export function Example() {
         descriptionEn: "Shimmering status text displayed during reasoning or generation.",
       },
       {
+        name: "active",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "为 false 时微光停止，文案回到静态灰。",
+        descriptionEn: "When false the shimmer settles into static muted ink.",
+      },
+      {
         name: "className",
         type: "string",
         descriptionZh: "附加类名。",
@@ -2163,6 +2170,10 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="flex flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-4">
         <ToneThinkingShimmer
+          text={`${resolveLocaleCopy(locale, "components-blocks", "思考中", "Thinking")}…`}
+        />
+        <ToneThinkingShimmer
+          elapsedSec={2.4}
           text={`${resolveLocaleCopy(locale, "components-blocks", "思考中", "Thinking")}…`}
         />
       </div>

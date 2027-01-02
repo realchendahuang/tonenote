@@ -520,10 +520,9 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                     size={13}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className={toneCn(
-                      "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                      isOpen ? "rotate-90" : "tone-rtl-flip"
-                    )}
+                    data-state={isOpen ? "open" : "closed"}
+                    data-tone-chevron="quarter"
+                    className="tone-chevron"
                   />
                 </span>
               ) : (
@@ -828,10 +827,8 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               size={14}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className={toneCn(
-                "pointer-events-none text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-                open && "rotate-180"
-              )}
+              data-state={open ? "open" : "closed"}
+              className="tone-chevron pointer-events-none text-[var(--tone-ink-muted)]"
             />
           </span>
         </div>
@@ -1459,10 +1456,8 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
               size={14}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className={toneCn(
-                "pointer-events-none text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-                open && "rotate-180"
-              )}
+              data-state={open ? "open" : "closed"}
+              className="tone-chevron pointer-events-none text-[var(--tone-ink-muted)]"
             />
           </span>
         </div>

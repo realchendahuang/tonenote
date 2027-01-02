@@ -975,6 +975,8 @@ const dict: ContentDictionary = {
     "메시지 본문 내용(일반 텍스트 또는 구조화된 JSX 목록).",
   "Optional timestamp string.": "선택적 타임스탬프 문자열.",
   "Plain text copied by the inline copy button.": "인라인 복사 버튼으로 복사되는 일반 텍스트.",
+  "When false the shimmer settles into static muted ink.":
+    "false이면 시머가 멈추고 정적인 뮤트 잉크로 표시됩니다.",
 };
 
 export default dict;

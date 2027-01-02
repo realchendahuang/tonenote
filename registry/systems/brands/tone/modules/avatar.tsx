@@ -192,6 +192,7 @@ function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
 }
 
 export type ToneAvatarShape = "circle" | "squircle";
+export type ToneAvatarVariant = "default" | "ring" | "bordered";
 
 export function ToneAvatar({
   ref,
@@ -205,6 +206,7 @@ export function ToneAvatar({
   locale: localeProp,
   showInitials = true,
   compactInitials,
+  variant = "default",
   className = "",
   ...rest
 }: Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -220,6 +222,8 @@ export function ToneAvatar({
   locale?: ToneLocale;
   showInitials?: boolean;
   compactInitials?: boolean;
+  /** `ring` adds a surface-gapped hairline halo; `bordered` a stronger 1.5px frame. */
+  variant?: ToneAvatarVariant;
   className?: string;
 }) {
   const resolvedLocale = useToneLocale(localeProp);
@@ -280,7 +284,18 @@ export function ToneAvatar({
     : null;
 
   return (
-    <span ref={ref} className={toneCn("relative inline-flex shrink-0", className)} {...rest}>
+    <span
+      ref={ref}
+      data-variant={variant === "default" ? undefined : variant}
+      className={toneCn(
+        "relative inline-flex shrink-0",
+        variant === "ring" &&
+          `${radiusClass} shadow-[0_0_0_2px_var(--tone-bg-surface),0_0_0_3px_var(--tone-border-strong)]`,
+        variant === "bordered" && `${radiusClass} shadow-[0_0_0_1.5px_var(--tone-border-strong)]`,
+        className
+      )}
+      {...rest}
+    >
       <BaseAvatar.Root
         data-tone-avatar="true"
         data-shape={shape}
@@ -322,9 +337,14 @@ export function ToneAvatar({
         <>
           <span
             aria-hidden="true"
-            style={{ backgroundColor: statusColor }}
-            className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-surface)] ${sizeConfig.dot}`}
-          />
+            data-status={status}
+            className={`tone-pop-in pointer-events-none absolute ${sizeConfig.dot}`}
+          >
+            <span
+              style={{ backgroundColor: statusColor }}
+              className="absolute inset-0 rounded-full ring-[1.5px] ring-[var(--tone-bg-surface)] transition-colors duration-[var(--tone-dur-control)]"
+            />
+          </span>
           <span className="sr-only">
             {statusLabel ??
               (
@@ -348,6 +368,7 @@ export function ToneAvatarGroup({
   size = "sm",
   shape = "circle",
   showInitials = true,
+  spread = true,
   className = "",
   ...rest
 }: Omit<React.HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -357,6 +378,8 @@ export function ToneAvatarGroup({
   size?: "xs" | "sm" | "md" | "lg";
   shape?: ToneAvatarShape;
   showInitials?: boolean;
+  /** Hover fans the stack open (margin spring); set `false` for a static stack. */
+  spread?: boolean;
   className?: string;
 }) {
   const shown = items.slice(0, max);
@@ -379,7 +402,12 @@ export function ToneAvatarGroup({
   return (
     <div
       ref={ref}
-      className={toneCn("inline-flex items-center [&>*+*]:-ms-1.5", className)}
+      className={toneCn(
+        "inline-flex items-center [&>*+*]:-ms-1.5",
+        spread &&
+          "[&>*+*]:transition-[margin-inline-start] [&>*+*]:duration-[var(--tone-dur-spring-snappy)] [&>*+*]:ease-[var(--tone-ease-spring-snappy)] hover:[&>*+*]:ms-0.5",
+        className
+      )}
       {...rest}
     >
       {shown.map((item, idx) => (
@@ -392,7 +420,7 @@ export function ToneAvatarGroup({
           shape={shape}
           compactInitials
           showInitials={item.showInitials ?? showInitials}
-          className={`${radiusClass} ring-2 ring-[var(--tone-bg-surface)] transition-transform duration-[var(--tone-dur-micro)] hover:z-10 motion-safe:hover:-translate-y-0.5`}
+          className={`${radiusClass} ring-2 ring-[var(--tone-bg-surface)] transition-[translate] duration-[var(--tone-dur-spring-snappy)] ease-[var(--tone-ease-spring-snappy)] hover:z-10 motion-safe:hover:-translate-y-0.5`}
         />
       ))}
       {extra > 0 && (

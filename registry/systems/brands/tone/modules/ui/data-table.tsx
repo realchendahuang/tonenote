@@ -916,10 +916,8 @@ function ToneDataTableInner<T extends RowData>(
                                 size={12}
                                 strokeWidth={TONE_ICON_STROKE}
                                 absoluteStrokeWidth
-                                className={toneCn(
-                                  "transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                                  sort.dir === "desc" && "rotate-180"
-                                )}
+                                data-state={sort.dir === "desc" ? "open" : "closed"}
+                                className="tone-chevron"
                               />
                             ) : (
                               <ArrowUpDown
@@ -1035,7 +1033,7 @@ function ToneDataTableInner<T extends RowData>(
                             : undefined
                         }
                         className={toneCn(
-                          "transition-colors duration-[var(--tone-dur-instant)]",
+                          "transition-colors duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
                           isSelected
                             ? "bg-[var(--tone-bg-selected)]"
                             : "hover:bg-[var(--tone-bg-hover)]",

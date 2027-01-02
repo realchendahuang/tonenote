@@ -461,6 +461,8 @@ const dict: ContentDictionary = {
   "Checking sync...": "檢查同步狀態…",
   "Service\u0000服务": "服務",
   "Healthy\u0000正常": "正常",
+  "Frame: none, surface-gapped ring, or bordered.": "外框：無、與表面留白的光環，或描邊。",
+  "Spinner style.": "載入指示器樣式。",
 };
 
 export default dict;

@@ -470,6 +470,9 @@ const dict: ContentDictionary = {
   "Checking sync...": "جارٍ التحقق من المزامنة...",
   "Service\u0000服务": "الخدمة",
   "Healthy\u0000正常": "سليم",
+  "Frame: none, surface-gapped ring, or bordered.":
+    "الإطار: بلا إطار، أو حلقة مفصولة عن السطح، أو بحدود.",
+  "Spinner style.": "نمط المؤشر الدوّار.",
 };
 
 export default dict;

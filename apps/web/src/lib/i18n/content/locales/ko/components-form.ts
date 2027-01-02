@@ -374,6 +374,16 @@ const dict: ContentDictionary = {
   Glass: "글래스",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>목요일 릴리스 일정이 확정되었습니다. 모든 <strong>엣지 노드</strong>가 리전별로 순차 배포됩니다.</p>",
+  "Field surface: recessed default, borderless ghost, tinted soft, or hairline underline.":
+    "입력 필드 표면: 기본 오목형, 테두리 없는 ghost, 옅은 채움 soft, 얇은 밑줄 underline.",
+  "Textarea surface: recessed default, ghost, soft, or underline.":
+    "텍스트 영역 표면: 기본 오목형, ghost, soft, underline.",
+  "Labeled row surface: default, soft, card, or pill.":
+    "라벨이 있는 행의 표면: default, soft, card, pill.",
+  "List, cards, or pill layout.": "목록, 카드 또는 필 레이아웃.",
+  "Checked track tone.": "켜짐 상태 트랙의 색조.",
+  "Trigger surface: default, ghost, soft, or underline.":
+    "트리거 표면: default, ghost, soft, underline.",
 };
 
 export default dict;

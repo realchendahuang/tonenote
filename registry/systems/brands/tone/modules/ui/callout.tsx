@@ -225,7 +225,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
                   aria-expanded={isOpen}
                   aria-controls={contentId}
                   onClick={toggleOpen}
-                  className="tone-focus tone-touch-target -mx-1 -my-0.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-start"
+                  className="tone-focus tone-chevron-host tone-touch-target -mx-1 -my-0.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-start"
                 >
                   <span
                     className={toneCn(
@@ -239,10 +239,7 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
                     size={14}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
-                    className={toneCn(
-                      "shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-                      isOpen && "rotate-180"
-                    )}
+                    className="tone-chevron shrink-0 text-[var(--tone-ink-muted)]"
                   />
                 </button>
               ) : (

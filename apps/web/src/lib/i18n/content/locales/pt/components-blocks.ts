@@ -988,6 +988,8 @@ const dict: ContentDictionary = {
   "Optional timestamp string.": "String de carimbo de data/hora opcional.",
   "Plain text copied by the inline copy button.":
     "Texto simples copiado pelo botão de cópia em linha.",
+  "When false the shimmer settles into static muted ink.":
+    "Quando false, o shimmer se acalma em tinta atenuada estática.",
 };
 
 export default dict;

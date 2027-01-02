@@ -20,7 +20,7 @@ import { ToneCollapse } from "./presence";
 
 export type ToneRatingSize = "sm" | "md" | "lg";
 export type ToneRatingShape = "star" | "circle";
-export type ToneRatingTone = "default" | "accent" | "warning";
+export type ToneRatingTone = "default" | "accent" | "warning" | "success" | "danger";
 
 export interface ToneRatingProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
@@ -64,6 +64,8 @@ const RATING_TONE_CLASS: Record<ToneRatingTone, string> = {
   default: "text-[var(--tone-ink)]",
   accent: "text-[var(--tone-accent)]",
   warning: "text-[var(--tone-warning)]",
+  success: "text-[var(--tone-success)]",
+  danger: "text-[var(--tone-danger)]",
 };
 
 function clampRatingScore(val: number, max: number, allowHalf: boolean): number {

@@ -264,7 +264,8 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           size={13}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className={`tone-field-trigger-trailing shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] ${open ? "rotate-180" : ""}`}
+          data-state={open ? "open" : "closed"}
+          className="tone-chevron tone-field-trigger-trailing shrink-0 text-[var(--tone-ink-muted)]"
         />
       </button>
     );

@@ -40,15 +40,58 @@
 
 .tone-hover-card {
   transition:
+    translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
     border-color var(--tone-dur-control) var(--tone-ease-out),
     background-color var(--tone-dur-control) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
+/* Interactive cards compose hover + press: keep the spring press-release on transform (the bare
+ * .tone-hover-card rule above otherwise replaces .tone-pressable's transition list and snaps the release). */
+.tone-hover-card:is(.tone-press, .tone-pressable) {
+  transition:
+    transform var(--tone-dur-press-out) var(--tone-ease-press-release),
+    translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out),
+    opacity var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-hover-card:is(.tone-press, .tone-pressable):active:not(:disabled) {
+  transition:
+    transform var(--tone-dur-press-in) var(--tone-ease-out),
+    translate var(--tone-dur-press-in) var(--tone-ease-out),
+    border-color var(--tone-dur-instant) var(--tone-ease-out),
+    background-color var(--tone-dur-instant) var(--tone-ease-out),
+    box-shadow var(--tone-dur-instant) var(--tone-ease-out);
+}
+
+/* .tone-lift — generic 1px hover lift for any pressable surface (uses `translate`, composes with scale/transform press) */
+.tone-lift {
+  transition:
+    translate var(--tone-dur-press-out) var(--tone-ease-spring-snappy),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .tone-hover-card:hover {
+  .tone-lift:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]) {
+    translate: 0 -1px;
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
+  }
+
+  .tone-hover-card:hover {
+    translate: 0 -1px;
+    border-color: var(--tone-border-hover);
+    box-shadow: var(--tone-shadow-sm);
+  }
+
+  .tone-lift:active:not(:disabled),
+  .tone-hover-card:active:not(:disabled) {
+    translate: 0 0;
   }
 
   :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
@@ -306,6 +349,94 @@
   transition:
     stroke-dashoffset var(--tone-dur-control) var(--tone-ease-out) 30ms,
     opacity var(--tone-dur-instant) ease;
+}
+
+/* .tone-check-box — press-detent for checkbox/radio/toggle boxes (scale 0.94 down, spring release) */
+.tone-check-box {
+  transition:
+    scale var(--tone-dur-press-out) var(--tone-ease-press-release),
+    background-color var(--tone-dur-micro) var(--tone-ease-out),
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-check-box:active:not(:disabled):not([data-disabled="true"]):not([aria-disabled="true"]),
+:active:not(:disabled) > .tone-check-box:not([data-disabled="true"]) {
+  scale: 0.94;
+  transition-duration:
+    var(--tone-dur-press-in), var(--tone-dur-instant), var(--tone-dur-instant),
+    var(--tone-dur-instant);
+  transition-timing-function: var(--tone-ease-out);
+}
+
+/* .tone-mark-pop — checked mark (checkbox tick box, radio dot, indeterminate bar): spring 0.6 -> 1 + opacity.
+ * Works on the mark itself or any ancestor carrying the checked state; also pops when mounted already-checked. */
+.tone-mark-pop {
+  scale: 0.6;
+  opacity: 0;
+  transition:
+    scale var(--tone-dur-spring-snappy) var(--tone-ease-spring-tactile),
+    opacity var(--tone-dur-instant) var(--tone-ease-out);
+}
+
+.tone-mark-pop:is(
+  [data-checked],
+  [data-indeterminate],
+  [data-state="checked"],
+  [data-state="indeterminate"],
+  [aria-checked="true"],
+  [aria-checked="mixed"]
+),
+:is(
+    [data-checked],
+    [data-indeterminate],
+    [data-state="checked"],
+    [data-state="indeterminate"],
+    [aria-checked="true"],
+    [aria-checked="mixed"]
+  )
+  .tone-mark-pop {
+  scale: 1;
+  opacity: 1;
+
+  @starting-style {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-lift,
+  .tone-lift:hover,
+  .tone-hover-card:hover,
+  .tone-hover-card:active {
+    translate: none !important;
+  }
+
+  .tone-check-box,
+  .tone-check-box:active,
+  :active > .tone-check-box {
+    scale: none !important;
+  }
+
+  .tone-mark-pop {
+    scale: none !important;
+    transition: opacity 120ms ease !important;
+  }
+}
+
+[data-tone-motion="instant"] .tone-lift,
+[data-tone-motion="instant"] .tone-lift:hover,
+[data-tone-motion="instant"] .tone-hover-card:hover,
+[data-tone-motion="instant"] .tone-hover-card:active {
+  translate: none !important;
+}
+
+[data-tone-motion="instant"] .tone-check-box,
+[data-tone-motion="instant"] .tone-check-box:active,
+[data-tone-motion="instant"] :active > .tone-check-box,
+[data-tone-motion="instant"] .tone-mark-pop {
+  scale: none !important;
 }
 
 /* Shared Control-Row Alignment Primitive (Eliminates scattered items-start + mt-0.5 / pt-[3px] hacks) */

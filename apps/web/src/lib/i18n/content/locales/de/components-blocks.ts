@@ -994,6 +994,8 @@ const dict: ContentDictionary = {
   "Optional timestamp string.": "Optionale Zeitstempel-Zeichenfolge.",
   "Plain text copied by the inline copy button.":
     "Klartext, der über die Inline-Kopierschaltfläche kopiert wird.",
+  "When false the shimmer settles into static muted ink.":
+    "Bei false kommt der Shimmer zur Ruhe und zeigt statische, gedämpfte Tinte.",
 };
 
 export default dict;

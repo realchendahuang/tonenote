@@ -262,7 +262,7 @@ export function TonePromptComposer({
           : undefined
       }
       className={toneCn(
-        "tone-card relative overflow-visible p-3.5 transition-[border-color,box-shadow,transform] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
+        "tone-card relative overflow-visible p-3.5 transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
         isDragOver && "border-[var(--tone-accent)] ring-1 ring-[var(--tone-ring)]",
         className
       )}

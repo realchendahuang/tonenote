@@ -418,3 +418,32 @@ export type FieldProps = ToneFieldProps;
 export type FieldLabelProps = ToneFieldLabelProps;
 export type FieldDescriptionProps = ToneFieldDescriptionProps;
 export type FieldErrorProps = ToneFieldErrorProps;
+
+export type ToneInputSurface = "default" | "ghost" | "soft" | "underline";
+
+const FIELD_SURFACE_MOTION =
+  "transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:opacity-[var(--tone-opacity-disabled,0.45)]";
+
+/**
+ * Shared surface recipe for text-like fields (`ToneInput`, `ToneTextarea`).
+ * `default` is the recessed `.tone-field-surface`; `ghost` is borderless until hover/focus;
+ * `soft` is a tinted fill that lifts to the surface on focus; `underline` is a hairline baseline.
+ */
+export function toneFieldSurfaceClass(surface: ToneInputSurface, hasError: boolean): string {
+  if (surface === "ghost") {
+    return hasError
+      ? `border border-[var(--tone-danger)] bg-transparent shadow-none ${FIELD_SURFACE_MOTION} focus:shadow-[var(--tone-shadow-danger-focus)]`
+      : `border border-transparent bg-transparent shadow-none ${FIELD_SURFACE_MOTION} hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]`;
+  }
+  if (surface === "soft") {
+    return hasError
+      ? `border border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)] shadow-none ${FIELD_SURFACE_MOTION} focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-danger-focus)]`
+      : `border border-transparent bg-[var(--tone-bg-subtle)] shadow-none ${FIELD_SURFACE_MOTION} hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]`;
+  }
+  if (surface === "underline") {
+    return hasError
+      ? `rounded-none border-0 border-b border-[var(--tone-danger)] bg-transparent shadow-none ${FIELD_SURFACE_MOTION} focus:shadow-[0_1px_0_0_var(--tone-danger)]`
+      : `rounded-none border-0 border-b border-[var(--tone-border-control)] bg-transparent shadow-none ${FIELD_SURFACE_MOTION} hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-control-accent)] focus:shadow-[0_1px_0_0_var(--tone-control-accent)]`;
+  }
+  return "tone-field-surface";
+}
