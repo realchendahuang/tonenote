@@ -8,17 +8,7 @@ import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence"
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import {
-  ArrowLeftRight,
-  ChevronRight,
-  Monitor,
-  Moon,
-  RotateCcw,
-  Search,
-  Smartphone,
-  Sun,
-  Zap,
-} from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import {
@@ -31,7 +21,7 @@ import {
   matchesComponentIndexQuery,
   type ComponentCatalogIndexEntry,
 } from "@/components/docs/catalog-index";
-import { SiteCodeBlock, SiteCopyButton } from "@/components/site/code";
+import { SiteCodeBlock } from "@/components/site/code";
 import {
   CONTENT_SIDEBAR_ASIDE,
   CONTENT_SIDEBAR_NAV,
@@ -860,104 +850,15 @@ export function DocPreviewFrame({
   children: React.ReactNode;
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
-  const [stageOverride, setStageOverride] = React.useState<"auto" | "light" | "dark">("auto");
-  const [previewViewport, setPreviewViewport] = React.useState<"desktop" | "mobile">("desktop");
-  const [previewRtl, setPreviewRtl] = React.useState(false);
-  const [previewMotion, setPreviewMotion] = React.useState<"normal" | "reduced" | "instant">(
-    "normal"
-  );
-  const [replayKey, setReplayKey] = React.useState(0);
-  const frameRef = React.useRef<HTMLDivElement | null>(null);
-  const [hostDark, setHostDark] = React.useState(false);
   const motionMode = useToneMotionMode();
   const fadeTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.micro,
     ease: TONE_EASE_OUT,
   });
 
-  const cyclePreviewMotion = () => {
-    setPreviewMotion((prev) =>
-      prev === "normal" ? "reduced" : prev === "reduced" ? "instant" : "normal"
-    );
-    setReplayKey((k) => k + 1);
-  };
-
-  const motionLabel =
-    previewMotion === "normal"
-      ? pickLocalized(locale, {
-          en: "Motion: Normal",
-          zh: "动效：标准",
-          "zh-tw": "動效：標準",
-          ja: "モーション: 標準",
-          ko: "모션: 기본",
-          fr: "Mouvement : Normal",
-          de: "Bewegung: Normal",
-          es: "Movimiento: Normal",
-          pt: "Movimento: Normal",
-          ar: "الحركة: عادية",
-        })
-      : previewMotion === "reduced"
-        ? pickLocalized(locale, {
-            en: "Motion: Reduced",
-            zh: "动效：减弱",
-            "zh-tw": "動效：減弱",
-            ja: "モーション: 低減",
-            ko: "모션: 축소",
-            fr: "Mouvement : Réduit",
-            de: "Bewegung: Reduziert",
-            es: "Movimiento: Reducido",
-            pt: "Movimento: Reduzido",
-            ar: "الحركة: مخففة",
-          })
-        : pickLocalized(locale, {
-            en: "Motion: Instant",
-            zh: "动效：瞬时",
-            "zh-tw": "動效：瞬時",
-            ja: "モーション: 即時",
-            ko: "모션: 즉시",
-            fr: "Mouvement : Instantané",
-            de: "Bewegung: Sofort",
-            es: "Movimiento: Instantáneo",
-            pt: "Movimento: Instantâneo",
-            ar: "الحركة: فورية",
-          });
-
-  React.useEffect(() => {
-    if (typeof document === "undefined") return;
-    const sync = () => {
-      const root = document.documentElement;
-      setHostDark(
-        root.classList.contains("dark") ||
-          root.getAttribute("data-tone-mode") === "dark" ||
-          root.getAttribute("data-theme") === "dark"
-      );
-    };
-    sync();
-    const obs = new MutationObserver(sync);
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "data-tone-mode", "data-theme"],
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  const effectiveDark = stageOverride === "auto" ? hostDark : stageOverride === "dark";
-  const isOverridden = stageOverride !== "auto" && effectiveDark !== hostDark;
-
-  const toggleStagePolarity = () => {
-    setStageOverride((prev) => {
-      const currDark = prev === "auto" ? hostDark : prev === "dark";
-      const nextDark = !currDark;
-      return nextDark === hostDark ? "auto" : nextDark ? "dark" : "light";
-    });
-  };
-
   return (
-    <div
-      ref={frameRef}
-      className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-    >
-      <div className="flex h-12 items-center justify-between gap-1.5 border-b border-[var(--tone-border)] px-3 sm:gap-2">
+    <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="flex h-12 items-center border-b border-[var(--tone-border)] px-3">
         <ToneSegmentedControl<"preview" | "code">
           ariaLabel={filename}
           size="sm"
@@ -996,197 +897,6 @@ export function DocPreviewFrame({
             },
           ]}
         />
-
-        {tab === "preview" ? (
-          <div className="tone-no-print flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <button
-              type="button"
-              onClick={() => setPreviewViewport((v) => (v === "desktop" ? "mobile" : "desktop"))}
-              aria-pressed={previewViewport === "mobile"}
-              aria-label={pickLocalized(locale, {
-                en:
-                  previewViewport === "mobile"
-                    ? "Switch to desktop width"
-                    : "Preview mobile width (390px)",
-                zh: previewViewport === "mobile" ? "切回桌面宽度" : "预览移动端宽度 (390px)",
-                "zh-tw": previewViewport === "mobile" ? "切回桌面寬度" : "預覽行動端寬度 (390px)",
-                ja: previewViewport === "mobile" ? "デスクトップ幅" : "モバイル幅 (390px)",
-                ko: previewViewport === "mobile" ? "데스크톱 너비" : "모바일 너비 (390px)",
-                fr: previewViewport === "mobile" ? "Largeur bureau" : "Largeur mobile (390px)",
-                de: previewViewport === "mobile" ? "Desktop-Breite" : "Mobilbreite (390px)",
-                es: previewViewport === "mobile" ? "Ancho escritorio" : "Ancho móvil (390px)",
-                pt: previewViewport === "mobile" ? "Largura desktop" : "Largura móvel (390px)",
-                ar: previewViewport === "mobile" ? "عرض سطح المكتب" : "عرض الجوال (390px)",
-              })}
-              title={
-                previewViewport === "mobile"
-                  ? pickLocalized(locale, {
-                      en: "Desktop width",
-                      zh: "桌面宽度",
-                      "zh-tw": "桌面寬度",
-                      ja: "デスクトップ",
-                      ko: "데스크톱",
-                      fr: "Bureau",
-                      de: "Desktop",
-                      es: "Escritorio",
-                      pt: "Desktop",
-                      ar: "سطح المكتب",
-                    })
-                  : pickLocalized(locale, {
-                      en: "Mobile 390px",
-                      zh: "移动端 390px",
-                      "zh-tw": "行動端 390px",
-                      ja: "モバイル 390px",
-                      ko: "모바일 390px",
-                      fr: "Mobile 390px",
-                      de: "Mobil 390px",
-                      es: "Móvil 390px",
-                      pt: "Móvil 390px",
-                      ar: "الجوال 390px",
-                    })
-              }
-              className={`tone-touch-target tone-focus tone-pressable tone-press-icon hidden size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:inline-flex ${
-                previewViewport === "mobile"
-                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              {previewViewport === "mobile" ? (
-                <Monitor
-                  aria-hidden="true"
-                  className="size-3.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-              ) : (
-                <Smartphone
-                  aria-hidden="true"
-                  className="size-3.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewRtl((v) => !v)}
-              aria-pressed={previewRtl}
-              aria-label={previewRtl ? "LTR" : "RTL"}
-              title={previewRtl ? "LTR" : "RTL"}
-              className={`tone-touch-target tone-focus tone-pressable tone-press-icon hidden size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:inline-flex ${
-                previewRtl
-                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              <ArrowLeftRight
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
-            </button>
-            <button
-              type="button"
-              onClick={cyclePreviewMotion}
-              aria-label={motionLabel}
-              title={motionLabel}
-              className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:size-7 ${
-                previewMotion !== "normal"
-                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              <Zap aria-hidden="true" className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            </button>
-            <SiteCopyButton text={code} locale={locale} className="size-9 sm:size-7" />
-            <button
-              type="button"
-              onClick={toggleStagePolarity}
-              aria-label={pickLocalized(locale, {
-                en: effectiveDark ? "Preview on light stage" : "Preview on dark stage",
-                zh: effectiveDark ? "切换浅色预览舞台" : "切换深色预览舞台",
-                "zh-tw": effectiveDark ? "切換淺色預覽舞台" : "切換深色預覽舞台",
-                ja: effectiveDark ? "ライトステージで表示" : "ダークステージで表示",
-                ko: effectiveDark ? "라이트 스테이지 미리보기" : "다크 스테이지 미리보기",
-                fr: effectiveDark ? "Aperçu sur fond clair" : "Aperçu sur fond sombre",
-                de: effectiveDark ? "Helle Bühnenvorschau" : "Dunkle Bühnenvorschau",
-                es: effectiveDark ? "Vista en fondo claro" : "Vista en fondo oscuro",
-                pt: effectiveDark ? "Prévia em fundo claro" : "Prévia em fundo escuro",
-                ar: effectiveDark ? "معاينة بخلفية فاتحة" : "معاينة بخلفية داكنة",
-              })}
-              title={pickLocalized(locale, {
-                en: effectiveDark ? "Light stage" : "Dark stage",
-                zh: effectiveDark ? "浅色舞台" : "深色舞台",
-                "zh-tw": effectiveDark ? "淺色舞台" : "深色舞台",
-                ja: effectiveDark ? "ライト" : "ダーク",
-                ko: effectiveDark ? "라이트" : "다크",
-                fr: effectiveDark ? "Clair" : "Sombre",
-                de: effectiveDark ? "Hell" : "Dunkel",
-                es: effectiveDark ? "Claro" : "Oscuro",
-                pt: effectiveDark ? "Claro" : "Escuro",
-                ar: effectiveDark ? "فاتح" : "داكن",
-              })}
-              className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:size-7 ${
-                isOverridden
-                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              {effectiveDark ? (
-                <Sun
-                  aria-hidden="true"
-                  className="size-3.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-              ) : (
-                <Moon
-                  aria-hidden="true"
-                  className="size-3.5"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setReplayKey((k) => k + 1)}
-              aria-label={pickLocalized(locale, {
-                en: "Reset preview state",
-                zh: "重置预览与重播动效",
-                "zh-tw": "重設預覽與重播動效",
-                ja: "プレビューをリセット",
-                ko: "미리보기 초기화",
-                fr: "Réinitialiser l'aperçu",
-                de: "Vorschau zurücksetzen",
-                es: "Reiniciar vista previa",
-                pt: "Redefinir prévia",
-                ar: "إعادة تعيين المعاينة",
-              })}
-              title={pickLocalized(locale, {
-                en: "Reset & replay",
-                zh: "重置并重播",
-                "zh-tw": "重設並重播",
-                ja: "リセット",
-                ko: "초기화",
-                fr: "Réinitialiser",
-                de: "Zurücksetzen",
-                es: "Reiniciar",
-                pt: "Redefinir",
-                ar: "إعادة تعيين",
-              })}
-              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:size-7"
-            >
-              <RotateCcw
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
-            </button>
-          </div>
-        ) : null}
       </div>
 
       <motion.div
@@ -1194,27 +904,13 @@ export function DocPreviewFrame({
         transition={fadeTransition}
         className={tab === "preview" ? "" : "hidden"}
       >
-        <div
-          key={replayKey}
-          dir={previewRtl ? "rtl" : undefined}
-          data-tone-mode={isOverridden ? (effectiveDark ? "dark" : "light") : undefined}
-          data-tone-motion={previewMotion === "normal" ? undefined : previewMotion}
-          className={isOverridden ? (effectiveDark ? "dark" : "light") : undefined}
+        <Stage
+          className={`min-h-[340px] has-[[role='tablist']]:items-start! has-[button[aria-expanded]:not([aria-haspopup])]:items-start! has-[details]:items-start! has-[>[data-bleed]]:px-0! ${
+            wide ? "p-3.5 sm:p-5 lg:p-6" : "p-3.5 sm:p-6 lg:p-8"
+          }`}
         >
-          <Stage
-            className={`min-h-[340px] has-[[role='tablist']]:items-start! has-[button[aria-expanded]:not([aria-haspopup])]:items-start! has-[details]:items-start! has-[>[data-bleed]]:px-0! ${
-              wide ? "p-3.5 sm:p-5 lg:p-6" : "p-3.5 sm:p-6 lg:p-8"
-            }`}
-          >
-            {previewViewport === "mobile" ? (
-              <div className="mx-auto w-full max-w-[390px] rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border)] p-4">
-                {children}
-              </div>
-            ) : (
-              children
-            )}
-          </Stage>
-        </div>
+          {children}
+        </Stage>
       </motion.div>
 
       {tab === "code" ? (

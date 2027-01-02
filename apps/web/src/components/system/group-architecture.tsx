@@ -1898,30 +1898,6 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                 </div>
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
-              {[
-                { label: "/r/tone/llms.txt", href: "/r/tone/llms.txt" },
-                { label: "/r/tone/contracts.json", href: "/r/tone/contracts.json" },
-                { label: "/packs/tone/DESIGN.md", href: "/packs/tone/DESIGN.md" },
-              ].map((ep) => (
-                <a
-                  key={ep.href}
-                  href={ep.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-accent-ink)]"
-                >
-                  <span>{ep.label}</span>
-                  <ExternalLink
-                    size={12}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
-                </a>
-              ))}
-            </div>
           </div>
         </div>
       </SystemStageFrame>
@@ -1942,7 +1918,6 @@ interface PlatformSpec {
   tabZh: string;
   tabEn: string;
   fileName: string;
-  endpoints: ReadonlyArray<{ labelZh: string; labelEn: string; href: string }>;
   snippet: string;
 }
 
@@ -1952,15 +1927,6 @@ const PLATFORM_SPECS: ReadonlyArray<PlatformSpec> = [
     tabZh: "Web · Tailwind",
     tabEn: "Web · Tailwind",
     fileName: "shadcn CLI + tokens.css",
-    endpoints: [
-      { labelZh: "Registry 清单", labelEn: "Registry Index", href: "/r/tone/registry.json" },
-      { labelZh: "基础 Token 包", labelEn: "Base Tokens", href: "/r/tone/base.json" },
-      {
-        labelZh: "预设主题包",
-        labelEn: "Theme Preset",
-        href: "/r/tone/themes/terracotta.json",
-      },
-    ],
     snippet: `# 1. Install L0 architectural tokens + Tailwind v4 bridge
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
 
@@ -1975,18 +1941,6 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
     tabZh: "iOS 26 · SwiftUI",
     tabEn: "iOS 26 · SwiftUI",
     fileName: "ToneTokens.swift · packages/native-swift",
-    endpoints: [
-      {
-        labelZh: "SwiftUI Token 文件",
-        labelEn: "SwiftUI Tokens",
-        href: "/r/tone/native/ToneTokens.swift",
-      },
-      {
-        labelZh: "SwiftPM GenUI 包",
-        labelEn: "SwiftPM GenUI Package",
-        href: "https://github.com/realchendahuang/tonenote/tree/main/packages/native-swift",
-      },
-    ],
     snippet: `import SwiftUI
 import ToneGenUI // packages/native-swift
 
@@ -2005,18 +1959,6 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     tabZh: "Android · Compose",
     tabEn: "Android · Compose",
     fileName: "ToneTheme.kt · packages/native-kotlin",
-    endpoints: [
-      {
-        labelZh: "Compose 主题文件",
-        labelEn: "Compose Theme",
-        href: "/r/tone/native/ToneTheme.kt",
-      },
-      {
-        labelZh: "Compose GenUI 包",
-        labelEn: "Compose GenUI Package",
-        href: "https://github.com/realchendahuang/tonenote/tree/main/packages/native-kotlin",
-      },
-    ],
     snippet: `package com.tone.ui.tokens
 
 import com.tone.ui.genui.compose.ToneSpecView // packages/native-kotlin
@@ -2037,14 +1979,6 @@ fun ToneActionCard(spec: ToneSpec) {
     tabZh: "微信小程序 · WXSS",
     tabEn: "WeChat Mini Program",
     fileName: "tone.wxss · packages/native-miniprogram",
-    endpoints: [
-      { labelZh: "小程序样式表", labelEn: "WXSS Styles", href: "/r/tone/native/tone.wxss" },
-      {
-        labelZh: "小程序 GenUI 包",
-        labelEn: "MiniProgram GenUI Package",
-        href: "https://github.com/realchendahuang/tonenote/tree/main/packages/native-miniprogram",
-      },
-    ],
     snippet: `/* app.wxss */
 @import "./styles/tone.wxss";
 
@@ -2063,15 +1997,6 @@ fun ToneActionCard(spec: ToneSpec) {
     tabZh: "DTCG · Figma",
     tabEn: "DTCG · Figma",
     fileName: "tokens.json · figma-variables.json",
-    endpoints: [
-      { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
-      {
-        labelZh: "Figma 变量文件",
-        labelEn: "Figma Variables",
-        href: "/packs/tone/figma-variables.json",
-      },
-      { labelZh: "审计规则目录", labelEn: "Audit Rule Catalog", href: "/r/tone/audit-rules.json" },
-    ],
     snippet: `{
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "color": {
@@ -2159,36 +2084,8 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame bare id="platform-delivery" label={t("跨端接入", "Delivery")}>
-        <div className="grid min-w-0 grid-cols-1 divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-          {/* Top: Direct Endpoint Links */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-            <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-              {t("直接访问", "Resources")}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {current.endpoints.map((ep) => (
-                <a
-                  key={ep.href}
-                  href={ep.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={ep.href}
-                  className="tone-touch-target tone-focus inline-flex max-w-full items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-border)] hover:bg-[var(--tone-accent-soft)] hover:text-[var(--tone-accent-ink)]"
-                >
-                  <span className="truncate">{t(ep.labelZh, ep.labelEn)}</span>
-                  <ExternalLink
-                    size={12}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                    className="shrink-0"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom: Real Tone Token Output Snippet (full-width so install URLs stay readable) */}
+        <div className="grid min-w-0 grid-cols-1 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+          {/* Real Tone Token Output Snippet (full-width so install URLs stay readable) */}
           <div className="flex min-w-0 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
               <span className="min-w-0 truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">

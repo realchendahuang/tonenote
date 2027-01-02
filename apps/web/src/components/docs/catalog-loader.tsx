@@ -3,9 +3,6 @@ import type { ComponentDocEntry } from "@/components/docs/catalog/types";
 
 export { LiveTileStage } from "@/components/docs/live-tile-stage";
 
-export const CATALOG_META_PILL_CLS =
-  "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
-
 const catalogChunkCache = new Map<CatalogChunkId, Promise<readonly ComponentDocEntry[]>>();
 export const resolvedCatalogChunks = new Map<CatalogChunkId, readonly ComponentDocEntry[]>();
 export const resolvedCatalogBySlug = new Map<string, ComponentDocEntry>();

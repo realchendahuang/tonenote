@@ -404,22 +404,6 @@ export function SiteInstallCommand({
             />
           ) : null}
 
-          {!showFrameworkTabs && componentSlug ? (
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-              <span className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                {t("React 19 · Registry", "React 19 · Registry")}
-              </span>
-              <a
-                href={registryUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-focus inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] px-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                {t("JSON 源码", "JSON")}
-              </a>
-            </span>
-          ) : null}
-
           {isTerminalCmd ? (
             <ToneSegmentedControl<PackageManager>
               ariaLabel={t("包管理器", "Package manager")}

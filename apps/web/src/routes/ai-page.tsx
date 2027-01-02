@@ -12,7 +12,6 @@ import {
   CONTENT_SIDEBAR_NAV,
   CONTENT_SIDEBAR_ROW,
   ContentPageHeader,
-  ContentResetButton,
   ContentShell,
   ContentStickyBar,
 } from "@/components/site/content-shell";
@@ -1227,13 +1226,7 @@ export function AiPage() {
       <article className={CONTENT_OVERVIEW_COL}>
         <ContentPageHeader title={t("AI", "For AI")} />
 
-        <ContentStickyBar
-          trailing={
-            selectedGroup !== "all" ? (
-              <ContentResetButton locale={locale} onClick={() => handleGroupChange("all")} />
-            ) : null
-          }
-        >
+        <ContentStickyBar>
           <ToneSegmentedControl<PromptFilter>
             ariaLabel={t("筛选指令分类", "Filter prompt category")}
             size="sm"

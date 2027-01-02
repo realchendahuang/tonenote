@@ -54,10 +54,6 @@ function InlineText({ text }: { text: string }) {
 export type ComparisonTrack = "design-system" | "genui";
 
 const VERIFIED_DATE = "2026-12-16";
-const GITHUB_DESIGN_SYSTEM_URL =
-  "https://github.com/realchendahuang/tonenote/blob/main/docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md";
-const GITHUB_GENUI_URL =
-  "https://github.com/realchendahuang/tonenote/blob/main/docs/comparisons/tone-ui-vs-openui-json-render-a2ui-ag-ui.md";
 
 interface OfficialLink {
   readonly label: string;
@@ -93,8 +89,6 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
   const chooseItems = isGenui ? GENUI_CHOOSE : DESIGN_SYSTEM_CHOOSE;
   const avoidItems = isGenui ? GENUI_AVOID : DESIGN_SYSTEM_AVOID;
   const officialRefs = isGenui ? GENUI_REFS : DESIGN_SYSTEM_REFS;
-  const markdownHref = isGenui ? "/r/tone/comparisons-genui.md" : "/r/tone/comparisons.md";
-  const githubHref = isGenui ? GITHUB_GENUI_URL : GITHUB_DESIGN_SYSTEM_URL;
 
   const designSystemLabel = t("u.tabDs");
   const genuiLabel = t("u.tabGenui");
@@ -471,7 +465,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
             </div>
           </section>
 
-          {/* 4. Quiet Footer: Verified Date, Disclosure, Official Refs & Markdown */}
+          {/* 4. Quiet Footer: Verified Date, Disclosure & Official Refs */}
           <footer className="tone-tabular space-y-2 border-t border-[var(--tone-border-subtle)] pt-5 text-[length:var(--tone-text-caption)] leading-[1.6] text-[var(--tone-ink-muted)]">
             <p>{t("u.footer", { VERIFIED_DATE })}</p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
@@ -486,26 +480,6 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                   {ref.label}
                 </a>
               ))}
-              <span aria-hidden="true" className="text-[var(--tone-border-strong)] select-none">
-                ·
-              </span>
-              <a
-                href={markdownHref}
-                target="_blank"
-                rel="noreferrer"
-                title={markdownHref}
-                className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
-              >
-                Markdown
-              </a>
-              <a
-                href={githubHref}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
-              >
-                GitHub
-              </a>
             </div>
           </footer>
         </div>

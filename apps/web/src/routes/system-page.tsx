@@ -1,7 +1,6 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
-import { findComponentIndexEntry } from "@/components/docs/catalog-index";
 import {
   CONTENT_DETAIL_COL,
   ContentDetailHeader,
@@ -21,12 +20,9 @@ import {
   type SystemTopic,
 } from "@/components/system/system-topics";
 import { useHashScrollSync } from "@/lib/deep-link";
-import { getSiteMessages } from "@/lib/i18n";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import {
-  getLocalizedAiRoute,
   getLocalizedComponentsRoute,
-  getLocalizedPatternDetailRoute,
   getLocalizedSystemRoute,
   getLocalizedSystemTopicRoute,
 } from "@/lib/locale-url";
@@ -253,8 +249,6 @@ function shouldSyncDocumentTitle(): boolean {
 export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactElement {
   const { locale } = useGallery();
   const t = useLocaleCopy("system-meta", locale);
-  const tCatalog = useLocaleCopy("components-meta", locale);
-  const messages = getSiteMessages(locale);
 
   const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
   const topic = React.useMemo(
@@ -343,51 +337,6 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
             </>
           )}
         </article>
-
-        {topic.related?.length ? (
-          <nav
-            aria-label={t("关联内容", "Related")}
-            className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-6"
-          >
-            <span className="me-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-              {t("关联", "Related")}
-            </span>
-            {topic.related.map((link) => {
-              const linkCls =
-                "tone-card tone-focus tone-touch-target inline-flex min-h-[34px] cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-[transform,translate,scale,border-color,color,box-shadow] duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)] select-none hover:-translate-y-0.5 hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] hover:shadow-[var(--tone-shadow-sm)] active:translate-y-0 active:scale-[var(--tone-press-scale-card)] active:duration-[var(--tone-dur-press-in)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
-              if (link.kind === "ai") {
-                return (
-                  <PlainLink key="ai" to={getLocalizedAiRoute(locale)} className={linkCls}>
-                    {messages.nav.ai}
-                  </PlainLink>
-                );
-              }
-              const entry = findComponentIndexEntry(link.slug);
-              const label = entry ? tCatalog(entry.nameZh, entry.name) : link.slug;
-              if (link.kind === "pattern") {
-                return (
-                  <PlainLink
-                    key={`pattern:${link.slug}`}
-                    to={getLocalizedPatternDetailRoute(locale)}
-                    params={{ name: link.slug }}
-                    className={linkCls}
-                  >
-                    {label}
-                  </PlainLink>
-                );
-              }
-              return (
-                <PlainLink
-                  key={`component:${link.slug}`}
-                  to={getLocalizedComponentsRoute(locale) + `/${link.slug}`}
-                  className={linkCls}
-                >
-                  {label}
-                </PlainLink>
-              );
-            })}
-          </nav>
-        ) : null}
 
         <ContentPrevNextNav
           ariaLabel={t("上下翻页", "Pagination")}
