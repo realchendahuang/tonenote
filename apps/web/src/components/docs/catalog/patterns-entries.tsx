@@ -34,6 +34,17 @@ import {
   ALDER_TIMESTAMPS,
   alderMemberName,
 } from "./demo-universe";
+import {
+  ActivityFeedThumb,
+  ApiKeyListThumb,
+  KanbanBoardThumb,
+  MasterDetailThumb,
+  NotificationCenterThumb,
+  PermissionMatrixThumb,
+  PricingTableThumb,
+  PropertyInspectorThumb,
+  ShortcutRecorderThumb,
+} from "./thumbnails/ai-editorial-thumbs";
 import type { ComponentDocEntry } from "./types";
 
 function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
@@ -68,37 +79,6 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
           className="w-44"
         />
       </div>
-    </div>
-  );
-}
-
-function ShortcutRecorderThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-blocks", locale);
-  const [binding, setBinding] = React.useState("mod+k");
-  const [conflictKey, setConflictKey] = React.useState<string | null>(null);
-  const conflictTarget = "mod+shift+i";
-
-  return (
-    <div className="w-full max-w-[236px] space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
-      <div className="flex items-center justify-between gap-2 text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="font-medium text-[var(--tone-ink)]">
-          {t("命令面板", "Command palette")}
-        </span>
-        <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
-          {conflictKey ? t("冲突", "Conflict") : "⌘⇧I"}
-        </span>
-      </div>
-      <ToneShortcutRecorder
-        value={binding}
-        onChange={(next) => {
-          setConflictKey(null);
-          setBinding(next);
-        }}
-        conflictKeys={[conflictTarget]}
-        onConflict={(keys) => setConflictKey(keys)}
-        locale={locale}
-        className="w-full"
-      />
     </div>
   );
 }
@@ -1038,7 +1018,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ShortcutRecorderDemo locale={locale} />,
-    renderThumbnail: (locale) => <ShortcutRecorderThumb locale={locale} />,
+    renderThumbnail: () => <ShortcutRecorderThumb />,
   },
   {
     slug: "property-inspector",
@@ -1107,6 +1087,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
+    renderThumbnail: () => <PropertyInspectorThumb />,
   },
   {
     slug: "master-detail",
@@ -1167,6 +1148,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
+    renderThumbnail: () => <MasterDetailThumb />,
   },
   {
     slug: "notification-center",
@@ -1221,6 +1203,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <NotificationCenterDemo locale={locale} />,
+    renderThumbnail: () => <NotificationCenterThumb />,
   },
   {
     slug: "activity-feed",
@@ -1272,6 +1255,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
+    renderThumbnail: () => <ActivityFeedThumb />,
   },
   {
     slug: "kanban-board",
@@ -1339,6 +1323,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <KanbanBoardDemo locale={locale} />,
+    renderThumbnail: () => <KanbanBoardThumb />,
   },
   {
     slug: "permission-matrix",
@@ -1401,6 +1386,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
+    renderThumbnail: () => <PermissionMatrixThumb />,
   },
   {
     slug: "api-key-list",
@@ -1460,6 +1446,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ApiKeyListDemo locale={locale} />,
+    renderThumbnail: () => <ApiKeyListThumb />,
   },
   {
     slug: "pricing-table",
@@ -1521,5 +1508,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
+    renderThumbnail: () => <PricingTableThumb />,
   },
 ];

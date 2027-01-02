@@ -1,6 +1,5 @@
 import {
   TONE_ANIMATED_ICONS,
-  ToneAnimatedIcon,
   ToneIcon,
   type ToneIconWeight,
 } from "@registry/systems/brands/tone/modules/icons";
@@ -33,7 +32,7 @@ import { ToneLabel } from "@registry/systems/brands/tone/modules/ui/label";
 import { ToneMark, ToneSealDot } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneMorphCard } from "@registry/systems/brands/tone/modules/ui/morph-card";
 import { ToneMotionRoot } from "@registry/systems/brands/tone/modules/ui/motion-root";
-import { ToneCollapse, TonePresence } from "@registry/systems/brands/tone/modules/ui/presence";
+import { TonePresence } from "@registry/systems/brands/tone/modules/ui/presence";
 import {
   ToneRating,
   type ToneRatingShape,
@@ -69,11 +68,8 @@ import {
   Bold,
   Bookmark,
   CalendarClock,
-  Check,
   ChevronLeft,
-  ChevronRight,
   CloudSun,
-  Columns2,
   Crosshair,
   FileEdit,
   Heart,
@@ -83,7 +79,6 @@ import {
   Navigation,
   Pin,
   Redo2,
-  Rows2,
   Send,
   Wrench,
   Shield,
@@ -92,12 +87,41 @@ import {
   Undo2,
   Volume2,
   VolumeX,
-  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
+import {
+  AnimatedIconThumb,
+  AspectRatioThumb,
+  AudioPlayerThumb,
+  BadgeThumb,
+  ButtonGroupThumb,
+  ButtonThumb,
+  CardThumb,
+  CarouselThumb,
+  CopyButtonThumb,
+  DensityToggleThumb,
+  FontSizeControlThumb,
+  HoverHighlightThumb,
+  InlineEditThumb,
+  KbdThumb,
+  LabelThumb,
+  MarkThumb,
+  MorphCardThumb,
+  MotionRootThumb,
+  PresenceThumb,
+  RatingThumb,
+  ScrollAreaThumb,
+  SeparatorThumb,
+  SoundThumb,
+  SplitButtonThumb,
+  StatefulButtonThumb,
+  ToggleGroupThumb,
+  ToggleThumb,
+  ToolbarThumb,
+} from "./thumbnails/core-feedback-thumbs";
 import type { ComponentDocEntry } from "./types";
 
 function ButtonDemo({ locale }: { locale: Locale }) {
@@ -1067,670 +1091,6 @@ function CarouselDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function ButtonThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [loading, setLoading] = React.useState(false);
-  const [clicks, setClicks] = React.useState(0);
-  const [active, setActive] = React.useState(false);
-  const [confirmed, setConfirmed] = React.useState(false);
-  const loadTimerRef = React.useRef<number | null>(null);
-  const confirmTimerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
-      if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
-    };
-  }, []);
-
-  return (
-    <div className="grid grid-cols-2 items-center justify-items-stretch gap-1.5">
-      <ToneButton
-        variant="primary"
-        size="sm"
-        loading={loading}
-        onClick={() => {
-          if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
-          setLoading(true);
-          loadTimerRef.current = window.setTimeout(() => {
-            loadTimerRef.current = null;
-            setLoading(false);
-          }, 650);
-        }}
-      >
-        {t("主按钮", "Primary")}
-      </ToneButton>
-      <ToneButton variant="secondary" size="sm" onClick={() => setClicks((c) => c + 1)}>
-        {clicks > 0 ? `${t("次级", "Secondary")} ${clicks}` : t("次级", "Secondary")}
-      </ToneButton>
-      <ToneButton
-        variant="ghost"
-        size="sm"
-        aria-pressed={active}
-        onClick={() => setActive((v) => !v)}
-      >
-        {active ? <Check className="h-3 w-3" /> : null}
-        <span>{t("幽灵", "Ghost")}</span>
-      </ToneButton>
-      <ToneButton
-        variant="destructive"
-        size="sm"
-        onClick={() => {
-          if (confirmTimerRef.current !== null) window.clearTimeout(confirmTimerRef.current);
-          setConfirmed(true);
-          confirmTimerRef.current = window.setTimeout(() => {
-            confirmTimerRef.current = null;
-            setConfirmed(false);
-          }, 900);
-        }}
-      >
-        {confirmed ? t("已确认", "Confirmed") : t("危险", "Destructive")}
-      </ToneButton>
-    </div>
-  );
-}
-
-function ButtonGroupThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [selected, setSelected] = React.useState<"archive" | "report">("archive");
-
-  return (
-    <ToneButtonGroup attached>
-      <ToneButton
-        variant="ghost"
-        aria-pressed={selected === "archive"}
-        size="sm"
-        onClick={() => setSelected("archive")}
-      >
-        {t("归档", "Archive")}
-      </ToneButton>
-      <ToneButton
-        variant="ghost"
-        aria-pressed={selected === "report"}
-        size="sm"
-        onClick={() => setSelected("report")}
-      >
-        {t("举报", "Report")}
-      </ToneButton>
-    </ToneButtonGroup>
-  );
-}
-
-const BADGE_CYCLE = [
-  "success",
-  "warning",
-  "info",
-  "accent",
-  "destructive",
-  "ai",
-  "neutral",
-] as const;
-
-function BadgeThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [toneIdx, setToneIdx] = React.useState(0);
-  const [showTag, setShowTag] = React.useState(true);
-  const tone = BADGE_CYCLE[toneIdx] ?? "success";
-  const toneLabel: Record<(typeof BADGE_CYCLE)[number], string> = {
-    success: t("正常", "Active"),
-    warning: t("待处理", "Pending"),
-    info: t("信息", "Info"),
-    accent: "Accent",
-    destructive: t("异常", "Failed"),
-    ai: "AI",
-    neutral: t("中性", "Neutral"),
-  };
-
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <button
-        type="button"
-        onClick={() => setToneIdx((i) => (i + 1) % BADGE_CYCLE.length)}
-        className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-pill)]"
-      >
-        <ToneBadge tone={tone}>{toneLabel[tone]}</ToneBadge>
-      </button>
-      {showTag ? (
-        <ToneBadge tone="neutral" className="gap-1">
-          <span>v1.0</span>
-          <button
-            type="button"
-            aria-label={t("移除", "Dismiss")}
-            onClick={() => setShowTag(false)}
-            className="tone-focus inline-flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-          >
-            <X className="h-2.5 w-2.5" />
-          </button>
-        </ToneBadge>
-      ) : (
-        <ToneButton variant="ghost" size="xs" onClick={() => setShowTag(true)}>
-          v1.0
-        </ToneButton>
-      )}
-    </div>
-  );
-}
-
-function CardThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [selected, setSelected] = React.useState(false);
-
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={() => setSelected((v) => !v)}
-      className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-lg)] text-start"
-    >
-      <ToneCard
-        interactive
-        className={[
-          "w-44 p-3",
-          selected ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]" : "",
-        ].join(" ")}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t("存储配额", "Quota")}
-          </span>
-          <ToneBadge tone={selected ? "accent" : "success"}>
-            {selected ? t("已选", "Selected") : t("正常", "OK")}
-          </ToneBadge>
-        </div>
-        <div className="tone-tabular mt-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {selected ? "32.8 / 50 GB" : "14.2 / 50 GB"}
-        </div>
-      </ToneCard>
-    </button>
-  );
-}
-
-function SeparatorThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
-
-  return (
-    <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))]">
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-[var(--tone-ink)]">
-          {t(ALDER_BRAND.zh, ALDER_BRAND.en)}
-        </span>
-        <button
-          type="button"
-          onClick={() => setOrientation((o) => (o === "vertical" ? "horizontal" : "vertical"))}
-          aria-label={
-            orientation === "vertical"
-              ? t("切换为水平分割", "Switch to horizontal separator")
-              : t("切换为垂直分割", "Switch to vertical separator")
-          }
-          title={
-            orientation === "vertical" ? t("垂直分割", "Vertical") : t("水平分割", "Horizontal")
-          }
-          className="tone-focus inline-flex size-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-        >
-          {orientation === "vertical" ? (
-            <Columns2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-          ) : (
-            <Rows2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-          )}
-        </button>
-      </div>
-      <ToneSeparator className="my-2" />
-      {orientation === "vertical" ? (
-        <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
-          <span>{t("文档", "Docs")}</span>
-          <ToneSeparator orientation="vertical" />
-          <span>{t("检索", "Search")}</span>
-          <ToneSeparator orientation="vertical" />
-          <span>{t("归档", "Archive")}</span>
-        </div>
-      ) : (
-        <div className="space-y-1 text-[var(--tone-ink-muted)]">
-          <div>{t("文档", "Docs")}</div>
-          <ToneSeparator orientation="horizontal" />
-          <div>{t("检索", "Search")}</div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function KbdThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [pressedKey, setPressedKey] = React.useState<"search" | "submit" | null>(null);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const flash = (key: "search" | "submit") => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    setPressedKey(key);
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      setPressedKey(null);
-    }, 320);
-  };
-
-  return (
-    <div className="w-44 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[length:calc(13px*var(--tone-font-scale,1))]">
-      <button
-        type="button"
-        onClick={() => flash("search")}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:bg-[var(--tone-bg-hover)]"
-      >
-        <span className="text-[var(--tone-ink-muted)]">{t("搜索", "Search")}</span>
-        <span
-          className={[
-            "inline-flex gap-0.5 transition-transform duration-[var(--tone-dur-control)]",
-            pressedKey === "search" ? "translate-y-[1px] scale-95" : "",
-          ].join(" ")}
-        >
-          <ToneKbd inverted={pressedKey === "search"}>⌘</ToneKbd>
-          <ToneKbd inverted={pressedKey === "search"}>K</ToneKbd>
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={() => flash("submit")}
-        className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-1 py-0.5 hover:bg-[var(--tone-bg-hover)]"
-      >
-        <span className="text-[var(--tone-ink-muted)]">{t("提交", "Submit")}</span>
-        <span
-          className={[
-            "inline-flex transition-transform duration-[var(--tone-dur-control)]",
-            pressedKey === "submit" ? "translate-y-[1px] scale-95" : "",
-          ].join(" ")}
-        >
-          <ToneKbd inverted={pressedKey !== "submit"}>↵</ToneKbd>
-        </span>
-      </button>
-    </div>
-  );
-}
-
-function LabelThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const inputId = React.useId();
-  const [value, setValue] = React.useState(ALDER_MEMBERS[0].email);
-
-  return (
-    <div className="w-48 space-y-1.5 text-start">
-      <ToneLabel htmlFor={inputId} required>
-        {t("工作邮箱", "Work email")}
-      </ToneLabel>
-      <ToneInput
-        id={inputId}
-        locale={locale}
-        size="sm"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-    </div>
-  );
-}
-
-function StatefulButtonThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
-  const timerRef = React.useRef<number | null>(null);
-
-  const clearTimer = React.useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  React.useEffect(() => clearTimer, [clearTimer]);
-
-  return (
-    <ToneStatefulButton
-      locale={locale}
-      size="sm"
-      status={status}
-      idleLabel={t("发布", "Publish")}
-      loadingLabel={t("发布中…", "Saving…")}
-      successLabel={t("已上线", "Shipped")}
-      errorLabel={t("失败", "Failed")}
-      onClick={() => {
-        if (status === "loading") return;
-        clearTimer();
-        setStatus("loading");
-        timerRef.current = window.setTimeout(() => {
-          setStatus("success");
-          timerRef.current = window.setTimeout(() => {
-            timerRef.current = null;
-            setStatus("idle");
-          }, 1200);
-        }, 700);
-      }}
-    />
-  );
-}
-
-function ToolbarThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [bold, setBold] = React.useState(true);
-  const [italic, setItalic] = React.useState(false);
-  const [linked, setLinked] = React.useState(false);
-  const [step, setStep] = React.useState(1);
-
-  return (
-    <ToneToolbar ariaLabel={t("格式工具栏", "Formatting toolbar")}>
-      <ToneToolbarGroup>
-        <ToneToolbarButton
-          aria-label={t("撤销", "Undo")}
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-          disabled={step === 0}
-        >
-          <Undo2 className="h-3 w-3" />
-        </ToneToolbarButton>
-        <ToneToolbarButton
-          active={bold}
-          aria-label={t("粗体", "Bold")}
-          onClick={() => {
-            setBold((v) => !v);
-            setStep((s) => s + 1);
-          }}
-        >
-          <Bold className="h-3 w-3" />
-        </ToneToolbarButton>
-        <ToneToolbarButton
-          active={italic}
-          aria-label={t("斜体", "Italic")}
-          onClick={() => {
-            setItalic((v) => !v);
-            setStep((s) => s + 1);
-          }}
-        >
-          <Italic className="h-3 w-3" />
-        </ToneToolbarButton>
-        <ToneToolbarButton
-          active={linked}
-          aria-label={t("链接", "Link")}
-          onClick={() => {
-            setLinked((v) => !v);
-            setStep((s) => s + 1);
-          }}
-        >
-          <Link2 className="h-3 w-3" />
-        </ToneToolbarButton>
-      </ToneToolbarGroup>
-    </ToneToolbar>
-  );
-}
-
-function AspectRatioThumb() {
-  const [ratio, setRatio] = React.useState<"16/9" | "4/3" | "1/1">("16/9");
-  const frameWidth = ratio === "16/9" ? "w-32" : ratio === "4/3" ? "w-24" : "w-16";
-  const numeric = ratio === "16/9" ? 16 / 9 : ratio === "4/3" ? 4 / 3 : 1;
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className={frameWidth}>
-        <ToneAspectRatio
-          ratio={numeric}
-          className="tone-precision-grid relative overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-        >
-          <div className="flex h-full items-center justify-center">
-            <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-              {ratio.replace("/", ":")}
-            </span>
-          </div>
-        </ToneAspectRatio>
-      </div>
-      <ToneSegmentedControl
-        size="sm"
-        value={ratio}
-        onChange={setRatio}
-        ariaLabel="Aspect ratio"
-        options={[
-          { value: "16/9", label: "16:9" },
-          { value: "4/3", label: "4:3" },
-          { value: "1/1", label: "1:1" },
-        ]}
-      />
-    </div>
-  );
-}
-
-function ScrollAreaThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const rows = [
-    { ver: "v1.0.4", meta: t("最新", "latest"), latest: true },
-    { ver: "v1.0.3", meta: t("2天前", "2d"), latest: false },
-    { ver: "v1.0.2", meta: t("4天前", "4d"), latest: false },
-    { ver: "v1.0.1", meta: t("6天前", "6d"), latest: false },
-    { ver: "v1.0.0", meta: t("1周前", "1w"), latest: false },
-    { ver: "v0.9.8", meta: t("2周前", "2w"), latest: false },
-  ];
-
-  return (
-    <div
-      data-tone-interactive="true"
-      className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-    >
-      <ToneScrollArea className="h-[88px] w-full" scrollbarVisibility="always">
-        <div className="divide-y divide-[var(--tone-border-subtle)] px-2.5 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-snug">
-          {rows.map((row) => (
-            <div key={row.ver} className="flex items-center justify-between py-1">
-              <span
-                className={row.latest ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"}
-              >
-                {row.ver}
-              </span>
-              <span
-                className={
-                  row.latest ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]"
-                }
-              >
-                {row.meta}
-              </span>
-            </div>
-          ))}
-        </div>
-      </ToneScrollArea>
-    </div>
-  );
-}
-
-function AnimatedIconThumb() {
-  const [activeMap, setActiveMap] = React.useState<Partial<Record<string, boolean>>>({
-    layers: true,
-  });
-  const [hoverName, setHoverName] = React.useState<string | null>(null);
-
-  return (
-    <div className="grid grid-cols-4 gap-2">
-      {(["bell", "layers", "heart", "zap"] as const).map((name) => {
-        const isActive = activeMap[name] ?? false;
-        return (
-          <button
-            key={name}
-            type="button"
-            aria-label={name}
-            aria-pressed={isActive}
-            onMouseEnter={() => setHoverName(name)}
-            onMouseLeave={() => setHoverName((cur) => (cur === name ? null : cur))}
-            onClick={() => setActiveMap((prev) => ({ ...prev, [name]: !prev[name] }))}
-            className={[
-              "tone-focus tone-pressable flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
-              isActive
-                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
-                : "border-[var(--tone-border)] hover:border-[var(--tone-border-strong)]",
-            ].join(" ")}
-          >
-            <ToneAnimatedIcon
-              name={name}
-              size={15}
-              active={isActive}
-              hovered={hoverName === name}
-            />
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function SplitButtonThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [loading, setLoading] = React.useState(false);
-  const [status, setStatus] = React.useState("");
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <ToneSplitButton
-        variant="primary"
-        size="sm"
-        loading={loading}
-        locale={locale}
-        onPrimaryClick={() => {
-          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-          setLoading(true);
-          timerRef.current = window.setTimeout(() => {
-            timerRef.current = null;
-            setLoading(false);
-            setStatus(t("已发布", "Published"));
-          }, 650);
-        }}
-        items={[
-          {
-            id: "draft",
-            label: t("存为草稿", "Save draft"),
-            shortcut: "⌘S",
-            onSelect: () => setStatus(t("已存草稿", "Draft saved")),
-          },
-          {
-            id: "schedule",
-            label: t("定时发布", "Schedule"),
-            onSelect: () => setStatus(t("已排期", "Scheduled")),
-          },
-          { type: "separator" },
-          {
-            id: "discard",
-            label: t("丢弃", "Discard"),
-            destructive: true,
-            onSelect: () => setStatus(t("已丢弃", "Discarded")),
-          },
-        ]}
-      >
-        {status || t("立即发布", "Publish")}
-      </ToneSplitButton>
-    </div>
-  );
-}
-
-function InlineEditThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const defaultTitle = t("Q3 路线图", "Q3 Roadmap");
-  const prevDefaultRef = React.useRef(defaultTitle);
-  const [value, setValue] = React.useState(defaultTitle);
-
-  React.useEffect(() => {
-    const prev = prevDefaultRef.current;
-    if (prev !== defaultTitle) {
-      setValue((cur) => (cur === prev ? defaultTitle : cur));
-      prevDefaultRef.current = defaultTitle;
-    }
-  }, [defaultTitle]);
-
-  return (
-    <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-start">
-      <ToneInlineEdit
-        value={value}
-        size="sm"
-        locale={locale}
-        placeholder={t("输入标题…", "Enter title...")}
-        onSave={setValue}
-      />
-    </div>
-  );
-}
-
-function RatingThumb({ locale }: { locale: Locale }) {
-  const [score, setScore] = React.useState(4.5);
-
-  return (
-    <div className="flex items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-      <ToneRating
-        locale={locale}
-        value={score}
-        onChange={setScore}
-        allowHalf
-        clearable
-        size="sm"
-        showValue
-      />
-    </div>
-  );
-}
-
-function CarouselThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const slides = ["hnd1", "sin1", "fra1", "sfo1"];
-  const [index, setIndex] = React.useState(0);
-  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
-  const next = () => setIndex((i) => (i + 1) % slides.length);
-
-  return (
-    <div className="flex w-48 flex-col items-center gap-1.5">
-      <div className="flex h-16 w-full items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2">
-        <button
-          type="button"
-          aria-label={t("上一张", "Previous slide")}
-          onClick={prev}
-          className="tone-focus tone-pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
-        >
-          <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-        </button>
-        <div className="flex flex-col items-center">
-          <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            0{index + 1} / 0{slides.length}
-          </span>
-          <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {slides[index]}
-          </span>
-        </div>
-        <button
-          type="button"
-          aria-label={t("下一张", "Next slide")}
-          onClick={next}
-          className="tone-focus tone-pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
-        >
-          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
-        </button>
-      </div>
-      <div className="flex items-center gap-1">
-        {slides.map((slide, idx) => (
-          <button
-            key={slide}
-            type="button"
-            aria-label={`${idx + 1} / ${slides.length}`}
-            aria-pressed={idx === index}
-            onClick={() => setIndex(idx)}
-            className={[
-              "tone-focus h-1.5 cursor-pointer rounded-[var(--tone-radius-pill)] transition-transform duration-[var(--tone-dur-control)]",
-              idx === index ? "w-4 bg-[var(--tone-ink)]" : "w-1.5 bg-[var(--tone-border-strong)]",
-            ].join(" ")}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export const CORE_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "button",
@@ -1790,7 +1150,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ButtonDemo locale={locale} />,
-    renderThumbnail: (locale) => <ButtonThumb locale={locale} />,
+    renderThumbnail: () => <ButtonThumb />,
   },
   {
     slug: "button-group",
@@ -1829,7 +1189,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ButtonGroupDemo locale={locale} />,
-    renderThumbnail: (locale) => <ButtonGroupThumb locale={locale} />,
+    renderThumbnail: () => <ButtonGroupThumb />,
   },
   {
     slug: "badge",
@@ -1880,7 +1240,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BadgeDemo locale={locale} />,
-    renderThumbnail: (locale) => <BadgeThumb locale={locale} />,
+    renderThumbnail: () => <BadgeThumb />,
   },
   {
     slug: "card",
@@ -1932,7 +1292,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CardDemo locale={locale} />,
-    renderThumbnail: (locale) => <CardThumb locale={locale} />,
+    renderThumbnail: () => <CardThumb />,
   },
   {
     slug: "separator",
@@ -1989,7 +1349,7 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: (locale) => <SeparatorThumb locale={locale} />,
+    renderThumbnail: () => <SeparatorThumb />,
   },
   {
     slug: "kbd",
@@ -2065,7 +1425,7 @@ export function Example() {
         ))}
       </div>
     ),
-    renderThumbnail: (locale) => <KbdThumb locale={locale} />,
+    renderThumbnail: () => <KbdThumb />,
   },
   {
     slug: "label",
@@ -2129,7 +1489,7 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: (locale) => <LabelThumb locale={locale} />,
+    renderThumbnail: () => <LabelThumb />,
   },
   {
     slug: "copy-button",
@@ -2184,14 +1544,7 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
-        <span className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          tonenote.app
-        </span>
-        <ToneCopyButton value="tonenote.app" size="sm" variant="ghost" locale={locale} />
-      </div>
-    ),
+    renderThumbnail: () => <CopyButtonThumb />,
   },
   {
     slug: "stateful-button",
@@ -2242,7 +1595,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <StatefulButtonDemo locale={locale} />,
-    renderThumbnail: (locale) => <StatefulButtonThumb locale={locale} />,
+    renderThumbnail: () => <StatefulButtonThumb />,
   },
   {
     slug: "toggle",
@@ -2279,17 +1632,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ToggleDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex items-center gap-2">
-        <ToneToggle defaultPressed variant="outline" size="sm">
-          <Pin className="h-3 w-3" />
-          <span>{resolveLocaleCopy(locale, "components-core", "已置顶", "Pinned")}</span>
-        </ToneToggle>
-        <ToneToggle variant="default" size="sm" ariaLabel="Italic">
-          <Italic className="h-3 w-3" />
-        </ToneToggle>
-      </div>
-    ),
+    renderThumbnail: () => <ToggleThumb />,
   },
   {
     slug: "toggle-group",
@@ -2330,17 +1673,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ToggleGroupDemo locale={locale} />,
-    renderThumbnail: () => (
-      <ToneToggleGroup
-        defaultValue={["bold"]}
-        size="sm"
-        items={[
-          { value: "bold", icon: <Bold className="h-3 w-3" />, ariaLabel: "Bold" },
-          { value: "italic", icon: <Italic className="h-3 w-3" />, ariaLabel: "Italic" },
-          { value: "underline", icon: <Underline className="h-3 w-3" />, ariaLabel: "Underline" },
-        ]}
-      />
-    ),
+    renderThumbnail: () => <ToggleGroupThumb />,
   },
   {
     slug: "toolbar",
@@ -2383,7 +1716,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ToolbarDemo locale={locale} />,
-    renderThumbnail: (locale) => <ToolbarThumb locale={locale} />,
+    renderThumbnail: () => <ToolbarThumb />,
   },
   {
     slug: "aspect-ratio",
@@ -2572,7 +1905,7 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: (locale) => <ScrollAreaThumb locale={locale} />,
+    renderThumbnail: () => <ScrollAreaThumb />,
   },
   {
     slug: "animated-icon",
@@ -2678,7 +2011,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SplitButtonDemo locale={locale} />,
-    renderThumbnail: (locale) => <SplitButtonThumb locale={locale} />,
+    renderThumbnail: () => <SplitButtonThumb />,
   },
   {
     slug: "inline-edit",
@@ -2744,7 +2077,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <InlineEditDemo locale={locale} />,
-    renderThumbnail: (locale) => <InlineEditThumb locale={locale} />,
+    renderThumbnail: () => <InlineEditThumb />,
   },
   {
     slug: "rating",
@@ -2820,7 +2153,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RatingDemo locale={locale} />,
-    renderThumbnail: (locale) => <RatingThumb locale={locale} />,
+    renderThumbnail: () => <RatingThumb />,
   },
   {
     slug: "carousel",
@@ -2888,7 +2221,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CarouselDemo locale={locale} />,
-    renderThumbnail: (locale) => <CarouselThumb locale={locale} />,
+    renderThumbnail: () => <CarouselThumb />,
   },
   {
     slug: "audio-player",
@@ -2982,11 +2315,7 @@ export function Example() {
         <ToneAudioPlayer locale={locale} size="sm" tone="accent" duration={42} />
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div className="w-56">
-        <ToneAudioPlayer locale={locale} size="sm" duration={64} playbackRates={[1]} />
-      </div>
-    ),
+    renderThumbnail: () => <AudioPlayerThumb />,
   },
   {
     slug: "mark",
@@ -3049,17 +2378,7 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: () => (
-      <div className="flex items-center gap-3.5">
-        <ToneMark variant="surface" className="h-8 w-8" />
-        <ToneMark variant="mono" className="h-8 w-8" />
-        <div className="flex items-center gap-1.5">
-          <ToneSealDot tone="success" />
-          <ToneSealDot tone="warning" />
-          <ToneSealDot tone="destructive" />
-        </div>
-      </div>
-    ),
+    renderThumbnail: () => <MarkThumb />,
   },
   {
     slug: "hover-highlight",
@@ -3105,7 +2424,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <HoverHighlightDemo locale={locale} />,
-    renderThumbnail: (locale) => <HoverHighlightThumb locale={locale} />,
+    renderThumbnail: () => <HoverHighlightThumb />,
   },
   {
     slug: "morph-card",
@@ -3178,19 +2497,7 @@ export function Example() {
         />
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div className="w-48 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            {resolveLocaleCopy(locale, "components-core", "令牌审计", "Token Audit")}
-          </span>
-          <ToneSealDot tone="success" />
-        </div>
-        <p className="mt-1 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {resolveLocaleCopy(locale, "components-core", "点击展开详情", "Click to expand")}
-        </p>
-      </div>
-    ),
+    renderThumbnail: () => <MorphCardThumb />,
   },
   {
     slug: "motion-root",
@@ -3218,12 +2525,7 @@ export function App() {
       },
     ],
     renderDemo: (locale) => <MotionRootDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex items-center gap-2 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
-        <ToneSealDot tone="accent" />
-        <span>{resolveLocaleCopy(locale, "components-core", "三态动效", "MotionRoot")}</span>
-      </div>
-    ),
+    renderThumbnail: () => <MotionRootThumb />,
   },
   {
     slug: "presence",
@@ -3264,7 +2566,7 @@ export function Example({ open }: { open: boolean }) {
       },
     ],
     renderDemo: (locale) => <PresenceDemo locale={locale} />,
-    renderThumbnail: (locale) => <PresenceThumb locale={locale} />,
+    renderThumbnail: () => <PresenceThumb />,
   },
   {
     slug: "sound",
@@ -3310,14 +2612,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SoundDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
-        <Volume2 className="size-4 text-[var(--tone-ink-secondary)]" strokeWidth={1.5} />
-        <span>
-          {resolveLocaleCopy(locale, "components-core", "微声效 · Opt-in", "Sound · Opt-in")}
-        </span>
-      </div>
-    ),
+    renderThumbnail: () => <SoundThumb />,
   },
   {
     slug: "density-toggle",
@@ -3355,7 +2650,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DensityToggleDemo locale={locale} />,
-    renderThumbnail: (locale) => <DensityToggleDemo locale={locale} />,
+    renderThumbnail: () => <DensityToggleThumb />,
   },
   {
     slug: "font-size-control",
@@ -3387,7 +2682,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FontSizeControlDemo locale={locale} />,
-    renderThumbnail: (locale) => <FontSizeControlDemo locale={locale} compact />,
+    renderThumbnail: () => <FontSizeControlThumb />,
   },
 ];
 
@@ -3404,24 +2699,6 @@ function HoverHighlightDemo({ locale }: { locale: Locale }) {
           { id: "tokens", label: t("设计令牌", "Tokens"), meta: "⌘2" },
           { id: "components", label: t("组件库", "Components"), meta: "⌘3" },
           { id: "audit", label: t("规范校验", "Audit"), meta: "⌘4" },
-        ]}
-      />
-    </div>
-  );
-}
-
-function HoverHighlightThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [activeId, setActiveId] = React.useState("tokens");
-  return (
-    <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
-      <ToneHoverHighlight
-        activeId={activeId}
-        onSelect={setActiveId}
-        items={[
-          { id: "overview", label: t("总览", "Overview") },
-          { id: "tokens", label: t("令牌", "Tokens") },
-          { id: "audit", label: t("校验", "Audit") },
         ]}
       />
     </div>
@@ -3487,23 +2764,6 @@ function PresenceDemo({ locale }: { locale: Locale }) {
           </div>
         </TonePresence>
       </div>
-    </div>
-  );
-}
-
-function PresenceThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-core", locale);
-  const [open, setOpen] = React.useState(true);
-  return (
-    <div className="flex w-44 flex-col gap-2">
-      <ToneButton size="sm" variant="secondary" onClick={() => setOpen((v) => !v)}>
-        {open ? t("收起", "Hide") : t("展开", "Show")}
-      </ToneButton>
-      <ToneCollapse open={open}>
-        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-center text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          ToneCollapse
-        </div>
-      </ToneCollapse>
     </div>
   );
 }

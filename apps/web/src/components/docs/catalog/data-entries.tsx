@@ -40,7 +40,7 @@ import {
 import { ToneTimeline } from "@registry/systems/brands/tone/modules/ui/timeline";
 import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
-import { Activity, ArrowUpDown, Check, Copy, RotateCcw } from "lucide-react";
+import { Activity, RotateCcw } from "lucide-react";
 import * as React from "react";
 import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import {
@@ -51,6 +51,31 @@ import {
   ALDER_SITES,
   type AlderSiteRow,
 } from "./demo-universe";
+import {
+  AvatarThumb,
+  BarChartThumb,
+  BreakdownBarThumb,
+  ChartCardThumb,
+  ChartSyncProviderThumb,
+  CodeBlockThumb,
+  ComboChartThumb,
+  DataTableThumb,
+  DescriptionsThumb,
+  DonutChartThumb,
+  FunnelChartThumb,
+  HeatmapGridThumb,
+  KpiCardThumb,
+  LineAreaChartThumb,
+  MatrixHeatmapThumb,
+  ProseThumb,
+  QrCodeThumb,
+  RadialGaugeThumb,
+  RollingNumberThumb,
+  SparklineThumb,
+  TableThumb,
+  TimelineThumb,
+  VirtualDataGridThumb,
+} from "./thumbnails/data-nav-thumbs";
 import type { ComponentDocEntry } from "./types";
 
 type HeavyDataGridModule = typeof import("./heavy-demos-data-grid");
@@ -987,1361 +1012,6 @@ function QrCodeDemo({ locale }: { locale: Locale }) {
   );
 }
 
-// ── Interactive Thumbnails (pure lightweight --tone-* SVG/DOM) ──
-
-function AvatarThumb({ locale }: { locale: Locale }) {
-  const tMeta = (zh: string, en: string) => resolveLocaleCopy(locale, "components-meta", zh, en);
-  const [expanded, setExpanded] = React.useState(false);
-  const [idx, setIdx] = React.useState(0);
-  const statusCycle = ["online", "busy", "away"] as const;
-  const member = ALDER_MEMBERS[idx % ALDER_MEMBERS.length];
-  const displayName = tMeta(member.zh, member.en);
-
-  return (
-    <div
-      data-tone-interactive
-      className="flex w-52 flex-col gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setIdx((v) => (v + 1) % 3)}
-          className="tone-focus flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-sm)] text-start"
-          aria-label={displayName}
-        >
-          <ToneAvatar name={displayName} size="sm" status={statusCycle[idx % 3]} />
-          <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            {displayName}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-pill)]"
-        >
-          <ToneAvatarGroup
-            max={expanded ? 3 : 2}
-            size="xs"
-            items={[
-              { name: tMeta(ALDER_MEMBERS[1].zh, ALDER_MEMBERS[1].en) },
-              { name: tMeta(ALDER_MEMBERS[2].zh, ALDER_MEMBERS[2].en) },
-              { name: tMeta(ALDER_MEMBERS[4].zh, ALDER_MEMBERS[4].en) },
-            ]}
-          />
-        </button>
-      </div>
-      {expanded ? (
-        <div className="flex flex-wrap gap-1 border-t border-[var(--tone-border-subtle)] pt-1.5 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {[ALDER_MEMBERS[1], ALDER_MEMBERS[2], ALDER_MEMBERS[4]].map((m) => (
-            <span
-              key={m.id}
-              className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5"
-            >
-              {tMeta(m.zh, m.en)}
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function TableThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [sortAsc, setSortAsc] = React.useState(false);
-  const [selected, setSelected] = React.useState("/v1/sites");
-  const rows = React.useMemo(() => {
-    const base = [
-      { route: "/v1/sites", code: 200, p95: 37 },
-      { route: "/v1/health", code: 200, p95: 19 },
-      { route: "/v1/sync", code: 200, p95: 28 },
-    ];
-    return [...base].sort((a, b) => (sortAsc ? a.p95 - b.p95 : b.p95 - a.p95));
-  }, [sortAsc]);
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(12.5px*var(--tone-font-scale,1))]"
-    >
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-medium text-[var(--tone-ink-muted)]">
-        <span>{t("路由", "Route")}</span>
-        <span>{t("代码", "Code")}</span>
-        <button
-          type="button"
-          onClick={() => setSortAsc((v) => !v)}
-          className="tone-focus inline-flex cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] text-end hover:text-[var(--tone-ink)]"
-        >
-          <span>P95</span>
-          <ArrowUpDown className="h-2.5 w-2.5" strokeWidth={1.75} />
-        </button>
-      </div>
-      {rows.map((row) => {
-        const active = selected === row.route;
-        return (
-          <button
-            key={row.route}
-            type="button"
-            onClick={() => setSelected(row.route)}
-            className={[
-              "tone-focus tone-tabular grid w-full cursor-pointer grid-cols-[1fr_auto_auto] items-center gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1 text-start font-mono last:border-b-0",
-              active ? "bg-[var(--tone-accent-soft)]" : "hover:bg-[var(--tone-bg-hover)]",
-            ].join(" ")}
-          >
-            <span className="truncate text-[var(--tone-ink)]">{row.route}</span>
-            <span className="text-[var(--tone-success-ink)]">{row.code}</span>
-            <span className="text-end text-[var(--tone-ink-muted)]">{row.p95}ms</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function DataTableThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [query, setQuery] = React.useState("");
-  const [picked, setPicked] = React.useState<string[]>(["handbook-v3"]);
-  const composingRef = React.useRef(false);
-  const [draft, setDraft] = React.useState("");
-  const items = ALDER_SITES.slice(0, 3);
-  const filtered = query.trim()
-    ? items.filter((r) => r.code.toLowerCase().includes(query.trim().toLowerCase()))
-    : items;
-
-  const toggleRow = (code: string) => {
-    setPicked((prev) => (prev.includes(code) ? prev.filter((x) => x !== code) : [...prev, code]));
-  };
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 space-y-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))]"
-    >
-      <div className="flex items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-1">
-        <input
-          type="text"
-          value={draft}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={(e) => {
-            composingRef.current = false;
-            setDraft(e.currentTarget.value);
-            setQuery(e.currentTarget.value);
-          }}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            if (!composingRef.current) setQuery(e.target.value);
-          }}
-          placeholder={t("筛选…", "Filter...")}
-          aria-label={t("筛选记录", "Filter rows")}
-          className="tone-input-focus w-full min-w-0 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-muted)] sm:text-[12.5px]"
-        />
-        <span className="tone-tabular shrink-0 font-mono text-[var(--tone-ink-muted)]">
-          {picked.length}/{filtered.length}
-        </span>
-      </div>
-      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono">
-        {filtered.length === 0 ? (
-          <div className="px-2.5 py-2 text-center font-sans text-[var(--tone-ink-muted)]">
-            {t("无匹配", "No match")}
-          </div>
-        ) : (
-          filtered.map((row) => {
-            const on = picked.includes(row.code);
-            return (
-              <button
-                key={row.id}
-                type="button"
-                onClick={() => toggleRow(row.code)}
-                className={[
-                  "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 px-2 py-1 text-start",
-                  on ? "bg-[var(--tone-accent-soft)]" : "hover:bg-[var(--tone-bg-hover)]",
-                ].join(" ")}
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span
-                    className={[
-                      "flex h-3 w-3 shrink-0 items-center justify-center rounded-[calc(var(--tone-radius-sm)*0.4)] border",
-                      on
-                        ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                        : "border-[var(--tone-border-strong)]",
-                    ].join(" ")}
-                  >
-                    {on ? <Check className="h-2 w-2" strokeWidth={2.5} /> : null}
-                  </span>
-                  <span className="truncate text-[var(--tone-ink)]">{row.code}</span>
-                </span>
-                <span className="shrink-0 text-[var(--tone-success-ink)]">{row.version}</span>
-              </button>
-            );
-          })
-        )}
-      </div>
-    </div>
-  );
-}
-
-function VirtualDataGridThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [sortAsc, setSortAsc] = React.useState(true);
-  const [selectedId, setSelectedId] = React.useState("node-001");
-  const rows = React.useMemo(() => {
-    const base = Array.from({ length: 8 }, (_, i) => ({
-      id: `node-00${i + 1}`,
-      ms: 14 + ((i * 11) % 34),
-    }));
-    return base.sort((a, b) => (sortAsc ? a.ms - b.ms : b.ms - a.ms));
-  }, [sortAsc]);
-
-  return (
-    <div
-      data-tone-interactive
-      className="tone-tabular w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]"
-    >
-      <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[var(--tone-ink-muted)]">
-        <span>{t("200 行 · 滚动", "200 rows")}</span>
-        <button
-          type="button"
-          onClick={() => setSortAsc((v) => !v)}
-          className="tone-focus inline-flex cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)]"
-        >
-          <span>ms</span>
-          <ArrowUpDown className="h-2.5 w-2.5" strokeWidth={1.75} />
-        </button>
-      </div>
-      <div className="tone-no-scrollbar h-[66px] divide-y divide-[var(--tone-border-subtle)] overflow-y-auto">
-        {rows.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => setSelectedId(r.id)}
-            className={[
-              "tone-focus flex w-full cursor-pointer justify-between px-2.5 py-1 text-start",
-              selectedId === r.id
-                ? "bg-[var(--tone-accent-soft)] text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
-            ].join(" ")}
-          >
-            <span>{r.id}</span>
-            <span>{r.ms} ms</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function DescriptionsThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [cols, setCols] = React.useState<1 | 2>(2);
-  const [bordered, setBordered] = React.useState(true);
-
-  return (
-    <div data-tone-interactive className="w-52 space-y-1.5 text-start">
-      <div className="flex items-center justify-end gap-1">
-        <button
-          type="button"
-          onClick={() => setCols((c) => (c === 2 ? 1 : 2))}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          {cols === 2 ? "2 col" : "1 col"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setBordered((b) => !b)}
-          className={[
-            "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))]",
-            bordered
-              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]",
-          ].join(" ")}
-        >
-          {t("边框", "Border")}
-        </button>
-      </div>
-      <div
-        className={[
-          "grid gap-2 rounded-[var(--tone-radius-md)] p-2",
-          cols === 2 ? "grid-cols-2" : "grid-cols-1",
-          bordered
-            ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-            : "bg-transparent",
-        ].join(" ")}
-      >
-        <div>
-          <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {t("版本", "Version")}
-          </div>
-          <div className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            3.4.2
-          </div>
-        </div>
-        <div>
-          <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {t("区域", "Region")}
-          </div>
-          <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            cn-east-1
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function KpiCardThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [range, setRange] = React.useState<"7d" | "30d">("7d");
-  const metric =
-    range === "7d"
-      ? { value: "1,482", delta: "+1.83%", positive: true }
-      : { value: "6,240", delta: "+9.42%", positive: true };
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-start"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("活跃文档", "Active Docs")}
-        </span>
-        <div className="inline-flex rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] p-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-          {(["7d", "30d"] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRange(r)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-1.5 py-0.5",
-                range === r
-                  ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="mt-1 flex items-baseline justify-between gap-2">
-        <span className="tone-tabular text-xl font-semibold tracking-tight text-[var(--tone-ink)]">
-          {metric.value}
-        </span>
-        <span className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-success-ink)]">
-          {metric.delta}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function RollingNumberThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [val, setVal] = React.useState<number>(ALDER_METRICS.monthlyRevenueUsd);
-  const [delta, setDelta] = React.useState<number>(ALDER_METRICS.monthlyRevenueDeltaNum);
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-start"
-    >
-      <div className="flex items-center justify-between text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        <span>{t("年度净额", "Net Spend")}</span>
-        <span
-          className={[
-            "tone-tabular font-mono font-medium",
-            delta >= 0 ? "text-[var(--tone-success-ink)]" : "text-[var(--tone-danger-ink)]",
-          ].join(" ")}
-        >
-          <ToneRollingNumber
-            locale={locale}
-            value={delta}
-            decimals={2}
-            suffix="%"
-            signDisplay="always"
-          />
-        </span>
-      </div>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <div className="tone-tabular text-lg font-semibold tracking-tight text-[var(--tone-ink)]">
-          <ToneRollingNumber locale={locale} value={val} prefix="$" />
-        </div>
-        <div className="inline-flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              setVal((v) => Math.max(0, v - 1420));
-              setDelta(-2.84);
-            }}
-            aria-label={t("减少", "Decrease")}
-            className="tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          >
-            −
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setVal((v) => v + 2640);
-              setDelta(5.91);
-            }}
-            aria-label={t("增加", "Increase")}
-            className="tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-xs text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          >
-            +
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TimelineThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [openId, setOpenId] = React.useState<string>("1");
-  const nodes = [
-    {
-      id: "1",
-      label: t("版本 3.4.2 发布", "Release 3.4.2"),
-      detail: "7d3c9b4 · 09:14",
-      ok: true,
-    },
-    {
-      id: "2",
-      label: t("同步 46 个工作区", "46 sites synced"),
-      detail: "37 ms P95 · 09:08",
-      ok: false,
-    },
-  ];
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 space-y-1.5 border-s border-[var(--tone-border-strong)] ps-3 text-start text-[length:calc(12.5px*var(--tone-font-scale,1))]"
-    >
-      {nodes.map((node) => {
-        const expanded = openId === node.id;
-        return (
-          <button
-            key={node.id}
-            type="button"
-            onClick={() => setOpenId(expanded ? "" : node.id)}
-            aria-expanded={expanded}
-            className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] text-start hover:bg-[var(--tone-bg-hover)]"
-          >
-            <div className="flex items-center gap-1.5">
-              {node.ok ? (
-                <Check
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--tone-success-ink)]"
-                  strokeWidth={1.5}
-                />
-              ) : (
-                <Activity
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--tone-info-ink)]"
-                  strokeWidth={1.5}
-                />
-              )}
-              <span className="truncate font-medium text-[var(--tone-ink)]">{node.label}</span>
-            </div>
-            {expanded ? (
-              <div className="ps-5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {node.detail}
-              </div>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function CodeBlockThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [tab, setTab] = React.useState<"pnpm" | "npm">("pnpm");
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const cmd = tab === "pnpm" ? "pnpm dlx shadcn add @tone/button" : "npx shadcn add @tone/button";
-
-  const handleCopy = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    navigator.clipboard?.writeText?.(cmd).catch(() => {});
-    setCopied(true);
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      setCopied(false);
-    }, 1200);
-  };
-
-  return (
-    <div
-      data-tone-interactive
-      dir="ltr"
-      className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] text-start font-mono text-[length:calc(12px*var(--tone-font-scale,1))]"
-    >
-      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1">
-        <div className="inline-flex gap-1">
-          {(["pnpm", "npm"] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5",
-                tab === id
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {id}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label={copied ? t("已复制", "Copied") : t("复制命令", "Copy command")}
-          className="tone-focus flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-        >
-          {copied ? (
-            <Check className="h-3 w-3 text-[var(--tone-success-ink)]" strokeWidth={2} />
-          ) : (
-            <Copy className="h-3 w-3" strokeWidth={1.75} />
-          )}
-        </button>
-      </div>
-      <div className="truncate px-2.5 py-2 ps-2 text-[var(--tone-ink)]">
-        <span className="text-[var(--tone-accent-ink)]">$</span> {cmd}
-      </div>
-    </div>
-  );
-}
-
-function ProseThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [size, setSize] = React.useState<"sm" | "md">("sm");
-  const [contrast, setContrast] = React.useState<"paper" | "subtle">("paper");
-
-  return (
-    <div
-      data-tone-interactive
-      className={[
-        "w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] p-2.5 text-start",
-        contrast === "paper" ? "bg-[var(--tone-bg-surface)]" : "bg-[var(--tone-bg-subtle)]",
-      ].join(" ")}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={[
-            "font-semibold text-[var(--tone-ink)]",
-            size === "sm" ? "text-[13px]" : "text-[15px]",
-          ].join(" ")}
-        >
-          {t("Aa 排版正文", "Aa Incident Note")}
-        </span>
-        <div className="inline-flex gap-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-          <button
-            type="button"
-            onClick={() => setSize((s) => (s === "sm" ? "md" : "sm"))}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
-          >
-            {size}
-          </button>
-          <button
-            type="button"
-            onClick={() => setContrast((c) => (c === "paper" ? "subtle" : "paper"))}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 text-[var(--tone-ink-secondary)]"
-          >
-            {contrast === "paper" ? t("纸", "A") : t("柔", "B")}
-          </button>
-        </div>
-      </div>
-      <div
-        className={[
-          "leading-snug text-[var(--tone-ink-muted)]",
-          size === "sm" ? "text-[12px]" : "text-[13.5px]",
-        ].join(" ")}
-      >
-        {t("清晰的分节层级与行宽控制", "Clean measure and heading rhythm")}
-      </div>
-    </div>
-  );
-}
-
-const LINE_THUMB_DATA = [
-  { label: "Mon", val: 42 },
-  { label: "Tue", val: 56 },
-  { label: "Wed", val: 51 },
-  { label: "Thu", val: 68 },
-  { label: "Fri", val: 74 },
-  { label: "Sat", val: 62 },
-  { label: "Sun", val: 85 },
-];
-
-function LineAreaChartThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [filled, setFilled] = React.useState(true);
-  const [activeIdx, setActiveIdx] = React.useState(6);
-  const pts = LINE_THUMB_DATA.map((d, i) => ({
-    x: 8 + i * 21,
-    y: 44 - ((d.val - 30) / 60) * 34,
-    ...d,
-  }));
-  const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
-  const areaPath = `${linePath} L${pts[pts.length - 1].x},44 L${pts[0].x},44 Z`;
-  const active = pts[activeIdx];
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2"
-    >
-      <div className="tone-tabular mb-1 flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">
-          {active.label} · <strong className="text-[var(--tone-ink)]">{active.val}k</strong>
-        </span>
-        <button
-          type="button"
-          onClick={() => setFilled((v) => !v)}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          {filled ? t("面积", "Area") : t("折线", "Line")}
-        </button>
-      </div>
-      <svg
-        viewBox="0 0 144 48"
-        className="h-11 w-full overflow-visible"
-        role="img"
-        aria-label={t("折线趋势预览", "Line chart preview")}
-      >
-        {filled ? <path d={areaPath} fill="var(--tone-chart-1)" opacity={0.18} /> : null}
-        <path
-          d={linePath}
-          fill="none"
-          stroke="var(--tone-chart-1)"
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
-        {pts.map((p, i) => (
-          <g
-            key={p.label}
-            className="cursor-pointer"
-            onClick={() => setActiveIdx(i)}
-            onMouseEnter={() => setActiveIdx(i)}
-          >
-            <circle cx={p.x} cy={p.y} r={8} fill="transparent" />
-            <circle
-              cx={p.x}
-              cy={p.y}
-              r={activeIdx === i ? 3.5 : 2}
-              fill={activeIdx === i ? "var(--tone-chart-1)" : "var(--tone-bg-surface)"}
-              stroke="var(--tone-chart-1)"
-              strokeWidth={1.5}
-            />
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-const BAR_THUMB_DATA = [
-  { label: "Q1", val: 34 },
-  { label: "Q2", val: 56 },
-  { label: "Q3", val: 48 },
-  { label: "Q4", val: 88 },
-];
-
-function BarChartThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [horiz, setHoriz] = React.useState(false);
-  const [activeIdx, setActiveIdx] = React.useState(3);
-  const active = BAR_THUMB_DATA[activeIdx];
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2"
-    >
-      <div className="tone-tabular mb-1.5 flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">
-          {active.label} · <strong className="text-[var(--tone-ink)]">{active.val}</strong>
-        </span>
-        <button
-          type="button"
-          onClick={() => setHoriz((v) => !v)}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          {horiz ? t("横向", "H") : t("纵向", "V")}
-        </button>
-      </div>
-      {horiz ? (
-        <div className="space-y-1">
-          {BAR_THUMB_DATA.map((d, i) => (
-            <button
-              key={d.label}
-              type="button"
-              onClick={() => setActiveIdx(i)}
-              onMouseEnter={() => setActiveIdx(i)}
-              className="tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)]"
-            >
-              <span className="w-5 font-mono text-[12px] text-[var(--tone-ink-muted)]">
-                {d.label}
-              </span>
-              <span className="h-2 flex-1 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)]">
-                <span
-                  className="block h-full rounded-[var(--tone-radius-pill)]"
-                  style={{
-                    width: `${(d.val / 100) * 100}%`,
-                    backgroundColor:
-                      activeIdx === i ? "var(--tone-chart-1)" : "var(--tone-chart-2)",
-                  }}
-                />
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className="flex h-11 items-end gap-2 px-1">
-          {BAR_THUMB_DATA.map((d, i) => (
-            <button
-              key={d.label}
-              type="button"
-              onClick={() => setActiveIdx(i)}
-              onMouseEnter={() => setActiveIdx(i)}
-              className="tone-focus flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-0.5 rounded-[var(--tone-radius-sm)]"
-              aria-label={`${d.label}: ${d.val}`}
-            >
-              <span
-                className="w-full rounded-t-[calc(var(--tone-radius-sm)*0.6)]"
-                style={{
-                  height: `${(d.val / 100) * 100}%`,
-                  backgroundColor: activeIdx === i ? "var(--tone-chart-1)" : "var(--tone-chart-2)",
-                  opacity: activeIdx === i ? 1 : 0.7,
-                }}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DonutChartThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const segs = [
-    { id: "ui", label: t("UI", "UI"), value: 66, color: "var(--tone-chart-1)" },
-    { id: "ext", label: t("扩展", "Ext"), value: 15, color: "var(--tone-chart-2)" },
-    { id: "blk", label: t("区块", "Blk"), value: 5, color: "var(--tone-chart-3)" },
-  ];
-  const total = segs.reduce((s, x) => s + x.value, 0);
-  const [selected, setSelected] = React.useState<string | null>(null);
-  const activeSeg = segs.find((s) => s.id === selected);
-  const r = 30;
-  const circ = 2 * Math.PI * r;
-  let offset = 0;
-
-  return (
-    <div data-tone-interactive className="flex items-center gap-3">
-      <svg
-        viewBox="0 0 80 80"
-        className="h-[78px] w-[78px] shrink-0"
-        role="img"
-        aria-label={t("环形占比预览", "Donut chart preview")}
-      >
-        <circle cx={40} cy={40} r={r} fill="none" stroke="var(--tone-bg-subtle)" strokeWidth={10} />
-        {segs.map((seg) => {
-          const dash = (seg.value / total) * circ;
-          const curOffset = offset;
-          offset += dash;
-          const active = selected === seg.id;
-          return (
-            <circle
-              key={seg.id}
-              cx={40}
-              cy={40}
-              r={r}
-              fill="none"
-              stroke={seg.color}
-              strokeWidth={active ? 12 : 10}
-              strokeDasharray={`${dash} ${circ - dash}`}
-              strokeDashoffset={-curOffset}
-              opacity={selected && !active ? 0.35 : 1}
-              transform="rotate(-90 40 40)"
-              className="cursor-pointer"
-              onClick={() => setSelected(active ? null : seg.id)}
-            />
-          );
-        })}
-        <text
-          x={40}
-          y={44}
-          textAnchor="middle"
-          fill="var(--tone-ink)"
-          fontSize={14}
-          fontWeight={600}
-          style={{ fontVariantNumeric: "tabular-nums" }}
-        >
-          {activeSeg ? activeSeg.value : total}
-        </text>
-      </svg>
-      <div className="space-y-1 text-start font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        {segs.map((seg) => {
-          const active = selected === seg.id;
-          return (
-            <button
-              key={seg.id}
-              type="button"
-              onClick={() => setSelected(active ? null : seg.id)}
-              className={[
-                "tone-focus flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1 py-0.5",
-                active
-                  ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)]",
-              ].join(" ")}
-            >
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: seg.color }} />
-              <span>{seg.label}</span>
-              <span className="tone-tabular">{seg.value}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-const SPARK_DATA = [10, 16, 13, 22, 20, 28, 32];
-
-function SparklineThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [mode, setMode] = React.useState<"area" | "line" | "bars">("area");
-  const [idx, setIdx] = React.useState(6);
-  const pts = SPARK_DATA.map((v, i) => ({ x: 6 + i * 24, y: 26 - ((v - 8) / 28) * 20, v }));
-  const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2"
-    >
-      <div className="tone-tabular mb-1 flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">
-          RPS <strong className="text-[var(--tone-ink)]">{SPARK_DATA[idx]}.4k</strong>
-        </span>
-        <div className="inline-flex gap-0.5">
-          {(["area", "line", "bars"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5",
-                mode === m
-                  ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-accent-ink)]"
-                  : "text-[var(--tone-ink-muted)]",
-              ].join(" ")}
-            >
-              {m === "area" ? t("面", "A") : m === "line" ? t("线", "L") : t("柱", "B")}
-            </button>
-          ))}
-        </div>
-      </div>
-      <svg
-        viewBox="0 0 156 30"
-        className="h-7 w-full"
-        role="img"
-        aria-label={t("迷你趋势预览", "Sparkline preview")}
-      >
-        {mode === "bars" ? (
-          pts.map((p, i) => (
-            <rect
-              key={i}
-              x={p.x - 5}
-              y={p.y}
-              width={10}
-              height={28 - p.y}
-              rx={2}
-              fill={idx === i ? "var(--tone-chart-1)" : "var(--tone-chart-2)"}
-              opacity={idx === i ? 1 : 0.65}
-              className="cursor-pointer"
-              onClick={() => setIdx(i)}
-              onMouseEnter={() => setIdx(i)}
-            />
-          ))
-        ) : (
-          <>
-            {mode === "area" ? (
-              <path
-                d={`${linePath} L${pts[pts.length - 1].x},28 L${pts[0].x},28 Z`}
-                fill="var(--tone-chart-1)"
-                opacity={0.18}
-              />
-            ) : null}
-            <path d={linePath} fill="none" stroke="var(--tone-chart-1)" strokeWidth={1.8} />
-            {pts.map((p, i) => (
-              <circle
-                key={i}
-                cx={p.x}
-                cy={p.y}
-                r={idx === i ? 3.2 : 5}
-                fill={idx === i ? "var(--tone-chart-1)" : "transparent"}
-                className="cursor-pointer"
-                onClick={() => setIdx(i)}
-                onMouseEnter={() => setIdx(i)}
-              />
-            ))}
-          </>
-        )}
-      </svg>
-    </div>
-  );
-}
-
-const HEATMAP_THUMB_LEVELS = [0, 1, 2, 3, 1, 2, 0, 2, 3, 1, 0, 3, 2, 1, 3, 2, 0, 1, 3, 2, 1];
-
-function HeatmapGridThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [selected, setSelected] = React.useState(11);
-  const [tone, setTone] = React.useState<"accent" | "success">("accent");
-  const count = HEATMAP_THUMB_LEVELS[selected] * 4 + (selected % 3);
-
-  return (
-    <div
-      data-tone-interactive
-      className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5"
-    >
-      <div className="tone-tabular mb-1.5 flex items-center justify-between gap-3 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        <span>
-          D{selected + 1} · <strong className="text-[var(--tone-ink)]">{count}</strong>
-        </span>
-        <button
-          type="button"
-          onClick={() => setTone((v) => (v === "accent" ? "success" : "accent"))}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)]"
-        >
-          {tone === "accent" ? t("主题色", "Accent") : t("成功色", "Success")}
-        </button>
-      </div>
-      <div className="grid grid-cols-7 gap-1">
-        {HEATMAP_THUMB_LEVELS.map((lvl, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => setSelected(idx)}
-            aria-label={`${t("第", "Day ")}${idx + 1}: ${lvl}`}
-            style={{
-              opacity: lvl === 0 ? 0.14 : lvl * 0.31,
-              backgroundColor: tone === "accent" ? "var(--tone-accent)" : "var(--tone-success)",
-            }}
-            className={[
-              "tone-focus h-3 w-3 cursor-pointer rounded-[calc(var(--tone-radius-sm)*0.35)]",
-              selected === idx
-                ? "ring-1 ring-[var(--tone-ink)] ring-offset-1 ring-offset-[var(--tone-bg-surface)]"
-                : "",
-            ].join(" ")}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function BreakdownBarThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const segs = [
-    { id: "ui", label: t("UI", "UI"), value: 52, color: "var(--tone-chart-1)" },
-    { id: "motion", label: t("动效", "Motion"), value: 30, color: "var(--tone-chart-2)" },
-    { id: "icons", label: t("图标", "Icons"), value: 18, color: "var(--tone-chart-3)" },
-  ];
-  const [activeId, setActiveId] = React.useState("ui");
-  const active = segs.find((s) => s.id === activeId) ?? segs[0];
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5"
-    >
-      <div className="tone-tabular flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="font-medium text-[var(--tone-ink)]">{active.label}</span>
-        <span className="text-[var(--tone-ink-muted)]">{active.value}%</span>
-      </div>
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)]">
-        {segs.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setActiveId(s.id)}
-            aria-label={`${s.label} ${s.value}%`}
-            style={{
-              width: `${s.value}%`,
-              backgroundColor: s.color,
-              opacity: activeId === s.id ? 1 : 0.45,
-            }}
-            className="tone-focus h-full cursor-pointer"
-          />
-        ))}
-      </div>
-      <div className="flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        {segs.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setActiveId(s.id)}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1",
-              activeId === s.id ? "text-[var(--tone-ink)]" : "",
-            ].join(" ")}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const COMBO_THUMB_DATA = [
-  { label: "Aug", bar: 18, line: 64 },
-  { label: "Sep", bar: 24, line: 66 },
-  { label: "Oct", bar: 29, line: 69 },
-  { label: "Nov", bar: 34, line: 72 },
-  { label: "Dec", bar: 42, line: 75 },
-];
-
-function ComboChartThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [showBars, setShowBars] = React.useState(true);
-  const [showLine, setShowLine] = React.useState(true);
-  const [idx, setIdx] = React.useState(4);
-  const active = COMBO_THUMB_DATA[idx];
-  const linePts = COMBO_THUMB_DATA.map((d, i) => `${15 + i * 26},${42 - (d.line - 56) * 1.5}`).join(
-    " "
-  );
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2"
-    >
-      <div className="tone-tabular mb-1 flex items-center justify-between gap-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">
-          {active.label} · {active.bar}k/{active.line}%
-        </span>
-        <div className="inline-flex gap-1">
-          <button
-            type="button"
-            onClick={() => setShowBars((v) => !v || !showLine)}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1",
-              showBars
-                ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-faint)]",
-            ].join(" ")}
-          >
-            {t("柱", "B")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowLine((v) => !v || !showBars)}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1",
-              showLine
-                ? "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-faint)]",
-            ].join(" ")}
-          >
-            {t("线", "L")}
-          </button>
-        </div>
-      </div>
-      <svg
-        viewBox="0 0 140 44"
-        className="h-11 w-full"
-        role="img"
-        aria-label={t("柱线组合预览", "Combo chart preview")}
-      >
-        {showBars
-          ? COMBO_THUMB_DATA.map((d, i) => (
-              <rect
-                key={d.label}
-                x={8 + i * 26}
-                y={42 - d.bar * 0.8}
-                width={14}
-                height={d.bar * 0.8}
-                rx={2}
-                fill="var(--tone-chart-1)"
-                opacity={idx === i ? 1 : 0.55}
-                className="cursor-pointer"
-                onClick={() => setIdx(i)}
-                onMouseEnter={() => setIdx(i)}
-              />
-            ))
-          : null}
-        {showLine ? (
-          <polyline fill="none" stroke="var(--tone-chart-3)" strokeWidth={2} points={linePts} />
-        ) : null}
-        {COMBO_THUMB_DATA.map((d, i) => (
-          <circle
-            key={d.label}
-            cx={15 + i * 26}
-            cy={42 - (d.line - 56) * 1.5}
-            r={showLine ? (idx === i ? 3 : 2) : 0}
-            fill="var(--tone-chart-3)"
-            className="cursor-pointer"
-            onClick={() => setIdx(i)}
-          />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-const MATRIX_THUMB_VALUES = [18, 24, 38, 42, 27, 29, 41, 48, 26, 31];
-
-function MatrixHeatmapThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [idx, setIdx] = React.useState(7);
-  const rowLabel = idx < 5 ? "us-east" : "ap-tokyo";
-  const colLabel = `${String((idx % 5) * 4).padStart(2, "0")}h`;
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5"
-    >
-      <div className="tone-tabular flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">
-          {rowLabel} · {colLabel}
-        </span>
-        <strong className="text-[var(--tone-ink)]">{MATRIX_THUMB_VALUES[idx]}ms</strong>
-      </div>
-      <div className="grid grid-cols-5 gap-1">
-        {MATRIX_THUMB_VALUES.map((val, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => setIdx(i)}
-            onMouseEnter={() => setIdx(i)}
-            aria-label={`${t("节点", "Cell")} ${i + 1}: ${val}ms`}
-            style={{ opacity: Math.min(1, Math.max(0.22, val / 50)) }}
-            className={[
-              "tone-focus h-4 cursor-pointer rounded-[calc(var(--tone-radius-sm)*0.5)] bg-[var(--tone-chart-1)]",
-              idx === i
-                ? "ring-1 ring-[var(--tone-ink)] ring-offset-1 ring-offset-[var(--tone-bg-surface)]"
-                : "",
-            ].join(" ")}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const FUNNEL_THUMB_STAGES = [
-  { id: "visit", zh: "访问", en: "Visit", value: 18400, compare: 15200, pct: 100 },
-  { id: "cli", zh: "安装", en: "Install", value: 9240, compare: 7180, pct: 50 },
-  { id: "live", zh: "上线", en: "Deploy", value: 2890, compare: 2040, pct: 16 },
-];
-
-function FunnelChartThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [idx, setIdx] = React.useState(1);
-  const [compare, setCompare] = React.useState(false);
-  const active = FUNNEL_THUMB_STAGES[idx];
-
-  return (
-    <div
-      data-tone-interactive
-      className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5"
-    >
-      <div className="tone-tabular flex items-center justify-between font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <span className="text-[var(--tone-ink-muted)]">
-          {t(active.zh, active.en)} ·{" "}
-          <strong className="text-[var(--tone-ink)]">{active.pct}%</strong>
-        </span>
-        <button
-          type="button"
-          onClick={() => setCompare((v) => !v)}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[var(--tone-accent-ink)]"
-        >
-          {compare ? t("含对比", "MoM on") : t("对比", "MoM")}
-        </button>
-      </div>
-      <div className="space-y-1.5">
-        {FUNNEL_THUMB_STAGES.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setIdx(i)}
-            className="tone-focus block w-full cursor-pointer space-y-0.5 rounded-[var(--tone-radius-sm)] text-start"
-            aria-label={`${t(s.zh, s.en)}: ${s.value}`}
-          >
-            <div className="flex h-2 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-subtle)]">
-              <span
-                className="h-full rounded-[var(--tone-radius-pill)]"
-                style={{
-                  width: `${s.pct}%`,
-                  backgroundColor: "var(--tone-chart-1)",
-                  opacity: idx === i ? 1 : 0.6,
-                }}
-              />
-            </div>
-            {compare ? (
-              <div className="flex h-1 w-full rounded-[var(--tone-radius-pill)]">
-                <span
-                  className="h-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-chart-2)] opacity-60"
-                  style={{ width: `${Math.round((s.compare / 18400) * 100)}%` }}
-                />
-              </div>
-            ) : null}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function RadialGaugeThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [val, setVal] = React.useState(76);
-  const color =
-    val >= 85 ? "var(--tone-danger)" : val >= 65 ? "var(--tone-warning)" : "var(--tone-success)";
-  const r = 34;
-  const semiCirc = Math.PI * r;
-  const filled = (val / 100) * semiCirc;
-
-  return (
-    <div data-tone-interactive className="flex flex-col items-center gap-1">
-      <svg
-        viewBox="0 0 96 54"
-        className="h-[54px] w-[96px]"
-        role="img"
-        aria-label={t("负载仪表盘预览", "Gauge preview")}
-      >
-        <path
-          d="M 14 46 A 34 34 0 0 1 82 46"
-          fill="none"
-          stroke="var(--tone-bg-subtle)"
-          strokeWidth={9}
-          strokeLinecap="round"
-        />
-        <path
-          d="M 14 46 A 34 34 0 0 1 82 46"
-          fill="none"
-          stroke={color}
-          strokeWidth={9}
-          strokeLinecap="round"
-          strokeDasharray={`${filled} ${semiCirc}`}
-        />
-        <text
-          x={48}
-          y={45}
-          textAnchor="middle"
-          fill="var(--tone-ink)"
-          fontSize={16}
-          fontWeight={600}
-          style={{ fontVariantNumeric: "tabular-nums" }}
-        >
-          {val}%
-        </text>
-      </svg>
-      <div className="tone-tabular inline-flex gap-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        {[42, 76, 93].map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => setVal(preset)}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] border px-2 py-0.5",
-              val === preset
-                ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
-          >
-            {preset}%
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function QrCodeThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-data", locale);
-  const [preset, setPreset] = React.useState<"docs" | "cli">("docs");
-  const [style, setStyle] = React.useState<ToneQrCodeStyle>("rounded");
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const url =
-    preset === "docs"
-      ? "https://tonenote.chendahuang.com"
-      : "https://tonenote.chendahuang.com/r/tone";
-
-  const copyUrl = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    navigator.clipboard?.writeText?.(url).catch(() => {});
-    setCopied(true);
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      setCopied(false);
-    }, 1200);
-  };
-
-  return (
-    <div data-tone-interactive className="flex items-center gap-3">
-      <ToneQrCode value={url} size={76} moduleStyle={style} locale={locale} />
-      <div className="flex flex-col gap-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]">
-        <button
-          type="button"
-          onClick={() => setPreset((p) => (p === "docs" ? "cli" : "docs"))}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-start text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          {preset === "docs" ? "/docs" : "/r/tone"}
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            setStyle((s) => (s === "rounded" ? "dots" : s === "dots" ? "square" : "rounded"))
-          }
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-start text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          {style}
-        </button>
-        <button
-          type="button"
-          onClick={copyUrl}
-          className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-start text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-hover)]"
-        >
-          {copied ? (
-            <Check className="h-3 w-3" strokeWidth={2} />
-          ) : (
-            <Copy className="h-3 w-3" strokeWidth={1.75} />
-          )}
-          <span>{copied ? t("已复制", "Copied") : t("复制", "Copy")}</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export const DATA_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "avatar",
@@ -2421,7 +1091,7 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: (locale) => <AvatarThumb locale={locale} />,
+    renderThumbnail: () => <AvatarThumb />,
   },
   {
     slug: "table",
@@ -2508,7 +1178,7 @@ export function Example() {
         </ToneTable>
       </div>
     ),
-    renderThumbnail: (locale) => <TableThumb locale={locale} />,
+    renderThumbnail: () => <TableThumb />,
   },
   {
     slug: "data-table",
@@ -2563,7 +1233,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DataTableDemo locale={locale} />,
-    renderThumbnail: (locale) => <DataTableThumb locale={locale} />,
+    renderThumbnail: () => <DataTableThumb />,
   },
   {
     slug: "virtual-data-grid",
@@ -2634,7 +1304,7 @@ export function Example() {
         </React.Suspense>
       );
     },
-    renderThumbnail: (locale) => <VirtualDataGridThumb locale={locale} />,
+    renderThumbnail: () => <VirtualDataGridThumb />,
   },
   {
     slug: "descriptions",
@@ -2676,7 +1346,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DescriptionsDemo locale={locale} />,
-    renderThumbnail: (locale) => <DescriptionsThumb locale={locale} />,
+    renderThumbnail: () => <DescriptionsThumb />,
   },
   {
     slug: "kpi-card",
@@ -2734,7 +1404,7 @@ export function Example() {
         />
       </div>
     ),
-    renderThumbnail: (locale) => <KpiCardThumb locale={locale} />,
+    renderThumbnail: () => <KpiCardThumb />,
   },
   {
     slug: "rolling-number",
@@ -2772,7 +1442,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
-    renderThumbnail: (locale) => <RollingNumberThumb locale={locale} />,
+    renderThumbnail: () => <RollingNumberThumb />,
   },
   {
     slug: "timeline",
@@ -2839,7 +1509,7 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: (locale) => <TimelineThumb locale={locale} />,
+    renderThumbnail: () => <TimelineThumb />,
   },
   {
     slug: "code-block",
@@ -2898,7 +1568,7 @@ export function Example() {
         />
       </div>
     ),
-    renderThumbnail: (locale) => <CodeBlockThumb locale={locale} />,
+    renderThumbnail: () => <CodeBlockThumb />,
   },
   {
     slug: "prose",
@@ -2973,7 +1643,7 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: (locale) => <ProseThumb locale={locale} />,
+    renderThumbnail: () => <ProseThumb />,
   },
   {
     slug: "line-area-chart",
@@ -3009,7 +1679,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <LineAreaChartDemo locale={locale} />,
-    renderThumbnail: (locale) => <LineAreaChartThumb locale={locale} />,
+    renderThumbnail: () => <LineAreaChartThumb />,
   },
   {
     slug: "bar-chart",
@@ -3049,7 +1719,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BarChartDemo locale={locale} />,
-    renderThumbnail: (locale) => <BarChartThumb locale={locale} />,
+    renderThumbnail: () => <BarChartThumb />,
   },
   {
     slug: "donut-chart",
@@ -3089,7 +1759,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DonutChartDemo locale={locale} />,
-    renderThumbnail: (locale) => <DonutChartThumb locale={locale} />,
+    renderThumbnail: () => <DonutChartThumb />,
   },
   {
     slug: "sparkline",
@@ -3190,7 +1860,7 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: (locale) => <SparklineThumb locale={locale} />,
+    renderThumbnail: () => <SparklineThumb />,
   },
   {
     slug: "heatmap-grid",
@@ -3226,7 +1896,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <HeatmapGridDemo locale={locale} />,
-    renderThumbnail: (locale) => <HeatmapGridThumb locale={locale} />,
+    renderThumbnail: () => <HeatmapGridThumb />,
   },
   {
     slug: "breakdown-bar",
@@ -3265,7 +1935,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BreakdownBarDemo locale={locale} />,
-    renderThumbnail: (locale) => <BreakdownBarThumb locale={locale} />,
+    renderThumbnail: () => <BreakdownBarThumb />,
   },
   {
     slug: "combo-chart",
@@ -3324,7 +1994,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ComboChartDemo locale={locale} />,
-    renderThumbnail: (locale) => <ComboChartThumb locale={locale} />,
+    renderThumbnail: () => <ComboChartThumb />,
   },
   {
     slug: "matrix-heatmap",
@@ -3388,7 +2058,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MatrixHeatmapDemo locale={locale} />,
-    renderThumbnail: (locale) => <MatrixHeatmapThumb locale={locale} />,
+    renderThumbnail: () => <MatrixHeatmapThumb />,
   },
   {
     slug: "funnel-chart",
@@ -3440,7 +2110,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FunnelChartDemo locale={locale} />,
-    renderThumbnail: (locale) => <FunnelChartThumb locale={locale} />,
+    renderThumbnail: () => <FunnelChartThumb />,
   },
   {
     slug: "radial-gauge",
@@ -3496,7 +2166,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RadialGaugeDemo locale={locale} />,
-    renderThumbnail: (locale) => <RadialGaugeThumb locale={locale} />,
+    renderThumbnail: () => <RadialGaugeThumb />,
   },
   {
     slug: "chart-card",
@@ -3562,17 +2232,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ChartCardDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start">
-        <div className="flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))]">
-          <span className="tone-tabular font-semibold text-[var(--tone-ink)]">14,820</span>
-          <span className="tone-tabular font-medium text-[var(--tone-success-ink)]">+6.42%</span>
-        </div>
-        <div className="mt-1.5">
-          <ToneSparkline data={[48, 62, 59, 74, 83, 92]} variant="area" width={160} height={28} />
-        </div>
-      </div>
-    ),
+    renderThumbnail: () => <ChartCardThumb />,
   },
   {
     slug: "chart-sync-provider",
@@ -3632,16 +2292,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ChartSyncProviderDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="grid w-44 grid-cols-2 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-        <div className="relative border-e border-[var(--tone-border)] pe-1">
-          <ToneSparkline data={[14, 22, 29, 25]} variant="area" width={66} height={28} />
-        </div>
-        <div className="relative">
-          <ToneSparkline data={[18, 24, 34, 28]} variant="bars" width={66} height={28} />
-        </div>
-      </div>
-    ),
+    renderThumbnail: () => <ChartSyncProviderThumb />,
   },
   {
     slug: "qr-code",
@@ -3699,6 +2350,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <QrCodeDemo locale={locale} />,
-    renderThumbnail: (locale) => <QrCodeThumb locale={locale} />,
+    renderThumbnail: () => <QrCodeThumb />,
   },
 ];

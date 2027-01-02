@@ -1,4 +1,3 @@
-import { ToneFileIcon } from "@registry/systems/brands/tone/modules/icons";
 import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { ToneSplitPane } from "@registry/systems/brands/tone/modules/patterns";
 import {
@@ -32,11 +31,31 @@ import { ToneTabPanel, ToneTabs } from "@registry/systems/brands/tone/modules/ui
 import { ToneToc, type ToneTocItem } from "@registry/systems/brands/tone/modules/ui/toc";
 import { ToneTreeView } from "@registry/systems/brands/tone/modules/ui/tree-view";
 import type { Locale } from "@tonenote/core";
-import { Check, ChevronDown, Folder, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
+import { Check, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { isChineseLocale, resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
+import {
+  AccordionThumb,
+  AppShellThumb,
+  BreadcrumbThumb,
+  CollapsibleThumb,
+  FloatingBarThumb,
+  LocaleSwitcherThumb,
+  MenubarThumb,
+  NavigationMenuThumb,
+  PageHeaderThumb,
+  PaginationThumb,
+  SegmentedControlThumb,
+  SettingsSectionThumb,
+  SidebarNavThumb,
+  SplitPaneThumb,
+  StepperThumb,
+  TabsThumb,
+  TocThumb,
+  TreeViewThumb,
+} from "./thumbnails/data-nav-thumbs";
 import type { ComponentDocEntry } from "./types";
 
 function TabsDemo({ locale }: { locale: Locale }) {
@@ -941,650 +960,6 @@ function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
   );
 }
 
-/* ── Live Stateful Thumbnails ── */
-
-function TabsThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [tab, setTab] = React.useState<"overview" | "tokens">("overview");
-  return (
-    <ToneTabs
-      locale={locale}
-      value={tab}
-      onChange={setTab}
-      items={[
-        { value: "overview", label: t("概览", "Overview") },
-        { value: "tokens", label: t("令牌", "Tokens") },
-      ]}
-    />
-  );
-}
-
-function SegmentedControlThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [view, setView] = React.useState<"list" | "board" | "grid">("board");
-  return (
-    <ToneSegmentedControl
-      locale={locale}
-      size="sm"
-      value={view}
-      onChange={setView}
-      ariaLabel={t("视图切换", "View mode")}
-      options={[
-        { value: "list", label: t("列表", "List") },
-        { value: "board", label: t("看板", "Board") },
-        { value: "grid", label: t("网格", "Grid") },
-      ]}
-    />
-  );
-}
-
-function NavigationMenuThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [target, setTarget] = React.useState(t("令牌", "Tokens"));
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-1">
-        <ToneNavigationMenu
-          locale={locale}
-          items={[
-            {
-              id: "sys",
-              label: t("样式", "Styles"),
-              links: [
-                {
-                  title: t("令牌", "Tokens"),
-                  onSelect: () => setTarget(t("令牌", "Tokens")),
-                },
-                {
-                  title: t("动效", "Motion"),
-                  onSelect: () => setTarget(t("动效", "Motion")),
-                },
-              ],
-            },
-            {
-              id: "docs",
-              label: t("文档", "Docs"),
-              onSelect: () => setTarget(t("文档", "Docs")),
-            },
-          ]}
-        />
-      </div>
-      <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        {target}
-      </span>
-    </div>
-  );
-}
-
-function MenubarThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [cmd, setCmd] = React.useState(t("文件 → 就绪", "File → Ready"));
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div className="inline-flex items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1 py-0.5">
-        <ToneMenubar
-          locale={locale}
-          menus={[
-            {
-              id: "file",
-              label: t("文件", "File"),
-              items: [
-                {
-                  id: "new",
-                  label: t("新建", "New"),
-                  shortcut: "⌘N",
-                  onSelect: () => setCmd(t("文件 → 新建", "File → New")),
-                },
-                {
-                  id: "save",
-                  label: t("保存", "Save"),
-                  shortcut: "⌘S",
-                  onSelect: () => setCmd(t("文件 → 保存", "File → Save")),
-                },
-              ],
-            },
-            {
-              id: "edit",
-              label: t("编辑", "Edit"),
-              items: [
-                {
-                  id: "undo",
-                  label: t("撤销", "Undo"),
-                  shortcut: "⌘Z",
-                  onSelect: () => setCmd(t("编辑 → 撤销", "Edit → Undo")),
-                },
-              ],
-            },
-            {
-              id: "view",
-              label: t("视图", "View"),
-              items: [
-                {
-                  id: "zoom",
-                  label: t("重置缩放", "Reset Zoom"),
-                  onSelect: () => setCmd(t("视图 → 重置", "View → Reset")),
-                },
-              ],
-            },
-          ]}
-        />
-      </div>
-      <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        {cmd}
-      </span>
-    </div>
-  );
-}
-
-function BreadcrumbThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [depth, setDepth] = React.useState(3);
-  const items = [
-    { label: t("文档", "Docs"), onClick: () => setDepth(1) },
-    { label: t("界面", "UI"), onClick: () => setDepth(2) },
-    { label: "Button" },
-  ].slice(0, depth);
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <ToneBreadcrumb locale={locale} items={items} />
-      {depth < 3 ? (
-        <ToneButton size="xs" variant="secondary" onClick={() => setDepth(3)}>
-          {t("恢复", "Restore")}
-        </ToneButton>
-      ) : null}
-    </div>
-  );
-}
-
-function PaginationThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [page, setPage] = React.useState(2);
-  const total = 12;
-  const pages: Array<number | "gap"> =
-    page <= 3
-      ? [1, 2, 3, "gap", total]
-      : page >= total - 2
-        ? [1, "gap", total - 2, total - 1, total]
-        : [1, "gap", page, "gap", total];
-
-  return (
-    <nav
-      aria-label={t("分页预览", "Pagination preview")}
-      className="flex items-center gap-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]"
-    >
-      <button
-        type="button"
-        disabled={page <= 1}
-        aria-label={t("上一页", "Previous page")}
-        onClick={() => setPage((p) => Math.max(1, p - 1))}
-        className="tone-focus flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
-      >
-        ‹
-      </button>
-      {pages.map((entry, idx) =>
-        entry === "gap" ? (
-          <span key={`gap-${idx}`} className="px-0.5 text-[var(--tone-ink-muted)]">
-            …
-          </span>
-        ) : (
-          <button
-            key={entry}
-            type="button"
-            aria-current={page === entry ? "page" : undefined}
-            onClick={() => setPage(entry)}
-            className={[
-              "tone-focus tone-tabular flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
-              page === entry
-                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
-          >
-            {entry}
-          </button>
-        )
-      )}
-      <button
-        type="button"
-        disabled={page >= total}
-        aria-label={t("下一页", "Next page")}
-        onClick={() => setPage((p) => Math.min(total, p + 1))}
-        className="tone-focus flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
-      >
-        ›
-      </button>
-    </nav>
-  );
-}
-
-function AccordionThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  return (
-    <div className="w-56">
-      <ToneAccordion
-        type="single"
-        defaultValue={["dark"]}
-        items={[
-          {
-            id: "dark",
-            title: t("深色模式", "Dark mode"),
-            content: t("自动适配浅色与深色。", "Auto-switches light and dark."),
-          },
-          {
-            id: "keys",
-            title: t("快捷键", "Shortcuts"),
-            content: t("内置方向键与 Esc。", "Arrow keys and Esc built in."),
-          },
-        ]}
-      />
-    </div>
-  );
-}
-
-function CollapsibleThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  return (
-    <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 text-start">
-      <ToneCollapsible
-        defaultOpen
-        trigger={
-          <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            {t("同步输出", "Sync output")}
-          </span>
-        }
-      >
-        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-          {t("✓ 已同步 46 篇", "✓ 46 synced")}
-        </div>
-      </ToneCollapsible>
-    </div>
-  );
-}
-
-function StepperThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [step, setStep] = React.useState(1);
-  const labels = [t("仓库", "Repo"), t("构建", "Build"), t("部署", "Deploy")];
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-        {labels.map((label, idx) => {
-          const done = idx < step;
-          const active = idx === step;
-          return (
-            <React.Fragment key={label}>
-              <button
-                type="button"
-                aria-label={`${idx + 1}. ${label}`}
-                aria-current={active ? "step" : undefined}
-                onClick={() => setStep(idx)}
-                className={[
-                  "tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)]",
-                  done
-                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : active
-                      ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] font-semibold text-[var(--tone-ink)] ring-2 ring-[var(--tone-bg-selected)]"
-                      : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)]",
-                ].join(" ")}
-              >
-                {done ? "✓" : idx + 1}
-              </button>
-              {idx < labels.length - 1 ? (
-                <span
-                  className={[
-                    "h-0.5 w-6 rounded-[var(--tone-radius-pill)] transition-colors duration-[var(--tone-dur-micro)]",
-                    idx < step ? "bg-[var(--tone-primary)]" : "bg-[var(--tone-border)]",
-                  ].join(" ")}
-                />
-              ) : null}
-            </React.Fragment>
-          );
-        })}
-      </div>
-      <div className="flex items-center gap-2 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-        <button
-          type="button"
-          disabled={step === 0}
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
-        >
-          {t("上一步", "Prev")}
-        </button>
-        <span className="font-medium text-[var(--tone-ink)]">{labels[step]}</span>
-        <button
-          type="button"
-          disabled={step === labels.length - 1}
-          onClick={() => setStep((s) => Math.min(labels.length - 1, s + 1))}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-35"
-        >
-          {t("下一步", "Next")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function TreeViewThumbnail({ locale }: { locale: Locale }) {
-  const [selected, setSelected] = React.useState("button");
-  const [expanded, setExpanded] = React.useState(true);
-  return (
-    <div className="w-52 space-y-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((v) => !v)}
-        className="tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
-      >
-        <ChevronDown
-          className={[
-            "h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)] transition-transform duration-[var(--tone-dur-micro)]",
-            expanded ? "rotate-0" : "-rotate-90 rtl:rotate-90",
-          ].join(" ")}
-        />
-        <Folder className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">src/ui</span>
-      </button>
-      {expanded ? (
-        <div className="space-y-0.5 ps-5">
-          {[
-            { id: "button", name: "button.tsx" },
-            { id: "tokens", name: "tokens.css" },
-          ].map((file) => (
-            <button
-              key={file.id}
-              type="button"
-              aria-pressed={selected === file.id}
-              aria-label={`${resolveLocaleCopy(locale, "components-nav", "选择", "Select")} ${file.name}`}
-              onClick={() => setSelected(file.id)}
-              className={[
-                "tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 text-start transition-colors duration-[var(--tone-dur-micro)]",
-                selected === file.id
-                  ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <ToneFileIcon fileName={file.name} className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{file.name}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function SidebarNavThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [active, setActive] = React.useState("inbox");
-  return (
-    <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
-      <ToneSidebarNav
-        locale={locale}
-        activeId={active}
-        onSelect={setActive}
-        groups={[
-          {
-            items: [
-              { id: "inbox", label: t("收件箱", "Inbox"), badge: 4 },
-              { id: "projects", label: t("项目", "Projects") },
-              { id: "settings", label: t("设置", "Settings") },
-            ],
-          },
-        ]}
-      />
-    </div>
-  );
-}
-
-function clampSplitRatio(next: number) {
-  return Math.min(0.75, Math.max(0.25, next));
-}
-
-function SplitPaneThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const containerRef = React.useRef<HTMLDivElement | null>(null);
-  const [ratio, setRatio] = React.useState(0.36);
-
-  const updateFromClientX = (clientX: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const isRtl = typeof window !== "undefined" && window.getComputedStyle(el).direction === "rtl";
-    const offset = isRtl ? rect.right - clientX : clientX - rect.left;
-    setRatio(clampSplitRatio(offset / rect.width));
-  };
-
-  const firstPct = Math.round(ratio * 100);
-  const secondPct = 100 - firstPct;
-
-  return (
-    <div
-      ref={containerRef}
-      data-tone-interactive="true"
-      className="relative flex h-20 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(13px*var(--tone-font-scale,1))] select-none"
-    >
-      <div
-        style={{ width: `${firstPct}%` }}
-        className="tone-tabular flex shrink-0 items-center justify-center bg-[var(--tone-bg-subtle)] font-mono text-[var(--tone-ink-muted)]"
-      >
-        {firstPct}%
-      </div>
-      <div
-        role="separator"
-        tabIndex={0}
-        aria-orientation="vertical"
-        aria-label={t("调整分栏比例", "Resize split pane")}
-        aria-valuemin={25}
-        aria-valuemax={75}
-        aria-valuenow={firstPct}
-        onDoubleClick={() => setRatio(0.36)}
-        onKeyDown={(e) => {
-          const isRtl =
-            containerRef.current &&
-            typeof window !== "undefined" &&
-            window.getComputedStyle(containerRef.current).direction === "rtl";
-          const step = isRtl ? -0.05 : 0.05;
-          if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            setRatio((r) => clampSplitRatio(r - step));
-          } else if (e.key === "ArrowRight") {
-            e.preventDefault();
-            setRatio((r) => clampSplitRatio(r + step));
-          }
-        }}
-        onPointerDown={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          e.currentTarget.setPointerCapture(e.pointerId);
-          updateFromClientX(e.clientX);
-        }}
-        onPointerMove={(e) => {
-          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          updateFromClientX(e.clientX);
-        }}
-        onPointerUp={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-            e.currentTarget.releasePointerCapture(e.pointerId);
-          }
-        }}
-        className="tone-focus relative z-10 -mx-1 flex w-2.5 shrink-0 cursor-col-resize items-center justify-center"
-      >
-        <span className="h-full w-0.5 bg-[var(--tone-accent)]" />
-      </div>
-      <div className="tone-tabular flex min-w-0 flex-1 items-center justify-center font-mono text-[var(--tone-ink)]">
-        {secondPct}%
-      </div>
-    </div>
-  );
-}
-
-function AppShellThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [nav, setNav] = React.useState<"docs" | "sync">("docs");
-  return (
-    <div className="flex h-24 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="w-16 space-y-1 border-e border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-1.5">
-        {(["docs", "sync"] as const).map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setNav(id)}
-            className={[
-              "tone-focus flex w-full cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
-              nav === id
-                ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]",
-            ].join(" ")}
-          >
-            {id === "docs" ? t("文档", "Docs") : t("同步", "Sync")}
-          </button>
-        ))}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          <span className="truncate">{nav === "docs" ? t("文档", "Docs") : t("同步", "Sync")}</span>
-          <Check
-            className="h-3.5 w-3.5 shrink-0 text-[var(--tone-success-ink)]"
-            strokeWidth={1.5}
-          />
-        </div>
-        <div className="flex flex-1 items-center px-2.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {nav === "docs" ? "46 docs" : "37 ms"}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PageHeaderThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [published, setPublished] = React.useState(false);
-  return (
-    <div className="flex w-52 items-center justify-between border-b border-[var(--tone-border)] pb-2.5 text-start">
-      <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-        {t("文档发布记录", "Releases")}
-      </div>
-      <ToneButton
-        size="xs"
-        variant={published ? "secondary" : "primary"}
-        onClick={() => setPublished((v) => !v)}
-      >
-        {published ? t("已发布", "Live") : t("发布", "Publish")}
-      </ToneButton>
-    </div>
-  );
-}
-
-function SettingsSectionThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const [enabled, setEnabled] = React.useState(true);
-  return (
-    <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
-      <div className="flex items-center justify-between gap-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <span className="font-semibold text-[var(--tone-ink)]">{t("自动保存", "Auto-save")}</span>
-        <ToneSwitch
-          checked={enabled}
-          onCheckedChange={setEnabled}
-          aria-label={t("自动保存", "Auto-save")}
-        />
-      </div>
-    </div>
-  );
-}
-
-function TocThumbnail({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-nav", locale);
-  const motionMode = useToneMotionMode();
-  const [activeId, setActiveId] = React.useState("overview");
-  const railId = React.useId();
-  const entries = [
-    { id: "overview", label: t("快速概览", "Overview"), nested: false },
-    { id: "auth", label: t("身份认证", "Auth"), nested: true },
-    { id: "webhooks", label: t("事件回调", "Webhooks"), nested: true },
-  ];
-
-  return (
-    <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start text-[length:calc(13px*var(--tone-font-scale,1))]">
-      <div className="space-y-0.5 border-s border-[var(--tone-border)] ps-2.5">
-        {entries.map((entry) => {
-          const active = entry.id === activeId;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              aria-current={active ? "true" : undefined}
-              onClick={() => setActiveId(entry.id)}
-              className={[
-                "tone-focus relative flex w-full cursor-pointer items-center rounded-[var(--tone-radius-sm)] py-0.5 text-start transition-colors duration-[var(--tone-dur-micro)]",
-                entry.nested ? "ps-2" : "",
-                active
-                  ? "font-medium text-[var(--tone-ink)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {active ? (
-                <motion.span
-                  layoutId={motionMode === "normal" ? `${railId}-rail` : undefined}
-                  transition={{ duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT }}
-                  aria-hidden="true"
-                  className="absolute -start-[11.5px] top-0.5 bottom-0.5 w-[2px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
-                />
-              ) : null}
-              <span className="truncate">{entry.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function LocaleSwitcherThumbnail({ locale }: { locale: Locale }) {
-  const [selected, setSelected] = React.useState(() => (isChineseLocale(locale) ? "zh" : "en"));
-  const previewItems = [
-    { value: "zh", glyph: "简", label: "简体中文" },
-    { value: "en", glyph: "Aa", label: "English" },
-    { value: "ja", glyph: "あ", label: "日本語" },
-    { value: "ko", glyph: "한", label: "한국어" },
-  ] as const;
-
-  return (
-    <div className="w-56 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
-      <div className="grid grid-cols-2 gap-1">
-        {previewItems.map((item) => {
-          const active = item.value === selected;
-          return (
-            <button
-              key={item.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setSelected(item.value)}
-              className={[
-                "tone-focus flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-1.5 py-1.5 text-start text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
-                active
-                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                  : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              <span
-                className={[
-                  "inline-flex size-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-semibold",
-                  active
-                    ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                {item.glyph}
-              </span>
-              <span className="truncate">{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export const NAVIGATION_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "tabs",
@@ -1633,7 +1008,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TabsDemo locale={locale} />,
-    renderThumbnail: (locale) => <TabsThumbnail locale={locale} />,
+    renderThumbnail: () => <TabsThumb />,
   },
   {
     slug: "segmented-control",
@@ -1682,7 +1057,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SegmentedControlDemo locale={locale} />,
-    renderThumbnail: (locale) => <SegmentedControlThumbnail locale={locale} />,
+    renderThumbnail: () => <SegmentedControlThumb />,
   },
   {
     slug: "navigation-menu",
@@ -1727,7 +1102,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <NavigationMenuDemo locale={locale} />,
-    renderThumbnail: (locale) => <NavigationMenuThumbnail locale={locale} />,
+    renderThumbnail: () => <NavigationMenuThumb />,
   },
   {
     slug: "menubar",
@@ -1776,7 +1151,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MenubarDemo locale={locale} />,
-    renderThumbnail: (locale) => <MenubarThumbnail locale={locale} />,
+    renderThumbnail: () => <MenubarThumb />,
   },
   {
     slug: "breadcrumb",
@@ -1814,7 +1189,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <BreadcrumbDemo locale={locale} />,
-    renderThumbnail: (locale) => <BreadcrumbThumbnail locale={locale} />,
+    renderThumbnail: () => <BreadcrumbThumb />,
   },
   {
     slug: "pagination",
@@ -1846,7 +1221,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PaginationDemo locale={locale} />,
-    renderThumbnail: (locale) => <PaginationThumbnail locale={locale} />,
+    renderThumbnail: () => <PaginationThumb />,
   },
   {
     slug: "accordion",
@@ -1885,7 +1260,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AccordionDemo locale={locale} />,
-    renderThumbnail: (locale) => <AccordionThumbnail locale={locale} />,
+    renderThumbnail: () => <AccordionThumb />,
   },
   {
     slug: "collapsible",
@@ -1920,7 +1295,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CollapsibleDemo locale={locale} />,
-    renderThumbnail: (locale) => <CollapsibleThumbnail locale={locale} />,
+    renderThumbnail: () => <CollapsibleThumb />,
   },
   {
     slug: "stepper",
@@ -1959,7 +1334,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <StepperDemo locale={locale} />,
-    renderThumbnail: (locale) => <StepperThumbnail locale={locale} />,
+    renderThumbnail: () => <StepperThumb />,
   },
   {
     slug: "tree-view",
@@ -2009,7 +1384,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TreeViewDemo locale={locale} />,
-    renderThumbnail: (locale) => <TreeViewThumbnail locale={locale} />,
+    renderThumbnail: () => <TreeViewThumb />,
   },
   {
     slug: "sidebar-nav",
@@ -2048,7 +1423,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SidebarNavDemo locale={locale} />,
-    renderThumbnail: (locale) => <SidebarNavThumbnail locale={locale} />,
+    renderThumbnail: () => <SidebarNavThumb />,
   },
   {
     slug: "split-pane",
@@ -2108,7 +1483,7 @@ export function Example() {
         }
       />
     ),
-    renderThumbnail: (locale) => <SplitPaneThumbnail locale={locale} />,
+    renderThumbnail: () => <SplitPaneThumb />,
   },
   {
     slug: "app-shell",
@@ -2149,7 +1524,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <AppShellDemo locale={locale} />,
-    renderThumbnail: (locale) => <AppShellThumbnail locale={locale} />,
+    renderThumbnail: () => <AppShellThumb />,
   },
   {
     slug: "page-header",
@@ -2189,7 +1564,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PageHeaderDemo locale={locale} />,
-    renderThumbnail: (locale) => <PageHeaderThumbnail locale={locale} />,
+    renderThumbnail: () => <PageHeaderThumb />,
   },
   {
     slug: "settings-section",
@@ -2224,7 +1599,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SettingsSectionDemo locale={locale} />,
-    renderThumbnail: (locale) => <SettingsSectionThumbnail locale={locale} />,
+    renderThumbnail: () => <SettingsSectionThumb />,
   },
   {
     slug: "toc",
@@ -2290,7 +1665,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TocDemo locale={locale} />,
-    renderThumbnail: (locale) => <TocThumbnail locale={locale} />,
+    renderThumbnail: () => <TocThumb />,
   },
   {
     slug: "locale-switcher",
@@ -2392,7 +1767,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <LocaleSwitcherDemo locale={locale} />,
-    renderThumbnail: (locale) => <LocaleSwitcherThumbnail locale={locale} />,
+    renderThumbnail: () => <LocaleSwitcherThumb />,
   },
   {
     slug: "floating-bar",
@@ -2440,18 +1815,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FloatingBarDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <ToneFloatingBar
-        open
-        count={3}
-        label={resolveLocaleCopy(locale, "components-nav", "已选", "selected")}
-        locale={locale}
-      >
-        <ToneButton size="xs" variant="secondary">
-          {resolveLocaleCopy(locale, "components-nav", "归档", "Archive")}
-        </ToneButton>
-      </ToneFloatingBar>
-    ),
+    renderThumbnail: () => <FloatingBarThumb />,
   },
 ];
 

@@ -27,7 +27,6 @@ import { ToneTooltip, ToneTooltipProvider } from "@registry/systems/brands/tone/
 import { ToneTour } from "@registry/systems/brands/tone/modules/ui/tour";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import {
-  Check,
   Copy,
   Download,
   Keyboard,
@@ -35,13 +34,28 @@ import {
   MoreHorizontal,
   Search,
   Settings,
-  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import * as React from "react";
 import { useHostDarkMode } from "@/components/docs/optical-demo-stage";
 import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND } from "./demo-universe";
+import {
+  CommandDialogThumb,
+  ConfirmDialogThumb,
+  ContextMenuThumb,
+  DialogThumb,
+  DrawerThumb,
+  DropdownMenuThumb,
+  HoverCardThumb,
+  ImageCompareThumb,
+  LightboxThumb,
+  PopoverThumb,
+  SheetThumb,
+  ShortcutSheetThumb,
+  TooltipThumb,
+  TourThumb,
+} from "./thumbnails/overlay-fluid-thumbs";
 import type { ComponentDocEntry } from "./types";
 
 function DialogDemo({ locale }: { locale: Locale }) {
@@ -910,532 +924,6 @@ function TourDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function DialogThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const defaultTitle = t("春季发布", "Spring launch");
-  const prevDefaultRef = React.useRef(defaultTitle);
-  const [open, setOpen] = React.useState(false);
-  const [title, setTitle] = React.useState(defaultTitle);
-  const [draft, setDraft] = React.useState(defaultTitle);
-  const composingRef = React.useRef(false);
-
-  React.useEffect(() => {
-    const prev = prevDefaultRef.current;
-    if (prev !== defaultTitle) {
-      setTitle((cur) => (cur === prev ? defaultTitle : cur));
-      setDraft((cur) => (cur === prev ? defaultTitle : cur));
-      prevDefaultRef.current = defaultTitle;
-    }
-  }, [defaultTitle]);
-
-  const commit = () => {
-    if (draft.trim()) setTitle(draft.trim());
-    setOpen(false);
-  };
-
-  return (
-    <div className="flex flex-col items-center">
-      <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
-        <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          {title}
-        </div>
-        <div className="mt-2.5 flex justify-end">
-          <ToneButton
-            variant="secondary"
-            size="xs"
-            onClick={() => {
-              setDraft(title);
-              setOpen(true);
-            }}
-          >
-            {t("重命名", "Rename")}
-          </ToneButton>
-        </div>
-      </div>
-      <ToneDialog
-        locale={locale}
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t("重命名画板", "Rename Board")}
-        footer={
-          <div className="grid w-full grid-cols-2 gap-2.5">
-            <ToneDialogAction tone="secondary" className="w-full" onClick={() => setOpen(false)}>
-              {t("取消", "Cancel")}
-            </ToneDialogAction>
-            <ToneDialogAction tone="primary" className="w-full" onClick={commit}>
-              {t("保存", "Save")}
-            </ToneDialogAction>
-          </div>
-        }
-      >
-        <ToneInput
-          locale={locale}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={() => {
-            composingRef.current = false;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !composingRef.current && !isImeComposing(e)) {
-              e.preventDefault();
-              commit();
-            }
-          }}
-        />
-      </ToneDialog>
-    </div>
-  );
-}
-
-function ConfirmDialogThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [open, setOpen] = React.useState(false);
-  const [revoked, setRevoked] = React.useState(false);
-
-  return (
-    <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-start">
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
-          sk_live_•••8a2f
-        </span>
-      </div>
-      <div className="mt-2.5 flex items-center justify-between gap-2">
-        <ToneBadge tone={revoked ? "destructive" : "success"} size="sm">
-          {revoked ? t("已吊销", "Revoked") : t("有效", "Active")}
-        </ToneBadge>
-        <ToneButton
-          variant={revoked ? "secondary" : "destructive"}
-          size="xs"
-          onClick={() => (revoked ? setRevoked(false) : setOpen(true))}
-        >
-          {revoked ? t("恢复", "Restore") : t("吊销", "Revoke")}
-        </ToneButton>
-      </div>
-      <ToneConfirmDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={() => {
-          setRevoked(true);
-          setOpen(false);
-        }}
-        destructive
-        title={t("确认吊销访问令牌？", "Revoke access token?")}
-        message={t(
-          "吊销后，还在使用该令牌的请求会立即失效。",
-          "Active clients using this key will immediately lose access."
-        )}
-        locale={locale}
-      />
-    </div>
-  );
-}
-
-function SheetThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [open, setOpen] = React.useState(true);
-  const [verified, setVerified] = React.useState(true);
-
-  return (
-    <div className="relative h-24 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-      <div className="flex h-full items-center p-2.5">
-        <ToneButton variant="secondary" size="xs" onClick={() => setOpen(true)}>
-          {t("展开", "Open")}
-        </ToneButton>
-      </div>
-      <div
-        className={[
-          "absolute inset-y-0 end-0 flex w-32 flex-col justify-between border-s border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-start shadow-[var(--tone-shadow-sm)] transition-transform duration-[var(--tone-dur-surface)]",
-          open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full",
-        ].join(" ")}
-      >
-        <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t("部署上线", "Deploy")}
-          </span>
-          <button
-            type="button"
-            aria-label={t("关闭", "Close")}
-            onClick={() => setOpen(false)}
-            className="tone-focus flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            ×
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => setVerified((v) => !v)}
-          className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-        >
-          <span>{verified ? t("已就绪", "Ready") : t("待校验", "Pending")}</span>
-          <Check
-            className={
-              verified
-                ? "h-3 w-3 text-[var(--tone-success-ink)]"
-                : "h-3 w-3 text-[var(--tone-ink-faint)]"
-            }
-            strokeWidth={1.5}
-          />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function DrawerThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [expanded, setExpanded] = React.useState(true);
-  const [masked, setMasked] = React.useState(true);
-
-  return (
-    <div className="relative h-24 w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-      <div
-        className={[
-          "absolute inset-x-0 bottom-0 flex h-[76px] flex-col justify-between rounded-t-[var(--tone-radius-md)] border-t border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 pt-1.5 pb-2 text-start shadow-[var(--tone-shadow-sm)] transition-transform duration-[var(--tone-dur-surface)]",
-          expanded ? "translate-y-0" : "translate-y-[44px]",
-        ].join(" ")}
-      >
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((v) => !v)}
-          className="tone-focus flex w-full cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-sm)]"
-        >
-          <span className="h-1 w-8 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
-          <span className="flex w-full items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            <span>{t("环境变量", "Env Vars")}</span>
-            <SlidersHorizontal
-              className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]"
-              strokeWidth={1.5}
-            />
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMasked((v) => !v)}
-          className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))]"
-        >
-          <span className="text-[var(--tone-ink-secondary)]">NODE_ENV</span>
-          <span className="text-[var(--tone-ink-muted)]">{masked ? "••••" : "prod"}</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function PopoverThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  return (
-    <TonePopover
-      locale={locale}
-      align="center"
-      trigger={
-        <ToneButton variant="secondary" size="sm">
-          {t("构建详情", "Build info")}
-        </ToneButton>
-      }
-    >
-      <div className="w-48 space-y-1.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
-        <div className="flex justify-between text-[var(--tone-ink-muted)]">
-          <span>{t("分支", "Branch")}</span>
-          <span className="font-mono text-[var(--tone-ink)]">main</span>
-        </div>
-        <div className="flex justify-between text-[var(--tone-ink-muted)]">
-          <span>{t("提交", "Commit")}</span>
-          <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.commitHash}</span>
-        </div>
-      </div>
-    </TonePopover>
-  );
-}
-
-function TooltipThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  return (
-    <ToneTooltipProvider>
-      <div className="flex items-center gap-1.5">
-        <ToneTooltip
-          content={copied ? t("已复制", "Copied") : t("复制链接", "Copy link")}
-          shortcut="⌘C"
-        >
-          <ToneButton
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-              setCopied(true);
-              timerRef.current = window.setTimeout(() => {
-                timerRef.current = null;
-                setCopied(false);
-              }, 1100);
-            }}
-          >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copied ? t("已复制", "Copied") : t("复制", "Copy")}</span>
-          </ToneButton>
-        </ToneTooltip>
-        <ToneTooltip content={t("偏好设置", "Preferences")} shortcut="⌘,">
-          <ToneButton variant="ghost" size="icon-sm" aria-label={t("偏好设置", "Preferences")}>
-            <Settings className="h-3.5 w-3.5" />
-          </ToneButton>
-        </ToneTooltip>
-      </div>
-    </ToneTooltipProvider>
-  );
-}
-
-function HoverCardThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [open, setOpen] = React.useState(false);
-
-  return (
-    <ToneHoverCard
-      open={open}
-      onOpenChange={setOpen}
-      align="center"
-      trigger={
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
-        >
-          {ALDER_BRAND.handle}
-        </button>
-      }
-    >
-      <div className="w-48 space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t(ALDER_BRAND.zh, ALDER_BRAND.en)}
-          </span>
-          <ToneBadge tone="accent" size="sm">
-            v{ALDER_BRAND.releaseVersion}
-          </ToneBadge>
-        </div>
-        <div className="tone-tabular text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {t("文档同步 · 99.4% 在线", "Doc sync · 99.4% uptime")}
-        </div>
-      </div>
-    </ToneHoverCard>
-  );
-}
-
-function DropdownMenuThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [picked, setPicked] = React.useState("");
-
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <ToneDropdownMenu
-        locale={locale}
-        align="start"
-        trigger={
-          <ToneButton variant="secondary" size="sm">
-            <MoreHorizontal className="h-3.5 w-3.5" />
-            <span>{picked || t("操作菜单", "Actions")}</span>
-          </ToneButton>
-        }
-        items={[
-          {
-            id: "copy",
-            label: t("复制路径", "Copy path"),
-            icon: <Copy className="h-3.5 w-3.5" />,
-            shortcut: "⌘C",
-            onSelect: () => setPicked(t("已复制", "Copied")),
-          },
-          {
-            id: "settings",
-            label: t("偏好设置", "Settings"),
-            icon: <Settings className="h-3.5 w-3.5" />,
-            onSelect: () => setPicked(t("已打开设置", "Settings")),
-          },
-          { type: "separator" },
-          {
-            id: "delete",
-            label: t("删除", "Delete"),
-            icon: <Trash2 className="h-3.5 w-3.5" />,
-            destructive: true,
-            onSelect: () => setPicked(t("已删除", "Deleted")),
-          },
-        ]}
-      />
-    </div>
-  );
-}
-
-function ContextMenuThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [last, setLast] = React.useState("");
-
-  const items = [
-    {
-      id: "copy",
-      label: t("复制", "Copy"),
-      icon: <Copy className="h-3.5 w-3.5" />,
-      shortcut: "⌘C",
-      onSelect: () => setLast(t("已复制", "Copied")),
-    },
-    {
-      id: "download",
-      label: t("下载", "Download"),
-      icon: <Download className="h-3.5 w-3.5" />,
-      onSelect: () => setLast(t("已下载", "Downloaded")),
-    },
-    { type: "separator" as const },
-    {
-      id: "delete",
-      label: t("删除", "Delete"),
-      icon: <Trash2 className="h-3.5 w-3.5" />,
-      destructive: true,
-      onSelect: () => setLast(t("已移至废纸篓", "Trashed")),
-    },
-  ];
-
-  return (
-    <ToneContextMenu locale={locale} items={items}>
-      <div className="flex w-48 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] py-1.5 ps-3 pe-1.5 text-start select-none">
-        <span className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
-          {last || "tokens.css"}
-        </span>
-        <ToneDropdownMenu
-          locale={locale}
-          align="end"
-          trigger={
-            <ToneButton variant="ghost" size="icon-sm" aria-label={t("更多操作", "More actions")}>
-              <MoreHorizontal className="h-3.5 w-3.5" />
-            </ToneButton>
-          }
-          items={items}
-        />
-      </div>
-    </ToneContextMenu>
-  );
-}
-
-function CommandDialogThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const [open, setOpen] = React.useState(false);
-  const [picked, setPicked] = React.useState("");
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="tone-focus tone-pressable flex w-48 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
-      >
-        <span className="flex min-w-0 items-center gap-1.5 truncate">
-          <Search className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{picked || t("搜索…", "Search...")}</span>
-        </span>
-        <ToneKbd variant="plain">⌘K</ToneKbd>
-      </button>
-      <ToneCommandDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        locale={locale}
-        items={[
-          {
-            id: "new-doc",
-            group: t("操作", "Actions"),
-            label: t("新建文档", "New document"),
-            hint: "docs/new",
-            shortcut: "⌘N",
-            onSelect: () => setPicked(t("新建文档", "New document")),
-          },
-          {
-            id: "tokens",
-            group: t("导航", "Navigation"),
-            label: "Design Tokens",
-            hint: "/guidelines",
-            onSelect: () => setPicked("Design Tokens"),
-          },
-        ]}
-      />
-    </>
-  );
-}
-
-function LightboxThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  const hostRef = React.useRef<HTMLDivElement | null>(null);
-  const [open, setOpen] = React.useState(false);
-  const [index, setIndex] = React.useState(0);
-  const plates = useNeutralLightboxPlates(hostRef, open);
-
-  const items: Array<ToneLightboxItem & { kind: "grid" | "surface" | "tokens" }> = [
-    { kind: "grid", src: plates[0], alt: t("建筑网格", "Spatial Grid"), title: t("网格", "Grid") },
-    {
-      kind: "surface",
-      src: plates[1],
-      alt: t("中性层次", "Neutral Layers"),
-      title: t("层次", "Layers"),
-    },
-    { kind: "tokens", src: plates[2], alt: t("色阶", "Token Ramp"), title: t("色阶", "Ramp") },
-  ];
-
-  return (
-    <div ref={hostRef} className="grid w-52 grid-cols-3 gap-1.5">
-      {items.map((item, idx) => (
-        <button
-          key={item.kind}
-          type="button"
-          aria-label={item.alt}
-          onClick={() => {
-            setIndex(idx);
-            setOpen(true);
-          }}
-          className="tone-focus tone-pressable cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] hover:border-[var(--tone-border-strong)]"
-        >
-          <LightboxSpecimenPreview kind={item.kind} />
-        </button>
-      ))}
-      <ToneLightbox
-        open={open}
-        onClose={() => setOpen(false)}
-        items={items}
-        index={index}
-        onIndexChange={setIndex}
-        loop
-        showThumbnails
-        allowDownload
-        locale={locale}
-      />
-    </div>
-  );
-}
-
-function ImageCompareThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-overlay", locale);
-  return (
-    <div
-      data-tone-interactive="true"
-      className="w-48 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)]"
-    >
-      <ToneImageCompare
-        beforeSrc={COMPARE_LIGHT_SVG}
-        afterSrc={COMPARE_DARK_SVG}
-        beforeAlt={t("浅色画布", "Light canvas")}
-        afterAlt={t("深色画布", "Dark canvas")}
-        defaultValue={50}
-        aspectRatio="16 / 9"
-        locale={locale}
-      />
-    </div>
-  );
-}
-
 export const OVERLAY_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "dialog",
@@ -1507,7 +995,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DialogDemo locale={locale} />,
-    renderThumbnail: (locale) => <DialogThumb locale={locale} />,
+    renderThumbnail: () => <DialogThumb />,
   },
   {
     slug: "confirm-dialog",
@@ -1552,7 +1040,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ConfirmDialogDemo locale={locale} />,
-    renderThumbnail: (locale) => <ConfirmDialogThumb locale={locale} />,
+    renderThumbnail: () => <ConfirmDialogThumb />,
   },
   {
     slug: "sheet",
@@ -1605,7 +1093,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SheetDemo locale={locale} />,
-    renderThumbnail: (locale) => <SheetThumb locale={locale} />,
+    renderThumbnail: () => <SheetThumb />,
   },
   {
     slug: "drawer",
@@ -1645,7 +1133,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DrawerDemo locale={locale} />,
-    renderThumbnail: (locale) => <DrawerThumb locale={locale} />,
+    renderThumbnail: () => <DrawerThumb />,
   },
   {
     slug: "popover",
@@ -1715,7 +1203,7 @@ export function Example() {
         </div>
       </TonePopover>
     ),
-    renderThumbnail: (locale) => <PopoverThumb locale={locale} />,
+    renderThumbnail: () => <PopoverThumb />,
   },
   {
     slug: "tooltip",
@@ -1787,7 +1275,7 @@ export function Example() {
         </div>
       </ToneTooltipProvider>
     ),
-    renderThumbnail: (locale) => <TooltipThumb locale={locale} />,
+    renderThumbnail: () => <TooltipThumb />,
   },
   {
     slug: "hover-card",
@@ -1857,7 +1345,7 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: (locale) => <HoverCardThumb locale={locale} />,
+    renderThumbnail: () => <HoverCardThumb />,
   },
   {
     slug: "dropdown-menu",
@@ -1897,7 +1385,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DropdownMenuDemo locale={locale} />,
-    renderThumbnail: (locale) => <DropdownMenuThumb locale={locale} />,
+    renderThumbnail: () => <DropdownMenuThumb />,
   },
   {
     slug: "context-menu",
@@ -1936,7 +1424,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ContextMenuDemo locale={locale} />,
-    renderThumbnail: (locale) => <ContextMenuThumb locale={locale} />,
+    renderThumbnail: () => <ContextMenuThumb />,
   },
   {
     slug: "command-dialog",
@@ -1973,7 +1461,7 @@ export function Example() {
       { name: "open", type: "boolean", descriptionZh: "控制显隐。", descriptionEn: "Open state." },
     ],
     renderDemo: (locale) => <CommandDialogDemo locale={locale} />,
-    renderThumbnail: (locale) => <CommandDialogThumb locale={locale} />,
+    renderThumbnail: () => <CommandDialogThumb />,
   },
   {
     slug: "shortcut-sheet",
@@ -2010,22 +1498,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ShortcutSheetDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="w-48 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-overlay", "搜索", "Search")}
-          </span>
-          <ToneKbd>⌘K</ToneKbd>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[var(--tone-ink-muted)]">
-            {resolveLocaleCopy(locale, "components-overlay", "侧边栏", "Sidebar")}
-          </span>
-          <ToneKbd>⌘B</ToneKbd>
-        </div>
-      </div>
-    ),
+    renderThumbnail: () => <ShortcutSheetThumb />,
   },
   {
     slug: "lightbox",
@@ -2100,7 +1573,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <LightboxDemo locale={locale} />,
-    renderThumbnail: (locale) => <LightboxThumb locale={locale} />,
+    renderThumbnail: () => <LightboxThumb />,
   },
   {
     slug: "image-compare",
@@ -2165,7 +1638,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ImageCompareDemo locale={locale} />,
-    renderThumbnail: (locale) => <ImageCompareThumb locale={locale} />,
+    renderThumbnail: () => <ImageCompareThumb />,
   },
   {
     slug: "tour",
@@ -2237,20 +1710,6 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TourDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="tone-glass-floating flex w-48 flex-col gap-1.5 rounded-[var(--tone-radius-lg)] p-3 text-start">
-        <div className="flex items-center justify-between text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          <span className="tone-tabular">1 / 3</span>
-          <span className="flex gap-1">
-            <span className="h-1 w-3 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
-            <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
-            <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
-          </span>
-        </div>
-        <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {resolveLocaleCopy(locale, "components-overlay", "聚焦引导步骤", "Spotlight Step")}
-        </div>
-      </div>
-    ),
+    renderThumbnail: () => <TourThumb />,
   },
 ];

@@ -66,26 +66,44 @@ import {
   type ToneTreeSelectNode,
 } from "@registry/systems/brands/tone/modules/ui/tree-select";
 import type { Locale } from "@tonenote/core";
-import {
-  Armchair,
-  Bold,
-  ChevronLeft,
-  ChevronRight,
-  Code2,
-  Italic,
-  Mail,
-  Moon,
-  Plus,
-  Search,
-  Sun,
-  Sunrise,
-  Sunset,
-  Upload,
-  X,
-} from "lucide-react";
+import { Armchair, Mail, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import * as React from "react";
 import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
+import {
+  ArcSliderThumb,
+  CalendarThumb,
+  CascaderThumb,
+  CheckboxGroupThumb,
+  CheckboxThumb,
+  ColorPickerThumb,
+  ComboboxThumb,
+  DatePickerThumb,
+  DateRangePickerThumb,
+  DateTimePickerThumb,
+  FieldGroupThumb,
+  FieldThumb,
+  FileDropzoneThumb,
+  FilterBarThumb,
+  FormThumb,
+  InputGroupThumb,
+  InputThumb,
+  MentionInputThumb,
+  NumberFieldThumb,
+  OtpInputThumb,
+  PresetTileThumb,
+  RadioGroupThumb,
+  RichTextEditorThumb,
+  SelectThumb,
+  SignaturePadThumb,
+  SliderThumb,
+  SwitchThumb,
+  TagInputThumb,
+  TextareaThumb,
+  TimePickerThumb,
+  TransferThumb,
+  TreeSelectThumb,
+} from "./thumbnails/form-thumbs";
 import type { ComponentDocEntry } from "./types";
 
 type HeavyRichTextModule = typeof import("./heavy-demos-rich-text");
@@ -1315,968 +1333,6 @@ function ColorPickerDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function InputThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const composingRef = React.useRef(false);
-  const [query, setQuery] = React.useState("");
-  return (
-    <div className="w-full max-w-[208px]">
-      <ToneInput
-        locale={locale}
-        size="sm"
-        value={query}
-        onCompositionStart={() => {
-          composingRef.current = true;
-        }}
-        onCompositionEnd={() => {
-          composingRef.current = false;
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (composingRef.current || isImeComposing(e))) {
-            e.preventDefault();
-          }
-        }}
-        onChange={(e) => setQuery(e.target.value)}
-        leadingIcon={<Search className="h-3.5 w-3.5" />}
-        trailing={
-          query ? undefined : (
-            <ToneKbd variant="plain" className="pointer-events-none pe-1">
-              ⌘K
-            </ToneKbd>
-          )
-        }
-        clearable
-        onClear={() => setQuery("")}
-        placeholder={t("搜索...", "Search...")}
-        aria-label={t("搜索文档", "Search docs")}
-      />
-    </div>
-  );
-}
-
-function InputGroupThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const composingRef = React.useRef(false);
-  const [slug, setSlug] = React.useState("docs");
-  return (
-    <div className="w-full max-w-[228px]">
-      <ToneInputGroup size="sm">
-        <ToneInputGroupAddon align="inline-start">
-          <ToneInputGroupText>https://</ToneInputGroupText>
-        </ToneInputGroupAddon>
-        <ToneInput
-          locale={locale}
-          value={slug}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={() => {
-            composingRef.current = false;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (composingRef.current || isImeComposing(e))) {
-              e.preventDefault();
-            }
-          }}
-          onChange={(e) => setSlug(e.target.value)}
-          aria-label={t("子域名", "Subdomain")}
-        />
-        <ToneInputGroupAddon align="inline-end">
-          <ToneInputGroupText>.app</ToneInputGroupText>
-        </ToneInputGroupAddon>
-      </ToneInputGroup>
-    </div>
-  );
-}
-
-function TextareaThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const composingRef = React.useRef(false);
-  const initialText = t("周四发布窗口已锁定。", "Release window locked.");
-  const prevInitialRef = React.useRef(initialText);
-  const [note, setNote] = React.useState(initialText);
-  React.useEffect(() => {
-    if (prevInitialRef.current !== initialText) {
-      setNote((prev) => (prev === prevInitialRef.current ? initialText : prev));
-      prevInitialRef.current = initialText;
-    }
-  }, [initialText]);
-  return (
-    <div className="w-full max-w-[224px] [&>div>div:last-child]:justify-end">
-      <ToneTextarea
-        size="sm"
-        rows={2}
-        maxLength={80}
-        showCount
-        value={note}
-        onCompositionStart={() => {
-          composingRef.current = true;
-        }}
-        onCompositionEnd={() => {
-          composingRef.current = false;
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (composingRef.current || isImeComposing(e))) {
-            e.preventDefault();
-          }
-        }}
-        onChange={(e) => setNote(e.target.value)}
-        placeholder={t("输入备注...", "Write a note...")}
-        aria-label={t("发布备注", "Release note")}
-        className="min-h-[54px]"
-      />
-    </div>
-  );
-}
-
-function CheckboxGroupThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [values, setValues] = React.useState<string[]>(["sync"]);
-  return (
-    <div className="w-full max-w-[196px]">
-      <ToneCheckboxGroup
-        value={values}
-        onValueChange={setValues}
-        variant="cards"
-        locale={locale}
-        ariaLabel={t("通知频道", "Channels")}
-        options={[
-          { value: "sync", label: t("文档同步", "Doc sync") },
-          { value: "alerts", label: t("提及提醒", "Mentions") },
-        ]}
-      />
-    </div>
-  );
-}
-
-function RadioGroupThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [mode, setMode] = React.useState<"light" | "dark">("light");
-  return (
-    <div className="w-full max-w-[196px]">
-      <ToneRadioGroup
-        value={mode}
-        onValueChange={setMode}
-        variant="cards"
-        locale={locale}
-        ariaLabel={t("外观模式", "Appearance")}
-        options={[
-          { value: "light", label: t("浅色", "Light") },
-          { value: "dark", label: t("深色", "Dark") },
-        ]}
-      />
-    </div>
-  );
-}
-
-function SwitchThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [sync, setSync] = React.useState(true);
-  const [mute, setMute] = React.useState(false);
-  return (
-    <div className="flex flex-col gap-2.5">
-      <ToneSwitch
-        locale={locale}
-        checked={sync}
-        onCheckedChange={setSync}
-        label={t("自动同步", "Auto-sync")}
-      />
-      <ToneSwitch
-        locale={locale}
-        checked={mute}
-        onCheckedChange={setMute}
-        label={t("静默提醒", "Quiet mode")}
-      />
-    </div>
-  );
-}
-
-function SliderThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [val, setVal] = React.useState(64);
-  return (
-    <div data-tone-interactive="" className="w-40">
-      <ToneSlider
-        value={val}
-        onValueChange={setVal}
-        min={0}
-        max={100}
-        label={t("磨砂", "Frost")}
-        showValue
-        formatValue={(v) => `${v}%`}
-      />
-    </div>
-  );
-}
-
-function ArcSliderThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [level, setLevel] = React.useState(72);
-  return (
-    <div data-tone-interactive="" className="flex flex-col items-center">
-      <div className="tone-telemetry-num text-2xl text-[var(--tone-ink)]">
-        <ToneRollingNumber locale={locale} value={level} decimals={0} suffix="%" stagger={false} />
-      </div>
-      <ToneArcSlider
-        locale={locale}
-        value={level}
-        onValueChange={setLevel}
-        width={148}
-        ticks={13}
-        aria-label={t("调光", "Dimmer")}
-      />
-    </div>
-  );
-}
-
-function PresetTileThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [preset, setPreset] = React.useState<"morning" | "focus">("morning");
-  return (
-    <div className="w-40">
-      <TonePresetTileGroup
-        value={preset}
-        onValueChange={setPreset}
-        columns={2}
-        tone="warm"
-        locale={locale}
-        ariaLabel={t("场景预设", "Scene preset")}
-        options={[
-          {
-            value: "morning",
-            label: t("晨光", "Morning"),
-            icon: <Sunrise className="h-3.5 w-3.5" />,
-          },
-          {
-            value: "focus",
-            label: t("专注", "Focus"),
-            icon: <Sun className="h-3.5 w-3.5" />,
-          },
-        ]}
-      />
-    </div>
-  );
-}
-
-function SelectThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [format, setFormat] = React.useState("md");
-  return (
-    <div className="w-full max-w-[184px]">
-      <ToneSelect
-        locale={locale}
-        size="sm"
-        value={format}
-        onValueChange={setFormat}
-        ariaLabel={t("导出格式", "Export format")}
-        options={[
-          { value: "md", label: "Markdown" },
-          { value: "html", label: "HTML" },
-          { value: "pdf", label: "PDF" },
-        ]}
-      />
-    </div>
-  );
-}
-
-function ComboboxThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [region, setRegion] = React.useState<string | string[]>("tokyo");
-  return (
-    <div className="w-full max-w-[200px]">
-      <ToneCombobox
-        locale={locale}
-        size="sm"
-        value={region}
-        onChange={setRegion}
-        placeholder={t("选择区域", "Region")}
-        searchPlaceholder={t("搜索...", "Filter...")}
-        options={[
-          { value: "tokyo", label: t("东京", "Tokyo"), count: 12 },
-          { value: "singapore", label: t("新加坡", "Singapore"), count: 8 },
-          { value: "frankfurt", label: t("法兰克福", "Frankfurt"), count: 14 },
-        ]}
-      />
-    </div>
-  );
-}
-
-function OtpInputThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [code, setCode] = React.useState("482");
-  return (
-    <div className="flex flex-col items-center gap-1.5">
-      <ToneOtpInput
-        locale={locale}
-        length={4}
-        value={code}
-        onChange={setCode}
-        ariaLabel={t("验证码", "Verification code")}
-      />
-    </div>
-  );
-}
-
-function TagInputThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [tags, setTags] = React.useState(["docs", "v2"]);
-  return (
-    <div className="w-full max-w-[224px]">
-      <ToneTagInput
-        locale={locale}
-        size="sm"
-        value={tags}
-        onChange={setTags}
-        maxTags={4}
-        placeholder={t("添加标签...", "Add tag...")}
-        aria-label={t("文档标签", "Document tags")}
-      />
-    </div>
-  );
-}
-
-function formatMiniIso(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function CalendarThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [startOffset, setStartOffset] = React.useState(0);
-  const [selectedIso, setSelectedIso] = React.useState("2026-12-10");
-  const days = React.useMemo(() => {
-    const base = new Date(2026, 11, 6 + startOffset);
-    return Array.from({ length: 14 }, (_, idx) => {
-      const next = new Date(base.getFullYear(), base.getMonth(), base.getDate() + idx);
-      return { iso: formatMiniIso(next), day: next.getDate() };
-    });
-  }, [startOffset]);
-  const monthLabel = days[0]?.iso.slice(0, 7).replace("-", " · ") ?? "2026 · 12";
-  const weekdays =
-    locale === "zh"
-      ? ["日", "一", "二", "三", "四", "五", "六"]
-      : ["S", "M", "T", "W", "T", "F", "S"];
-
-  return (
-    <div className="w-full max-w-[216px] rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-      <div className="mb-1 flex items-center justify-between gap-1">
-        <button
-          type="button"
-          onClick={() => setStartOffset((prev) => prev - 7)}
-          aria-label={t("上一周", "Previous week")}
-          className="tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-        >
-          <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-        </button>
-        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-          {monthLabel}
-        </span>
-        <button
-          type="button"
-          onClick={() => setStartOffset((prev) => prev + 7)}
-          aria-label={t("下一周", "Next week")}
-          className="tone-focus flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-        >
-          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
-        </button>
-      </div>
-      <div className="grid grid-cols-7 gap-0.5 text-center font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
-        {weekdays.map((wd, idx) => (
-          <span key={idx}>{wd}</span>
-        ))}
-      </div>
-      <div className="mt-0.5 grid grid-cols-7 gap-0.5">
-        {days.map(({ iso, day }) => {
-          const active = iso === selectedIso;
-          return (
-            <button
-              key={iso}
-              type="button"
-              onClick={() => setSelectedIso(iso)}
-              aria-pressed={active}
-              aria-label={iso}
-              className={
-                active
-                  ? "tone-focus tone-tabular flex h-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-solid)] font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink-on-accent)]"
-                  : "tone-focus tone-tabular flex h-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-              }
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function DatePickerThumb({ locale }: { locale: Locale }) {
-  const [date, setDate] = React.useState("2026-12-10");
-  return (
-    <div className="w-full max-w-[196px]">
-      <ToneDatePicker locale={locale} size="sm" value={date} onChange={setDate} />
-    </div>
-  );
-}
-
-function DateRangePickerThumb({ locale }: { locale: Locale }) {
-  const [range, setRange] = React.useState<ToneDateRange>({
-    from: "2026-12-01",
-    to: "2026-12-14",
-  });
-  return (
-    <div className="w-full max-w-[236px]">
-      <ToneDateRangePicker
-        locale={locale}
-        value={range}
-        onChange={setRange}
-        referenceDate="2026-12-10"
-        className="w-full"
-      />
-    </div>
-  );
-}
-
-function FileDropzoneThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const [dragging, setDragging] = React.useState(false);
-  const [files, setFiles] = React.useState<string[]>(["tokens.json"]);
-
-  const addNames = (names: string[]) => {
-    setFiles((prev) => {
-      const next = [...prev];
-      for (const name of names) {
-        if (!next.includes(name) && next.length < 2) next.push(name);
-      }
-      return next;
-    });
-  };
-
-  return (
-    <div data-tone-interactive="" className="w-full max-w-[224px] space-y-1.5">
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        className="hidden"
-        onChange={(e) => {
-          const picked = Array.from(e.target.files ?? []).map((f) => f.name);
-          if (picked.length > 0) addNames(picked);
-          e.target.value = "";
-        }}
-      />
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          const dropped = Array.from(e.dataTransfer.files).map((f) => f.name);
-          if (dropped.length > 0) addNames(dropped);
-        }}
-        className={
-          dragging
-            ? "tone-focus flex cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] px-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]"
-            : "tone-focus flex cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-3 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-accent)]"
-        }
-      >
-        <Upload className="h-3.5 w-3.5 shrink-0 text-[var(--tone-accent)]" />
-        <span className="truncate">{t("拖入或点击上传", "Drop or pick file")}</span>
-      </div>
-      <div className="flex min-h-[26px] flex-wrap items-center gap-1">
-        {files.map((name) => (
-          <span
-            key={name}
-            className="inline-flex max-w-full items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]"
-          >
-            <span className="truncate">{name}</span>
-            <button
-              type="button"
-              onClick={() => setFiles((prev) => prev.filter((item) => item !== name))}
-              aria-label={t(`移除 ${name}`, `Remove ${name}`)}
-              className="tone-focus cursor-pointer text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </span>
-        ))}
-        {files.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => addNames(["tokens.json"])}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            <Plus className="h-3 w-3" />
-            <span>{t("添加示例", "Add sample")}</span>
-          </button>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function FormThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const composingRef = React.useRef(false);
-  const [slug, setSlug] = React.useState("tn");
-  const [saved, setSaved] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(t("至少 3 个字符", "At least 3 chars"));
-  React.useEffect(() => {
-    setError((prev) => (prev ? t("至少 3 个字符", "At least 3 chars") : null));
-  }, [t]);
-
-  const handleSubmit = (values: Record<string, unknown>) => {
-    const val = (typeof values.slug === "string" ? values.slug : slug).trim();
-    if (val.length < 3) {
-      setError(t("至少 3 个字符", "At least 3 chars"));
-      setSaved(false);
-      return;
-    }
-    setError(null);
-    setSaved(true);
-  };
-
-  return (
-    <ToneForm
-      errors={error ? { slug: error } : undefined}
-      onFormSubmit={handleSubmit}
-      className="w-full max-w-[216px] space-y-1.5 text-start"
-    >
-      <ToneField name="slug" label={t("项目标识", "Project slug")} required>
-        <ToneInput
-          locale={locale}
-          size="sm"
-          name="slug"
-          value={slug}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={() => {
-            composingRef.current = false;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (composingRef.current || isImeComposing(e))) {
-              e.preventDefault();
-            }
-          }}
-          onChange={(e) => {
-            const next = e.target.value;
-            setSlug(next);
-            setSaved(false);
-            if (next.trim().length >= 3) setError(null);
-          }}
-        />
-      </ToneField>
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
-          {saved ? t("✓ 已保存", "✓ Saved") : ""}
-        </span>
-        <ToneButton type="submit" size="xs">
-          {t("提交", "Submit")}
-        </ToneButton>
-      </div>
-    </ToneForm>
-  );
-}
-
-function FieldThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const composingRef = React.useRef(false);
-  const [email, setEmail] = React.useState("bad-mail");
-  const invalid = email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const errorMsg = invalid ? t("邮箱格式无效", "Invalid email") : undefined;
-  return (
-    <div className="w-full max-w-[212px] text-start">
-      <ToneField name="thumb-email" required invalid={invalid}>
-        <ToneFieldLabel>{t("工作邮箱", "Work email")}</ToneFieldLabel>
-        <ToneInput
-          locale={locale}
-          size="sm"
-          value={email}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={() => {
-            composingRef.current = false;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (composingRef.current || isImeComposing(e))) {
-              e.preventDefault();
-            }
-          }}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        {errorMsg ? (
-          <ToneFieldError message={errorMsg} />
-        ) : (
-          <ToneFieldDescription>
-            {email ? t("✓ 格式有效", "✓ Valid format") : t("请输入邮箱", "Enter an email")}
-          </ToneFieldDescription>
-        )}
-      </ToneField>
-    </div>
-  );
-}
-
-function FieldGroupThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [org, setOrg] = React.useState("Tone");
-  const [prefix, setPrefix] = React.useState("docs");
-  return (
-    <div className="w-full max-w-[228px] text-start">
-      <ToneFieldGroup
-        columns={2}
-        className="space-y-0 [&>div:last-child]:grid-cols-2 [&>div:last-child]:gap-2"
-      >
-        <ToneField label={t("组织", "Org")}>
-          <ToneInput
-            locale={locale}
-            size="sm"
-            value={org}
-            onChange={(e) => setOrg(e.target.value)}
-          />
-        </ToneField>
-        <ToneField label={t("前缀", "Slug")}>
-          <ToneInput
-            locale={locale}
-            size="sm"
-            value={prefix}
-            onChange={(e) => setPrefix(e.target.value)}
-          />
-        </ToneField>
-      </ToneFieldGroup>
-    </div>
-  );
-}
-
-function TimePickerThumb({ locale }: { locale: Locale }) {
-  const [time, setTime] = React.useState("09:30");
-  return (
-    <div className="w-full max-w-[180px]">
-      <ToneTimePicker
-        locale={locale}
-        size="sm"
-        value={time}
-        onChange={setTime}
-        minuteStep={15}
-        presets={["09:00", "14:30", "18:00"]}
-      />
-    </div>
-  );
-}
-
-function DateTimePickerThumb({ locale }: { locale: Locale }) {
-  const [dateTime, setDateTime] = React.useState("2026-12-10T14:30");
-  return (
-    <div className="w-full max-w-[216px]">
-      <ToneDateTimePicker
-        locale={locale}
-        size="sm"
-        value={dateTime}
-        onChange={setDateTime}
-        minuteStep={15}
-      />
-    </div>
-  );
-}
-
-function TreeSelectThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [val, setVal] = React.useState<string>("routes");
-  const nodes: ToneTreeSelectNode[] = [
-    {
-      value: "workspace",
-      label: t("工作区", "Workspace"),
-      selectable: false,
-      children: [
-        { value: "routes", label: t("API 路由", "API Routes"), badge: "v2" },
-        { value: "webhooks", label: t("事件回调", "Webhooks") },
-      ],
-    },
-  ];
-  return (
-    <div className="w-full max-w-[208px]">
-      <ToneTreeSelect
-        locale={locale}
-        size="sm"
-        nodes={nodes}
-        value={val}
-        onChange={(next) => setVal(typeof next === "string" ? next : (next[0] ?? ""))}
-        defaultExpandAll
-        clearable={false}
-      />
-    </div>
-  );
-}
-
-function CascaderThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [path, setPath] = React.useState<string[]>(["ap", "tokyo"]);
-  const options: ToneCascaderOption[] = [
-    {
-      value: "ap",
-      label: t("亚太", "APAC"),
-      children: [
-        { value: "tokyo", label: t("东京", "Tokyo") },
-        { value: "sg", label: t("新加坡", "Singapore") },
-      ],
-    },
-    {
-      value: "eu",
-      label: t("欧洲", "EU"),
-      children: [{ value: "fra", label: t("法兰克福", "Frankfurt") }],
-    },
-  ];
-  return (
-    <div className="w-full max-w-[208px]">
-      <ToneCascader
-        locale={locale}
-        size="sm"
-        options={options}
-        value={path}
-        onChange={setPath}
-        clearable={false}
-      />
-    </div>
-  );
-}
-
-function MentionInputThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const initialText = t("请 @lin 复核", "Ask @lin");
-  const prevInitialRef = React.useRef(initialText);
-  const [text, setText] = React.useState(initialText);
-  React.useEffect(() => {
-    if (prevInitialRef.current !== initialText) {
-      setText((prev) => (prev === prevInitialRef.current ? initialText : prev));
-      prevInitialRef.current = initialText;
-    }
-  }, [initialText]);
-
-  const items: ToneMentionItem[] = [
-    { id: "lin", label: "Lin Qi", value: "lin", trigger: "@", description: t("前端", "Frontend") },
-    { id: "yan", label: "Chen Yan", value: "yan", trigger: "@", description: t("主笔", "Writer") },
-    { id: "tokens", label: "tokens", trigger: "#", meta: "v2" },
-  ];
-
-  return (
-    <div className="w-full max-w-[216px]">
-      <ToneMentionInput
-        locale={locale}
-        size="sm"
-        multiline={false}
-        triggers={["@", "#"]}
-        value={text}
-        onChange={setText}
-        items={items}
-        placeholder={t("输入 @ 或 #", "Type @ or #")}
-        aria-label={t("提及输入", "Mention input")}
-      />
-    </div>
-  );
-}
-
-function ColorPickerThumb({ locale }: { locale: Locale }) {
-  const [color, setColor] = React.useState("oklch(0.606 0.214 256.4)");
-  return (
-    <div className="w-full max-w-[204px]">
-      <ToneColorPicker
-        locale={locale}
-        size="sm"
-        value={color}
-        onChange={setColor}
-        defaultFormat="oklch"
-        showAlpha
-        showCopy
-      />
-    </div>
-  );
-}
-
-function RichTextEditorThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const composingRef = React.useRef(false);
-  const initialText = t("发布窗口已锁定", "Release window locked");
-  const prevInitialRef = React.useRef(initialText);
-  const [text, setText] = React.useState(initialText);
-  const [bold, setBold] = React.useState(true);
-  const [italic, setItalic] = React.useState(false);
-  const [mono, setMono] = React.useState(false);
-  React.useEffect(() => {
-    if (prevInitialRef.current !== initialText) {
-      setText((prev) => (prev === prevInitialRef.current ? initialText : prev));
-      prevInitialRef.current = initialText;
-    }
-  }, [initialText]);
-
-  return (
-    <div
-      data-tone-interactive=""
-      className="w-full max-w-[216px] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start"
-    >
-      <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-1.5 py-1">
-        <div className="flex items-center gap-0.5">
-          <ToneToggle
-            size="icon-sm"
-            pressed={bold}
-            onPressedChange={setBold}
-            ariaLabel={t("加粗", "Bold")}
-            className="h-6 w-6"
-          >
-            <Bold className="h-3 w-3" />
-          </ToneToggle>
-          <ToneToggle
-            size="icon-sm"
-            pressed={italic}
-            onPressedChange={setItalic}
-            ariaLabel={t("斜体", "Italic")}
-            className="h-6 w-6"
-          >
-            <Italic className="h-3 w-3" />
-          </ToneToggle>
-          <ToneToggle
-            size="icon-sm"
-            pressed={mono}
-            onPressedChange={setMono}
-            ariaLabel={t("代码", "Code")}
-            className="h-6 w-6"
-          >
-            <Code2 className="h-3 w-3" />
-          </ToneToggle>
-        </div>
-        <span className="tone-tabular pe-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {text.length}
-        </span>
-      </div>
-      <div className="px-2 py-1.5">
-        <input
-          type="text"
-          value={text}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onCompositionEnd={() => {
-            composingRef.current = false;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (composingRef.current || isImeComposing(e))) {
-              e.preventDefault();
-            }
-          }}
-          onChange={(e) => setText(e.target.value)}
-          aria-label={t("富文本预览", "Rich text preview")}
-          className={[
-            "tone-input-focus w-full rounded-[var(--tone-radius-sm)] bg-transparent px-1 py-0.5 text-[16px] text-[var(--tone-ink)] outline-none sm:text-[length:calc(13px*var(--tone-font-scale,1))]",
-            bold ? "font-semibold" : "font-normal",
-            italic ? "italic" : "",
-            mono ? "font-mono" : "",
-          ].join(" ")}
-        />
-      </div>
-    </div>
-  );
-}
-
-function TransferThumb({ locale }: { locale: Locale }) {
-  const t = useLocaleCopy("components-form", locale);
-  const [targetIds, setTargetIds] = React.useState<string[]>(["b"]);
-  const items = [
-    { id: "a", label: t("核心", "Core") },
-    { id: "b", label: t("玻璃", "Glass") },
-  ];
-  const sourceItems = items.filter((item) => !targetIds.includes(item.id));
-  const targetItems = items.filter((item) => targetIds.includes(item.id));
-
-  const moveToTarget = () => {
-    const first = sourceItems[0];
-    if (!first) return;
-    setTargetIds((prev) => [...prev, first.id]);
-  };
-  const moveToSource = () => {
-    const first = targetItems[0];
-    if (!first) return;
-    setTargetIds((prev) => prev.filter((id) => id !== first.id));
-  };
-
-  const renderCol = (title: string, colItems: typeof items, side: "source" | "target") => (
-    <div className="flex min-w-0 flex-1 flex-col bg-[var(--tone-bg-surface)]">
-      <div className="flex items-center justify-between gap-1 border-b border-[var(--tone-border-subtle)] px-2 py-1.5">
-        <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)]">
-          {title}
-        </span>
-        <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {colItems.length}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col gap-0.5 p-1.5">
-        {colItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() =>
-              side === "source"
-                ? setTargetIds((prev) => [...prev, item.id])
-                : setTargetIds((prev) => prev.filter((id) => id !== item.id))
-            }
-            className="tone-focus flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-1.5 py-1 text-start text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            <span
-              aria-hidden="true"
-              className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]"
-            />
-            <span className="truncate whitespace-nowrap">{item.label}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
-  return (
-    <div
-      data-tone-interactive=""
-      className="flex min-h-[104px] w-full max-w-[248px] items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-start"
-    >
-      {renderCol(t("可选", "Pool"), sourceItems, "source")}
-      <div className="flex w-8 shrink-0 flex-col items-center justify-center gap-1 border-x border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
-        <button
-          type="button"
-          disabled={sourceItems.length === 0}
-          onClick={moveToTarget}
-          aria-label={t("已选", "Used")}
-          className="tone-focus inline-flex size-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
-        >
-          <ChevronRight className="size-3 rtl:rotate-180" />
-        </button>
-        <button
-          type="button"
-          disabled={targetItems.length === 0}
-          onClick={moveToSource}
-          aria-label={t("可选", "Pool")}
-          className="tone-focus inline-flex size-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-[var(--tone-opacity-disabled,0.45)]"
-        >
-          <ChevronLeft className="size-3 rtl:rotate-180" />
-        </button>
-      </div>
-      {renderCol(t("已选", "Used"), targetItems, "target")}
-    </div>
-  );
-}
-
 export const FORM_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "input",
@@ -2335,7 +1391,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <InputDemo locale={locale} />,
-    renderThumbnail: (locale) => <InputThumb locale={locale} />,
+    renderThumbnail: () => <InputThumb />,
   },
   {
     slug: "input-group",
@@ -2378,7 +1434,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <InputGroupDemo locale={locale} />,
-    renderThumbnail: (locale) => <InputGroupThumb locale={locale} />,
+    renderThumbnail: () => <InputGroupThumb />,
   },
   {
     slug: "textarea",
@@ -2416,7 +1472,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TextareaDemo locale={locale} />,
-    renderThumbnail: (locale) => <TextareaThumb locale={locale} />,
+    renderThumbnail: () => <TextareaThumb />,
   },
   {
     slug: "number-field",
@@ -2463,16 +1519,7 @@ export function Example() {
       { name: "min", type: "number", descriptionZh: "最小值。", descriptionEn: "Minimum value." },
     ],
     renderDemo: (locale) => <NumberFieldDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="w-36">
-        <ToneNumberField
-          locale={locale}
-          defaultValue={16}
-          size="sm"
-          aria-label={resolveLocaleCopy(locale, "components-form", "活跃文档", "Active docs")}
-        />
-      </div>
-    ),
+    renderThumbnail: () => <NumberFieldThumb />,
   },
   {
     slug: "checkbox",
@@ -2502,15 +1549,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CheckboxDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex flex-col gap-2.5 text-start">
-        <ToneCheckbox
-          defaultChecked
-          label={resolveLocaleCopy(locale, "components-form", "已启用", "Enabled")}
-        />
-        <ToneCheckbox label={resolveLocaleCopy(locale, "components-form", "静默模式", "Quiet")} />
-      </div>
-    ),
+    renderThumbnail: () => <CheckboxThumb />,
   },
   {
     slug: "checkbox-group",
@@ -2550,7 +1589,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CheckboxGroupDemo locale={locale} />,
-    renderThumbnail: (locale) => <CheckboxGroupThumb locale={locale} />,
+    renderThumbnail: () => <CheckboxGroupThumb />,
   },
   {
     slug: "radio-group",
@@ -2590,7 +1629,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <RadioGroupDemo locale={locale} />,
-    renderThumbnail: (locale) => <RadioGroupThumb locale={locale} />,
+    renderThumbnail: () => <RadioGroupThumb />,
   },
   {
     slug: "switch",
@@ -2620,7 +1659,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SwitchDemo locale={locale} />,
-    renderThumbnail: (locale) => <SwitchThumb locale={locale} />,
+    renderThumbnail: () => <SwitchThumb />,
   },
   {
     slug: "slider",
@@ -2665,7 +1704,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SliderDemo locale={locale} />,
-    renderThumbnail: (locale) => <SliderThumb locale={locale} />,
+    renderThumbnail: () => <SliderThumb />,
   },
   {
     slug: "arc-slider",
@@ -2710,7 +1749,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ArcSliderDemo locale={locale} />,
-    renderThumbnail: (locale) => <ArcSliderThumb locale={locale} />,
+    renderThumbnail: () => <ArcSliderThumb />,
   },
   {
     slug: "preset-tile",
@@ -2760,7 +1799,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <PresetTileDemo locale={locale} />,
-    renderThumbnail: (locale) => <PresetTileThumb locale={locale} />,
+    renderThumbnail: () => <PresetTileThumb />,
   },
   {
     slug: "select",
@@ -2805,7 +1844,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <SelectDemo locale={locale} />,
-    renderThumbnail: (locale) => <SelectThumb locale={locale} />,
+    renderThumbnail: () => <SelectThumb />,
   },
   {
     slug: "combobox",
@@ -2854,7 +1893,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ComboboxDemo locale={locale} />,
-    renderThumbnail: (locale) => <ComboboxThumb locale={locale} />,
+    renderThumbnail: () => <ComboboxThumb />,
   },
   {
     slug: "otp-input",
@@ -2887,7 +1926,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <OtpInputDemo locale={locale} />,
-    renderThumbnail: (locale) => <OtpInputThumb locale={locale} />,
+    renderThumbnail: () => <OtpInputThumb />,
   },
   {
     slug: "tag-input",
@@ -2926,7 +1965,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TagInputDemo locale={locale} />,
-    renderThumbnail: (locale) => <TagInputThumb locale={locale} />,
+    renderThumbnail: () => <TagInputThumb />,
   },
   {
     slug: "calendar",
@@ -2959,7 +1998,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CalendarDemo locale={locale} />,
-    renderThumbnail: (locale) => <CalendarThumb locale={locale} />,
+    renderThumbnail: () => <CalendarThumb />,
   },
   {
     slug: "date-picker",
@@ -2999,7 +2038,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DatePickerDemo locale={locale} />,
-    renderThumbnail: (locale) => <DatePickerThumb locale={locale} />,
+    renderThumbnail: () => <DatePickerThumb />,
   },
   {
     slug: "date-range-picker",
@@ -3033,7 +2072,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DateRangePickerDemo locale={locale} />,
-    renderThumbnail: (locale) => <DateRangePickerThumb locale={locale} />,
+    renderThumbnail: () => <DateRangePickerThumb />,
   },
   {
     slug: "file-dropzone",
@@ -3072,7 +2111,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FileDropzoneDemo locale={locale} />,
-    renderThumbnail: (locale) => <FileDropzoneThumb locale={locale} />,
+    renderThumbnail: () => <FileDropzoneThumb />,
   },
   {
     slug: "form",
@@ -3119,7 +2158,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FormDemo locale={locale} />,
-    renderThumbnail: (locale) => <FormThumb locale={locale} />,
+    renderThumbnail: () => <FormThumb />,
   },
   {
     slug: "field",
@@ -3157,7 +2196,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FieldDemo locale={locale} />,
-    renderThumbnail: (locale) => <FieldThumb locale={locale} />,
+    renderThumbnail: () => <FieldThumb />,
   },
   {
     slug: "field-group",
@@ -3213,7 +2252,7 @@ export function Example() {
         </ToneFieldGroup>
       </div>
     ),
-    renderThumbnail: (locale) => <FieldGroupThumb locale={locale} />,
+    renderThumbnail: () => <FieldGroupThumb />,
   },
   {
     slug: "filter-bar",
@@ -3257,16 +2296,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <FilterBarDemo locale={locale} />,
-    renderThumbnail: (locale) => (
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-          {resolveLocaleCopy(locale, "components-form", "状态：打开 ×", "Status: Open ×")}
-        </span>
-        <span className="rounded-[var(--tone-radius-sm)] border border-dashed border-[var(--tone-border-strong)] px-2 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {resolveLocaleCopy(locale, "components-form", "+ 筛选", "+ Filter")}
-        </span>
-      </div>
-    ),
+    renderThumbnail: () => <FilterBarThumb />,
   },
   {
     slug: "time-picker",
@@ -3340,7 +2370,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TimePickerDemo locale={locale} />,
-    renderThumbnail: (locale) => <TimePickerThumb locale={locale} />,
+    renderThumbnail: () => <TimePickerThumb />,
   },
   {
     slug: "date-time-picker",
@@ -3412,7 +2442,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <DateTimePickerDemo locale={locale} />,
-    renderThumbnail: (locale) => <DateTimePickerThumb locale={locale} />,
+    renderThumbnail: () => <DateTimePickerThumb />,
   },
   {
     slug: "tree-select",
@@ -3494,7 +2524,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <TreeSelectDemo locale={locale} />,
-    renderThumbnail: (locale) => <TreeSelectThumb locale={locale} />,
+    renderThumbnail: () => <TreeSelectThumb />,
   },
   {
     slug: "cascader",
@@ -3575,7 +2605,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CascaderDemo locale={locale} />,
-    renderThumbnail: (locale) => <CascaderThumb locale={locale} />,
+    renderThumbnail: () => <CascaderThumb />,
   },
   {
     slug: "mention-input",
@@ -3648,7 +2678,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <MentionInputDemo locale={locale} />,
-    renderThumbnail: (locale) => <MentionInputThumb locale={locale} />,
+    renderThumbnail: () => <MentionInputThumb />,
   },
   {
     slug: "color-picker",
@@ -3741,7 +2771,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <ColorPickerDemo locale={locale} />,
-    renderThumbnail: (locale) => <ColorPickerThumb locale={locale} />,
+    renderThumbnail: () => <ColorPickerThumb />,
   },
   {
     slug: "rich-text-editor",
@@ -3833,7 +2863,7 @@ export function Example() {
         </React.Suspense>
       );
     },
-    renderThumbnail: (locale) => <RichTextEditorThumb locale={locale} />,
+    renderThumbnail: () => <RichTextEditorThumb />,
   },
   {
     slug: "signature-pad",
@@ -3894,15 +2924,7 @@ export function Example() {
         <ToneSignaturePad locale={locale} height={168} />
       </div>
     ),
-    renderThumbnail: (locale) => (
-      <div data-tone-interactive="" className="w-full max-w-[264px]">
-        <ToneSignaturePad
-          locale={locale}
-          height={74}
-          placeholder={resolveLocaleCopy(locale, "components-form", "手写签名", "Sign here")}
-        />
-      </div>
-    ),
+    renderThumbnail: () => <SignaturePadThumb />,
   },
   {
     slug: "transfer",
@@ -4015,6 +3037,6 @@ export function Example() {
         />
       </div>
     ),
-    renderThumbnail: (locale) => <TransferThumb locale={locale} />,
+    renderThumbnail: () => <TransferThumb />,
   },
 ];
